@@ -9,7 +9,9 @@
 
 ## 1. 目标
 
-把已冻结的 B5 归一化规则（Brand/MPN 规范化、`identity_status` 四值状态机、Product Business Key 公式）接入 `icpdf-extractor` 代码仓库。当前代码仓库中 **0 处**实现该规则（Phase 0 §2 已核验）。
+把已冻结的 B5 归一化规则（Brand/MPN 字符串规范化算法、Product Business Key 计算公式——两者均在 B5 v0.8.1 冻结范围内）接入 `icpdf-extractor` 代码仓库；并在此基础上，设计本文档自行提出的 `identity_status` 四值状态机（`RESOLVED`/`PENDING_BRAND`/`NEEDS_REVIEW`/`INVALID_INPUT`）与 `brand_trust_status` 枚举——这两者**不属于 B5 冻结范围**，是本草案新增的设计提案，取值逻辑依赖 D-01 等尚待裁定的字段。当前代码仓库中 **0 处**实现上述任一内容（Phase 0 §2 已核验）。
+
+> **边界澄清（2026-11-29 Reviewer 第二次复核后补）**：上一段已将 `identity_status`/`brand_trust_status` 从“已冻结的 B5 规则”中移出，标注为本草案提案，不在 B5 冻结范围内——与下文 §3 的声明一致，全文不再存在“已冻结”与“未冻结”的并列或冲突表述。
 
 ## 2. 现状复用与差距
 
