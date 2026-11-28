@@ -39,6 +39,8 @@ class ProductIdentity(BaseModel):
     product_uid: str | None = None         # 内部代理键，不由 MPN/Brand 计算
 ```
 
+> **声明**：`identity_status`、`brand_trust_status` 两个枚举及其取值规则均为本草案设计提案，不在 B5 v0.8.1 冻结范围内；`brand_trust_status=TRUSTED` 的判定依据待 D-01 裁定后确定。
+
 字段约束（逐条对应 B5 v0.8.1 与 48_ OD-47-06/07）：
 
 1. 仅 `brand_trust_status = TRUSTED` 且归一化通过 → `identity_status = RESOLVED`，此时才允许生成 `product_business_key`；

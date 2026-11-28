@@ -31,7 +31,12 @@ DRAFT → CANDIDATE → REVIEW_REQUIRED → CONFIRMED
 | `SUPERSEDED` | 新版本确认后，旧版本转入此状态（append-only，不删除） | 终态（可被新纠正记录引用，不可逆向变回 `CONFIRMED`） |
 | `INACTIVE` | 产品停用 | 终态（如需恢复，须新建记录而非状态回退，与 66_ 审计规范"append-only"原则一致） |
 
-**状态转换记录要求**（借鉴 66_/63_ 审计规范思路，但本设计不裁定选用哪一版）：每次转换须记录 `product_id`、`previous_state`、`new_state`、`transition_reason`、`decision_record_id`、`actor_id`、`decision_timestamp`。`decision_record_id` 不得为空或自引用（63_ §1 第 11 行同一原则）。
+**状态转换记录要求**（借鉴 63_ `BLK_A_STATE_TRANSITION_AUDIT_SPEC.md` v0.1-DRAFT 的必填字段设计思路；该文档本身是 **Brand Trust 域**的未批准草案（状态 `DRAFT/NOT_APPROVED/NOT_EFFECTIVE`），Product 侧仅是其标注的次要/可选扩展场景（63_ §9）。本设计仅借鉴字段结构，不裁定采用哪一版，也不代表该草案已批准生效）：
+
+- 对**需要人工批准才能落定**的状态转换（如 `CANDIDATE → REVIEW_REQUIRED → CONFIRMED`，以及任何涉及 `CONFLICTED` 裁决的转换），须记录 `product_id`、`previous_state`、`new_state`、`transition_reason`、`decision_record_id`、`actor_id`、`decision_timestamp`；`decision_record_id` 不得为空或自引用（借鉴 63_ §1 第 11 行同一原则）；
+- 对**系统自动产生的候选/检测事件**（如 `DRAFT → CANDIDATE` 的首次归一化判定），可先以系统角色写入并记录判定依据（算法版本、输入哈希），不强制要求指向人工批准记录的 `decision_record_id`，但该事件本身不得被视为最终确认，必须在进入 `CONFIRMED` 前经过人工批准环节补齐 `decision_record_id`（该区分借鉴 63_ §3"系统检测 vs 人工批准"与 §9 第 3 条"`identity_status` 仍为计算值，不得由外部断言"的思路）。
+
+> **补充说明（2026-11-29 Reviewer 复核后补）**：63_ 原文档的必填字段设计主要适用对象是 Brand Trust Domain 的状态转换记录；本设计将其套用到 Product Master/Lifecycle 场景，属于借鉴字段结构的扩展套用，不是 63_ 原文直接约束的对象，也不代表 63_ 本身已覆盖 Product 侧或已获批准。
 
 ## 3. 数据模型草案（设计，非最终字段名，不创建表）
 
