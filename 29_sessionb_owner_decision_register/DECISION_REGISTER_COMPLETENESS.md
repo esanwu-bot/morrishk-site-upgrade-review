@@ -11,11 +11,11 @@
 | 08 与 24 推荐一致 | 49/49（程序去除粗体/空白后比对） |
 | 每项 Source 引用 | 49/49 |
 | 原文/选项与 08 一致 | 49/49（逐项比对 `08` 主表问题与选项） |
-| Agent Recommendation 与 Owner Decision 分离 | 是；Owner Decision 39/49 = PENDING_OWNER，10 项 OWNER_DECIDED（D-01/D-02/D-03/D-04/D-05/D-06/D-07/D-09/D-19/D-21） |
-| OWNER_DECIDED | 10（D-01/D-02/D-03/D-04/D-05/D-06/D-07/D-09/D-19/D-21） |
-| OPEN | 39 |
+| Agent Recommendation 与 Owner Decision 分离 | 是；Owner Decision 37/49 = PENDING_OWNER，12 项 OWNER_DECIDED（D-01/D-02/D-03/D-04/D-05/D-06/D-07/D-08/D-09/D-19/D-21/D-22） |
+| OWNER_DECIDED | 12（D-01/D-02/D-03/D-04/D-05/D-06/D-07/D-08/D-09/D-19/D-21/D-22） |
+| OPEN | 37 |
 | NOT_READY | 49 |
-| 缺 Owner 决定 | 39 |
+| 缺 Owner 决定 | 37 |
 | 缺实现级证据 | 43 项首期项；6 项延后项需 Owner 确认延后边界 |
 | 状态门槛改变 | 无；本目录未修改任何既有 Gate/签署/实施文件 |
 | 文件范围 | 仅新增 `29_sessionb_owner_decision_register/` |
