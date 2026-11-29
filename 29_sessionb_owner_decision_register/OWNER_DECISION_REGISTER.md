@@ -7,8 +7,8 @@
 | 状态 | **OWNER_DECISION_PREPARATION**（不是架构批准、契约冻结或实施授权） |
 | 权威来源 | `08_DECISION_REGISTER.md`（v2.6-R2.2.4，D-01…D-49 主表）；`24_OWNER_SIGNOFF_PACKAGE.md`（v1.1-SIGNOFF-R2.2.10-F，推荐依据/影响） |
 | 基线 | 分支 `docs/sessionb-product-identity-global-id-design`，审核提交 `051cafee6b294988b94775cdcc88c7d467e87a93`，远端 HEAD `bfe5ea753c67f8a97bec524671b48cc5e72ab1b1` |
-| 当前正式状态 | 全部 49 项 `Current Status` 仍为 `PROPOSED_NOT_APPROVED`（规范/架构批准口径不变）；Owner Decision：D-01/D-02/D-03/D-04/D-05/D-09/D-19 已 `OWNER_DECIDED`（D-04/D-05 为有条件裁定，D-19 为“由 D-03 覆盖”处置），其余 42 项仍 `PENDING_OWNER`（本行末次更新 2026-11-29，见 §4 变更记录） |
-| 数量 | 49 项；已找到权威来源 49/49；OWNER_DECIDED 7（D-01/D-02/D-03/D-04/D-05/D-09/D-19）；OPEN 42；NOT_READY 49（`Current Status` 未变，均未达到实施/签署就绪） |
+| 当前正式状态 | 全部 49 项 `Current Status` 仍为 `PROPOSED_NOT_APPROVED`（规范/架构批准口径不变）；Owner Decision：D-01/D-02/D-03/D-04/D-05/D-06/D-09/D-19 已 `OWNER_DECIDED`（D-04/D-05/D-06 为有条件裁定，D-19 为“由 D-03 覆盖”处置），其余 41 项仍 `PENDING_OWNER`（本行末次更新 2026-11-29，见 §4 变更记录） |
+| 数量 | 49 项；已找到权威来源 49/49；OWNER_DECIDED 8（D-01/D-02/D-03/D-04/D-05/D-06/D-09/D-19）；OPEN 41；NOT_READY 49（`Current Status` 未变，均未达到实施/签署就绪） |
 
 > **边界：** 本表是 Owner 决策支持材料。Agent Recommendation 只供参考；Owner Decision 未填写前不得视为批准。Reviewer 文档复核通过、技术测试通过、PROPOSED 字样均不等于 Owner 已批准。
 
@@ -33,7 +33,7 @@
 | D-03 | 技术 | 首期必需（身份） | MPN 归一化规则 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — A |
 | D-04 | 业务 + 技术 | 首期必需（身份） | 变体/封装/版本是否进入身份键 | B（variant_state 三态） | PROPOSED_NOT_APPROVED | OWNER_DECIDED — B（有条件） |
 | D-05 | 技术 | 首期必需（身份） | 全局 ID 方案 | C | PROPOSED_NOT_APPROVED | OWNER_DECIDED — C（UUIDv7候选，条件依赖D-04） |
-| D-06 | 业务 + 技术 | 首期必需（身份） | 合并/拆分/冲突裁决 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-06 | 业务 + 技术 | 首期必需（身份） | 合并/拆分/冲突裁决 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — B（条件依赖D-21） |
 | D-07 | 数据迁移 | 首期必需（兼容） | 旧 `product_id=prod-doc` 兼容 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-08 | 技术（API） | 首期必需（API） | API 暴露 `pbk1_`/`product_uid` | C | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-09 | 技术（API） | 首期必需（API） | 16 操作/75 矩阵修订范围 | B/C 组合，待契约评审 | PROPOSED_NOT_APPROVED | OWNER_DECIDED — A |
@@ -213,9 +213,10 @@
 | Dependencies | D-05、D-21 |
 | Risks / Open Questions | 裁决人力/时效 |
 | Owner Decision Question | 请 Owner 在以下选项中裁定：A 自动合并；B 人工裁决+谱系+审计；C 不合并；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
-| Owner Decision | PENDING_OWNER |
-| Owner Decision Rationale | （待 Owner 逐项填写） |
-| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+| Owner Decision | OWNER_DECIDED — B（人工裁决+谱系+审计） |
+| DECISION_ID | DEC-20261129-D06 |
+| Owner Decision Rationale | 采纳 B，要求产品身份的合并、拆分及相关冲突裁决均经过人工确认，不允许系统自动改变正式产品身份关系。所有合并、拆分及冲突裁决必须保留完整身份谱系和审计轨迹，包括变更前后的身份记录、来源关系、裁决依据、裁决人、裁决时间及变更结果。不得通过覆盖或删除历史身份记录实现合并或拆分。应具备受控纠错和回滚能力，确保身份关系变更可追溯、可审计。本决定承接 D-05 已裁定的注册表 Surrogate + 自然键方向，不改变既有 Surrogate ID 的稳定性原则。本决定不预设 D-21「正式唯一约束适用状态」的裁定结果；唯一约束的具体适用范围、冲突处理及其与合并/拆分流程的协调机制，待 D-21 闭环后另行确定，不构成对 D-21 任何选项的预先批准。选择 B 是为了优先避免静默错并，保证产品身份关系变更的准确性、可追溯性和可纠正性，接受人工裁决带来的处理成本和时效影响。（原文转录自 Owner 2026-11-29 书面裁定） |
+| Follow-up Action | 本决定仅裁定业务与技术方向，不授权代码实现、数据库建表或迁移、数据库写入、存储操作、Business API 实现或生产操作；S2 `NOT_ISSUED`/B-1 `NOT_GRANTED`/`STORAGE_AUTHORIZATION NOT_GRANTED`/五道 Gate 现状不变；裁定记录见 `reviewer_packets/20261129_OWNER_DECISION_D06/OWNER_DECISION_D06_20261129.md`（复核仓库 commit `4a10d72`）；本行回填时间 2026-11-29。 |
 
 ### D-07 旧 `product_id=prod-doc` 兼容
 
@@ -1175,6 +1176,7 @@
 | 2026-11-29 | D-04 行的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — B（有条件）`，并记录 `DECISION_ID`（`DEC-20261129-D04`）；本次为“有条件”裁定，`variant_key` 具体生成算法待后续另行解决，不等同于完整裁定 | Owner 2026-11-29 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261129_OWNER_DECISION_D04/`（commit `f89a14b`） |
 | 2026-11-29 | D-19 行的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — 由 D-03 覆盖，不单独选择 A/B/C`，并记录 `DECISION_ID`（`DEC-20261129-D19`）；原件核查确认 D-19 与 D-03 为同一问题的重复登记，原始记录保留不删除 | Owner 2026-11-29 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261129_OWNER_DECISION_D19/`（commit `4f93be1`） |
 | 2026-11-29 | D-05 行的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — C（注册表 surrogate+自然键，UUIDv7 候选）`，并记录 `DECISION_ID`（`DEC-20261129-D05`）；本次为“有条件”裁定（D-04 variant_key 未闭环前不得据此签发正式身份），不构成任何存储/实施授权 | Owner 2026-11-29 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261129_OWNER_DECISION_D05/`（commit `2a3edfb`） |
+| 2026-11-29 | D-06 行的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — B（人工裁决+谱系+审计）`，并记录 `DECISION_ID`（`DEC-20261129-D06`）；本次为“有条件”裁定（D-21 正式唯一约束适用状态未闭环前不预设其结果），不构成任何代码实现/建表/迁移/写入/存储/生产操作授权 | Owner 2026-11-29 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261129_OWNER_DECISION_D06/`（commit `4a10d72`） |
 
 ### 本次回填的边界
 
