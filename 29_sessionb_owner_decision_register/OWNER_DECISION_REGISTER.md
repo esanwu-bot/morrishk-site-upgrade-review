@@ -7,8 +7,8 @@
 | 状态 | **OWNER_DECISION_PREPARATION**（不是架构批准、契约冻结或实施授权） |
 | 权威来源 | `08_DECISION_REGISTER.md`（v2.6-R2.2.4，D-01…D-49 主表）；`24_OWNER_SIGNOFF_PACKAGE.md`（v1.1-SIGNOFF-R2.2.10-F，推荐依据/影响） |
 | 基线 | 分支 `docs/sessionb-product-identity-global-id-design`，审核提交 `051cafee6b294988b94775cdcc88c7d467e87a93`，远端 HEAD `bfe5ea753c67f8a97bec524671b48cc5e72ab1b1` |
-| 当前正式状态 | 全部 49 项 `Current Status` 仍为 `PROPOSED_NOT_APPROVED`（规范/架构批准口径不变）；Owner Decision：D-01/D-02/D-03/D-04/D-05/D-06/D-07/D-08/D-09/D-19/D-21/D-22 已 `OWNER_DECIDED`（D-21 使 D-04/D-06 原则层面闭环、D-05 方向继续有效、D-07 部分闭环；D-19 为“由 D-03 覆盖”处置），其余 37 项仍 `PENDING_OWNER`（本行末次更新 2026-11-29，见 §4 变更记录） |
-| 数量 | 49 项；已找到权威来源 49/49；OWNER_DECIDED 12（D-01/D-02/D-03/D-04/D-05/D-06/D-07/D-08/D-09/D-19/D-21/D-22）；OPEN 37；NOT_READY 49（`Current Status` 未变，均未达到实施/签署就绪） |
+| 当前正式状态 | 全部 49 项 `Current Status` 仍为 `PROPOSED_NOT_APPROVED`（规范/架构批准口径不变）；Owner Decision：D-01~D-10/D-19/D-21/D-22 已 `OWNER_DECIDED`（D-04/D-07 各含一份补充裁定，不生成新 `DECISION_ID`；D-19 为“由 D-03 覆盖”处置），其余 36 项仍 `PENDING_OWNER`（本行末次更新 2026-11-29，见 §4 变更记录） |
+| 数量 | 49 项；已找到权威来源 49/49；OWNER_DECIDED 13（D-01~D-10/D-19/D-21/D-22）；OPEN 36；NOT_READY 49（`Current Status` 未变，均未达到实施/签署就绪） |
 
 > **边界：** 本表是 Owner 决策支持材料。Agent Recommendation 只供参考；Owner Decision 未填写前不得视为批准。Reviewer 文档复核通过、技术测试通过、PROPOSED 字样均不等于 Owner 已批准。
 
@@ -37,7 +37,7 @@
 | D-07 | 数据迁移 | 首期必需（兼容） | 旧 `product_id=prod-doc` 兼容 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — B（条件依赖D-21） |
 | D-08 | 技术（API） | 首期必需（API） | API 暴露 `pbk1_`/`product_uid` | C | PROPOSED_NOT_APPROVED | OWNER_DECIDED — C（uid主pbk兼容） |
 | D-09 | 技术（API） | 首期必需（API） | 16 操作/75 矩阵修订范围 | B/C 组合，待契约评审 | PROPOSED_NOT_APPROVED | OWNER_DECIDED — A |
-| D-10 | 数据迁移 | 首期必需（迁移） | 迁移/幂等/并发/回滚 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-10 | 数据迁移 | 首期必需（迁移） | 迁移/幂等/并发/回滚 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — B（分阶段+双读+回滚开关） |
 | D-11 | 业务 | 首期必需（产品） | 多文档/多版本关系 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-12 | 业务 | 首期必需（身份） | 未知/缺失 Brand | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-13 | 业务 | 首期必需（身份） | Brand 别名冲突 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
@@ -170,7 +170,7 @@
 | Owner Decision | OWNER_DECIDED — B（MPN+Brand+variant_key，有条件采用） |
 | DECISION_ID | DEC-20261129-D04 |
 | Owner Decision Rationale | 为什么选 B：1. 避免身份误合并：相同 MPN、相同 Brand，不一定代表封装或版本完全相同，仅用 MPN+Brand 可能把业务上不同的产品变体合并。2. 保留产品关联关系：不同封装可以是不同的产品身份，同时仍关联到同一基础芯片或产品系列。3. 避免过度拆分：全部独立产品缺少合理的产品归属关系，不利于跨文档查询和产品治理。4. 三态设计更稳妥：variant_state 区分已确认/待确认/不适用，避免把 NULL 当成隐含的身份匹配规则。有条件边界：variant_key 的具体生成规则依赖 D-19；D-19 已处理为“由 D-03 覆盖”（见该裁定记录），但 variant_key 算法本身（可验证属性、缺失/冲突/未确认信息处理、避免误合并与误拆分）仍需 D-04 自身范围内另行解决，不因 D-19 的处理而自动确定。（原文转录自 Owner 2026-11-29 书面裁定） |
-| Follow-up Action | 本裁定仅确定身份键结构方向为“MPN+Brand+variant_key”，不确定 variant_key 的完整生成算法；不授权代码实施、数据库创建或写入；不改变 S2 `NOT_ISSUED`/B-1 `NOT_GRANTED`/五道 Gate 现状；裁定记录见 `reviewer_packets/20261129_OWNER_DECISION_D04/OWNER_DECISION_D04_20261129.md`（复核仓库 commit `f89a14b`）；本行回填时间 2026-11-29。 D-21 已裁定（commit `e6d557b`），本项“有条件”依赖在原则层面闭环；variant_key 具体生成算法仍待另行解决。 |
+| Follow-up Action | 本裁定仅确定身份键结构方向为“MPN+Brand+variant_key”，不确定 variant_key 的完整生成算法；不授权代码实施、数据库创建或写入；不改变 S2 `NOT_ISSUED`/B-1 `NOT_GRANTED`/五道 Gate 现状；裁定记录见 `reviewer_packets/20261129_OWNER_DECISION_D04/OWNER_DECISION_D04_20261129.md`（复核仓库 commit `f89a14b`）；本行回填时间 2026-11-29。 D-21 已裁定（commit `e6d557b`），本项“有条件”依赖在原则层面闭环；variant_key 具体生成算法仍待另行解决。 补充裁定（commit `cdddde9`）已确定 Variant 识别治理原则（属性三分类：身份区分属性/描述属性/待确认属性；证据驱动字段来源；CONFIRMED/PENDING/NOT_APPLICABLE 三态语义；Base Product 与 Variant 概念分离），不生成新 DECISION_ID，沿用 `DEC-20261129-D04`；具体属性清单与生成算法仍待技术方案提出，交 Owner 审核。 |
 
 ### D-05 全局 ID 方案
 
@@ -239,7 +239,7 @@
 | Owner Decision | OWNER_DECIDED — B（保留旧ID+新增product_uid+持久化映射表） |
 | DECISION_ID | DEC-20261129-D07 |
 | Owner Decision Rationale | 本次确认正式采纳以下决策方向：1. 保留既有 product_id，不破坏历史产物和现有客户端引用。2. 新增 product_uid，承接 D-05 已裁定的内部 Surrogate ID 方向。3. 通过持久化映射维护新旧 ID 对应关系，保证历史可追溯。4. 映射冲突、身份不确定时不得静默建立正式映射。5. 映射修正保留历史记录和审计轨迹。6. 数据库约束、迁移策略、映射唯一性及异常处理细节，留待 D-21 和后续契约设计确定。（原文转录自 Owner 2026-11-29 书面裁定） |
-| Follow-up Action | 本裁定不授权代码实现、建表、DDL、数据迁移或数据库写入；`STORAGE_AUTHORIZATION` 继续 `NOT_GRANTED`；不改变 S2 `NOT_ISSUED`/B-1 `NOT_GRANTED`/五道 Gate 现状；裁定记录见 `reviewer_packets/20261129_OWNER_DECISION_D07/OWNER_DECISION_D07_20261129.md`（复核仓库 commit `ba22e78`）；本行回填时间 2026-11-29。 D-21 已裁定（commit `e6d557b`），本项“部分闭环”：旧ID映射的唯一性/历史版本/纠错规则仍需单独定义，尚未完全解决。 |
+| Follow-up Action | 本裁定不授权代码实现、建表、DDL、数据迁移或数据库写入；`STORAGE_AUTHORIZATION` 继续 `NOT_GRANTED`；不改变 S2 `NOT_ISSUED`/B-1 `NOT_GRANTED`/五道 Gate 现状；裁定记录见 `reviewer_packets/20261129_OWNER_DECISION_D07/OWNER_DECISION_D07_20261129.md`（复核仓库 commit `ba22e78`）；本行回填时间 2026-11-29。 D-21 已裁定（commit `e6d557b`），本项“部分闭环”：旧ID映射的唯一性/历史版本/纠错规则仍需单独定义，尚未完全解决。 补充裁定（commit `bc4c4e2`）已确定映射治理规则（旧ID→UID 单值解析；UID←旧ID 多对一，支持合并；拆分场景区分"解析映射"与"身份谱系"，无法确定唯一目标时标记 AMBIGUOUS，不得任意选择；纠错须人工裁决+保留原映射/依据/操作者/时间；不得静默覆盖或删除历史），不生成新 DECISION_ID，沿用 `DEC-20261129-D07`；D-07 状态更新为"原则+映射治理规则均闭环，数据库约束/迁移策略/并发处理等实施细节仍待定"。 |
 
 ### D-08 API 暴露 `pbk1_`/`product_uid`
 
@@ -305,9 +305,10 @@
 | Dependencies | D-07、D-08、D-09 |
 | Risks / Open Questions | 迁移窗口/一致性 |
 | Owner Decision Question | 请 Owner 在以下选项中裁定：A 一次性迁移；B 分阶段+双读+回滚开关；C 不迁移；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
-| Owner Decision | PENDING_OWNER |
-| Owner Decision Rationale | （待 Owner 逐项填写） |
-| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+| Owner Decision | OWNER_DECIDED — B（分阶段迁移+双读验证+回滚开关） |
+| DECISION_ID | DEC-20261129-D10 |
+| Owner Decision Rationale | 采纳分阶段迁移、双读一致性验证及回滚开关的方向，以降低身份数据迁移对数据库、API 和现有客户端的生产风险。迁移过程应明确各阶段的写入权威、幂等机制、并发冲突处理、数据一致性验收标准和回滚条件。双读用于验证新旧数据路径的一致性，不构成双写授权。身份映射不确定或处于 AMBIGUOUS 状态的数据不得自动迁移为确定映射。具体迁移窗口、事务边界、数据结构、回滚机制及执行步骤留待后续契约设计与验证。五项补充约束：1. 分阶段迁移须有明确进入条件和验收标准。2. 双读验证不等于允许无约束双写。3. 每阶段须有单一写入权威。4. 幂等与并发冲突须可检测可恢复，不得静默覆盖。5. 回滚开关须明确触发条件及回滚后读写路径，不能把配置开关等同于完成数据回滚。（原文转录自 Owner 2026-11-29 书面裁定） |
+| Follow-up Action | 本裁定仅确定迁移治理方向，不批准数据库DDL/迁移、不批准新旧系统双写、不批准 API 实现或 Contract Freeze、不批准生产切换或回滚操作；AMBIGUOUS 映射（见D-07补充裁定）与 D-22 待确认候选不得自动迁移为正式身份；不改变 S2 `NOT_ISSUED`/B-1 `NOT_GRANTED`/`STORAGE_AUTHORIZATION NOT_GRANTED`/五道 Gate 现状；裁定记录见 `reviewer_packets/20261129_OWNER_DECISION_D10/OWNER_DECISION_D10_20261129.md`（复核仓库 commit `5ad583d`）；本行回填时间 2026-11-29。 |
 
 ### D-11 多文档/多版本关系
 
@@ -1185,6 +1186,8 @@
 | 2026-11-29 | D-21 行的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — B（仅CONFIRMED+ACTIVE占唯一键）`，并记录 `DECISION_ID`（`DEC-20261129-D21`）；本次裁定使 D-04/D-06 的“有条件”依赖在原则层面闭环，D-05 方向继续有效，D-07 部分闭环（旧ID映射唯一性/历史版本/纠错规则仍待单独定义）；同步更新 D-04/D-06/D-07 的 Follow-up Action；不预设 DDL/索引/分表具体实现，不授权代码实现/建表/迁移/写入 | Owner 2026-11-29 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261129_OWNER_DECISION_D21/`（commit `e6d557b`） |
 | 2026-11-29 | D-22 行的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — B（独立待确认队列）`，并记录 `DECISION_ID`（`DEC-20261129-D22`）；承接 D-05/D-21 方向，PENDING_* 不生成正式 uid/pbk1 | Owner 2026-11-29 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261129_OWNER_DECISION_D22/`（commit `b5e4357`） |
 | 2026-11-29 | D-08 行的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — C（双字段，uid主pbk1兼容）`，并记录 `DECISION_ID`（`DEC-20261129-D08`）；不构成 Business API 实现授权，不代表 D-07 旧ID映射细节已闭环 | Owner 2026-11-29 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261129_OWNER_DECISION_D08/`（commit `b5e4357`） |
+| 2026-11-29 | D-10 行的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — B（分阶段+双读+回滚开关）`，并记录 `DECISION_ID`（`DEC-20261129-D10`）；不批准DDL/迁移/双写/API实现/Contract Freeze/生产切换或回滚操作 | Owner 2026-11-29 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261129_OWNER_DECISION_D10/`（commit `5ad583d`） |
+| 2026-11-29 | D-04/D-07 的 `Follow-up Action` 追加各自补充裁定摘要（Variant识别治理原则/旧ID映射治理规则），均不生成新 `DECISION_ID`，沿用原编号 `DEC-20261129-D04`/`DEC-20261129-D07` | Owner 2026-11-29 书面裁定（对话记录）；补充裁定记录：`reviewer_packets/20261129_OWNER_DECISION_D04_SUPPLEMENT/`（commit `cdddde9`）、`reviewer_packets/20261129_OWNER_DECISION_D07_SUPPLEMENT/`（commit `bc4c4e2`） |
 
 ### 本次回填的边界
 
