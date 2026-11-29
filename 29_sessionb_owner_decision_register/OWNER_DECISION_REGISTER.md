@@ -7,8 +7,8 @@
 | 状态 | **OWNER_DECISION_PREPARATION**（不是架构批准、契约冻结或实施授权） |
 | 权威来源 | `08_DECISION_REGISTER.md`（v2.6-R2.2.4，D-01…D-49 主表）；`24_OWNER_SIGNOFF_PACKAGE.md`（v1.1-SIGNOFF-R2.2.10-F，推荐依据/影响） |
 | 基线 | 分支 `docs/sessionb-product-identity-global-id-design`，审核提交 `051cafee6b294988b94775cdcc88c7d467e87a93`，远端 HEAD `bfe5ea753c67f8a97bec524671b48cc5e72ab1b1` |
-| 当前正式状态 | 全部 49 项 `Current Status` 仍为 `PROPOSED_NOT_APPROVED`（规范/架构批准口径不变）；Owner Decision：D-01/D-02/D-03/D-09 已 `OWNER_DECIDED`，其余 45 项仍 `PENDING_OWNER`（本行末次更新 2026-11-29，见 §4 变更记录） |
-| 数量 | 49 项；已找到权威来源 49/49；OWNER_DECIDED 4（D-01/D-02/D-03/D-09）；OPEN 45；NOT_READY 49（`Current Status` 未变，均未达到实施/签署就绪） |
+| 当前正式状态 | 全部 49 项 `Current Status` 仍为 `PROPOSED_NOT_APPROVED`（规范/架构批准口径不变）；Owner Decision：D-01/D-02/D-03/D-04/D-09/D-19 已 `OWNER_DECIDED`（D-04 为有条件裁定，D-19 为“由 D-03 覆盖”处置），其余 43 项仍 `PENDING_OWNER`（本行末次更新 2026-11-29，见 §4 变更记录） |
+| 数量 | 49 项；已找到权威来源 49/49；OWNER_DECIDED 6（D-01/D-02/D-03/D-04/D-09/D-19）；OPEN 43；NOT_READY 49（`Current Status` 未变，均未达到实施/签署就绪） |
 
 > **边界：** 本表是 Owner 决策支持材料。Agent Recommendation 只供参考；Owner Decision 未填写前不得视为批准。Reviewer 文档复核通过、技术测试通过、PROPOSED 字样均不等于 Owner 已批准。
 
@@ -31,7 +31,7 @@
 | D-01 | 业务 | 首期必需（身份） | Brand 权威来源与注册表 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — B |
 | D-02 | 业务 + 技术 | 首期必需（身份） | Brand 规范化/别名/合并/更名 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — B |
 | D-03 | 技术 | 首期必需（身份） | MPN 归一化规则 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — A |
-| D-04 | 业务 + 技术 | 首期必需（身份） | 变体/封装/版本是否进入身份键 | B（variant_state 三态） | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-04 | 业务 + 技术 | 首期必需（身份） | 变体/封装/版本是否进入身份键 | B（variant_state 三态） | PROPOSED_NOT_APPROVED | OWNER_DECIDED — B（有条件） |
 | D-05 | 技术 | 首期必需（身份） | 全局 ID 方案 | C | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-06 | 业务 + 技术 | 首期必需（身份） | 合并/拆分/冲突裁决 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-07 | 数据迁移 | 首期必需（兼容） | 旧 `product_id=prod-doc` 兼容 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
@@ -46,7 +46,7 @@
 | D-16 | 安全/租户隔离 | 首期必需（身份） | Brand Alias 作用域 | C | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-17 | 业务 | 首期必需（身份） | Brand Alias 冲突/历史名 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-18 | 技术 | 首期必需（身份） | Brand/MPN Alias 是否共用注册表 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
-| D-19 | 技术 | 首期必需（身份） | MPN Profile 治理 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-19 | 技术 | 首期必需（身份） | MPN Profile 治理 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — 由 D-03 覆盖 |
 | D-20 | 技术 + 业务 | 首期必需（身份） | 低置信度 MPN 能否正式确认 | C | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-21 | 技术（DB） | 首期必需（DB） | 正式唯一约束适用状态 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-22 | 技术（DB） | 首期必需（DB） | PENDING_* 键隔离 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
@@ -167,9 +167,10 @@
 | Dependencies | D-03、D-19 |
 | Risks / Open Questions | 变体定义不清导致边界争议 |
 | Owner Decision Question | 请 Owner 在以下选项中裁定：A 仅 MPN+Brand；B +variant_key；C 全部独立产品；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
-| Owner Decision | PENDING_OWNER |
-| Owner Decision Rationale | （待 Owner 逐项填写） |
-| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+| Owner Decision | OWNER_DECIDED — B（MPN+Brand+variant_key，有条件采用） |
+| DECISION_ID | DEC-20261129-D04 |
+| Owner Decision Rationale | 为什么选 B：1. 避免身份误合并：相同 MPN、相同 Brand，不一定代表封装或版本完全相同，仅用 MPN+Brand 可能把业务上不同的产品变体合并。2. 保留产品关联关系：不同封装可以是不同的产品身份，同时仍关联到同一基础芯片或产品系列。3. 避免过度拆分：全部独立产品缺少合理的产品归属关系，不利于跨文档查询和产品治理。4. 三态设计更稳妥：variant_state 区分已确认/待确认/不适用，避免把 NULL 当成隐含的身份匹配规则。有条件边界：variant_key 的具体生成规则依赖 D-19；D-19 已处理为“由 D-03 覆盖”（见该裁定记录），但 variant_key 算法本身（可验证属性、缺失/冲突/未确认信息处理、避免误合并与误拆分）仍需 D-04 自身范围内另行解决，不因 D-19 的处理而自动确定。（原文转录自 Owner 2026-11-29 书面裁定） |
+| Follow-up Action | 本裁定仅确定身份键结构方向为“MPN+Brand+variant_key”，不确定 variant_key 的完整生成算法；不授权代码实施、数据库创建或写入；不改变 S2 `NOT_ISSUED`/B-1 `NOT_GRANTED`/五道 Gate 现状；裁定记录见 `reviewer_packets/20261129_OWNER_DECISION_D04/OWNER_DECISION_D04_20261129.md`（复核仓库 commit `f89a14b`）；本行回填时间 2026-11-29。 |
 
 ### D-05 全局 ID 方案
 
@@ -498,9 +499,10 @@
 | Dependencies | D-03 |
 | Risks / Open Questions | Profile 维护/版本升级 |
 | Owner Decision Question | 请 Owner 在以下选项中裁定：A 单全局规则；B 通用+按 Brand/厂商 Profile+版本；C 全人工；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
-| Owner Decision | PENDING_OWNER |
-| Owner Decision Rationale | （待 Owner 逐项填写） |
-| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+| Owner Decision | OWNER_DECIDED — 由 D-03 覆盖，不单独选择 A/B/C |
+| DECISION_ID | DEC-20261129-D19 |
+| Owner Decision Rationale | 原件核查结论：核对 `08_DECISION_REGISTER.md` §2.4 第41行与 `24_OWNER_SIGNOFF_PACKAGE.md` §2.7第150行/§4签署栏（D-19行为空白，从未签署）后确认，两份原始来源文件均未发现 Profile 创建、审批、停用、例外等独立治理条款，D-19 的全部内容即为 A/B/C 三选一，与 D-03（MPN 归一化规则）为同一问题的重复登记。结合 D-03=A 的裁定（当前采用 B5 v0.8.1 单一全局规则，不引入厂商 Profile 层），处理为：1. 不再要求 Owner 对 D-19 重复选择 A/B/C。2. 保留 D-19 原始记录、来源和依赖关系，不删除历史记录。3. 记录 D-03 的裁定及其 commit `c782256`，作为 D-19 当前处理依据。4. 未来若提出厂商 Profile，须作为新的独立决策重新提交，不自动恢复 D-19 的 B 选项。5. 不改变 D-04 的其他前置条件，不产生代码、数据库或 S2 实施授权。（原文转录自 Owner 2026-11-29 书面裁定） |
+| Follow-up Action | D-19 原始内容（选项/依赖/风险）保留不删除；D-19 不再阻塞 D-04，但 D-04 的 variant_key 具体算法（可验证属性/缺失冲突处理/避免误合并误拆分）仍需 D-04 自身范围内另行解决，不因本次处理自动确定；不授权代码实施、数据库创建或写入；不改变 S2 `NOT_ISSUED`/B-1 `NOT_GRANTED`/五道 Gate 现状；裁定记录见 `reviewer_packets/20261129_OWNER_DECISION_D19/OWNER_DECISION_D19_20261129.md`（复核仓库 commit `4f93be1`）；本行回填时间 2026-11-29。 |
 
 ### D-20 低置信度 MPN 能否正式确认
 
@@ -1169,6 +1171,8 @@
 |---|---|---|
 | 2026-11-29 | D-01/D-02/D-03 三行的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED`，并记录裁定结果、`DECISION_ID`（`DEC-20261129-D01/D02/D03`）、`Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新 | Owner 2026-11-29 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261129_OWNER_DECISION_D01/`（commit `47bc6f9`）、`20261129_OWNER_DECISION_D02/`（commit `88beb6d`）、`20261129_OWNER_DECISION_D03/`（commit `c782256`） |
 | 2026-11-29 | D-09 行的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED`，并记录裁定结果、`DECISION_ID`（`DEC-20261129-D09`）、`Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新。注：此 D-09 为本登记表自身编号，与审计决策卡体系中另一个同编号项无关，详见该裁定记录 §0 的命名澄清 | Owner 2026-11-29 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261129_OWNER_DECISION_D09/`（commit `cac3f9e`） |
+| 2026-11-29 | D-04 行的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — B（有条件）`，并记录 `DECISION_ID`（`DEC-20261129-D04`）；本次为“有条件”裁定，`variant_key` 具体生成算法待后续另行解决，不等同于完整裁定 | Owner 2026-11-29 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261129_OWNER_DECISION_D04/`（commit `f89a14b`） |
+| 2026-11-29 | D-19 行的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — 由 D-03 覆盖，不单独选择 A/B/C`，并记录 `DECISION_ID`（`DEC-20261129-D19`）；原件核查确认 D-19 与 D-03 为同一问题的重复登记，原始记录保留不删除 | Owner 2026-11-29 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261129_OWNER_DECISION_D19/`（commit `4f93be1`） |
 
 ### 本次回填的边界
 
