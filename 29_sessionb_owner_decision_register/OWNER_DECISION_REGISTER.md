@@ -1,0 +1,1177 @@
+# D-01 至 D-49 Owner Decision Register
+| 项 | 值 |
+|---|---|
+| 文档编号 | MRH-DSBIT-SESSIONB-ODR-001 |
+| 版本 | v1.0-OWNER-DECISION-PREP |
+| 日期 | 2026-11-25 |
+| 状态 | **OWNER_DECISION_PREPARATION**（不是架构批准、契约冻结或实施授权） |
+| 权威来源 | `08_DECISION_REGISTER.md`（v2.6-R2.2.4，D-01…D-49 主表）；`24_OWNER_SIGNOFF_PACKAGE.md`（v1.1-SIGNOFF-R2.2.10-F，推荐依据/影响） |
+| 基线 | 分支 `docs/sessionb-product-identity-global-id-design`，审核提交 `051cafee6b294988b94775cdcc88c7d467e87a93`，远端 HEAD `bfe5ea753c67f8a97bec524671b48cc5e72ab1b1` |
+| 当前正式状态 | 全部 49 项 `Current Status` 仍为 `PROPOSED_NOT_APPROVED`（规范/架构批准口径不变）；Owner Decision：D-01/D-02/D-03 已 `OWNER_DECIDED`，其余 46 项仍 `PENDING_OWNER`（本行末次更新 2026-11-29，见 §4 变更记录） |
+| 数量 | 49 项；已找到权威来源 49/49；OWNER_DECIDED 3（D-01/D-02/D-03）；OPEN 46；NOT_READY 49（`Current Status` 未变，均未达到实施/签署就绪） |
+
+> **边界：** 本表是 Owner 决策支持材料。Agent Recommendation 只供参考；Owner Decision 未填写前不得视为批准。Reviewer 文档复核通过、技术测试通过、PROPOSED 字样均不等于 Owner 已批准。
+
+## 1. 来源与状态口径
+
+| 项 | 说明 |
+|---|---|
+| 主来源 | `08_DECISION_REGISTER.md` §1、§1.1、§1.2、§1.2.1、§1.3、§1.4、§3 |
+| 辅助来源 | `24_OWNER_SIGNOFF_PACKAGE.md` §2.1–§2.7；`03/04/06/07/10` 为实现/契约/测试影响依据 |
+| 版本冲突 | 未发现；08 与 24 的 49 项推荐逐项一致（程序比对 49/49） |
+| 主来源优先级 | 决策原文/选项以 08 为准；24 用于推荐依据、影响范围与签署上下文 |
+| 当前状态 | `PROPOSED_NOT_APPROVED`（沿用仓库正式状态） |
+| Owner Decision | `PENDING_OWNER`（未裁定）；不使用 `OWNER_DECIDED` 除非 Owner 明确书面裁定 |
+| OPEN / NOT_READY | 49 项均未 Owner 裁定（OPEN）；49 项均未达到实施/签署就绪（NOT_READY），因为 Owner 决定与实现级证据仍缺 |
+
+## 2. 决策总表
+
+| ID | 类别 | 首期分类 | 原始决策问题 | Agent 推荐 | 当前状态 | Owner Decision |
+|---|---|---|---|---|---|---|
+| D-01 | 业务 | 首期必需（身份） | Brand 权威来源与注册表 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — B |
+| D-02 | 业务 + 技术 | 首期必需（身份） | Brand 规范化/别名/合并/更名 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — B |
+| D-03 | 技术 | 首期必需（身份） | MPN 归一化规则 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — A |
+| D-04 | 业务 + 技术 | 首期必需（身份） | 变体/封装/版本是否进入身份键 | B（variant_state 三态） | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-05 | 技术 | 首期必需（身份） | 全局 ID 方案 | C | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-06 | 业务 + 技术 | 首期必需（身份） | 合并/拆分/冲突裁决 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-07 | 数据迁移 | 首期必需（兼容） | 旧 `product_id=prod-doc` 兼容 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-08 | 技术（API） | 首期必需（API） | API 暴露 `pbk1_`/`product_uid` | C | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-09 | 技术（API） | 首期必需（API） | 16 操作/75 矩阵修订范围 | B/C 组合，待契约评审 | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-10 | 数据迁移 | 首期必需（迁移） | 迁移/幂等/并发/回滚 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-11 | 业务 | 首期必需（产品） | 多文档/多版本关系 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-12 | 业务 | 首期必需（身份） | 未知/缺失 Brand | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-13 | 业务 | 首期必需（身份） | Brand 别名冲突 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-14 | 业务 | 首期必需（身份） | 身份数据来源优先级 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-15 | 安全/治理 | 首期必需（治理） | 审计与审批角色 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-16 | 安全/租户隔离 | 首期必需（身份） | Brand Alias 作用域 | C | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-17 | 业务 | 首期必需（身份） | Brand Alias 冲突/历史名 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-18 | 技术 | 首期必需（身份） | Brand/MPN Alias 是否共用注册表 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-19 | 技术 | 首期必需（身份） | MPN Profile 治理 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-20 | 技术 + 业务 | 首期必需（身份） | 低置信度 MPN 能否正式确认 | C | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-21 | 技术（DB） | 首期必需（DB） | 正式唯一约束适用状态 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-22 | 技术（DB） | 首期必需（DB） | PENDING_* 键隔离 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-23 | 数据迁移 | 首期必需（兼容） | 合并/拆分/normalizer 历史键 | C | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-24 | 安全/租户隔离 | 首期必需（访问） | 全局产品跨租户共享 | C | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-25 | 安全/租户隔离 | 首期必需（tenant-only） | Tenant/Organization/ACL 模型 | A（Organization 延后） | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-26 | 安全/租户隔离 | 首期必需（私有数据） | 私有 PDF/解析/证据边界 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-27 | 安全/租户隔离 | 首期必需（治理） | 客户确认与全局治理 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-28 | 安全 | 首期必需（API） | 404/403 存在性泄露策略 | C（需安全评审） | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-29 | 业务 + 技术 | 首期必需（策略） | 单租户假设 | C（Morrishk-first） | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-30 | 安全/租户隔离 | 首期必需（授权） | OAuth Scope 与 Tenant ACL 组合 | C（四因子） | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-31 | 安全/租户隔离 | 首期必需 | Tenant/Site/OAuth Client 首期边界 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-32 | 安全/租户隔离 | 首期必需 | Site-to-Tenant Binding 与 OAuth Client 绑定 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-33 | 安全/租户隔离 | 首期必需 | Tenant Product Access 模型与访问级别 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-34 | 安全/租户隔离 | 首期必需 | Resource Access Policy 与 allow/deny 语义 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-35 | 业务 + 架构 | 明确延后 | Organization Tree | A | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-36 | 安全/架构 | 明确延后 | 复杂权限继承（角色/策略树） | A | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-37 | 商业/架构 | 明确延后 | 计费/订阅 | A（外部系统另行评估） | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-38 | 安全/租户隔离 | 明确延后 | 跨租户协作/共享 | A | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-39 | 架构 | 架构预留（多 Site 不启用） | 多 Site 运营 | C | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-40 | 安全/运维 | 架构预留（仅自有 client） | 第三方 OAuth Client / 多客户端治理 | A（C 为预留方向） | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-41 | 业务 + 治理 | 首期必需（治理） | Tenant Assertion 模型与首期 Morrishk 可提交范围 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-42 | 安全/治理 | 首期必需（治理） | Global Identity Adjudication 角色、执行/批准分离与首期承担方 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-43 | 安全/租户隔离 | 首期必需（归属） | Global/Tenant/Site 三类归属与全局审计归属 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-44 | 技术（DB） | 首期必需（身份） | Brand Alias / MPN Alias 唯一约束与有效期 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-45 | 安全/租户隔离 | 首期必需（授权） | OAuth Token 可信上下文与 Client/Site 状态变化处理 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-46 | 安全/租户隔离 | 首期必需（证据） | 首期 Evidence visibility 范围 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-47 | 安全/治理 | 首期必需（身份） | 稳定主体标识与角色域互斥 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-48 | 安全/治理 | 首期必需（审批） | 审批状态字段一致性与两阶段事务 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-49 | 安全/治理 | 首期必需（身份写入） | Global Product 唯一写入入口 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+
+## 3. 逐项登记
+
+### D-01 Brand 权威来源与注册表
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-01 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1 决策总表；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-01；`01`） |
+| Original Decision Text | Brand 权威来源与注册表 |
+| Topic / Category | 业务；首期必需（身份） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 自由文本；B 注册表+别名+证据；C 直接用 PDF metadata |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 08：可追溯、可合并、可审计；24 §2.7：注册表+别名+证据可追溯、可合并、可审计（出处：`08` D-01；`01`）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：Brand/产品/API。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-14 |
+| Risks / Open Questions | 需要治理与人工维护 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 自由文本；B 注册表+别名+证据；C 直接用 PDF metadata；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | OWNER_DECIDED — B（注册表+别名+证据） |
+| DECISION_ID | DEC-20261129-D01 |
+| Owner Decision Rationale | 裁定原则：1. Brand 注册表作为权威来源。2. PDF 文本及 PDF metadata 仅作为输入证据，不直接构成可信 Brand。3. 别名映射必须有可追溯依据，不允许仅凭字符串相似度自动合并。4. 未登记、证据不足或存在冲突的 Brand 保持未验证状态，不得据此确认 Product Identity。5. 初期注册表覆盖率不足可以接受，不得为提高覆盖率而降低可信判定标准。（原文转录自 Owner 2026-11-29 书面裁定） |
+| Follow-up Action | 本裁定仅解决 D-01 业务方向，不授权代码实施、数据库创建或写入，不改变 S2 `NOT_ISSUED`/B-1 `NOT_GRANTED`/五道 Gate 现状；裁定记录见 `reviewer_packets/20261129_OWNER_DECISION_D01/OWNER_DECISION_D01_20261129.md`（复核仓库 commit `47bc6f9`）；本行回填时间 2026-11-29。 |
+
+### D-02 Brand 规范化/别名/合并/更名
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-02 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1 决策总表；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-02；`01`） |
+| Original Decision Text | Brand 规范化/别名/合并/更名 |
+| Topic / Category | 业务 + 技术；首期必需（身份） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 简单大写去空格；B 注册表别名+更名映射；C 全人工 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 08：解决 TI/Texas Instruments 等；保留历史；24 §2.7：别名/更名映射解决同义与历史名（出处：`08` D-02；`01`）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：Brand 键、产品合并。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-01 |
+| Risks / Open Questions | 别名冲突/治理成本 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 简单大写去空格；B 注册表别名+更名映射；C 全人工；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | OWNER_DECIDED — B（注册表别名+更名映射） |
+| DECISION_ID | DEC-20261129-D02 |
+| Owner Decision Rationale | 本次 Owner 决策范围：采用 Brand 注册表别名及更名映射机制；已批准的别名映射可以用于自动归一；新别名、映射冲突及证据不足的情况进入人工审核；保留历史名称及映射依据，不因更名覆盖历史记录；禁止仅凭字符串相似度自动合并不同 Brand。（原文转录自 Owner 2026-11-29 书面裁定） |
+| Follow-up Action | 本裁定仅解决 D-02 业务方向，不代表代码实现、建表、数据库写入或存储授权，不改变 S2 `NOT_ISSUED`/B-1 `NOT_GRANTED`/其他未决授权状态；裁定记录见 `reviewer_packets/20261129_OWNER_DECISION_D02/OWNER_DECISION_D02_20261129.md`（复核仓库 commit `88beb6d`）；本行回填时间 2026-11-29。 |
+
+### D-03 MPN 归一化规则
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-03 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1 决策总表；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-03；`02`） |
+| Original Decision Text | MPN 归一化规则 |
+| Topic / Category | 技术；首期必需（身份） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 单一全局规则；B 通用+按 Brand/厂商 profile+版本；C 全人工 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 08：厂商差异大；可测试/可复算；24 §2.7：厂商差异需 profile 版本化，可测试复算（出处：`08` D-03；`02`）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：MPN 键、身份、API。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-02 |
+| Risks / Open Questions | profile 维护；规则版本迁移 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 单一全局规则；B 通用+按 Brand/厂商 profile+版本；C 全人工；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | OWNER_DECIDED — A（单一全局规则，确认 B5 v0.8.1 已足够） |
+| DECISION_ID | DEC-20261129-D03 |
+| Owner Decision Rationale | 为什么选 A：1. 保持已冻结规则的一致性：避免 Product Identity 再建立一套与 B5 不一致的基础归一化规则。2. 降低实现复杂度：直接复用已有规范，不必在第一阶段引入厂商规则库及其维护机制。3. 避免过早引入厂商特例：目前没有充分依据证明必须为每个厂商建立独立规则。4. 保留后续扩展空间：如果真实数据证明某些厂商存在业务编码差异，再提出独立的厂商扩展规则，经过 Owner 决策后纳入。（原文转录自 Owner 2026-11-29 书面裁定） |
+| Follow-up Action | 本裁定确认 B5 v0.8.1（commit `f469e1d`，算法版本 `b5-min-v0.2`）即为 MPN 归一化的完整规则，不引入厂商 profile 层；不构成对 B5 冻结状态的修改，不构成对厂商差异问题的永久封闭（未来可依据真实数据另行提出并经 Owner 重新裁定）；不授权代码实施、数据库创建或写入；不改变 S2 `NOT_ISSUED`/B-1 `NOT_GRANTED`/五道 Gate 现状；裁定记录见 `reviewer_packets/20261129_OWNER_DECISION_D03/OWNER_DECISION_D03_20261129.md`（复核仓库 commit `c782256`）；本行回填时间 2026-11-29。 |
+
+### D-04 变体/封装/版本是否进入身份键
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-04 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1 决策总表；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-04；`03` §3.1） |
+| Original Decision Text | 变体/封装/版本是否进入身份键 |
+| Topic / Category | 业务 + 技术；首期必需（身份） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 仅 MPN+Brand；B +variant_key；C 全部独立产品 |
+| Agent Recommendation | B（variant_state 三态）（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 08：避免变体误合并/误拆分；禁止 NULL 语义；24 §2.7：variant_state 三态避免变体误合并/误拆分（出处：`08` D-04；`03` §3.1）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：自然键/产品数/API。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-03、D-19 |
+| Risks / Open Questions | 变体定义不清导致边界争议 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 仅 MPN+Brand；B +variant_key；C 全部独立产品；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-05 全局 ID 方案
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-05 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1 决策总表；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-05；`04`） |
+| Original Decision Text | 全局 ID 方案 |
+| Topic / Category | 技术；首期必需（身份） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 自然键直接作主键；B 内容哈希；C 注册表 surrogate+自然键；D 旧自增 ID |
+| Agent Recommendation | C（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 08：稳定、可合并/拆分/审计；24 §2.7：surrogate 稳定，支持合并/拆分/审计（出处：`08` D-05；`04`）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；DDL/约束/迁移/并发验证（V-71…V-107 未执行）；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：全局 ID/DB/API。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-04 |
+| Risks / Open Questions | 需要注册表/迁移 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 自然键直接作主键；B 内容哈希；C 注册表 surrogate+自然键；D 旧自增 ID；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-06 合并/拆分/冲突裁决
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-06 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1 决策总表；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-06；`04` §6） |
+| Original Decision Text | 合并/拆分/冲突裁决 |
+| Topic / Category | 业务 + 技术；首期必需（身份） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 自动合并；B 人工裁决+谱系+审计；C 不合并 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 08：避免静默错并；可回滚；24 §2.7：人工裁决+谱系+审计，避免静默错并（出处：`08` D-06；`04` §6）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：产品身份/审计。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-05、D-21 |
+| Risks / Open Questions | 裁决人力/时效 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 自动合并；B 人工裁决+谱系+审计；C 不合并；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-07 旧 `product_id=prod-doc` 兼容
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-07 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1 决策总表；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-07；`05`） |
+| Original Decision Text | 旧 `product_id=prod-doc` 兼容 |
+| Topic / Category | 数据迁移；首期必需（兼容） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 破坏性替换；B 保留旧 ID+新增 product_uid+映射；C 仅视图层 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 08：兼容旧产物/客户端、可回滚；24 §2.7：保留旧 ID+新增 uid+映射，兼容且可回滚（出处：`08` D-07；`05`）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：Parser/Repository/API。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-05、D-06 |
+| Risks / Open Questions | 双读/迁移复杂度 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 破坏性替换；B 保留旧 ID+新增 product_uid+映射；C 仅视图层；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-08 API 暴露 `pbk1_`/`product_uid`
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-08 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1 决策总表；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-08；`06` §1） |
+| Original Decision Text | API 暴露 `pbk1_`/`product_uid` |
+| Topic / Category | 技术（API）；首期必需（API） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 仅 pbk1；B 仅 uid；C 双字段（uid 主、pbk 兼容） |
+| Agent Recommendation | C（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 08：稳定主键+自然键兼容；24 §2.7：uid 主、pbk 兼容，稳定主键与自然键并存（出处：`08` D-08；`06` §1）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：16 操作/75 矩阵。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-07 |
+| Risks / Open Questions | DTO/路径变更；不兼容风险 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 仅 pbk1；B 仅 uid；C 双字段（uid 主、pbk 兼容）；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-09 16 操作/75 矩阵修订范围
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-09 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1 决策总表；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-09；`06` §9） |
+| Original Decision Text | 16 操作/75 矩阵修订范围 |
+| Topic / Category | 技术（API）；首期必需（API） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 不改路径；B 改路径参数；C 新增身份管理操作 |
+| Agent Recommendation | B/C 组合，待契约评审（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 08：身份语义需显式；24 §2.7：身份语义需显式，路径/DTO 需契约评审（出处：`08` D-09；`06` §9）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：OpenAPI/75 矩阵。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-08 |
+| Risks / Open Questions | 契约线形变更/版本化 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 不改路径；B 改路径参数；C 新增身份管理操作；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-10 迁移/幂等/并发/回滚
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-10 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1 决策总表；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-10；`05` §6-§8） |
+| Original Decision Text | 迁移/幂等/并发/回滚 |
+| Topic / Category | 数据迁移；首期必需（迁移） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 一次性迁移；B 分阶段+双读+回滚开关；C 不迁移 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 08：降低生产风险；24 §2.7：分阶段+双读+回滚开关降低生产风险（出处：`08` D-10；`05` §6-§8）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：DB/API/运维。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-07、D-08、D-09 |
+| Risks / Open Questions | 迁移窗口/一致性 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 一次性迁移；B 分阶段+双读+回滚开关；C 不迁移；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-11 多文档/多版本关系
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-11 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1 决策总表；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-11；`03` §6） |
+| Original Decision Text | 多文档/多版本关系 |
+| Topic / Category | 业务；首期必需（产品） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 一产品一文档；B 产品多文档+版本关系；C 每版本独立产品 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 08：同产品多 datasheet 是常态；24 §2.7：同产品多 datasheet 是常态（出处：`08` D-11；`03` §6）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：产品/文档/API。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-05 |
+| Risks / Open Questions | 版本语义/排序 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 一产品一文档；B 产品多文档+版本关系；C 每版本独立产品；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-12 未知/缺失 Brand
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-12 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1 决策总表；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-12；`01` §5） |
+| Original Decision Text | 未知/缺失 Brand |
+| Topic / Category | 业务；首期必需（身份） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 拒绝；B PENDING_BRAND；C 归入 UNKNOWN 产品 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 08：不丢数据、不误合并；24 §2.7：未知 Brand 不丢数据、不误合并（出处：`08` D-12；`01` §5）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：身份状态/API。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-01 |
+| Risks / Open Questions | 待确认队列积压 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 拒绝；B PENDING_BRAND；C 归入 UNKNOWN 产品；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-13 Brand 别名冲突
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-13 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1 决策总表；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-13；`01` §6） |
+| Original Decision Text | Brand 别名冲突 |
+| Topic / Category | 业务；首期必需（身份） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 后写覆盖；B 冲突挂起+人工裁决；C 取最高频 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 08：避免静默错并；24 §2.7：别名冲突人工裁决，避免静默错并（出处：`08` D-13；`01` §6）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：Brand/产品。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-02 |
+| Risks / Open Questions | 裁决时效 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 后写覆盖；B 冲突挂起+人工裁决；C 取最高频；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-14 身份数据来源优先级
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-14 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1 决策总表；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-14；`01` §7） |
+| Original Decision Text | 身份数据来源优先级 |
+| Topic / Category | 业务；首期必需（身份） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 解析优先；B 客户主数据优先+解析证据；C 人工优先 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 08：客户权威+可追溯；24 §2.7：客户主数据优先+解析证据，权威可追溯（出处：`08` D-14；`01` §7）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：Brand/MPN/产品。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | 无（来源优先级为本组起点） |
+| Risks / Open Questions | 源冲突 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 解析优先；B 客户主数据优先+解析证据；C 人工优先；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-15 审计与审批角色
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-15 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1 决策总表；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-15；`08` §1.4） |
+| Original Decision Text | 审计与审批角色 |
+| Topic / Category | 安全/治理；首期必需（治理） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 执行者自审；B 执行/批准分离+审计；C 无审批 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 08：合并/拆分需问责；24 §2.7：执行/批准分离+审计，合并拆分可问责（出处：`08` D-15；`08` §1.4）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；授权/审计/负向测试（V-71…V-107 未执行）。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：治理/审计。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-05、D-06 |
+| Risks / Open Questions | 流程成本 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 执行者自审；B 执行/批准分离+审计；C 无审批；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-16 Brand Alias 作用域
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-16 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.1 早期复核新增决策（D-16…D-30）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-16；`01` §6.5） |
+| Original Decision Text | Brand Alias 作用域 |
+| Topic / Category | 安全/租户隔离；首期必需（身份） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 仅 GLOBAL；B 仅 TENANT；C GLOBAL+TENANT |
+| Agent Recommendation | C（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：全局+租户别名并存，满足租户私有叫法（出处：`08` D-16；`01` §6.5）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；授权/审计/负向测试（V-71…V-107 未执行）。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：Brand/产品/API。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-02 |
+| Risks / Open Questions | 租户别名泄露/覆盖全局 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 仅 GLOBAL；B 仅 TENANT；C GLOBAL+TENANT；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-17 Brand Alias 冲突/历史名
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-17 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.1 早期复核新增决策（D-16…D-30）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-17；`01` §6.5.1） |
+| Original Decision Text | Brand Alias 冲突/历史名 |
+| Topic / Category | 业务；首期必需（身份） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 后写覆盖；B 冲突挂起+人工+有效期；C 取最高频 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：冲突挂起+人工+有效期，保留历史名（出处：`08` D-17；`01` §6.5.1）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；授权/审计/负向测试（V-71…V-107 未执行）。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：Brand/产品。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-02、D-16 |
+| Risks / Open Questions | 旧名断链/错并 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 后写覆盖；B 冲突挂起+人工+有效期；C 取最高频；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-18 Brand/MPN Alias 是否共用注册表
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-18 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.1 早期复核新增决策（D-16…D-30）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-18；`01` §6.5、`02` §4.4） |
+| Original Decision Text | Brand/MPN Alias 是否共用注册表 |
+| Topic / Category | 技术；首期必需（身份） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 共用；B 独立注册表 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：独立注册表避免命名空间冲突（出处：`08` D-18；`01` §6.5、`02` §4.4）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：Brand/MPN/身份。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-02、D-03 |
+| Risks / Open Questions | 命名冲突/维护复杂 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 共用；B 独立注册表；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-19 MPN Profile 治理
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-19 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.1 早期复核新增决策（D-16…D-30）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-19；`02` §4.3-§4.5） |
+| Original Decision Text | MPN Profile 治理 |
+| Topic / Category | 技术；首期必需（身份） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 单全局规则；B 通用+按 Brand/厂商 Profile+版本；C 全人工 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：通用+Brand/厂商 profile+版本，覆盖厂商差异（出处：`08` D-19；`02` §4.3-§4.5）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：MPN/身份/API。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-03 |
+| Risks / Open Questions | Profile 维护/版本升级 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 单全局规则；B 通用+按 Brand/厂商 Profile+版本；C 全人工；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-20 低置信度 MPN 能否正式确认
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-20 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.1 早期复核新增决策（D-16…D-30）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-20；`02` §4.5） |
+| Original Decision Text | 低置信度 MPN 能否正式确认 |
+| Topic / Category | 技术 + 业务；首期必需（身份） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 允许 CONFIRMED；B 拒绝；C PENDING+人工 |
+| Agent Recommendation | C（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：低置信度仅 PENDING+人工，不自动确认（出处：`08` D-20；`02` §4.5）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：身份/API。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-19 |
+| Risks / Open Questions | 待确认积压 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 允许 CONFIRMED；B 拒绝；C PENDING+人工；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-21 正式唯一约束适用状态
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-21 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.1 早期复核新增决策（D-16…D-30）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-21；`03` §4.1） |
+| Original Decision Text | 正式唯一约束适用状态 |
+| Topic / Category | 技术（DB）；首期必需（DB） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 所有状态共享；B 仅 CONFIRMED+ACTIVE |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：仅 CONFIRMED+ACTIVE 占唯一键，避免 pending 占键（出处：`08` D-21；`03` §4.1）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；DDL/约束/迁移/并发验证（V-71…V-107 未执行）。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：DB/Registry。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-05 |
+| Risks / Open Questions | 部分唯一索引/分表复杂度 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 所有状态共享；B 仅 CONFIRMED+ACTIVE；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-22 PENDING_* 键隔离
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-22 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.1 早期复核新增决策（D-16…D-30）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-22；`04` §3.1） |
+| Original Decision Text | PENDING_* 键隔离 |
+| Topic / Category | 技术（DB）；首期必需（DB） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 主表占键；B 独立待确认队列 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：pending 独立队列，不生成 uid/pbk1（出处：`08` D-22；`04` §3.1）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；DDL/约束/迁移/并发验证（V-71…V-107 未执行）。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：DB/身份。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-05 |
+| Risks / Open Questions | 队列/迁移复杂度 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 主表占键；B 独立待确认队列；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-23 合并/拆分/normalizer 历史键
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-23 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.1 早期复核新增决策（D-16…D-30）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-23；`04` §5） |
+| Original Decision Text | 合并/拆分/normalizer 历史键 |
+| Topic / Category | 数据迁移；首期必需（兼容） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 删除旧键；B 复用旧键；C alias+谱系保留 |
+| Agent Recommendation | C（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：合并/拆分/normalizer 历史键 alias+谱系保留（出处：`08` D-23；`04` §5）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；DDL/约束/迁移/并发验证（V-71…V-107 未执行）；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：DB/API/审计。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-05、D-06 |
+| Risks / Open Questions | 存储/查询复杂 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 删除旧键；B 复用旧键；C alias+谱系保留；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-24 全局产品跨租户共享
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-24 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.1 早期复核新增决策（D-16…D-30）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-24；`06` §8.3-§8.5） |
+| Original Decision Text | 全局产品跨租户共享 |
+| Topic / Category | 安全/租户隔离；首期必需（访问） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 完全全局；B 每租户独立；C 全局 Canonical+Tenant Access |
+| Agent Recommendation | C（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：全局 canonical+tenant access，兼顾复用与隔离（出处：`08` D-24；`06` §8.3-§8.5）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；授权/审计/负向测试（V-71…V-107 未执行）；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：产品/API/安全。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-05、D-25 |
+| Risks / Open Questions | 跨租户泄露/治理 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 完全全局；B 每租户独立；C 全局 Canonical+Tenant Access；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-25 Tenant/Organization/ACL 模型
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-25 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.1 早期复核新增决策（D-16…D-30）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-25；`10` §9） |
+| Original Decision Text | Tenant/Organization/ACL 模型 |
+| Topic / Category | 安全/租户隔离；首期必需（tenant-only） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 仅 tenant；B tenant+organization 层级；C 仅 organization |
+| Agent Recommendation | A（Organization 延后）（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：首期 tenant-only，Organization 延后，避免过度设计（出处：`08` D-25；`10` §9）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；授权/审计/负向测试（V-71…V-107 未执行）。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：API/DB/安全。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-29 |
+| Risks / Open Questions | 未来组织层级需回填/迁移 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 仅 tenant；B tenant+organization 层级；C 仅 organization；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-26 私有 PDF/解析/证据边界
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-26 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.1 早期复核新增决策（D-16…D-30）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-26；`06` §8.5） |
+| Original Decision Text | 私有 PDF/解析/证据边界 |
+| Topic / Category | 安全/租户隔离；首期必需（私有数据） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 全部共享；B 默认私有+显式共享；C 全部私有 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：私有默认+显式共享，满足合规（出处：`08` D-26；`06` §8.5）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；授权/审计/负向测试（V-71…V-107 未执行）。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：数据/API/安全。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-24、D-34 |
+| Risks / Open Questions | 客户授权/合规 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 全部共享；B 默认私有+显式共享；C 全部私有；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-27 客户确认与全局治理
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-27 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.1 早期复核新增决策（D-16…D-30）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-27；`03` §4.4） |
+| Original Decision Text | 客户确认与全局治理 |
+| Topic / Category | 安全/租户隔离；首期必需（治理） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 单客户可改全局；B 客户确认仅本租户+全局独立治理；C 全局投票 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：客户确认仅本租户，全局规则独立治理（出处：`08` D-27；`03` §4.4）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；授权/审计/负向测试（V-71…V-107 未执行）。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：产品/治理。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-24、D-41 |
+| Risks / Open Questions | 治理流程成本 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 单客户可改全局；B 客户确认仅本租户+全局独立治理；C 全局投票；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-28 404/403 存在性泄露策略
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-28 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.1 早期复核新增决策（D-16…D-30）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-28；`06` §8.7） |
+| Original Decision Text | 404/403 存在性泄露策略 |
+| Topic / Category | 安全；首期必需（API） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 一律 404；B 一律 403；C 按可见性分级 |
+| Agent Recommendation | C（需安全评审）（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：按可见性分级 404/403，防枚举（出处：`08` D-28；`06` §8.7）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；授权/审计/负向测试（V-71…V-107 未执行）。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：API/安全。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-24、D-34 |
+| Risks / Open Questions | 存在性泄露/可诊断性 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 一律 404；B 一律 403；C 按可见性分级；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-29 单租户假设
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-29 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.1 早期复核新增决策（D-16…D-30）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-29；`10` §1） |
+| Original Decision Text | 单租户假设 |
+| Topic / Category | 业务 + 技术；首期必需（策略） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 明确单租户；B 直接多租户；C 首期单 Tenant+Site/Client 预留 |
+| Agent Recommendation | C（Morrishk-first）（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：Morrishk-first+Site/Client 预留，控制首期范围（出处：`08` D-29；`10` §1）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：架构/API/DB。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-08、D-09 |
+| Risks / Open Questions | 未来扩展返工 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 明确单租户；B 直接多租户；C 首期单 Tenant+Site/Client 预留；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-30 OAuth Scope 与 Tenant ACL 组合
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-30 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.1 早期复核新增决策（D-16…D-30）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-30；`06` §8.3） |
+| Original Decision Text | OAuth Scope 与 Tenant ACL 组合 |
+| Topic / Category | 安全/租户隔离；首期必需（授权） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 仅 scope；B 仅 ACL；C scope AND tenant ACL AND site binding AND resource policy |
+| Agent Recommendation | C（四因子）（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：四因子授权，scope 不替代 ACL/绑定/资源策略（出处：`08` D-30；`06` §8.3）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；授权/审计/负向测试（V-71…V-107 未执行）。 |
+| Contract Impact | 首期契约：否/间接；08 影响范围：授权/API/安全。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 |
+| Dependencies | D-24、D-32、D-34 |
+| Risks / Open Questions | 多重校验复杂度/性能 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 仅 scope；B 仅 ACL；C scope AND tenant ACL AND site binding AND resource policy；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-31 Tenant/Site/OAuth Client 首期边界
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-31 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2 R2 首期/预留/延后决策（D-31…D-40）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-31；`06` §8.1） |
+| Original Decision Text | Tenant/Site/OAuth Client 首期边界 |
+| Topic / Category | 安全/租户隔离；首期必需 |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 仅 tenant；B tenant+site+client 三实体；C 仅 client |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：三实体边界清晰，支撑单 Site 首期（出处：`08` D-31；`06` §8.1）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：架构/API/DB。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-29 |
+| Risks / Open Questions | 实体多导致过度设计；少建则未来返工 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 仅 tenant；B tenant+site+client 三实体；C 仅 client；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-32 Site-to-Tenant Binding 与 OAuth Client 绑定
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-32 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2 R2 首期/预留/延后决策（D-31…D-40）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-32；`06` §7-§8.2） |
+| Original Decision Text | Site-to-Tenant Binding 与 OAuth Client 绑定 |
+| Topic / Category | 安全/租户隔离；首期必需 |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A token 只绑 tenant；B token 绑 tenant+site+client 且 site 属于 tenant；C 由 client 隐式推导 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：token 绑 tenant+site+client，防跨租户/跨站（出处：`08` D-32；`06` §7-§8.2）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；授权/审计/负向测试（V-71…V-107 未执行）；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：授权/API/安全。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-31 |
+| Risks / Open Questions | 绑定校验遗漏导致跨租户 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A token 只绑 tenant；B token 绑 tenant+site+client 且 site 属于 tenant；C 由 client 隐式推导；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-33 Tenant Product Access 模型与访问级别
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-33 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2 R2 首期/预留/延后决策（D-31…D-40）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-33；`06` §8.1） |
+| Original Decision Text | Tenant Product Access 模型与访问级别 |
+| Topic / Category | 安全/租户隔离；首期必需 |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 布尔可见；B QUERYABLE/EXECUTABLE 分级；C 完全继承合同 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：QUERYABLE/EXECUTABLE 分级，表达访问差异（出处：`08` D-33；`06` §8.1）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；授权/审计/负向测试（V-71…V-107 未执行）；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：产品/API/安全。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-24、D-31 |
+| Risks / Open Questions | 级别语义不清导致授权争议 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 布尔可见；B QUERYABLE/EXECUTABLE 分级；C 完全继承合同；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-34 Resource Access Policy 与 allow/deny 语义
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-34 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2 R2 首期/预留/延后决策（D-31…D-40）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-34；`06` §8.5） |
+| Original Decision Text | Resource Access Policy 与 allow/deny 语义 |
+| Topic / Category | 安全/租户隔离；首期必需 |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 仅 ACL；B ACL+资源可见性(public/shared/private)；C 全部公开 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：ACL+资源可见性，保护私有证据（出处：`08` D-34；`06` §8.5）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；授权/审计/负向测试（V-71…V-107 未执行）；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：证据/API/安全。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-24、D-31、D-33 |
+| Risks / Open Questions | 私有证据泄露或过度过滤 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 仅 ACL；B ACL+资源可见性(public/shared/private)；C 全部公开；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-35 Organization Tree
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-35 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2 R2 首期/预留/延后决策（D-31…D-40）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-35；`10` §9） |
+| Original Decision Text | Organization Tree |
+| Topic / Category | 业务 + 架构；明确延后 |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 不建（延后）；B 现在建；C tenant 内轻量 org |
+| Agent Recommendation | A（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：首期无多组织需求，延后避免回填（出处：`08` D-35；`10` §9）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；Owner 对延后/预留范围的明确确认；首期不实现。 |
+| Contract Impact | 首期不涉及（明确延后/预留）；若未来启用需重新评审。 |
+| Implementation Gate Impact | 首期不实现；Owner 需确认延后/预留边界；不阻塞首期签署，但必须登记。 |
+| Dependencies | D-25 |
+| Risks / Open Questions | 未来多组织需求需回填/迁移 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 不建（延后）；B 现在建；C tenant 内轻量 org；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-36 复杂权限继承（角色/策略树）
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-36 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2 R2 首期/预留/延后决策（D-31…D-40）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-36；`10` §9） |
+| Original Decision Text | 复杂权限继承（角色/策略树） |
+| Topic / Category | 安全/架构；明确延后 |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 不做（延后）；B 现在建；C 扁平角色 |
+| Agent Recommendation | A（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：四因子足够，复杂继承延后（出处：`08` D-36；`10` §9）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；Owner 对延后/预留范围的明确确认；首期不实现。 |
+| Contract Impact | 首期不涉及（明确延后/预留）；若未来启用需重新评审。 |
+| Implementation Gate Impact | 首期不实现；Owner 需确认延后/预留边界；不阻塞首期签署，但必须登记。 |
+| Dependencies | D-15、D-35 |
+| Risks / Open Questions | 未来策略引擎需重做 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 不做（延后）；B 现在建；C 扁平角色；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-37 计费/订阅
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-37 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2 R2 首期/预留/延后决策（D-31…D-40）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-37；`10` §9） |
+| Original Decision Text | 计费/订阅 |
+| Topic / Category | 商业/架构；明确延后 |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 不做（延后）；B 现在设计；C 外部系统 |
+| Agent Recommendation | A（外部系统另行评估）（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：非本期商业范围，计费延后（出处：`08` D-37；`10` §9）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；Owner 对延后/预留范围的明确确认；首期不实现。 |
+| Contract Impact | 首期不涉及（明确延后/预留）；若未来启用需重新评审。 |
+| Implementation Gate Impact | 首期不实现；Owner 需确认延后/预留边界；不阻塞首期签署，但必须登记。 |
+| Dependencies | 无（外部系统另行评估） |
+| Risks / Open Questions | 商业模型未定，过早耦合 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 不做（延后）；B 现在设计；C 外部系统；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-38 跨租户协作/共享
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-38 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2 R2 首期/预留/延后决策（D-31…D-40）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-38；`10` §9） |
+| Original Decision Text | 跨租户协作/共享 |
+| Topic / Category | 安全/租户隔离；明确延后 |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 首期禁止（延后）；B 现在设计；C 仅公开数据共享 |
+| Agent Recommendation | A（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：无客户需求且风险高，跨租户共享延后（出处：`08` D-38；`10` §9）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；Owner 对延后/预留范围的明确确认；首期不实现。 |
+| Contract Impact | 首期不涉及（明确延后/预留）；若未来启用需重新评审。 |
+| Implementation Gate Impact | 首期不实现；Owner 需确认延后/预留边界；不阻塞首期签署，但必须登记。 |
+| Dependencies | D-24、D-26 |
+| Risks / Open Questions | 高安全风险；授权/撤回复杂 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 首期禁止（延后）；B 现在设计；C 仅公开数据共享；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-39 多 Site 运营
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-39 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2 R2 首期/预留/延后决策（D-31…D-40）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-39；`10` §8） |
+| Original Decision Text | 多 Site 运营 |
+| Topic / Category | 架构；架构预留（多 Site 不启用） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 只启用一个 site；B 现在多 site；C 预留多 site+单站点启用 |
+| Agent Recommendation | C（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：字段预留、单 Site 启用，支持未来多 Site（出处：`08` D-39；`10` §8）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；Owner 对延后/预留范围的明确确认；首期不实现。 |
+| Contract Impact | 首期不涉及（明确延后/预留）；若未来启用需重新评审。 |
+| Implementation Gate Impact | 首期不实现；Owner 需确认延后/预留边界；不阻塞首期签署，但必须登记。 |
+| Dependencies | D-25、D-31 |
+| Risks / Open Questions | 预留字段误用导致越权 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 只启用一个 site；B 现在多 site；C 预留多 site+单站点启用；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-40 第三方 OAuth Client / 多客户端治理
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-40 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2 R2 首期/预留/延后决策（D-31…D-40）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-40；`10` §8） |
+| Original Decision Text | 第三方 OAuth Client / 多客户端治理 |
+| Topic / Category | 安全/运维；架构预留（仅自有 client） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 只自有 client；B 开放注册；C 预留 client 注册/治理 |
+| Agent Recommendation | A（C 为预留方向）（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：首期仅自有 client，注册治理预留（出处：`08` D-40；`10` §8）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；Owner 对延后/预留范围的明确确认；首期不实现。 |
+| Contract Impact | 首期不涉及（明确延后/预留）；若未来启用需重新评审。 |
+| Implementation Gate Impact | 首期不实现；Owner 需确认延后/预留边界；不阻塞首期签署，但必须登记。 |
+| Dependencies | D-30、D-32 |
+| Risks / Open Questions | 客户端治理缺失导致凭证滥用 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 只自有 client；B 开放注册；C 预留 client 注册/治理；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-41 Tenant Assertion 模型与首期 Morrishk 可提交范围
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-41 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2.1 R2.1/R2.2 定点修订新增决策（D-41…D-49）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-41；`03` §4.4；`06` §8.11） |
+| Original Decision Text | Tenant Assertion 模型与首期 Morrishk 可提交范围 |
+| Topic / Category | 业务 + 治理；首期必需（治理） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 客户确认即写全局；B 客户断言仅本租户 + 四角色审批链；C 不允许客户提交 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：客户断言仅本租户+四角色审批链，防客户直写全局（出处：`08` D-41；`03` §4.4；`06` §8.11）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；授权/审计/负向测试（V-71…V-107 未执行）；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：身份/治理/API。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-15、D-24、D-27 |
+| Risks / Open Questions | 断言积压；与全局裁决状态混淆 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 客户确认即写全局；B 客户断言仅本租户 + 四角色审批链；C 不允许客户提交；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-42 Global Identity Adjudication 角色、执行/批准分离与首期承担方
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-42 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2.1 R2.1/R2.2 定点修订新增决策（D-41…D-49）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-42；`04` §3.3.3；`06` §8.12） |
+| Original Decision Text | Global Identity Adjudication 角色、执行/批准分离与首期承担方 |
+| Topic / Category | 安全/治理；首期必需（治理） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 无独立裁决；B `identity.admin` 决策 + `identity.approver` 批准，principal 身份 + 两阶段事务；C 客户自审 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：全局决策/批准分离，防单点越权（出处：`08` D-42；`04` §3.3.3；`06` §8.12）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；授权/审计/负向测试（V-71…V-107 未执行）；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：治理/审计/API。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-15、D-41 |
+| Risks / Open Questions | 角色缺位或身份伪造导致越权 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 无独立裁决；B `identity.admin` 决策 + `identity.approver` 批准，principal 身份 + 两阶段事务；C 客户自审；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-43 Global/Tenant/Site 三类归属与全局审计归属
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-43 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2.1 R2.1/R2.2 定点修订新增决策（D-41…D-49）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-43；`04` §3.3.2；`06` §8.12） |
+| Original Decision Text | Global/Tenant/Site 三类归属与全局审计归属 |
+| Topic / Category | 安全/租户隔离；首期必需（归属） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 所有行强制 tenant_id；B 三类归属 + CHECK + 复合外键 + 审计三作用域；C 仅应用层校验 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：三类归属+CHECK/FK+审计三作用域，防归属混用（出处：`08` D-43；`04` §3.3.2；`06` §8.12）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；DDL/约束/迁移/并发验证（V-71…V-107 未执行）；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：DB/审计/安全。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-24、D-41、D-42 |
+| Risks / Open Questions | 归属混乱导致跨租户或伪造租户 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 所有行强制 tenant_id；B 三类归属 + CHECK + 复合外键 + 审计三作用域；C 仅应用层校验；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-44 Brand Alias / MPN Alias 唯一约束与有效期
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-44 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2.1 R2.1/R2.2 定点修订新增决策（D-41…D-49）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-44；`01` §6.5.1；`02` §4.6） |
+| Original Decision Text | Brand Alias / MPN Alias 唯一约束与有效期 |
+| Topic / Category | 技术（DB）；首期必需（身份） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 单一 `unique(alias_norm, scope, tenant_id)`；B 当前映射部分唯一 + 历史保留 + 任意区间不重叠 + 空键 advisory lock |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：当前映射唯一+历史保留+区间不重叠+空键锁（出处：`08` D-44；`01` §6.5.1；`02` §4.6）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；DDL/约束/迁移/并发验证（V-71…V-107 未执行）；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：Brand/MPN/DB。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-16、D-17、D-18、D-02、D-03 |
+| Risks / Open Questions | 时间语义/并发冲突导致歧义映射 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 单一 `unique(alias_norm, scope, tenant_id)`；B 当前映射部分唯一 + 历史保留 + 任意区间不重叠 + 空键 advisory lock；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-45 OAuth Token 可信上下文与 Client/Site 状态变化处理
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-45 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2.1 R2.1/R2.2 定点修订新增决策（D-41…D-49）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-45；`06` §7） |
+| Original Decision Text | OAuth Token 可信上下文与 Client/Site 状态变化处理 |
+| Topic / Category | 安全/租户隔离；首期必需（授权） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 信任请求体 tenant/site；B 服务端派生 + 运行期复核 + 禁用即拒绝 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：服务端派生+运行期复核+禁用即拒绝，防伪造（出处：`08` D-45；`06` §7）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；授权/审计/负向测试（V-71…V-107 未执行）；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：授权/API/安全。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-30、D-32 |
+| Risks / Open Questions | 校验遗漏导致越权/伪造 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 信任请求体 tenant/site；B 服务端派生 + 运行期复核 + 禁用即拒绝；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-46 首期 Evidence visibility 范围
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-46 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2.1 R2.1/R2.2 定点修订新增决策（D-41…D-49）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-46；`10` B-13） |
+| Original Decision Text | 首期 Evidence visibility 范围 |
+| Topic / Category | 安全/租户隔离；首期必需（证据） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A PRIVATE/SHARED/PUBLIC 全启用；B 首期仅 PRIVATE，其余预留；C 全部公开 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：首期仅 PRIVATE，避免跨租户证据共享（出处：`08` D-46；`10` B-13）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；授权/审计/负向测试（V-71…V-107 未执行）；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：证据/API/安全。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-26、D-34 |
+| Risks / Open Questions | 跨租户证据泄露 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A PRIVATE/SHARED/PUBLIC 全启用；B 首期仅 PRIVATE，其余预留；C 全部公开；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-47 稳定主体标识与角色域互斥
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-47 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2.1 R2.1/R2.2 定点修订新增决策（D-41…D-49）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-47；`04` §3.3.3；`06` §8.12） |
+| Original Decision Text | 稳定主体标识与角色域互斥 |
+| Topic / Category | 安全/治理；首期必需（身份） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 用 client_id+subject；B 服务端 `principal_id` + `client_subject_binding` + `principal_role.role_domain` 互斥；C 每请求人工核对 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：principal_id+client_subject_binding+域互斥，防换 Client 绕过（出处：`08` D-47；`04` §3.3.3；`06` §8.12）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；授权/审计/负向测试（V-71…V-107 未执行）；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：授权/治理/DB。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-41、D-42、D-45 |
+| Risks / Open Questions | 换 Client 绕过角色互斥/伪造审批人 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 用 client_id+subject；B 服务端 `principal_id` + `client_subject_binding` + `principal_role.role_domain` 互斥；C 每请求人工核对；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-48 审批状态字段一致性与两阶段事务
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-48 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2.1 R2.1/R2.2 定点修订新增决策（D-41…D-49）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-48；`03` §4.4；`06` §8.11） |
+| Original Decision Text | 审批状态字段一致性与两阶段事务 |
+| Topic / Category | 安全/治理；首期必需（审批） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 仅应用层校验；B DB CHECK + Tenant 前置独立提交 + Global 最终事务重校验；C 单一大事务 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：DB CHECK+Tenant 前置+Global 最终事务重校验，防未批准写全局（出处：`08` D-48；`03` §4.4；`06` §8.11）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；DDL/约束/迁移/并发验证（V-71…V-107 未执行）；授权/审计/负向测试（V-71…V-107 未执行）；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：治理/DB/审计。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-41、D-42、D-47 |
+| Risks / Open Questions | 未批准写全局/半成品身份 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 仅应用层校验；B DB CHECK + Tenant 前置独立提交 + Global 最终事务重校验；C 单一大事务；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+### D-49 Global Product 唯一写入入口
+
+| 字段 | 内容 |
+|---|---|
+| Decision ID | D-49 |
+| Source File / Section | `08_DECISION_REGISTER.md` §1.2.1 R2.1/R2.2 定点修订新增决策（D-41…D-49）；`24_OWNER_SIGNOFF_PACKAGE.md` §2.7（`08` D-49；`06` §8.11） |
+| Original Decision Text | Global Product 唯一写入入口 |
+| Topic / Category | 安全/治理；首期必需（身份写入） |
+| Current Status | PROPOSED_NOT_APPROVED |
+| Decision Options | A 导入可直接建；B 仅 Global APPROVED 最终事务可建，其余路径只写 pending；C 全部人工 |
+| Agent Recommendation | B（Agent 推荐，非 Owner 决定） |
+| Recommendation Rationale | 24 §2.7：唯一写入入口为 Global APPROVED 最终事务，封闭导入/后台旁路（出处：`08` D-49；`06` §8.11）。 |
+| Evidence Required | Owner 书面裁定；08 原文/选项；24 §2.7 推荐依据/影响/出处；授权/审计/负向测试（V-71…V-107 未执行）；OpenAPI/75 矩阵评审。 |
+| Contract Impact | 首期契约：是/待契约评审；08 影响范围：身份/治理/API。 |
+| Implementation Gate Impact | Business API 实现前必须 Owner 决定；当前 BUSINESS_API_IMPLEMENTATION_AUTHORIZED=NO；P0_2_CLOSED=NO。 Contract Freeze 前需契约/75 矩阵评审；CONTRACT_FROZEN=NO。 |
+| Dependencies | D-41、D-42、D-48 |
+| Risks / Open Questions | 导入/后台/管理员绕过审批 |
+| Owner Decision Question | 请 Owner 在以下选项中裁定：A 导入可直接建；B 仅 Global APPROVED 最终事务可建，其余路径只写 pending；C 全部人工；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
+| Owner Decision | PENDING_OWNER |
+| Owner Decision Rationale | （待 Owner 逐项填写） |
+| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+
+
+## 4. 变更记录（回填，非原始版本内容）
+
+| 日期 | 变更 | 依据 |
+|---|---|---|
+| 2026-11-29 | D-01/D-02/D-03 三行的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED`，并记录裁定结果、`DECISION_ID`（`DEC-20261129-D01/D02/D03`）、`Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新 | Owner 2026-11-29 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261129_OWNER_DECISION_D01/`（commit `47bc6f9`）、`20261129_OWNER_DECISION_D02/`（commit `88beb6d`）、`20261129_OWNER_DECISION_D03/`（commit `c782256`） |
+
+### 本次回填的边界
+
+1. 本次回填**仅改动** D-01/D-02/D-03 三行的 `Owner Decision`/`DECISION_ID`/`Owner Decision Rationale`/`Follow-up Action` 字段及文件头/总表的对应统计；D-01/D-02/D-03 的 `Current Status` 字段**维持 `PROPOSED_NOT_APPROVED` 不变**（Owner 2026-11-29 明确裁定：Current Status 与 Owner Decision 是两个不同维度，业务方向裁定不等同于规范/架构层面批准）；
+2. 其余 46 项（D-04 至 D-49 中除 D-01/D-02/D-03 外的全部项）未被本次回填触碰，继续保持原始内容与 `PENDING_OWNER` 状态；
+3. 本次回填不构成对 `08_DECISION_REGISTER.md`/`24_OWNER_SIGNOFF_PACKAGE.md` 等权威来源文件的修改；
+4. `DECISION_ID` 采用 `DEC-YYYYMMDD-D<NN>` 格式，为本次回填时生成的新编号，此前版本中三项均为空；
+5. 本次回填不构成规范生效（`NOT_EFFECTIVE`）、不构成实施授权（S2 `NOT_ISSUED`、B-1 `NOT_GRANTED` 均不受影响）、不构成生产授权；文件头"边界"声明（"PROPOSED 字样均不等于 Owner 已批准"）继续适用于本表全部内容，包括已裁定的三项。
