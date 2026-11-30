@@ -7,8 +7,8 @@
 | 状态 | **OWNER_DECISION_PREPARATION**（不是架构批准、契约冻结或实施授权） |
 | 权威来源 | `08_DECISION_REGISTER.md`（v2.6-R2.2.4，D-01…D-49 主表）；`24_OWNER_SIGNOFF_PACKAGE.md`（v1.1-SIGNOFF-R2.2.10-F，推荐依据/影响） |
 | 基线 | 分支 `docs/sessionb-product-identity-global-id-design`，审核提交 `051cafee6b294988b94775cdcc88c7d467e87a93`，远端 HEAD `bfe5ea753c67f8a97bec524671b48cc5e72ab1b1` |
-| 当前正式状态 | 全部 49 项 `Current Status` 仍为 `PROPOSED_NOT_APPROVED`（规范/架构批准口径不变）；Owner Decision：D-01~D-10/D-19/D-21/D-22 已 `OWNER_DECIDED`（D-04/D-07 各含一份补充裁定，不生成新 `DECISION_ID`；D-19 为“由 D-03 覆盖”处置），其余 36 项仍 `PENDING_OWNER`（本行末次更新 2026-11-29，见 §4 变更记录） |
-| 数量 | 49 项；已找到权威来源 49/49；OWNER_DECIDED 13（D-01~D-10/D-19/D-21/D-22）；OPEN 36；NOT_READY 49（`Current Status` 未变，均未达到实施/签署就绪） |
+| 当前正式状态 | 全部 49 项 `Current Status` 仍为 `PROPOSED_NOT_APPROVED`（规范/架构批准口径不变）；Owner Decision：D-01~D-10/D-14/D-19/D-21/D-22 已 `OWNER_DECIDED`（D-04/D-07 各含一份补充裁定，不生成新 `DECISION_ID`；D-19 为“由 D-03 覆盖”处置），其余 35 项仍 `PENDING_OWNER`（本行末次更新 2026-11-30，见 §4 变更记录） |
+| 数量 | 49 项；已找到权威来源 49/49；OWNER_DECIDED 14（D-01~D-10/D-14/D-19/D-21/D-22）；OPEN 35；NOT_READY 49（`Current Status` 未变，均未达到实施/签署就绪） |
 
 > **边界：** 本表是 Owner 决策支持材料。Agent Recommendation 只供参考；Owner Decision 未填写前不得视为批准。Reviewer 文档复核通过、技术测试通过、PROPOSED 字样均不等于 Owner 已批准。
 
@@ -41,7 +41,7 @@
 | D-11 | 业务 | 首期必需（产品） | 多文档/多版本关系 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-12 | 业务 | 首期必需（身份） | 未知/缺失 Brand | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-13 | 业务 | 首期必需（身份） | Brand 别名冲突 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
-| D-14 | 业务 | 首期必需（身份） | 身份数据来源优先级 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-14 | 业务 | 首期必需（身份） | 身份数据来源优先级 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — B |
 | D-15 | 安全/治理 | 首期必需（治理） | 审计与审批角色 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-16 | 安全/租户隔离 | 首期必需（身份） | Brand Alias 作用域 | C | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-17 | 业务 | 首期必需（身份） | Brand Alias 冲突/历史名 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
@@ -394,9 +394,10 @@
 | Dependencies | 无（来源优先级为本组起点） |
 | Risks / Open Questions | 源冲突 |
 | Owner Decision Question | 请 Owner 在以下选项中裁定：A 解析优先；B 客户主数据优先+解析证据；C 人工优先；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
-| Owner Decision | PENDING_OWNER |
-| Owner Decision Rationale | （待 Owner 逐项填写） |
-| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+| Owner Decision | OWNER_DECIDED — B（客户主数据优先+解析证据） |
+| DECISION_ID | DEC-20261130-D14 |
+| Owner Decision Rationale | 裁定原则：1. 客户提供的主数据作为身份数据的权威来源，避免PDF解析误差直接覆盖客户确认的数据。2. 解析结果保留作为可追溯证据，用于发现客户数据与文档内容之间的差异，不作为权威来源。3. 与24_§2.7"客户主数据优先+解析证据"的既有设计方向一致。4. 执行B所需的可追溯要求（客户主数据原始值、PDF解析值、差异记录、数据来源和版本、后续人工确认或纠正记录）本次裁定未作具体设计，留待后续技术方案阶段处理。（原文转录自Owner 2026-11-30书面裁定） |
+| Follow-up Action | 本裁定仅解决D-14身份数据来源优先级方向，不授权代码实施、数据库创建或写入，不改变S2 `NOT_ISSUED`/B-1 `NOT_GRANTED`/五道Gate现状；裁定记录见 `reviewer_packets/20261130_OWNER_DECISION_D14/OWNER_DECISION_D14_20261130.md`（复核仓库commit `82c8faf`）；本行回填时间2026-11-30。 |
 
 ### D-15 审计与审批角色
 
@@ -1188,6 +1189,7 @@
 | 2026-11-29 | D-08 行的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — C（双字段，uid主pbk1兼容）`，并记录 `DECISION_ID`（`DEC-20261129-D08`）；不构成 Business API 实现授权，不代表 D-07 旧ID映射细节已闭环 | Owner 2026-11-29 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261129_OWNER_DECISION_D08/`（commit `b5e4357`） |
 | 2026-11-29 | D-10 行的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — B（分阶段+双读+回滚开关）`，并记录 `DECISION_ID`（`DEC-20261129-D10`）；不批准DDL/迁移/双写/API实现/Contract Freeze/生产切换或回滚操作 | Owner 2026-11-29 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261129_OWNER_DECISION_D10/`（commit `5ad583d`） |
 | 2026-11-29 | D-04/D-07 的 `Follow-up Action` 追加各自补充裁定摘要（Variant识别治理原则/旧ID映射治理规则），均不生成新 `DECISION_ID`，沿用原编号 `DEC-20261129-D04`/`DEC-20261129-D07` | Owner 2026-11-29 书面裁定（对话记录）；补充裁定记录：`reviewer_packets/20261129_OWNER_DECISION_D04_SUPPLEMENT/`（commit `cdddde9`）、`reviewer_packets/20261129_OWNER_DECISION_D07_SUPPLEMENT/`（commit `bc4c4e2`） |
+| 2026-11-30 | D-14 的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — B`，记录 `DECISION_ID`（`DEC-20261130-D14`）、`Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新（OWNER_DECIDED 13→14，OPEN 36→35） | Owner 2026-11-30 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261130_OWNER_DECISION_D14/`（commit `82c8faf`） |
 
 ### 本次回填的边界
 
