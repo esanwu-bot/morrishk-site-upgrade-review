@@ -4,7 +4,7 @@
 |---|---|
 | 用途 | 供 Owner 按主题分批裁定；不是批准、不是契约冻结、不是实施授权 |
 | 基线 | `051cafee6b294988b94775cdcc88c7d467e87a93`（父 `d9354a00074b0655b4e6738b9f8b79f70d4bddab`） |
-| 状态 | 全部 49 项 `PROPOSED_NOT_APPROVED`；Owner Decision：18 项 `OWNER_DECIDED`（D-01/D-02/D-03/D-04/D-05/D-06/D-07/D-08/D-09/D-10/D-14/D-16/D-17/D-18/D-19/D-20/D-21/D-22），31 项 `PENDING_OWNER` |
+| 状态 | 全部 49 项 `PROPOSED_NOT_APPROVED`；Owner Decision：19 项 `OWNER_DECIDED`（D-01/D-02/D-03/D-04/D-05/D-06/D-07/D-08/D-09/D-10/D-14/D-16/D-17/D-18/D-19/D-20/D-21/D-22/D-23），30 项 `PENDING_OWNER` |
 | 使用方式 | 先看总表，再按 A–F 组逐项裁定；Owner Decision 写入 08/24 签署栏或正式裁定文件 |
 
 > **不要用“建议接受”替代 Owner 决定。** Agent Recommendation 不是 Owner Decision；Reviewer 文档复核通过也不是。

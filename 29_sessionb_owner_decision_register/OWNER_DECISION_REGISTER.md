@@ -7,8 +7,8 @@
 | 状态 | **OWNER_DECISION_PREPARATION**（不是架构批准、契约冻结或实施授权） |
 | 权威来源 | `08_DECISION_REGISTER.md`（v2.6-R2.2.4，D-01…D-49 主表）；`24_OWNER_SIGNOFF_PACKAGE.md`（v1.1-SIGNOFF-R2.2.10-F，推荐依据/影响） |
 | 基线 | 分支 `docs/sessionb-product-identity-global-id-design`，审核提交 `051cafee6b294988b94775cdcc88c7d467e87a93`，远端 HEAD `bfe5ea753c67f8a97bec524671b48cc5e72ab1b1` |
-| 当前正式状态 | 全部 49 项 `Current Status` 仍为 `PROPOSED_NOT_APPROVED`（规范/架构批准口径不变）；Owner Decision：D-01~D-10/D-14/D-16/D-17/D-18/D-19/D-20/D-21/D-22 已 `OWNER_DECIDED`（D-04/D-07 各含一份补充裁定，不生成新 `DECISION_ID`；D-19 为“由 D-03 覆盖”处置），其余 31 项仍 `PENDING_OWNER`（本行末次更新 2026-11-30，见 §4 变更记录） |
-| 数量 | 49 项；已找到权威来源 49/49；OWNER_DECIDED 18（D-01~D-10/D-14/D-16/D-17/D-18/D-19/D-20/D-21/D-22）；OPEN 31；NOT_READY 49（`Current Status` 未变，均未达到实施/签署就绪） |
+| 当前正式状态 | 全部 49 项 `Current Status` 仍为 `PROPOSED_NOT_APPROVED`（规范/架构批准口径不变）；Owner Decision：D-01~D-10/D-14/D-16/D-17/D-18/D-19/D-20/D-21/D-22/D-23 已 `OWNER_DECIDED`（D-04/D-07 各含一份补充裁定，不生成新 `DECISION_ID`；D-19 为“由 D-03 覆盖”处置），其余 30 项仍 `PENDING_OWNER`（本行末次更新 2026-11-30，见 §4 变更记录） |
+| 数量 | 49 项；已找到权威来源 49/49；OWNER_DECIDED 19（D-01~D-10/D-14/D-16/D-17/D-18/D-19/D-20/D-21/D-22/D-23）；OPEN 30；NOT_READY 49（`Current Status` 未变，均未达到实施/签署就绪） |
 
 > **边界：** 本表是 Owner 决策支持材料。Agent Recommendation 只供参考；Owner Decision 未填写前不得视为批准。Reviewer 文档复核通过、技术测试通过、PROPOSED 字样均不等于 Owner 已批准。
 
@@ -50,7 +50,7 @@
 | D-20 | 技术 + 业务 | 首期必需（身份） | 低置信度 MPN 能否正式确认 | C | PROPOSED_NOT_APPROVED | OWNER_DECIDED — C |
 | D-21 | 技术（DB） | 首期必需（DB） | 正式唯一约束适用状态 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — B（仅CONFIRMED+ACTIVE） |
 | D-22 | 技术（DB） | 首期必需（DB） | PENDING_* 键隔离 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — B（独立待确认队列） |
-| D-23 | 数据迁移 | 首期必需（兼容） | 合并/拆分/normalizer 历史键 | C | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-23 | 数据迁移 | 首期必需（兼容） | 合并/拆分/normalizer 历史键 | C | PROPOSED_NOT_APPROVED | OWNER_DECIDED — C |
 | D-24 | 安全/租户隔离 | 首期必需（访问） | 全局产品跨租户共享 | C | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-25 | 安全/租户隔离 | 首期必需（tenant-only） | Tenant/Organization/ACL 模型 | A（Organization 延后） | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-26 | 安全/租户隔离 | 首期必需（私有数据） | 私有 PDF/解析/证据边界 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
@@ -600,9 +600,10 @@
 | Dependencies | D-05、D-06 |
 | Risks / Open Questions | 存储/查询复杂 |
 | Owner Decision Question | 请 Owner 在以下选项中裁定：A 删除旧键；B 复用旧键；C alias+谱系保留；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
-| Owner Decision | PENDING_OWNER |
-| Owner Decision Rationale | （待 Owner 逐项填写） |
-| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+| Owner Decision | OWNER_DECIDED — C（alias+谱系保留） |
+| DECISION_ID | DEC-20261130-D23 |
+| Owner Decision Rationale | 裁定内容：合并/拆分或normalizer规则升版产生的历史键，不删除、不复用于其他身份，转为alias保留并保留谱系记录。裁定边界：1. 历史键转为alias保留，不物理删除。2. 历史键不得复用于其他身份，避免错并风险。3. 保留谱系记录，可追溯历史键与当前正式身份之间的关联路径。4. 本裁定方向与D-06、D-07补充裁定的既定原则一致，不产生新的矛盾规则。5. 存储/查询复杂度的具体技术方案本次不裁定，留待后续设计。6. 本决定不构成实现、数据库迁移、表结构创建或生产数据写入的授权。（原文转录自Owner 2026-11-30书面裁定） |
+| Follow-up Action | 本裁定仅解决D-23历史键处理方向，不授权代码实施、数据库创建或写入，不改变S2 `NOT_ISSUED`/B-1 `NOT_GRANTED`/五道Gate现状；裁定记录见 `reviewer_packets/20261130_OWNER_DECISION_D23/OWNER_DECISION_D23_20261130.md`（复核仓库commit `a86faa5`）；本行回填时间2026-11-30。 |
 
 ### D-24 全局产品跨租户共享
 
@@ -1198,6 +1199,7 @@
 | 2026-11-30 | D-17 的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — B`，记录 `DECISION_ID`（`DEC-20261130-D17`）、`Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新（OWNER_DECIDED 15→16，OPEN 34→33） | Owner 2026-11-30 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261130_OWNER_DECISION_D17/`（commit `261d4b2`） |
 | 2026-11-30 | D-18 的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — B`，记录 `DECISION_ID`（`DEC-20261130-D18`）、`Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新（OWNER_DECIDED 16→17，OPEN 33→32） | Owner 2026-11-30 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261130_OWNER_DECISION_D18/`（commit `e6d99e5`） |
 | 2026-11-30 | D-20 的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — C`，记录 `DECISION_ID`（`DEC-20261130-D20`）、`Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新（OWNER_DECIDED 17→18，OPEN 32→31） | Owner 2026-11-30 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261130_OWNER_DECISION_D20/`（commit `db304e9`） |
+| 2026-11-30 | D-23 的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — C`，记录 `DECISION_ID`（`DEC-20261130-D23`）、`Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新（OWNER_DECIDED 18→19，OPEN 31→30） | Owner 2026-11-30 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261130_OWNER_DECISION_D23/`（commit `a86faa5`） |
 
 ### 本次回填的边界
 
