@@ -7,8 +7,8 @@
 | 状态 | **OWNER_DECISION_PREPARATION**（不是架构批准、契约冻结或实施授权） |
 | 权威来源 | `08_DECISION_REGISTER.md`（v2.6-R2.2.4，D-01…D-49 主表）；`24_OWNER_SIGNOFF_PACKAGE.md`（v1.1-SIGNOFF-R2.2.10-F，推荐依据/影响） |
 | 基线 | 分支 `docs/sessionb-product-identity-global-id-design`，审核提交 `051cafee6b294988b94775cdcc88c7d467e87a93`，远端 HEAD `bfe5ea753c67f8a97bec524671b48cc5e72ab1b1` |
-| 当前正式状态 | 全部 49 项 `Current Status` 仍为 `PROPOSED_NOT_APPROVED`（规范/架构批准口径不变）；Owner Decision：D-01~D-10/D-13/D-14/D-15/D-16/D-17/D-18/D-19/D-20/D-21/D-22/D-23/D-28/D-29/D-41 已 `OWNER_DECIDED`（D-04/D-07 各含一份补充裁定，不生成新 `DECISION_ID`；D-19 为“由 D-03 覆盖”处置），其余 25 项仍 `PENDING_OWNER`（本行末次更新 2026-12-02，见 §4 变更记录） |
-| 数量 | 49 项；已找到权威来源 49/49；OWNER_DECIDED 24（D-01~D-10/D-13/D-14/D-15/D-16/D-17/D-18/D-19/D-20/D-21/D-22/D-23/D-28/D-29/D-41）；OPEN 25；NOT_READY 49（`Current Status` 未变，均未达到实施/签署就绪） |
+| 当前正式状态 | 全部 49 项 `Current Status` 仍为 `PROPOSED_NOT_APPROVED`（规范/架构批准口径不变）；Owner Decision：D-01~D-11/D-13/D-14/D-15/D-16/D-17/D-18/D-19/D-20/D-21/D-22/D-23/D-28/D-29/D-41 已 `OWNER_DECIDED`（D-04/D-07 各含一份补充裁定，不生成新 `DECISION_ID`；D-19 为“由 D-03 覆盖”处置），其余 24 项仍 `PENDING_OWNER`（本行末次更新 2026-12-02，见 §4 变更记录） |
+| 数量 | 49 项；已找到权威来源 49/49；OWNER_DECIDED 25（D-01~D-11/D-13/D-14/D-15/D-16/D-17/D-18/D-19/D-20/D-21/D-22/D-23/D-28/D-29/D-41）；OPEN 24；NOT_READY 49（`Current Status` 未变，均未达到实施/签署就绪） |
 
 > **边界：** 本表是 Owner 决策支持材料。Agent Recommendation 只供参考；Owner Decision 未填写前不得视为批准。Reviewer 文档复核通过、技术测试通过、PROPOSED 字样均不等于 Owner 已批准。
 
@@ -38,7 +38,7 @@
 | D-08 | 技术（API） | 首期必需（API） | API 暴露 `pbk1_`/`product_uid` | C | PROPOSED_NOT_APPROVED | OWNER_DECIDED — C（uid主pbk兼容） |
 | D-09 | 技术（API） | 首期必需（API） | 16 操作/75 矩阵修订范围 | B/C 组合，待契约评审 | PROPOSED_NOT_APPROVED | OWNER_DECIDED — A |
 | D-10 | 数据迁移 | 首期必需（迁移） | 迁移/幂等/并发/回滚 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — B（分阶段+双读+回滚开关） |
-| D-11 | 业务 | 首期必需（产品） | 多文档/多版本关系 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-11 | 业务 | 首期必需（产品） | 多文档/多版本关系 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — B |
 | D-12 | 业务 | 首期必需（身份） | 未知/缺失 Brand | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-13 | 业务 | 首期必需（身份） | Brand 别名冲突 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — 由D-17覆盖，不单独选A/B/C |
 | D-14 | 业务 | 首期必需（身份） | 身份数据来源优先级 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — B |
@@ -328,9 +328,10 @@
 | Dependencies | D-05 |
 | Risks / Open Questions | 版本语义/排序 |
 | Owner Decision Question | 请 Owner 在以下选项中裁定：A 一产品一文档；B 产品多文档+版本关系；C 每版本独立产品；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
-| Owner Decision | PENDING_OWNER |
-| Owner Decision Rationale | （待 Owner 逐项填写） |
-| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+| Owner Decision | OWNER_DECIDED — B（产品多文档+版本关系） |
+| DECISION_ID | DEC-20261202-D11 |
+| Owner Decision Rationale | 裁定内容：一个产品业务身份可以关联多份文档。每份文档保留独立的document_id，但document_id不代表产品身份，也不得作为正式产品身份的替代键。裁定边界：1. 产品业务身份沿用既有身份规则。2. 文档版本与解析版本分别管理；只有存在可靠版本依据时，才建立明确的文档版本先后关系。3. 版本信息缺失或冲突时，不自动推断版本顺序或覆盖已有文档。4. 文档新增、替换或版本变化，不自动创建新的产品身份。5. 本决策仅确定多文档与版本关系的业务原则，不构成数据库结构、版本排序算法或API的实施授权。（原文转录自Owner 2026-12-02书面裁定） |
+| Follow-up Action | 本裁定厘清document_id/产品业务身份/文档版本三者不可混淆；不授权代码实施、数据库创建或写入，不改变S2 `NOT_ISSUED`/B-1 `NOT_GRANTED`/`PRODUCT_READ_API_IMPLEMENTATION NOT_AUTHORIZED`/五道Gate现状；裁定记录见 `reviewer_packets/20261202_OWNER_DECISION_D11/OWNER_DECISION_D11_20261202.md`（复核仓库commit `de89bf6`）；本行回填时间2026-12-02。 |
 
 ### D-12 未知/缺失 Brand
 
@@ -1211,6 +1212,7 @@
 | 2026-12-01 | D-41 的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — C`（当前阶段不允许客户提交），记录 `DECISION_ID`（`DEC-20261201-D41`）、`Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新（OWNER_DECIDED 21→22，OPEN 28→27）。D-15/D-24/D-27依赖关系仍为PENDING_OWNER，未因本次裁定关闭 | Owner 2026-12-01 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261201_OWNER_DECISION_D41/`（commit `9c2a176`） |
 | 2026-12-02 | D-15 的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — 当前Morrishk首期简化审计方案`（范围限定），记录 `DECISION_ID`（`DEC-20261202-D15`）、`Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新（OWNER_DECIDED 22→23，OPEN 27→26）。D-15完整审批角色矩阵仍保持OPEN，未因本次裁定关闭 | Owner 2026-12-02 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261202_OWNER_DECISION_D15/`（commit `d5eca45`） |
 | 2026-12-02 | D-13 的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — 由D-17覆盖，不单独选A/B/C`（COVERED_BY_D-17，不生成新DECISION_ID，类似D-19由D-03覆盖的处置方式），记录 `Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新（OWNER_DECIDED 23→24，OPEN 26→25） | Owner 2026-12-02 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261202_OWNER_DECISION_D13_COVERED_BY_D17/`（commit `226ebf0`） |
+| 2026-12-02 | D-11 的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — B`（产品多文档+版本关系），记录 `DECISION_ID`（`DEC-20261202-D11`）、`Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新（OWNER_DECIDED 24→25，OPEN 25→24） | Owner 2026-12-02 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261202_OWNER_DECISION_D11/`（commit `de89bf6`） |
 
 ### 本次回填的边界
 
