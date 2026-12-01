@@ -1200,6 +1200,7 @@
 | 2026-11-30 | D-18 的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — B`，记录 `DECISION_ID`（`DEC-20261130-D18`）、`Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新（OWNER_DECIDED 16→17，OPEN 33→32） | Owner 2026-11-30 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261130_OWNER_DECISION_D18/`（commit `e6d99e5`） |
 | 2026-11-30 | D-20 的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — C`，记录 `DECISION_ID`（`DEC-20261130-D20`）、`Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新（OWNER_DECIDED 17→18，OPEN 32→31） | Owner 2026-11-30 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261130_OWNER_DECISION_D20/`（commit `db304e9`） |
 | 2026-11-30 | D-23 的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — C`，记录 `DECISION_ID`（`DEC-20261130-D23`）、`Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新（OWNER_DECIDED 18→19，OPEN 31→30） | Owner 2026-11-30 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261130_OWNER_DECISION_D23/`（commit `a86faa5`） |
+| 2026-12-01 | **框架级裁定（非具体D-xx选项裁定）**：D-24~D-49（Tenant/ACL/OAuth体系）后续处理范式由"逐项机械裁定"改为"Morrishk↔Ds Bit最小对接需求反推"；D-24~D-49各具体项`Owner Decision`字段**保持`PENDING_OWNER`不变**，本次不改总表任何行，仅记录范式转变本身，供下次会话参照 | Owner 2026-12-01书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261201_OWNER_DECISION_D24_D49_SCOPE_FRAMEWORK/`（commit `901790d`） |
 
 ### 本次回填的边界
 
