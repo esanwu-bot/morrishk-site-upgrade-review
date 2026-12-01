@@ -7,8 +7,8 @@
 | 状态 | **OWNER_DECISION_PREPARATION**（不是架构批准、契约冻结或实施授权） |
 | 权威来源 | `08_DECISION_REGISTER.md`（v2.6-R2.2.4，D-01…D-49 主表）；`24_OWNER_SIGNOFF_PACKAGE.md`（v1.1-SIGNOFF-R2.2.10-F，推荐依据/影响） |
 | 基线 | 分支 `docs/sessionb-product-identity-global-id-design`，审核提交 `051cafee6b294988b94775cdcc88c7d467e87a93`，远端 HEAD `bfe5ea753c67f8a97bec524671b48cc5e72ab1b1` |
-| 当前正式状态 | 全部 49 项 `Current Status` 仍为 `PROPOSED_NOT_APPROVED`（规范/架构批准口径不变）；Owner Decision：D-01~D-10/D-14/D-16/D-17/D-18/D-19/D-20/D-21/D-22/D-23/D-28/D-29/D-41 已 `OWNER_DECIDED`（D-04/D-07 各含一份补充裁定，不生成新 `DECISION_ID`；D-19 为“由 D-03 覆盖”处置），其余 27 项仍 `PENDING_OWNER`（本行末次更新 2026-12-01，见 §4 变更记录） |
-| 数量 | 49 项；已找到权威来源 49/49；OWNER_DECIDED 22（D-01~D-10/D-14/D-16/D-17/D-18/D-19/D-20/D-21/D-22/D-23/D-28/D-29/D-41）；OPEN 27；NOT_READY 49（`Current Status` 未变，均未达到实施/签署就绪） |
+| 当前正式状态 | 全部 49 项 `Current Status` 仍为 `PROPOSED_NOT_APPROVED`（规范/架构批准口径不变）；Owner Decision：D-01~D-10/D-14/D-15/D-16/D-17/D-18/D-19/D-20/D-21/D-22/D-23/D-28/D-29/D-41 已 `OWNER_DECIDED`（D-04/D-07 各含一份补充裁定，不生成新 `DECISION_ID`；D-19 为“由 D-03 覆盖”处置），其余 26 项仍 `PENDING_OWNER`（本行末次更新 2026-12-02，见 §4 变更记录） |
+| 数量 | 49 项；已找到权威来源 49/49；OWNER_DECIDED 23（D-01~D-10/D-14/D-15/D-16/D-17/D-18/D-19/D-20/D-21/D-22/D-23/D-28/D-29/D-41）；OPEN 26；NOT_READY 49（`Current Status` 未变，均未达到实施/签署就绪） |
 
 > **边界：** 本表是 Owner 决策支持材料。Agent Recommendation 只供参考；Owner Decision 未填写前不得视为批准。Reviewer 文档复核通过、技术测试通过、PROPOSED 字样均不等于 Owner 已批准。
 
@@ -42,7 +42,7 @@
 | D-12 | 业务 | 首期必需（身份） | 未知/缺失 Brand | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-13 | 业务 | 首期必需（身份） | Brand 别名冲突 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
 | D-14 | 业务 | 首期必需（身份） | 身份数据来源优先级 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — B |
-| D-15 | 安全/治理 | 首期必需（治理） | 审计与审批角色 | B | PROPOSED_NOT_APPROVED | PENDING_OWNER |
+| D-15 | 安全/治理 | 首期必需（治理） | 审计与审批角色 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — 当前Morrishk首期简化审计方案（范围限定） |
 | D-16 | 安全/租户隔离 | 首期必需（身份） | Brand Alias 作用域 | C | PROPOSED_NOT_APPROVED | OWNER_DECIDED — C（有条件） |
 | D-17 | 业务 | 首期必需（身份） | Brand Alias 冲突/历史名 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — B |
 | D-18 | 技术 | 首期必需（身份） | Brand/MPN Alias 是否共用注册表 | B | PROPOSED_NOT_APPROVED | OWNER_DECIDED — B |
@@ -417,9 +417,10 @@
 | Dependencies | D-05、D-06 |
 | Risks / Open Questions | 流程成本 |
 | Owner Decision Question | 请 Owner 在以下选项中裁定：A 执行者自审；B 执行/批准分离+审计；C 无审批；明确采纳/修改/驳回，并记录理由。Agent 推荐不是 Owner 决定。 |
-| Owner Decision | PENDING_OWNER |
-| Owner Decision Rationale | （待 Owner 逐项填写） |
-| Follow-up Action | Owner 在 08/24 签署栏登记后更新本表；未裁定前保持 PENDING_OWNER，不进入实现、契约冻结或生产。 |
+| Owner Decision | OWNER_DECIDED — 当前Morrishk首期简化审计方案（范围限定，非完整审批角色矩阵裁定） |
+| DECISION_ID | DEC-20261202-D15 |
+| Owner Decision Rationale | 裁定内容：确认当前Morrishk首期只读对接采用`MORRISHK_DSBIT_MIN_INTEGRATION_SCOPE_v2`（复核仓库commit `e399950`）§4所定义的简化审计方案。裁定边界：1. 审计记录由Ds Bit侧负责存储，覆盖调用方与时间、Endpoint、受控请求参数、结果摘要、客户端IP/网络来源，并使用Correlation ID进行关联追踪。2. 审计记录不得包含client_secret、Token或完整Evidence。3. 当前阶段采用12个月保留期限，期满后按适用政策删除或归档。4. 本决定仅确认当前Morrishk首期对接的审计范围，不批准完整审批角色矩阵，不构成审计功能的开发、部署、删除或归档实施授权。5. D-15其余完整角色及审批治理设计继续保持OPEN，后续按实际业务需要另行审议。（原文转录自Owner 2026-12-02书面裁定） |
+| Follow-up Action | 本裁定对应`20261202_D24_D49_OPEN_27_CLASSIFICATION`（commit `4711801`）中标注的"可确认式裁定（范围限定为简化方案确认，非完整矩阵）"；不授权审计功能开发/部署/删除/归档实施，不改变S2 `NOT_ISSUED`/B-1 `NOT_GRANTED`/五道Gate现状；裁定记录见 `reviewer_packets/20261202_OWNER_DECISION_D15/OWNER_DECISION_D15_20261202.md`（复核仓库commit `d5eca45`）；本行回填时间2026-12-02。 |
 
 ### D-16 Brand Alias 作用域
 
@@ -1207,6 +1208,7 @@
 | 2026-12-01 | D-28 的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — B`（阶段性简化，不依赖D-24/D-34），记录 `DECISION_ID`（`DEC-20261201-D28`）、`Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新（OWNER_DECIDED 19→20，OPEN 30→29） | Owner 2026-12-01 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261201_OWNER_DECISION_D28/`（commit `6b531e5`） |
 | 2026-12-01 | D-29 的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — A`（明确单租户），记录 `DECISION_ID`（`DEC-20261201-D29`）、`Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新（OWNER_DECIDED 20→21，OPEN 29→28） | Owner 2026-12-01 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261201_OWNER_DECISION_D29/`（commit `aac5883`） |
 | 2026-12-01 | D-41 的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — C`（当前阶段不允许客户提交），记录 `DECISION_ID`（`DEC-20261201-D41`）、`Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新（OWNER_DECIDED 21→22，OPEN 28→27）。D-15/D-24/D-27依赖关系仍为PENDING_OWNER，未因本次裁定关闭 | Owner 2026-12-01 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261201_OWNER_DECISION_D41/`（commit `9c2a176`） |
+| 2026-12-02 | D-15 的 `Owner Decision` 字段由 `PENDING_OWNER` 改为 `OWNER_DECIDED — 当前Morrishk首期简化审计方案`（范围限定），记录 `DECISION_ID`（`DEC-20261202-D15`）、`Owner Decision Rationale`、`Follow-up Action`；总表与文件头统计同步更新（OWNER_DECIDED 22→23，OPEN 27→26）。D-15完整审批角色矩阵仍保持OPEN，未因本次裁定关闭 | Owner 2026-12-02 书面裁定（对话记录）；裁定记录文件：`reviewer_packets/20261202_OWNER_DECISION_D15/`（commit `d5eca45`） |
 
 ### 本次回填的边界
 
