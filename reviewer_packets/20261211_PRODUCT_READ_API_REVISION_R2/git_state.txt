@@ -1,0 +1,92 @@
+# icpdf-extractor git state
+# repo: E:/workspace/icpdf-extractor
+# branch: docs/p0-2-dc-decision-20261125
+# generated: 2026-12-11
+
+$ git rev-parse HEAD
+da7c3398578a8ec9ca93069baec6ef6fbefe4ce8
+
+$ git status --porcelain=v1
+?? aq_product_read_review.patch
+?? reviewer/p0_2_dc_decision_20261125/review_verdicts/iq01_independent_review/
+
+$ git log --oneline f348237^..da7c339
+da7c339 docs(api): clarify storage stage-A basis, unimplemented auth/D-15 audit, and deployment prohibition
+58abd27 fix(api): pin ErrorDetail.code to FORBIDDEN; explicit empty-body 500 for internal errors
+695d3ab fix(api): revalidate product.read response at HTTP output boundary; freeze response models
+da95f6d fix(api): enforce uid/pbk1 null-unless-fully-confirmed at model construction
+ed7819f feat(api): minimal product.read local HTTP handler (FastAPI)
+f348237 docs(p0-2): archive A.5 reviewer verdict and batch01 status
+
+$ git diff --stat f348237..da7c339
+ pyproject.toml                                     |   3 +-
+ src/icpdf/api/__init__.py                          |  24 ++
+ src/icpdf/api/app.py                               |  29 ++
+ src/icpdf/api/handlers.py                          | 222 ++++++++++++++
+ src/icpdf/api/models.py                            | 141 +++++++++
+ src/icpdf/api/repository.py                        |  93 ++++++
+ .../integration/test_product_read_api_contract.py  | 140 +++++++++
+ .../test_product_read_internal_error_path.py       | 308 ++++++++++++++++++++
+ .../test_product_read_output_boundary.py           | 318 +++++++++++++++++++++
+ .../test_product_read_request_validation.py        |  47 +++
+ tests/unit/test_product_read_error_model.py        | 198 +++++++++++++
+ tests/unit/test_product_read_model_immutability.py |  99 +++++++
+ tests/unit/test_product_read_repository.py         | 128 +++++++++
+ 13 files changed, 1749 insertions(+), 1 deletion(-)
+
+$ git diff --stat da95f6d..da7c339
+ src/icpdf/api/__init__.py                          |  16 ++
+ src/icpdf/api/app.py                               |   4 +-
+ src/icpdf/api/handlers.py                          | 147 +++++++++-
+ src/icpdf/api/models.py                            |  42 ++-
+ src/icpdf/api/repository.py                        |  20 +-
+ .../integration/test_product_read_api_contract.py  |   8 +-
+ .../test_product_read_internal_error_path.py       | 308 ++++++++++++++++++++
+ .../test_product_read_output_boundary.py           | 318 +++++++++++++++++++++
+ tests/unit/test_product_read_error_model.py        | 198 +++++++++++++
+ tests/unit/test_product_read_model_immutability.py |  99 +++++++
+ tests/unit/test_product_read_repository.py         |   8 +-
+ 11 files changed, 1140 insertions(+), 28 deletions(-)
+
+$ git branch -vv   (current branch line only)
+* docs/p0-2-dc-decision-20261125        da7c339 [origin/docs/p0-2-dc-decision-20261125: ahead 3] docs(api): clarify storage stage-A basis, unimplemented auth/D-15 audit, and deployment prohibition
+
+--- 未跟踪项说明（既存状态，非本任务产生，未处理）---
+
+以下 2 条为本次任务开始前即存在的未跟踪项，本任务未创建、未修改、未暂存、未提交，
+也未将其纳入任何 patch：
+  aq_product_read_review.patch
+  reviewer/p0_2_dc_decision_20261125/review_verdicts/iq01_independent_review/
+
+======================================================================
+review 仓库既存状态（非本任务产生，未处理）
+======================================================================
+repo: E:/workspace/独立站/morrishk-site-upgrade-review
+branch: review/20261127-f04-b5-v0-6
+HEAD: c3b6935e9cdc6008326e132580a7df536711217d
+
+$ git status --porcelain=v1
+ D 17_morrishk_seo_solution_design/Morrishk_SEO_Elements_and_Page_Spec_V1.0.xlsx
+?? "10_scope_confirmation/Morrishk \345\205\250\351\241\271\347\233\256\345\274\200\345\217\221\346\200\273\350\247\204\345\210\222.docx"
+?? "10_scope_confirmation/Morrishk \345\205\250\351\241\271\347\233\256\345\274\200\345\217\221\346\200\273\350\247\204\345\210\222.md"
+?? "10_scope_confirmation/Morrishk \345\212\237\350\203\275\350\214\203\345\233\264\347\241\256\350\256\244\344\271\246 V1.0.docx"
+?? "17_morrishk_seo_solution_design/Morrishk\345\220\204\346\240\217\347\233\256\351\241\265\351\235\242SEO\345\205\203\347\264\240\350\247\204\345\210\222_V1.0.xlsx"
+?? 24_morrishk_v1_1_r4_2_revision/Morrishk_SEO_Elements_and_Page_Spec_V1.0.xlsx
+?? commercial-kickoff-workbench/
+?? reviewer_packets/20261211_PRODUCT_READ_API_REVISION_R2/
+?? reviewer_packets/WP-BC_INVENTORY_20261127.md
+?? reviewer_packets/WP-D_GAP_INVENTORY_20261127.md
+
+说明：以下 8 条在本任务开始前即存在。Owner 于 2026-12-11 确认维持原样，
+本任务不恢复、不暂存、不修改、不提交，也不把它们纳入任何 diff/patch。
+第 4 步的 git add 仅限 reviewer_packets/20261211_PRODUCT_READ_API_REVISION_R2/。
+
+  [既存-1] 已跟踪文件被删除（未暂存）
+          17_morrishk_seo_solution_design/Morrishk_SEO_Elements_and_Page_Spec_V1.0.xlsx
+          核查：24_morrishk_v1_1_r4_2_revision/ 下的同名未跟踪文件与其 blob 完全一致
+          （7272334704d04aa5c2e4fd856806b62f321efd2f），属未提交的文件移动，非内容改动。
+  [既存-2..4] 未跟踪：10_scope_confirmation/ 下 3 个文件（2 docx + 1 md）
+  [既存-5] 未跟踪：17_morrishk_seo_solution_design/Morrishk各栏目页面SEO元素规划_V1.0.xlsx
+  [既存-6] 未跟踪：24_morrishk_v1_1_r4_2_revision/Morrishk_SEO_Elements_and_Page_Spec_V1.0.xlsx
+  [既存-7] 未跟踪：commercial-kickoff-workbench/
+  [既存-8] 未跟踪：reviewer_packets/WP-BC_INVENTORY_20261127.md、reviewer_packets/WP-D_GAP_INVENTORY_20261127.md

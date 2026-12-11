@@ -1,0 +1,146 @@
+commit da7c3398578a8ec9ca93069baec6ef6fbefe4ce8
+Author: esan <esan.wu@gmail.com>
+Date:   Fri Dec 11 18:49:52 2026 +0800
+
+    docs(api): clarify storage stage-A basis, unimplemented auth/D-15 audit, and deployment prohibition
+
+diff --git a/src/icpdf/api/__init__.py b/src/icpdf/api/__init__.py
+index 12fd63f..f701f15 100644
+--- a/src/icpdf/api/__init__.py
++++ b/src/icpdf/api/__init__.py
+@@ -5,4 +5,20 @@ Scope: product.read only, per frozen contract v3 (review repo commit
+ evidence.read, batch, list, or write operations. Does not connect to any
+ real database — see `repository.py` for the abstract interface and the
+ synthetic test implementation.
++
++Implementation status / deployment prohibition:
++  - This is a local implementation skeleton with NO caller authentication
++    wired in.
++  - Caller authentication (P1-2) is NOT implemented. The current 403 is
++    only D-28's existence-disclosure policy, not authentication and not an
++    access-authorization check.
++  - The D-15 audit (P1-3) is NOT implemented. Generating a
++    `correlation_id` is not an audit record. The audit is a required
++    dependency that must be completed before any deployment.
++  - No formal isolated test environment has been designated yet; current
++    verification is local pytest with synthetic data and repository test
++    doubles only.
++  - Deployment and external exposure are PROHIBITED. Morrishk must not
++    call this API. Do not serve it over a network (e.g. uvicorn) — see
++    `app.py`.
+ """
+diff --git a/src/icpdf/api/app.py b/src/icpdf/api/app.py
+index f4ea6a5..428e0f8 100644
+--- a/src/icpdf/api/app.py
++++ b/src/icpdf/api/app.py
+@@ -4,7 +4,9 @@ This module only wires routing; it does not configure authentication,
+ gateways, deployment, or production infrastructure. There is no
+ `__main__`/uvicorn launcher here by design — launching as a deployed
+ service is out of scope for this task (see task instruction §4.1 "no
+-deployment facilities").
++deployment facilities"). It must not be exposed by listening externally
++through uvicorn or any other server: caller authentication and the D-15
++audit are not implemented — see `__init__.py`.
+ 
+ Callers (tests, local manual verification) construct the app via
+ `create_app(repository)` and must pass in a `ProductReadRepository`
+diff --git a/src/icpdf/api/handlers.py b/src/icpdf/api/handlers.py
+index 1ebdd96..cf7b2ac 100644
+--- a/src/icpdf/api/handlers.py
++++ b/src/icpdf/api/handlers.py
+@@ -14,6 +14,12 @@ Fixed Minimal Structure", 2026-12-03):
+   OWNER_DECISION_D28_20261201.md §1). The frozen contract v3 text itself
+   does not cite D-28 by number — this module records that cross-reference
+   here rather than assuming it silently.
++  This 403 is only D-28's existence-disclosure hiding; it does not mean
++  caller authentication or access authorization has been implemented.
++  `correlation_id` is only a response field — its presence does not mean
++  the D-15 audit has been implemented. Caller authentication (P1-2) and
++  the D-15 audit (P1-3) both remain unimplemented deployment prerequisites
++  (see `__init__.py`).
+ 
+   401 is NOT implemented or referenced anywhere in this module. The
+   contract defines only 403; this handler does not introduce a 401
+diff --git a/src/icpdf/api/repository.py b/src/icpdf/api/repository.py
+index 0743980..925c4cc 100644
+--- a/src/icpdf/api/repository.py
++++ b/src/icpdf/api/repository.py
+@@ -1,9 +1,15 @@
+ """Repository abstraction for product.read.
+ 
+ CRITICAL BOUNDARY: `STORAGE_AUTHORIZATION` is `AUTHORIZED (stage A design
+-only)` — DDL execution and deployment are `NOT_AUTHORIZED`. There is no
+-real persisted product identity registry or PENDING queue in this
+-codebase. This module therefore defines only an abstract interface;
++only)` — storage design and DDL draft writing only (review repo commit
++`1b1a7aa`). DDL execution, database-connection implementation,
++migrations, and storage implementation are all `NOT_AUTHORIZED`, and
++deployment is `NOT_AUTHORIZED` as well; no actual storage layer exists in
++this codebase. Nor does the stage A storage authorization widen this
++API's own code-writing authorization (`8539f81`): authorization to write
++this API does not authorize executing or connecting to any database.
++There is no real persisted product identity registry or PENDING queue in
++this codebase. This module therefore defines only an abstract interface;
+ `SyntheticProductReadRepository` below is a test double, not a step
+ towards a real implementation, and must never be swapped in for
+ production use without a separate, explicit storage-implementation
+@@ -55,9 +61,11 @@ class ProductReadRepository(ABC):
+         Implementations cannot fabricate uid/pbk1 for unconfirmed
+         identities even by mistake: ProductReadResponse's own validator
+         (models.py) rejects a non-null uid/pbk1 unless both brand_status
+-        and mpn_status are CONFIRMED (contract v3 §3). This is enforced
+-        at construction time, not left as a convention implementations
+-        must remember to honor.
++        and mpn_status are CONFIRMED (contract v3 §3). Construction-time
++        validation is only the first line of defense, not the final
++        guarantee — model_construct() and object.__setattr__() can bypass
++        it. The final guarantee is the revalidation performed at the HTTP
++        output boundary in handlers.read_product().
+         """
+         raise NotImplementedError
+ 
+diff --git a/tests/integration/test_product_read_api_contract.py b/tests/integration/test_product_read_api_contract.py
+index dbf93f0..ee5f1df 100644
+--- a/tests/integration/test_product_read_api_contract.py
++++ b/tests/integration/test_product_read_api_contract.py
+@@ -36,10 +36,10 @@ def _build_client() -> TestClient:
+         normalizer_version="b5-min-v0.2",
+     )
+     # Pending record: uid/pbk1 must be null when not both CONFIRMED
+-    # (contract v3 §3, D-08/D-20#4/D-22#2) -- this synthetic fixture
+-    # encodes that rule by construction; the repository/handler layer
+-    # does not independently re-derive it in this minimal implementation
+-    # (see delivery report "open questions").
++    # (contract v3 §3, D-08/D-20#4/D-22#2). This rule is now guaranteed by
++    # both the model-construction validator (models.py) and the HTTP
++    # output-boundary revalidation (handlers.read_product); see
++    # test_product_read_output_boundary.py.
+     pending = ProductReadResponse(
+         uid=None,
+         pbk1=None,
+diff --git a/tests/unit/test_product_read_repository.py b/tests/unit/test_product_read_repository.py
+index afc3ce9..ef9b0b0 100644
+--- a/tests/unit/test_product_read_repository.py
++++ b/tests/unit/test_product_read_repository.py
+@@ -3,8 +3,9 @@
+ These tests use `SyntheticProductReadRepository`, an explicitly-labeled
+ test double — see icpdf/api/repository.py module docstring. No real
+ database or persistence layer is touched by these tests; none exists in
+-this codebase (STORAGE_AUTHORIZATION is stage-A-design-only, DDL
+-execution is NOT_AUTHORIZED).
++this codebase (STORAGE_AUTHORIZATION is stage-A-design-only per review
++repo commit `1b1a7aa`; DDL execution and storage implementation are
++NOT_AUTHORIZED).
+ """
+ 
+ from __future__ import annotations
+@@ -94,7 +95,8 @@ def test_response_model_rejects_lifecycle_status_field() -> None:
+ def test_response_model_rejects_uid_when_brand_status_not_confirmed() -> None:
+     """Contract v3 §3 / D-08, D-20#4, D-22#2: uid/pbk1 must be null unless
+     BOTH identity_status dimensions are CONFIRMED. This must be enforced
+-    at model-construction time, not left to the caller to remember."""
++    at model-construction time, not left to the caller to remember; the
++    final HTTP output boundary also revalidates (handlers.read_product)."""
+ 
+     with pytest.raises(ValidationError):
+         ProductReadResponse(

@@ -1,0 +1,549 @@
+commit 695d3abbed0af51f3dbdf1d4757ebe766fc0fb17
+Author: esan <esan.wu@gmail.com>
+Date:   Fri Dec 11 18:31:27 2026 +0800
+
+    fix(api): revalidate product.read response at HTTP output boundary; freeze response models
+
+diff --git a/src/icpdf/api/handlers.py b/src/icpdf/api/handlers.py
+index 9916e60..7635dfa 100644
+--- a/src/icpdf/api/handlers.py
++++ b/src/icpdf/api/handlers.py
+@@ -38,13 +38,48 @@ import uuid
+ 
+ from fastapi import APIRouter, Request
+ from fastapi.responses import JSONResponse
++from pydantic import BaseModel, ValidationError
+ 
+-from icpdf.api.models import ErrorDetail, ErrorResponse
++from icpdf.api.models import ErrorDetail, ErrorResponse, ProductReadResponse
+ from icpdf.api.repository import ProductNotFoundError, ProductReadRepository
+ 
+ router = APIRouter()
+ 
+ 
++class _ProductReadOutputBoundaryError(RuntimeError):
++    """Internal-only signal: the repository result cannot be revalidated
++    into a contract-shaped 200 body.
++
++    This is deliberately not an HTTPException and not a contract error
++    code. It is allowed to reach FastAPI's default unhandled-exception
++    path, which produces HTTP 500. That 500 body is framework default and
++    is NOT part of the frozen contract; no exception detail, object
++    content, uid or pbk1 may be exposed through it.
++    """
++
++
++def _to_plain_payload(value: object) -> object:
++    """Convert a repository return value into plain Python data.
++
++    Only two shapes are accepted:
++      - BaseModel  -> model_dump(mode="python")
++      - dict       -> used as-is (it is already plain data)
++
++    Anything else is treated as a boundary failure instead of being
++    coerced, partially read, or trusted. Note that a dict is still fully
++    revalidated by the caller; being a dict grants no exemption from the
++    contract rules.
++    """
++
++    if isinstance(value, BaseModel):
++        return value.model_dump(mode="python")
++    if isinstance(value, dict):
++        return value
++    raise _ProductReadOutputBoundaryError(
++        "repository returned a value that is neither a pydantic model nor a dict"
++    )
++
++
+ def _forbidden_response(message: str, correlation_id: str) -> JSONResponse:
+     body = ErrorResponse(
+         error=ErrorDetail(code="FORBIDDEN", message=message, correlation_id=correlation_id)
+@@ -84,4 +119,28 @@ def read_product(document_id: str, request: Request) -> JSONResponse:
+             correlation_id=correlation_id,
+         )
+ 
+-    return JSONResponse(status_code=200, content=result.model_dump(mode="json"))
++    # --- HTTP output boundary (primary defense) ---------------------------
++    # The 200 body is rebuilt from plain data and fully revalidated here,
++    # immediately before serialization. This is what prevents post-
++    # construction mutation, nested mutation, model_construct() and
++    # object.__setattr__() bypasses from reaching the wire. An
++    # isinstance(result, ProductReadResponse) check would NOT be enough:
++    # a mutated or construct()-built instance still satisfies isinstance.
++    #
++    # On failure this does not return 200 and does not map to 403. It
++    # raises the internal boundary error above and lets FastAPI's default
++    # unhandled-exception path produce HTTP 500. That 500 body is framework
++    # default, not a contract-defined response shape, and carries no
++    # exception detail, object content, uid or pbk1.
++    #
++    # The frozen=True models (models.py) are defense-in-depth only; they
++    # do not replace this revalidation.
++    payload = _to_plain_payload(result)
++    try:
++        validated = ProductReadResponse.model_validate(payload)
++    except ValidationError:
++        raise _ProductReadOutputBoundaryError(
++            "repository result failed contract revalidation at the HTTP output boundary"
++        ) from None
++
++    return JSONResponse(status_code=200, content=validated.model_dump(mode="json"))
+diff --git a/src/icpdf/api/models.py b/src/icpdf/api/models.py
+index e854424..0053b8a 100644
+--- a/src/icpdf/api/models.py
++++ b/src/icpdf/api/models.py
+@@ -40,7 +40,13 @@ class IdentityStatus(BaseModel):
+     evaluated independently (D-01/D-12 for brand, D-20 for mpn).
+     """
+ 
+-    model_config = ConfigDict(extra="forbid")
++    # frozen=True is defense-in-depth only. It blocks ordinary attribute
++    # assignment after construction, but it does NOT replace the HTTP
++    # output-boundary revalidation performed in handlers.read_product().
++    # Construction-time bypasses still exist (model_construct(),
++    # object.__setattr__()), so the handler must revalidate the final
++    # payload before emitting a 200 response.
++    model_config = ConfigDict(extra="forbid", frozen=True)
+ 
+     brand_status: BrandStatus
+     mpn_status: MpnStatus
+@@ -68,7 +74,14 @@ class ProductReadResponse(BaseModel):
+     docstring.
+     """
+ 
+-    model_config = ConfigDict(extra="forbid")
++    # frozen=True is defense-in-depth only. It blocks ordinary attribute
++    # assignment after construction (including reassigning the nested
++    # identity_status object), but it does NOT replace the HTTP
++    # output-boundary revalidation performed in handlers.read_product().
++    # Construction-time bypasses still exist (model_construct(),
++    # object.__setattr__()), so the handler must revalidate the final
++    # payload before emitting a 200 response.
++    model_config = ConfigDict(extra="forbid", frozen=True)
+ 
+     uid: str | None
+     pbk1: str | None
+diff --git a/tests/integration/test_product_read_output_boundary.py b/tests/integration/test_product_read_output_boundary.py
+new file mode 100644
+index 0000000..8795040
+--- /dev/null
++++ b/tests/integration/test_product_read_output_boundary.py
+@@ -0,0 +1,313 @@
++"""HTTP output-boundary tests for product.read (task items T3 - T6).
++
++Every assertion here is made against the *final HTTP response* returned by
++`fastapi.testclient.TestClient`, not against an intermediate Python object.
++For the 500 paths the client is constructed with
++`raise_server_exceptions=False`, so the framework's default unhandled-
++exception response is observable and can be checked for leakage.
++
++The repository doubles in this module are explicitly labeled `Synthetic`
++and `Bypass`: they return values that were built with `model_construct()`
++or mutated with `object.__setattr__()`, i.e. they deliberately skip the
++model-level validator so that the HTTP output boundary is the only
++remaining defense under test. No database or persistence layer is used.
++
++Mapping to the task's acceptance items:
++  T3 -> test_t3_model_construct_bypass_cannot_reach_200
++  T4 -> test_t4_object_setattr_top_level_bypass_cannot_reach_200
++        test_t4_object_setattr_nested_bypass_cannot_reach_200
++  T5 -> test_t5_illegal_dict_payload_cannot_reach_200
++        test_t5_legal_dict_payload_still_returns_200
++        test_t5_non_model_non_dict_payload_cannot_reach_200
++  T6 -> test_t6_status_and_identity_matrix[...]  (16 combinations)
++  T7 -> the pre-existing 16 tests are left untouched and re-run as-is.
++"""
++
++from __future__ import annotations
++
++from typing import Any
++
++import pytest
++from fastapi.testclient import TestClient
++
++from icpdf.api.app import create_app
++from icpdf.api.models import (
++    BrandStatus,
++    IdentityStatus,
++    MpnStatus,
++    ProductReadResponse,
++)
++from icpdf.api.repository import ProductNotFoundError, ProductReadRepository
++
++SYNTHETIC_BYPASS_DOC_ID = "doc-synthetic-bypass-001"
++
++# Distinctive values: if either appears in a non-200 body, the boundary leaked.
++LEAKED_UID = "uid-synthetic-bypass-must-not-leak"
++LEAKED_PBK1 = "pbk1_synthetic_bypass_must_not_leak"
++
++# Tokens that must never appear in a boundary-failure body: exception class
++# names, pydantic internals, and traceback markers.
++_FORBIDDEN_BODY_TOKENS = (
++    "ValidationError",
++    "_ProductReadOutputBoundaryError",
++    "Traceback",
++    "pydantic",
++)
++
++
++class SyntheticBypassProductReadRepository(ProductReadRepository):
++    """Test-only repository that returns one pre-built payload verbatim.
++
++    The payload is intentionally allowed to be an illegal model instance,
++    a plain dict, or an arbitrary object, so the tests can target the
++    output boundary rather than the repository contract.
++    """
++
++    def __init__(self, payload: Any) -> None:
++        self._payload = payload
++
++    def get_by_document_id(self, document_id: str) -> Any:
++        if document_id != SYNTHETIC_BYPASS_DOC_ID:
++            raise ProductNotFoundError(document_id)
++        return self._payload
++
++
++def _client(payload: Any) -> TestClient:
++    app = create_app(SyntheticBypassProductReadRepository(payload))
++    # raise_server_exceptions=False: observe the framework's default 500
++    # response instead of re-raising inside the test process.
++    return TestClient(app, raise_server_exceptions=False)
++
++
++def _confirmed_response() -> ProductReadResponse:
++    return ProductReadResponse(
++        uid=LEAKED_UID,
++        pbk1=LEAKED_PBK1,
++        brand="texas instruments",
++        mpn="lm358dr",
++        identity_status=IdentityStatus(
++            brand_status=BrandStatus.CONFIRMED,
++            mpn_status=MpnStatus.CONFIRMED,
++        ),
++        document_id=SYNTHETIC_BYPASS_DOC_ID,
++        document_version=None,
++        normalizer_version="b5-min-v0.2",
++    )
++
++
++def _legal_pending_response() -> ProductReadResponse:
++    return ProductReadResponse(
++        uid=None,
++        pbk1=None,
++        brand="unbranded-raw-text-synthetic",
++        mpn="unknown-mpn-synthetic",
++        identity_status=IdentityStatus(
++            brand_status=BrandStatus.PENDING_BRAND,
++            mpn_status=MpnStatus.PENDING,
++        ),
++        document_id=SYNTHETIC_BYPASS_DOC_ID,
++        document_version=None,
++        normalizer_version="b5-min-v0.2",
++    )
++
++
++def _assert_blocked(response: Any, *forbidden_values: str) -> None:
++    """Assert the response is a non-200, non-403, leak-free failure."""
++
++    assert response.status_code != 200, f"unexpected 200: {response.text}"
++    assert response.status_code != 403, "boundary failure must not be mapped to 403"
++    # Owner accepted the 500 direction; FastAPI's default unhandled-exception
++    # path is what produces it, so pin it here as well.
++    assert response.status_code == 500, (
++        f"boundary failure should use the accepted 500 direction, got {response.status_code}"
++    )
++    body = response.text
++    for value in forbidden_values:
++        assert value not in body, "sensitive value leaked into the failure body"
++    for token in _FORBIDDEN_BODY_TOKENS:
++        assert token not in body, f"internal detail leaked: {token}"
++
++
++def test_t3_model_construct_bypass_cannot_reach_200() -> None:
++    """T3: model_construct() produces PENDING + non-null uid/pbk1."""
++
++    illegal = ProductReadResponse.model_construct(
++        uid=LEAKED_UID,
++        pbk1=LEAKED_PBK1,
++        brand="texas instruments",
++        mpn="lm358dr",
++        identity_status=IdentityStatus(
++            brand_status=BrandStatus.PENDING_BRAND,
++            mpn_status=MpnStatus.PENDING,
++        ),
++        document_id=SYNTHETIC_BYPASS_DOC_ID,
++        document_version=None,
++        normalizer_version="b5-min-v0.2",
++    )
++
++    response = _client(illegal).get(f"/product/read/{SYNTHETIC_BYPASS_DOC_ID}")
++
++    _assert_blocked(response, LEAKED_UID, LEAKED_PBK1)
++
++
++def test_t4_object_setattr_top_level_bypass_cannot_reach_200() -> None:
++    """T4a: object.__setattr__ writes a non-null uid onto a legal PENDING record."""
++
++    legal_pending = _legal_pending_response()
++    assert legal_pending.uid is None
++    object.__setattr__(legal_pending, "uid", LEAKED_UID)
++
++    response = _client(legal_pending).get(f"/product/read/{SYNTHETIC_BYPASS_DOC_ID}")
++
++    _assert_blocked(response, LEAKED_UID, LEAKED_PBK1)
++
++
++def test_t4_object_setattr_nested_bypass_cannot_reach_200() -> None:
++    """T4b: object.__setattr__ flips the nested brand_status on a legal
++    fully-confirmed record, making uid/pbk1 non-null while no longer
++    fully confirmed."""
++
++    legal_confirmed = _confirmed_response()
++    object.__setattr__(
++        legal_confirmed.identity_status,
++        "brand_status",
++        BrandStatus.PENDING_BRAND,
++    )
++
++    response = _client(legal_confirmed).get(f"/product/read/{SYNTHETIC_BYPASS_DOC_ID}")
++
++    _assert_blocked(response, LEAKED_UID, LEAKED_PBK1)
++
++
++def test_t5_illegal_dict_payload_cannot_reach_200() -> None:
++    """T5a: a plain dict is accepted as input, but is still revalidated."""
++
++    illegal_payload = {
++        "uid": LEAKED_UID,
++        "pbk1": LEAKED_PBK1,
++        "brand": "texas instruments",
++        "mpn": "lm358dr",
++        "identity_status": {
++            "brand_status": "PENDING_BRAND",
++            "mpn_status": "PENDING",
++        },
++        "document_id": SYNTHETIC_BYPASS_DOC_ID,
++        "document_version": None,
++        "normalizer_version": "b5-min-v0.2",
++    }
++
++    response = _client(illegal_payload).get(f"/product/read/{SYNTHETIC_BYPASS_DOC_ID}")
++
++    _assert_blocked(response, LEAKED_UID, LEAKED_PBK1)
++
++
++def test_t5_legal_dict_payload_still_returns_200() -> None:
++    """T5b (control): a legal dict payload keeps returning 200.
++
++    Whether dict-shaped repository results should remain supported at all
++    is a design question flagged in the delivery notes for Reviewer
++    judgement; this test records the current behavior rather than
++    silently assuming it.
++    """
++
++    legal_payload = {
++        "uid": LEAKED_UID,
++        "pbk1": LEAKED_PBK1,
++        "brand": "texas instruments",
++        "mpn": "lm358dr",
++        "identity_status": {
++            "brand_status": "CONFIRMED",
++            "mpn_status": "CONFIRMED",
++        },
++        "document_id": SYNTHETIC_BYPASS_DOC_ID,
++        "document_version": None,
++        "normalizer_version": "b5-min-v0.2",
++    }
++
++    response = _client(legal_payload).get(f"/product/read/{SYNTHETIC_BYPASS_DOC_ID}")
++
++    assert response.status_code == 200
++    body = response.json()
++    assert body["uid"] == LEAKED_UID
++    assert body["pbk1"] == LEAKED_PBK1
++    assert body["identity_status"] == {
++        "brand_status": "CONFIRMED",
++        "mpn_status": "CONFIRMED",
++    }
++
++
++def test_t5_non_model_non_dict_payload_cannot_reach_200() -> None:
++    """T5c: anything that is neither a BaseModel nor a dict is a boundary
++    failure, not something to coerce or partially read."""
++
++    response = _client(object()).get(f"/product/read/{SYNTHETIC_BYPASS_DOC_ID}")
++
++    _assert_blocked(response)
++
++
++@pytest.mark.parametrize("brand_status", [BrandStatus.CONFIRMED, BrandStatus.PENDING_BRAND])
++@pytest.mark.parametrize("mpn_status", [MpnStatus.CONFIRMED, MpnStatus.PENDING])
++@pytest.mark.parametrize(
++    ("uid_value", "pbk1_value"),
++    [
++        (LEAKED_UID, LEAKED_PBK1),
++        (None, None),
++        (LEAKED_UID, None),
++        (None, LEAKED_PBK1),
++    ],
++    ids=["both-non-null", "both-null", "uid-only", "pbk1-only"],
++)
++def test_t6_status_and_identity_matrix(
++    brand_status: BrandStatus,
++    mpn_status: MpnStatus,
++    uid_value: str | None,
++    pbk1_value: str | None,
++) -> None:
++    """T6: 2 x 2 x 4 = 16 combinations through the real HTTP layer.
++
++    Expected 200 exactly when the record is fully confirmed OR when both
++    uid and pbk1 are null. Every other combination must fail without
++    leaking the values.
++    """
++
++    record = ProductReadResponse.model_construct(
++        uid=uid_value,
++        pbk1=pbk1_value,
++        brand="texas instruments",
++        mpn="lm358dr",
++        identity_status=IdentityStatus(
++            brand_status=brand_status,
++            mpn_status=mpn_status,
++        ),
++        document_id=SYNTHETIC_BYPASS_DOC_ID,
++        document_version=None,
++        normalizer_version="b5-min-v0.2",
++    )
++
++    response = _client(record).get(f"/product/read/{SYNTHETIC_BYPASS_DOC_ID}")
++
++    fully_confirmed = (
++        brand_status == BrandStatus.CONFIRMED and mpn_status == MpnStatus.CONFIRMED
++    )
++    both_null = uid_value is None and pbk1_value is None
++
++    if fully_confirmed or both_null:
++        assert response.status_code == 200, response.text
++        body = response.json()
++        assert body["uid"] == uid_value
++        assert body["pbk1"] == pbk1_value
++        assert body["identity_status"]["brand_status"] == brand_status.value
++        assert body["identity_status"]["mpn_status"] == mpn_status.value
++    else:
++        _assert_blocked(response, LEAKED_UID, LEAKED_PBK1)
++
++
++def test_legal_model_payload_still_returns_200() -> None:
++    """Control: the revalidation step must not break the normal 200 path."""
++
++    response = _client(_confirmed_response()).get(
++        f"/product/read/{SYNTHETIC_BYPASS_DOC_ID}"
++    )
++
++    assert response.status_code == 200
++    assert response.json()["uid"] == LEAKED_UID
+diff --git a/tests/unit/test_product_read_model_immutability.py b/tests/unit/test_product_read_model_immutability.py
+new file mode 100644
+index 0000000..7e48f0c
+--- /dev/null
++++ b/tests/unit/test_product_read_model_immutability.py
+@@ -0,0 +1,99 @@
++"""Frozen-model immutability tests for product.read (task items T1 / T2).
++
++These tests cover the *auxiliary* defense only: `IdentityStatus` and
++`ProductReadResponse` are declared with `frozen=True`, so ordinary
++attribute assignment after construction is rejected.
++
++This is deliberately NOT the primary defense. `model_construct()` and
++`object.__setattr__()` still bypass `frozen=True`; the primary defense is
++the HTTP output-boundary revalidation in `handlers.read_product()`, which
++is exercised by `tests/integration/test_product_read_output_boundary.py`.
++
++No database or persistence layer is involved. All values here are
++explicitly synthetic.
++"""
++
++from __future__ import annotations
++
++import pytest
++from pydantic import ValidationError
++
++from icpdf.api.models import (
++    BrandStatus,
++    IdentityStatus,
++    MpnStatus,
++    ProductReadResponse,
++)
++
++
++def _synthetic_confirmed_response() -> ProductReadResponse:
++    """A fully-confirmed synthetic response used only as a mutation target."""
++
++    return ProductReadResponse(
++        uid="uid-synthetic-immutability-0001",
++        pbk1="pbk1_synthetic_immutability_000000000000000000000000000000000000000",
++        brand="texas instruments",
++        mpn="lm358dr",
++        identity_status=IdentityStatus(
++            brand_status=BrandStatus.CONFIRMED,
++            mpn_status=MpnStatus.CONFIRMED,
++        ),
++        document_id="doc-synthetic-immutability-001",
++        document_version=None,
++        normalizer_version="b5-min-v0.2",
++    )
++
++
++def test_t1_frozen_config_is_enabled_on_response_model() -> None:
++    """Guard the config itself, so a later refactor cannot silently drop it."""
++
++    assert ProductReadResponse.model_config.get("frozen") is True
++    assert IdentityStatus.model_config.get("frozen") is True
++
++
++def test_t1_uid_assignment_is_rejected() -> None:
++    """T1: assigning to `uid` on a frozen response must raise."""
++
++    response = _synthetic_confirmed_response()
++
++    with pytest.raises(ValidationError):
++        response.uid = "uid-synthetic-mutated-should-be-rejected"
++
++
++def test_t1_pbk1_assignment_is_rejected() -> None:
++    """T1: assigning to `pbk1` on a frozen response must raise."""
++
++    response = _synthetic_confirmed_response()
++
++    with pytest.raises(ValidationError):
++        response.pbk1 = "pbk1_synthetic_mutated_should_be_rejected"
++
++
++def test_t2_nested_brand_status_assignment_is_rejected() -> None:
++    """T2: the nested identity_status object is frozen too."""
++
++    response = _synthetic_confirmed_response()
++
++    with pytest.raises(ValidationError):
++        response.identity_status.brand_status = BrandStatus.PENDING_BRAND
++
++
++def test_t2_nested_mpn_status_assignment_is_rejected() -> None:
++    """T2: same rule for the other independent dimension."""
++
++    response = _synthetic_confirmed_response()
++
++    with pytest.raises(ValidationError):
++        response.identity_status.mpn_status = MpnStatus.PENDING
++
++
++def test_t2_replacing_nested_identity_status_is_rejected() -> None:
++    """T2: replacing the whole nested object is also blocked by the parent."""
++
++    response = _synthetic_confirmed_response()
++
++    with pytest.raises(ValidationError):
++        response.identity_status = IdentityStatus(
++            brand_status=BrandStatus.PENDING_BRAND,
++            mpn_status=MpnStatus.PENDING,
++        )
