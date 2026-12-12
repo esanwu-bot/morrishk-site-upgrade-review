@@ -1,0 +1,40 @@
+"D:\Program Files (x86)\python\python.exe" -m pytest tests/unit/test_product_read_repository.py tests/unit/test_product_read_model_immutability.py tests/unit/test_product_read_error_model.py tests/integration/test_product_read_api_contract.py tests/integration/test_product_read_request_validation.py tests/integration/test_product_read_output_boundary.py tests/integration/test_product_read_internal_error_path.py tests/integration/test_product_read_r2_followup.py -v
+# cwd: E:\workspace\icpdf-extractor
+# exit code: 0
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0
+rootdir: E:\workspace\icpdf-extractor
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collected 95 items
+
+tests\unit\test_product_read_repository.py .......                       [  7%]
+tests\unit\test_product_read_model_immutability.py ......                [ 13%]
+tests\unit\test_product_read_error_model.py ................             [ 30%]
+tests\integration\test_product_read_api_contract.py .......              [ 37%]
+tests\integration\test_product_read_request_validation.py ..             [ 40%]
+tests\integration\test_product_read_output_boundary.py ................. [ 57%]
+......                                                                   [ 64%]
+tests\integration\test_product_read_internal_error_path.py ............. [ 77%]
+.                                                                        [ 78%]
+tests\integration\test_product_read_r2_followup.py ....................  [100%]
+
+============================== warnings summary ===============================
+D:\Program Files (x86)\python\Lib\site-packages\fastapi\testclient.py:1
+  D:\Program Files (x86)\python\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/integration/test_product_read_r2_followup.py::test_f1_nested_model_construct_enum_in_dict_is_blocked[debug-off]
+tests/integration/test_product_read_r2_followup.py::test_f1_nested_model_construct_enum_in_dict_is_blocked[debug-on]
+tests/integration/test_product_read_r2_followup.py::test_f2_nested_object_setattr_enum_in_dict_is_blocked[debug-off]
+tests/integration/test_product_read_r2_followup.py::test_f2_nested_object_setattr_enum_in_dict_is_blocked[debug-on]
+tests/integration/test_product_read_r2_followup.py::test_f5_nested_dict_with_illegal_model_is_blocked[debug-off]
+tests/integration/test_product_read_r2_followup.py::test_f5_nested_dict_with_illegal_model_is_blocked[debug-on]
+tests/integration/test_product_read_r2_followup.py::test_f6_model_payload_with_illegal_nested_model_is_blocked[debug-off]
+tests/integration/test_product_read_r2_followup.py::test_f6_model_payload_with_illegal_nested_model_is_blocked[debug-on]
+  D:\Program Files (x86)\python\Lib\site-packages\pydantic\main.py:520: UserWarning: Pydantic serializer warnings:
+    PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='brand_status', input_value='ALIEN', input_type=str])
+    return self.__pydantic_serializer__.to_python(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 95 passed, 9 warnings in 2.76s ========================

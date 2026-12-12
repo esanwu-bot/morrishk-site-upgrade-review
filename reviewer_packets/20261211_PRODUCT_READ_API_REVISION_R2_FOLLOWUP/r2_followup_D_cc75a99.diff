@@ -1,0 +1,561 @@
+commit cc75a99fb5fc4c4f9265ddb7f8a1cc09299157c2
+Author: esan <esan.wu@gmail.com>
+Date:   Sat Dec 12 09:55:19 2026 +0800
+
+    fix(api): recursively plainify repository payload before output revalidation; cover repository wiring in empty-body 500; narrow 403 docstring
+
+diff --git a/src/icpdf/api/handlers.py b/src/icpdf/api/handlers.py
+index cf7b2ac..948a77d 100644
+--- a/src/icpdf/api/handlers.py
++++ b/src/icpdf/api/handlers.py
+@@ -6,8 +6,9 @@ list, or write routes exist here or should be added here.
+ 
+ Error handling (contract v3 §2.2, Owner decision "403 Response Body
+ Fixed Minimal Structure", 2026-12-03):
+-  All access/not-found/unauthorized cases in this handler return 403
+-  with the fixed minimal body {error: {code, message, correlation_id}}.
++  The current D-28 existence-hiding case (`ProductNotFoundError`) returns
++  the fixed 403 response. Caller authentication and access-authorization
++  checks are not implemented in this handler.
+   This mirrors D-28 ("404/403 existence-disclosure policy = B, always
+   return 403") whose decision text is scoped to exactly this situation
+   (Morrishk calling product.read/evidence.read, see
+@@ -61,18 +62,30 @@ Internal errors (NOT contract-defined — read this before touching it):
+   `tests/integration/test_product_read_internal_error_path.py::test_e5*`
+   pins this under `app.debug = True`.
+ 
+-  Known residual boundary, deliberately not closed here: the configuration
+-  error raised by `get_product_read_repository` (repository not wired onto
+-  `app.state`) is called OUTSIDE that try block, so it still reaches the
+-  framework's default path. It is a wiring bug with no data in it (its
+-  message carries no uid, pbk1 or payload), and keeping it loud in debug
+-  mode is worth more than making a misconfiguration silent; it can be
+-  folded into the same try if Owner prefers uniform handling.
++  Wiring errors are internal errors too: `get_product_read_repository` is
++  now called INSIDE that try, so a repository missing from `app.state`
++  returns the same empty-body 500 instead of reaching the framework's
++  default path. Earlier revisions left that call outside the try and
++  documented it as a known residual boundary; that residual is CLOSED.
++  Regression: `tests/integration/test_product_read_r2_followup.py::test_f7*`
++  (asserted in both debug modes).
++
++  Known residual boundary, still open and NOT handled here: the 403 body is
++  assembled by `_forbidden_response` -> `ErrorResponse` / `ErrorDetail`
++  inside the `except ProductNotFoundError` branch. If that construction
++  itself raised, the exception would surface while another is being
++  handled, so it is not caught by the sibling `except` clauses below and
++  would reach the framework's default path. It cannot fire today (`code` is
++  a fixed literal; `message` and `correlation_id` are literals/uuid4
++  produced in this module), but the empty-body guarantee does not cover it.
++  Reviewer classified this as non-blocking; it is recorded here as a real
++  gap rather than assumed safe.
+ """
+ 
+ from __future__ import annotations
+ 
+ import uuid
++from enum import Enum
+ 
+ from fastapi import APIRouter, Request
+ from fastapi.responses import JSONResponse, Response
+@@ -83,6 +96,11 @@ from icpdf.api.repository import ProductNotFoundError, ProductReadRepository
+ 
+ router = APIRouter()
+ 
++# Maximum nesting depth accepted by `_plainify`. A cyclical or absurdly deep
++# repository payload must terminate as a boundary failure, not as a
++# RecursionError (which would surface outside the contract's error handling).
++_MAX_PLAINIFY_DEPTH = 32
++
+ 
+ class _ProductReadOutputBoundaryError(RuntimeError):
+     """Internal-only signal: the repository result cannot be revalidated
+@@ -96,28 +114,83 @@ class _ProductReadOutputBoundaryError(RuntimeError):
+     """
+ 
+ 
+-def _to_plain_payload(value: object) -> object:
+-    """Convert a repository return value into plain Python data.
++def _plainify(value: object, depth: int) -> object:
++    """Recursively convert one value into plain data.
++
++    Allowed, and passed through unchanged: `str`, `int`, `float`, `bool`,
++    `None`, and `Enum` instances (including `str`-subclassed enums such as
++    `BrandStatus` — an enum member is a legal field value, not opaque data).
++
++    Recursed into: `BaseModel` (via `model_dump(mode="python")`, then the
++    dumped result is processed again), `dict` (string keys only), `list`,
++    `tuple` (emitted as a list).
+ 
+-    Only two shapes are accepted:
+-      - BaseModel  -> model_dump(mode="python")
+-      - dict       -> used as-is (it is already plain data)
++    Everything else — and any dict whose keys are not strings — is a boundary
++    failure. Nothing is coerced, stringified or partially read: a type this
++    function does not understand must not be able to reach the wire, and a
++    nested model must be dumped to plain data so that the caller's
++    `model_validate` revalidates it instead of trusting it.
+ 
+-    Anything else is treated as a boundary failure instead of being
+-    coerced, partially read, or trusted. Note that a dict is still fully
+-    revalidated by the caller; being a dict grants no exemption from the
+-    contract rules.
++    `depth` guards self-referencing or absurdly deep payloads; exceeding
++    `_MAX_PLAINIFY_DEPTH` is a boundary failure rather than a RecursionError.
+     """
+ 
++    if depth > _MAX_PLAINIFY_DEPTH:
++        raise _ProductReadOutputBoundaryError(
++            "repository payload exceeds the supported nesting depth"
++        )
++
++    if isinstance(value, Enum):
++        return value
+     if isinstance(value, BaseModel):
+-        return value.model_dump(mode="python")
++        return _plainify(value.model_dump(mode="python"), depth + 1)
+     if isinstance(value, dict):
++        plain: dict[str, object] = {}
++        for key, item in value.items():
++            if not isinstance(key, str):
++                raise _ProductReadOutputBoundaryError(
++                    "repository payload contains a dict key that is not a string"
++                )
++            plain[key] = _plainify(item, depth + 1)
++        return plain
++    if isinstance(value, (list, tuple)):
++        return [_plainify(item, depth + 1) for item in value]
++    if value is None or isinstance(value, (str, int, float, bool)):
+         return value
++
+     raise _ProductReadOutputBoundaryError(
+-        "repository returned a value that is neither a pydantic model nor a dict"
++        "repository payload contains a value of an unsupported type"
+     )
+ 
+ 
++def _to_plain_payload(value: object) -> object:
++    """Convert a repository return value into plain Python data.
++
++    Only two TOP-LEVEL shapes are accepted, unchanged from before:
++      - BaseModel  -> dumped, then recursed into
++      - dict       -> recursed into, so every nested value is plainified
++
++    The recursion is the point of R2-R1, not an optimisation: pydantic's
++    `revalidate_instances` defaults to "never", so a nested `BaseModel`
++    object left inside a dict is NOT re-validated by the caller's
++    `ProductReadResponse.model_validate(payload)`. A nested
++    `IdentityStatus.model_construct(brand_status="ALIEN", ...)` would then
++    have reached a 200 response. Rebuilding every nested model into plain
++    data forces the full revalidation to actually happen.
++
++    Anything else at the top level is treated as a boundary failure instead
++    of being coerced, partially read, or trusted. Note that a dict is still
++    fully revalidated by the caller; being a dict grants no exemption from
++    the contract rules, and neither does being nested inside one.
++    """
++
++    if not isinstance(value, (BaseModel, dict)):
++        raise _ProductReadOutputBoundaryError(
++            "repository returned a value that is neither a pydantic model nor a dict"
++        )
++    return _plainify(value, 0)
++
++
+ def _forbidden_response(message: str, correlation_id: str) -> JSONResponse:
+     body = ErrorResponse(
+         error=ErrorDetail(code="FORBIDDEN", message=message, correlation_id=correlation_id)
+@@ -164,17 +237,14 @@ def get_product_read_repository(request: Request) -> ProductReadRepository:
+ def read_product(document_id: str, request: Request) -> Response:
+     correlation_id = str(uuid.uuid4())
+ 
+-    # Deliberately outside the try below: an unwired repository is a
+-    # configuration error (see module docstring "Known residual boundary").
+-    # Its message carries no uid, pbk1 or payload, and keeping it visible in
+-    # debug mode is worth more than making a misconfiguration silent.
+-    repository = get_product_read_repository(request)
+-
+-    # Everything from the repository call to the construction of the 200
++    # Everything from the repository lookup to the construction of the 200
+     # response is inside one try, so no exception can escape this function
+     # and reach Starlette's ServerErrorMiddleware (which would return a
+-    # traceback body when app.debug is True).
++    # traceback body when app.debug is True). That now includes the wiring
++    # lookup itself: a repository missing from `app.state` is an internal
++    # error and gets the same empty body as any other (R2-R2).
+     try:
++        repository = get_product_read_repository(request)
+         result = repository.get_by_document_id(document_id)
+ 
+         # --- HTTP output boundary (primary defense) -----------------------
+diff --git a/tests/integration/test_product_read_r2_followup.py b/tests/integration/test_product_read_r2_followup.py
+new file mode 100644
+index 0000000..9bd4a94
+--- /dev/null
++++ b/tests/integration/test_product_read_r2_followup.py
+@@ -0,0 +1,365 @@
++"""R2 follow-up HTTP tests: recursive plainification and wiring-error capture.
++
++Reviewer's R2 finding: `handlers._to_plain_payload()` returned a `dict` as-is,
++so a nested `BaseModel` inside that dict (e.g. `IdentityStatus.model_construct(
++brand_status="ALIEN", ...)`) was never re-validated — pydantic's default
++`revalidate_instances="never"` lets it reach a 200 response. These tests pin
++the fix at the HTTP layer only: repository payload in, final HTTP response out.
++
++Mapping to the revision items:
++  F1 -> test_f1_nested_model_construct_enum_in_dict_is_blocked
++  F2 -> test_f2_nested_object_setattr_enum_in_dict_is_blocked
++  F3 -> test_f3_legal_nested_model_in_dict_still_returns_200
++  F4 -> test_f4_unsupported_object_in_dict_is_blocked  (2 params)
++  F5 -> test_f5_nested_dict_with_illegal_model_is_blocked
++  F6 -> test_f6_model_payload_with_illegal_nested_model_is_blocked
++  F7 -> test_f7_unwired_repository_returns_empty_500
++  F8 -> test_f8_not_found_still_returns_403
++  supplementary (not F1-F8) -> test_extra_self_referencing_payload_does_not_hang
++
++Every test runs twice: `app.debug = False` and `app.debug = True`. The debug
++case is the one that fails when safety relies on framework defaults, because
++Starlette's `ServerErrorMiddleware` answers with a traceback body in debug.
++
++No database or persistence layer is involved; all values are synthetic.
++"""
++
++from __future__ import annotations
++
++from typing import Any
++
++import pytest
++from fastapi.testclient import TestClient
++
++from icpdf.api.app import create_app
++from icpdf.api.models import (
++    BrandStatus,
++    IdentityStatus,
++    MpnStatus,
++    ProductReadResponse,
++)
++from icpdf.api.repository import ProductNotFoundError, ProductReadRepository
++
++DOC_ID = "doc-synthetic-r2-followup-001"
++
++CONFIRMED_UID = "uid-synthetic-r2-followup-001"
++CONFIRMED_PBK1 = "pbk1_synthetic_r2_followup_0000000000000000000000000000000000000000"
++
++# The illegal enum value the reviewer used. It must never appear on the wire.
++ILLEGAL_ENUM_VALUE = "ALIEN"
++
++BODY_TOKENS_THAT_MUST_NOT_LEAK = (
++    ILLEGAL_ENUM_VALUE,
++    CONFIRMED_UID,
++    CONFIRMED_PBK1,
++    "Traceback",
++    "RuntimeError",
++    "_ProductReadOutputBoundaryError",
++    "ValidationError",
++    "pydantic",
++    "product_read_repository",
++)
++
++DEBUG_MODES = pytest.mark.parametrize("debug", [False, True], ids=["debug-off", "debug-on"])
++
++
++class SyntheticFixedPayloadRepository(ProductReadRepository):
++    """Test-only repository returning one fixed payload for DOC_ID."""
++
++    def __init__(self, payload: Any) -> None:
++        self._payload = payload
++
++    def get_by_document_id(self, document_id: str) -> Any:
++        if document_id != DOC_ID:
++            raise ProductNotFoundError(document_id)
++        return self._payload
++
++
++def _client(payload: Any, debug: bool) -> TestClient:
++    app = create_app(SyntheticFixedPayloadRepository(payload))
++    app.debug = debug
++    return TestClient(app, raise_server_exceptions=False)
++
++
++def _base_payload() -> dict[str, Any]:
++    """A contract-shaped payload minus identity_status/uid/pbk1."""
++
++    return {
++        "document_id": DOC_ID,
++        "brand": "texas instruments",
++        "mpn": "lm358dr",
++        "document_version": None,
++        "normalizer_version": "b5-min-v0.2",
++    }
++
++
++def _assert_empty_500(response: Any) -> None:
++    assert response.status_code == 500, (
++        f"expected empty-body 500, got {response.status_code}: {response.text!r}"
++    )
++    assert response.status_code != 403
++    assert response.text == "", f"500 body must be empty, got {response.text!r}"
++    for token in BODY_TOKENS_THAT_MUST_NOT_LEAK:
++        assert token not in response.text, f"leaked: {token}"
++
++
++# --------------------------------------------------------------------------
++# F1 / F2 -- illegal enum reaches the wire when a nested model is left as an
++# object inside a dict (this is the reported defect)
++# --------------------------------------------------------------------------
++
++
++@DEBUG_MODES
++def test_f1_nested_model_construct_enum_in_dict_is_blocked(debug: bool) -> None:
++    """F1: `IdentityStatus.model_construct(brand_status="ALIEN")` nested in a
++    legal top-level dict, uid/pbk1 null."""
++
++    illegal_status = IdentityStatus.model_construct(
++        brand_status=ILLEGAL_ENUM_VALUE,
++        mpn_status=MpnStatus.PENDING,
++    )
++    payload = {
++        **_base_payload(),
++        "uid": None,
++        "pbk1": None,
++        "identity_status": illegal_status,
++    }
++
++    response = _client(payload, debug).get(f"/product/read/{DOC_ID}")
++
++    _assert_empty_500(response)
++
++
++@DEBUG_MODES
++def test_f2_nested_object_setattr_enum_in_dict_is_blocked(debug: bool) -> None:
++    """F2: a legally constructed IdentityStatus, then `object.__setattr__`
++    rewrites brand_status to "ALIEN" while it sits inside a dict.
++
++    uid/pbk1 stay null so the model-level uid/pbk1 rule cannot be what rejects
++    the payload: only re-validating the enum can.
++    """
++
++    mutated_status = IdentityStatus(
++        brand_status=BrandStatus.CONFIRMED,
++        mpn_status=MpnStatus.CONFIRMED,
++    )
++    object.__setattr__(mutated_status, "brand_status", ILLEGAL_ENUM_VALUE)
++
++    payload = {
++        **_base_payload(),
++        "uid": None,
++        "pbk1": None,
++        "identity_status": mutated_status,
++    }
++
++    response = _client(payload, debug).get(f"/product/read/{DOC_ID}")
++
++    _assert_empty_500(response)
++
++
++# --------------------------------------------------------------------------
++# F3 -- the normal path still works (no regression from recursion)
++# --------------------------------------------------------------------------
++
++
++@DEBUG_MODES
++def test_f3_legal_nested_model_in_dict_still_returns_200(debug: bool) -> None:
++    """F3: a legal CONFIRMED/CONFIRMED model inside a dict returns 200, with a
++    body identical to returning the same model directly."""
++
++    status = IdentityStatus(
++        brand_status=BrandStatus.CONFIRMED,
++        mpn_status=MpnStatus.CONFIRMED,
++    )
++    dict_payload = {
++        **_base_payload(),
++        "uid": CONFIRMED_UID,
++        "pbk1": CONFIRMED_PBK1,
++        "identity_status": status,
++    }
++    model_payload = ProductReadResponse(
++        uid=CONFIRMED_UID,
++        pbk1=CONFIRMED_PBK1,
++        brand="texas instruments",
++        mpn="lm358dr",
++        identity_status=IdentityStatus(
++            brand_status=BrandStatus.CONFIRMED,
++            mpn_status=MpnStatus.CONFIRMED,
++        ),
++        document_id=DOC_ID,
++        document_version=None,
++        normalizer_version="b5-min-v0.2",
++    )
++
++    from_dict = _client(dict_payload, debug).get(f"/product/read/{DOC_ID}")
++    from_model = _client(model_payload, debug).get(f"/product/read/{DOC_ID}")
++
++    assert from_dict.status_code == 200, from_dict.text
++    assert from_model.status_code == 200, from_model.text
++    assert from_dict.json() == from_model.json()
++    assert from_dict.json()["uid"] == CONFIRMED_UID
++    assert from_dict.json()["identity_status"] == {
++        "brand_status": "CONFIRMED",
++        "mpn_status": "CONFIRMED",
++    }
++
++
++# --------------------------------------------------------------------------
++# F4 -- unsupported object types are a boundary failure, not a coercion
++# --------------------------------------------------------------------------
++
++
++class SyntheticUnsupportedObject:
++    """Deliberately not a BaseModel, dict, list, tuple, scalar or Enum."""
++
++
++@pytest.mark.parametrize(
++    "unsupported",
++    [object(), SyntheticUnsupportedObject()],
++    ids=["plain-object", "custom-class-instance"],
++)
++@DEBUG_MODES
++def test_f4_unsupported_object_in_dict_is_blocked(unsupported: object, debug: bool) -> None:
++    """F4: an `object()` / custom instance in the identity_status field."""
++
++    payload = {
++        **_base_payload(),
++        "uid": None,
++        "pbk1": None,
++        "identity_status": unsupported,
++    }
++
++    response = _client(payload, debug).get(f"/product/read/{DOC_ID}")
++
++    _assert_empty_500(response)
++
++
++# --------------------------------------------------------------------------
++# F5 -- recursion must actually descend through nested containers
++# --------------------------------------------------------------------------
++
++
++@DEBUG_MODES
++def test_f5_nested_dict_with_illegal_model_is_blocked(debug: bool) -> None:
++    """F5: dict -> dict -> illegal model.
++
++    Any model left inside a nested dict is a boundary failure regardless of
++    where it sits, so a shallow (top-level-only) conversion cannot pass this.
++    """
++
++    payload = {
++        **_base_payload(),
++        "uid": None,
++        "pbk1": None,
++        "identity_status": {
++            "brand_status": IdentityStatus.model_construct(
++                brand_status=ILLEGAL_ENUM_VALUE,
++                mpn_status=MpnStatus.PENDING,
++            ),
++            "mpn_status": MpnStatus.PENDING,
++        },
++    }
++
++    response = _client(payload, debug).get(f"/product/read/{DOC_ID}")
++
++    _assert_empty_500(response)
++
++
++# --------------------------------------------------------------------------
++# F6 -- BaseModel branch: an illegal nested model must not survive model_dump
++# --------------------------------------------------------------------------
++
++
++@DEBUG_MODES
++def test_f6_model_payload_with_illegal_nested_model_is_blocked(debug: bool) -> None:
++    """F6: `ProductReadResponse.model_construct(...)` carrying an
++    `IdentityStatus.model_construct(brand_status="ALIEN")`, uid/pbk1 null."""
++
++    payload = ProductReadResponse.model_construct(
++        uid=None,
++        pbk1=None,
++        brand="texas instruments",
++        mpn="lm358dr",
++        identity_status=IdentityStatus.model_construct(
++            brand_status=ILLEGAL_ENUM_VALUE,
++            mpn_status=MpnStatus.PENDING,
++        ),
++        document_id=DOC_ID,
++        document_version=None,
++        normalizer_version="b5-min-v0.2",
++    )
++
++    response = _client(payload, debug).get(f"/product/read/{DOC_ID}")
++
++    _assert_empty_500(response)
++
++
++# --------------------------------------------------------------------------
++# F7 -- wiring errors are internal errors too (R2-R2)
++# --------------------------------------------------------------------------
++
++
++@DEBUG_MODES
++def test_f7_unwired_repository_returns_empty_500(debug: bool) -> None:
++    """F7: `app.state.product_read_repository` missing entirely.
++
++    Previously this RuntimeError was raised outside the handler's try and hit
++    the framework's default path; under debug=True that body is a traceback
++    naming `product_read_repository`.
++    """
++
++    app = create_app(SyntheticFixedPayloadRepository(_base_payload()))
++    del app.state.product_read_repository
++    app.debug = debug
++
++    response = TestClient(app, raise_server_exceptions=False).get(f"/product/read/{DOC_ID}")
++
++    _assert_empty_500(response)
++
++
++# --------------------------------------------------------------------------
++# F8 -- D-28 existence hiding is unchanged (403)
++# --------------------------------------------------------------------------
++
++
++@DEBUG_MODES
++def test_f8_not_found_still_returns_403(debug: bool) -> None:
++    """F8: ProductNotFoundError still yields the fixed 403 body, both debug
++    modes, unaffected by the widening of the internal-error catch."""
++
++    app = create_app(SyntheticFixedPayloadRepository(_base_payload()))
++    app.debug = debug
++
++    response = TestClient(app, raise_server_exceptions=False).get(
++        "/product/read/doc-does-not-exist-synthetic"
++    )
++
++    assert response.status_code == 403
++    body = response.json()
++    assert set(body.keys()) == {"error"}
++    assert set(body["error"].keys()) == {"code", "message", "correlation_id"}
++    assert body["error"]["code"] == "FORBIDDEN"
++    for token in BODY_TOKENS_THAT_MUST_NOT_LEAK:
++        assert token not in response.text, f"leaked into 403: {token}"
++
++
++# --------------------------------------------------------------------------
++# Supplementary (NOT part of F1-F8): the depth guard must exist and terminate
++# --------------------------------------------------------------------------
++
++
++@DEBUG_MODES
++def test_extra_self_referencing_payload_does_not_hang(debug: bool) -> None:
++    """A self-referencing dict must terminate as a boundary failure.
++
++    Guards the recursion depth limit required by R2-R1: without it, a cyclic
++    payload would raise RecursionError (or hang) instead of returning the
++    empty-body 500.
++    """
++
++    payload: dict[str, Any] = {**_base_payload(), "uid": None, "pbk1": None}
++    payload["identity_status"] = payload  # deliberate cycle
++
++    response = _client(payload, debug).get(f"/product/read/{DOC_ID}")
++
++    _assert_empty_500(response)

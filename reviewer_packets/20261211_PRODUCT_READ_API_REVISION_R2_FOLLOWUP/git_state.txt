@@ -1,0 +1,42 @@
+# icpdf-extractor git state
+# repo: E:/workspace/icpdf-extractor
+# branch: docs/p0-2-dc-decision-20261125
+# generated: 2026-12-12
+
+$ git rev-parse HEAD
+cc75a99fb5fc4c4f9265ddb7f8a1cc09299157c2
+
+$ git status --porcelain=v1
+?? aq_product_read_review.patch
+?? reviewer/p0_2_dc_decision_20261125/review_verdicts/iq01_independent_review/
+
+$ git log --oneline f348237^..cc75a99
+cc75a99 fix(api): recursively plainify repository payload before output revalidation; cover repository wiring in empty-body 500; narrow 403 docstring
+da7c339 docs(api): clarify storage stage-A basis, unimplemented auth/D-15 audit, and deployment prohibition
+58abd27 fix(api): pin ErrorDetail.code to FORBIDDEN; explicit empty-body 500 for internal errors
+695d3ab fix(api): revalidate product.read response at HTTP output boundary; freeze response models
+da95f6d fix(api): enforce uid/pbk1 null-unless-fully-confirmed at model construction
+ed7819f feat(api): minimal product.read local HTTP handler (FastAPI)
+f348237 docs(p0-2): archive A.5 reviewer verdict and batch01 status
+
+$ git diff --stat da7c339..cc75a99
+ src/icpdf/api/handlers.py                          | 126 +++++--
+ tests/integration/test_product_read_r2_followup.py | 365 +++++++++++++++++++++
+ 2 files changed, 463 insertions(+), 28 deletions(-)
+
+$ git diff --stat f348237..cc75a99
+ pyproject.toml                                     |   3 +-
+ src/icpdf/api/__init__.py                          |  24 ++
+ src/icpdf/api/app.py                               |  29 ++
+ src/icpdf/api/handlers.py                          | 292 +++++++++++++++++
+ src/icpdf/api/models.py                            | 141 ++++++++
+ src/icpdf/api/repository.py                        |  93 ++++++
+ .../integration/test_product_read_api_contract.py  | 140 ++++++++
+ .../test_product_read_internal_error_path.py       | 308 +++++++++++++++++
+ .../test_product_read_output_boundary.py           | 318 ++++++++++++++++++
+ tests/integration/test_product_read_r2_followup.py | 365 +++++++++++++++++++++
+ .../test_product_read_request_validation.py        |  47 +++
+ tests/unit/test_product_read_error_model.py        | 198 +++++++++++
+ tests/unit/test_product_read_model_immutability.py |  99 ++++++
+ tests/unit/test_product_read_repository.py         | 128 ++++++++
+ 14 files changed, 2184 insertions(+), 1 deletion(-)
