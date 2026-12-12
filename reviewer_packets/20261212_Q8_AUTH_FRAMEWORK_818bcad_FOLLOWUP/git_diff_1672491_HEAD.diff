@@ -1,0 +1,78 @@
+diff --git a/tests/integration/test_product_read_auth_contract.py b/tests/integration/test_product_read_auth_contract.py
+index d55aace..8e51698 100644
+--- a/tests/integration/test_product_read_auth_contract.py
++++ b/tests/integration/test_product_read_auth_contract.py
+@@ -1043,23 +1043,43 @@ def test_m1_non_bearer_scheme_stays_401_even_with_htab_separator() -> None:
+ #
+ # This is NOT a claim of covering every 400 the contract can produce. The
+ # shapes enumerated here are:
+-#   1. htab-separator             Bearer + HTAB instead of SP
+-#   2. bearer-without-token       `Bearer` + separators, no credential
+-#   3. duplicate-authorization    two Authorization fields
+-#   4. invalid-character          `$` inside the credential
+-#   5. inner-second-token         a second token after the credential
+-#   6. comma-separated-credentials  several credentials inside ONE field
+-#   7. header-plus-query          Authorization + `access_token` query
+-#   8. query-only                 `access_token` query only
+-#   9. repeated-query             two `access_token` query parameters
+-#  10. form-only                  urlencoded `access_token` body only
+-#  11. header-plus-form           Authorization + urlencoded body
+-#  12. undecodable-form           urlencoded body that is not UTF-8 (G1)
++#   1. bare-bearer                `Bearer` alone: no separator, no credential
++#   2. bearer-single-sp           `Bearer` + exactly one SP, no credential
++#   3. htab-separator             Bearer + HTAB instead of SP
++#   4. bearer-without-token       `Bearer` + two or more SP, no credential
++#   5. duplicate-authorization    two Authorization fields
++#   6. invalid-character          `$` inside the credential
++#   7. inner-second-token         a second token after the credential
++#   8. comma-separated-credentials  several credentials inside ONE field
++#   9. header-plus-query          Authorization + `access_token` query
++#  10. query-only                 `access_token` query only
++#  11. repeated-query             two `access_token` query parameters
++#  12. form-only                  urlencoded `access_token` body only
++#  13. header-plus-form           Authorization + urlencoded body
++#  14. undecodable-form           urlencoded body that is not UTF-8 (G1)
++#
++# Shapes 1 and 2 are the raw inputs the reviewer named: they differ in the
++# literal only, and BOTH end up with no credential at all. After the outer
++# OWS removal (M1') shape 2 is indistinguishable from shape 1, so they take
++# the same "no token" branch — that identical outcome is part of what is
++# being pinned here, not a special case.
+ 
+ 
+ def _request_shape_400_cases() -> list[tuple[str, Any]]:
+     """One sender per covered 400 shape: `send(client, document_id)`."""
+ 
++    def _bare_bearer(client: TestClient, document_id: str) -> Any:
++        # Literal copied verbatim from the AC-9 table (`no-token`).
++        return client.get(
++            f"/product/read/{document_id}", headers={"Authorization": "Bearer"}
++        )
++
++    def _bearer_single_sp(client: TestClient, document_id: str) -> Any:
++        # Literal copied verbatim from the AC-9 table (`one-space`).
++        return client.get(
++            f"/product/read/{document_id}", headers={"Authorization": "Bearer "}
++        )
++
+     def _htab_separator(client: TestClient, document_id: str) -> Any:
+         return client.get(
+             f"/product/read/{document_id}",
+@@ -1145,6 +1165,8 @@ def _request_shape_400_cases() -> list[tuple[str, Any]]:
+         )
+ 
+     cases = [
++        ("bare-bearer", _bare_bearer),
++        ("bearer-single-sp", _bearer_single_sp),
+         ("htab-separator", _htab_separator),
+         ("bearer-without-token", _bearer_without_token),
+         ("duplicate-authorization", _duplicate_authorization),
+@@ -1170,7 +1192,7 @@ def _request_shape_400_cases() -> list[tuple[str, Any]]:
+ def test_m2_covered_400_shapes_are_identical_regardless_of_resource_existence(
+     shape: str, send: Any, debug: bool
+ ) -> None:
+-    """Each of the 12 shapes listed above, for present and absent resources."""
++    """Each of the 14 shapes listed above, for present and absent resources."""
+ 
+     client, repo = _client(verifier=SyntheticFixedTokenVerifier(), debug=debug)
+ 

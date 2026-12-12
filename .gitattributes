@@ -5,3 +5,5 @@
 
 # 08 并行送审包按字节冻结：证据文件与 composer.lock 的行尾不得被规范化，否则 md5 / SHA256SUMS 全部失效
 08_php84_compatibility/** -text
+# Q8 818bcad 跟进包按字节冻结：pytest_output.txt 为 Windows CRLF 原样证据（Owner 2026-12-12 17:40 豁免），行尾不得被规范化，否则 SHA256SUMS 失效
+reviewer_packets/20261212_Q8_AUTH_FRAMEWORK_818bcad_FOLLOWUP/** -text
