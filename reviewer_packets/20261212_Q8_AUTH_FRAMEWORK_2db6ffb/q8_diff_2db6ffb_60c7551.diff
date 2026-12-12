@@ -1,0 +1,741 @@
+diff --git a/src/icpdf/api/auth.py b/src/icpdf/api/auth.py
+index 404354b..c5d6a08 100644
+--- a/src/icpdf/api/auth.py
++++ b/src/icpdf/api/auth.py
+@@ -76,7 +76,19 @@ CHALLENGE_INSUFFICIENT_SCOPE: Final[str] = (
+ # Request token transports this RS does NOT accept (§2.6) still name the
+ # parameter the same way RFC 6750 does, so their presence can be detected.
+ _ACCESS_TOKEN_PARAMETER: Final[str] = "access_token"
+-_FORM_CONTENT_TYPE_PREFIX: Final[str] = "application/x-www-form-urlencoded"
++
++# The accepted form media type (§2.6). Matched EXACTLY against the parsed
++# media type — a suffix such as `application/x-www-form-urlencoded-evil` is a
++# different media type and must not be treated as a form body (M3).
++_FORM_MEDIA_TYPE: Final[str] = "application/x-www-form-urlencoded"
++
++# `auth-scheme` / token characters per RFC 9110 §5.6.2. Used to find the end
++# of the scheme name in the Authorization field value.
++_TOKEN_CHARS: Final[frozenset[str]] = frozenset(
++    "!#$%&'*+-.^_`|~0123456789"
++    "abcdefghijklmnopqrstuvwxyz"
++    "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
++)
+ 
+ # b64token per RFC 6750 §2.1: one or more base64url/base64 characters,
+ # optionally followed by `=` padding. Used only to decide "this is a
+@@ -152,13 +164,28 @@ class AuthRequestClassificationError(Exception):
+     """
+ 
+ 
++@dataclass(frozen=True)
++class _FormTokenState:
++    """What a (possibly absent) form body contributes to the classification.
++
++    `decode_failed` is a first-class outcome rather than an exception: an
++    urlencoded body that is not valid UTF-8 is a malformed authentication
++    request (400 `INVALID_REQUEST`, Owner decision G1), not an internal
++    error.
++    """
++
++    values: tuple[str, ...] = ()
++    decode_failed: bool = False
++
++
+ async def classify_auth_request(request: Request) -> AuthRequestClassification:
+     """Classify a request per contract v4 §2.6.
+ 
+     Only the Authorization header is an accepted transport. The precedence
+     below is deliberate and does not depend on the target resource:
+ 
+-      1. Conflicting / repeated credentials -> MALFORMED (400).
++      1. Undecodable / repeated form parameter, or conflicting transports,
++         or repeated Authorization fields -> MALFORMED (400).
+       2. A single Authorization header that is not a Bearer scheme -> 401
+          path (§2.6: "no usable Bearer authentication information").
+       3. A Bearer credential with bad syntax -> MALFORMED (400).
+@@ -166,21 +193,49 @@ async def classify_auth_request(request: Request) -> AuthRequestClassification:
+ 
+     A form body is only inspected to see whether it carries a token; its
+     mere presence is NOT an error (D3).
++
++    Bearer separator (M1, RFC 6750 §2.1: `"Bearer" 1*SP b64token`):
++    the field value is parsed VERBATIM — nothing is stripped, at either end,
++    before or after the split. `"Bearer"` (no separator) is malformed; the
++    separator may only be one or more SP (0x20); HTAB or any other
++    whitespace there, or trailing whitespace after the token, is malformed.
++    Whitespace is never removed to repair a broken separator: doing so would
++    turn `Bearer\tTOKEN` or `Bearer TOKEN\t` into a well-formed credential.
++
++    One consequence worth stating, because it is a 401 and not a 400:
++    `"BearerTOKEN"` (no separator and no space anywhere) is a single
++    `token` per RFC 9110, i.e. its auth-scheme is `BearerTOKEN`, which is
++    not Bearer — so it takes the non-Bearer path below (401
++    `MISSING_CREDENTIALS`), the same as `Basic ...`. It is not "repaired";
++    there is simply no Bearer scheme to parse a separator for.
++
++    Consequence, stated so it is not a surprise: a leading OWS before the
++    scheme name is also not stripped, so `" Bearer TOKEN"` is malformed
++    rather than accepted. Real HTTP servers are free to trim OWS around a
++    field value before a framework sees it; this module simply does not rely
++    on that trimming in either direction.
+     """
+ 
+-    auth_values = [value for value in request.headers.getlist("authorization")]
++    auth_values = list(request.headers.getlist("authorization"))
+     query_values = request.query_params.getlist(_ACCESS_TOKEN_PARAMETER)
+-    form_values = await _form_access_token_values(request)
++    form = await _form_token_state(request)
++
++    # Owner decision G1: an urlencoded body that cannot be decoded is a
++    # malformed authentication request. It is rejected even when a valid
++    # Authorization header is also present, because the body cannot be shown
++    # to be token-free.
++    if form.decode_failed:
++        return AuthRequestClassification(AuthRequestForm.MALFORMED, None)
+ 
+     # Repeated parameters are invalid_request (§2.6 / P-4).
+-    if len(query_values) > 1 or len(form_values) > 1:
++    if len(query_values) > 1 or len(form.values) > 1:
+         return AuthRequestClassification(AuthRequestForm.MALFORMED, None)
+ 
+     # Several Authorization fields: reject, never pick one (§2.6).
+     if len(auth_values) > 1:
+         return AuthRequestClassification(AuthRequestForm.MALFORMED, None)
+ 
+-    transported_out_of_band = bool(query_values) or bool(form_values)
++    transported_out_of_band = bool(query_values) or bool(form.values)
+ 
+     if not auth_values:
+         if transported_out_of_band:
+@@ -192,49 +247,89 @@ async def classify_auth_request(request: Request) -> AuthRequestClassification:
+     if transported_out_of_band:
+         return AuthRequestClassification(AuthRequestForm.MALFORMED, None)
+ 
+-    scheme, separator, remainder = auth_values[0].strip().partition(" ")
++    split = _split_scheme(auth_values[0])
++    if split is None:
++        # No `auth-scheme` production at all (empty value, or the value
++        # starts with whitespace / a non-token character).
++        return AuthRequestClassification(AuthRequestForm.MALFORMED, None)
++
++    scheme, remainder = split
+     if scheme.lower() != "bearer":
+         # e.g. `Basic ...`: treated as "no usable Bearer information".
+         return AuthRequestClassification(AuthRequestForm.NO_CREDENTIALS, None)
+ 
+-    token = remainder.strip() if separator else ""
+-    # One or more spaces after the scheme are allowed (§2.2); an inner
+-    # whitespace-separated second token is not, and means either a malformed
+-    # credential or several credentials in one field — both are 400 (§2.6).
+-    if not token or " " in token or "\t" in token:
++    if not remainder or remainder[0] != " ":
++        # `Bearer` alone, `Bearer\tTOKEN`, `Bearer \tTOKEN`: the separator
++        # must be 1*SP. HTAB is not accepted and is never replaced by a SP.
++        return AuthRequestClassification(AuthRequestForm.MALFORMED, None)
++
++    token = remainder.lstrip(" ")
++    if not token:
++        # `Bearer   ` — separators but no credential.
+         return AuthRequestClassification(AuthRequestForm.MALFORMED, None)
+     if _B64TOKEN.fullmatch(token) is None:
++        # Includes trailing whitespace after the token, inner whitespace,
++        # a second credential in the same field, and illegal characters.
+         return AuthRequestClassification(AuthRequestForm.MALFORMED, None)
+ 
+     return AuthRequestClassification(AuthRequestForm.BEARER, token)
+ 
+ 
+-async def _form_access_token_values(request: Request) -> list[str]:
+-    """Return the `access_token` fields carried by a urlencoded form body.
++def _split_scheme(value: str) -> tuple[str, str] | None:
++    """Split a field value into `(scheme, rest)` at the end of the scheme.
++
++    Returns `None` when the value does not start with a `token` (so there is
++    no `auth-scheme` to compare). The value is taken VERBATIM: no leading
++    whitespace is skipped and no trailing whitespace is removed, because
++    doing so would repair separators that M1 requires to be rejected.
++    """
++
++    if not value or value[0] not in _TOKEN_CHARS:
++        return None
++
++    index = 0
++    while index < len(value) and value[index] in _TOKEN_CHARS:
++        index += 1
++    return value[:index], value[index:]
++
++
++def _is_form_media_type(content_type: str) -> bool:
++    """True only for the exact accepted form media type (M3).
+ 
+-    Returns an empty list when there is no body, a different content type, or
+-    no such field — i.e. a request that merely has a body is not treated as
+-    an authentication request.
++    The media type is parsed out of the field value (parameters such as
++    `charset` are dropped, surrounding whitespace and case are normalised)
++    and then compared for equality — never by prefix. `application/
++    x-www-form-urlencoded-evil` is a different media type and must not be
++    treated as a form body.
++    """
++
++    media_type = content_type.split(";", 1)[0].strip().lower()
++    return media_type == _FORM_MEDIA_TYPE
++
++
++async def _form_token_state(request: Request) -> _FormTokenState:
++    """Collect the `access_token` fields a urlencoded form body carries.
+ 
+-    Raises `AuthRequestClassificationError` if the body cannot be decoded.
+-    That shape is not defined by contract v4; it is surfaced as an internal
+-    error (empty-body 500) rather than silently classified as a client error.
++    An absent body, a different media type, or a body without the parameter
++    all yield the empty state: a request that merely has a body is not
++    treated as an authentication request (D3).
++
++    A body that is urlencoded but cannot be decoded as UTF-8 yields
++    `decode_failed=True` (G1). `AuthRequestClassificationError` is reserved
++    for genuinely unexpected parser failures, which stay internal errors.
+     """
+ 
+-    content_type = request.headers.get("content-type", "")
+-    if not content_type.lower().startswith(_FORM_CONTENT_TYPE_PREFIX):
+-        return []
++    if not _is_form_media_type(request.headers.get("content-type", "")):
++        return _FormTokenState()
+ 
+     raw = await request.body()
+     if not raw:
+-        return []
++        return _FormTokenState()
+ 
+     try:
+         text = raw.decode("utf-8")
+-    except UnicodeDecodeError as exc:
+-        raise AuthRequestClassificationError(
+-            "urlencoded form body is not valid UTF-8"
+-        ) from exc
++    except UnicodeDecodeError:
++        return _FormTokenState(decode_failed=True)
+ 
+     try:
+         parsed = urllib.parse.parse_qs(
+@@ -245,4 +340,4 @@ async def _form_access_token_values(request: Request) -> list[str]:
+             "urlencoded form body could not be parsed"
+         ) from exc
+ 
+-    return list(parsed.get(_ACCESS_TOKEN_PARAMETER, []))
++    return _FormTokenState(values=tuple(parsed.get(_ACCESS_TOKEN_PARAMETER, ())))
+diff --git a/src/icpdf/api/handlers.py b/src/icpdf/api/handlers.py
+index 8081c08..3dba0a8 100644
+--- a/src/icpdf/api/handlers.py
++++ b/src/icpdf/api/handlers.py
+@@ -87,16 +87,28 @@ Internal errors (NOT contract-defined — read this before touching it):
+   Regression: `tests/integration/test_product_read_r2_followup.py::test_f7*`
+   (asserted in both debug modes).
+ 
+-  Known residual boundary, still open and NOT handled here: the contract
+-  error bodies are assembled by `_contract_error_response` ->
+-  `ErrorResponse` / `ErrorDetail` inside the `except` branches. If that
++  Contract-error construction failures (formerly a residual boundary; now
++  CLOSED by Owner decision G2). The contract error bodies are assembled by
++  `_contract_error_response` -> `ErrorResponse` / `ErrorDetail`. If that
+   construction itself raised, the exception would surface while another is
+-  being handled, so it is not caught by the sibling `except` clauses below
+-  and would reach the framework's default path. It cannot fire today (all
+-  `code`/`message`/challenge values are fixed literals; `correlation_id` is
+-  a uuid4 produced in this module), but the empty-body guarantee does not
+-  cover it. Reviewer classified this as non-blocking; it is recorded here
+-  as a real gap rather than assumed safe.
++  being handled, so it would not be caught by the sibling `except` clauses
++  below and would reach the framework's default path. Two different
++  protections now cover both situations:
++    - 400 and 401 are constructed inside the main `try`, so a construction
++      failure falls through to `except Exception` and yields the
++      empty-body 500;
++    - 403(a) and 403(b) are constructed inside an `except` clause, where
++      that catch-all cannot help, so they go through
++      `_contract_error_or_internal`, which builds the response and falls
++      back to the empty-body 500 if construction raises.
++  The guarantee therefore holds uniformly: a failure to build ANY contract
++  error body — 400, 401 or 403 — ends up as the empty-body 500, and none of
++  them can leak a traceback or an exception message. It cannot fire today
++  (all `code`/`message`/challenge values are fixed literals;
++  `correlation_id` is a uuid4 produced in this module), but the empty-body
++  guarantee no longer depends on that being true. Regression:
++  `tests/integration/test_product_read_auth_contract.py::test_g2*`
++  (both 403 branches, in both debug modes).
+ """
+ 
+ from __future__ import annotations
+@@ -257,6 +269,28 @@ def _contract_error_response(
+     )
+ 
+ 
++def _contract_error_or_internal(**kwargs: object) -> Response:
++    """Build a contract error response, falling back to the empty-body 500.
++
++    Owner decision G2. Only needed by the 403(a) and 403(b) branches: they
++    run INSIDE an `except` block, where an exception raised while handling
++    another exception is not caught by the sibling `except` clauses and would
++    reach Starlette's error layer (a traceback body under `app.debug = True`).
++
++    The 400 and 401 branches do not need this wrapper: they run inside the
++    main `try`, so a construction failure there already lands in
++    `except Exception` below and yields the same empty-body 500.
++
++    With this wrapper, a failure to build ANY contract error body (400, 401,
++    403) ends up as an empty-body 500, and none of them can leak a traceback.
++    """
++
++    try:
++        return _contract_error_response(**kwargs)  # type: ignore[arg-type]
++    except Exception:
++        return _internal_error_response()
++
++
+ def _internal_error_response() -> Response:
+     """HTTP 500 with an empty body, for internal errors only.
+ 
+@@ -477,7 +511,12 @@ async def read_product(document_id: str, request: Request) -> Response:
+     except _ScopeInsufficientError:
+         # 403(a): same body as 403(b), plus the fixed insufficient_scope
+         # challenge (§2.3, CC-4 = B).
+-        return _contract_error_response(
++        #
++        # Constructed through `_contract_error_or_internal`, not directly:
++        # this runs inside an `except` clause, so a construction failure here
++        # would not be caught by the sibling clauses and would reach
++        # Starlette's error layer (Owner decision G2).
++        return _contract_error_or_internal(
+             status_code=403,
+             code="FORBIDDEN",
+             message=MESSAGE_FORBIDDEN,
+@@ -491,7 +530,10 @@ async def read_product(document_id: str, request: Request) -> Response:
+         # caller/scope situation): do not distinguish "does not exist" from
+         # "no permission" — always 403, and no challenge header. This holds
+         # in debug mode too.
+-        return _contract_error_response(
++        #
++        # Same G2 wrapper as 403(a): construction happens inside an `except`
++        # clause, so it needs its own protection against leaking upward.
++        return _contract_error_or_internal(
+             status_code=403,
+             code="FORBIDDEN",
+             message=MESSAGE_FORBIDDEN,
+diff --git a/tests/integration/test_product_read_auth_contract.py b/tests/integration/test_product_read_auth_contract.py
+index f9c3077..684fb4f 100644
+--- a/tests/integration/test_product_read_auth_contract.py
++++ b/tests/integration/test_product_read_auth_contract.py
+@@ -893,3 +893,412 @@ def test_authenticated_and_scoped_request_still_returns_the_contract_200() -> No
+         "normalizer_version",
+     }
+     assert "www-authenticate" not in response.headers
++
++
++# --------------------------------------------------------------------------
++# M1: the Bearer separator is 1*SP, parsed verbatim (RFC 6750 §2.1)
++# --------------------------------------------------------------------------
++#
++# RFC 6750 §2.1 is `credentials = "Bearer" 1*SP b64token`: the separator is
++# SP only. HTAB is not a separator there, and it is never repaired into one.
++# Every value below is sent exactly as written — nothing upstream strips or
++# normalises it in this test transport (verified against the real ASGI
++# transport, so these cases exercise the classifier, not httpx).
++
++
++@pytest.mark.parametrize(
++    "raw_authorization",
++    [
++        f"Bearer\t{TEST_TOKEN}",
++        f"Bearer \t{TEST_TOKEN}",
++        f"Bearer {TEST_TOKEN}\t",
++        f"Bearer {TEST_TOKEN} ",
++        f" Bearer {TEST_TOKEN}",
++    ],
++    ids=[
++        "htab-separator",
++        "sp-then-htab",
++        "trailing-htab",
++        "trailing-sp",
++        "leading-ows",
++    ],
++)
++def test_m1_non_sp_separator_or_trailing_whitespace_is_400(
++    raw_authorization: str,
++) -> None:
++    client, repo = _scoped_client()
++
++    response = client.get(
++        f"/product/read/{PRESENT_DOC_ID}", headers={"Authorization": raw_authorization}
++    )
++
++    assert response.status_code == 400, (
++        f"Authorization={raw_authorization!r} must not be repaired into a "
++        f"well-formed credential; got {response.status_code}"
++    )
++    assert _error_body(response)["code"] == "INVALID_REQUEST"
++    assert _challenge(response) == CHALLENGE_INVALID_REQUEST
++    assert repo.call_count == 0
++
++
++def test_m1_scheme_and_token_without_any_separator_is_401_not_400() -> None:
++    """`BearerTOKEN` has no separator to repair — but it is not `Bearer`.
++
++    Per RFC 9110 the whole value is one `token`, so the auth-scheme is
++    `BearerTOKEN...`, which simply is not the Bearer scheme: §2.6 treats a
++    non-Bearer scheme as "no usable Bearer information" (401), exactly like
++    `Basic ...`. The malformed case is the bare `Bearer` with no token at
++    all, which is covered by the AC-9 syntax table.
++    """
++
++    client, repo = _scoped_client()
++
++    response = client.get(
++        f"/product/read/{PRESENT_DOC_ID}",
++        headers={"Authorization": f"Bearer{TEST_TOKEN}"},
++    )
++
++    assert response.status_code == 401
++    assert _error_body(response)["code"] == "MISSING_CREDENTIALS"
++    assert _challenge(response) == CHALLENGE_MISSING_CREDENTIALS
++    assert repo.call_count == 0
++
++
++def test_m1_multiple_sp_after_scheme_is_still_accepted() -> None:
++    client, repo = _scoped_client()
++
++    response = client.get(
++        f"/product/read/{PRESENT_DOC_ID}",
++        headers={"Authorization": f"Bearer    {TEST_TOKEN}"},
++    )
++
++    assert response.status_code == 200
++    assert repo.call_count == 1
++
++
++def test_m1_non_bearer_scheme_stays_401_even_with_htab_separator() -> None:
++    client, repo = _scoped_client()
++
++    response = client.get(
++        f"/product/read/{PRESENT_DOC_ID}",
++        headers={"Authorization": f"Basic\t{TEST_TOKEN}"},
++    )
++
++    # A non-Bearer scheme is "no usable Bearer information" (§2.6), which is
++    # a 401 — the separator rule never turns it into a 400.
++    assert response.status_code == 401
++    assert _error_body(response)["code"] == "MISSING_CREDENTIALS"
++    assert repo.call_count == 0
++
++
++# --------------------------------------------------------------------------
++# M2: AC-5(i) covers every 400 shape, not just the ones sampled before
++# --------------------------------------------------------------------------
++#
++# AC-5(i): the response must not vary with whether the target resource
++# exists, and the repository must not be consulted on any rejection path.
++# Each shape below is sent twice — once for an existing document id, once
++# for an absent one — and the two surfaces must be identical except for
++# `correlation_id`.
++
++
++def _request_shape_400_cases() -> list[tuple[str, Any]]:
++    """One sender per 400 shape: `send(client, document_id) -> response`."""
++
++    def _htab_separator(client: TestClient, document_id: str) -> Any:
++        return client.get(
++            f"/product/read/{document_id}",
++            headers={"Authorization": f"Bearer\t{TEST_TOKEN}"},
++        )
++
++    def _bearer_without_token(client: TestClient, document_id: str) -> Any:
++        return client.get(
++            f"/product/read/{document_id}", headers={"Authorization": "Bearer  "}
++        )
++
++    def _duplicate_authorization(client: TestClient, document_id: str) -> Any:
++        return client.get(
++            f"/product/read/{document_id}",
++            headers=repeated_authorization_headers(TEST_TOKEN, OTHER_TEST_TOKEN),
++        )
++
++    def _header_plus_query(client: TestClient, document_id: str) -> Any:
++        return client.get(
++            f"/product/read/{document_id}?access_token={OTHER_TEST_TOKEN}",
++            headers=AUTH_HEADERS,
++        )
++
++    def _query_only(client: TestClient, document_id: str) -> Any:
++        return client.get(f"/product/read/{document_id}?access_token={TEST_TOKEN}")
++
++    def _repeated_query(client: TestClient, document_id: str) -> Any:
++        return client.get(
++            f"/product/read/{document_id}?access_token=a&access_token=b"
++        )
++
++    def _form_only(client: TestClient, document_id: str) -> Any:
++        return client.request(
++            "GET",
++            f"/product/read/{document_id}",
++            content=f"access_token={TEST_TOKEN}".encode(),
++            headers=_FORM_CONTENT_TYPE,
++        )
++
++    def _header_plus_form(client: TestClient, document_id: str) -> Any:
++        return client.request(
++            "GET",
++            f"/product/read/{document_id}",
++            content=f"access_token={TEST_TOKEN}".encode(),
++            headers={**_FORM_CONTENT_TYPE, **AUTH_HEADERS},
++        )
++
++    def _undecodable_form(client: TestClient, document_id: str) -> Any:
++        # G1: urlencoded body that is not valid UTF-8. Sent with a valid
++        # Bearer header on purpose — the body still cannot be shown to be
++        # token-free, so the request is malformed either way.
++        return client.request(
++            "GET",
++            f"/product/read/{document_id}",
++            content=b"access_token=\xff\xfe\x80",
++            headers={**_FORM_CONTENT_TYPE, **AUTH_HEADERS},
++        )
++
++    cases = [
++        ("htab-separator", _htab_separator),
++        ("bearer-without-token", _bearer_without_token),
++        ("duplicate-authorization", _duplicate_authorization),
++        ("header-plus-query", _header_plus_query),
++        ("query-only", _query_only),
++        ("repeated-query", _repeated_query),
++        ("form-only", _form_only),
++        ("header-plus-form", _header_plus_form),
++        ("undecodable-form", _undecodable_form),
++    ]
++    return cases
++
++
++@pytest.mark.parametrize(
++    "shape, send",
++    _request_shape_400_cases(),
++    ids=[shape for shape, _ in _request_shape_400_cases()],
++)
++@DEBUG_MODES
++def test_m2_every_400_shape_is_identical_regardless_of_resource_existence(
++    shape: str, send: Any, debug: bool
++) -> None:
++    client, repo = _client(verifier=SyntheticFixedTokenVerifier(), debug=debug)
++
++    present = _surface(send(client, PRESENT_DOC_ID))
++    absent = _surface(send(client, ABSENT_DOC_ID))
++
++    assert present == absent, (
++        f"{shape}: the 400 response depends on whether the resource exists "
++        f"(present={present!r}, absent={absent!r})"
++    )
++    status, body, headers = present
++    assert status == 400
++    assert body == {
++        "error": {
++            "code": "INVALID_REQUEST",
++            "message": MESSAGE_INVALID_REQUEST,
++        }
++    }
++    assert headers["www-authenticate"] == CHALLENGE_INVALID_REQUEST
++    assert repo.call_count == 0, (
++        f"{shape}: the repository must not be consulted before the 400"
++    )
++
++
++# --------------------------------------------------------------------------
++# M3: the form media type is matched exactly, never by prefix
++# --------------------------------------------------------------------------
++
++
++@pytest.mark.parametrize(
++    "content_type",
++    [
++        "application/x-www-form-urlencoded-evil",
++        "application/x-www-form-urlencodedx",
++        "text/plain",
++        "application/json",
++    ],
++    ids=["suffix-evil", "suffix-x", "text-plain", "json"],
++)
++def test_m3_non_matching_media_type_body_is_not_a_form_transport(
++    content_type: str,
++) -> None:
++    client, repo = _scoped_client()
++
++    response = client.request(
++        "GET",
++        f"/product/read/{PRESENT_DOC_ID}",
++        content=f"access_token={OTHER_TEST_TOKEN}".encode(),
++        headers={"Content-Type": content_type, **AUTH_HEADERS},
++    )
++
++    # The body is not an accepted transport, so it is ignored (D3) and the
++    # valid Authorization header wins. A prefix match would have made this
++    # a 400 "conflicting transports".
++    assert response.status_code == 200
++    assert repo.call_count == 1
++
++
++@pytest.mark.parametrize(
++    "content_type",
++    [
++        "application/x-www-form-urlencoded",
++        "application/x-www-form-urlencoded; charset=utf-8",
++        "Application/X-WWW-Form-URLEncoded",
++        "  application/x-www-form-urlencoded  ",
++    ],
++    ids=["bare", "charset-param", "upper-case", "surrounding-space"],
++)
++def test_m3_exact_media_type_with_parameters_or_case_is_a_form_transport(
++    content_type: str,
++) -> None:
++    client, repo = _scoped_client()
++
++    response = client.request(
++        "GET",
++        f"/product/read/{PRESENT_DOC_ID}",
++        content=f"access_token={OTHER_TEST_TOKEN}".encode(),
++        headers={"Content-Type": content_type, **AUTH_HEADERS},
++    )
++
++    assert response.status_code == 400
++    assert _error_body(response)["code"] == "INVALID_REQUEST"
++    assert repo.call_count == 0
++
++
++# --------------------------------------------------------------------------
++# G1: an undecodable urlencoded body is a 400, not an internal error
++# --------------------------------------------------------------------------
++
++
++@DEBUG_MODES
++@pytest.mark.parametrize(
++    "with_header",
++    [True, False],
++    ids=["with-bearer-header", "without-header"],
++)
++def test_g1_non_utf8_urlencoded_body_is_400_not_500(
++    with_header: bool, debug: bool
++) -> None:
++    client, repo = _client(verifier=SyntheticFixedTokenVerifier(), debug=debug)
++    headers = dict(_FORM_CONTENT_TYPE)
++    if with_header:
++        headers.update(AUTH_HEADERS)
++
++    response = client.request(
++        "GET",
++        f"/product/read/{PRESENT_DOC_ID}",
++        content=b"access_token=\xff\xfe\x80",
++        headers=headers,
++    )
++
++    assert response.status_code == 400, (
++        "an undecodable urlencoded body is a malformed request (G1), "
++        f"not an internal error; got {response.status_code}"
++    )
++    assert response.status_code != 500
++    assert response.text != ""
++    assert _error_body(response)["code"] == "INVALID_REQUEST"
++    assert _challenge(response) == CHALLENGE_INVALID_REQUEST
++    assert repo.call_count == 0
++
++
++def test_g1_undecodable_body_does_not_leak_decoder_detail() -> None:
++    client, _ = _scoped_client()
++
++    response = client.request(
++        "GET",
++        f"/product/read/{PRESENT_DOC_ID}",
++        content=b"access_token=\xff",
++        headers={**_FORM_CONTENT_TYPE, **AUTH_HEADERS},
++    )
++
++    assert response.status_code == 400
++    for fragment in ("codec", "utf-8", "UnicodeDecodeError", "Traceback", "0xff"):
++        assert fragment not in response.text
++
++
++# --------------------------------------------------------------------------
++# G2: a 403 body-construction failure still yields the empty-body 500
++# --------------------------------------------------------------------------
++#
++# 403(a) and 403(b) build their response INSIDE an `except` clause. An
++# exception raised there is not caught by the sibling clauses, so without
++# `_contract_error_or_internal` it would reach Starlette's error layer — a
++# traceback body when `app.debug` is True. These tests fail loudly if that
++# protection is removed.
++
++
++@DEBUG_MODES
++@pytest.mark.parametrize(
++    "branch",
++    ["scope-insufficient", "resource-not-found"],
++    ids=["403a-scope", "403b-not-found"],
++)
++def test_g2_403_construction_failure_returns_empty_500(
++    branch: str, debug: bool, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    import icpdf.api.handlers as handlers_module
++
++    def _explode(**kwargs: object) -> Any:
++        raise RuntimeError(f"contract error construction failed: {LEAK_MARKER}")
++
++    monkeypatch.setattr(handlers_module, "_contract_error_response", _explode)
++
++    if branch == "scope-insufficient":
++        verifier = SyntheticFixedTokenVerifier(scopes=frozenset())
++        document_id = PRESENT_DOC_ID
++    else:
++        verifier = SyntheticFixedTokenVerifier(scopes=frozenset({PRODUCT_READ_SCOPE}))
++        document_id = ABSENT_DOC_ID
++
++    client, repo = _client(verifier=verifier, debug=debug)
++
++    response = client.get(f"/product/read/{document_id}", headers=AUTH_HEADERS)
++
++    assert response.status_code == 500
++    assert response.content == b"", (
++        f"{branch}: expected the empty-body 500 fallback, got {response.text!r}"
++    )
++    assert LEAK_MARKER not in response.text
++    assert "Traceback" not in response.text
++    assert "RuntimeError" not in response.text
++    assert "www-authenticate" not in response.headers
++    # 403(a) never reaches the repository; 403(b) is the repository's own
++    # rejection, so it was consulted exactly once.
++    assert repo.call_count == (0 if branch == "scope-insufficient" else 1)
++
++
++@DEBUG_MODES
++def test_g2_403_construction_is_used_on_the_happy_rejection_paths(
++    debug: bool, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Guard against the wrapper being bypassed: the normal 403s still carry
++    the contract body, so the fallback above is a fallback and not a
++    replacement."""
++
++    import icpdf.api.handlers as handlers_module
++
++    seen: list[dict[str, object]] = []
++    original = handlers_module._contract_error_response
++
++    def _recording(**kwargs: object) -> Any:
++        seen.append(dict(kwargs))
++        return original(**kwargs)  # type: ignore[arg-type]
++
++    monkeypatch.setattr(handlers_module, "_contract_error_response", _recording)
++
++    client, _ = _client(
++        verifier=SyntheticFixedTokenVerifier(scopes=frozenset()), debug=debug
++    )
++
++    response = client.get(f"/product/read/{PRESENT_DOC_ID}", headers=AUTH_HEADERS)
++
++    assert response.status_code == 403
++    assert _error_body(response)["code"] == "FORBIDDEN"
++    assert _challenge(response) == CHALLENGE_INSUFFICIENT_SCOPE
++    assert [entry["status_code"] for entry in seen] == [403]

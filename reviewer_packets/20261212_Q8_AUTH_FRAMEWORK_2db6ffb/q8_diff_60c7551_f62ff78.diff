@@ -1,0 +1,278 @@
+diff --git a/src/icpdf/api/auth.py b/src/icpdf/api/auth.py
+index c5d6a08..562850e 100644
+--- a/src/icpdf/api/auth.py
++++ b/src/icpdf/api/auth.py
+@@ -195,12 +195,35 @@ async def classify_auth_request(request: Request) -> AuthRequestClassification:
+     mere presence is NOT an error (D3).
+ 
+     Bearer separator (M1, RFC 6750 §2.1: `"Bearer" 1*SP b64token`):
+-    the field value is parsed VERBATIM — nothing is stripped, at either end,
+-    before or after the split. `"Bearer"` (no separator) is malformed; the
+-    separator may only be one or more SP (0x20); HTAB or any other
+-    whitespace there, or trailing whitespace after the token, is malformed.
+-    Whitespace is never removed to repair a broken separator: doing so would
+-    turn `Bearer\tTOKEN` or `Bearer TOKEN\t` into a well-formed credential.
++    see the two paragraphs below — outer OWS is removed first, and what is
++    left is checked verbatim.
++
++    Outer OWS (M1', RFC 9110 §5.5 `OWS`, RFC 9112 §5.1): SP and HTAB at the
++    TWO ENDS of the Authorization field value are not part of the field
++    value, so they are removed before anything else is parsed
++    (`value.strip(" \t")`). Everything after that removal is checked
++    VERBATIM — the separator is never repaired:
++      - `" Bearer TOKEN"`, `"Bearer TOKEN "` and `"Bearer TOKEN\t"` are normal
++        Bearer credentials; only outer OWS was removed;
++      - `"Bearer"` alone (scheme, no separator, no credential) is malformed;
++      - the separator must be 1*SP (0x20) and nothing else, so
++        `"Bearer\tTOKEN"` and `"Bearer \tTOKEN"` are malformed (400). HTAB is
++        not a separator there and is never replaced by SP;
++      - whitespace INSIDE the value stays significant: `"Bearer TOKEN x"`
++        (a second token) and `"Bearer TOKEN, Bearer TOKEN"` (several
++        credentials in one field) are malformed (400).
++
++    Why the outer strip is ours to do, measured rather than assumed: the OWS
++    immediately after the colon is consumed by the HTTP parser, and both
++    parsers tried here drop it (uvicorn + httptools 0.9 / llhttp, and uvicorn
++    + h11 0.16). They DISAGREE on the trailing end — httptools delivers
++    `"Bearer TOKEN "` and `"Bearer TOKEN\t"` to the application unchanged,
++    h11 strips them. The transport therefore cannot be relied on to satisfy
++    §5.5, and Starlette copies the ASGI headers without touching the value.
++    `TestClient` uses httpx's ASGI transport with no HTTP parser at all, so a
++    test can send either leading or trailing OWS and it reaches this function
++    verbatim; the `test_m1_outer_ows_*` cases and the phase-4 probe rely on
++    exactly that.
+ 
+     One consequence worth stating, because it is a 401 and not a 400:
+     `"BearerTOKEN"` (no separator and no space anywhere) is a single
+@@ -208,12 +231,6 @@ async def classify_auth_request(request: Request) -> AuthRequestClassification:
+     not Bearer — so it takes the non-Bearer path below (401
+     `MISSING_CREDENTIALS`), the same as `Basic ...`. It is not "repaired";
+     there is simply no Bearer scheme to parse a separator for.
+-
+-    Consequence, stated so it is not a surprise: a leading OWS before the
+-    scheme name is also not stripped, so `" Bearer TOKEN"` is malformed
+-    rather than accepted. Real HTTP servers are free to trim OWS around a
+-    field value before a framework sees it; this module simply does not rely
+-    on that trimming in either direction.
+     """
+ 
+     auth_values = list(request.headers.getlist("authorization"))
+@@ -247,10 +264,14 @@ async def classify_auth_request(request: Request) -> AuthRequestClassification:
+     if transported_out_of_band:
+         return AuthRequestClassification(AuthRequestForm.MALFORMED, None)
+ 
+-    split = _split_scheme(auth_values[0])
++    # §5.5: OWS at the two ends of a field value is not part of the value,
++    # so it is gone before any parsing (M1'). Only SP and HTAB, only at the
++    # ends — nothing inside the value is touched here, which is why
++    # `Bearer\tTOKEN` still fails below.
++    split = _split_scheme(auth_values[0].strip(" \t"))
+     if split is None:
+-        # No `auth-scheme` production at all (empty value, or the value
+-        # starts with whitespace / a non-token character).
++        # No `auth-scheme` production at all: the value is empty once outer
++        # OWS is removed, or its first character is not a `tchar`.
+         return AuthRequestClassification(AuthRequestForm.MALFORMED, None)
+ 
+     scheme, remainder = split
+@@ -279,9 +300,11 @@ def _split_scheme(value: str) -> tuple[str, str] | None:
+     """Split a field value into `(scheme, rest)` at the end of the scheme.
+ 
+     Returns `None` when the value does not start with a `token` (so there is
+-    no `auth-scheme` to compare). The value is taken VERBATIM: no leading
+-    whitespace is skipped and no trailing whitespace is removed, because
+-    doing so would repair separators that M1 requires to be rejected.
++    no `auth-scheme` to compare). The input is already outer-OWS-free: the
++    caller removes leading and trailing SP / HTAB first (§5.5, M1'). Nothing
++    beyond that is trimmed here — no whitespace inside the value is skipped
++    or removed, because doing so would repair separators that M1 requires to
++    be rejected.
+     """
+ 
+     if not value or value[0] not in _TOKEN_CHARS:
+diff --git a/tests/integration/test_product_read_auth_contract.py b/tests/integration/test_product_read_auth_contract.py
+index 684fb4f..212279a 100644
+--- a/tests/integration/test_product_read_auth_contract.py
++++ b/tests/integration/test_product_read_auth_contract.py
+@@ -896,14 +896,20 @@ def test_authenticated_and_scoped_request_still_returns_the_contract_200() -> No
+ 
+ 
+ # --------------------------------------------------------------------------
+-# M1: the Bearer separator is 1*SP, parsed verbatim (RFC 6750 §2.1)
++# M1 / M1': outer OWS is removed first; the separator itself must be 1*SP
+ # --------------------------------------------------------------------------
+ #
+ # RFC 6750 §2.1 is `credentials = "Bearer" 1*SP b64token`: the separator is
+-# SP only. HTAB is not a separator there, and it is never repaired into one.
+-# Every value below is sent exactly as written — nothing upstream strips or
+-# normalises it in this test transport (verified against the real ASGI
+-# transport, so these cases exercise the classifier, not httpx).
++# SP only. RFC 9110 §5.5 puts SP/HTAB at the two ends of a field value
++# OUTSIDE the field value, so those are removed before parsing (M1'); what is
++# left is then read verbatim, and a HTAB separator is never repaired into a
++# SP one.
++#
++# The values below reach the app exactly as written: `TestClient` goes through
++# httpx's ASGI transport, which has no HTTP parser. Measured on real uvicorn,
++# the parsers disagree at the trailing end (httptools keeps trailing OWS, h11
++# strips it), so the test double is the stricter of the three and the
++# classifier has to do the §5.5 removal itself.
+ 
+ 
+ @pytest.mark.parametrize(
+@@ -911,16 +917,10 @@ def test_authenticated_and_scoped_request_still_returns_the_contract_200() -> No
+     [
+         f"Bearer\t{TEST_TOKEN}",
+         f"Bearer \t{TEST_TOKEN}",
+-        f"Bearer {TEST_TOKEN}\t",
+-        f"Bearer {TEST_TOKEN} ",
+-        f" Bearer {TEST_TOKEN}",
+     ],
+     ids=[
+         "htab-separator",
+         "sp-then-htab",
+-        "trailing-htab",
+-        "trailing-sp",
+-        "leading-ows",
+     ],
+ )
+ def test_m1_non_sp_separator_or_trailing_whitespace_is_400(
+@@ -941,6 +941,46 @@ def test_m1_non_sp_separator_or_trailing_whitespace_is_400(
+     assert repo.call_count == 0
+ 
+ 
++@pytest.mark.parametrize(
++    "raw_authorization",
++    [
++        f" Bearer {TEST_TOKEN}",
++        f"Bearer {TEST_TOKEN} ",
++        f"Bearer {TEST_TOKEN}\t",
++        f"\tBearer {TEST_TOKEN}",
++        f"  Bearer {TEST_TOKEN}  ",
++    ],
++    ids=[
++        "leading-sp",
++        "trailing-sp",
++        "trailing-htab",
++        "leading-htab",
++        "both-ends",
++    ],
++)
++def test_m1_outer_ows_is_removed_before_parsing(raw_authorization: str) -> None:
++    """M1': SP / HTAB at the two ends of the field value are not part of it.
++
++    RFC 9110 §5.5 defines OWS around a field value; RFC 9112 §5.1 is why it
++    may be present. Removing it must leave the credential untouched — so
++    these authenticate normally (200, repository reached), and the only thing
++    that changed is the OWS. Note that this is *not* a repair of the
++    separator: the `Bearer\tTOKEN` cases above stay 400.
++    """
++
++    client, repo = _scoped_client()
++
++    response = client.get(
++        f"/product/read/{PRESENT_DOC_ID}", headers={"Authorization": raw_authorization}
++    )
++
++    assert response.status_code == 200, (
++        f"Authorization={raw_authorization!r} carries outer OWS only and must "
++        f"authenticate; got {response.status_code}"
++    )
++    assert repo.call_count == 1
++
++
+ def test_m1_scheme_and_token_without_any_separator_is_401_not_400() -> None:
+     """`BearerTOKEN` has no separator to repair — but it is not `Bearer`.
+ 
+@@ -992,7 +1032,7 @@ def test_m1_non_bearer_scheme_stays_401_even_with_htab_separator() -> None:
+ 
+ 
+ # --------------------------------------------------------------------------
+-# M2: AC-5(i) covers every 400 shape, not just the ones sampled before
++# M2 / M2': AC-5(i) over the 400 shapes covered here (a named list, not "all")
+ # --------------------------------------------------------------------------
+ #
+ # AC-5(i): the response must not vary with whether the target resource
+@@ -1000,10 +1040,25 @@ def test_m1_non_bearer_scheme_stays_401_even_with_htab_separator() -> None:
+ # Each shape below is sent twice — once for an existing document id, once
+ # for an absent one — and the two surfaces must be identical except for
+ # `correlation_id`.
++#
++# This is NOT a claim of covering every 400 the contract can produce. The
++# shapes enumerated here are:
++#   1. htab-separator             Bearer + HTAB instead of SP
++#   2. bearer-without-token       `Bearer` + separators, no credential
++#   3. duplicate-authorization    two Authorization fields
++#   4. invalid-character          `$` inside the credential
++#   5. inner-second-token         a second token after the credential
++#   6. comma-separated-credentials  several credentials inside ONE field
++#   7. header-plus-query          Authorization + `access_token` query
++#   8. query-only                 `access_token` query only
++#   9. repeated-query             two `access_token` query parameters
++#  10. form-only                  urlencoded `access_token` body only
++#  11. header-plus-form           Authorization + urlencoded body
++#  12. undecodable-form           urlencoded body that is not UTF-8 (G1)
+ 
+ 
+ def _request_shape_400_cases() -> list[tuple[str, Any]]:
+-    """One sender per 400 shape: `send(client, document_id) -> response`."""
++    """One sender per covered 400 shape: `send(client, document_id)`."""
+ 
+     def _htab_separator(client: TestClient, document_id: str) -> Any:
+         return client.get(
+@@ -1022,6 +1077,32 @@ def _request_shape_400_cases() -> list[tuple[str, Any]]:
+             headers=repeated_authorization_headers(TEST_TOKEN, OTHER_TEST_TOKEN),
+         )
+ 
++    def _invalid_character(client: TestClient, document_id: str) -> Any:
++        # `$` is a token character but not a b64token character (RFC 6750
++        # §2.1: ALPHA / DIGIT / "-" / "." / "_" / "~" / "+" / "/" / "=").
++        return client.get(
++            f"/product/read/{document_id}",
++            headers={"Authorization": f"Bearer {TEST_TOKEN}$c"},
++        )
++
++    def _inner_second_token(client: TestClient, document_id: str) -> Any:
++        return client.get(
++            f"/product/read/{document_id}",
++            headers={"Authorization": f"Bearer {TEST_TOKEN} b"},
++        )
++
++    def _comma_separated_credentials(
++        client: TestClient, document_id: str
++    ) -> Any:
++        # Several credentials inside ONE field value — a different shape from
++        # two Authorization fields, and it must reach the same 400.
++        return client.get(
++            f"/product/read/{document_id}",
++            headers={
++                "Authorization": f"Bearer {TEST_TOKEN}, Bearer {OTHER_TEST_TOKEN}"
++            },
++        )
++
+     def _header_plus_query(client: TestClient, document_id: str) -> Any:
+         return client.get(
+             f"/product/read/{document_id}?access_token={OTHER_TEST_TOKEN}",
+@@ -1067,6 +1148,9 @@ def _request_shape_400_cases() -> list[tuple[str, Any]]:
+         ("htab-separator", _htab_separator),
+         ("bearer-without-token", _bearer_without_token),
+         ("duplicate-authorization", _duplicate_authorization),
++        ("invalid-character", _invalid_character),
++        ("inner-second-token", _inner_second_token),
++        ("comma-separated-credentials", _comma_separated_credentials),
+         ("header-plus-query", _header_plus_query),
+         ("query-only", _query_only),
+         ("repeated-query", _repeated_query),
+@@ -1083,9 +1167,11 @@ def _request_shape_400_cases() -> list[tuple[str, Any]]:
+     ids=[shape for shape, _ in _request_shape_400_cases()],
+ )
+ @DEBUG_MODES
+-def test_m2_every_400_shape_is_identical_regardless_of_resource_existence(
++def test_m2_covered_400_shapes_are_identical_regardless_of_resource_existence(
+     shape: str, send: Any, debug: bool
+ ) -> None:
++    """Each of the 12 shapes listed above, for present and absent resources."""
++
+     client, repo = _client(verifier=SyntheticFixedTokenVerifier(), debug=debug)
+ 
+     present = _surface(send(client, PRESENT_DOC_ID))

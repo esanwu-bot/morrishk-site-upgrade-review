@@ -1,0 +1,13 @@
+diff --git a/tests/integration/test_product_read_auth_contract.py b/tests/integration/test_product_read_auth_contract.py
+index 212279a..d55aace 100644
+--- a/tests/integration/test_product_read_auth_contract.py
++++ b/tests/integration/test_product_read_auth_contract.py
+@@ -923,7 +923,7 @@ def test_authenticated_and_scoped_request_still_returns_the_contract_200() -> No
+         "sp-then-htab",
+     ],
+ )
+-def test_m1_non_sp_separator_or_trailing_whitespace_is_400(
++def test_m1_non_sp_separator_is_400(
+     raw_authorization: str,
+ ) -> None:
+     client, repo = _scoped_client()
