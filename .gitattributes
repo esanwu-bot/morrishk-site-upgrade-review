@@ -7,3 +7,5 @@
 08_php84_compatibility/** -text
 # Q8 818bcad 跟进包按字节冻结：pytest_output.txt 为 Windows CRLF 原样证据（Owner 2026-12-12 17:40 豁免），行尾不得被规范化，否则 SHA256SUMS 失效
 reviewer_packets/20261212_Q8_AUTH_FRAMEWORK_818bcad_FOLLOWUP/** -text
+# P1-2 IQ 确认稿回收包按字节冻结：四份确认稿及包内文件不得被行尾规范化，否则 SHA256SUMS 失效
+reviewer_packets/20261222_P1-2_IQ_SIGNOFF_ARCHIVE/** -text
