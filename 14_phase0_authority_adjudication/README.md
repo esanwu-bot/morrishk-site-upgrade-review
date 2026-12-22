@@ -3,13 +3,13 @@
 | 项 | 值 |
 |---|---|
 | 文档编号 | MRH-DSBIT-PHASE0-EVIDENCE-001 |
-| 版本 | v1.2（2026-11-17 追加签署登记状态与 IQ-05/09/15/21 决策简报；无新增裁定） |
-| 日期 | 2026-11-17 |
+| 版本 | v1.3（2026-12-22 同步登记 IQ-11、IQ-21、IQ-12 的 Q2a/Q2c 子项；不新增裁定外内容） |
+| 日期 | 2026-12-22 |
 | 调查对象 | Ds Bit 仓库 `E:\workspace\icpdf-extractor`；Morrishk 旧站源码与 schema 审计；Morrishk 新平台 `E:\workspace\独立站\morries\platform` |
-| 关联文档 | `12_dsbit_business_api_integration_design/Ds Bit ↔ Morrishk Business API Integration Design v1.md`（v1.3）；`12_dsbit_business_api_integration_design/INTEGRATION_OPEN_QUESTIONS.md`（v1.3） |
-| 性质 | v1.0 为只读调查与待裁定问题；v1.1 追加书面裁定登记，**不改变原始证据与建议属性** |
-| 决策证据基线 | `esanwu-bot/morrishk-site-upgrade-review` `main@77137655ed24e3b370eb4fe5c75b68dd708fa9ec`（决策与方案证据基线，**不是** Ds Bit 生产源码权威） |
-| Open Questions 状态 | IQ-01 / IQ-02 / IQ-13 已 `DECIDED`；其余 19 项仍 `OPEN` |
+| 关联文档 | `12_dsbit_business_api_integration_design/Ds Bit ↔ Morrishk Business API Integration Design v1.md`（v1.3）；`12_dsbit_business_api_integration_design/INTEGRATION_OPEN_QUESTIONS.md`（v1.4） |
+| 性质 | v1.0 为只读调查与待裁定问题；v1.1 追加书面裁定登记，**不改变原始证据与建议属性**；v1.3 仅同步正式登记与状态，不授权实现 |
+| 决策证据基线 | `esanwu-bot/morrishk-site-upgrade-review` `main@77137655ed24e3b370eb4fe5c75b68dd708fa9ec`；本次登记基线 `77fe37499b9f867fcad1551f0516c8f2c10ea125`（**不是** Ds Bit 生产源码权威） |
+| Open Questions 状态 | IQ-01 / IQ-02 / IQ-13 / IQ-11 / IQ-21 已正式 `REGISTERED`；IQ-12 仅 Q2a、Q2c 子项已登记且整体仍部分登记（不得 `CLOSED`）；其余 16 项仍 `OPEN`（合计 17 项未完全关闭，含 IQ-12）；独立 Reviewer 验收均 `PENDING` |
 
 ---
 
@@ -73,6 +73,8 @@
 
 ## 3. 调查结论摘要
 
+> 注：以下为 v1.0（2026-11-17 裁定前）调查结论的历史文本，其中“未裁定 / OPEN”等状态已由 §7–§9 的裁定登记更新；最新状态以 §9 为准。
+
 1. **Ds Bit 没有跨文档的全局产品主数据，也没有技术分类体系。**
    `product_id` 由 `document_id` 派生（`prod-<document_id>`），`document_id` 由 PDF 内容 SHA-256 前 12 位派生。一次解析产生一个文档内产品身份，运行目录不可变，但没有产品注册表。
 
@@ -107,7 +109,8 @@
 | `PHASE0_OPEN_QUESTIONS_MATRIX.md` | IQ-01..IQ-22 矩阵、阻断关系、建议处理顺序 |
 | `IQ05_IQ09_IQ15_IQ21_DECISION_BRIEFS.md` | 剩余四项 Phase 0 阻断项的决策材料（问题/证据/选项/影响/建议/空裁定记录） |
 | `EVIDENCE_INDEX.md` | 逐条证据：路径、行号、SHA-256、级别、有效性 |
-| `DECISION_REGISTER.md` | 决策登记表、签署与验收状态、签署规则 |
+| `DECISION_REGISTER.md` | 决策登记表、签署与验收状态、签署规则（v1.3 已登记 IQ-01 / IQ-02 / IQ-13 / IQ-21） |
+| `OWNER_DECISION_IQ11_IQ21_IQ12.md` | 2026-12-22 Owner `wuxiaoxian` 对 IQ-11（B）、IQ-21（A + 三项附加限制）、IQ-12（仅 Q2a/Q2c 子项）的书面决定与授权边界 |
 | `SHA256SUMS.txt` | 本目录除自身外全部文件的 SHA-256 |
 
 ---
@@ -127,10 +130,10 @@
 
 ## 6. 本包不构成
 
-- 不构成对任何分支、产品权威、分类权威、ID 规则或目标系统的批准（v1.1 已登记的 3 项书面裁定除外，见 §7）。
+- 不构成对任何分支、产品权威、分类权威、ID 规则或目标系统的批准（已正式登记的 IQ-01 / IQ-02 / IQ-13 / IQ-11 / IQ-21 及 IQ-12 的 Q2a/Q2c 子项除外，见 §7–§9；且仅限登记范围，不构成实施授权）。
 - 不构成契约冻结记录。
 - 不构成 Phase 2 或任何生产实现的开工授权。
-- 不构成对 `12_` Open Questions 未裁定项的修改；原始文档中除 IQ-01/02/13 外的 IQ 仍为 `OPEN`。
+- 不构成对 `12_` Open Questions 未裁定项的修改；原始文档中除已正式登记的 IQ-01 / IQ-02 / IQ-13 / IQ-11 / IQ-21 及 IQ-12 的 Q2a/Q2c 子项外，其余问题仍为 `OPEN`。
 - 文中「建议」一律是设计方分析意见，不是需求，也不是已批准决策。
 
 ---
@@ -163,7 +166,8 @@
 | IQ-01 / IQ-02 / IQ-13 书面裁定 | 已登记（`DECISION_REGISTER.md` §2.1–2.3） |
 | 三项签署 | **待签署**（签署人未指定，`DECISION_REGISTER.md` §2.4） |
 | 三项独立 Reviewer 验收 | **未完成** |
-| IQ-05 / IQ-09 / IQ-15 / IQ-21 | 仍为 `OPEN`；决策材料见 `IQ05_IQ09_IQ15_IQ21_DECISION_BRIEFS.md` |
+| IQ-05 / IQ-09 / IQ-15 | 仍为 `OPEN`；决策材料见 `IQ05_IQ09_IQ15_IQ21_DECISION_BRIEFS.md`（IQ-21 部分为已登记裁定的历史材料） |
+| IQ-21（v1.3 更新） | 已于 2026-12-22 正式 `REGISTERED`（Owner `wuxiaoxian`，A + 三项附加限制；兼任确认，非独立双人交叉确认；不授权实际凭据操作）；见 §9 |
 | 契约冻结 | **NO** |
 | 生产实现 | **NOT APPROVED** |
 
@@ -172,3 +176,17 @@
 1. 「已登记」不等于「已签署」「已验收」「已生效」。
 2. 决策简报中的建议是分析意见，不是裁定；只有决策人书面结论进入登记表并签署后才生效。
 3. 本包不构成 Business API 契约冻结，也不构成生产 API / OAuth2 / 数据库 / 同步的开工授权。
+
+---
+
+## 9. v1.3 正式登记状态（2026-12-22）
+
+| 项 | 状态 |
+|---|---|
+| IQ-11 | 责任方 `RESPONSIBLE_PARTY_CONFIRMED`；Owner 决定 `OWNER_DECIDED`（B：Ds Bit 负责 OAuth 客户端注册与 `client_secret` 轮换；不含 JWT 签名密钥；其余细节仍 `OPEN`）；正式登记 `REGISTERED`（对象：IQ-11）；独立 Reviewer 验收 `PENDING` |
+| IQ-21 | 责任方 `RESPONSIBLE_PARTY_CONFIRMED`（`wuxiaoxian` 兼任客户业务负责人 + 安全，非独立双人交叉确认）；Owner 决定 `OWNER_DECIDED`（A + 逐项接受三项附加限制）；正式登记 `REGISTERED`（对象：IQ-21）；独立 Reviewer 验收 `PENDING` |
+| IQ-12 | 责任方 `RESPONSIBLE_PARTY_CONFIRMED_PARTIAL`（仅 Q2a、Q2c）；Owner 决定仅 Q2a、Q2c 子项 `OWNER_DECIDED`，其他子项与完整 IQ-12 仍 `OPEN`；正式登记仅 Q2a、Q2c 子项 `REGISTERED`，整体仍部分登记、不得 `CLOSED`；独立 Reviewer 验收 `PENDING` |
+| 依据 | `OWNER_DECISION_IQ11_IQ21_IQ12.md`；`DECISION_REGISTER.md` v1.3；`PHASE0_OPEN_QUESTIONS_MATRIX.md` v1.3；`../12_dsbit_business_api_integration_design/INTEGRATION_OPEN_QUESTIONS.md` v1.4 |
+| 不变边界 | `Q3a = D（暂缓）`、`Q10c = OPEN`、`Q10d = OPEN`、`Q5` 无认证存储授权、`Q8c` 无 JWT 验签授权；不授权任何凭据操作、OAuth/AS、JWT 验签、密钥管理或部署 |
+
+**结论：本次仅完成正式登记文本与状态同步；契约冻结仍为 NO，所有独立 Reviewer 验收仍为 `PENDING`，生产实现仍 NOT APPROVED。**

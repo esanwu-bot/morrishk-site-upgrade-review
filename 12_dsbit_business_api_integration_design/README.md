@@ -3,9 +3,9 @@
 | 项 | 值 |
 |---|---|
 | 交付编号 | MRH-DSBIT-INT-001 |
-| 版本 | v1.4（新增 Business API 契约候选稿；状态仍为 `CANDIDATE_NOT_FROZEN`） |
-| 日期 | 2026-11-17 |
-| 修订 | v1.1 处理 R1–R8 与基线说明（`fc4bcc5`）；v1.2 收口 R3/R4/R5/R6/R8（`3816c10`）；v1.2.1 修正 R5 的 60 秒边界（`60b46ba`）；v1.2.2 修正 §1.1 冻结状态表述；v1.3 产品身份改为 `MPN + Brand`、目标改为新平台、业务导航与技术参数分类硬隔离；v1.4 增加可评审的契约候选（OpenAPI 3.1），不改变任何 `OPEN` 状态 |
+| 版本 | v1.5（2026-12-22 同步 Open Questions 正式登记状态；契约候选仍为 `CANDIDATE_NOT_FROZEN`） |
+| 日期 | 2026-12-22 |
+| 修订 | v1.1 处理 R1–R8 与基线说明（`fc4bcc5`）；v1.2 收口 R3/R4/R5/R6/R8（`3816c10`）；v1.2.1 修正 R5 的 60 秒边界（`60b46ba`）；v1.2.2 修正 §1.1 冻结状态表述；v1.3 产品身份改为 `MPN + Brand`、目标改为新平台、业务导航与技术参数分类硬隔离；v1.4 增加可评审的契约候选（OpenAPI 3.1），不改变任何 `OPEN` 状态；v1.5 仅同步 IQ-11 / IQ-21 及 IQ-12 的 Q2a/Q2c 子项登记状态，不改变主设计或契约候选内容 |
 | 性质 | 架构与接口契约设计；**不是**生产实现、不是部署、不是凭证签发 |
 | 状态 | 送 Reviewer 复核 |
 | 决策基线 | `esanwu-bot/morrishk-site-upgrade-review` `main@77137655ed24e3b370eb4fe5c75b68dd708fa9ec` |
@@ -88,8 +88,7 @@ Reviewer 可按以下顺序复核：
 4. **读 §10**：确认 URL 规则冻结、分类不参与 URL、不自动 301。
 5. **读附录 A**：`CONFIRMED` / `PROPOSED` / `OPEN` 三类清单。
 6. **读 `API_CONTRACT_EXAMPLES.md`**：示例均为构造样例，不得作为真实响应证据。
-7. **读 `INTEGRATION_OPEN_QUESTIONS.md`**：确认 IQ-01 / IQ-02 / IQ-13 已登记裁定，
-   其余 19 项的阻断级别与决策人。
+7. **读 `INTEGRATION_OPEN_QUESTIONS.md`**：确认 IQ-01 / IQ-02 / IQ-13 / IQ-11 / IQ-21 已 `REGISTERED`，IQ-12 仅 Q2a、Q2c 子项已登记（整体仍部分登记、不得 `CLOSED`）；其余 16 项仍 `OPEN`（合计 17 项未完全关闭，含 IQ-12），并核对各自阻断级别与决策人。独立 Reviewer 验收均为 `PENDING`。
 8. **校验文件完整性**：
 
 ```bash
@@ -162,7 +161,7 @@ Phase 1 的交互界面与 Mock 联调交付在 `15_phase1_mock_ui/`，**不属�
 | 机器可读稿 | `contract/openapi.candidate.v1.json`（OpenAPI 3.1.0） |
 | 状态 | `CANDIDATE_NOT_FROZEN` |
 | 必需操作 | 12 个 V1_REQUIRED 唯一路径 + `POST /oauth/token` = 13；另有 3 个 V1_OPTIONAL |
-| 冻结阻断 | IQ-05 / IQ-09 / IQ-15 / IQ-21，加 MpnNormalizer 冻结、`visible_state` 枚举协调、PM 字典种子、证据公开范围 |
+| 冻结阻断 | IQ-05 / IQ-09 / IQ-15（均仍 `OPEN`），加 MpnNormalizer 冻结、`visible_state` 枚举协调、PM 字典种子、证据公开范围；原 IQ-21 已于 2026-12-22 登记，IQ-12 仅 Q2a/Q2c 子项登记，仍不构成冻结 |
 
 该候选稿只把主设计文档中已写明的接口**整理为可评审、可机读**的形式，
 **不**新增业务裁定、**不**关闭任何 `OPEN` 项、**不**代表契约冻结或生产实现获批。
