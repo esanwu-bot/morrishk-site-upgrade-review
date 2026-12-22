@@ -9,3 +9,5 @@
 reviewer_packets/20261212_Q8_AUTH_FRAMEWORK_818bcad_FOLLOWUP/** -text
 # P1-2 IQ 确认稿回收包按字节冻结：四份确认稿及包内文件不得被行尾规范化，否则 SHA256SUMS 失效
 reviewer_packets/20261222_P1-2_IQ_SIGNOFF_ARCHIVE/** -text
+# P1-2 IQ 确认稿回收包 Reviewer 补充结论按字节冻结
+reviewer_packets/20261222_P1-2_IQ_SIGNOFF_ARCHIVE_ADDENDUM/** -text
