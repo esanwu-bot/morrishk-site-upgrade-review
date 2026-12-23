@@ -3,13 +3,18 @@
 | 项目 | 内容 |
 |---|---|
 | 文档标识 | DSH-REVIEW-HANDOFF-TEMPLATE |
-| 版本 | 0.1-draft |
+| 版本 | 0.2-draft-r1 |
+| 前版 | 0.1-draft（初审提交 `fe947beb43141f25536b701b25bd5e5769034864`） |
 | 编制角色 | DSH Next（向 Owner 指定的独立 Reviewer 提出交接） |
 | 独立 Reviewer 角色 | ChatGPT（由 Owner 指定） |
 | 依据工单 | WO-DSH-BOOTSTRAP-01 |
-| 文档状态 | `TEMPLATE_DRAFT_FOR_OWNER_REVIEW`；本模板未执行任何实际复核交接 |
+| 修订依据 | WO-DSH-BOOTSTRAP-01 — R1 修订任务（Owner 有限授权） |
+| 修订范围 | 仅 R-01～R-04 文档修订；不构成业务实施授权 |
+| 文档状态 | `REVISION_SUBMITTED_FOR_REVIEW`（R1 修订稿模板，待第二轮独立复核；模板本身不是实际复核记录） |
 
-> **交接定位：** 本模板只用于 DSH 整理并提交待独立复核的材料和范围，不代替复核意见，不代替 Owner 决定，不授予执行 Agent 实施权限。实际交接须在 Owner 明确的复核安排/范围内进行；本轮仅建立模板，未联系或指派 ChatGPT。
+> **统一版本说明（0.2-draft-r1）：** 本文件与同批其余五份治理文档同版，本版仅落实 R-01～R-04 修订。提交状态为 `REVISION_SUBMITTED_FOR_REVIEW`，仅表示修订稿已提交供第二轮独立复核；不表示 Owner 已接受、工单已批准/生效/关闭，也不授予任何业务实施授权。
+>
+> **交接定位：** 本模板只用于 DSH 整理并提交待独立复核的材料和范围，不代替复核意见，不代替 Owner 决定，不授予执行 Agent 实施权限。实际交接须在 Owner 明确的复核安排/范围内进行；模板本身不是交接或复核已发生的证据，实际发生情况按第 8 节与跟踪字段如实记录。
 
 ## 1. 交接元数据
 
@@ -23,8 +28,16 @@ handoff_created_at: "{{ISO 8601 时间与时区}}"
 review_requested_at: "{{ISO 8601 时间与时区}}"
 review_round: "{{第 N 轮 / 补正后复核等}}"
 owner_review_request_ref: "{{Owner 指定复核范围/启动复核的依据；没有则不发起实际交接}}"
-handoff_status: "{{DRAFT_NOT_SENT | SENT_AWAITING_REVIEW | RESPONSE_RECEIVED}}"
+report_submission_status: "{{SUBMITTED（对应执行报告已提交） | NOT_APPLICABLE（如不适用）}}"
+dsh_receipt_status: "{{RECORDED（对应报告已完成 DSH 核收） | NOT_APPLICABLE}}"
+reviewer_handoff_status: "{{NOT_STARTED | DRAFT_NOT_SENT | SENT_AWAITING_RESPONSE | RESPONSE_RECEIVED}}"
+reviewer_review_status: "{{NOT_STARTED | COMPLETED（仅在 Reviewer 实际完成并回传复核意见后由 DSH 如实记录）}}"
+owner_decision_status: "{{PENDING | DECIDED（仅在收到 Owner 明确决定后照录）}}"
+owner_decision_ref: "{{NONE | Owner 明确决定的原文或正式记录引用；owner_decision_status=DECIDED 时必填}}"
+owner_decision_outcome: "{{NONE | 照录 Owner 实际作出的决定类型，如 OWNER_ACCEPTED、APPROVED、OWNER_IMPLEMENTATION_AUTHORIZATION、OWNER_ACCEPTED_DELIVERY；按实际填写}}"
 ```
+
+> **R-03 统一字段说明：** 上述字段与《DSH 协作上下文》§5.1 一致。`reviewer_handoff_status` 只描述材料交接/回复到达；`reviewer_review_status` 才描述复核是否实际完成。收到一句回复不等于已完成复核，完成复核也不等于 PASS 或 Owner 接受。`owner_decision_status: DECIDED` 时必须另行照录 Owner 明确决定的原文/正式记录引用和实际决定类型，DSH 不得代填。
 
 ## 2. 复核目的、范围与边界
 
@@ -123,7 +136,7 @@ Reviewer 身份与复核时间（时区）：
 - [ ] 原始材料与 DSH 摘要明确区分；聚合草稿不冒充原始证据。
 - [ ] 已检查敏感内容，未包含凭据、生产数据或无关个人信息。
 - [ ] 已重申 Reviewer 角色边界，未请求其代批、代签、验收或实施。
-- [ ] 未把尚未发生的独立复核写成 `REVIEWED`，未预设 PASS 结论。
+- [ ] 未把尚未发生的独立复核写成 `REVIEWED` 或 `reviewer_review_status: COMPLETED`，未把 `RESPONSE_RECEIVED` 自动当作复核完成，未预设 PASS 结论。
 
 ## 8. 交接与回传记录（实际使用时填写）
 
@@ -136,10 +149,12 @@ Reviewer 身份与复核时间（时区）：
 | DSH 汇总位置 | `{{仅做摘要并指向原文}}` |
 | 已转交 Owner 的时间与方式 | `{{实际发生时填写}}` |
 
+**字段更新：** 发送材料后按事实更新 `reviewer_handoff_status`；收到回复后记录实际回复原文与时间，但只有 Reviewer 实际完成复核并给出意见时才将 `reviewer_review_status` 置为 `COMPLETED` 并记 `REVIEWED`。`owner_decision_status` 保持 `PENDING`，除非 Owner 明确作出决定并留下可引用记录；此时同时记录 `owner_decision_ref` 与 `owner_decision_outcome`。各标签不得混用。
+
 ## 9. DSH 收到意见后的处理约束
 
 1. **原样保全：** 先保存 Reviewer 原文及其材料版本，再制作摘要；不得删除不利发现或把保留意见改成无条件 PASS。
-2. **不越位：** 在 DSH 跟踪中将复核事实标为 `REVIEWED`，不等于 Owner 已接受交付；最终状态仍由 Owner 决定。
+2. **不越位：** 只有 Reviewer 实际完成并回传复核意见时，才将 `reviewer_review_status` 记为 `COMPLETED` 并在 DSH 跟踪中记 `REVIEWED`；这不等于 Owner 已接受交付，最终状态仍由 Owner 决定。
 3. **不改写意见：** 发现分歧时列明 DSH、执行方、Reviewer 各自陈述和证据，交 Owner 决定；DSH 不自行裁决为“通过”。
 4. **闭环建议：** 将 Reviewer 的需 Owner 决策事项单列，明确“等待 Owner 决定”，不得自动授权补正、重做或进入下一阶段。
 5. **补正如涉及实施：** 仍需新的/覆盖该范围的 Owner 授权，按任务分派模板重新走闸门。

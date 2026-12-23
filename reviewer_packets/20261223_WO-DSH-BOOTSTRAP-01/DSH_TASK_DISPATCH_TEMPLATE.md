@@ -3,11 +3,16 @@
 | 项目 | 内容 |
 |---|---|
 | 文档标识 | DSH-TASK-DISPATCH-TEMPLATE |
-| 版本 | 0.1-draft |
+| 版本 | 0.2-draft-r1 |
+| 前版 | 0.1-draft（初审提交 `fe947beb43141f25536b701b25bd5e5769034864`） |
 | 适用角色 | DSH Next 编制；提交 Owner 审议；通过闸门后交执行 Agent |
 | 依据工单 | WO-DSH-BOOTSTRAP-01 |
-| 文档状态 | `TEMPLATE_DRAFT_FOR_OWNER_REVIEW`；模板本身不是任务、不是分派、不是授权 |
+| 修订依据 | WO-DSH-BOOTSTRAP-01 — R1 修订任务（Owner 有限授权） |
+| 修订范围 | 仅 R-01～R-04 文档修订；不构成业务实施授权 |
+| 文档状态 | `REVISION_SUBMITTED_FOR_REVIEW`（R1 修订稿模板，待第二轮独立复核；模板本身不是任务、不是分派、不是授权） |
 
+> **统一版本说明（0.2-draft-r1）：** 本文件与同批其余五份治理文档同版，本版仅落实 R-01～R-04 修订。提交状态为 `REVISION_SUBMITTED_FOR_REVIEW`，仅表示修订稿已提交供第二轮独立复核；不表示 Owner 已接受、工单已批准/生效/关闭，也不授予任何业务实施授权。
+>
 > **使用说明：** 每次实际分派应复制本模板另存为新任务单并分配唯一 `task_id`，不得直接在本模板上填写后声称已分派。DSH 只能编制和协调；只有相应闸门满足后才可通过受支持渠道发送给执行 Agent。本模板中的所有 `{{占位符}}` 都必须填写或明确标记为“不适用/无”；不得由 DSH 或执行 Agent 代填 Owner 的授权内容。
 
 ## 0. 分派元数据
@@ -19,15 +24,21 @@ parent_work_order_id: "{{WO-...}}"
 parent_work_order_version_or_hash: "{{版本或 SHA-256}}"
 parent_status_observed: "{{照录正式材料中的状态，不作推断}}"
 dispatch_type: "{{ANALYSIS_OR_DRAFT | IMPLEMENTATION | TEST_UNDER_AUTH | OTHER}}"
-scheduling_label: "{{DRAFT_NOT_DISPATCHED → 经闸门后可 READY_FOR_DISPATCH → DISPATCHED}}"
+scheduling_label: "{{DRAFT_NOT_DISPATCHED → 经闸门后可 READY_FOR_DISPATCH → DISPATCHED；无法归类时 PAUSED_FOR_OWNER_CLARIFICATION；其他内部标签 BLOCKED / CLOSED_IN_TRACKER}}"
 dispatcher: "{{DSH Next / 具体会话或实例标识}}"
-executor: "{{执行 Agent，如豆包客户端}}"
+executor: "{{从 Owner 已确认的候选池、按启用规则和授权范围选出的执行 Agent，如豆包客户端}}"
 independent_reviewer: "{{Owner 指定的 Reviewer，通常为 ChatGPT；尚未指定则写未指定}}"
 issued_at: "{{ISO 8601 时间与时区}}"
 response_needed_by: "{{ISO 8601 时间与时区；无硬期限也须写明}}"
 ```
 
-`scheduling_label` 只是 DSH 的内部调度标签，不是正式工单状态，不修改 `parent_status_observed`。
+`scheduling_label` 只是 DSH 的内部调度标签，不是正式工单状态或治理流程字段，不修改 `parent_status_observed`。
+
+**`dispatch_type` 判定规则（R-04）：**
+
+- `ANALYSIS_OR_DRAFT`、`IMPLEMENTATION`、`TEST_UNDER_AUTH` 只有在 DSH 已能明确判断任务性质与授权范围时才可选用；涉及实施的类型还必须满足下方闸门 B。
+- `OTHER` 仅用于“暂无法归类、待 Owner 澄清”，**不是兜底放行项，也不是可执行类型**。一旦为 `OTHER`，或 DSH 无法判断任务性质/授权范围，必须将 `scheduling_label` 置为 `PAUSED_FOR_OWNER_CLARIFICATION`，停止并向 Owner 列出不明事项，不得标记 `READY_FOR_DISPATCH`、不得分派、不得默认放行。
+- Owner 澄清后，DSH 按明确指示重新判定为合适的非 `OTHER` 类型并重跑闸门；DSH 不得自行猜测归类或代 Owner 补授权。
 
 ## 1. 分派前授权闸门（DSH 必须逐项确认）
 
@@ -45,7 +56,7 @@ response_needed_by: "{{ISO 8601 时间与时区；无硬期限也须写明}}"
 
 | 字段 | 填写内容 |
 |---|---|
-| 本任务是否涉及代码实施、环境操作、部署、数据/配置变更或真实资源使用？ | `{{是/否；如不确定，按需要授权处理并先澄清}}` |
+| 本任务是否涉及代码实施、环境操作、部署、数据/配置变更或真实资源使用？ | `{{是/否；无法判断时必须暂停并向 Owner 澄清，不得按“否”处理}}` |
 | 若否：属于哪项允许的分析/草案范围？ | `{{...}}` |
 | 若是：Owner 实施授权记录引用 | `{{正式授权文件/消息标识、日期、范围}}` 或 `NOT_GRANTED` |
 | 授权对象/动作 | `{{允许修改的系统、动作、文件或仅分析}}` |
@@ -57,9 +68,9 @@ response_needed_by: "{{ISO 8601 时间与时区；无硬期限也须写明}}"
 
 **闸门判定（仅 DSH 内部调度标签）：**
 
-- [ ] **放行 A（非实施）**：任务仅限明确范围内的读取、分析、待审议草案，不涉及需另行授权的事项。
-- [ ] **放行 B（已获实施授权）**：已核对 Owner 明确授权，范围/环境/数据/窗口覆盖本任务全部实施动作。
-- [ ] **暂停（授权缺失/不清晰/超范围）**：不得发送实施指令；只可保留为待审议草案并向 Owner 说明缺口。
+- [ ] **放行 A（非实施）**：`dispatch_type` 已明确判断为允许类型且不为 `OTHER`；任务仅限明确范围内的读取、分析、待审议草案，不涉及需另行授权的事项。
+- [ ] **放行 B（已获实施授权）**：`dispatch_type` 已明确判断且不为 `OTHER`；已核对 Owner 明确授权，范围/环境/数据/窗口覆盖本任务全部实施动作。
+- [ ] **暂停（授权缺失/不清晰/超范围，或 `dispatch_type: OTHER`/任务性质无法判断）**：不得发送指令或标记 `READY_FOR_DISPATCH`；只可保留为待澄清草案并向 Owner 说明缺口。
 
 > 授权内容只能引用 Owner 的正式明确决定。DSH 不得补写、扩大或默示授权；若授权不覆盖某一步，必须拆出该步骤并暂停，不得把它藏在“附带操作”里。
 
@@ -68,7 +79,7 @@ response_needed_by: "{{ISO 8601 时间与时区；无硬期限也须写明}}"
 | 字段 | 填写内容 |
 |---|---|
 | 背景与目标 | `{{为什么做、要实现的状态}}` |
-| 任务类型 | `{{只读分析 / 文档草案 / 获授权代码实施 / 获授权测试 / 其他}}` |
+| 任务类型 | `{{只读分析 / 文档草案 / 获授权代码实施 / 获授权测试；无法归类才填 OTHER 并立即暂停，不得默认放行}}` |
 | 具体工作项（编号） | `{{1...；2...；3...}}` |
 | 明确不在范围内 | `{{不修改的业务、系统、环境、人员或数据}}` |
 | 前后依赖 | `{{需先完成/等待的决定、其他任务 ID；无则写无}}` |
@@ -143,7 +154,9 @@ response_needed_by: "{{ISO 8601 时间与时区；无硬期限也须写明}}"
 
 - [ ] 已分配全局唯一 `task_id` 并关联正确的工单/版本。
 - [ ] 已核对正式材料；未从聊天片段推断最新状态。
+- [ ] 已核对拟选执行 Agent 在 Owner 已确认的候选池、启用规则及授权范围内；未自行启用或扩权。
 - [ ] 已判断是否涉及实施；若涉及，已逐项核对 Owner 明确授权及范围。
+- [ ] `dispatch_type` 已明确且不为 `OTHER`；若为 `OTHER` 或无法判断任务性质/授权范围，已暂停并向 Owner 澄清，未标记放行、未分派。
 - [ ] 未获授权/授权不清的部分已剥离并暂停，不以草案名义实施。
 - [ ] 范围、禁止项、允许路径/环境/数据/窗口已明确，遵循最小权限。
 - [ ] 交付物、完成标准、证据要求、停止条件可客观检查。
@@ -157,9 +170,9 @@ response_needed_by: "{{ISO 8601 时间与时区；无硬期限也须写明}}"
 | 字段 | 内容 |
 |---|---|
 | DSH 编制人/实例与时间 | `{{...}}` |
-| 闸门依据与结果 | `{{例如：本轮仅分析草案，无实施动作；或 Owner 授权引用...}}` |
+| 闸门依据与结果 | `{{例如：本任务仅分析草案，无实施动作；或 Owner 授权引用...}}` |
 | 执行 Agent 接收确认（身份/时间/渠道） | `{{待确认}}` |
 | 澄清与变更，若有 | `{{任何范围澄清都须记录来源；涉及授权必须回 Owner 确认，不得由 DSH 追授}}` |
-| 当前内部调度标签 | `{{DRAFT_NOT_DISPATCHED / READY_FOR_DISPATCH / DISPATCHED / BLOCKED / CLOSED_IN_TRACKER}}` |
+| 当前内部调度标签 | `{{DRAFT_NOT_DISPATCHED / READY_FOR_DISPATCH / DISPATCHED / PAUSED_FOR_OWNER_CLARIFICATION / BLOCKED / CLOSED_IN_TRACKER}}` |
 
-**本模板当前未对应任何实际分派。** WO-DSH-BOOTSTRAP-01 本轮只要求建立模板与建议，DSH 未在此模板上启动新执行任务。
+**本模板当前未对应任何实际分派。** R1 修订仅完善模板规则（含 R-04 的 `OTHER` 暂停规则），不构成实际分派，也不构成任何业务实施授权。

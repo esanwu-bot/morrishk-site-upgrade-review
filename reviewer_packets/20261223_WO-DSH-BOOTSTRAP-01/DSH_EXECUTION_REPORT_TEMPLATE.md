@@ -3,11 +3,16 @@
 | 项目 | 内容 |
 |---|---|
 | 文档标识 | DSH-EXECUTION-REPORT-TEMPLATE |
-| 版本 | 0.1-draft |
+| 版本 | 0.2-draft-r1 |
+| 前版 | 0.1-draft（初审提交 `fe947beb43141f25536b701b25bd5e5769034864`） |
 | 编制角色 | DSH Next（供执行 Agent 填写、DSH 核收） |
 | 依据工单 | WO-DSH-BOOTSTRAP-01 |
-| 文档状态 | `TEMPLATE_DRAFT_FOR_OWNER_REVIEW`；不是实际执行报告，不证明任何工作已完成 |
+| 修订依据 | WO-DSH-BOOTSTRAP-01 — R1 修订任务（Owner 有限授权） |
+| 修订范围 | 仅 R-01～R-04 文档修订；不构成业务实施授权 |
+| 文档状态 | `REVISION_SUBMITTED_FOR_REVIEW`（R1 修订稿模板，待第二轮独立复核；不是实际执行报告，不证明任何工作已完成） |
 
+> **统一版本说明（0.2-draft-r1）：** 本文件与同批其余五份治理文档同版，本版仅落实 R-01～R-04 修订。提交状态为 `REVISION_SUBMITTED_FOR_REVIEW`，仅表示修订稿已提交供第二轮独立复核；不表示 Owner 已接受、工单已批准/生效/关闭，也不授予任何业务实施授权。
+>
 > **填写原则：** 只写实际做过并留有证据的事实。完成多少写多少；失败、部分完成、被阻止和未运行同样必须报告。执行 Agent 的“完成/自测通过”只是执行方报告，不等于独立 Reviewer PASS，更不等于 Owner 接受交付。
 
 ## A. 执行 Agent 填写区
@@ -25,10 +30,10 @@ started_at: "{{ISO 8601 时间与时区}}"
 finished_at: "{{ISO 8601 时间与时区；受阻时亦填写本次停止时间}}"
 report_submitted_at: "{{ISO 8601 时间与时区}}"
 execution_outcome: "{{COMPLETED | PARTIAL | BLOCKED | FAILED | NOT_STARTED}}"
-governance_receipt_state: "{{提交后由 DSH 核收；可记为 EXECUTION_REPORTED}}"
+report_submission_status: "{{DRAFT | SUBMITTED（仅执行 Agent 可将其置为 SUBMITTED）}}"
 ```
 
-`execution_outcome` 是执行事实描述；`EXECUTION_REPORTED` 只表示执行结果已被报告/核收，不是质量结论或正式验收。
+`execution_outcome` 是执行事实描述；`report_submission_status: SUBMITTED` 只表示执行方已提交报告，不等于 DSH 已核收。DSH 只在 B 区独立记录 `dsh_receipt_status`；仅当其为 `RECORDED` 时，DSH 跟踪才记 `EXECUTION_REPORTED`（执行记录）。它不表示质量结论、独立复核通过或正式验收。
 
 ### A2. 授权与范围核对
 
@@ -134,9 +139,7 @@ governance_receipt_state: "{{提交后由 DSH 核收；可记为 EXECUTION_REPOR
 ```yaml
 receipt_recorded_by: "{{DSH Next / 实例}}"
 receipt_time: "{{ISO 8601 时间与时区}}"
-receipt_result: "{{已记录 EXECUTION_REPORTED | 需执行方补正材料 | 存在冲突已上报}}"
-independent_review_status: "{{NOT_STARTED | HANDED_OFF | REVIEWED；仅在真实发生且 Owner 指定/确认后填写}}"
-owner_decision_status: "{{PENDING | 记录 Owner 明确决定并引用原文；不得代填}}"
+dsh_receipt_status: "{{PENDING | RECORDED | NEEDS_CORRECTION | CONFLICT_ESCALATED}}"
 ```
 
-**核收记录的默认状态：** `EXECUTION_REPORTED`（仅事实记录）→ 待独立复核 → 待 Owner 决定。DSH 不得把 `receipt_result` 写成验收通过。
+**R-03 字段边界：** `report_submission_status` 由执行 Agent 在 A 区填写；`dsh_receipt_status` 由 DSH 在 B 区填写。`reviewer_handoff_status`、`reviewer_review_status`、`owner_decision_status` 属于不同维度，按《DSH 协作上下文》§5.1 在 Reviewer 交接/跟踪记录中分别更新，**不在此处由执行方预填或由一个标签合并表达**。DSH 不得把 `dsh_receipt_status: RECORDED` 写成 `REVIEWED` 或 Owner 已接受；只有 Reviewer 实际完成并回传意见时才能另记 `REVIEWED`，只有 Owner 明确决定后才能填 `owner_decision_status: DECIDED` 并引用原文。
