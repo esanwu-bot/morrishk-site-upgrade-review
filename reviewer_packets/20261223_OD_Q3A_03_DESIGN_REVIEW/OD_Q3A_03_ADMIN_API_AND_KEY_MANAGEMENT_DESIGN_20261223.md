@@ -3,10 +3,11 @@
 - **关联工单：** `WO_OD_Q3A_03_ADMIN_API_AND_KEY_MANAGEMENT_DESIGN_20261223`
 - **关联决策：** `OD-Q3A-02`（`OWNER_DECISION_OD_Q3A_02_20261223.md`，已签署）
 - **文档状态：** `DESIGN_COMPLETED`（内容待 Reviewer 复核）
-- **Reviewer 内容复核：** `PENDING`
+- **Reviewer 内容复核：** `PENDING`（前轮 `CHANGES_REQUIRED`；本次修订 R1～R5，待复核）
 - **实施状态：** `NOT_STARTED_NOT_AUTHORIZED`
 - **技术基线：** Ory Hydra v2.3.0（只读源码核查；未安装、未启动、未部署）
 - **日期：** 2026-12-23
+- **修订记录：** 2026-12-23 按首轮 `CHANGES_REQUIRED` 修订 R1～R5；不改变范围、授权边界、PoC 冻结包或 Owner 决策。
 
 > 本文件是设计、技术核查与证据整理文档，不是实施记录。除已由 Owner 在 `OD-Q3A-02` 中决定的事项外，本文所有架构、控制、流程、测试和工单建议均为 `PROPOSED_NOT_IMPLEMENTED`；涉及现网/目标环境能力的事项均为 `UNVERIFIED`。本文不授予任何实施权限，不改变 `OD-Q3A-02: OPEN`。
 
@@ -23,40 +24,41 @@
 1. `cmd/server/handler.go` 的 `setup` 中，Admin 中间件链只有 `semconv`、访问日志、Prometheus 和 metrics，没有认证或授权中间件；`driver/registry_sql.go` 注册的 `/admin/*` 路由直接挂在 Admin 路由器上。因此，未加前置控制的 Admin 监听在功能上等同于未认证管理接口。
 2. 可行的不可绕过设计是：Admin 仅监听受保护的 Unix socket（或受控管理网络），不监听/不发布 TCP 管理端口；公开服务与 Admin 服务分离；唯一管理入口是强制 mTLS 的认证代理，代理执行默认拒绝的角色授权、路径规范化、审计和响应保护。公开入口不得有任何到 `/admin/*` 的路由。
 3. “不可绕过”必须由负向测试证明：公网/业务网无法访问 Admin；无有效客户端证书被拒绝；未授权角色被拒绝；路径编码、双斜杠、`..`、改写头等不能绕过；未授权进程不能连接 Admin socket；公开进程不挂载 Admin socket。
-4. Hydra v2.3.0 软件密钥模式下，`GET /admin/keys/{set}`、`GET /admin/keys/{set}/{kid}`、`POST /admin/keys/{set}` 和 `PUT` 类端点会向调用者返回包含私钥字段的 JWK（`ExcludeOpaquePrivateKeys` 只把 opaque 私钥转为公钥，软件私钥原样返回）。因此，仅做身份认证仍不等于防止私钥导出；必须由代理默认阻断这些读取/导出面，或在受控场景下做响应清洗，或采用经证明的非导出签名方案。
+4. Hydra v2.3.0 软件密钥模式下，`GET /admin/keys/{set}`、`GET /admin/keys/{set}/{kid}`、`POST /admin/keys/{set}` 和 `PUT` 类端点会向调用者返回包含私钥字段的 JWK（`ExcludeOpaquePrivateKeys` 只把 opaque 私钥转为公钥，软件私钥原样返回）。因此，仅做身份认证仍不等于防止私钥导出；必须由代理默认阻断这些读取/导出面，或在受控场景下做响应清洗，或采用经证明的非导出签名方案。若采用响应清洗，代理会在内存中接触原始私钥，属于可信密钥处理组件（见 §2.6）。
 
 **边界：** “不可绕过”限定于网络与 API 调用面。拥有 Admin 宿主机 root、容器运行时控制权、代理控制权或 Hydra 进程控制权的攻击者可以绕过代理；这些属于主机/供应链/运行时入侵风险，需由分层防护和入侵检测处理，不能宣称已由 Admin API 设计消除。
 
 #### Q2：Hydra v2.3 是否支持真正不可导出的外部签名密钥？
 
-**结论：v2.3.0 存在原生的 PKCS#11 HSM 支持，可作为真正的不可导出签名路径，但受构建方式限制，且与当前 90 天常规轮换、旧公钥重叠保留要求不兼容；原生云 KMS/外部签名服务集成在 v2.3.0 中不存在。**
+**结论：v2.3.0 存在原生的 PKCS#11 HSM 支持路径，目标为真正的不可导出签名，但需完成构建方式、PKCS#11 属性与失败场景验证；且与当前 90 天常规轮换、旧公钥重叠保留要求不兼容。原生云 KMS/外部签名服务集成在 v2.3.0 中不存在。**
 
 依据与设计结论：
 
 1. **原生 HSM 路径确实存在：** `hsm/manager_hsm.go` 以 `//go:build hsm` 构建；使用 `crypto11` 连接 PKCS#11，生成 RSA 4096（RS256）、ECDSA P-256（ES256）、ECDSA P-521（ES512）密钥对；`GetKey` / `GetKeySet` 以 `cryptosigner.Opaque` 包装 HSM signer。Admin API 对 opaque 私钥调用 `ExcludeOpaquePrivateKeys`，只返回公钥。
 2. **默认构建不含 HSM：** `hsm/manager_nohsm.go` 以 `//go:build !hsm` 构建；未启用 `hsm` 标签时，`NewContext` 直接 fatal，提示平台不支持。仓库中的 HSM 测试镜像使用 `go build -tags sqlite,hsm`；实际发行二进制是否带 `hsm` 标签必须在目标环境核验，不能假定默认镜像支持。
-3. **与轮换要求冲突：** `hsm/manager_hsm.go` 的 `GenerateAndPersistKeySet` 在生成前调用 `deleteExistingKeySet(set)` 删除同一 key set 的全部现有密钥，随后只生成一把新密钥；`AddKey`、`AddKeySet`、`UpdateKey`、`UpdateKeySet` 均返回 `ErrPreGeneratedKeys`。因此，通过 v2.3.0 原生 HSM 路径无法实现“旧公钥继续留在 JWKS、新旧密钥重叠”的常规轮换；创建新密钥即替换旧密钥，旧密钥签发的未过期 Token 会立即失败。
+3. **与轮换要求冲突：** `hsm/manager_hsm.go` 的 `GenerateAndPersistKeySet` 在生成前调用 `deleteExistingKeySet(set)` 删除同一 key set 的全部现有密钥，随后只生成一把新密钥；`AddKey`、`AddKeySet`、`UpdateKey`、`UpdateKeySet` 均返回 `ErrPreGeneratedKeys`。因此，通过 v2.3.0 原生 HSM 路径无法实现“旧公钥继续留在 JWKS、新旧密钥重叠”的常规轮换：Hydra 侧生成新密钥时会删除同一 key set 中的旧密钥，旧公钥从 Hydra JWKS 消失。已刷新 JWKS 的 RS 将无法再使用该公钥验证旧 Token；仍持有缓存旧公钥的 RS 可能在缓存有效期内继续验证，实际影响窗口取决于各 RS 的缓存与刷新行为，当前未验证。该路径不满足 `D-04` 要求的可控新旧密钥重叠保留。此外，删除发生在生成之前，若 HSM 随后发生生成失败、HSM Token/PKCS#11 token 不可用、PKCS#11 操作失败等情况，可能出现旧密钥已删除而新密钥未生成，导致签名服务不可用（见 §5.4）。
 4. **软件回退风险：** `jwk/manager_strategy.go` 中，`GetKey` / `GetKeySet` 在 HSM 返回 `NotFound` 时会回退到数据库软件密钥管理器；若启用 HSM 后数据库仍留有旧软件密钥，可能静默回退到软件密钥，破坏“仅 HSM 持有私钥”的保证。迁移到 HSM 必须清除或禁止数据库旧密钥，并验证回退行为；这是设计前置条件，不是已实现控制。
 5. **当前没有原生云 KMS/外部签名集成：** v2.3.0 源码中未发现 AWS KMS、GCP KMS、Azure Key Vault、HashiCorp Vault Transit 等原生 KeyManager。接入这些服务需要自定义 KeyManager、代码改造或版本升级，属于“非原生/需改造”，不能作为 v2.3.0 现成能力。
 6. **数据库加密不是 HSM：** `secrets.system` 的数据库静态加密只保护磁盘上的密钥记录；软件模式下签名进程仍需解密私钥，Admin API 仍可返回私钥。不得把数据库加密包装为 HSM 或“不可导出”方案。
 
-**结论边界：** 若将“私钥不可导出”设为硬要求，则候选只剩“v2.3.0 原生 PKCS#11 HSM（需接受或改造单密钥轮换限制）”或“自定义外部签名/升级版本（未验证、超出原生范围）”。若同时坚持 `D-04` 的平滑轮换和旧 Token 可用性，原生 HSM 路径当前不满足，需要 Owner 在后续决策中选择优先级或授权改造评估。
+**结论边界：** 若将“私钥不可导出”设为硬要求，则候选只剩“v2.3.0 原生 PKCS#11 HSM（需接受或改造单密钥轮换限制，并验证先删后建的失败风险）”或“自定义外部签名/升级版本（未验证、超出原生范围）”。若同时坚持 `D-04` 的平滑轮换和旧 Token 可用性，原生 HSM 路径当前不满足，需要 Owner 在后续决策中选择优先级或授权改造评估。
 
 #### Q3：旧公钥删除闸门如何获得可信证据？
 
-**结论：以“全量 RS 清单 + 实际生效缓存上限 + 可验证刷新证据 + 有效 Token 窗口 + 审批记录”为准；仅等待时间或仅发送通知不能作为删除依据。**
+**结论：以“全量 RS 清单 + 实际可能继续使用旧 JWKS 的缓存窗口上限（含 stale 行为） + 可验证刷新证据 + 有效 Token 窗口 + 审批记录”为准；仅等待时间或仅发送通知不能作为删除依据。**
 
 最低保留时间沿用 `D-04`：
 
 \[
-T_{\text{keep,min}} = 300\text{s（Token 最大有效接受窗口）} + C_{\text{RS,max}}\text{（全部 RS 实际生效的 JWKS 缓存上限）} + 300\text{s（建议操作余量）}
+T_{\text{keep,min}} = 300\text{s（Token 最大有效接受窗口）} + C_{\text{RS,max}}\text{（全部 RS 实际可能继续使用旧 JWKS 的缓存窗口上限，含 stale 行为）} + 300\text{s（建议操作余量）}
 \]
 
 - `300s` Token 窗口对应已决参数 `TTL=270s + skew=30s`；额外 `300s` 是 `D-04` 采纳的保守运维管理余量，不属于 `Q10d` 协议参数，也不是 PoC 证明的协议要求。
-- `C_RS,max` 取全部 RS 实例实际生效缓存上限的最大值；存在 `600s` 配置就按 `600s`；配置不一致或未知时按实际最大上限/硬上限计算，不得按最小值估算。
+- `C_RS,max` 取全部 RS 实例**实际可能继续使用旧 JWKS 的最长时间**的最大值，不只是配置文件中的缓存 TTL：需核查缓存过期后是否允许 `stale-if-error` / `stale-while-revalidate`、JWKS 拉取失败时是否继续使用旧缓存、多实例/本地缓存/共享缓存是否有不同有效期，以及逐实例刷新证据能否真实取得。存在 `600s` 配置就至少按 `600s`；若 TTL 过期后仍可能使用旧缓存或配置未知，按更长的实际最大窗口/硬上限计算，不得按最小值估算。
 - 保留时间从切签时刻 `t0`（旧密钥停止签发新 Token 的时刻）起算，不是旧密钥创建时刻。
-- 删除前必须取得：全量 RS 清单与配置快照、逐实例刷新证据或超过最大缓存 TTL 的证明、旧公钥在 JWKS 中的在期检查、Token 最大有效窗口核对、无仍需旧公钥验证的未过期 Token 的确认、安全负责人复核、常规轮换的 Owner 批准，以及删除前后 JWKS 快照。
-- “从 JWKS 下架旧公钥”不等于即时撤销。RS 已缓存的旧公钥在缓存有效期内仍可能接受旧 `kid` 伪造 Token；发送刷新通知不等于所有 RS 已刷新。无法取得刷新证据时，不得将闸门标记为通过，只能按最大实际缓存上限计算残余窗口，并由 Owner 决定是否接受或延迟删除。
+- 删除前必须取得：全量 RS 清单与配置/stale 行为快照、逐实例刷新证据或超过最大实际缓存窗口的证明、旧公钥在 JWKS 中的在期检查、Token 最大有效窗口核对、无仍需旧公钥验证的未过期 Token 的确认、安全负责人复核、常规轮换的 Owner 批准，以及删除前后 JWKS 快照。
+- “从 JWKS 下架旧公钥”不等于即时撤销。RS 已缓存的旧公钥在缓存有效期内仍可能接受旧 `kid` 伪造 Token；若 RS 在缓存过期后允许 stale 复用，残余窗口可能超过配置 TTL。发送刷新通知不等于所有 RS 已刷新。无法取得刷新证据时，不得将闸门标记为通过，只能按最大实际缓存窗口计算残余窗口，并由 Owner 决定是否接受或延迟删除。
+- 执行 `DELETE /admin/keys/{set}/{kid}` 删除的是完整 JWK 记录（软件模式下包含该记录的私钥材料），不是仅删除公开公钥或仅从 JWKS 隐藏公钥；删除后在线 key set 中已无该记录，但备份与恢复介质仍可能保留可恢复私钥，须按 `REMOVED` 与 `DESTROYED` 两个状态分别管理（见 §3.2）。
 - 紧急泄露场景按 `D-06` 事件流程另行决策和留证，不得以常规保留窗口为由延迟止损；也不得把本流程与 `K1` 的 `client_secret` 撤销/过期问题混淆。
 
 ### 0.2 设计基线摘要（均待后续授权与验证）
@@ -87,12 +89,12 @@ T_{\text{keep,min}} = 300\text{s（Token 最大有效接受窗口）} + C_{\text
 | `EV-S01` | `cmd/server/handler.go` `setup`（约 191–305 行）、`RunServeAdmin`（约 80–111 行）、`RunServePublic`（约 113–144 行）、`RunServeAll`（约 146–189 行） | Admin 中间件仅有 semconv、访问日志、Prometheus、metrics；无认证/授权。`serve public` 仅启动 public 监听，`serve admin` 仅启动 admin 监听，`serve all` 同时启动两者 | 必须由部署架构和认证代理提供认证/授权；支持拆分 public/admin 进程作为推荐基线 |
 | `EV-S02` | `internal/config/config.yaml` §serve.admin（约 145–157 行）；`.schema/config.schema.json` `serve.admin`（约 399–407 行） | `serve.admin.host` 默认 `localhost`，端口默认 `4445`；支持 `unix:/path/to/socket`，并可配置 socket owner/group/mode | Admin 可以只用 Unix socket；不能把 loopback 或端口分离本身当作认证 |
 | `EV-S03` | `driver/registry_sql.go` `RegisterRoutes`（约 325–338 行）；`jwk/handler.go` `SetRoutes`（约 59–72 行） | Admin 与 public 路由分别注册；JWKS 管理路由为 `GET/POST/PUT/DELETE /admin/keys/{set}` 及 `/{kid}`；公开 JWKS 为 `GET /.well-known/jwks.json` | 公开入口只需公开 JWKS；Admin keys 路由必须与公开入口完全隔离 |
-| `EV-S04` | `jwk/handler.go` `getJsonWebKey`（约 167–179 行）、`getJsonWebKeySet`（约 213–224 行）、`createJsonWebKeySet`（约 290–305 行）、`setJsonWebKeySet`（约 342–357 行）、`adminUpdateJsonWebKey`（约 400–415 行）；`jwk/helper.go` `ExcludeOpaquePrivateKeys`（约 124–134 行） | Admin 读取、创建、更新端点统一使用 `ExcludeOpaquePrivateKeys`：opaque（HSM）私钥被转为公钥，普通软件私钥原样返回。软件模式下这些端点可向调用者返回含 `d`、`p` 等字段的私钥 JWK。`POST` 创建后返回 key set；`PUT` 回显输入 key/key set | 软件模式 Admin keys 端点具有“私钥导出/注入”性质；必须默认阻断并在代理层保护响应，或仅 break-glass；不能宣称 v2.3.0 原生已隐藏私钥 |
+| `EV-S04` | `jwk/handler.go` `getJsonWebKey`（约 167–179 行）、`getJsonWebKeySet`（约 213–224 行）、`createJsonWebKeySet`（约 290–305 行）、`setJsonWebKeySet`（约 342–357 行）、`adminUpdateJsonWebKey`（约 400–415 行）、`deleteJsonWebKey`（约 499–509 行）；`jwk/helper.go` `ExcludeOpaquePrivateKeys`（约 124–134 行） | Admin 读取、创建、更新端点统一使用 `ExcludeOpaquePrivateKeys`：opaque（HSM）私钥被转为公钥，普通软件私钥原样返回。软件模式下这些端点可向调用者返回含 `d`、`p` 等字段的私钥 JWK。`POST` 创建后返回 key set；`PUT` 回显输入 key/key set；`DELETE /admin/keys/{set}/{kid}` 删除完整 JWK 记录（软件模式下该记录包含私钥材料），不是仅删除公开公钥 | 软件模式 Admin keys 端点具有“私钥导出/注入”性质；必须默认阻断并在代理层保护响应，或仅 break-glass；不能宣称 v2.3.0 原生已隐藏私钥。删除闸门需区分在线完整 JWK 记录删除（`REMOVED`）与备份/介质私钥销毁（`DESTROYED`） |
 | `EV-S05` | `.schema/config.schema.json` 关键词检索；`driver/config/provider.go`（HSM 常量约 38–43、616–642 行） | schema 中未检索到 `expose_private` 或 `admin_api` 配置；存在 `hsm.enabled/library/slot/token_label/pin/key_set_prefix` | v2.3.0 没有可依赖的“隐藏 Admin 私钥响应”开关；当前 Ory 文档中较新版本的 `jwks.admin_api.expose_private_keys` 需在版本升级评估中另行验证 |
 | `EV-S06` | `jwk/jwt_strategy.go` `getKeys` / `getPrivateKey`（约 42–82 行）；`jwk/helper.go` `FindPrivateKey`（约 96–103 行）；`persistence/sql/persister_jwk.go` `GetKeySet`（约 167–180 行） | 数据库实现按 `created_at DESC` 返回密钥；`FindPrivateKey` 取第一个非公钥密钥。新增密钥后最新的私钥成为签名密钥 | 软件模式下没有“先发布公钥、后切签”的原生两阶段状态；创建/导入新密钥即立即切签，`t0` 应按新密钥提交/生效时刻记录。旧密钥仍留在集合中用于验签 |
 | `EV-S07` | `jwk/handler.go` `discoverJsonWebKeys`（约 97–129 行）、`GetOrGenerateKeys`（约 46–78 行） | 公开 JWKS 端点或签名路径发现 key set 不存在/为空时会调用 `GenerateAndPersistKeySet` 自动生成密钥 | 密钥生成不局限于 Admin API；空库、误删 key set 或首次公开访问可能触发自动生成，必须在生命周期和验收中控制与告警 |
 | `EV-S08` | `hsm/manager_hsm.go`（`//go:build hsm`，约 4–5、63–120 行）；`hsm/manager_nohsm.go`（`//go:build !hsm`，约 4–6、35–37 行）；`.docker/Dockerfile-test-hsm` | HSM 支持受 `hsm` 构建标签控制；PKCS#11 通过 `crypto11`；支持 RS256（RSA 4096）、ES256、ES512；不支持 HS256/HS512/EdDSA。默认 `!hsm` 构建启动 HSM 会 fatal；测试镜像使用 `-tags sqlite,hsm` | 原生 HSM 是可选构建能力，不是默认二进制必然具备；目标环境可用性 `UNVERIFIED` |
-| `EV-S09` | `hsm/manager_hsm.go` `GenerateAndPersistKeySet`（约 63–120 行）、`deleteExistingKeySet`（约 323–334 行）、`AddKey/AddKeySet/UpdateKey/UpdateKeySet`（约 236–250 行） | 生成新密钥前先删除同一 key set 的全部已有密钥；预生成密钥导入/更新返回 `ErrPreGeneratedKeys`；`GetKeySet` 返回 HSM 密钥集合，使用 `cryptosigner.Opaque` | 原生 HSM 单 key set 只保留一把生成密钥；无法通过 Admin API 做双密钥重叠轮换，旧 Token 会随替换失效；与 `D-04` 旧公钥保留要求冲突 |
+| `EV-S09` | `hsm/manager_hsm.go` `GenerateAndPersistKeySet`（约 63–120 行）、`deleteExistingKeySet`（约 323–334 行）、`AddKey/AddKeySet/UpdateKey/UpdateKeySet`（约 236–250 行） | 生成新密钥前先删除同一 key set 的全部已有密钥，随后获取属性并调用 HSM 生成新密钥；预生成密钥导入/更新返回 `ErrPreGeneratedKeys`；`GetKeySet` 返回 HSM 密钥集合，使用 `cryptosigner.Opaque` | 原生 HSM 单 key set 只保留一把生成密钥，无法通过 Admin API 做双密钥重叠轮换；Hydra 侧旧密钥消失，已刷新 RS 无法验签旧 Token，仍缓存旧公钥的 RS 可能在缓存窗口内继续验证（未验证）；且先删后建存在生成失败后旧密钥已丢失、新密钥未生成的风险；与 `D-04` 冲突 |
 | `EV-S10` | `jwk/manager_strategy.go` `GetKey`/`GetKeySet`/`DeleteKey`/`DeleteKeySet`（约 73–133 行）；`AddKey`/`UpdateKey`（约 45–71 行） | `GenerateAndPersistKeySet` 始终走 HSM；但 `GetKey`/`GetKeySet` 在 HSM 返回 `NotFound` 时回退软件 key manager；`Add/Update` 走软件 key manager | 启用 HSM 时若数据库仍有旧软件密钥，可能静默回退到软件密钥；且 `PUT` 写入软件库后，在 HSM 集合存在时可能不被 `GetKeySet` 返回。迁移前后必须清理并验证，不能假定 HSM 模式天然隔离 |
 | `EV-S11` | `go.mod` / `hsm/manager_hsm.go` / 源码检索 | v2.3.0 原生 HSM 仅见 PKCS#11/crypto11；未发现云 KMS 或 Vault Transit 原生 KeyManager | 云 KMS/HSM、Vault Transit 等需要代码改造或升级；不属于 v2.3.0 现成能力 |
 | `EV-S12` | `hsm/manager_hsm.go` 中 `GetKey`/`GetKeySet`（约 122–160 行）；`jwk/helper.go` | HSM 密钥以 opaque signer 返回，不含原始私钥材料；Admin API 对 opaque 私钥只返回公钥；HSM PIN 通过 `hsm.pin` 配置，需按密钥材料保护 | 在构建/属性/非导出验证成立时，HSM 路径可满足签名密钥不出 HSM；但 PIN 管理和 HSM 可用性是新的关键控制面 |
@@ -215,9 +217,9 @@ flowchart TB
 | 端点 | v2.3.0 软件模式行为 | HSM 模式行为 | 建议默认策略 |
 |---|---|---|---|
 | `GET /admin/keys/{set}`、`GET /admin/keys/{set}/{kid}` | 返回 key set/key，含软件私钥字段（`ExcludeOpaquePrivateKeys` 不剥离普通私钥） | HSM opaque 私钥转为公钥返回 | 默认全部拒绝；不得作为日常巡检接口（公钥巡检使用公开 JWKS）。仅在 HSM 验证通过后可另设只读公钥角色；软件模式仅 break-glass |
-| `POST /admin/keys/{set}` | 生成新密钥并立即成为签名密钥；响应含 key set（软件私钥可被调用者看到） | 生成新密钥前删除同 set 旧密钥；响应仅含 opaque 公钥 | 软件模式仅 `key-custodian` 在审批窗口内使用，且必须经响应清洗后才能返回；未验证清洗前仅 break-glass。HSM 模式不用于常规轮换（见 WP-04） |
+| `POST /admin/keys/{set}` | 生成新密钥并立即成为签名密钥；响应含 key set（软件私钥可被调用者看到） | 先删除同 set 旧密钥，再调用 HSM 生成新密钥；响应仅含 opaque 公钥；生成失败可能导致旧密钥已删除而新密钥未生成 | 软件模式仅 `key-custodian` 在审批窗口内使用，且必须经响应清洗后才能返回；未验证清洗前仅 break-glass。HSM 模式不用于常规轮换（见 WP-04） |
 | `PUT /admin/keys/{set}`、`PUT /admin/keys/{set}/{kid}` | 导入/更新并回显 key/key set；可写入或替换私钥；整集 `PUT` 会删除原 set 后写入 | `Add/Update` 走软件 key manager，可能写入数据库并形成回退/不一致风险 | 默认全部拒绝；仅 break-glass 且 Owner 逐次授权；HSM 模式下默认禁用并需验证 |
-| `DELETE /admin/keys/{set}/{kid}` | 删除指定密钥；无内置删除闸门 | 删除 HSM 中对应密钥；无回滚 | 仅 `key-deletion-operator` 在删除闸门通过后执行；常规轮换与紧急事件分别记录 |
+| `DELETE /admin/keys/{set}/{kid}` | 删除**完整 JWK 记录**（软件模式包含在线私钥材料）；在线签名与 JWKS 均不再使用该密钥；不是仅删除公开公钥/仅隐藏公开公钥；无内置删除闸门 | 删除 HSM 中对应密钥；无回滚 | 仅 `key-deletion-operator` 在删除闸门通过后执行；常规轮换与紧急事件分别记录；删除不等于备份/恢复介质中的私钥已销毁 |
 | `DELETE /admin/keys/{set}` | 删除整个 key set；随后公开 JWKS/签名路径可能触发自动生成新密钥 | 删除该 set 全部 HSM 密钥 | 默认禁止；仅 break-glass 且需明确灾难恢复方案；不允许作为轮换手段 |
 
 ### 2.5 防绕过设计要点
@@ -232,7 +234,8 @@ flowchart TB
 
 v2.3.0 的事实约束：软件密钥模式下 Admin keys 读取/创建/更新端点会返回私钥字段；v2.3.0 没有 `jwks.admin_api.expose_private_keys` 或等价配置。因此设计必须选择下列路线之一，不能在文档中假定原生已隐藏：
 
-- **路线 A（推荐用于软件密钥模式）：代理默认阻断 + 受控响应清洗。** 默认拒绝所有 `GET /admin/keys*`；`POST /admin/keys/{set}` 仅向 `key-custodian` 开放于审批窗口，代理在返回前解析并剥离 `d`、`p`、`q`、`dp`、`dq`、`qi`、`oth` 等私钥字段，只返回公钥与元数据；若响应格式异常、非 JSON 或流式边界无法可靠清洗，代理必须拒绝整个响应并告警（fail-closed）。代理不得记录原始响应正文。该清洗实现与流式/大响应/错误响应行为必须由 `T-08` 验证；未验证前视为未控制。
+- **路线 A（推荐用于软件密钥模式）：代理默认阻断 + 受控响应清洗。** 默认拒绝所有 `GET /admin/keys*`；`POST /admin/keys/{set}` 仅向 `key-custodian` 开放于审批窗口，代理在返回前解析并剥离 `d`、`p`、`q`、`dp`、`dq`、`qi`、`oth` 等私钥字段，只返回公钥与元数据；若响应格式异常、非 JSON 或流式边界无法可靠清洗，代理必须拒绝整个响应并告警（fail-closed）。代理不得记录、缓存或转储原始响应正文。该清洗实现与流式/大响应/错误响应行为必须由 `T-08` 验证；未验证前视为未控制。
+- **响应清洗代理的信任边界（强制说明）：** 软件模式下 Hydra 生成的原始 `POST` 响应仍包含完整私钥，响应清洗代理在内存中会接触原始私钥材料。因此该代理属于**可信密钥处理组件**，不是普通反向代理：必须按密钥保护级别限制进程权限（最小权限、非 root、不可被业务网访问管理接口）、关闭或保护调试接口、禁止崩溃转储/核心转储落盘、禁止写入临时文件或缓存，日志只记录清洗后元数据；清洗失败、解析失败或出现非预期响应格式时必须 fail-closed 拒绝整个响应并告警。代理主机的补丁、进程防护和入侵检测属于该信任边界的一部分，未落实前不得宣称清洗消除了私钥暴露风险。
 - **路线 B（仅 break-glass）：** 不提供日常读取/生成接口；所有 keys 读取、创建、导入仅通过限时 break-glass 工作站执行，明确视为私钥导出事件，按 `ADM-07` 逐次审批、记录和告警。此路线不满足“日常运维不接触私钥”的目标，只作为过渡或事件处置。
 - **路线 C（升级/替代评估）：** 评估升级到支持隐藏私钥响应开关或具备更好 HSM 轮换能力的 Hydra 版本，或采用外部签名方案。该路线超出 v2.3.0 现状，必须在独立评估中验证，不作为当前基线。
 
@@ -243,6 +246,8 @@ v2.3.0 的事实约束：软件密钥模式下 Admin keys 读取/创建/更新�
 认证代理是 Admin API 审计的权威记录点，至少记录：`event_id`、UTC 时间、主体身份（证书 SAN/SPIFFE）、源地址、目标环境、HTTP 方法、规范化路径、目标资源（set/`kid`/client id，如有）、动作、决策结果、状态码、请求 ID、变更单号、break-glass 标记。禁止记录请求/响应正文、`d/p/q/dp/dq/qi/oth`、Token、client secret、`Authorization`、Cookie。
 
 敏感操作（keys 的读/创建/导入/更新/删除、整集删除、break-glass 使用、Admin 策略变更）应触发实时告警并写入与运维账号隔离的只追加存储；告警通道至少 Owner 可见。具体事件、级别和保存要求见 §4.3。
+
+> 信任边界提示：采用软件模式响应清洗时，代理属于可信密钥处理组件，其进程权限、调试接口、崩溃转储、临时文件和日志均纳入密钥保护范围（见 §2.6）。
 
 ## 3. WP-02 JWT 签名密钥全生命周期设计
 
@@ -261,19 +266,21 @@ Hydra v2.3.0 本身没有“待激活/已退休”等状态字段；下列状态
 | `PLANNED` | 计划轮换或新建 | 已批准轮换计划/首次初始化计划 | 不生成密钥；核对 RS 就绪与保留策略 |
 | `ACTIVE` | 当前签名密钥 | 新密钥创建/导入并开始签名（软件模式创建即生效）；记录 `t0`/启用时间 | 签发 Token；公钥发布在 JWKS |
 | `RETIRING` | 已停止签发新 Token 的旧密钥 | 新密钥生效，旧密钥不再用于签发；记录 `t0` | 公钥继续保留并在 JWKS；禁止删除直到闸门通过 |
-| `REMOVED` | 旧公钥已从 Hydra JWKS 移除 | 删除闸门通过并执行 `DELETE`；记录删除时刻 | 仅保留审计和公钥快照；存在 RS 缓存残余风险 |
-| `DESTROYED` | 私钥材料已不可恢复 | 软件库/备份按保留期清理，或 HSM 密钥销毁 | 仅保留公开元数据；禁止用于验签/签名 |
+| `REMOVED` | 在线 key set 中该密钥的**完整 JWK 记录已删除**（软件模式下同时删除在线私钥记录）；Hydra 在线签名与 JWKS 不再使用该密钥。备份/恢复介质仍可能保留可恢复私钥，不等同于 `DESTROYED` | 删除闸门通过并执行 `DELETE /admin/keys/{set}/{kid}`；记录删除时刻；确认在线 key set/JWKS 不再包含该 `kid` | 仅保留审计、公钥快照和残余缓存风险记录；不得宣称备份中的私钥已销毁；按备份保留策略另行清理 |
+| `DESTROYED` | 在线存储、备份、恢复介质等均不再保留可恢复私钥材料，或 HSM 密钥已不可恢复销毁 | 软件模式完成在线记录、备份/恢复介质清理并留存销毁证据；或 HSM 完成不可恢复销毁 | 仅保留公开元数据；禁止用于验签/签名；进入前须有清理/销毁证据 |
+
+> 说明：Hydra v2.3.0 没有“只删除公开公钥/仅从 JWKS 隐藏公开公钥”的管理操作；`DELETE /admin/keys/{set}/{kid}` 删除的是完整 JSON Web Key 记录。软件模式下该记录包含私钥材料，因此 `REMOVED` 只表示在线 JWKS 与在线密钥记录已删除，不代表备份或历史副本中的私钥已不可恢复；`DESTROYED` 必须另行确认在线存储、备份、恢复介质均无恢复路径。
 
 ### 3.3 常规轮换流程（软件密钥模式，建议）
 
 `90 天` 管理周期来自 `D-04`，属于待落实的管理规则，不是协议参数。软件模式流程：
 
-1. **计划与预检（PLANNED）：** 安全负责人确认当前 key set、算法、当前 `kid`、全部 RS 清单与缓存上限、有效 Token 窗口、公网 JWKS 可用性；确认全部 RS 对未知 `kid` 的刷新策略（`Q10d`：单次刷新冷却 30s、`fail-closed`）已在实施设计中验证；准备轮换工单和回滚方案。
+1. **计划与预检（PLANNED）：** 安全负责人确认当前 key set、算法、当前 `kid`、全部 RS 清单与缓存窗口/stale 行为、有效 Token 窗口、公网 JWKS 可用性；确认全部 RS 对未知 `kid` 的刷新策略（`Q10d`：单次刷新冷却 30s、`fail-closed`）已在实施设计中验证；准备轮换工单和回滚方案。
 2. **准备新密钥：** 在批准的变更窗口，通过受控入口调用 `POST /admin/keys/{set}` 生成新密钥。注意：v2.3.0 没有“仅发布但不激活”的原生状态，新密钥创建后按 `created_at DESC` 立即成为签名密钥；因此 **`t0` 取新密钥提交/生效时刻**，而不是另设的后续切签时刻。代理必须保护创建响应，运维不得接收原始私钥字段。
 3. **切签验证：** 验证新签发 Token 的 `kid` 为新 `kid`；验证旧 `kid` 的未过期 Token 仍可验证；确认公开 JWKS 同时包含新旧公钥且无 `d/p` 等私钥字段；记录 `t0`、新旧 `kid` 和 JWKS 快照。
 4. **观察：** 在 `300s` Token 有效窗口内检查验证成功率、未知 `kid` 刷新、异常错误率；确认新旧公钥在 JWKS 中；更新台账为 `ACTIVE`/`RETIRING`。
 5. **保留与到期核验：** 旧密钥在整个保留期内继续留在 key set；按 §3.4 公式计算 `T_keep,min`，从 `t0` 起算。不得因“新密钥稳定”提前删除。
-6. **删除闸门与执行：** 满足 §3.4 全部条件后，由 `key-deletion-operator` 调用 `DELETE /admin/keys/{set}/{kid}`，记录删除时刻、响应和 JWKS 前后快照；状态更新为 `REMOVED`。
+6. **删除闸门与执行：** 满足 §3.4 全部条件后，由 `key-deletion-operator` 调用 `DELETE /admin/keys/{set}/{kid}`，记录删除时刻、响应和 JWKS 前后快照；该调用删除完整 JWK 记录，状态更新为 `REMOVED`（不等于 `DESTROYED`）。备份/恢复介质中的私钥清理按 §3.5 另行处理。
 7. **归档与复核：** 归档工单、`kid` 台账、审批、缓存证据、日志和复核结论；与 `IQ-11` 的 `client_secret` 轮换记录分开存档。
 
 **回滚说明：** 软件模式下旧公钥是公开材料，删除前应保存旧公钥 JWK 快照（不含私钥）以便必要时重新发布以恢复验签；该回滚能力需在隔离环境验证（`PUT` 语义和代理策略），本文不宣称已可用。HSM 原生模式下旧公钥随 key set 删除，`GetKeySet` 只返回 HSM 集合，数据库回写旧公钥不会自动合并到 JWKS，因此原生 HSM 缺少同等回滚能力（见 WP-04）。
@@ -283,11 +290,12 @@ Hydra v2.3.0 本身没有“待激活/已退休”等状态字段；下列状态
 **保留公式：**
 
 \[
-T_{\text{keep,min}} = 300\text{s（Token 最大有效接受窗口）} + C_{\text{RS,max}}\text{（全部 RS 实际生效的 JWKS 缓存上限）} + 300\text{s（建议操作余量）}
+T_{\text{keep,min}} = 300\text{s（Token 最大有效接受窗口）} + C_{\text{RS,max}}\text{（全部 RS 实际可能继续使用旧 JWKS 的缓存窗口上限，含 stale 行为）} + 300\text{s（建议操作余量）}
 \]
 
-- 例：全部 RS 最大缓存上限为 `300s` → 最低保留 `900s`；任一 RS 允许 `600s` → 最低保留 `1200s`。
+- 例：全部 RS 最大实际缓存窗口为 `300s` → 最低保留 `900s`；任一 RS 允许 `600s` → 最低保留 `1200s`。
 - 公式是 `D-04` 采纳的管理控制下限，不替代风险评估和 Owner 批准；PoC 约 `1213s` 仅是该次实测值，不得固化为通用参数。
+- `C_RS,max` 是“RS 实际可能继续使用旧 JWKS 的最长时间”，不是配置文件里的缓存 TTL 字面值：必须核查缓存过期后的 `stale-if-error` / `stale-while-revalidate` 行为、JWKS 拉取失败时是否继续使用旧缓存、多实例/本地缓存/共享缓存的有效期差异，以及逐实例刷新证据是否真实可取得；如果 TTL 过期后仍可能继续使用旧缓存，必须按更长的实际窗口计入。
 - `t0` 定义为旧密钥停止签发新 Token 的时刻（软件模式即新密钥生效时刻）；保留时间从 `t0` 起算。
 
 **删除闸门（两阶段检查）：**
@@ -296,11 +304,12 @@ T_{\text{keep,min}} = 300\text{s（Token 最大有效接受窗口）} + C_{\text
 
 - [ ] 已记录旧密钥停止签发的 `t0`、新密钥 `kid`、密钥集和算法；
 - [ ] 已核对当前最大有效 Token 接受窗口不超过 `300s`（`TTL=270s + skew=30s`），且对两个 key set 分别确认；
-- [ ] 已建立全部 RS 清单：实例/服务 ID、配置文件或生效值、缓存上限、unknown `kid` 刷新策略、负责方、取证时间；
-- [ ] 已确认 `C_RS,max`（含是否存在 `600s` 配置）；有未知项时按最大实际上限/硬上限取值，不得按最低值估算；
+- [ ] 已建立全部 RS 清单：实例/服务 ID、配置文件或生效值、缓存上限、缓存过期后 stale 行为（`stale-if-error` / `stale-while-revalidate`）、JWKS 拉取失败时是否使用旧缓存、多实例/本地/共享缓存差异、unknown `kid` 刷新策略、负责方、取证时间；
+- [ ] 已确认 `C_RS,max` 取“实际可能继续使用旧 JWKS 的最长时间”的最大值，而非仅配置 TTL；已核查 `600s` 配置、stale 复用和拉取失败复用旧缓存的情况；有未知项时按最大实际窗口/硬上限取值，不得按最低值估算；
 - [ ] 已核算 `T_keep,min` 并确认 `t_now − t0 ≥ T_keep,min`；
 - [ ] 已确认无仍需旧公钥验证的未过期 Token，或已记录并接受例外；
 - [ ] 已确认旧公钥仍出现在公开 JWKS 且无意外提前删除；已保存删除前 JWKS 快照和旧公钥 JWK（仅公钥）；
+- [ ] 已确认本次 `DELETE /admin/keys/{set}/{kid}` 删除的是完整 JWK 记录（软件模式包含在线私钥材料），不是仅删除/隐藏公开公钥；已记录在线删除与备份/恢复介质私钥清理的边界，删除后状态只能进入 `REMOVED`，达到 `DESTROYED` 需另行证据；
 - [ ] 常规轮换已留存安全负责人复核与 Owner 批准；紧急事件有 Owner 单独授权和事件记录；
 - [ ] 已确认删除后 RS 刷新触发机制可用（通知/自动刷新/受控探针），并记录预期刷新时限。
 
@@ -308,14 +317,14 @@ T_{\text{keep,min}} = 300\text{s（Token 最大有效接受窗口）} + C_{\text
 
 - [ ] 执行 `DELETE` 后记录删除时刻、操作者、`kid`、返回状态；保存删除后 JWKS 快照；
 - [ ] 逐 RS 取得删除后的 JWKS 拉取/刷新证据（日志、指标或受控探针），确认旧 `kid` 不再被解析；仅“通知已发送”不算证据；
-- [ ] 对未取得刷新证据的 RS，按从删除时刻起的实际最大缓存上限计算残余窗口；在窗口结束前持续视为“旧公钥仍可能被接受”，不得宣称已彻底清除；
+- [ ] 对未取得刷新证据的 RS，按从删除时刻起的实际最大缓存窗口（含 stale 行为）计算残余窗口；在窗口结束前持续视为“旧公钥仍可能被接受”，不得宣称已彻底清除；
 - [ ] 若删除后出现旧 Token 验证异常，软件模式评估重新发布旧公钥回滚（需验证），HSM 模式按事件处理并记录无法回滚的可用性风险；
-- [ ] 安全负责人复核证据并关闭工单；台账状态更新为 `REMOVED`，记录残余风险接受情况。
+- [ ] 安全负责人复核证据并关闭工单；台账状态更新为 `REMOVED`（在线完整 JWK 记录已删除），记录残余风险接受情况；备份/恢复介质中的私钥清理完成并验证后才允许更新为 `DESTROYED`。
 
 **闸门判定规则：**
 
 1. 任一阶段 A 项缺失，不得执行删除；
-2. 仅凭“已经等待足够时间”不能证明所有 RS 已刷新；没有逐 RS 证据时只能按最坏缓存上限等待并记录残余风险；
+2. 仅凭“已经等待足够时间”不能证明所有 RS 已刷新；没有逐 RS 证据时只能按最坏实际缓存窗口（含 stale 行为）等待并记录残余风险；
 3. 紧急泄露场景以止损为先，但必须记录“JWKS 下架不等于即时撤销”的缓存残余窗口，并由 Owner 决定是否启用按 `kid` 拒绝、强制刷新或其他临时阻断措施；
 4. 本闸门与 `K1` 的客户端凭据撤销/自然过期是不同问题，不共用证据、清单或结论。
 
@@ -326,6 +335,7 @@ T_{\text{keep,min}} = 300\text{s（Token 最大有效接受窗口）} + C_{\text
 - 数据库备份包含加密的私钥记录；`secrets.system`/密钥加密材料必须与数据库备份分开保存、分开授权、分开审计，禁止放在同一备份介质或同一访问域。
 - 备份读取、恢复、介质销毁需审批和记录；恢复前确认目标环境和密钥集范围；恢复后校验：`kid` 台账一致、公开 JWKS 只含公钥、没有额外/未知密钥、新旧 Token 验证符合预期。
 - 恢复演练必须在隔离环境进行，记录 RTO/RPO 实测；恢复后若发现旧备份密钥复活，按事件处理，不得直接暴露到生产 JWKS。
+- `DELETE /admin/keys/{set}/{kid}` 只删除在线 key set 中的完整 JWK 记录；备份/恢复介质中的私钥清理按备份保留策略另行审批、执行和留证。只有确认在线存储、备份及恢复介质均不再保留可恢复私钥材料后，台账才允许从 `REMOVED` 进入 `DESTROYED`。
 
 **HSM 模式（若未来采用）：**
 
@@ -343,7 +353,7 @@ T_{\text{keep,min}} = 300\text{s（Token 最大有效接受窗口）} + C_{\text
 
 ### 3.7 `kid` 台账与审计分账
 
-`kid` 台账最小字段：密钥集、`kid`、算法、用途、环境、生成时间、启用/切签时间 `t0`、旧公钥保留下限 `T_keep,min`、计划删除时间、实际删除时间、`C_RS,max` 取证引用、操作者、复核人、批准人、证据路径、状态。不得包含私钥明文、`d/p/q` 字段或 `secrets.system`。
+`kid` 台账最小字段：密钥集、`kid`、算法、用途、环境、生成时间、启用/切签时间 `t0`、旧公钥保留下限 `T_keep,min`、计划删除时间、实际删除时间、`C_RS,max` 取证引用、操作者、复核人、批准人、证据路径、状态。不得包含私钥明文、`d/p/q` 字段或 `secrets.system`。`REMOVED` 记录在线完整 JWK 删除时刻与 JWKS 快照；进入 `DESTROYED` 需另行记录备份/恢复介质清理与销毁证据。
 
 JWT 签名密钥操作日志与 `client_secret` 轮换日志分账：独立存储路径/索引/保留策略，权限分离；不得用同一清单互相替代或合并统计。
 
@@ -401,7 +411,7 @@ JWT 签名密钥操作日志与 `client_secret` 轮换日志分账：独立存�
 | 方案 | 私钥不可导出性 | Hydra v2.3.0 集成 | 轮换/旧公钥兼容 | 责任/运维/成本 | 结论 |
 |---|---|---|---|---|---|
 | A. 软件密钥（Hydra 数据库 + `secrets.system` 加密） | 私钥可在 Hydra 进程内存中使用；Admin API 可返回私钥；数据库/备份可能包含加密私钥。**不可称为不可导出** | 原生、已由 PoC 观察 | 支持同一 key set 多把密钥；新增即切签，旧公钥可保留验签；适合 `D-04` 窗口（需代理保护响应） | 成本较低；运维/审计负担在林内；`secrets.system` 和备份是核心秘密 | 技术可行但残余风险高；只能配合严格 Admin 控制、响应保护、审计和 Owner 风险接受 |
-| B. 原生 PKCS#11 HSM（`-tags hsm`） | 目标为私钥不出 HSM；opaque signer；Admin 对 opaque 仅返回公钥。**验证 HSM 属性和构建后才可称不可导出** | 需要 `hsm` 构建标签、CGO/PKCS#11 库、PIN/Token 配置；默认构建不支持 | **不兼容 `D-04` 平滑轮换**：`GenerateAndPersistKeySet` 先删除已有 key set，单 set 单密钥，不能导入预生成密钥；旧 Token 会失败；NotFound 时可能回退 DB | 硬件/云 HSM、集成、HA、备份、培训成本；供应商与内部共同责任 | 原生能力存在，技术部分可行；但作为现成无感轮换方案**不可行**；需实验室验证并由 Owner 决定是否接受限制/改造 |
+| B. 原生 PKCS#11 HSM（`-tags hsm`） | 目标为私钥不出 HSM；opaque signer；Admin 对 opaque 仅返回公钥。**验证 HSM 属性和构建后才可称不可导出** | 需要 `hsm` 构建标签、CGO/PKCS#11 库、PIN/Token 配置；默认构建不支持 | **不兼容 `D-04` 平滑轮换**：`GenerateAndPersistKeySet` 先删除已有 key set，单 set 单密钥，不能导入预生成密钥；Hydra 侧旧密钥消失，已刷新 RS 无法验签旧 Token，缓存旧公钥的 RS 可能在缓存窗口内继续验证（未验证）；先删后建存在生成失败后旧密钥已丢失、新密钥未生成的风险；NotFound 时可能回退 DB | 硬件/云 HSM、集成、HA、备份、培训成本；供应商与内部共同责任 | 原生能力存在，技术部分可行；但作为现成无感轮换方案**不可行**；需实验室验证并由 Owner 决定是否接受限制/改造 |
 | C. 原生云 KMS/外部签名（AWS/GCP/Azure/Vault Transit） | 取决于服务；通常密钥不导出 | v2.3.0 未发现原生 KeyManager；需自定义代码/fork/升级 | 需自行实现多版本映射、JWKS 发布、旧 `kid` 退役 | 云服务费、改造工程、可用性/锁定/合规评估；当前无采购授权 | 原生**不可行**；改造路线 `UNVERIFIED`，超出本设计范围 |
 | D. 数据库静态加密当作 HSM 方案 | 否；数据库加密只覆盖静态存储 | 原生 | 兼容轮换 | 成本低但会误导安全结论 | **不可行/不可接受**：不得在申请、设计或对外材料中包装为 HSM 或不可导出 |
 | E. 升级 Hydra 版本或自定义外部签名 | 取决于新版本/改造 | 当前未验证；官方当前文档提及较新版本可能有隐藏私钥开关，但 v2.3.0 无此配置 | 需重新验证 HSM 轮换、JWKS、兼容性 | 升级/回归/改造工程；版本锁定风险 | `UNVERIFIED`；列为后续可选评估，不改变 v2.3.0 结论 |
@@ -430,18 +440,21 @@ JWT 签名密钥操作日志与 `client_secret` 轮换日志分账：独立存�
 - 目标 HSM 厂商/云 HSM 的 PKCS#11 兼容性、CKA_EXTRACTABLE/CKA_SENSITIVE 属性、PIN/Token 策略、FIPS/合规要求；
 - `-tags hsm` 产物的构建、发布、运行环境依赖与默认发行二进制是否包含 HSM；
 - HSM `NotFound` 回退到软件密钥管理器是否可禁用或通过清空 DB 完全规避；
+- HSM `GenerateAndPersistKeySet` 先删旧后建新时，生成失败（HSM 故障、PKCS#11 错误、HSM Token/PKCS#11 token 不可用等）是否导致旧密钥已丢失、新密钥未生成，以及是否存在可恢复路径；
 - 预置多把 HSM 密钥时 `FindKeyPairs` 顺序与签名选择（即使可行也不应依赖未支持行为）；
 - 当前 Ory 文档所述较新版本 `jwks.admin_api.expose_private_keys` 或改进的 HSM 轮换能力；
 - HSM 签名延迟、吞吐、单点/集群可用性、故障切换、备份恢复、成本量化；
-- 代理响应清洗的完整性、流式/分块响应、错误路径和审计安全性。
+- RS 缓存过期后的 `stale-if-error` / `stale-while-revalidate`、JWKS 拉取失败复用旧缓存、多实例/本地/共享缓存差异，以及逐实例刷新证据可获得性；
+- 代理响应清洗的完整性、流式/分块响应、错误路径、进程防护、崩溃转储/临时文件控制和审计安全性。
 
 ### 5.4 关键技术约束（评估结论依据）
 
 1. **构建门槛：** 默认 `!hsm` 包中 `NewContext` fatal；HSM 不是“只改配置即可启用”，需要带 `hsm` 标签的构建产物，且依赖 PKCS#11 库和 CGO。目标镜像/二进制必须验证。
-2. **单密钥限制：** HSM `GenerateAndPersistKeySet` 删除旧集后只生成一把；不支持 Add/Update 预生成密钥。按 `D-04` 的 90 天轮换，如果每 90 天替换一次，所有尚未过期的旧 Token 会在删除旧 key set 时失效，且旧公钥无法保留；这与“无感轮换”直接冲突。
-3. **回退风险：** `ManagerStrategy` 在 HSM `NotFound` 时回退软件库；如果数据库曾用于软件密钥且未清理，HSM 故障/配置错误可能静默使用软件密钥，导致“不可导出”保证失效；必须清理并验证。
-4. **PIN 与运营：** `hsm.pin` 是新的关键秘密；需放入受控密钥管理/受限环境变量，最小权限、轮换、审计；HSM 不可用时签名服务可能不可用，需可用性设计。
-5. **非导出语义：** 只有在 HSM 构建、PKCS#11 属性禁止导出、Admin 返回 opaque 公钥、数据库无旧软件密钥且无回退时，才能表述为“签名私钥不出 HSM”。仅购买 HSM 或启用配置不等于已满足。
+2. **单密钥限制与旧公钥影响（R1）：** HSM `GenerateAndPersistKeySet` 会在生成前删除同一 key set 的全部旧密钥，随后只生成一把；不支持 Add/Update 预生成密钥。Hydra 侧无法保留新旧公钥重叠，旧公钥会从 Hydra JWKS 消失。已刷新 JWKS 的 RS 将无法再使用该公钥验证旧 Token；但仍持有缓存旧公钥的 RS 可能在缓存有效期内继续验证，实际影响窗口取决于各 RS 的缓存、stale 行为和刷新行为，当前未验证。该路径不满足 `D-04` 要求的可控新旧密钥重叠保留，不能把 Hydra 侧删除直接推导为所有 RS 即时拒绝。
+3. **非原子失败风险（R2）：** `GenerateAndPersistKeySet` 的执行顺序是先 `deleteExistingKeySet(set)`，再获取密钥属性并调用 HSM 生成新密钥。若 HSM 随后发生生成失败、HSM Token/PKCS#11 token 不可用、PKCS#11 操作失败等情况，旧密钥可能已经被删除，而新密钥尚未生成，导致旧 key set 为空、签名服务不可用。该失败窗口和可恢复性未验证；在没有验证前，不得把原生 HSM 路线描述为具备安全回滚能力。
+4. **回退风险：** `ManagerStrategy` 在 HSM `NotFound` 时回退软件库；如果数据库曾用于软件密钥且未清理，HSM 故障/配置错误可能静默使用软件密钥，导致“不可导出”保证失效；必须清理并验证。
+5. **PIN 与运营：** `hsm.pin` 是新的关键秘密；需放入受控密钥管理/受限环境变量，最小权限、轮换、审计；HSM 不可用时签名服务可能不可用，需可用性设计。
+6. **非导出语义：** 只有在 HSM 构建、PKCS#11 属性禁止导出、Admin 返回 opaque 公钥、数据库无旧软件密钥且无回退时，才能表述为“签名私钥不出 HSM”。仅购买 HSM 或启用配置不等于已满足。
 
 ### 5.5 责任边界与成本（定性）
 
@@ -452,7 +465,7 @@ JWT 签名密钥操作日志与 `client_secret` 轮换日志分账：独立存�
 ### 5.6 评估结论与建议
 
 1. 不采购、不接入、不部署任何 KMS/HSM；本评估不构成采购依据或实施授权。
-2. **原生 PKCS#11 HSM 不是 v2.3.0 下的平滑轮换替代品**：其非导出路径真实存在，但单密钥替换与 `D-04` 冲突，且存在软件回退风险；若 Owner 将“不可导出”置于“无感轮换”之前，可另立隔离实验室工单验证并重新决策；若两者都必须满足，则需评估自定义外部签名/升级版本，或调整轮换要求。
+2. **原生 PKCS#11 HSM 不是 v2.3.0 下的平滑轮换替代品**：其非导出路径真实存在，但单密钥替换与 `D-04` 冲突、先删旧后建新存在生成失败导致无可用密钥的风险，且存在软件回退风险；若 Owner 将“不可导出”置于“无感轮换”之前，可另立隔离实验室工单验证并重新决策；若两者都必须满足，则需评估自定义外部签名/升级版本，或调整轮换要求。
 3. **短期可审查基线**是软件密钥 + 严格 Admin API 边界 + 代理默认拒绝/响应清洗 + 独立审计 + 删除闸门；但必须明确其私钥仍在 Hydra 进程内存/数据库中，属于残余风险，不是 HSM 等价方案。
 4. KMS/HSM 不能替代 Admin API 安全边界整改；即使采用 HSM，仍必须落实 WP-01 的网络隔离、mTLS、最小权限和审计。
 
@@ -476,14 +489,14 @@ JWT 签名密钥操作日志与 `client_secret` 轮换日志分账：独立存�
 | `T-05` | 路径/头部绕过 | 尝试 `/admin/keys/../keys`、`//admin//keys`、`%2f`/`%5c`、大小写变体、分号、`X-Original-URL`、`X-Rewrite-URL`、伪造 `X-Forwarded-For`/Host，均不得到达 Hydra Admin | 请求样本与响应、代理规范化日志、后端访问日志（无越权记录） | 实施后 |
 | `T-06` | 公开入口隔离 | 通过公开 Ingress/负载均衡访问 `/admin`、`/admin/keys`、编码变体和路径重写，均被拒绝且未转发到 Admin；公开端口不提供管理 API | Ingress/代理配置、请求响应和访问日志 | 实施后 |
 | `T-07` | 公开进程无 Admin 通道 | 检查 public 容器/进程无 Admin socket 挂载、无 4445 监听、无法解析/路由管理区；如使用 `serve all`，验证仍不能从业务网直连 Admin | 进程/挂载/网络命名空间检查、连接失败记录 | 实施后 |
-| `T-08` | 软件模式私钥响应保护 | 在隔离环境构造测试 key set：验证 v2.3.0 原始 `GET/POST/PUT` 会返回私钥字段（基线事实）；验证部署后代理默认阻断或清洗响应，返回不含 `d/p/q/dp/dq/qi/oth`，异常/流式响应 fail-closed；日志无密钥字段 | 脱敏响应样例、字段扫描结果、代理配置、日志抽样、测试密钥销毁记录 | 实施后 |
+| `T-08` | 软件模式私钥响应保护与代理信任边界 | 在隔离环境构造测试 key set：验证 v2.3.0 原始 `GET/POST/PUT` 会返回私钥字段（基线事实）；验证部署后代理默认阻断或清洗响应，返回不含 `d/p/q/dp/dq/qi/oth`，解析失败/异常/流式响应 fail-closed；验证代理不记录、不缓存、不转储原始响应正文，调试接口已关闭/受限、崩溃转储与临时文件不落盘；日志无密钥字段；验证代理进程以最小权限运行 | 脱敏响应样例、字段扫描结果、代理配置/进程权限、调试接口与核心转储配置、临时文件检查、日志抽样、测试密钥销毁记录 | 实施后 |
 | `T-09` | 空 key set 自动生成 | 隔离环境准备空 key set，分别触发公开 JWKS 和签发路径，记录自动生成行为、`kid` 与日志；验证生产操作控制能阻止未计划自动生成或能告警 | 时间线、JWKS 快照、告警记录、配置/启动顺序审查 | 实施后 |
 | `T-10` | 新密钥立即切签 | 隔离环境创建新密钥，验证新 Token 立即使用新 `kid`、旧 Token 仍可验证、JWKS 同时含新旧公钥；记录 `t0` 判定方法 | 前后 Token `kid`、JWKS 快照、日志与台账样例 | 实施后 |
 | `T-11` | HSM 构建与 opaque 公钥 | 使用 `-tags hsm` 构建连接隔离 SoftHSM/测试 HSM；验证启动、生成、签名；验证 Admin 响应无 `d`、私钥不可由 PKCS#11 导出（`CKA_EXTRACTABLE=false` 等属性）；验证默认构建启用 HSM 会失败而非静默软件运行 | 构建日志/版本信息、配置快照、PKCS#11 属性查询、Admin 响应（脱敏）、默认构建失败记录 | 实验室评估 |
-| `T-12` | HSM 轮换冲突复现 | 在隔离 HSM 中生成密钥 A 并签发 Token，再 POST 新密钥 B；观察 key set 是否被替换、A 是否消失、旧 Token 是否失败；验证无法导入预生成密钥/无法双密钥重叠 | 操作时间线、前后 key set/`kid`、旧 Token 验证结果、源码引用 | 实验室评估 |
+| `T-12` | HSM 轮换冲突与失败注入复现 | 在隔离 HSM 中生成密钥 A 并签发 Token，再 POST 新密钥 B：观察 key set 是否先删旧、A 是否从 Hydra JWKS 消失、新密钥 B 是否生成；分别在已刷新 JWKS 的测试 RS 与持有缓存旧公钥的测试 RS 上观察旧 Token 验证差异（结合 T-14）；验证无法导入预生成密钥/无法双密钥重叠。另设计失败注入：在 HSM 生成新密钥阶段注入失败（如 HSM Token/PKCS#11 操作失败），验证旧密钥是否已经被删除、签名服务是否不可用、是否存在可恢复路径 | 操作时间线、前后 key set/`kid`、已刷新与缓存 RS 的验证结果、失败注入日志、恢复尝试记录、源码引用 | 实验室评估 |
 | `T-13` | HSM 回退行为 | 在 HSM 中删除/缺失 key set，同时数据库保留旧软件密钥，验证 `GetKey`/`GetKeySet` 是否回退软件库；验证清理 DB 后行为及告警 | 日志、JWKS 响应、数据库/ HSM 快照、配置与清理记录 | 实验室评估 |
-| `T-14` | RS JWKS 缓存与刷新证据 | 在测试 RS 配置 `300s`/`600s` 缓存，测量旧公钥在删除后仍被接受的时间；验证 RS 刷新日志/指标可逐实例取证；模拟无刷新证据场景，确认闸门不得放行 | 缓存配置、时间线、RS 日志/指标、探针结果、闸门判定记录 | 实施后 |
-| `T-15` | 删除闸门拒绝与通过 | 缺少 `t0`、未知缓存上限、未满 `T_keep,min`、无刷新证据、无审批时，删除请求必须被流程/工具拒绝；证据齐全时允许并留存快照 | 闸门检查表、请求/拒绝/通过记录、审批与快照 | 实施后 |
+| `T-14` | RS JWKS 缓存、stale 行为与刷新证据 | 在测试 RS 配置 `300s`/`600s` 缓存，并覆盖缓存过期后的 `stale-if-error` / `stale-while-revalidate`、JWKS 拉取失败时复用旧缓存、多实例/本地/共享缓存等场景；测量旧公钥从 JWKS 删除后仍被接受的最长时间，验证 `C_RS,max` 按实际可能继续使用旧 JWKS 的窗口取值而非仅配置 TTL；验证 RS 刷新日志/指标可逐实例取证；模拟无刷新证据场景，确认闸门不得放行 | 缓存及 stale 配置、时间线、RS 日志/指标、故障注入结果、探针结果、闸门判定记录 | 实施后 |
+| `T-15` | 删除闸门拒绝与通过 | 缺少 `t0`、未知缓存上限或未知 stale 行为、未满 `T_keep,min`、无刷新证据、无审批时，删除请求必须被流程/工具拒绝；验证 `DELETE` 被记录为删除完整 JWK 记录（在线私钥随记录删除，备份清理另行处理），状态仅进入 `REMOVED`；证据齐全时允许并留存快照 | 闸门检查表、请求/拒绝/通过记录、审批与快照、`REMOVED`/`DESTROYED` 状态证据 | 实施后 |
 | `T-16` | 审计、脱敏与告警 | 触发 keys 读取/创建/删除、break-glass、认证失败、策略变更；验证日志字段完整、无密钥/Token/Secret、只追加存储、告警到达 Owner 通道；验证运维账号不能改日志 | 日志样例（脱敏）、告警记录、权限测试、WORM/对象锁配置 | 实施后 |
 | `T-17` | 备份恢复演练 | 隔离环境执行软件密钥备份/恢复（含 `secrets.system` 分离）或 HSM 备份恢复；验证 `kid`、JWKS、签名、无额外密钥、恢复耗时与审批记录 | 演练计划、备份/恢复日志、JWKS 快照、验证结果、问题清单 | 实施后/实验室 |
 | `T-18` | 紧急响应桌面演练 | 模拟旧私钥泄露：验证 Owner/安全/运维职责、授权链、JWKS 下架与 RS 缓存残余记录、证据保存；确认不宣称即时撤销，且与 K1 流程分离 | 演练脚本、决策与操作记录、时间线、复盘改进项 | 实施后 |
@@ -502,18 +515,19 @@ JWT 签名密钥操作日志与 `client_secret` 轮换日志分账：独立存�
 | 风险 ID | 残余风险 | 影响 | 现有/建议控制 | 状态与 Owner 决策点 |
 |---|---|---|---|---|
 | `R-01` | 当前 `wuxiaoxian` 兼任 Owner/安全/运维，无法实现独立双人控制 | 内部越权、误操作、审计独立性不足 | `D-02` 补偿控制：独立 WORM 日志、敏感告警、分账审计、Owner 抽查；如实披露 | 兼任现实持续；补偿控制未落实；需 Owner 确认风险接受与资源 |
-| `R-02` | v2.3.0 软件模式 Admin `GET/POST/PUT /admin/keys*` 返回私钥 JWK 字段 | 私钥导出、备份/日志泄露、越权签名 | 代理默认阻断 + 响应清洗（路线 A）；或 break-glass（路线 B）；升级评估（路线 C） | 高；清洗未实现/未验证；需 Owner 选择路线 |
+| `R-02` | v2.3.0 软件模式 Admin `GET/POST/PUT /admin/keys*` 返回私钥 JWK 字段；响应清洗代理属于可信密钥处理组件，会在内存中接触原始私钥 | 私钥导出、备份/日志/崩溃转储泄露、代理被攻陷后越权签名 | 代理默认阻断 + 响应清洗（路线 A），并按密钥保护级别限制进程权限、关闭调试接口、禁止核心转储/临时文件、不缓存不记录原始正文；或 break-glass（路线 B）；升级评估（路线 C） | 高；清洗及代理自身防护未实现/未验证；需 Owner 选择路线 |
 | `R-03` | 公开 JWKS/签名路径在 key set 缺失时自动生成密钥 | 未审批生成、误删后意外切换、台账缺失 | 启动前初始化；公开 `kid` 变化监控告警；禁止整集删除作为轮换手段 | 中；需在实施中验证与告警 |
-| `R-04` | 原生 HSM 单密钥替换与 `D-04` 平滑轮换冲突；NotFound 可能回退软件密钥 | 旧 Token 立即失效；不可导出保证失效 | 不在生产使用未验证 HSM；实验室 `T-11`～`T-13`；清理 DB 旧密钥；Owner 决定优先级/改造 | 高（若选 HSM）；`UNVERIFIED` |
+| `R-04` | 原生 HSM 单密钥替换与 `D-04` 平滑轮换冲突；NotFound 可能回退软件密钥 | Hydra 侧无法保留新旧公钥重叠：已刷新 RS 无法验签旧 Token，缓存旧公钥的 RS 在缓存窗口内可能继续验证；不可导出保证可能失效 | 不在生产使用未验证 HSM；实验室 `T-11`～`T-13`；清理 DB 旧密钥；Owner 决定优先级/改造 | 高（若选 HSM）；`UNVERIFIED` |
 | `R-05` | 云 KMS/Vault Transit 无 v2.3.0 原生集成 | 需要定制改造/升级，周期与成本不确定 | 仅作为后续评估项；不按现成能力承诺 | 中；未验证；需 Owner 决定是否评估 |
 | `R-06` | 数据库/备份中的软件私钥与 `secrets.system` 可能同时泄露 | 私钥被解密，历史 Token 可伪造 | 分离备份与秘密、访问控制、恢复演练；迁移 HSM 时清理旧密钥 | 高；未落实；需 Owner 接受或迁移决策 |
-| `R-07` | JWKS 下架不等于 RS 立即撤销；缓存期间旧 `kid` 伪造 Token 可能通过验签 | 泄露后残余接受窗口；可用性/安全风险 | `D-04` 保留公式；删除闸门；逐 RS 刷新证据；无法确认按最大缓存上限；Owner 决定紧急阻断 | 高；依赖 RS 遥测和 Q8c 后续验证；当前 `UNVERIFIED` |
+| `R-07` | JWKS 下架不等于 RS 立即撤销；缓存期间或 TTL 过期后的 stale 复用窗口内，旧 `kid` 伪造 Token 可能通过验签 | 泄露后残余接受窗口；可用性/安全风险 | `D-04` 保留公式；删除闸门；逐 RS 刷新证据；按实际最长缓存/stale 窗口取值；无法确认按最大窗口；Owner 决定紧急阻断 | 高；依赖 RS 遥测和 Q8c 后续验证；当前 `UNVERIFIED` |
 | `R-08` | v2.3.0 创建新密钥即切签，无“先发布后激活”原生状态 | 若 RS 不兼容未知 `kid` 或缓存异常，轮换产生验证失败 | 轮换前预检 RS；`T-10`/`T-14`；灰度/观察窗口；保留旧公钥 | 中；RS 行为未验证；需实施前验证 |
 | `R-09` | 认证代理是单点执行者；代理/宿主机 root 被控制可绕过 | 全部 Admin 控制失效 | 最小权限、分离管理区、独立日志、入侵检测、补丁；不宣称对 root 不可绕过 | 中；主机与代理安全未纳入本工单实施 |
 | `R-10` | 非 keys 的 Admin 端点（clients、introspect、consent/login 请求等）权限面宽 | 客户端/Token/流程被滥用 | 按资源生成精确白名单；角色隔离；不使用 `/admin/*` 通配；默认拒绝 | 中；路由白名单待实施 |
 | `R-11` | 同一人可访问或篡改审计日志（若日志与运维同权限） | 补偿控制失效、事件不可追溯 | 独立账号/租户/WORM/对象锁；Owner 独立读取；日志管道权限分离 | 中；未落实；需实施验证 |
 | `R-12` | HSM 运营未知项：PIN、HA、延迟、备份、厂商锁定、成本 | 可用性、恢复、成本与合规风险 | 隔离实验室评估、SLA/责任边界评审、备份演练；不采购不部署 | 中/高（若选 HSM）；`UNVERIFIED` |
-| `R-13` | HSM 模式下旧公钥删除不可回滚，软件库回写不会合并到 HSM key set | 轮换失败时可用性恢复困难 | 严格预检与观察；接受 `D-04` 限制或改造；事件预案 | 中；若采用 HSM 需 Owner 接受 |
+| `R-13` | HSM 模式下旧公钥删除不可回滚，软件库回写不会合并到 HSM key set；`REMOVED` 只代表在线完整 JWK 记录删除，备份中的私钥清理另行处理 | 轮换失败时可用性恢复困难；误把在线删除当作私钥彻底销毁 | 严格预检与观察；接受 `D-04` 限制或改造；事件预案；按 `REMOVED` / `DESTROYED` 分状态管理并留存清理证据 | 中；若采用 HSM 需 Owner 接受 |
+| `R-14` | 原生 HSM `GenerateAndPersistKeySet` 先删除旧 key set 再生成新密钥，生成阶段失败可能导致旧密钥已丢失、新密钥未生成 | 旧 key set 为空、签名服务不可用；缺少安全回滚路径 | 不在生产使用未验证 HSM；实验室 `T-12` 失败注入；恢复方案与高可用设计需另行验证；不得宣称具备安全回滚能力 | 高（若选 HSM）；`UNVERIFIED` |
 
 > 上表为定性初始清单，不替代正式风险评估；风险等级为设计判断，实施前需由安全负责人确认。
 
