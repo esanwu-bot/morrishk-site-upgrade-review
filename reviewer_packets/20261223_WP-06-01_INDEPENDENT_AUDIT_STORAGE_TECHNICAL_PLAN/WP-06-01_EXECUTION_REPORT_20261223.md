@@ -1,10 +1,10 @@
 # WP-06-01 技术方案编制执行报告
 
 - **执行任务：** `WO_OD_Q3A_06-WP-06-01-PLAN`（v3；Owner 已正式接受）
-- **执行日期：** 2026-12-23（v1.2 修订与交付：2026-12-24）
+- **执行日期：** 2026-12-23（v1.3 修订与交付：2026-12-24）
 - **执行范围：** 仅文本方案、资源需求清单、Reviewer 映射表及本执行报告编制
 - **执行状态：** `EXECUTION_STATUS: COMPLETED`
-- **方案版本：** v1.2 修订草案（针对独立 Reviewer 对 v1.1 commit `9c5ca4224da3026f64f4f99fb13ffe61a078fcb9` 的 R-02 并发预留协议、R-01 失败闭合序号联动及执行报告表述意见修订）
+- **方案版本：** v1.3 修订草案（针对独立 Reviewer 对 v1.2 commit `604a54e55a39f5d0e4520b96442a1af9d099b7e5` 的提交清单物化协议及执行报告事实修正意见修订）
 - **方案状态：** `DRAFT_FOR_INDEPENDENT_REVIEWER_REVIEW`（待再次提交独立 Reviewer 定点复核，不代表通过）
 - **`WP-06-01` 状态：** `NOT_APPROVED`
 - **资源/实施状态：** `OWNER_RESOURCE_APPROVAL: NOT_GRANTED`；`EXTERNAL_RESOURCE_PROVISIONING: NOT_AUTHORIZED`；`OWNER_IMPLEMENTATION_AUTHORIZATION: NOT_GRANTED`
@@ -30,11 +30,11 @@
 
 | 文件 | 说明 | 字节数 | SHA-256 |
 |---|---|---:|---|
-| `WP-06-01_INDEPENDENT_AUDIT_STORAGE_TECHNICAL_PLAN_20261223.md` | 独立审计存储技术方案（v1.2，含 v1.1 R-01/R-02 修订与 v1.2 单飞行序号协议、失败闭合占号规则）、资源需求与费用/配额清单、Reviewer 定点复核映射表、风险与 TBD 清单 | 80,590 | `3b714f7333840db4b80626593a1d8d142cd31333ea13087b92644832dd05fca9` |
+| `WP-06-01_INDEPENDENT_AUDIT_STORAGE_TECHNICAL_PLAN_20261223.md` | 独立审计存储技术方案（v1.3，含 v1.1 R-01/R-02 修订、v1.2 单飞行序号协议与失败闭合占号规则、v1.3 提交清单顺序物化屏障与权威摘要协议）、资源需求与费用/配额清单、Reviewer 定点复核映射表、风险与 TBD 清单 | 89,143 | `8539650093c051a218513dc28487db1b4aaa065f4cd569475a31f4e45a9f24f9` |
 | `WP-06-01_EXECUTION_REPORT_20261223.md` | 本执行报告 | 见交付回执与 `WP-06-01_SHA256SUMS.txt` | 见交付回执与 `WP-06-01_SHA256SUMS.txt` |
 | `WP-06-01_SHA256SUMS.txt` | 交付文件字节数与 SHA-256 清单（在上述两文件完成后生成） | 见交付回执 | 见交付回执 |
 
-文本编制/修订阶段未覆盖、删除或修改既有文件；未修改 v2/v3 工单归档基线、母工单、Owner 决定或历史提交。交付阶段仅覆盖审核仓库分支中上述三份文件，形成新的 fast-forward 提交，保留历史基线 `39ed0d…` 与 `9c5ca42…`。
+文本编制/修订阶段未覆盖、删除或修改既有文件；未修改 v2/v3 工单归档基线、母工单、Owner 决定或历史提交。交付阶段仅覆盖审核仓库分支中上述三份文件，形成新的 fast-forward 提交，保留历史基线 `39ed0d…`、`9c5ca42…` 与 `604a54e…`。
 
 ## 3. 交付物完成情况
 
@@ -71,18 +71,19 @@
   - 路径：`reviewer_packets/20261223_WP-06-01_INDEPENDENT_AUDIT_STORAGE_TECHNICAL_PLAN`；
   - v1.0 基线 commit：`39ed0d706b418e03c84cd857f7f09335a224fe05`；
   - v1.1 commit：`9c5ca4224da3026f64f4f99fb13ffe61a078fcb9`；
-  - v1.2 修订 commit 及交付完成后以实际推送结果为准，并保留上述基线为祖先。
+  - **v1.2 修订 commit：`604a54e55a39f5d0e4520b96442a1af9d099b7e5`，父提交：`9c5ca4224da3026f64f4f99fb13ffe61a078fcb9`**；该提交已实际推送至上述分支，远端引用由 `9c5ca42…` fast-forward 至 `604a54e…`。三份文件实际推送结果已核对：技术方案 v1.2 80,590 B / `3b714f73…`，执行报告 11,301 B / `cc6440f9…`，SHA256SUMS 257 B / `99300bbb…`，与独立复核记录一致。
+  - v1.3 修订文件随本报告在同一新提交中交付；该提交在推送后由交付回执记录实际 commit，历史基线 `39ed0d…`、`9c5ca42…`、`604a54e…` 均保留为祖先。
 - 仅修改/覆盖上述三份文档文件并形成新提交；**未创建 PR、未合并代码、未修改 `main` 分支**；未执行测试、环境操作或资源操作。
 
 ## 5. 未决事项与风险摘要
 
 详见技术方案 §10：
 
-- 高风险/未验证项：供应商合规对象锁/WORM 能力（`TBD-02`）、ACC 强一致事务日志/唯一约束/单飞行 `open_intent` 与接入队列/leader fencing/一致快照能力（`TBD-03`）、实际保留期（`TBD-04`）、审计量与峰值（`TBD-05`）、费用与配额（`TBD-06`/`TBD-07`）；
+- 高风险/未验证项：供应商合规对象锁/WORM 能力（`TBD-02`）、ACC 强一致事务日志/唯一约束/单飞行 `open_intent` 与接入队列/`pending_manifest` 物化屏障/leader fencing/一致快照能力（`TBD-03`）、实际保留期（`TBD-04`）、审计量与峰值（`TBD-05`）、费用与配额（`TBD-06`/`TBD-07`）；
 - 结构性残余风险：应用 VM root 可在提交前伪造/抑制审计事件（需由 `WP-06-02`/`WP-06-03` 与 fail-closed 缓解）；云/平台超级管理员仍具有最终控制能力（需组织护栏、独立日志归档与披露）；ACC 高可用/事务日志/fencing 失效风险（`RK-12`）；
 - 资源批准与实施授权均未取得，方案需经独立 Reviewer 定点复核后，由 Owner 分别决定资源审批与后续实施授权。
 
-## 6. 修订记录（v1.1、v1.2）
+## 6. 修订记录（v1.1、v1.2、v1.3）
 
 - **原始审查基线：** commit `39ed0d706b418e03c84cd857f7f09335a224fe05` 保留在 Git 历史作为原始审查基线，不 amend/force；其独立复核完整性/字节/提交追溯通过，技术方案结论为 `CHANGES_REQUIRED`，仅 R-01、R-02 为阻断项。
 - **v1.1 复核基线：** commit `9c5ca4224da3026f64f4f99fb13ffe61a078fcb9` 保留在 Git 历史；复核确认 R-01 核心方向已补齐、R-02 仍为 `CHANGES_REQUIRED`，并要求修正执行报告 Git 交付阶段表述。
@@ -91,18 +92,22 @@
 - **v1.2 R-02 修订（单飞行 INTENT）：** 在方案 §6.2.3、§6.2.4、§6.2.6 明确选择方案 A：ACC 事务日志以 `open_intent` 唯一约束/条件更新保证任意时刻至多一个 `OPEN` `INTENT`；并发请求在持久化接入队列排队且不预留 `seq`；补充 T0 至 T1 排队、客户端超时、持久化互斥、leader 切换恢复与 T1 释放规则。
 - **v1.2 R-01/R-02 序号联动：** 失败闭合提案原预留 `seq=N` 转为 `COMMIT_ABORTED`（`CONTROL_ABORT`）占号；需追溯时通过持久化 `conflict_outbox` 以独立 `seq=N+1` 提交 `CONFLICT`，先于下一外部飞行；孤立终态对象元数据关联 `intent_id`、原 `seq=N`、对象版本/哈希与原 T0 记录。
 - **v1.2 执行报告修正：** 区分方案编制阶段与 Git 交付阶段；明确交付阶段已向审核仓库指定分支提交并推送三份文件，但未创建 PR、未合并、未修改 `main`，未执行测试或环境操作。
+- **v1.2 复核基线：** commit `604a54e55a39f5d0e4520b96442a1af9d099b7e5` 保留在 Git 历史；复核确认单飞行与失败占号设计通过，但提交清单物化顺序及执行报告 v1.2 commit 填写仍为 `CHANGES_REQUIRED`。
+- **v1.3 提交清单物化修订：** 新增方案 §6.2.7，明确选择**方案 A：顺序物化屏障**，并在 T1 事务日志中持久化规范化 `manifest_body` 与 `manifest_sha256` 作为权威摘要；T1 后置 `pending_manifest=PENDING`，清单物化、回读校验和 T1-M 确认完成前不返回成功、不开放下一 T0/T1、不暴露为快照链头；下一提交 `prev_commit_hash` 仅引用上一已物化校验的清单摘要；补充写入失败/响应丢失、重复物化、键已存在同内容、内容/版本冲突、保留未生效、leader 切换与日志重建规则。
+- **v1.3 执行报告修正：** 在 §4.2 直接填写 v1.2 实际 commit `604a54e55a39f5d0e4520b96442a1af9d099b7e5` 及父提交 `9c5ca4224da3026f64f4f99fb13ffe61a078fcb9`，并记录三份文件实际推送结果与远端引用核对。
 - **未改变：** `WP-06-01: NOT_APPROVED`；未执行任何测试、环境访问、资源开通或代码修改；文档复核通过不代表 Object Lock、独立日志归档或 fail-closed 已实际验证。
 
 ## 7. 偏差与结论
 
 - **偏差：** 无超出文本编制和指定文档推送范围的执行；未发现工单与已读取依据之间的实质冲突。工单正文状态字段与任务说明中的 Owner 接受状态不同步的问题已如实披露，未修改原文件。
-- **完成结论：** v1.2 文本修订已完成，可提交独立 Reviewer 再次定点复核；本报告不构成 `WP-06-01: APPROVED`、资源批准或实施授权。
+- **完成结论：** v1.3 文本修订已完成，可提交独立 Reviewer 再次定点复核；本报告不构成 `WP-06-01: APPROVED`、资源批准或实施授权。
 
 ```text
 EXECUTION_STATUS: COMPLETED
 WP-06-01_TECHNICAL_PLAN: DRAFT_FOR_INDEPENDENT_REVIEWER_REVIEW
-TECHNICAL_PLAN_REVIEW_BASELINE: CHANGES_REQUIRED (R-02; R-01 sequence linkage)
-R-01_R-02_REVISION: APPLIED (v1.2 single-flight)
+TECHNICAL_PLAN_REVIEW_BASELINE: CHANGES_REQUIRED (R-02 commit manifest materialization)
+R-01_R-02_SINGLE_FLIGHT: PASS (per v1.2 review)
+R-02_COMMIT_MANIFEST_MATERIALIZATION: REVISED (v1.3 sequential barrier)
 WP-06-01: NOT_APPROVED
 OWNER_RESOURCE_APPROVAL: NOT_GRANTED
 EXTERNAL_RESOURCE_PROVISIONING: NOT_AUTHORIZED
