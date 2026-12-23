@@ -1,0 +1,47 @@
+WO_OD_Q3A_04 Final Candidate Preflight Verification
+scope=Execution-side preflight verification on frozen evidence baseline fbd5debcc798090b6aa49e0a8dfff0a010fb403f.
+note=This is not an independent Reviewer acceptance result and does not substitute for Reviewer byte-level verification of the final candidate commit.
+
+=== packet manifest ===
+packet_dir=reviewer_packets/20261223_OD_Q3A_04_IMPLEMENTATION_EVIDENCE_REVIEW
+manifest_entries=53
+tree_files=54
+manifest_itself=PACKET_SHA256SUMS.txt
+missing_from_tree=0
+extra_in_tree=0
+hash_mismatches=0
+packet_manifest_sha256=5081ce9393681d27e8dfbaa54716e285e060327f13997daded1bb9f707d09a4d
+r1_zip_bytes=87184
+r1_zip_sha256=16fabc6ed684a9895f2938489dcf39245afcf029877d1d3bda4501acb9e4268c
+bundle_manifest_sha256=445f3e80c5e8da33d4050eb52042f524dada3f42250999e20e2a27848b0fe874
+
+=== missing six files against PACKET manifest and reported values ===
+.gitattributes match=true sha256=8b9c3028d6467ff3be7c793141927841d70f47f52d0590677438f488ca154992
+OWNER_IMPLEMENTATION_AUTHORIZATION_OD_Q3A_04_20261223.md match=true sha256=7fd974aaadc44c3b2d6c5f65f5badd10221242e12f6ec6e4c58abeb64f1f8dd0
+REVIEWER_REQUEST_OD_Q3A_04_ENV_PREP_20261223.md match=true sha256=9473bbd08f5ed4b6b1852f70d413b9d0b29147f4838a8959f344962f1447dc9a
+src/proxy/go.mod match=true sha256=4ebc850efc19e08ce47ba556eedcfdb45492d0da7b4e5b735a9fa75b1f93acb5
+WO_OD_Q3A_04_ADMIN_API_HARDENING_20261223.md match=true sha256=aad0b23e502663aebc3e4585ff1308ce9ac485e8cbb7c8bc942359ae22d3a394
+WO_OD_Q3A_04_ENV_PREP_AND_VERIFICATION_REPORT_20261223.md match=true sha256=c99c2fb2de9d81870e7305b8a1ac7986a39cfcb32625bcb5498c7a33ad85e9a4
+
+=== audit chain evidence (derived / pre-closure) ===
+audit_217_pre_closure_bytes=107948
+audit_217_pre_closure_sha256=8f77750dbbe654495f20bc9d0f934e8dff78466f839b62f85c0941e76be5d6fc
+seq218_record_bytes=640
+seq218_record_sha256=e3b370167aa8b4ed1f64d22757bc7c6729a11873f6992a84da7e66f5c563fdba
+audit_218_reconstructed_bytes=108588
+audit_218_reconstructed_sha256=f2870a00a1261ee46cb11544a2c3810d09b22cafbd4d0efc9477318403bf1816
+reconstructed_equals_217_plus_seq218=true
+records=218
+seq_contiguous_1_to_218=true
+hash_chain_mismatches=0
+last_hash=89ebedf1e70e062187fde928c5a0a7e64526f75eea3a524c2d7adf5b5ecd4bfe
+
+=== final runtime audit status ===
+FINAL_RUNTIME_AUDIT_JSONL=NOT_VERIFIED
+reason=The live /var/lib/odq3a04/audit/audit.jsonl was not present in the follow-up session environment; only the preserved 217-line pre-closure backup, the 640-byte seq218 record, and the 218-line derived reconstruction are available.
+boundary=audit_218_reconstructed.jsonl must not be represented or used as the final runtime audit.jsonl.
+closure_nature=seq218 has closure_actor=root and closure_source=post_recovery_manual_reconciliation_via_audit_sink; it is a post-recovery manual reconciliation append, not an automatic proxy closure and not evidence of WORM or production tamper resistance.
+
+=== scope boundary ===
+No source, configuration, test, or runtime change was performed by this packaging commit.
+No new tests were run. No production resource was accessed. WO_OD_Q3A_05 implementation was not started. No PR was created.
