@@ -1,0 +1,19 @@
+--- sqlite tables
+hydra_client 0
+hydra_jwk 0
+hydra_oauth2_access 0
+hydra_oauth2_authentication_session 0
+hydra_oauth2_code 0
+hydra_oauth2_flow 0
+hydra_oauth2_jti_blacklist 0
+hydra_oauth2_logout_request 0
+hydra_oauth2_obfuscated_authentication_session 0
+hydra_oauth2_oidc 0
+hydra_oauth2_pkce 0
+hydra_oauth2_refresh 0
+hydra_oauth2_trusted_jwt_bearer_issuer 0
+networks 1
+schema_migration 212
+hydra_client_columns= ['id', 'client_name', 'client_secret', 'redirect_uris', 'grant_types', 'response_types', 'scope', 'owner', 'policy_uri', 'tos_uri', 'client_uri', 'logo_uri', 'contacts', 'client_secret_expires_at', 'sector_identifier_uri', 'jwks', 'jwks_uri', 'request_uris', 'token_endpoint_auth_method', 'request_object_signing_alg', 'userinfo_signed_response_alg', 'subject_type', 'allowed_cors_origins', 'pk', 'pk_deprecated', 'audience', 'created_at', 'updated_at', 'frontchannel_logout_uri', 'frontchannel_logout_session_required', 'post_logout_redirect_uris', 'backchannel_logout_uri', 'backchannel_logout_session_required', 'metadata', 'token_endpoint_auth_signing_alg', 'registration_access_token_signature', 'access_token_strategy', 'authorization_code_grant_access_token_lifespan', 'authorization_code_grant_id_token_lifespan', 'authorization_code_grant_refresh_token_lifespan', 'client_credentials_grant_access_token_lifespan', 'implicit_grant_access_token_lifespan', 'implicit_grant_id_token_lifespan', 'jwt_bearer_grant_access_token_lifespan', 'password_grant_access_token_lifespan', 'password_grant_refresh_token_lifespan', 'refresh_token_grant_id_token_lifespan', 'refresh_token_grant_access_token_lifespan', 'refresh_token_grant_refresh_token_lifespan', 'skip_consent', 'nid', 'skip_logout_consent']
+hydra_jwk_rows= []
+hydra_client_rows= []

@@ -1,0 +1,3 @@
+-rw-r----- proxy-svc:user 640 /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/logs/audit/audit.jsonl
+-rw-r----- proxy-svc:user 640 /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/logs/audit/alerts.jsonl
+drwxrws--- proxy-svc:user 2770 /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/logs/audit

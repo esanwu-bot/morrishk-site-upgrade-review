@@ -1,0 +1,16 @@
+--- direct admin TCP 4445 (expect failure)
+curl: (7) Failed to connect to 127.0.0.1 port 4445 after 0 ms: Connection refused
+
+HTTP:000
+--- direct public TCP 4444 admin path (expect 404)
+404 page not found
+
+HTTP:404
+--- host_ip=9.104.47.147 public 4444 (expect connection refused because loopback bind)
+curl: (7) Failed to connect to 9.104.47.147 port 4444 after 0 ms: Connection refused
+
+HTTP:000
+--- host_ip proxy 8443 (expect connection refused)
+curl: (7) Failed to connect to 9.104.47.147 port 8443 after 0 ms: Connection refused
+
+HTTP:000

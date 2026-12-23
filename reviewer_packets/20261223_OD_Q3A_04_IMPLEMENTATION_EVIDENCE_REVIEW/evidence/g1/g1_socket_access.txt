@@ -1,0 +1,16 @@
+--- proxy-svc admin unix socket (expect 200)
+{"version":"v2.3.0"}
+
+HTTP:200
+--- probe-unpriv admin unix socket (expect permission denied)
+curl: (7) Couldn't connect to server
+
+HTTP:000
+--- probe-unpriv dir traverse (expect fail)
+ls: cannot open directory '/run/odq3a04': Permission denied
+X_FAIL
+--- user (non-group) admin unix socket
+user_in_hydra_admin=NO
+curl: (7) Couldn't connect to server
+
+HTTP:000

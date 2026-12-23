@@ -1,0 +1,19 @@
+ENV_ID=ENV-Q3A-04-ISOLATED-01
+time_utc=2026-12-23T06:16:07Z
+hostname=vefaas-bih626p3-r1mik0bslr-dclm4e824cc2gaf3l2gg-sandbox
+uname=Linux vefaas-bih626p3-r1mik0bslr-dclm4e824cc2gaf3l2gg-sandbox 6.6.95.bck.4-rc6-amd64 #rc6 SMP Debian 6.6.95.bck.4-rc6 Thu Nov 19 15:10:04 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+os_release=Ubuntu 22.04.5 LTS
+hydra_version=Version:    v2.3.0 Git Hash:   ee8c339ddada3a42529c0416897abc32bad03bbb Build Time: 2026-12-23 
+go_version=go version go1.23.0 linux/amd64
+hydra_binary_sha256=ad8f868815383d3d47663ce59234d9a602e22b24bb53c8d487c171cd097469d9
+proxy_binary_sha256=81849eeeca6da8fc8a6ea8b1c33bb5ca63831781bb87f0f6487f4d11fd785efc
+proxy_source_sha256=6f9c0adafeae6f7a97120f132efa0bbb30c1a22e913edab943d56f72f1cf1a02
+proxy_binary_size=9353531
+config_sha256=2a34c1006f212f3cd7a9961a8c2543b8857b0106ca745836f06f87e9fe8c8b0a
+data_db_sha256=588557ce8ab29f7a663d7367e5e61840d4424699cd6cbfe327a6828a1661193b
+--- service users
+hydra-svc:x:1235:1236::/home/hydra-svc:/usr/sbin/nologin
+proxy-svc:x:1236:1237::/home/proxy-svc:/usr/sbin/nologin
+probe-unpriv:x:1237:1238::/home/probe-unpriv:/usr/sbin/nologin
+--- group hydra-admin
+hydra-admin:x:1235:hydra-svc,proxy-svc

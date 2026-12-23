@@ -1,0 +1,8 @@
+ENV=ENV-Q3A-04-ISOLATED-01
+Execution role: lab operator (OS user `user`, passwordless sudo for lab setup and evidence capture)
+Service accounts: hydra-svc (uid 1235, primary gid 1236, supplementary hydra-admin gid 1235); proxy-svc (uid 1236, primary gid 1237, supplementary hydra-admin gid 1235); probe-unpriv (uid 1237, primary gid 1238; NOT in hydra-admin)
+Operation window (UTC+8): 2026-12-23 14:00 - 15:00 (actual evidence captured 14:02 - 14:17)
+Environment restriction: isolated non-production lab on the Linux cloud host; Hydra public and proxy listen on 127.0.0.1 only; Hydra Admin listens on Unix socket /run/odq3a04/admin.sock only; no production credentials, no production keys, no KMS/HSM, no Q5/Q8c, no formal registration change, no T-12 execution.
+Test key policy: dedicated synthetic key IDs only; all created test keys deleted before report. DB inventory shows hydra_jwk=0 and hydra_client=0. Earlier direct-socket baseline key odq3a04-test-key-001 and proxy-created key odq3a04-proxy-test-key-002 were deleted via DELETE with X-Change-Ticket. Failed fault-injection key IDs were never created.
+Stop conditions: any G1-G4 gate failure; any non-loopback management exposure; any production secret/key access; any unapproved scope expansion (KMS/HSM, Q5/Q8c, T-12, production); any unexplained audit failure; any request from Owner/Reviewer to stop. On stop, halt tests and preserve evidence.
+Authorization status: Owner implementation authorization recorded separately; environment prep and self-test evidence remain subject to independent Reviewer verification. T-12 remains NOT_RUN / EXTERNAL_DEPENDENCY.

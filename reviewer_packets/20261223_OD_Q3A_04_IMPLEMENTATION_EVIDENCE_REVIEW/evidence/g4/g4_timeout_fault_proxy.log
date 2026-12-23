@@ -1,0 +1,5 @@
+2026/12/23 14:14:35 audit initialized env=ENV-Q3A-04-ISOLATED-01 seq=50 hash=875d72f5216603b64a3f8125919fed98732c4f81dfed8d3fdbb135b0d3059500
+2026/12/23 14:14:35 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8447 admin_socket=/run/odq3a04/admin.sock
+2026/12/23 14:15:00 audit initialized env=ENV-Q3A-04-ISOLATED-01 seq=50 hash=875d72f5216603b64a3f8125919fed98732c4f81dfed8d3fdbb135b0d3059500
+2026/12/23 14:15:00 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8447 admin_socket=/run/odq3a04/admin.sock
+2026/12/23 14:15:02 AUDIT FAILURE request_id=9792649c4b9fb8a2 role=key-custodian method=POST path=/admin/keys/hydra.openid.id-token reason=audit_write_confirmation_timeout

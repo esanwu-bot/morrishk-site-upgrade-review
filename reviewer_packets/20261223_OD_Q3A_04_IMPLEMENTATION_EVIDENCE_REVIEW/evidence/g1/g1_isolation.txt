@@ -1,0 +1,24 @@
+ENV=ENV-Q3A-04-ISOLATED-01
+time_utc=2026-12-23T06:11:57Z
+pids public=6799 admin=6800 proxy=6959
+--- socket/dir stat
+drwxr-x--- hydra-svc:hydra-admin 750 /run/odq3a04
+srw-rw---- hydra-svc:hydra-admin 660 /run/odq3a04/admin.sock
+--- namei (root view)
+f: /run/odq3a04/admin.sock
+drwxr-xr-x root      root        /
+drwxr-xr-x root      root        run
+drwxr-x--- hydra-svc hydra-admin odq3a04
+srw-rw---- hydra-svc hydra-admin admin.sock
+--- listeners tcp
+LISTEN 0      4096       127.0.0.1:4444       0.0.0.0:*                                           
+LISTEN 0      4096       127.0.0.1:8443       0.0.0.0:*                                           
+--- listeners unix
+u_str LISTEN 0      0                                   /run/odq3a04/admin.sock 23238            * 0                                         
+--- public process admin socket fds (expect none)
+NONE
+--- admin process admin socket fds
+NONE
+--- public / admin cmdline
+./bin/hydra serve public --dev -c config/hydra.yaml 
+./bin/hydra serve admin --dev -c config/hydra.yaml 

@@ -1,0 +1,16 @@
+--- runtime drift (no keep-alive): remove dir execute 0640, expect proxy 502
+{"error":"backend_unavailable","request_id":"a82eec89dbe43769"}
+
+HTTP:502
+--- restored dir: expect 200
+{"version":"v2.3.0"}
+
+HTTP:200
+--- runtime drift socket 0600, expect 502
+{"error":"backend_unavailable","request_id":"f5d287738f072920"}
+
+HTTP:502
+--- restored socket: expect 200
+{"version":"v2.3.0"}
+
+HTTP:200

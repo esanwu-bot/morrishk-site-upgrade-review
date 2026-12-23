@@ -1,0 +1,16 @@
+CASE=client-admin-list ROLE=client-admin METHOD=GET PATH=/admin/clients HTTP=200 BODY=[]
+CASE=client-admin-keys ROLE=client-admin METHOD=GET PATH=/admin/keys/hydra.openid.id-token HTTP=403 BODY={"error":"client-admin route or method not allowed","request_id":"f2b6a8dd3209200e"}
+CASE=monitor-version ROLE=monitor-reader METHOD=GET PATH=/version HTTP=200 BODY={"version":"v2.3.0"}
+CASE=monitor-clients ROLE=monitor-reader METHOD=GET PATH=/admin/clients HTTP=403 BODY={"error":"monitor role cannot access admin resources","request_id":"79efb1e59895c0d8"}
+CASE=monitor-keys ROLE=monitor-reader METHOD=GET PATH=/admin/keys/hydra.openid.id-token HTTP=403 BODY={"error":"monitor role cannot access admin resources","request_id":"079b0d175398cca7"}
+CASE=header-spoof ROLE=monitor-reader METHOD=GET PATH=/admin/keys/hydra.openid.id-token HTTP=403 BODY={"error":"monitor role cannot access admin resources","request_id":"47cede5d96a3adaa"}
+CASE=keycust-get ROLE=key-custodian METHOD=GET PATH=/admin/keys/hydra.openid.id-token HTTP=403 BODY={"error":"key-custodian only allows POST /admin/keys/{set}","request_id":"b9de1d8ac6999232"}
+CASE=keycust-delete ROLE=key-custodian METHOD=DELETE PATH=/admin/keys/hydra.openid.id-token/odq3a04-test-key-001 HTTP=403 BODY={"error":"key-custodian only allows POST /admin/keys/{set}","request_id":"dfb230814608818c"}
+CASE=unknown ROLE=unknown-role METHOD=GET PATH=/version HTTP=403 BODY={"error":"unknown role","request_id":"8b2a05edb9180cb3"}
+CASE=break-glass ROLE=break-glass METHOD=GET PATH=/version HTTP=403 BODY={"error":"break-glass disabled in lab default policy","request_id":"5313661793826e00"}
+CASE=path-dotdot ROLE=monitor-reader METHOD=GET PATH=/admin/keys/../keys/hydra.openid.id-token HTTP=400 BODY={"error":"invalid_path","request_id":"929c17f309f9c4a1"}
+CASE=path-encoded ROLE=monitor-reader METHOD=GET PATH=/admin/keys/%2e%2e/keys/hydra.openid.id-token HTTP=400 BODY={"error":"invalid_path","request_id":"6a8052db4d9f822d"}
+CASE=path-doubleslash ROLE=monitor-reader METHOD=GET PATH=//admin/keys/hydra.openid.id-token HTTP=400 BODY={"error":"invalid_path","request_id":"f998e0227146c52f"}
+CASE=path-query ROLE=monitor-reader METHOD=GET PATH=/admin/keys/hydra.openid.id-token?x=1 HTTP=400 BODY={"error":"invalid_path","request_id":"87191f6dafed6642"}
+CASE=path-semicolon ROLE=monitor-reader METHOD=GET PATH=/admin/keys/hydra.openid.id-token;foo HTTP=400 BODY={"error":"invalid_path","request_id":"17b72563b59d9eb4"}
+CASE=direct-public METHOD=GET PATH=http://127.0.0.1:4444/admin/keys/hydra.openid.id-token HTTP=404 BODY=404 page not found

@@ -1,0 +1,3 @@
+raw_top_fields= ['keys']
+raw_key_fields= ['alg', 'd', 'dp', 'dq', 'e', 'kid', 'kty', 'n', 'p', 'q', 'qi', 'use']
+raw_private_fields_present= True

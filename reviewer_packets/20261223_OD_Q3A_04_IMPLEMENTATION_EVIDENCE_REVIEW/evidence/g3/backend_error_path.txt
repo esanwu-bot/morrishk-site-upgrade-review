@@ -1,0 +1,4 @@
+--- backend error response path (empty body -> Hydra 400), expect 502 and no backend body
+{"error":"backend_error_response_not_forwarded","request_id":"a4b86da1805ef9b4"}
+
+HTTP:502

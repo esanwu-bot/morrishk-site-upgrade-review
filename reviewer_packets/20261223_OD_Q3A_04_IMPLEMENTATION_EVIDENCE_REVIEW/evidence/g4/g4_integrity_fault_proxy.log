@@ -1,0 +1,6 @@
+2026/12/23 14:14:16 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8446 admin_socket=/run/odq3a04/admin.sock
+2026/12/23 14:14:25 AUDIT INTEGRITY CHECK FAILED env=ENV-Q3A-04-ISOLATED-01: audit line 50 hash mismatch
+2026/12/23 14:14:25 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8446 admin_socket=/run/odq3a04/admin.sock
+2026/12/23 14:15:29 AUDIT INTEGRITY CHECK FAILED env=ENV-Q3A-04-ISOLATED-01: audit line 50 hash mismatch
+2026/12/23 14:15:29 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8446 admin_socket=/run/odq3a04/admin.sock
+2026/12/23 14:15:31 AUDIT DEGRADED request_id=afd115a776b9fef3 role=key-custodian path=/admin/keys/hydra.openid.id-token
