@@ -1,9 +1,6 @@
-WO_OD_Q3A_04 final lab state after evidence collection at 2026-12-23T15:16:18+08:00
+WO_OD_Q3A_04 final lab state after WO-04-R1 audit lifecycle closure at 2026-12-23T15:26:21+08:00
+note=no new proxy request was issued while generating this snapshot; seq 1-218 are final; last prior health check remains seq 217
 pids: hydra-admin=13864 hydra-public=13909 proxy-svc=13906 audit-sink=13881 owner-alert-svc=13894
---- health check (this request appends one audit record) ---
-monitor_version_http=200
-{"version":"v2.3.0"}
-
 --- listeners ---
 State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                                 
 LISTEN 0      4096       127.0.0.1:4444       0.0.0.0:*    users:(("hydra",pid=13909,fd=7))                       
@@ -21,17 +18,16 @@ drwx------ 700 audit-sink:audit-sink /var/lib/odq3a04/audit
 drwx------ 700 owner-alert-svc:owner-alert-svc /var/lib/odq3a04/owner
 -rw------- 600 owner-alert-svc:owner-alert-svc /var/lib/odq3a04/owner/owner_alerts.jsonl
 drwx------ 700 proxy-svc:proxy-svc /var/lib/odq3a04/proxy-tmp
---- audit verify ---
+--- audit verify (final, after closure) ---
 {
-  "dangling_pre": [
-    "70932675f81a72fe"
-  ],
-  "hash": "77b6014785131d391c362f204b5cd47e38b6eac3b874c6c4961f08d35258f466",
+  "hash": "89ebedf1e70e062187fde928c5a0a7e64526f75eea3a524c2d7adf5b5ecd4bfe",
   "integrity_ok": true,
-  "lines": 217,
+  "lines": 218,
   "ok": true,
-  "seq": 217
+  "seq": 218
 }
+--- closure record (seq 218) ---
+{"closure_actor":"root","closure_scope":"WO-04-R1","closure_source":"post_recovery_manual_reconciliation_via_audit_sink","decision":"deny","env":"ENV-Q3A-04-ISOLATED-01","event_id":"70932675f81a72fe","hash":"89ebedf1e70e062187fde928c5a0a7e64526f75eea3a524c2d7adf5b5ecd4bfe","method":"POST","original_pre_seq":207,"path":"/admin/keys/hydra.openid.id-token","phase":"result","prev_hash":"77b6014785131d391c362f204b5cd47e38b6eac3b874c6c4961f08d35258f466","reason":"audit_ack_timeout_before_backend_dispatch","reconciled":true,"request_id":"70932675f81a72fe","role":"key-custodian","seq":218,"status":503,"ts":"2026-12-23T07:25:52.816170000Z"}
 --- owner verify ---
 {
   "hash": "c032d43eb8555e5fb2bc6e2123073213fcfb7714d02474ddfb09c08a6f1b85ab",

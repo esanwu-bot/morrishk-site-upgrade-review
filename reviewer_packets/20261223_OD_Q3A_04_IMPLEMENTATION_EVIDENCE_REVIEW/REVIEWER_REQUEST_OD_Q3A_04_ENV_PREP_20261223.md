@@ -1,97 +1,78 @@
-# 独立 Reviewer 复核请求：WO_OD_Q3A_04 修订实施证据（R-G1～R-G4）
+# 独立 Reviewer 复核请求：WO_OD_Q3A_04 / WO-04-R1 窄范围收尾（G4 生命周期闭合与包字节校验）
 
-- **请求编号：** `REVIEW_REQ_OD_Q3A_04_REVISION_20261223`
+- **请求编号：** `REVIEW_REQ_OD_Q3A_04_R1_20261223`
 - **请求日期：** 2026-12-23
 - **工单：** `WO_OD_Q3A_04_ADMIN_API_HARDENING_20261223`
+- **整改项：** `WO-04-R1`（仅限 G4 审计生命周期闭合、G4 最终状态重生成、审核包原始字节 SHA-256 核验；不另开大工单）
 - **环境：** `ENV-Q3A-04-ISOLATED-01`
 - **审核分支：** `review/20261223-od-q3a-04-implementation`（**未创建 PR**）
-- **复核基线：** `dad92fa7a53cbb8e9dadd4bbb4e035548b98b359`（首轮独立复核结论 `CHANGES_REQUIRED`）
-- **请求复核类型：** 修订实施证据复核（针对基线 `dad92fa` 的 R-G1～R-G4；非工单编制复核）
-- **当前状态：** `WO_OD_Q3A_04: IN_PROGRESS`；`OWNER_IMPLEMENTATION_AUTHORIZATION: AUTHORIZED`（不扩大范围）；`REVIEWER_IMPLEMENTATION_EVIDENCE_REVIEW: PENDING`（基线为 `CHANGES_REQUIRED`）
-- **期望 Reviewer 结论：** 对修订提交逐项给出 `PASS` 或 `CHANGES_REQUIRED`，并明确 G1～G4 是否可关闭
+- **保留基线：** `dad92fa7a53cbb8e9dadd4bbb4e035548b98b359`（修订前）；`87dc34f8f0bb07b79b4a5832d98d93caafeb1f31`（R1 收尾前，本轮复核对象）
+- **当前状态：** `WO_OD_Q3A_04: IN_PROGRESS`；`OWNER_IMPLEMENTATION_AUTHORIZATION: AUTHORIZED`（不扩大范围）；`REVIEWER_IMPLEMENTATION_EVIDENCE_REVIEW`：`87dc34f8` 为 `CHANGES_REQUIRED`（G1～G3 证据支持通过；G4 `PENDING_REMEDIATION`），R1 收尾提交为 `PENDING`
+- **期望 Reviewer 结论：** 确认 G4 闭合是否成立、53 项原始字节 SHA-256 是否由 Reviewer 独立核验通过，并给出 `PASS` 或仍需整改的具体项
 
-## 1. 提交文件与 SHA-256（修订版）
+## 1. 提交文件与 SHA-256（R1 收尾版）
 
 | 文件 | SHA-256 |
 |---|---|
-| `WO_OD_Q3A_04_ADMIN_API_HARDENING_20261223.md` | `7B1C8C0537702BC98059EE89BFF5B37002EEBB99A8D85ED0EF5041DBB80E298E` |
-| `OWNER_IMPLEMENTATION_AUTHORIZATION_OD_Q3A_04_20261223.md` | `E98FE82D4868C2AD5D5CFD2C41657882EA798BDB743024F8E2406598C6D81EF7` |
-| `WO_OD_Q3A_04_ENV_PREP_AND_VERIFICATION_REPORT_20261223.md` | `6A94CC2B7ACCC9B654D67A48F5C7D4F3ECCAEF03BBE4434052284C0EEDAFF689` |
-| `WO_OD_Q3A_04_REVISION_EVIDENCE_20261223.zip` | `1627B8884466BEB87CCAA4CE7E5B950F7B6ED504D7C1C7B94753E3DC73109D8D` |
-| `evidence/SHA256SUMS.txt`（包内） | `E47F131E185072694D62A02C558F537783E285D88AEBF75518959390A2E7EF6A` |
-| `src/proxy/main.go` | `9bc5b00d361d66a17e0f6667869e4491507916e64cc5ab515d17da12a93058c5` |
-| `src/proxy/main_test.go` | `b5a52b514336b6411aed7587883c14deac3febea76c2b84341eceee5e0facbdb` |
-| `src/sinks/main.go` | `a3883fdfed798526ece36369fc8b72bc86bbbb4bd471ef18413696cc3553f44c` |
-| `src/certtool/main.go` | `c0a2ee0e4ca5f29e5652dfc31086ded25e9990d830af5fcc5db4faf97cfd639d` |
-| `config/rbac-policy.json` | `e7b716c5669096e7f8b74dde53fc2f71e3fe9e9f3cc04051ed62380286fe1f13` |
-| `config/hydra.yaml` | `bcd6f6111dd7557a9174b69a4e16fc3cadc3d4f46f26e349508d93f574d72ae4` |
-| `scripts/start_lab.sh` | `8afb2ded227819b7ad62855eda5bff052f8da9dcf43bf23fcba61f17281eadee` |
+| `WO_OD_Q3A_04_ADMIN_API_HARDENING_20261223.md` | `AAD0B23E502663AEBC3E4585FF1308CE9AC485E8CBB7C8BC942359AE22D3A394` |
+| `OWNER_IMPLEMENTATION_AUTHORIZATION_OD_Q3A_04_20261223.md` | `7FD974AAADC44C3B2D6C5F65F5BADD10221242E12F6EC6E4C58ABEB64F1F8DD0` |
+| `WO_OD_Q3A_04_ENV_PREP_AND_VERIFICATION_REPORT_20261223.md` | `C99C2FB2DE9D81870E7305B8A1AC7986A39CFCB32625BCB5498C7A33AD85E9A4` |
+| `WO_OD_Q3A_04_R1_EVIDENCE_20261223.zip` | `16FABC6ED684A9895F2938489DCF39245AFCF029877D1D3BDA4501ACB9E4268C` |
+| `evidence/SHA256SUMS.txt`（包内，27 项） | `53B9EE98213FCD952A9AE2F76FB9DEAE6411951F2FD2D715D7DCF5278BE83BB1` |
+| `evidence/g4/g4_final_state.txt` | `82F3E5941C6D828A2B775F851B1AA6CF7AD0A5D029CBCB62E7B5631F9195391D` |
+| `evidence/g4/g4_recovery_report.txt` | `1197A25A698C36E09E92A91483462D1D7EAABF709B6AA654CC24993FB73A162D` |
 
-审核分包根目录：`reviewer_packets/20261223_OD_Q3A_04_IMPLEMENTATION_EVIDENCE_REVIEW/`。包内同时保留 `PACKET_SHA256SUMS.txt`（由仓库内 `tooling/review_packet.py` 或等效流程重算）；`WO_OD_Q3A_04_REVISION_EVIDENCE_20261223.zip` 内包含完整 `evidence/`、源码、配置与脚本。基线 `dad92fa` 原件保留在 Git 历史及实验室 `archive_dad92fa/`。
+审核分包根目录：`reviewer_packets/20261223_OD_Q3A_04_IMPLEMENTATION_EVIDENCE_REVIEW/`。仍为 53 项（`.gitattributes`、`BUNDLE_SHA256SUMS.txt`、4 份文档、R1 zip、`evidence/` 28 项（27 个证据文件 + 清单）、`scripts/` 11 项、`src/` 5 项、`config/` 2 项）；`PACKET_SHA256SUMS.txt` 已重算。相对 `87dc34f8`，本轮只替换 R1 zip、更新报告/请求/工单/授权记录、更新 2 个 G4 证据及 3 个清单；**未改代理、sink、certtool 源码或配置/脚本**。
 
-## 2. 针对 R-G1～R-G4 的修订说明
+## 2. WO-04-R1 实际整改内容
 
-### R-G1：Admin socket 代理独占（`CHANGES_REQUIRED` → 修订）
+### 2.1 G4：闭合 F3 `dangling_pre`
 
-- 删除共享 `hydra-svc`；`hydra-admin`（uid 999）仅运行 `hydra serve admin`，`hydra-public`（uid 998）仅运行 `hydra serve public`，`proxy-svc`（uid 997）是 `proxy-clients`（gid 994）唯一成员。
-- `/run/odq3a04` 为 `0711 root:root`；`admin.sock` 由 root 交给 `root:proxy-clients 0660`。admin 进程仅保留已打开的监听 fd，不再具备路径访问权限。
-- 证据：
-  - `evidence/g1/g1_isolation.txt`：`/proc/net/unix` admin socket inode 与各进程 `/proc/<pid>/fd` 关联；`hydra-admin` 匹配 1（fd=7，监听方），`hydra-public` 0，`proxy-svc` 0（按请求短连接），`audit-sink`/`owner-alert-svc` 0。
-  - `evidence/g1/g1_socket_access.txt`：`proxy-svc` 直连 exit 0 返回 `{"version":"v2.3.0"}`；`hydra-admin`、`hydra-public`、`user`、`probe-unpriv` 均 exit 7 无法连接。
-  - `evidence/g1/g1_tcp_denials.txt`：仅 `127.0.0.1:4444` 与 `127.0.0.1:8443` 监听；非回环 IP 4444/8443/4445 均 connection refused。
-  - `evidence/g1/g1_runtime_permission_drift.txt`：`chmod 0600 admin.sock` 后代理 502 `backend_unavailable`，恢复 0660 后 200；父目录 `0700` 后因审计/告警路径被阻断，pre-audit fail-closed 返回 503 `audit_unavailable` 并进入 auditDegraded，恢复 0711 后仍 503，脚本记录已重启（重启后 PIDs 与恢复检查见 `g2/g2_post_restart_check.txt`）。
+- 问题请求：`70932675f81a72fe`，pre 记录为 audit seq 207（`phase=pre, decision=allow, reason=key-custodian-policy-match, method=POST, path=/admin/keys/hydra.openid.id-token`）。
+- 故障事实：F3 期间 audit sink 被 `SIGSTOP`，代理 2s 确认超时后返回 503 `audit_unavailable`，未调用 Hydra 后端，DB 为 0；sink 恢复后 pre 记录落盘；重启时记录 `RECOVERY_GAP` 并发出 Owner `recovery_gap` 告警。
+- 收尾操作：2026-12-23 15:25:52（Asia/Shanghai），在恢复后的审计链上，由 root 经 audit sink Unix socket `append` 协议追加终结记录（未直接改写文件、未修改 seq 207、未重启服务、未调用代理/后端）。
+- seq 218 记录关键字段：
+  - `phase=result`、`decision=deny`、`reason=audit_ack_timeout_before_backend_dispatch`、`status=503`
+  - `event_id=70932675f81a72fe`、`request_id=70932675f81a72fe`、`original_pre_seq=207`、`reconciled=true`
+  - `closure_scope=WO-04-R1`、`closure_source=post_recovery_manual_reconciliation_via_audit_sink`、`closure_actor=root`
+  - `prev_hash=77b6014785131d391c362f204b5cd47e38b6eac3b874c6c4961f08d35258f466`
+  - `hash=89ebedf1e70e062187fde928c5a0a7e64526f75eea3a524c2d7adf5b5ecd4bfe`
+- 追加前后：
+  - 追加前：`lines=217, seq=217, integrity_ok=true, dangling_pre=["70932675f81a72fe"]`
+  - sink 响应：`{"ok":true,"seq":218,"hash":"89ebedf1e70e062187fde928c5a0a7e64526f75eea3a524c2d7adf5b5ecd4bfe"}`
+  - 追加后：`lines=218, seq=218, integrity_ok=true`，`dangling_pre=[]`（空列表在 JSON 中按 `omitempty` 省略），`audit_seq_contiguous_after_closure=True`，`missing_seq=[]`
+- 原始事实保留：seq 207 pre 未改；F3 超时 503 记录保留；代理日志 `RECOVERY_GAP dangling_pre=70932675f81a72fe` 保留；Owner `recovery_gap` 告警（owner seq 134、140）保留；Owner 行数维持 144、hash `c032d43eb8555e5fb2bc6e2123073213fcfb7714d02474ddfb09c08a6f1b85ab`。
+- 如实披露：该终结记录是恢复后 root 经 sink 追加的对账/终结记录，不是超时代理请求自身写出；`closure_source` 与 `closure_actor` 已写入记录。
+- 证据：`evidence/g4/g4_recovery_report.txt` 保留原报告并追加 `=== post-recovery audit lifecycle closure (WO-04-R1) ===` addendum；`evidence/g4/g4_final_state.txt` 已更新为 218 行、hash `89eb...`、`dangling_pre=[]`、DB `hydra_jwk=0 hydra_client=0`、runtime scans 0、无新代理请求。
 
-### R-G2：证书与策略故障负向测试（补证）
+### 2.2 清单与包
 
-- 新增 `od-certtool` 生成过期客户端证书（2026-12-21～22）与 CA 签名 CRL（吊销序列号 `4B4B47171880C034F7762246580E9F`，NextUpdate 2026-12-30）。
-- 代理每次 TLS 握手通过 `GetConfigForClient` 重读并校验 CRL，`VerifyPeerCertificate` 检查吊销序列。
-- 证据：
-  - `evidence/g2/g2_tls_negative.log`：无证书、错误 CA、过期证书、吊销证书均 TLS 握手失败（HTTP 000）；代理日志分别 `client didn't provide a certificate`、`certificate signed by unknown authority`、`certificate has expired or is not yet valid`、`client certificate revoked`。
-  - `evidence/g2/g2_subject_mapping.txt`：三组客户端证书 subject/序列映射。
-  - `evidence/g2/g2_fail_closed.log`：CRL 改为 `BROKEN-CRL` 或删除后，有效证书请求也握手失败；恢复 CRL 后 200；RBAC policy 缺失/非法 JSON 返回 503 `policy_unavailable`，恢复后 200。
-  - `evidence/g2/g2_matrix.log`：完整正向/反向 RBAC、路径规范化、伪造头拒绝、变更 ticket 校验及 DB 清理。
+- `evidence/SHA256SUMS.txt`：27 项重算并更新（SHA-256 `53B9EE...`）。
+- `WO_OD_Q3A_04_R1_EVIDENCE_20261223.zip`：46 个文件（45 个内容文件 + `BUNDLE_SHA256SUMS.txt`；`BUNDLE_SHA256SUMS.txt` 列 45 项，不包含自身），SHA-256 `16FABC6E...`；`evidence/` 内含更新后的 2 个 G4 文件和证据清单。
+- `PACKET_SHA256SUMS.txt`：53 项重算；审核包内不再保留旧 `WO_OD_Q3A_04_REVISION_EVIDENCE_20261223.zip`（已由 R1 zip 替换），旧版在 `87dc34f8` 与 `dad92fa` 历史中完整保留。
 
-### R-G3：T-08 完整证据（补证，不保存私钥正文）
+### 2.3 执行侧本地字节重算（非独立核验）
 
-- 证据：
-  - `evidence/g3/g3_raw_vs_cleaned.txt`：同一合成 key `odq3a04-g3-pair-001`，经 raw Admin socket POST 返回 body 3218 字节、字段 `alg,d,dp,dq,e,kid,kty,n,p,q,qi,use`，私钥字段 `d,dp,dq,p,q,qi` 存在（仅记录字段名与长度，不输出/保存私钥值）；经 proxy POST 同 kid 返回 201、body 779 字节、字段 `alg,e,kid,kty,n,use`，私钥字段命中 `NONE`；响应头 `cache-control: no-store`、`x-response-cleaned: true`、`x-request-id: 6763052946748018`；两侧 DELETE 均 204，DB 0。
-  - `evidence/g3/key_create_response.json`、`key_create_headers.txt`：清洗后响应样本与头。
-  - `evidence/g3/g3_t08_matrix.txt`：6 种模式——`chunked_valid` 201 仅公共字段；`nested`/`unknown` 502 `response_cleaning_failed_closed`；`partial`/`oversize` 502 `backend_response_too_large_or_unreadable`；`backend_error` 502 `backend_error_response_not_forwarded`；marker 与私钥字段命中 0，临时 8453 监听与日志均 0，DB 0。
-  - `evidence/g3/g3_unit_tests.txt`：proxy 单测 6 项 PASS、`go vet` 无输出。
-  - `evidence/g3/g3_runtime_hygiene.txt`：`GOTRACEBACK=none`、`TMPDIR=/var/lib/odq3a04/proxy-tmp`、`Max core file size 0`、`CoreDumping 0`、启动日志 `coredump policy: PR_SET_DUMPABLE=0`；core 文件 0；`proxy-tmp` 空；`/tmp` 无 odq3a04 残留；`/debug/pprof/`、`/debug/vars`、`/metrics` 均 400，`/admin/debug` 403；runtime 私有字段键匹配 0、synthetic marker 0；`respBody` 仅内存变量。
-  - 源码：`src/proxy/main.go` 的白名单字段、`io.LimitReader` 上限与错误码分支。
+- `PACKET_SHA256SUMS.txt` 53 项：逐文件原始字节重算，0 不一致。
+- `BUNDLE_SHA256SUMS.txt` 45 项：逐文件原始字节重算，0 不一致；R1 zip 46 项（含清单）与清单一致。
+- `evidence/SHA256SUMS.txt` 27 项：逐文件原始字节重算，0 不一致。
+- 以上由执行侧在 Windows 工作副本完成，仅证明当前材料自洽；**独立字节级核验仍须由 Reviewer 重新计算全部 53 项后给出结论**。
 
-### R-G4：审计存储、Owner 告警与故障关闭（补证并如实披露边界）
+## 3. 边界与未变更事项
 
-- 新增独立进程 `od-sinks`：
-  - `audit-sink`（uid 996）独占 `/var/lib/odq3a04/audit`（`0700`）与 `audit.jsonl`（`0600`）；
-  - `owner-alert-svc`（uid 995）独占 `/var/lib/odq3a04/owner`（`0700`）与 `owner_alerts.jsonl`（`0600`）；
-  - 两者为独立 Unix socket（`0660 root:proxy-clients`），`SO_PEERCRED` 仅允许 `proxy-svc` 或 root；仅支持 `append`/`verify`，其他 op 返回 `unknown op`。
-- 证据：
-  - `evidence/g4/g4_audit_permissions.txt`：权限矩阵；`proxy-svc`/`hydra-admin`/`hydra-public`/`user`/`probe-unpriv`/另一 sink 对两类文件均 read=NO、write=NO，追加 rc=2、unlink rc=1 均 Permission denied；sink 协议 `overwrite` 被拒绝；`chattr +a` 在 overlayfs 返回 `Operation not permitted`，因此**明确不宣称内核 WORM**，只声明独立 UID sink + `O_APPEND` + `fsync` + SHA-256 链，root/主机管理员仍是信任根；敏感 create/delete 后审计 184→188 行且 verify `integrity_ok:true`。
-  - `evidence/g4/g4_audit_implementation.txt`：`O_APPEND`、`f.Sync()`、哈希链和协议处理源码摘录。
-  - `evidence/g4/g4_owner_alert_delivery.txt`：敏感 create（request id `2ccd6d0dfdd0a73c`）201、delete（`88a7d2e1075a1940`）204；Owner 记录 114→118 行，4 条匹配 pre/result；hash 与 proxy 日志 `OWNER_ALERT_ACK` 一致；audit/owner verify 均 `integrity_ok:true`；注明这是隔离实验室 Owner Unix socket 接收端，不是生产通知系统。
-  - `evidence/g4/g4_alert_failclosed.txt`：停 `owner-alert-svc` 后 create 返回 503 `owner_alert_unavailable`、DB 0、audit pre+post deny；重启后恢复 201/204。
-  - `evidence/g4/g4_fault_injection.txt`：四类故障 F1 停 audit sink、F2 `chmod 0400 audit.jsonl`、F3 `SIGSTOP` 确认超时（2.168s 返回 503）、F4 篡改审计第 1 行 seq 后重启；全部 DB 0；恢复后 verify/操作正常。
-  - `evidence/g4/g4_recovery_report.txt`：audit seq 1–215 连续；`dangling_pre=["70932675f81a72fe"]`（F3 中断操作）；F1/F2/F4 通过 Owner `audit_failure` 告警与代理日志记录失败原因；F4 启动完整性告警已补注；最终以 `g4_final_state.txt` 为准。
-  - `evidence/g4/g4_final_state.txt`：audit 217 行 hash `77b6014785131d391c362f204b5cd47e38b6eac3b874c6c4961f08d35258f466`；owner 144 行 hash `c032d43eb8555e5fb2bc6e2123073213fcfb7714d02474ddfb09c08a6f1b85ab`；DB `hydra_jwk=0 hydra_client=0`；core 0、proxy-tmp 0、`/tmp` 残留 0、runtime 私钥键 0、marker 0。
-- 边界披露：内核 WORM 不可用，不将当前实现改称 WORM；Owner 通道是隔离实验室接收/确认端点，不是生产分页/邮件/工单系统；`X-Change-Ticket` 仅校验必填与格式，未接外部审批系统；`--dev`、SQLite、单执行操作员为实验室偏差。
+- **审计不是 WORM：** 继续维持独立 UID append-only sink + `O_APPEND` + `fsync` + SHA-256 链 + 权限隔离的披露；不要求 WO-04 临时建设内核 WORM。root/主机管理员是信任根。
+- **Owner 告警不是生产通知系统：** 实验室接收端点/ack 仅作隔离实验室技术验证，生产邮件、短信、工单、双人审批不并入本轮。
+- **后续注意事项（不并入本轮）：** Go 代理仅清洗 Hydra key 创建响应；client-admin 创建/更新客户端响应可能回显 `client_secret`（Hydra 文档提示），待 WO-04 收尾后由 Owner 单独决定授权角色、一次性凭据交付与日志保护规则；本轮未修改该行为。
+- **不扩大授权：** 未执行生产部署、生产密钥、KMS/HSM、Q5/Q8c、正式登记变更或 `T-12`；`T-12` 保持 `NOT_RUN / EXTERNAL_DEPENDENCY`。
+- **未启动后续：** 未创建 PR，未启动 `WO_OD_Q3A_05`/`WO_OD_Q3A_06`；未修改冻结设计 `OD_Q3A_03_ADMIN_API_AND_KEY_MANAGEMENT_DESIGN_20261223.md`（`BE349C705780EE015E16E45E4705D85D1BAC6FCFF203497BD52F6E0F390DFDD3`）或 `OWNER_DECISION_OD_Q3A_03_20261223.md`（`27F3F9BC14778A0C4E2AB7011E440F78901002198DA7B797A76817D34EAA5062`）。
 
-### 操作窗口与清理
+## 4. 请求 Reviewer 输出的检查项
 
-- 统一操作窗口 `2026-12-23 14:00–18:00 Asia/Shanghai`（`evidence/env/execution_controls.txt`）；首轮实际采集 14:02–14:17，修订轮实际采集 15:08–15:17，均在窗口内。
-- 最终 DB 0、`proxy-tmp` 空、无 core、`/tmp` 无残留。
+1. R1 提交相对 `87dc34f8` 的差异是否严格限于 WO-04-R1 范围；
+2. F3 终结记录是否有效闭合 `dangling_pre`，同时保留原 F3 故障、恢复日志与 Owner 告警事实；`integrity_ok=true`、`dangling_pre=[]`、seq 1–218 连续；
+3. 审核包 53 项原始字节 SHA-256 的**独立**重算结果（执行侧本地结果仅供对照）；
+4. `G4` 是否可关闭，`G1`～`G3` 是否按“证据支持通过（未环境复测）”汇总；
+5. 明确 `T-12: NOT_RUN / EXTERNAL_DEPENDENCY`、`WO_OD_Q3A_05: NOT_ISSUED`、生产/KMS/HSM/Q5/Q8c/正式登记 `NOT_GRANTED`、无 PR；
+6. 给出最终 `REVIEWER_IMPLEMENTATION_EVIDENCE_REVIEW` 建议（`PASS` / 仍需整改项）及是否可提交 Owner 收尾决策。
 
-## 3. 请求复核范围与输出
-
-1. 复核修订提交与基线 `dad92fa` 的差异是否仅限本工单授权范围，并说明是否保持基线历史。
-2. 逐项复核 R-G1～R-G4 是否关闭；逐项给出 `R-G1`、`R-G2`、`R-G3`、`R-G4` 结论。
-3. 独立判断 G1～G4 是否满足工单 §5 验收要求；对 `--dev`、应用层 append-only（非内核 WORM）、实验室 Owner 端点、单执行操作员等偏差给出 `R-DEV` 接受/不接受意见。
-4. 核实 `T-12: NOT_RUN / EXTERNAL_DEPENDENCY`；核实未创建 PR、未启动 `WO_OD_Q3A_05`、未扩大生产/KMS/HSM/Q5/Q8c/正式登记授权。
-5. 给出最终 `REVIEWER_IMPLEMENTATION_EVIDENCE_REVIEW` 建议状态（`PASS` / `CHANGES_REQUIRED`）及下一步建议。
-
-## 4. 执行方声明
-
-- 本次修订为执行方在隔离实验室的自检与整改，不构成独立验收结论；在 Reviewer 给出新结论前 `G1`～`G4` 不登记为独立通过。
-- 未修改冻结设计 `OD_Q3A_03_ADMIN_API_AND_KEY_MANAGEMENT_DESIGN_20261223.md`（SHA-256 `BE349C705780EE015E16E45E4705D85D1BAC6FCFF203497BD52F6E0F390DFDD3`）或 `OWNER_DECISION_OD_Q3A_03_20261223.md`（`27F3F9BC14778A0C4E2AB7011E440F78901002198DA7B797A76817D34EAA5062`）。
-- 未创建 PR；未启动 `WO_OD_Q3A_05`；生产部署、生产密钥、KMS/HSM、`Q5`/`Q8c`、正式登记变更继续 `NOT_GRANTED`。
+> 在 Reviewer 出具新结论前，状态保持 `WO_OD_Q3A_04: IN_PROGRESS`、`REVIEWER_IMPLEMENTATION_EVIDENCE_REVIEW: PENDING`、`G4: 待独立复核`；本请求不授予生产、KMS/HSM、Q5/Q8c、WO-05 或正式登记变更授权。

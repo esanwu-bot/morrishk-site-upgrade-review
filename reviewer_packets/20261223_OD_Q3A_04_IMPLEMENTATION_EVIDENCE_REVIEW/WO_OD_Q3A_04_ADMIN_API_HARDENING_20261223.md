@@ -1,13 +1,13 @@
 # 工单：OD-Q3A-04 Admin API 安全加固实施
 
 - **工单编号：** `WO_OD_Q3A_04_ADMIN_API_HARDENING_20261223`
-- **当前状态：** `IN_PROGRESS`（Owner 实施授权已授予；首轮实施经 Reviewer `CHANGES_REQUIRED`，修订实现与证据已提交，待独立 Reviewer 复核）
+- **当前状态：** `IN_PROGRESS`（Owner 实施授权已授予；首轮实施与提交 `87dc34f8` 经 Reviewer `CHANGES_REQUIRED`；已按 `WO-04-R1` 完成 G4 审计生命周期闭合及字节校验材料，待独立 Reviewer 复核）
 - **工单性质：** 实施范围定义、环境准备要求、操作边界和验收设计；实际实施受 Owner 单独授权约束
 - **Reviewer 工单复核：** `PASS`（第二轮定点复核；R1～R3 均已关闭）
 - **Reviewer 工单哈希核验：** `NOT_PERFORMED`（Reviewer 基于文本做内容复核，未取得原始文件独立计算 SHA-256）
 - **Owner 实施授权：** `AUTHORIZED`（环境 `ENV-Q3A-04-ISOLATED-01`；范围 `WP-01`～`WP-05`；记录见 `OWNER_IMPLEMENTATION_AUTHORIZATION_OD_Q3A_04_20261223.md`）
-- **Reviewer 实施证据复核：** 基线 `dad92fa` → `CHANGES_REQUIRED`（R-G1～R-G4）；本轮修订 → `PENDING`（未独立通过）
-- **修订记录：** 2026-12-23 按首轮工单复核 R1～R3 修订并通过第二轮定点内容复核；2026-12-23 记录 Owner 实施授权及首轮实施证据；2026-12-23 按 Reviewer 对 `dad92fa` 的 `CHANGES_REQUIRED` 完成 R-G1～R-G4 修订并形成新审核提交（未创建 PR）。不改变范围、授权边界、冻结设计文档或 Owner 决策记录。
+- **Reviewer 实施证据复核：** 基线 `dad92fa` → `CHANGES_REQUIRED`；提交 `87dc34f8` → `CHANGES_REQUIRED`（G1～G3 证据支持通过；G4 `PENDING_REMEDIATION`）；R1 收尾提交 → `PENDING`（未独立通过）
+- **修订记录：** 2026-12-23 按首轮工单复核 R1～R3 修订；记录 Owner 实施授权及首轮实施证据；按 Reviewer 对 `dad92fa` 的 `CHANGES_REQUIRED` 完成 R-G1～R-G4 修订（提交 `87dc34f8`）；按 Reviewer 对 `87dc34f8` 的 G4 意见完成 `WO-04-R1`（审计生命周期闭合、G4 最终状态重生成、审核包原始字节校验，未创建 PR、未扩大范围）。不改变冻结设计文档或 Owner 决策记录。
 - **关联决策：** `OD-Q3A-03`（已签署：`OWNER_DECIDED` / `SIGNED`，签署人 `wuxiaoxian`，日期 `2026-12-23`）
 - **关联设计：** `OD_Q3A_03_ADMIN_API_AND_KEY_MANAGEMENT_DESIGN_20261223.md`（Reviewer 内容复核 `PASS`；哈希核验 `PASS`；冻结提交 `8c2e2899c6c8da7d1f809ef9e12f12313c0d60ee`；SHA-256 `BE349C705780EE015E16E45E4705D85D1BAC6FCFF203497BD52F6E0F390DFDD3`）
 - **前序工单：** `WO_OD_Q3A_03_ADMIN_API_AND_KEY_MANAGEMENT_DESIGN_20261223`（`DESIGN_COMPLETED`，设计交付物已归档）
@@ -139,7 +139,7 @@
 `REVIEWER_WORK_ORDER_HASH_VERIFICATION: NOT_PERFORMED`  
 `OWNER_IMPLEMENTATION_AUTHORIZATION: AUTHORIZED`  
 `OWNER_IMPLEMENTATION_AUTHORIZATION.ENV: ENV-Q3A-04-ISOLATED-01`  
-`REVIEWER_IMPLEMENTATION_EVIDENCE_REVIEW: CHANGES_REQUIRED (baseline dad92fa) / PENDING (revision)`
+`REVIEWER_IMPLEMENTATION_EVIDENCE_REVIEW: CHANGES_REQUIRED (baseline dad92fa; 87dc34f8 G4 pending) / PENDING (WO-04-R1)`
 `WO_OD_Q3A_05: NOT_ISSUED`  
 `WO_OD_Q3A_06: NOT_ISSUED`  
 `OD-Q3A-02: OPEN`  
@@ -196,20 +196,20 @@
 | Admin 监听 | `/run/odq3a04/admin.sock`（`0660 root:proxy-clients`，父目录 `0711 root:root`；仅 Unix socket；无 4445 TCP） |
 | 服务身份 | `hydra-admin` uid 999、`hydra-public` uid 998、`proxy-svc` uid 997（唯一 `proxy-clients` 成员）、`audit-sink` uid 996、`owner-alert-svc` uid 995；`hydra-svc` 已删除 |
 | 代理 | `127.0.0.1:8443`，强制 mTLS、每握手 CRL、角色 RBAC、路径校验、私钥响应清洗、独立审计/Owner sink、故障关闭 |
-| 环境准备报告 | `WO_OD_Q3A_04_ENV_PREP_AND_VERIFICATION_REPORT_20261223.md`（修订版 SHA-256 `6A94CC2B7ACCC9B654D67A48F5C7D4F3ECCAEF03BBE4434052284C0EEDAFF689`） |
-| 修订证据包 | `WO_OD_Q3A_04_REVISION_EVIDENCE_20261223.zip`（SHA-256 `1627B8884466BEB87CCAA4CE7E5B950F7B6ED504D7C1C7B94753E3DC73109D8D`） |
-| 证据清单 | `evidence/SHA256SUMS.txt`（SHA-256 `E47F131E185072694D62A02C558F537783E285D88AEBF75518959390A2E7EF6A`） |
-| G1～G4 自检 | 修订轮自检完成并提交（`PENDING_INDEPENDENT_RE_REVIEW`）；独立验收不登记为通过 |
+| R1 环境准备报告 | `WO_OD_Q3A_04_ENV_PREP_AND_VERIFICATION_REPORT_20261223.md`（R1 收尾 SHA-256 `C99C2FB2DE9D81870E7305B8A1AC7986A39CFCB32625BCB5498C7A33AD85E9A4`） |
+| R1 证据包 | `WO_OD_Q3A_04_R1_EVIDENCE_20261223.zip`（SHA-256 `16FABC6ED684A9895F2938489DCF39245AFCF029877D1D3BDA4501ACB9E4268C`） |
+| 证据清单 | `evidence/SHA256SUMS.txt`（27 项；SHA-256 `53B9EE98213FCD952A9AE2F76FB9DEAE6411951F2FD2D715D7DCF5278BE83BB1`） |
+| G1～G4 自检 | G1～G3 证据被 Reviewer 判定“支持通过”（未环境复测）；G4 已按 `WO-04-R1` 闭合，自检 `dangling_pre=[]`；独立验收不登记为通过 |
 | 测试密钥 | 已全部删除；最终 `hydra_jwk=0`、`hydra_client=0`；`proxy-tmp` 空、无 core |
 | `T-12` | `NOT_RUN / EXTERNAL_DEPENDENCY` |
-| 独立 Reviewer 实施证据复核 | 基线 `dad92fa`：`CHANGES_REQUIRED`；修订提交：`PENDING` |
+| 独立 Reviewer 实施证据复核 | `dad92fa`：`CHANGES_REQUIRED`；`87dc34f8`：`CHANGES_REQUIRED`（G4 待整改）；R1 收尾：`PENDING` |
 
 ### 9.3 边界与后续
 
 - 第 8 节保留编制阶段与 R1～R3 修订历史；第 9 节不追溯改写该历史。
 - 本次执行未修改冻结设计交付物、Owner 决策记录、审核仓库冻结包或 PR #4。
 - 当前不启动 `WO_OD_Q3A_05`，不宣称生产、KMS/HSM、Q5/Q8c 或正式登记获得授权。
-- 下一步：将修订提交、授权记录、报告及审核包提交独立 Reviewer 复核 R-G1～R-G4；Reviewer 结论出具前，`REVIEWER_IMPLEMENTATION_EVIDENCE_REVIEW` 保持 `PENDING`，不创建 PR。
+- 下一步：将 R1 收尾提交、授权记录、报告及审核包提交独立 Reviewer 复核 G4 闭合与 53 项原始字节哈希；Reviewer 结论出具前，`REVIEWER_IMPLEMENTATION_EVIDENCE_REVIEW` 保持 `PENDING`，不创建 PR。
 
 ### 9.4 Reviewer 首轮证据复核整改（R-G1～R-G4）
 
@@ -230,3 +230,11 @@
 - **T-08/T-12：** T-08 覆盖由执行侧自检提交，最终按设计原始定义由 Reviewer 判断；T-12 保持 `NOT_RUN / EXTERNAL_DEPENDENCY`。
 - **实验室偏差：** `--dev`、SQLite、单机回环、单执行操作员、break-glass 禁用、变更 ticket 仅校验格式；均不构成生产配置或独立双人控制。
 - **未创建 PR：** 未创建 Pull Request，未启动 `WO_OD_Q3A_05`，未扩大原授权范围。
+
+### 9.6 WO-04-R1 窄范围收尾（G4 生命周期闭合与包字节校验）
+
+- **范围：** 仅闭合 F3 超时请求 `70932675f81a72fe` 的审计生命周期；未改代理/sink 源码，未新增安全子系统，未创建 PR，未启动 `WO_OD_Q3A_05`。
+- **闭合记录：** 恢复后在审计链 seq 218 经 audit sink append 协议追加 `phase=result`、`decision=deny`、`reason=audit_ack_timeout_before_backend_dispatch`、`status=503`，通过 `event_id/request_id/original_pre_seq=207` 关联原 pre 记录；`closure_scope=WO-04-R1`、`closure_source=post_recovery_manual_reconciliation_via_audit_sink`、`closure_actor=root` 明示来源。
+- **校验：** 追加前 `lines=217, hash=77b60147...`、`dangling_pre=["70932675f81a72fe"]`；追加后 `lines=218, hash=89ebedf1e70e062187fde928c5a0a7e64526f75eea3a524c2d7adf5b5ecd4bfe`、`integrity_ok=true`、`dangling_pre=[]`、`audit_seq_contiguous=True`；Owner 告警 144 行、hash `c032...` 未变；DB 0；runtime scans 0。
+- **原始事实保留：** seq 207 pre、F3 503 超时记录、代理 `RECOVERY_GAP` 日志、Owner `recovery_gap` 告警（seq 134、140）均保留；`g4_recovery_report.txt` 保留原报告并在末尾追加 `WO-04-R1` addendum。
+- **包完整性：** 审核包仍为 53 项；`PACKET_SHA256SUMS.txt`、`BUNDLE_SHA256SUMS.txt`、`evidence/SHA256SUMS.txt` 已重算并由执行侧本地逐字节校验（结果见报告 §9.1）；独立字节级核验仍待 Reviewer 完成。
