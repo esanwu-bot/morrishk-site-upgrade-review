@@ -3,12 +3,12 @@
 | 项 | 值 |
 |---|---|
 | 文档编号 | MRH-DSBIT-PHASE0-EVIDENCE-005 |
-| 版本 | v1.2（2026-11-17 追加剩余四项决策简报索引；**不改变任何问题状态**） |
-| 日期 | 2026-11-17 |
-| 来源 | `12_dsbit_business_api_integration_design/INTEGRATION_OPEN_QUESTIONS.md`（v1.2.2） |
-| 状态规则 | v1.0 时全部保持原始 `OPEN`；v1.1 仅将 IQ-01 / IQ-02 / IQ-13 标为 `DECIDED`（书面裁定已登记），其余 19 项保持 `OPEN` |
-| 证据标签 | `CONFIRMED` / `PARTIALLY_CONFIRMED` / `NOT_FOUND` / `CONFLICTING` / `PROPOSED` / `DECISION_REQUIRED` / `DECIDED` |
-| 裁定依据 | 项目决策人 2026-11-17 书面任务书；详见 `DECISION_REGISTER.md` §2 |
+| 版本 | v1.3（2026-12-22 登记 IQ-11、IQ-12 的 Q2a/Q2c 子项、IQ-21 的 Owner 决定；不改变契约冻结或实现授权） |
+| 日期 | 2026-12-22 |
+| 来源 | `12_dsbit_business_api_integration_design/INTEGRATION_OPEN_QUESTIONS.md`（本次同步登记至 v1.4） |
+| 状态规则 | v1.0 时全部保持原始 `OPEN`；v1.1 将 IQ-01 / IQ-02 / IQ-13 标为 `DECIDED`；v1.3（2026-12-22）登记 IQ-11（Owner 决定 B）、IQ-21（Owner 决定 A）及 IQ-12 的 Q2a/Q2c 子项（IQ-12 整体仍部分登记、不得标 `CLOSED`）；Owner 决定状态与正式登记状态独立：Owner 决定状态 `OWNER_DECIDED`/`OPEN`，正式登记状态 `REGISTERED`/`NOT_REGISTERED`（须注明登记对象或子项范围），独立 Reviewer 验收均为 `PENDING`；其余 17 项未完全关闭（其中 IQ-12 仅 Q2a、Q2c 子项已登记、整体仍 `OPEN`，另 16 项仍 `OPEN`） |
+| 证据标签 | `CONFIRMED` / `PARTIALLY_CONFIRMED` / `NOT_FOUND` / `CONFLICTING` / `PROPOSED` / `DECISION_REQUIRED` / `DECIDED`（历史标签，仅等同 `OWNER_DECIDED`）/ `OWNER_DECIDED` / `REGISTERED` |
+| 裁定依据 | 项目决策人 2026-11-17 书面任务书；2026-12-22 Owner 决定 `wuxiaoxian`（`OWNER_DECISION_IQ11_IQ21_IQ12.md`）；详见 `DECISION_REGISTER.md` §2 |
 
 ---
 
@@ -26,8 +26,8 @@
 | IQ-08 | 证据公开范围与版权 | Phase 2 | `BLOCKER_PHASE2` | 客户法务/业务 | `PARTIALLY_CONFIRMED`（模型有字段，无公开 API） | 否，需法务评估 | — |
 | IQ-09 | 错误响应包最终形状 | Phase 0 | `BLOCKER_PHASE0` | Reviewer + Ds Bit | `CONFIRMED`（现有平台包形状） | 是 | — |
 | IQ-10 | API 域名与环境拓扑 | Phase 4 | `BLOCKER_PHASE4` | 运维 + 安全 | `PARTIALLY_CONFIRMED`（G0 域名存在，非生产） | 否，依赖部署方案 | IQ-22 |
-| IQ-11 | OAuth 客户端注册与密钥轮换责任人 | Phase 4 | `BLOCKER_PHASE4` | 安全 + 运维 | `NOT_FOUND`（无 OAuth） | 否，需组织决策 | IQ-21 |
-| IQ-12 | Token TTL 与限流配额 | Phase 1 | `BLOCKER_PHASE1` | Ds Bit + 运维 | `PROPOSED`（数值为设计建议） | 部分 | IQ-10 |
+| IQ-11 | OAuth 客户端注册与密钥轮换责任人 | Phase 4 | `BLOCKER_PHASE4` | 安全 + 运维 | `OWNER_DECIDED`（2026-12-22，B：Ds Bit 团队负责 OAuth 客户端注册与 `client_secret` 轮换；不含 JWT 签名密钥；轮换窗口/双活窗口/执行方式/审计/保管要求仍 `OPEN`）；`REGISTERED`（2026-12-22；对象：IQ-11）；独立 Reviewer 验收 `PENDING` | 已裁定（部分细节仍 OPEN） | IQ-21 |
+| IQ-12 | Token TTL 与限流配额 | Phase 1 | `BLOCKER_PHASE1` | Ds Bit + 运维 | Owner 决定状态：`OWNER_DECIDED`（仅 Q2a=300s、Q2c=≤TTL（300s）；其他子项 `OPEN`）；正式登记状态：仅 Q2a、Q2c 子项 `REGISTERED`（2026-12-22；IQ-12 整体仍为部分登记，限流配额、环境区分及 Q2b 继续 `OPEN`）；独立 Reviewer 验收 `PENDING` | 部分：仅 TTL 子项已登记；配额/环境区分待提交 | IQ-10（完整 IQ-12）；TTL 子项登记独立于 Q3a |
 | IQ-13 | 对接目标是旧站、新平台还是两者 | Phase 0 | `BLOCKER_PHASE0` | 项目决策人 | `DECIDED`（2026-11-17，新平台） | 已裁定 | — |
 | IQ-14 | 同步任务调度位置 | Phase 2 | `BLOCKER_PHASE2` | Morrishk 技术 | `PARTIALLY_CONFIRMED`（有 console，无 cron 定义） | 部分 | IQ-13（已裁） |
 | IQ-15 | 新表引擎与字符集 | Phase 0 | `BLOCKER_PHASE0` | 运维 + Morrishk 技术 | `CONFIRMED`（30 MyISAM + 1 InnoDB，utf8） | 是 | IQ-13（已裁） |
@@ -36,15 +36,20 @@
 | IQ-18 | URL/301 变更流程与保留期 | Phase 2 | `BLOCKER_PHASE2` | 客户业务 | `CONFIRMED`（URL 冻结，无 301 模块） | 是 | IQ-02、IQ-05 |
 | IQ-19 | 同步日志保留期 | Phase 2 | `NON_BLOCKING` | 运维 | `PROPOSED`（表为设计） | 部分 | IQ-14 |
 | IQ-20 | 是否开放 MPN 模糊查找 | Phase 1 | `BLOCKER_PHASE1` | 客户业务 | `PARTIALLY_CONFIRMED`（字段有，归一未对齐） | 部分 | IQ-01（已裁） |
-| IQ-21 | 是否允许非生产凭证 | Phase 0 | `BLOCKER_PHASE0` | 客户业务 + 安全 | `CONFIRMED`（当前仅静态桩） | 是 | — |
+| IQ-21 | 是否允许非生产凭证 | Phase 0 | `BLOCKER_PHASE0` | 客户业务 + 安全 | `OWNER_DECIDED`（2026-12-22，A：允许本地/预发非生产凭证，严格隔离，禁止指向生产数据；Owner 逐项接受三项附加限制；同一人兼任两角色，非独立双人交叉确认）；`REGISTERED`（2026-12-22；对象：IQ-21）；独立 Reviewer 验收 `PENDING` | 已裁定（不授权实际凭据操作） | — |
 | IQ-22 | 网络路径（公网/专线/IP 白名单） | Phase 4 | `BLOCKER_PHASE4` | 运维 + 安全 | `PARTIALLY_CONFIRMED`（G0 有白名单，生产拓扑未知） | 否，依赖部署位置 | IQ-10 |
 
-> `DECIDED` 仅表示已登记书面裁定，**不**表示独立 Reviewer 已验收，也**不**表示契约冻结或实现获批。
+> 责任方确认状态（2026-12-22）：
+> - IQ-11：`RESPONSIBLE_PARTY_CONFIRMED`（`wuxiaoxian` 兼任安全 + 运维，非独立双人交叉确认）。
+> - IQ-12：`RESPONSIBLE_PARTY_CONFIRMED_PARTIAL`（仅 Q2a、Q2c 子项已获确认，其他子项仍开放）。
+> - IQ-21：`RESPONSIBLE_PARTY_CONFIRMED`（`wuxiaoxian` 兼任客户业务负责人 + 安全，非独立双人交叉确认）。
+>
+> `DECIDED`（历史标签）仅等同 `OWNER_DECIDED`，**不**自动等同 `REGISTERED`；`REGISTERED` 仅表示已按授权写入正式登记文件，且必须注明登记对象或子项范围（IQ-12 仅 Q2a、Q2c 子项登记，整体仍为部分登记）。以上状态均**不**表示独立 Reviewer 已验收，也**不**表示契约冻结或实现获批。
+> 状态字段口径：责任方确认 `RESPONSIBLE_PARTY_CONFIRMED` / `RESPONSIBLE_PARTY_CONFIRMED_PARTIAL`；Owner 决定状态 `OWNER_DECIDED` / `OPEN`；正式登记状态 `REGISTERED` / `NOT_REGISTERED`；独立 Reviewer 验收 `PENDING`。
 > 「是否可提交裁定」指证据是否足以让决策人形成选择，不代表问题已经裁定，也不代表执行 Agent 可以代裁。
 
-> v1.2 索引：IQ-05 / IQ-09 / IQ-15 / IQ-21 的决策材料见
-> `IQ05_IQ09_IQ15_IQ21_DECISION_BRIEFS.md`（问题、证据、选项、影响、建议、空裁定记录）。
-> 该简报**不改变**四项的 `OPEN` 状态，也不构成裁定。
+> v1.2 索引（历史）：IQ-05 / IQ-09 / IQ-15 的决策材料见 `IQ05_IQ09_IQ15_IQ21_DECISION_BRIEFS.md`（其中 IQ-21 部分为已登记裁定的历史材料，问题、证据、选项、影响、建议、空裁定记录）。
+> 该简报不改变 IQ-05 / IQ-09 / IQ-15 的 `OPEN` 状态；IQ-21 已按 2026-12-22 Owner 决定登记（见 §2.3）。
 
 ---
 
@@ -105,9 +110,16 @@ Phase 0 阻断项共 7 个：IQ-01、IQ-02、IQ-05、IQ-09、IQ-13、IQ-15、IQ-
 ### IQ-21 是否允许非生产凭证
 
 - **已确认：** Ds Bit 当前无 OAuth2 实现；`serve_b2b.py` 是静态桩，`/oauth/token` 返回固定标记且不校验凭据；生产凭证明确禁止在本设计范围内创建。
-- **未决：** 允许本地/预发非生产凭证（A）、只允许静态桩（B）、只允许预发（C）。
+- **原未决：** 允许本地/预发非生产凭证（A）、只允许静态桩（B）、只允许预发（C）。
 - **证据：** `workbench/b2b/serve_b2b.py:34-37,189-224`。
-- **状态：** `OPEN` / `DECISION_REQUIRED`。
+- **责任方确认（2026-12-22）：** `wuxiaoxian` 兼任客户业务负责人 + 安全两角色，确认政策方向 A；如实标注为兼任确认，**非独立双人交叉确认**；状态 `RESPONSIBLE_PARTY_CONFIRMED`；确认稿 SHA256 `830de209e9103fdc85239949699bf24f03f77d45ae3309a4c4671b5326c65f73`。
+- **Owner 决定（2026-12-22，`wuxiaoxian`）：** 接受 **A**（允许本地/预发非生产凭证，严格隔离，禁止指向生产数据），并逐项接受全部三项附加限制：
+  1. 仅使用非生产域名和非生产数据；
+  2. `client_secret` 不进入 Git、文档或提交历史；
+  3. 测试结束后撤销凭证。
+- **操作授权边界（Owner 接受）：** 仅政策方向，不授权凭据签发/创建/存储/分发/使用，不授权 OAuth/AS 实施或部署；具体凭据操作仍须取得对应的单独授权。
+- **状态：** Owner 决定 `OWNER_DECIDED`；正式登记 `REGISTERED`（对象：IQ-21）；独立 Reviewer 验收 `PENDING`。详见 `DECISION_REGISTER.md` §2.6 与 `OWNER_DECISION_IQ11_IQ21_IQ12.md`。
+- **不在裁定内：** 生产凭证、生产数据访问、实际凭据操作、OAuth/AS 实施、JWT 验签或认证存储均未获授权。
 
 ---
 
@@ -148,20 +160,21 @@ Phase 0 阻断项共 7 个：IQ-01、IQ-02、IQ-05、IQ-09、IQ-13、IQ-15、IQ-
 
 | 门槛 | 状态 |
 |---|---|
-| Phase 0 问题裁定 | 3 / 7（IQ-01、IQ-02、IQ-13 已登记；IQ-05、IQ-09、IQ-15、IQ-21 未裁） |
+| Phase 0 问题裁定 | 4 / 7（IQ-01、IQ-02、IQ-13、IQ-21 已登记；IQ-05、IQ-09、IQ-15 未裁） |
 | 权威分支确定 | 否 |
 | 证据基线重新核验 | 已完成（绑定 HEAD 600439a，待分支裁定） |
 | 冻结记录 | 无 |
 
-**契约冻结：NO。实现：仅限本轮任务书明确授权的 Phase 1 UI/Mock；生产实现：NO。**
+**契约冻结：NO。实现：仅限历史任务书明确授权的 Phase 1 UI/Mock；生产实现：NO；本次 2026-12-22 登记不产生任何新实现、凭据或部署授权。**
 
 > v1.1 说明：第 1 批（IQ-13 + IQ-01）与第 2 批（IQ-02）已由项目决策人 2026-11-17 书面裁定登记；本表 §3 的排序保留为历史分析，不再表示这些项仍待裁。
+> v1.3 说明（2026-12-22）：IQ-11（B）、IQ-21（A + 三项附加限制）及 IQ-12 的 Q2a/Q2c 子项已按 Owner 决定 `wuxiaoxian` 正式登记；IQ-21 已不计入剩余未裁项，IQ-05 / IQ-09 / IQ-15 仍为 `OPEN`。独立 Reviewer 验收均保持 `PENDING`。
 
 ---
 
 ## 5. 与原始台账的一致性
 
-- 本文件未修改 `INTEGRATION_OPEN_QUESTIONS.md`。
+- 本文件于 v1.3（2026-12-22）同步修改了 `INTEGRATION_OPEN_QUESTIONS.md`（升至 v1.4），两者对 IQ-11、IQ-12（部分）、IQ-21 的状态口径一致。
 - 所有 IQ 编号、标题、目标阶段、阻断级别、决策人均取自原文档 §0 总览。
-- 本文件新增的「证据状态」「是否可提交裁定」「关键依赖」为调查结论，不改变原问题的 `OPEN` 状态。
-- 原文档中的「建议」仍为设计建议，本文件不将其升级为决策。
+- 本文件新增的「证据状态」「是否可提交裁定」「关键依赖」为调查结论；v1.3 后仅以正式登记状态更新 IQ-11、IQ-12 的 Q2a/Q2c 子项、IQ-21，其余问题状态不变。
+- 原文档中的「建议」仍为设计建议，本文件不将其升级为决策；`REGISTERED` 亦不等同独立 Reviewer 验收完成、契约冻结或实现授权。

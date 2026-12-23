@@ -3,11 +3,11 @@
 | 项 | 值 |
 |---|---|
 | 文档编号 | MRH-DSBIT-INT-001-OQ |
-| 版本 | v1.3（同步主文档；回填 IQ-01 / IQ-02 / IQ-13 书面裁定） |
-| 日期 | 2026-11-17 |
-| 关联文档 | `Ds Bit ↔ Morrishk Business API Integration Design v1.md`（主文档 v1.3）；`API_CONTRACT_EXAMPLES.md` |
-| 状态 | IQ-01 / IQ-02 / IQ-13 已 `DECIDED`；其余 19 项 `OPEN`；本文档仍**不做**单方裁定，只登记问题、证据、选项、建议与已收到的书面裁定 |
-| 裁定依据 | 项目决策人 2026-11-17 书面任务书；证据基线 `main@7713765` |
+| 版本 | v1.4（2026-12-22 同步正式登记：IQ-11、IQ-12 的 Q2a/Q2c 子项、IQ-21） |
+| 日期 | 2026-12-22 |
+| 关联文档 | `Ds Bit ↔ Morrishk Business API Integration Design v1.md`（主文档 v1.3）；`API_CONTRACT_EXAMPLES.md`；`../14_phase0_authority_adjudication/OWNER_DECISION_IQ11_IQ21_IQ12.md` |
+| 状态 | IQ-01 / IQ-02 / IQ-13 / IQ-11 / IQ-21 已正式 `REGISTERED`；IQ-12 仅 Q2a、Q2c 子项已登记、整体仍部分登记（不得标 `CLOSED`）；其余 16 项仍 `OPEN`（合计 17 项未完全关闭，含 IQ-12）；独立 Reviewer 验收均 `PENDING`；本文档仍**不做**单方裁定，只登记问题、证据、选项、建议与已收到的书面裁定 |
+| 裁定依据 | 项目决策人 2026-11-17 书面任务书；2026-12-22 Owner 决定 `wuxiaoxian`；证据基线 `main@7713765` / 登记基线 `77fe37499b9f867fcad1551f0516c8f2c10ea125` |
 
 > **使用规则**
 >
@@ -23,9 +23,19 @@
 > 5. 本文档引用的现状事实均可在主文档 §2 的路径处复核；本文档不新增未经验证的事实。
 >
 > **v1.3 状态说明（2026-11-17）：** IQ-01、IQ-02、IQ-13 已收到项目决策人书面裁定并登记；
-> 三者的「裁定记录」表已填写。其余 19 项仍为 `OPEN`。`DECIDED` 不等于契约冻结，
+> 三者的「裁定记录」表已填写。`DECIDED` 不等于契约冻结，
 > 也不等于独立 Reviewer 验收完成。已裁定项中未固定的技术细节（如 `MpnNormalizer` 规则版本、
 > `product_business_key` 哈希格式）仍须在实现前以设计评审冻结。
+
+> **v1.4 状态说明（2026-12-22）：** 依据 Owner `wuxiaoxian` 2026-12-22 决定（`OWNER_DECISION_IQ11_IQ21_IQ12.md`），
+> IQ-11（B，仅 OAuth 客户端注册与 `client_secret` 轮换；不含 JWT 签名密钥；其余细节仍 `OPEN`）与
+> IQ-21（A，允许本地/预发非生产凭证，严格隔离，禁止指向生产数据；三项附加限制全部接受；兼任确认，非独立双人交叉确认）
+> 已正式 `REGISTERED`（登记对象分别为 IQ-11、IQ-21）；IQ-12 仅 Q2a（Access Token TTL=300s）、Q2c（禁用或撤销后失效时限 ≤ TTL 300s）
+> 子项 `REGISTERED`，IQ-12 整体仍部分登记、**不得标 `CLOSED`**，限流配额、环境区分及 Q2b 继续 `OPEN`。
+> 四类状态独立记录：责任方确认（`RESPONSIBLE_PARTY_CONFIRMED` / `RESPONSIBLE_PARTY_CONFIRMED_PARTIAL`）、
+> Owner 决定（`OWNER_DECIDED` / `OPEN`）、正式登记（`REGISTERED` / `NOT_REGISTERED`，须注明对象或子项范围）、
+> 独立 Reviewer 验收（均为 `PENDING`）。旧标签 `DECIDED` 仅等同 `OWNER_DECIDED`，**不**自动等同 `REGISTERED`，
+> 也**不**等同已签署、独立验收完成、契约冻结或实现授权。本次登记不构成凭据操作、OAuth/AS、JWT 验签、密钥管理或部署授权。
 
 ---
 
@@ -43,8 +53,8 @@
 | IQ-08 | 证据公开范围与版权 | Phase 2 | `BLOCKER_PHASE2` | 客户法务/业务负责人 | `OPEN` |
 | IQ-09 | 错误响应包最终形状 | Phase 0 | `BLOCKER_PHASE0` | Reviewer + Ds Bit 负责人 | `OPEN` |
 | IQ-10 | API 域名与环境拓扑 | Phase 4 | `BLOCKER_PHASE4` | 运维 + 安全 | `OPEN` |
-| IQ-11 | OAuth 客户端注册与密钥轮换责任人 | Phase 4 | `BLOCKER_PHASE4` | 安全 + 运维 | `OPEN` |
-| IQ-12 | Token TTL 与限流配额 | Phase 1 | `BLOCKER_PHASE1` | Ds Bit 负责人 + 运维 | `OPEN` |
+| IQ-11 | OAuth 客户端注册与密钥轮换责任人 | Phase 4 | `BLOCKER_PHASE4` | 安全 + 运维 | `OWNER_DECIDED`（2026-12-22，B：Ds Bit 负责 OAuth 客户端注册与 `client_secret` 轮换；不含 JWT 签名密钥；其余细节仍 `OPEN`）；`REGISTERED`（对象：IQ-11）；Reviewer `PENDING` |
+| IQ-12 | Token TTL 与限流配额 | Phase 1 | `BLOCKER_PHASE1` | Ds Bit 负责人 + 运维 | 仅 Q2a、Q2c 子项 `OWNER_DECIDED` 且 `REGISTERED`（2026-12-22；整体仍部分登记、不得 `CLOSED`；限流配额、环境区分及 Q2b `OPEN`）；Reviewer `PENDING` |
 | IQ-13 | 对接目标是旧站、新平台还是两者 | Phase 0 | `BLOCKER_PHASE0` | 项目决策人 | `DECIDED`（新平台） |
 | IQ-14 | 同步任务调度位置 | Phase 2 | `BLOCKER_PHASE2` | Morrishk 技术负责人 | `OPEN` |
 | IQ-15 | 新表引擎与字符集 | Phase 0 | `BLOCKER_PHASE0` | 运维 + Morrishk 技术负责人 | `OPEN` |
@@ -53,10 +63,10 @@
 | IQ-18 | URL/301 变更流程与保留期 | Phase 2 | `BLOCKER_PHASE2` | 客户业务负责人 | `OPEN` |
 | IQ-19 | 同步日志保留期 | Phase 2 | `NON_BLOCKING` | 运维 | `OPEN` |
 | IQ-20 | 是否开放 MPN 模糊查找 | Phase 1 | `BLOCKER_PHASE1` | 客户业务负责人 | `OPEN` |
-| IQ-21 | 是否允许非生产凭证 | Phase 0 | `BLOCKER_PHASE0` | 客户业务负责人 + 安全 | `OPEN` |
+| IQ-21 | 是否允许非生产凭证 | Phase 0 | `BLOCKER_PHASE0` | 客户业务负责人 + 安全 | `OWNER_DECIDED`（2026-12-22，A + 三项附加限制；兼任确认，非独立双人交叉确认）；`REGISTERED`（对象：IQ-21）；Reviewer `PENDING` |
 | IQ-22 | 网络路径（公网/专线/IP 白名单） | Phase 4 | `BLOCKER_PHASE4` | 运维 + 安全 | `OPEN` |
 
-> `DECIDED` 表示已收到并登记书面裁定，不代表独立 Reviewer 验收完成，也不代表契约冻结。
+> `DECIDED`（历史标签）仅等同 `OWNER_DECIDED`，不代表 `REGISTERED`，不代表独立 Reviewer 验收完成，也不代表契约冻结或实现授权；`REGISTERED` 必须注明登记对象或子项范围（IQ-12 仅 Q2a、Q2c 子项）。
 
 ---
 
@@ -497,7 +507,7 @@ OAuth2 端点、证书、网络策略、监控。
 | 选项 | 内容 |
 |---|---|
 | A | 安全团队注册与轮换，运维执行，双活 24h |
-| B | Ds Bit 团队全权负责 |
+| B | Ds Bit 团队负责 OAuth 客户端注册与 `client_secret` 轮换（不含 JWT 签名密钥管理；轮换细节见裁定记录仍 `OPEN`） |
 | C | 客户 IT 负责，双方共管 |
 
 **建议**
@@ -508,11 +518,13 @@ A。注册与轮换必须留审计记录；secret 只存哈希，不入 Git、�
 
 Phase 4 上线、安全审计、故障恢复。
 
-**裁定记录**（待填）
+**裁定记录**
 
 | 日期 | 决策人 | 结论 | 备注 |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-12-22 | `wuxiaoxian`（安全 + 运维，兼任两角色） | **B**：Ds Bit 团队负责 OAuth 客户端注册与 `client_secret` 轮换 | 责任方确认 `RESPONSIBLE_PARTY_CONFIRMED`（2026-12-22；`wuxiaoxian` 兼任安全 + 运维，非独立双人交叉确认；确认稿 SHA256 `422ffc67c2210a001898e740bce4c9ffca483cb743c0c66f6dd9b7104b17dd0c`）。责任范围仅限 OAuth 客户端注册与 `client_secret` 轮换；**不含 JWT 签名密钥管理**；轮换窗口、双活窗口、执行方式、审计记录、凭据保管要求继续保持 `OPEN`；**不授权**实际凭据操作。依据：`OWNER_DECISION_IQ11_IQ21_IQ12.md`。 |
+
+> 状态独立记录（2026-12-22）：责任方确认 `RESPONSIBLE_PARTY_CONFIRMED`；Owner 决定 `OWNER_DECIDED`；正式登记 `REGISTERED`（登记对象：IQ-11；已写入本文件）；独立 Reviewer 验收 `PENDING`。本次登记不扩大至 JWT 签名密钥、Q8、Q10d 或任何凭据操作。
 
 ---
 
@@ -548,11 +560,15 @@ C：prod 用 A，staging 用 B 以便全量演练；首同步允许临时提高�
 
 `DsBitClient` 缓存策略、同步脚本节流、监控告警。
 
-**裁定记录**（待填）
+**裁定记录**
 
 | 日期 | 决策人 | 结论 | 备注 |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-12-22 | `wuxiaoxian`（Owner；Ds Bit 负责人 + 运维） | 将 **`Q2a`（Access Token TTL = 300s）** 与 **`Q2c`（禁用或撤销后失效时限 ≤ TTL 300s）** 子项纳入正式登记 | 责任方确认状态 `RESPONSIBLE_PARTY_CONFIRMED_PARTIAL`（仅 Q2a、Q2c 子项已获责任方确认，其他子项仍开放；确认稿 SHA256 `44bfceeb4d34ec779e754e919199af7ad4838a629a7c89463a5eab6a0aed3d0c`）。仅 Q2a、Q2c 子项：Owner 决定 `OWNER_DECIDED`，正式登记仅 Q2a、Q2c 子项 `REGISTERED`；**IQ-12 整体仍为部分登记，不得标 `CLOSED`**。限流配额、环境区分及 `Q2b` refresh token 继续 `OPEN`。Q2a 的 Access Token TTL 不适用于 `client_secret`。Q2c 的 JWT 自然过期（“依靠 JWT 300s 自然过期、不需要撤销名单 S4”）**仅作为条件性历史实现假设**保留，待 `Q3a` / `Q10d` 架构决策衔接，不表示 JWT 架构、`Q10c` issuer、`Q10d` 验签方式/参数或 `Q8c` 验签实现已获批。依据：`OWNER_DECISION_IQ11_IQ21_IQ12.md` 及 2026-12-12 既有 Owner 决定。 |
+
+> 状态独立记录（2026-12-22）：责任方确认 `RESPONSIBLE_PARTY_CONFIRMED_PARTIAL`（仅 Q2a、Q2c）；Owner 决定：Q2a、Q2c 子项 `OWNER_DECIDED`，其他子项与完整 IQ-12 仍 `OPEN`；正式登记：**仅 Q2a、Q2c 子项 `REGISTERED`**（登记对象范围：IQ-12 的 Q2a、Q2c 子项；已写入本文件），IQ-12 整体仍部分登记；独立 Reviewer 验收 `PENDING`。
+>
+> 不纳入 IQ-12 本子项登记的相邻事项：`Q2b refresh token` 仍 `OPEN`；限流配额与是否按环境区分仍 `OPEN`；若以后要求失效时限短于 300s，需重新裁定并补撤销名单存储（S4）。上述内容不改变 `Q3a = D（暂缓）`、`Q10c = OPEN`、`Q10d = OPEN`、`Q5` 无认证存储授权、`Q8c` 无 JWT 验签授权。
 
 ---
 
@@ -915,11 +931,13 @@ A，但必须满足：非生产域名、非生产数据、secret 不进入 Git�
 
 Phase 1/2 测试方案、安全审计。
 
-**裁定记录**（待填）
+**裁定记录**
 
 | 日期 | 决策人 | 结论 | 备注 |
 |---|---|---|---|
-| — | — | — | — |
+| 2026-12-22 | `wuxiaoxian`（客户业务负责人 + 安全，兼任两角色） | **A**：允许本地/预发非生产凭证，严格隔离，禁止指向生产数据；Owner 逐项接受全部三项附加限制：① 仅使用非生产域名和非生产数据；② `client_secret` 不进入 Git、文档或提交历史；③ 测试结束后撤销凭证。操作授权边界：仅政策方向，不授权凭据签发/创建/存储/分发/使用、OAuth/AS 实施或部署。 | 责任方确认 `RESPONSIBLE_PARTY_CONFIRMED`（2026-12-22；责任方政策方向为 A；`wuxiaoxian` 同一人兼任客户业务负责人与安全，如实标注为**兼任确认，非独立双人交叉确认**；确认稿 SHA256 `830de209e9103fdc85239949699bf24f03f77d45ae3309a4c4671b5326c65f73`）。具体凭据操作仍须取得对应的单独授权；不构成部署、生产数据访问或生产授权。依据：`OWNER_DECISION_IQ11_IQ21_IQ12.md`。 |
+
+> 状态独立记录（2026-12-22）：责任方确认 `RESPONSIBLE_PARTY_CONFIRMED`；Owner 决定 `OWNER_DECIDED`；正式登记 `REGISTERED`（登记对象：IQ-21；已写入本文件）；独立 Reviewer 验收 `PENDING`。Owner 已逐项接受三项附加限制，不再处于“待确认”状态；但本次登记不授权实际凭据操作或任何实现/部署。
 
 ---
 
@@ -973,5 +991,9 @@ Phase 4 部署、网络配置、监控。
 | IQ-01 | 2026-11-17 | 项目决策人 | 废弃 `doc-id` 跨系统主键；采用 `MPN + Brand`，唯一键 `(mpn_norm, brand_norm)`；强制版本化 `MpnNormalizer` | 主文档 §6.2/6.2.1/6.3/6.8/9.4.2；API 示例；Phase 1 Mock |
 | IQ-02 | 2026-11-17 | 项目决策人 | 业务导航分类与技术参数分类硬隔离；技术参数分类归 Ds Bit；PM 提供首个真实种子；Fixture 标记 `DEMO_FIXTURE` | 主文档 §7.1.1/7.1.2；分类 API；Phase 1 UI |
 | IQ-13 | 2026-11-17 | 项目决策人 | 目标系统为 Morrishk 新平台业务数据库；旧站不再作为目标；自增 ID 不作跨系统身份 | 主文档 §6.8/7.8.4/9.4.2；同步范围 |
+| IQ-11 | 2026-12-22 | `wuxiaoxian` | B：Ds Bit 团队负责 OAuth 客户端注册与 `client_secret` 轮换；不含 JWT 签名密钥；轮换窗口/双活窗口/执行方式/审计/保管要求仍 `OPEN`；不授权实际凭据操作 | 本节 §IQ-11；Q8/Q10d 边界不变；正式登记对象：IQ-11 |
+| IQ-12 | 2026-12-22 | `wuxiaoxian` | 仅 Q2a（Access Token TTL=300s）、Q2c（禁用或撤销后失效时限 ≤ TTL 300s）子项登记；JWT 自然过期/不引入 S4 为条件性历史实现假设；限流配额/环境区分/Q2b `OPEN`；整体不得 `CLOSED` | 本节 §IQ-12；正式登记范围仅 Q2a、Q2c 子项；`DsBitClient` 缓存策略/限流仍待后续 |
+| IQ-21 | 2026-12-22 | `wuxiaoxian` | A（非生产凭证，严格隔离，禁止指向生产数据）；Owner 逐项接受三项附加限制（非生产域名/数据、`client_secret` 不入 Git/文档/提交历史、测试后撤销）；操作授权边界仅政策方向，不授权凭据操作、OAuth/AS 实施或部署；兼任确认，非独立双人交叉确认 | 本节 §IQ-21；正式登记对象：IQ-21；不授权生产凭证/实际凭据操作 |
 
 > 未写入本表的"口头同意"不视为裁定。
+> `REGISTERED` 表示已按 Owner 授权写入正式登记文件，必须注明登记对象或子项范围；不等于独立 Reviewer 验收完成、契约冻结或实现授权。独立 Reviewer 验收均保持 `PENDING`。
