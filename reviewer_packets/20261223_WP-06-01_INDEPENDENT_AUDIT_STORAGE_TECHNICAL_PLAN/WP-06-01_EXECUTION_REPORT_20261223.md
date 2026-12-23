@@ -4,7 +4,8 @@
 - **执行日期：** 2026-12-23
 - **执行范围：** 仅文本方案、资源需求清单、Reviewer 映射表及本执行报告编制
 - **执行状态：** `EXECUTION_STATUS: COMPLETED`
-- **方案状态：** `DRAFT_FOR_INDEPENDENT_REVIEWER_REVIEW`（尚未提交独立 Reviewer 定点复核，不代表通过）
+- **方案版本：** v1.1 修订草案（按独立 Reviewer 对基线 commit `39ed0d706b418e03c84cd857f7f09335a224fe05` 的 R-01、R-02 意见修订）
+- **方案状态：** `DRAFT_FOR_INDEPENDENT_REVIEWER_REVIEW`（待再次提交独立 Reviewer 定点复核，不代表通过）
 - **`WP-06-01` 状态：** `NOT_APPROVED`
 - **资源/实施状态：** `OWNER_RESOURCE_APPROVAL: NOT_GRANTED`；`EXTERNAL_RESOURCE_PROVISIONING: NOT_AUTHORIZED`；`OWNER_IMPLEMENTATION_AUTHORIZATION: NOT_GRANTED`
 
@@ -29,7 +30,7 @@
 
 | 文件 | 说明 | 字节数 | SHA-256 |
 |---|---|---:|---|
-| `WP-06-01_INDEPENDENT_AUDIT_STORAGE_TECHNICAL_PLAN_20261223.md` | 独立审计存储技术方案、资源需求与费用/配额清单、Reviewer 定点复核映射表、风险与 TBD 清单 | 51,402 | `106f9f1c9a4b9133209d63974a907ef97f69f3b06cc4e4647a099add23d1b0e1` |
+| `WP-06-01_INDEPENDENT_AUDIT_STORAGE_TECHNICAL_PLAN_20261223.md` | 独立审计存储技术方案（v1.1，含 R-01/R-02 修订）、资源需求与费用/配额清单、Reviewer 定点复核映射表、风险与 TBD 清单 | 71,523 | `60125760f0ca0bea26a4b60a02ab23d40c126d90b2a1f537f8aefed58c21ff53` |
 | `WP-06-01_EXECUTION_REPORT_20261223.md` | 本执行报告 | 见交付回执与 `WP-06-01_SHA256SUMS.txt` | 见交付回执与 `WP-06-01_SHA256SUMS.txt` |
 | `WP-06-01_SHA256SUMS.txt` | 交付文件字节数与 SHA-256 清单（在上述两文件完成后生成） | 见交付回执 | 见交付回执 |
 
@@ -64,18 +65,28 @@
 
 详见技术方案 §10：
 
-- 高风险/未验证项：供应商合规对象锁/WORM 能力（`TBD-02`）、原子条件创建/一致快照能力（`TBD-03`）、实际保留期（`TBD-04`）、审计量与峰值（`TBD-05`）、费用与配额（`TBD-06`/`TBD-07`）；
-- 结构性残余风险：应用 VM root 可在提交前伪造/抑制审计事件（需由 `WP-06-02`/`WP-06-03` 与 fail-closed 缓解）；云/平台超级管理员仍具有最终控制能力（需组织护栏、独立日志归档与披露）；
+- 高风险/未验证项：供应商合规对象锁/WORM 能力（`TBD-02`）、ACC 强一致事务日志/唯一约束/leader fencing/一致快照能力（`TBD-03`）、实际保留期（`TBD-04`）、审计量与峰值（`TBD-05`）、费用与配额（`TBD-06`/`TBD-07`）；
+- 结构性残余风险：应用 VM root 可在提交前伪造/抑制审计事件（需由 `WP-06-02`/`WP-06-03` 与 fail-closed 缓解）；云/平台超级管理员仍具有最终控制能力（需组织护栏、独立日志归档与披露）；ACC 高可用/事务日志/fencing 失效风险（`RK-12`）；
 - 资源批准与实施授权均未取得，方案需经独立 Reviewer 定点复核后，由 Owner 分别决定资源审批与后续实施授权。
 
-## 6. 偏差与结论
+## 6. 修订记录（v1.1，按 R-01、R-02）
+
+- **原始审查基线：** commit `39ed0d706b418e03c84cd857f7f09335a224fe05` 保留在 Git 历史作为原始审查基线，不 amend/force；其独立复核完整性/字节/提交追溯通过，技术方案结论为 `CHANGES_REQUIRED`，仅 R-01、R-02 为阻断项。
+- **R-01 修订：** 新增审计提交协调器 ACC 作为唯一闭合仲裁点；正常 `append_terminal` 与恢复 `create_recovery_closure` 必须竞争同一 `original_pre_seq` 唯一闭合记录；补充胜出/失败/幂等重试/超时/冲突/恢复资格规则；明确失败终态提案进入冲突记录或 `orphan_terminal/`（`effective=false`），不计入有效事件流与 `pre` 闭环配对。
+- **R-02 修订：** 明确采用单一提交协调者 ACC（唯一活跃 leader + fencing token + 强一致持久化事务日志）；定义 T0 意图、对象持久化、T1 线性化提交、成功返回流程；明确未决 `INTENT` 恢复及 `COMMIT_ABORTED` 占号；所有提交经事务日志串行化避免提交链分叉；`closures/`、`conflicts/`、`CONTROL_ABORT` 纳入同一全局 `seq` 与提交清单；补充快照/高水位与孤立对象处理。
+- **配套更新：** 更新 §8 验证方法、§9 比较、§10 风险/TBD、§11 资源清单（ACC 高可用、事务日志与闭合索引、日志归档）及 §12 映射表。
+- **未改变：** `WP-06-01: NOT_APPROVED`；未执行任何测试、环境访问、资源开通或代码修改；文档复核通过不代表 Object Lock、独立日志归档或 fail-closed 已实际验证。
+
+## 7. 偏差与结论
 
 - **偏差：** 无超出文本编制范围的执行；未发现工单与已读取依据之间的实质冲突。工单正文状态字段与任务说明中的 Owner 接受状态不同步的问题已如实披露，未修改原文件。
-- **完成结论：** 文本交付物已完成，可提交独立 Reviewer 定点复核；本报告不构成 `WP-06-01: APPROVED`、资源批准或实施授权。
+- **完成结论：** v1.1 文本修订已完成，可提交独立 Reviewer 再次定点复核；本报告不构成 `WP-06-01: APPROVED`、资源批准或实施授权。
 
 ```text
 EXECUTION_STATUS: COMPLETED
 WP-06-01_TECHNICAL_PLAN: DRAFT_FOR_INDEPENDENT_REVIEWER_REVIEW
+TECHNICAL_PLAN_REVIEW_BASELINE: CHANGES_REQUIRED (R-01, R-02)
+R-01_R-02_REVISION: APPLIED
 WP-06-01: NOT_APPROVED
 OWNER_RESOURCE_APPROVAL: NOT_GRANTED
 EXTERNAL_RESOURCE_PROVISIONING: NOT_AUTHORIZED
