@@ -1,0 +1,15 @@
+G2 fail-closed policy / authentication component failure tests at 2026-12-23T15:11:39+08:00
+request=client-admin GET /admin/clients
+baseline http=200 body=[]
+policy_missing http=503 body={"error":"policy_unavailable","request_id":"55c6cfb757380f91"}
+after_policy_restore http=200 body=[]
+policy_invalid_json http=503 body={"error":"policy_unavailable","request_id":"a56d15ab942bf51b"}
+after_invalid_policy_restore http=200 body=[]
+crl_invalid exit=35 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+http=000 body= proxy_log_last=2026/12/23 15:11:40 http: TLS handshake error from 127.0.0.1:38030: client CRL unavailable or invalid: invalid CRL PEM
+after_invalid_crl_restore http=200 body=[]
+crl_missing exit=35 curl: (35) error:0A000438:SSL routines::tlsv1 alert internal error
+http=000 body= proxy_log_last=2026/12/23 15:11:40 http: TLS handshake error from 127.0.0.1:38044: client CRL unavailable or invalid: open /etc/odq3a04/proxy/client-crl.pem: no such file or directory
+after_missing_crl_restore http=200 body=[]
+--- expected ---
+policy missing/invalid: 503 policy_unavailable (no backend call). CRL invalid/missing: TLS handshake fails closed and valid requests fail; restoring policy/CRL recovers 200. All tests are in-process/runtime, no restart used to mask failures.

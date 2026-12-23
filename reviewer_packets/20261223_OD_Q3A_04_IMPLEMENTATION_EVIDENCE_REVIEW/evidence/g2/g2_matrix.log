@@ -1,16 +1,27 @@
-CASE=client-admin-list ROLE=client-admin METHOD=GET PATH=/admin/clients HTTP=200 BODY=[]
-CASE=client-admin-keys ROLE=client-admin METHOD=GET PATH=/admin/keys/hydra.openid.id-token HTTP=403 BODY={"error":"client-admin route or method not allowed","request_id":"f2b6a8dd3209200e"}
-CASE=monitor-version ROLE=monitor-reader METHOD=GET PATH=/version HTTP=200 BODY={"version":"v2.3.0"}
-CASE=monitor-clients ROLE=monitor-reader METHOD=GET PATH=/admin/clients HTTP=403 BODY={"error":"monitor role cannot access admin resources","request_id":"79efb1e59895c0d8"}
-CASE=monitor-keys ROLE=monitor-reader METHOD=GET PATH=/admin/keys/hydra.openid.id-token HTTP=403 BODY={"error":"monitor role cannot access admin resources","request_id":"079b0d175398cca7"}
-CASE=header-spoof ROLE=monitor-reader METHOD=GET PATH=/admin/keys/hydra.openid.id-token HTTP=403 BODY={"error":"monitor role cannot access admin resources","request_id":"47cede5d96a3adaa"}
-CASE=keycust-get ROLE=key-custodian METHOD=GET PATH=/admin/keys/hydra.openid.id-token HTTP=403 BODY={"error":"key-custodian only allows POST /admin/keys/{set}","request_id":"b9de1d8ac6999232"}
-CASE=keycust-delete ROLE=key-custodian METHOD=DELETE PATH=/admin/keys/hydra.openid.id-token/odq3a04-test-key-001 HTTP=403 BODY={"error":"key-custodian only allows POST /admin/keys/{set}","request_id":"dfb230814608818c"}
-CASE=unknown ROLE=unknown-role METHOD=GET PATH=/version HTTP=403 BODY={"error":"unknown role","request_id":"8b2a05edb9180cb3"}
-CASE=break-glass ROLE=break-glass METHOD=GET PATH=/version HTTP=403 BODY={"error":"break-glass disabled in lab default policy","request_id":"5313661793826e00"}
-CASE=path-dotdot ROLE=monitor-reader METHOD=GET PATH=/admin/keys/../keys/hydra.openid.id-token HTTP=400 BODY={"error":"invalid_path","request_id":"929c17f309f9c4a1"}
-CASE=path-encoded ROLE=monitor-reader METHOD=GET PATH=/admin/keys/%2e%2e/keys/hydra.openid.id-token HTTP=400 BODY={"error":"invalid_path","request_id":"6a8052db4d9f822d"}
-CASE=path-doubleslash ROLE=monitor-reader METHOD=GET PATH=//admin/keys/hydra.openid.id-token HTTP=400 BODY={"error":"invalid_path","request_id":"f998e0227146c52f"}
-CASE=path-query ROLE=monitor-reader METHOD=GET PATH=/admin/keys/hydra.openid.id-token?x=1 HTTP=400 BODY={"error":"invalid_path","request_id":"87191f6dafed6642"}
-CASE=path-semicolon ROLE=monitor-reader METHOD=GET PATH=/admin/keys/hydra.openid.id-token;foo HTTP=400 BODY={"error":"invalid_path","request_id":"17b72563b59d9eb4"}
-CASE=direct-public METHOD=GET PATH=http://127.0.0.1:4444/admin/keys/hydra.openid.id-token HTTP=404 BODY=404 page not found
+G2 RBAC and path validation matrix at 2026-12-23T15:11:40+08:00
+each request uses verified client certificate identity; no relying on caller headers
+case=monitor_version cert=monitor-reader method=GET path=/version ticket=NONE exit=0 http=200 body={"version":"v2.3.0"} 
+case=monitor_health_alive cert=monitor-reader method=GET path=/health/alive ticket=NONE exit=0 http=200 body={"status":"ok"} 
+case=monitor_admin_clients_denied cert=monitor-reader method=GET path=/admin/clients ticket=NONE exit=0 http=403 body={"error":"policy default deny: no matching rule","request_id":"1c17eaa130346a5d"} 
+case=client_admin_clients_allowed cert=client-admin method=GET path=/admin/clients ticket=NONE exit=0 http=200 body=[] 
+case=client_admin_keys_denied cert=client-admin method=GET path=/admin/keys/hydra.openid.id-token ticket=NONE exit=0 http=403 body={"error":"policy default deny: no matching rule","request_id":"05412347bc7741c4"} 
+case=client_admin_unknown_route_denied cert=client-admin method=GET path=/admin/unknown ticket=NONE exit=0 http=403 body={"error":"policy default deny: no matching rule","request_id":"fa77c6ec9f774517"} 
+case=custodian_get_keys_denied cert=key-custodian method=GET path=/admin/keys/hydra.openid.id-token ticket=NONE exit=0 http=403 body={"error":"policy default deny: no matching rule","request_id":"78e6a7c645cdef6e"} 
+case=custodian_create_key_allowed cert=key-custodian method=POST path=/admin/keys/hydra.openid.id-token ticket=NONE exit=0 http=201 body={"keys":[{"alg":"RS256","e":"AQAB","kid":"odq3a04-g2-rbac-001","kty":"RSA","n":"xAOEeTaKSONpoJkOGk8h8AXOEYp_8xGS-KSGlvrjnNLIS_AgXtL520G3ZgJ1_ekaR1RnSJ8Ap9zOQz9OD55Gk-b9wlsktdw_7ejBbRs6zBfy-8f0Vj0m_pXj
+case=deletion_no_ticket_denied cert=key-deletion-operator method=DELETE path=/admin/keys/hydra.openid.id-token/odq3a04-g2-rbac-001 ticket=NONE exit=0 http=403 body={"error":"missing or invalid X-Change-Ticket","request_id":"22a2ea1bff2518b9"} 
+case=deletion_invalid_ticket_denied cert=key-deletion-operator method=DELETE path=/admin/keys/hydra.openid.id-token/odq3a04-g2-rbac-001 ticket=bad ticket! exit=0 http=403 body={"error":"missing or invalid X-Change-Ticket","request_id":"3ce2f052a8ad1dba"} 
+case=deletion_valid_ticket_allowed cert=key-deletion-operator method=DELETE path=/admin/keys/hydra.openid.id-token/odq3a04-g2-rbac-001 ticket=CHG-G2-RBAC-001 exit=0 http=204 body=
+case=unknown_role_denied cert=unknown-role method=GET path=/version ticket=NONE exit=0 http=403 body={"error":"unknown role or role absent from policy","request_id":"ec400bb7500ab12b"} 
+case=break_glass_empty_denied cert=break-glass method=GET path=/version ticket=NONE exit=0 http=403 body={"error":"policy default deny: no matching rule","request_id":"98369c2135b6bd9e"} 
+case=forged_header_denied cert=monitor-reader header_X-SPIFFE-Role=client-admin http=403 body={"error":"policy default deny: no matching rule","request_id":"94ffb947db1d8438"}
+case=bad_path[/admin/keys/%2e%2e/keys/hydra.openid.id-token] cert=monitor-reader method=GET path=/admin/keys/%2e%2e/keys/hydra.openid.id-token ticket=NONE exit=0 http=400 body={"error":"invalid_path","request_id":"6e1060a257580eed"} 
+case=bad_path[/admin//keys] cert=monitor-reader method=GET path=/admin//keys ticket=NONE exit=0 http=400 body={"error":"invalid_path","request_id":"00a4059219319f87"} 
+case=bad_path[/admin/keys/..%2fkeys/hydra.openid.id-token] cert=monitor-reader method=GET path=/admin/keys/..%2fkeys/hydra.openid.id-token ticket=NONE exit=0 http=400 body={"error":"invalid_path","request_id":"b4159765fb9f057c"} 
+case=bad_path[/debug/pprof/] cert=monitor-reader method=GET path=/debug/pprof/ ticket=NONE exit=0 http=400 body={"error":"invalid_path","request_id":"d1beb544b55e2106"} 
+case=bad_path[//admin/keys] cert=monitor-reader method=GET path=//admin/keys ticket=NONE exit=0 http=400 body={"error":"invalid_path","request_id":"d644ffc3efcc4cb2"} 
+case=bad_path[/admin/keys;foo/hydra.openid.id-token] cert=monitor-reader method=GET path=/admin/keys;foo/hydra.openid.id-token ticket=NONE exit=0 http=400 body={"error":"invalid_path","request_id":"738b4af1a9d40a9f"} 
+case=bad_path[/admin/keys/../keys/hydra.openid.id-token] cert=monitor-reader method=GET path=/admin/keys/../keys/hydra.openid.id-token ticket=NONE exit=0 http=400 body={"error":"invalid_path","request_id":"1fc4295da9be58ab"} 
+--- note on change ticket ---
+X-Change-Ticket is checked for required presence and format ^[A-Z0-9_-]{4,64}$; this isolated lab does not integrate an external change-control approval service, so ticket value semantics are not independently verified.
+--- final DB counts ---
+hydra_jwk=0 hydra_client=0

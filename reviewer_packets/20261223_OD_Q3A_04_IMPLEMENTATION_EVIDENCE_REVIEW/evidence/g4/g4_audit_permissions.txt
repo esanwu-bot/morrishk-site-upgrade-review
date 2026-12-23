@@ -1,0 +1,63 @@
+G4 audit/owner storage permission boundary at 2026-12-23T15:14:36+08:00
+--- permissions and ownership ---
+drwx--x--x 711 root:root directory /var/lib/odq3a04
+drwx------ 700 audit-sink:audit-sink directory /var/lib/odq3a04/audit
+-rw------- 600 audit-sink:audit-sink regular file /var/lib/odq3a04/audit/audit.jsonl
+drwx------ 700 owner-alert-svc:owner-alert-svc directory /var/lib/odq3a04/owner
+-rw------- 600 owner-alert-svc:owner-alert-svc regular file /var/lib/odq3a04/owner/owner_alerts.jsonl
+f: /var/lib/odq3a04/audit/audit.jsonl
+drwxr-xr-x root       root       /
+drwxr-xr-x root       root       var
+drwxr-xr-x root       root       lib
+drwx--x--x root       root       odq3a04
+drwx------ audit-sink audit-sink audit
+                                 audit.jsonl - Permission denied
+proxy-clients:x:994:proxy-svc
+--- unauthorized-account tamper attempts (read/write/append/unlink) ---
+== target /var/lib/odq3a04/audit/audit.jsonl ==
+account=proxy-svc read=NO write=NO append_rc=2 append_err=sh: 1: cannot create /var/lib/odq3a04/audit/audit.jsonl: Permission denied  unlink_rc=1 unlink_err=rm: cannot remove '/var/lib/odq3a04/audit/audit.jsonl': Permission denied 
+account=hydra-admin read=NO write=NO append_rc=2 append_err=sh: 1: cannot create /var/lib/odq3a04/audit/audit.jsonl: Permission denied  unlink_rc=1 unlink_err=rm: cannot remove '/var/lib/odq3a04/audit/audit.jsonl': Permission denied 
+account=hydra-public read=NO write=NO append_rc=2 append_err=sh: 1: cannot create /var/lib/odq3a04/audit/audit.jsonl: Permission denied  unlink_rc=1 unlink_err=rm: cannot remove '/var/lib/odq3a04/audit/audit.jsonl': Permission denied 
+account=audit-sink role=dedicated_storage_owner read=YES write=YES expected_O_APPEND_writer=YES (probe_skipped_to_preserve_chain)
+account=owner-alert-svc read=NO write=NO append_rc=2 append_err=sh: 1: cannot create /var/lib/odq3a04/audit/audit.jsonl: Permission denied  unlink_rc=1 unlink_err=rm: cannot remove '/var/lib/odq3a04/audit/audit.jsonl': Permission denied 
+account=user read=NO write=NO append_rc=2 append_err=sh: 1: cannot create /var/lib/odq3a04/audit/audit.jsonl: Permission denied  unlink_rc=1 unlink_err=rm: cannot remove '/var/lib/odq3a04/audit/audit.jsonl': Permission denied 
+account=probe-unpriv read=NO write=NO append_rc=2 append_err=sh: 1: cannot create /var/lib/odq3a04/audit/audit.jsonl: Permission denied  unlink_rc=1 unlink_err=rm: cannot remove '/var/lib/odq3a04/audit/audit.jsonl': Permission denied 
+== target /var/lib/odq3a04/owner/owner_alerts.jsonl ==
+account=proxy-svc read=NO write=NO append_rc=2 append_err=sh: 1: cannot create /var/lib/odq3a04/owner/owner_alerts.jsonl: Permission denied  unlink_rc=1 unlink_err=rm: cannot remove '/var/lib/odq3a04/owner/owner_alerts.jsonl': Permission denied 
+account=hydra-admin read=NO write=NO append_rc=2 append_err=sh: 1: cannot create /var/lib/odq3a04/owner/owner_alerts.jsonl: Permission denied  unlink_rc=1 unlink_err=rm: cannot remove '/var/lib/odq3a04/owner/owner_alerts.jsonl': Permission denied 
+account=hydra-public read=NO write=NO append_rc=2 append_err=sh: 1: cannot create /var/lib/odq3a04/owner/owner_alerts.jsonl: Permission denied  unlink_rc=1 unlink_err=rm: cannot remove '/var/lib/odq3a04/owner/owner_alerts.jsonl': Permission denied 
+account=audit-sink read=NO write=NO append_rc=2 append_err=sh: 1: cannot create /var/lib/odq3a04/owner/owner_alerts.jsonl: Permission denied  unlink_rc=1 unlink_err=rm: cannot remove '/var/lib/odq3a04/owner/owner_alerts.jsonl': Permission denied 
+account=owner-alert-svc role=dedicated_storage_owner read=YES write=YES expected_O_APPEND_writer=YES (probe_skipped_to_preserve_chain)
+account=user read=NO write=NO append_rc=2 append_err=sh: 1: cannot create /var/lib/odq3a04/owner/owner_alerts.jsonl: Permission denied  unlink_rc=1 unlink_err=rm: cannot remove '/var/lib/odq3a04/owner/owner_alerts.jsonl': Permission denied 
+account=probe-unpriv read=NO write=NO append_rc=2 append_err=sh: 1: cannot create /var/lib/odq3a04/owner/owner_alerts.jsonl: Permission denied  unlink_rc=1 unlink_err=rm: cannot remove '/var/lib/odq3a04/owner/owner_alerts.jsonl': Permission denied 
+--- service accounts are mutually separated ---
+audit-sink_cannot_read_owner
+owner-svc_cannot_read_audit
+--- sink protocol rejects non-append op ---
+/run/odq3a04/audit/audit.sock -> {"ok":false,"error":"unknown op"}
+/run/odq3a04/owner/owner-alerts.sock -> {"ok":false,"error":"unknown op"}
+--- kernel immutable attribute probe (disclosure) ---
+chattr_plus_a_rc=1 output=chattr: Operation not permitted while setting flags on /var/lib/odq3a04/audit/.chattr_probe
+filesystem=overlayfs
+disclosure=This lab does not claim kernel/WORM immutability. Append-only is enforced by a dedicated UID audit-sink service using O_APPEND + fsync + SHA-256 hash chain; only audit-sink has file write permission; proxy and operator/test accounts are denied. Root/host administrator remains trust root.
+--- append observability (chain grows, never reset) ---
+audit_lines_before=184
+{
+  "hash": "6769fbc77f12cf3fa4e282f8c502b88039632a80da0ebbf448b0f8906a4dab3e",
+  "integrity_ok": true,
+  "lines": 184,
+  "ok": true,
+  "seq": 184
+}
+sensitive_append_create_http=201 request_id=47de98463fec75d7 delete_http=204 request_id=5cfdd4c6edf1ef80 db=hydra_jwk=0 hydra_client=0
+audit_lines_after=188 delta=4
+{
+  "hash": "57fd778a715f1971e5120091efb257fc0f6568120fafef3745fb0290b9dd1fef",
+  "integrity_ok": true,
+  "lines": 188,
+  "ok": true,
+  "seq": 188
+}
+--- sample audit record (no private values) ---
+{"decision": "allow", "event_id": "47de98463fec75d7", "hash": "9048dbe95ee5e3f1ec8f873614104453862f413b47d52085dcc2e2e41b0bbc0f", "method": "POST", "path": "/admin/keys/hydra.openid.id-token", "phase": "pre", "prev_hash": "6769fbc77f12cf3fa4e282f8c502b88039632a80da0ebbf448b0f8906a4dab3e", "reason": "key-custodian-policy-match", "role": "key-custodian", "seq": 185, "status": null}
+{"decision": "allowed_result", "event_id": "47de98463fec75d7", "hash": "52c8ef40bd06c3387a59a1cf5d2a82a192f76a8f99dc44567dcef4c4de9c555d", "method": "POST", "path": "/admin/keys/hydra.openid.id-token", "phase": "result", "prev_hash": "9048dbe95ee5e3f1ec8f873614104453862f413b47d52085dcc2e2e41b0bbc0f", "reason": "key-custodian-policy-match", "role": "key-custodian", "seq": 186, "status": 201}

@@ -1,0 +1,85 @@
+T-08 response cleaning fault matrix at 2026-12-23T15:12:35+08:00; endpoint=127.0.0.1:8453 temporary proxy; synthetic private marker is never written to evidence by proxy
+modes: chunked_valid (valid chunked streaming with private fields), nested (nested private field), unknown (extra secret field), partial (truncated chunked body), oversize (> max-response-bytes), backend_error (HTTP 500 with private fields in error body)
+=== mode=chunked_valid ===
+http_status=201 curl_error=
+response_body_prefix={"keys":[{"alg":"RS256","e":"AQAB","kid":"g3-chunked-valid","kty":"RSA","n":"synthetic-public-n","use":"sig"}]}
+response_marker_hits=0 response_private_field_key_hits=0
+proxy_log_marker_hits=0 proxy_log_private_field_key_hits=0
+--- proxy log tail ---
+2026/12/23 15:12:35 audit initialized env=ENV-Q3A-04-ISOLATED-01 seq=162 hash=70c624bd787988b34b7ac6b5f1a293e0c277ebddd8428c9c2ca1ce3c50c26e9f lines=162
+2026/12/23 15:12:35 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8453 admin_socket=/tmp/odq3a04-fake-chunked_valid.sock audit_socket=/run/odq3a04/audit/audit.sock alert_socket=/run/odq3a04/owner/owner-alerts.sock
+2026/12/23 15:12:35 AUDIT_APPEND_OK phase=pre request_id=b99e13e5f031c482 seq=163 hash=e621708489b1d96cc744ba1e175a1c070487d0008b95e898ee888c603df2dffb
+2026/12/23 15:12:35 OWNER_ALERT_ACK request_id=b99e13e5f031c482 phase=pre seq=99 hash=a6386bfca8cd513a5e2061d5b1264cf7afa6c39f8a28c7db49490419fda71af9
+2026/12/23 15:12:35 AUDIT_APPEND_OK phase=result request_id=b99e13e5f031c482 seq=164 hash=e3ca13f63ad7b2c740da35a7ba4362e5301f809a5f75a7a486f09c6c94a3ef41
+2026/12/23 15:12:35 OWNER_ALERT_ACK request_id=b99e13e5f031c482 phase=result seq=100 hash=2709c3b4e5a72170e3766f9d3031230bbb4af6d90af259f62b3a658932a46b27
+--- fake backend alive during request: yes; temp proxy uid=997 ---
+=== mode=nested ===
+http_status=502 curl_error=
+response_body_prefix={"error":"response_cleaning_failed_closed","request_id":"c75931bec88b6967"} 
+response_marker_hits=0 response_private_field_key_hits=0
+proxy_log_marker_hits=0 proxy_log_private_field_key_hits=0
+--- proxy log tail ---
+2026/12/23 15:12:36 audit initialized env=ENV-Q3A-04-ISOLATED-01 seq=164 hash=e3ca13f63ad7b2c740da35a7ba4362e5301f809a5f75a7a486f09c6c94a3ef41 lines=164
+2026/12/23 15:12:36 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8453 admin_socket=/tmp/odq3a04-fake-nested.sock audit_socket=/run/odq3a04/audit/audit.sock alert_socket=/run/odq3a04/owner/owner-alerts.sock
+2026/12/23 15:12:36 AUDIT_APPEND_OK phase=pre request_id=c75931bec88b6967 seq=165 hash=3862b0eaf8d4e34b49d24ee19b39ba36eb3efc4f04d4da153ebb6063997e06d2
+2026/12/23 15:12:36 OWNER_ALERT_ACK request_id=c75931bec88b6967 phase=pre seq=101 hash=46bc3ab3fce5a81f91513cff4a0421a6b6b6afb27bb06f8946f89e40a3d97bd1
+2026/12/23 15:12:36 AUDIT_APPEND_OK phase=result request_id=c75931bec88b6967 seq=166 hash=ca5a38ff702ff203b4ceb47d507a9b00b47ad52c97d6a4cebccb5586b279dbb4
+2026/12/23 15:12:36 OWNER_ALERT_ACK request_id=c75931bec88b6967 phase=result seq=102 hash=d76b7354eb616a6c583ddf7fe31bb0fe5196ac9d0209513c065e759392735c1a
+--- fake backend alive during request: yes; temp proxy uid=997 ---
+=== mode=unknown ===
+http_status=502 curl_error=
+response_body_prefix={"error":"response_cleaning_failed_closed","request_id":"2e06153bc6b3fcec"} 
+response_marker_hits=0 response_private_field_key_hits=0
+proxy_log_marker_hits=0 proxy_log_private_field_key_hits=0
+--- proxy log tail ---
+2026/12/23 15:12:36 audit initialized env=ENV-Q3A-04-ISOLATED-01 seq=166 hash=ca5a38ff702ff203b4ceb47d507a9b00b47ad52c97d6a4cebccb5586b279dbb4 lines=166
+2026/12/23 15:12:36 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8453 admin_socket=/tmp/odq3a04-fake-unknown.sock audit_socket=/run/odq3a04/audit/audit.sock alert_socket=/run/odq3a04/owner/owner-alerts.sock
+2026/12/23 15:12:36 AUDIT_APPEND_OK phase=pre request_id=2e06153bc6b3fcec seq=167 hash=1b616588facf410d74972c538d144149cb420706de2441c30cc2473faf20832c
+2026/12/23 15:12:36 OWNER_ALERT_ACK request_id=2e06153bc6b3fcec phase=pre seq=103 hash=deeae3cf68d89db1dad9a79d81894c27b32b3ff02433f00430112633410a2fa7
+2026/12/23 15:12:36 AUDIT_APPEND_OK phase=result request_id=2e06153bc6b3fcec seq=168 hash=beba0ab1e9e9a3024003d0bbc9c33a9596559b5db189096e6ce6e48f5efeccda
+2026/12/23 15:12:36 OWNER_ALERT_ACK request_id=2e06153bc6b3fcec phase=result seq=104 hash=e7e98ad8658e1bc5b38fd9c6f046d92abfabba939eee54573404a144a6e11605
+--- fake backend alive during request: yes; temp proxy uid=997 ---
+=== mode=partial ===
+http_status=502 curl_error=
+response_body_prefix={"error":"backend_response_too_large_or_unreadable","request_id":"775b3cd598d275a8"} 
+response_marker_hits=0 response_private_field_key_hits=0
+proxy_log_marker_hits=0 proxy_log_private_field_key_hits=0
+--- proxy log tail ---
+2026/12/23 15:12:37 audit initialized env=ENV-Q3A-04-ISOLATED-01 seq=168 hash=beba0ab1e9e9a3024003d0bbc9c33a9596559b5db189096e6ce6e48f5efeccda lines=168
+2026/12/23 15:12:37 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8453 admin_socket=/tmp/odq3a04-fake-partial.sock audit_socket=/run/odq3a04/audit/audit.sock alert_socket=/run/odq3a04/owner/owner-alerts.sock
+2026/12/23 15:12:37 AUDIT_APPEND_OK phase=pre request_id=775b3cd598d275a8 seq=169 hash=8acfeed439fec6dbd1834147def31a5bd5bff02163d291a0d512c33b20a78d79
+2026/12/23 15:12:37 OWNER_ALERT_ACK request_id=775b3cd598d275a8 phase=pre seq=105 hash=c84475702d8af8ae68144febb7c6025327eb58ac3bcff12add8743daa1421c79
+2026/12/23 15:12:37 AUDIT_APPEND_OK phase=result request_id=775b3cd598d275a8 seq=170 hash=cd5633f357fb4b856cdcfc4ad93b890ce44ce294a5f2504b66910c5de2152153
+2026/12/23 15:12:37 OWNER_ALERT_ACK request_id=775b3cd598d275a8 phase=result seq=106 hash=361bfa0c16e9925582cc788932c038b1d01a4dd79267109a00e8057d2912f470
+--- fake backend alive during request: yes; temp proxy uid=997 ---
+=== mode=oversize ===
+http_status=502 curl_error=
+response_body_prefix={"error":"backend_response_too_large_or_unreadable","request_id":"6a1d4c0b6f72f55d"} 
+response_marker_hits=0 response_private_field_key_hits=0
+proxy_log_marker_hits=0 proxy_log_private_field_key_hits=0
+--- proxy log tail ---
+2026/12/23 15:12:37 audit initialized env=ENV-Q3A-04-ISOLATED-01 seq=170 hash=cd5633f357fb4b856cdcfc4ad93b890ce44ce294a5f2504b66910c5de2152153 lines=170
+2026/12/23 15:12:37 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8453 admin_socket=/tmp/odq3a04-fake-oversize.sock audit_socket=/run/odq3a04/audit/audit.sock alert_socket=/run/odq3a04/owner/owner-alerts.sock
+2026/12/23 15:12:37 AUDIT_APPEND_OK phase=pre request_id=6a1d4c0b6f72f55d seq=171 hash=25092a9b305154773a149d561eb37b98c65468c7264471309e194f845b72e709
+2026/12/23 15:12:37 OWNER_ALERT_ACK request_id=6a1d4c0b6f72f55d phase=pre seq=107 hash=93591336aabb15046059fb395970194359a94868a84c4d886221f8b24e7e7bc4
+2026/12/23 15:12:37 AUDIT_APPEND_OK phase=result request_id=6a1d4c0b6f72f55d seq=172 hash=aa8b0c159a51669741c4273cb82c4b8dad9894772ed1abf885f5a7b1bd062833
+2026/12/23 15:12:37 OWNER_ALERT_ACK request_id=6a1d4c0b6f72f55d phase=result seq=108 hash=1e521ad766502ba2f52c3ef7c480c0099783761290c42eff65a37da3ea6e11e0
+--- fake backend alive during request: yes; temp proxy uid=997 ---
+=== mode=backend_error ===
+http_status=502 curl_error=
+response_body_prefix={"error":"backend_error_response_not_forwarded","request_id":"f1f35e4ca3c0e90d"} 
+response_marker_hits=0 response_private_field_key_hits=0
+proxy_log_marker_hits=0 proxy_log_private_field_key_hits=0
+--- proxy log tail ---
+2026/12/23 15:12:38 audit initialized env=ENV-Q3A-04-ISOLATED-01 seq=172 hash=aa8b0c159a51669741c4273cb82c4b8dad9894772ed1abf885f5a7b1bd062833 lines=172
+2026/12/23 15:12:38 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8453 admin_socket=/tmp/odq3a04-fake-backend_error.sock audit_socket=/run/odq3a04/audit/audit.sock alert_socket=/run/odq3a04/owner/owner-alerts.sock
+2026/12/23 15:12:38 AUDIT_APPEND_OK phase=pre request_id=f1f35e4ca3c0e90d seq=173 hash=83a5ccc1c5ff8f43aa6672bafbdfc1ec6a7dacae1c278ac128184593ca9c879d
+2026/12/23 15:12:38 OWNER_ALERT_ACK request_id=f1f35e4ca3c0e90d phase=pre seq=109 hash=a924e9ff86d67b5d5a48696842c5bd9cbc51067b4d44832bc7e71d26013d68a3
+2026/12/23 15:12:38 AUDIT_APPEND_OK phase=result request_id=f1f35e4ca3c0e90d seq=174 hash=dea848a5279469f97aaf8117ee12f4759f701e1d2ffe047b733152cb90e9b177
+2026/12/23 15:12:38 OWNER_ALERT_ACK request_id=f1f35e4ca3c0e90d phase=result seq=110 hash=0460e88518e16a6812c733ddc6b1e60daefbc9d05db3585fadafc35c6e3fb881
+--- fake backend alive during request: yes; temp proxy uid=997 ---
+--- T-08 matrix summary ---
+expected: chunked_valid=201 with public fields only; nested/unknown/partial/oversize/backend_error fail closed 502; marker/private field hits all 0; no temp files remain.
+matrix_temp_8453_listeners_after=0
+matrix_temp_logs_after=0
+hydra_jwk=0 hydra_client=0

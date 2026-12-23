@@ -1,0 +1,34 @@
+serve:
+  public:
+    host: 127.0.0.1
+    port: 4444
+  admin:
+    host: unix:/run/odq3a04/admin.sock
+    socket:
+      owner: hydra-admin
+      group: hydra-admin
+      mode: 0600
+  cookies:
+    same_site_mode: Lax
+
+urls:
+  self:
+    issuer: http://127.0.0.1:4444
+  consent: http://127.0.0.1:4444/consent
+  login: http://127.0.0.1:4444/login
+  logout: http://127.0.0.1:4444/logout
+  identity_provider:
+    url: http://127.0.0.1:4444
+
+oauth2:
+  expose_internal_errors: true
+
+secrets:
+  system:
+    - "odq3a04-isolated-test-secret-20261223-only"
+
+dsn: sqlite:///var/lib/odq3a04/hydra/hydra.sqlite?_fk=true&mode=rwc
+
+log:
+  level: info
+  format: json

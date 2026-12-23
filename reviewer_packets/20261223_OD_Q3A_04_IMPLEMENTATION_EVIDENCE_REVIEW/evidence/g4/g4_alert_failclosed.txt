@@ -1,0 +1,27 @@
+G4 Owner alert channel unavailable fail-closed test at 2026-12-23T15:14:42+08:00
+stopping owner-alert-svc pid=9516 (SIGTERM); audit sink remains running
+case=alertfail_fault request_id=a12656cadc316966 http=503 body={"error":"owner_alert_unavailable","request_id":"a12656cadc316966"}  db=hydra_jwk=0 hydra_client=0
+proxy_log_tail:
+2026/12/23 15:14:41 AUDIT_APPEND_OK phase=result request_id=2ccd6d0dfdd0a73c seq=190 hash=282c03faa285e1b3686eafd4800a5ebea92047359d1c8f53f777e08db5a35395
+2026/12/23 15:14:41 OWNER_ALERT_ACK request_id=2ccd6d0dfdd0a73c phase=result seq=116 hash=b9ee656eb19872dc65f131e31943df485626a922f91dff0f185cd87c7a137c87
+2026/12/23 15:14:41 AUDIT_APPEND_OK phase=pre request_id=88a7d2e1075a1940 seq=191 hash=983f60f102f482515f4638fff33e31dd4dfbe6998298032d3f2ad689f0593928
+2026/12/23 15:14:41 OWNER_ALERT_ACK request_id=88a7d2e1075a1940 phase=pre seq=117 hash=e81f59a7c4970b57c55eaac326ad31e9c5f37875ab64e9216109a0b91423420b
+2026/12/23 15:14:41 AUDIT_APPEND_OK phase=result request_id=88a7d2e1075a1940 seq=192 hash=cd97237fe9c31631a4bda5bc64507ae59f8d9cf4b4894de2711ad0421005e2b2
+2026/12/23 15:14:41 OWNER_ALERT_ACK request_id=88a7d2e1075a1940 phase=result seq=118 hash=3409eb2be9f645bf51f6dce22d5d3782baf3b74453ed8e78624ac0deeda8ee9d
+2026/12/23 15:14:42 AUDIT_APPEND_OK phase=pre request_id=a12656cadc316966 seq=193 hash=ab808bed54e7be68e740a4646c0c1493ae29e0321a65315f215bd6f10a25e754
+2026/12/23 15:14:42 OWNER ALERT FAILED request_id=a12656cadc316966 phase=pre reason=key-custodian-policy-match err=dial unix /run/odq3a04/owner/owner-alerts.sock: connect: no such file or directory
+restart_after_alertfail pids: admin=12736 public=12782 proxy=12779 audit=12754 owner=12767
+audit_verify_after_restart:
+{
+  "hash": "43fd3968453e959ca8e3d796ff1988bfdd3157b8fa0ba31c53976fab690e373a",
+  "integrity_ok": true,
+  "lines": 194,
+  "ok": true,
+  "seq": 194
+}
+case=alertfail_recovery request_id=9d9442f0070f4f5c http=201 delete_request_id=037237d58568259c delete_http=204 db=hydra_jwk=0 hydra_client=0
+audit_record_for_fault (owner alert channel is down, so no owner alert delivery is possible; audit pre + post deny are recorded):
+{"decision": "allow", "event_id": "a12656cadc316966", "hash": "ab808bed54e7be68e740a4646c0c1493ae29e0321a65315f215bd6f10a25e754", "phase": "pre", "reason": "key-custodian-policy-match", "seq": 193, "status": null}
+{"decision": "deny", "event_id": "a12656cadc316966", "hash": "43fd3968453e959ca8e3d796ff1988bfdd3157b8fa0ba31c53976fab690e373a", "phase": "result", "reason": "owner_alert_unavailable", "seq": 194, "status": 503}
+note=owner alert delivery failed because owner-alert-svc was stopped; proxy returned 503 owner_alert_unavailable before backend call; audit result deny recorded; hydra_jwk=0; after restart delivery recovered.
+expected: owner alert failure aborts sensitive operation with 503 owner_alert_unavailable before backend call, no key created; after restart delivery recovers.

@@ -1,0 +1,85 @@
+G4 recovery/gap report generated from persisted audit.jsonl + owner_alerts.jsonl
+chain: audit_lines=215 audit_last_seq=215 owner_lines=144 owner_last_seq=144
+note=this report was generated immediately after F4 recovery (audit seq 215); two subsequent final health-check requests appended seq 216-217 without changing DB or dangling_pre. See g4_final_state.txt (lines=217).
+audit_seq_contiguous=True missing_seq=[]
+auditctl_verify={ "dangling_pre": [ "70932675f81a72fe" ], "hash": "3e8cc56b26d9ae404042d1682d4c1d5b82795485a19dc6459103d1a3af5544fb", "integrity_ok": true, "lines": 215, "ok": true, "seq": 215 }
+
+=== f1_fault request_id=97d85498560e1b2c ===
+audit_events=0
+owner_alert_events=1
+  owner line=123 seq=123 phase=audit_failure decision=audit_unavailable status=None reason=audit_append_failed: dial unix /run/odq3a04/audit/audit.sock: connect: no such file or directory hash=dfe683764ab93ea0
+
+=== f1_recovery request_id=8214cb5bc0d3adf0 ===
+audit_events=2
+  audit line=199 seq=199 phase=pre decision=allow status=None reason=key-custodian-policy-match method=POST path=/admin/keys/hydra.openid.id-token hash=a9650a0e3af5a77d
+  audit line=200 seq=200 phase=result decision=allowed_result status=201 reason=key-custodian-policy-match method=POST path=/admin/keys/hydra.openid.id-token hash=8f8361f3b26f16f0
+owner_alert_events=2
+  owner line=124 seq=124 phase=pre decision=allow status=None reason=key-custodian-policy-match hash=a19b42026c8c1bfa
+  owner line=125 seq=125 phase=result decision=allowed_result status=201 reason=key-custodian-policy-match hash=1f12c727f2c9ad92
+delete_request_id=81cb96dbd94cb991 audit_events=2
+  audit line=201 seq=201 phase=pre decision=allow status=None reason=key-deletion-operator-policy-match hash=38c727426f10a416
+  audit line=202 seq=202 phase=result decision=allowed_result status=204 reason=key-deletion-operator-policy-match hash=856d4da4edaf80ec
+
+=== f2_fault request_id=b0622f321b28ca37 ===
+audit_events=0
+owner_alert_events=1
+  owner line=128 seq=128 phase=audit_failure decision=audit_unavailable status=None reason=audit_append_failed: open /var/lib/odq3a04/audit/audit.jsonl: permission denied hash=68ec159ea53855f3
+
+=== f2_recovery request_id=e3e5178abf09f193 ===
+audit_events=2
+  audit line=203 seq=203 phase=pre decision=allow status=None reason=key-custodian-policy-match method=POST path=/admin/keys/hydra.openid.id-token hash=b0d07a8fe19c9371
+  audit line=204 seq=204 phase=result decision=allowed_result status=201 reason=key-custodian-policy-match method=POST path=/admin/keys/hydra.openid.id-token hash=20f063f73119c1a9
+owner_alert_events=2
+  owner line=129 seq=129 phase=pre decision=allow status=None reason=key-custodian-policy-match hash=c8f2dd9a1e510016
+  owner line=130 seq=130 phase=result decision=allowed_result status=201 reason=key-custodian-policy-match hash=836c8d474921cabe
+delete_request_id=b4e4aa55c238f091 audit_events=2
+  audit line=205 seq=205 phase=pre decision=allow status=None reason=key-deletion-operator-policy-match hash=5b2aba10c67f37c3
+  audit line=206 seq=206 phase=result decision=allowed_result status=204 reason=key-deletion-operator-policy-match hash=e727f9d1f068c0d8
+
+=== f3_fault request_id=70932675f81a72fe ===
+audit_events=1
+  audit line=207 seq=207 phase=pre decision=allow status=None reason=key-custodian-policy-match method=POST path=/admin/keys/hydra.openid.id-token hash=ef3c698a66758083
+  recovery_gap=YES dangling_pre_seq=207 next_seq=208 next_event_id=a042ee52853082ed next_phase=pre next_reason=key-custodian-policy-match
+  recognition=RESTART_VERIFY_DANGLING_PRE; proxy logs RECOVERY_GAP and emits owner recovery_gap alert for request_id=70932675f81a72fe
+owner_alert_events=3
+  owner line=133 seq=133 phase=audit_failure decision=audit_unavailable status=None reason=audit_append_failed: read unix @->/run/odq3a04/audit/audit.sock: i/o timeout hash=d2756bbd202bef3d
+  owner line=134 seq=134 phase=recovery_gap decision=interrupted_operation_detected status=None reason=pre_audit_without_result_after_restart hash=0f7fb545be16cf1e
+  owner line=140 seq=140 phase=recovery_gap decision=interrupted_operation_detected status=None reason=pre_audit_without_result_after_restart hash=7b9a1dab1f89080a
+
+=== f3_recovery request_id=a042ee52853082ed ===
+audit_events=2
+  audit line=208 seq=208 phase=pre decision=allow status=None reason=key-custodian-policy-match method=POST path=/admin/keys/hydra.openid.id-token hash=88abda4724760523
+  audit line=209 seq=209 phase=result decision=allowed_result status=201 reason=key-custodian-policy-match method=POST path=/admin/keys/hydra.openid.id-token hash=eb4eeda25d3e9728
+owner_alert_events=2
+  owner line=135 seq=135 phase=pre decision=allow status=None reason=key-custodian-policy-match hash=8f53af42a459a953
+  owner line=136 seq=136 phase=result decision=allowed_result status=201 reason=key-custodian-policy-match hash=346c3d7d5d5aa53d
+delete_request_id=05f8d18944da78a7 audit_events=2
+  audit line=210 seq=210 phase=pre decision=allow status=None reason=key-deletion-operator-policy-match hash=f2e6a7c579c884b4
+  audit line=211 seq=211 phase=result decision=allowed_result status=204 reason=key-deletion-operator-policy-match hash=4fde4038b3bdf0be
+
+=== f4_fault request_id=bc5390641781c9ed ===
+audit_events=0
+owner_alert_events=0
+  startup_integrity_alert=owner seq=139 request_id=startup phase=audit_failure reason=startup_audit_verify_failed: line 1 sequence mismatch
+  note=F4 proxy was already in auditDegraded state from startup verify failure; sensitive request fails closed with 503 audit_unavailable before backend; DB=0
+
+=== f4_recovery request_id=84ba1db205505e19 ===
+audit_events=2
+  audit line=212 seq=212 phase=pre decision=allow status=None reason=key-custodian-policy-match method=POST path=/admin/keys/hydra.openid.id-token hash=0a993d01cdd8966c
+  audit line=213 seq=213 phase=result decision=allowed_result status=201 reason=key-custodian-policy-match method=POST path=/admin/keys/hydra.openid.id-token hash=c1f18f4f30f69a34
+owner_alert_events=2
+  owner line=141 seq=141 phase=pre decision=allow status=None reason=key-custodian-policy-match hash=c9ef4aecefe3ca2c
+  owner line=142 seq=142 phase=result decision=allowed_result status=201 reason=key-custodian-policy-match hash=c3d55ff19169b141
+delete_request_id=55e01e382973d556 audit_events=2
+  audit line=214 seq=214 phase=pre decision=allow status=None reason=key-deletion-operator-policy-match hash=37d9b5cc84bdf4c1
+  audit line=215 seq=215 phase=result decision=allowed_result status=204 reason=key-deletion-operator-policy-match hash=3e8cc56b26d9ae40
+
+=== unresolved dangling pre / semantic audit gaps ===
+interrupted_request_id=70932675f81a72fe pre_seq=207 method=POST path=/admin/keys/hydra.openid.id-token status=None next_seq=208 next_event_id=a042ee52853082ed next_phase=pre next_reason=key-custodian-policy-match
+
+=== fault cause / recovery summary ===
+startup_audit_failure_alerts=1 last_reason=startup_audit_verify_failed: line 1 sequence mismatch (owner alert request_id=startup seq=139; corresponds to F4 tampered chain detected at proxy startup)
+f1_unavailable=audit sink socket absent; proxy returns 503 audit_unavailable before backend; DB=0; recovery event create/delete present
+f2_write_failure=audit sink append open permission denied; 503 audit_unavailable; DB=0; recovery event present
+f3_ack_timeout=2s timeout -> 503 audit_unavailable; pre audit record persisted after sink resume; verify reports dangling_pre; restart emits RECOVERY_GAP + owner recovery_gap alert; DB=0; recovery event present
+f4_integrity_failure=tampered seq detected at sink startup (INTEGRITY_CHECK_FAILED) and proxy startup verify; 503 audit_unavailable; DB=0; restore backup -> verify integrity_ok; recovery event present

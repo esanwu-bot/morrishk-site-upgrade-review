@@ -1,0 +1,11 @@
+G2 post-G1-restart check at 2026-12-23T15:11:37+08:00
+pids: hydra-admin=9486 hydra-public=9532 proxy-svc=9529 audit-sink=9503 owner-alert-svc=9516
+monitor /version: http=200 body={"version":"v2.3.0"}
+audit verify after restart:
+{
+  "hash": "75d42caa81902c706f875044e59f521ca3ec0df6afa2fcc8a60851ddb5e0f80b",
+  "integrity_ok": true,
+  "lines": 121,
+  "ok": true,
+  "seq": 121
+}

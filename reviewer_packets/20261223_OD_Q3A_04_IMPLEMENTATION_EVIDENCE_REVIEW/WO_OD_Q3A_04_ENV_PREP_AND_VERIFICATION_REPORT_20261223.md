@@ -1,280 +1,235 @@
-# WO_OD_Q3A_04 环境准备与核验报告（隔离实验室自检）
+# WO_OD_Q3A_04 环境准备与核验报告（隔离实验室自检，修订提交）
 
 - **报告编号：** `WO_OD_Q3A_04_ENV_PREP_VERIFY_20261223`
 - **工单：** `WO_OD_Q3A_04_ADMIN_API_HARDENING_20261223`
 - **授权环境：** `ENV-Q3A-04-ISOLATED-01`
 - **报告日期：** 2026-12-23
-- **报告状态：** `ENV_PREP_COMPLETED / SELF_TEST_G1_G4_PASS / PENDING_INDEPENDENT_REVIEW`
-- **执行方：** 实验室执行侧（Linux 云主机 `vm`，OS 用户 `user` 及受限服务账户）
+- **报告版本：** 修订版（针对独立 Reviewer 对基线提交 `dad92fa7a53cbb8e9dadd4bbb4e035548b98b359` 给出的 `CHANGES_REQUIRED`）
+- **执行侧状态：** `IN_PROGRESS / REVISION_SELF_CHECK_SUBMITTED / PENDING_INDEPENDENT_RE_REVIEW`
 - **Owner 实施授权：** `AUTHORIZED`（见 `OWNER_IMPLEMENTATION_AUTHORIZATION_OD_Q3A_04_20261223.md`）
-- **独立 Reviewer 实施证据复核：** `PENDING`
+- **独立 Reviewer 实施证据复核（基线 dad92fa）：** `CHANGES_REQUIRED`（R-G1、R-G2、R-G3、R-G4）
+- **独立 Reviewer 实施证据复核（本次修订）：** `PENDING`（不得由执行侧自行标记通过）
 - **T-12：** `NOT_RUN / EXTERNAL_DEPENDENCY`
 - **生产部署 / 生产密钥 / KMS-HSM / Q5 / Q8c / 正式登记变更：** `NOT_GRANTED`
 - **实验室根目录：** `/home/user/Doubao/chats/38461371714362370/od_q3a_04_lab`
 - **证据目录：** 上述根目录下 `evidence/`；校验清单 `evidence/SHA256SUMS.txt`
 
-> 本报告是执行侧在 `ENV-Q3A-04-ISOLATED-01` 中完成环境准备和 G1～G4 自检后形成的证据包说明，不是独立 Reviewer 的验收结论。所有“通过”均指执行侧自检结果，最终是否通过由独立 Reviewer 复核并提交 Owner 决策。
+> 本报告是执行侧在 `ENV-Q3A-04-ISOLATED-01` 中完成修订实施和 G1～G4 自检后形成的说明，不是独立 Reviewer 的验收结论。所有“通过”均指执行侧自检；最终是否关闭 R-G1～R-G4 由独立 Reviewer 复核并提交 Owner 决定。
 
-## 1. 授权与执行边界
+## 1. 修订摘要与状态边界
 
-### 1.1 Owner 授权输入
+### 1.1 本轮输入
 
-Owner 在本轮会话中明确指令“授权实施”，并指定唯一环境标识 `ENV-Q3A-04-ISOLATED-01`。执行方据此登记实施授权，范围为 `WP-01`～`WP-05`，仅限隔离非生产环境、专用测试密钥和合成测试数据。
+独立 Reviewer 在基线提交 `dad92fa` 上给出 `REVIEWER_IMPLEMENTATION_EVIDENCE_REVIEW: CHANGES_REQUIRED`，主要问题：
 
-| 项目 | 记录 |
+- **R-G1：** 原 Admin socket 为 `srw-rw---- hydra-svc:hydra-admin`，public/admin Hydra 共用 `hydra-svc`，public 身份也可访问；且原 FD 检查仅搜索路径字符串，未用 socket inode 关联。
+- **R-G2：** 缺过期/吊销证书拒绝测试，以及认证/策略组件故障时 fail-closed 证据。
+- **R-G3：** 缺同 key 的原始/清洗字段级对照、流式/部分响应、清洗故障注入、核心转储/调试接口/临时文件检查；且不得保存私钥正文。
+- **R-G4：** 原文件级追加+哈希链不是 WORM、`alerts.jsonl` 只是本地模拟、未证明运维账号不可篡改、未证明 Owner 通道到达；四类审计故障注入不能替代缺失项。
+- **其他：** 操作窗口记录不一致（14:00–18:00 与 14:00–15:00）；`R-CLEAN` 清理证据待核实。
+
+### 1.2 本轮提交范围与边界
+
+- 基于同一审核分支 `review/20261223-od-q3a-04-implementation` 新增修订提交；**保留 `dad92fa` 为复核基线，不创建 PR**。
+- 仅修改隔离实验室 `ENV-Q3A-04-ISOLATED-01` 内的实现、配置、证据和本工单报告/审核包；**未修改冻结设计 `OD_Q3A_03_ADMIN_API_AND_KEY_MANAGEMENT_DESIGN_20261223.md`、`OWNER_DECISION_OD_Q3A_03_20261223.md`、设计工单、PR #4 或既有冻结包**。
+- 操作窗口统一为 **2026-12-23 14:00–18:00（Asia/Shanghai）**；本轮证据采集时间为 15:08–15:17，落在统一窗口内。
+- 未执行生产部署、生产密钥操作、KMS/HSM、Q5/Q8c、`WO_OD_Q3A_05`/`WO_OD_Q3A_06`、`T-12` 或正式登记变更。
+- 测试密钥与合成数据在每项测试后清理；最终数据库 `hydra_jwk=0`、`hydra_client=0`。
+
+### 1.3 状态记录（提交独立复核前）
+
+| 项目 | 状态 |
 |---|---|
-| 工单 | `WO_OD_Q3A_04` |
-| 环境 | `ENV-Q3A-04-ISOLATED-01` |
-| 授权范围 | `WP-01`～`WP-05`：管理面隔离、mTLS 代理与 RBAC、私钥响应清洗、审计与故障关闭、G1～G4 验收证据 |
-| 授权操作窗口（UTC+8） | 2026-12-23 14:00–18:00；实际证据采集 14:02–14:17 |
-| 授权记录 | `OWNER_IMPLEMENTATION_AUTHORIZATION_OD_Q3A_04_20261223.md` |
-| 执行方权限 | 实验室 OS 用户 `user` 可免密 sudo；服务账户 `hydra-svc`、`proxy-svc`、`probe-unpriv` 均为 nologin 账户 |
-| 停止条件 | G1～G4 任一失败、出现非回环管理面暴露、接触生产密钥/生产环境、范围扩张到 KMS/HSM/Q5/Q8c/T-12、审计不可解释失败、Owner/Reviewer 要求停止 |
-| 撤销条件 | Owner 可随时撤销；撤销后立即停止测试并保留证据 |
+| `WO_OD_Q3A_04` | `IN_PROGRESS` |
+| `OWNER_IMPLEMENTATION_AUTHORIZATION` | `AUTHORIZED`（不扩大原范围） |
+| `REVIEWER_IMPLEMENTATION_EVIDENCE_REVIEW`（基线 dad92fa） | `CHANGES_REQUIRED` |
+| `REVIEWER_IMPLEMENTATION_EVIDENCE_REVIEW`（本次修订） | `PENDING` |
+| `G1`～`G4`（独立验收） | 待独立复核，不登记为已通过 |
+| `T-12` | `NOT_RUN / EXTERNAL_DEPENDENCY` |
+| `WO_OD_Q3A_05` / `WO_OD_Q3A_06` | `NOT_ISSUED` |
+| `OD-Q3A-02` | `OPEN` |
+| 生产 / KMS-HSM / Q5 / Q8c / 正式登记 | `NOT_GRANTED` |
 
-### 1.2 未修改的冻结对象
+## 2. 环境与实现变更
 
-本报告对应的实施仅修改隔离实验室文件和本工单状态，未修改：
+### 2.1 身份与权限重构（R-G1 核心）
 
-- 冻结设计 `OD_Q3A_03_ADMIN_API_AND_KEY_MANAGEMENT_DESIGN_20261223.md`（SHA-256 `BE349C705780EE015E16E45E4705D85D1BAC6FCFF203497BD52F6E0F390DFDD3`）；
-- `OWNER_DECISION_OD_Q3A_03_20261223.md`；
-- 设计工单 `WO_OD_Q3A_03`、`OD-Q3A-02` 记录、审核仓库既有冻结包、PR #4。
+共享 `hydra-svc` 身份已删除，改为最小权限的独立服务身份，且仅 `proxy-svc` 属于 `proxy-clients`：
 
-### 1.3 明确排除
+| 身份 | UID/GID | 成员组 | 用途 |
+|---|---|---|---|
+| `hydra-admin` | 999 / 999 | `hydra-admin`, `hydra-config`(997), `hydra-db`(996) | 仅运行 `hydra serve admin`，创建 `admin.sock` |
+| `hydra-public` | 998 / 998 | `hydra-public`, `hydra-config`, `hydra-db` | 仅运行 `hydra serve public` |
+| `proxy-svc` | 997 / 995 | `proxy-svc`, `proxy-clients`(994) | 唯一可访问 Admin socket 的代理进程 |
+| `audit-sink` | 996 / 993 | 仅自身 | 独立审计存储服务进程（唯一可写 `audit.jsonl`） |
+| `owner-alert-svc` | 995 / 992 | 仅自身 | 独立 Owner 告警接收服务（唯一可写 `owner_alerts.jsonl`） |
+| `probe-unpriv` | 994 / 991 | 仅自身 | 未授权进程访问测试 |
+| `user` | 1234 / 1234 | 仅自身 | 普通运维测试账号 |
+| `hydra-svc` | — | — | **不存在（ABSENT）** |
 
-本次未执行、也未声称通过：
+- `/run/odq3a04`：`0711 root:root`；`admin.sock`：`0660 root:proxy-clients`。
+- 启动顺序：`hydra-admin` 创建 socket → root 将 socket 交给 `root:proxy-clients` 并把父目录改为 `0711 root:root` → 启动 `audit-sink`、`owner-alert-svc` 并由 root 交 socket → 启动 `proxy-svc` → 启动 `hydra-public`。admin 进程只保留已打开的监听 fd，不再拥有路径访问权限。
+- 运行时目录：`/run/odq3a04/audit` 为 `0710 audit-sink:proxy-clients`，`audit.sock` `0660 root:proxy-clients`；`/run/odq3a04/owner` 为 `0710 owner-alert-svc:proxy-clients`，`owner-alerts.sock` `0660 root:proxy-clients`。
+- 部署配置：`/etc/odq3a04` `0711 root:root`；`/etc/odq3a04/proxy` `0750 root:proxy-svc`、文件 `0440`；`/etc/odq3a04/hydra` `0750 root:hydra-config`、`hydra.yaml` `0640 root:hydra-config`。
+- 数据目录：`/var/lib/odq3a04/audit` `0700 audit-sink`、`audit.jsonl` `0600 audit-sink`；`/var/lib/odq3a04/owner` `0700 owner-alert-svc`、`owner_alerts.jsonl` `0600 owner-alert-svc`；`/var/lib/odq3a04/proxy-tmp` `0700 proxy-svc`；`/var/lib/odq3a04/hydra` `2770 root:hydra-db`。
 
-- 生产部署、生产密钥操作、生产网络/DNS/Nginx/TLS/身份体系变更；
-- KMS/HSM 采购、生产接入或实验室 HSM 测试；
-- `Q5`、`Q8c` 实施；
-- `WO_OD_Q3A_05`、`WO_OD_Q3A_06` 实施；
-- `T-12`（HSM 轮换冲突、先删旧后建新、失败注入、恢复路径）；
-- 正式登记变更或 AS 最终批准。
+### 2.2 代理与存储实现变更
 
-## 2. 环境清单
+- 代理 `src/proxy/main.go` 重写/加固：
+  - 必填 `--client-crl`、`--policy-file`、`--audit-socket`、`--alert-socket`；不再读写由普通用户拥有的实验室路径，运行时只读 `/etc/odq3a04/proxy` 的 root-owned 副本。
+  - TLS 每次握手通过 `GetConfigForClient` 重新加载并验证 CRL（CA 签名、ThisUpdate/NextUpdate），`VerifyPeerCertificate` 检查吊销序列号；CRL 缺失/损坏/过期即握手失败。
+  - RBAC 每次请求读取 policy 文件，默认 deny；policy 缺失/非法 JSON/非法规则返回 503 `policy_unavailable`（fail-closed）。
+  - `PR_SET_DUMPABLE=0`、`ulimit -c 0`、`GOTRACEBACK=none`、`TMPDIR=/var/lib/odq3a04/proxy-tmp`；启动日志记录 `coredump policy: PR_SET_DUMPABLE=0`。
+  - 敏感操作顺序：同步 pre audit → pre Owner alert（任一失败 503 且不调用后端）→ 后端 → 清洗 → post audit → post alert → 才向客户端写响应；post audit 失败返回 503 `audit_unavailable_after_execution` 并进入 degraded。
+  - 启动时调用 audit sink `verify`，发现 `dangling_pre` 记录 `RECOVERY_GAP` 并向 Owner sink 发 `recovery_gap` 告警。
+- 新增 `src/sinks/main.go`（`od-sinks`，`audit-sink` / `owner-alert-sink` 两种模式）：
+  - JSONL Unix socket 协议，`SO_PEERCRED` 仅允许 `proxy-svc` uid 或 root；只支持 `append`/`verify`，其他 op 返回 `unknown op`。
+  - 独立 UID 进程持有数据文件，`O_APPEND` 打开 + `fsync` + SHA-256 哈希链；启动逐行校验 `seq/prev_hash/hash`，损坏时记录 `INTEGRITY_CHECK_FAILED` 并拒绝后续 append/verify。
+  - 审计与 Owner 告警为两个独立进程、独立 UID、独立文件、独立 ack。
+- 新增 `src/certtool/main.go`（`od-certtool`）生成过期客户端证书（`certs/clients/expired-client.crt`，2026-12-21～2026-12-22）、吊销客户端证书（序列号 `4B4B47171880C034F7762246580E9F`）及 CA 签名 CRL `certs/client-crl.pem`（NextUpdate 2026-12-30）。
+- 新增 `config/rbac-policy.json`；`config/hydra.yaml` 使用非引号十进制 socket mode `0600`，DSN 指向 `/var/lib/odq3a04/hydra/hydra.sqlite`。
+- 新增/更新脚本：`scripts/start_lab.sh`、`auditctl.py`（verify）、`raw_admin.py`（仅打印字段名）、`fields_only.py`、`fake_backend.py`（T-08 合成标记与故障模式）、`collect_env.sh`/`collect_g1.sh`/`collect_g2.sh`/`collect_g3.sh`/`collect_g3_hygiene.sh`/`collect_g4.sh`（证据采集）。
 
-详细脱敏清单见 `evidence/env/env_inventory.txt`、`cert_inventory.txt`、`db_inventory.txt`。
+### 2.3 构建与哈希
 
-| 项目 | 结果 |
+| 对象 | SHA-256 |
 |---|---|
-| 环境标识 | `ENV-Q3A-04-ISOLATED-01`（`ENV_ID` 文件一致） |
-| 主机 | Linux x86_64，Ubuntu 22.04.5 LTS，内核 6.6.95.bck.4-rc6 |
-| Hydra | v2.3.0；Git 提交 `ee8c339ddada3a42529c0416897abc32bad03bbb`；SQLite 模式 |
-| Hydra 二进制 SHA-256 | `ad8f868815383d3d47663ce59234d9a602e22b24bb53c8d487c171cd097469d9` |
-| Go 工具链 | go1.23.0 linux/amd64 |
-| 代理二进制 | `$LAB/bin/od-mtls-proxy`；SHA-256 `81849eeeca6da8fc8a6ea8b1c33bb5ca63831781bb87f0f6487f4d11fd785efc`（当前自检构建） |
-| 代理源码 SHA-256 | `6f9c0adafeae6f7a97120f132efa0bbb30c1a22e913edab943d56f72f1cf1a02` |
-| 配置 SHA-256 | `2a34c1006f212f3cd7a9961a8c2543b8857b0106ca745836f06f87e9fe8c8b0a` |
-| SQLite 数据库 SHA-256 | `588557ce8ab29f7a663d7367e5e61840d4424699cd6cbfe327a6828a1661193b` |
-| 服务账户 | `hydra-svc` uid 1235/gid 1236；`proxy-svc` uid 1236/gid 1237；`probe-unpriv` uid 1237/gid 1238（不在 `hydra-admin`） |
-| 管理组 | `hydra-admin` gid 1235，成员 `hydra-svc`、`proxy-svc` |
-| public 监听 | `127.0.0.1:4444`（仅回环；无 4445 TCP） |
-| Admin 监听 | `/run/odq3a04/admin.sock`（Unix socket；`srw-rw---- hydra-svc:hydra-admin`；目录 `0750`） |
-| 代理监听 | `127.0.0.1:8443`（mTLS，强制客户端证书） |
-| 证书体系 | 实验室 CA；服务端 SAN `127.0.0.1` / `localhost`；角色证书含 `CN` + `URI:spiffe://od-q3a-04-isolated-01/role/<role>`；另有 `unknown-role` 与 wrong-CA 负向证书 |
-| 代理运行时证书 | `$LAB/certs/proxy-runtime`（`0700 proxy-svc:proxy-svc`），`server.key` 为 `0600 proxy-svc:proxy-svc` |
-| 数据库测试数据 | `hydra_jwk` 0 行；`hydra_client` 0 行；OAuth2 表均为 0 行（`networks` 1 行、`schema_migration` 212 行） |
+| Hydra binary（沿用） | `ad8f868815383d3d47663ce59234d9a602e22b24bb53c8d487c171cd097469d9` |
+| `od-mtls-proxy` binary | `a2a80a19ed5ed159ccb684f21cbb3d496ca114443dc8d6d1d142c6b52db848c9` |
+| `od-sinks` binary | `3bd6803a7712b9894058ea964e4bf6a2a7f97494662176f03810af80a4a3d5d5` |
+| `od-certtool` binary | `460db59c16ed1f91dbb748eda2b4c6e558cae4a56fcac7f5bdd29111a4def0d7` |
+| `src/proxy/main.go` | `9bc5b00d361d66a17e0f6667869e4491507916e64cc5ab515d17da12a93058c5` |
+| `src/proxy/main_test.go` | `b5a52b514336b6411aed7587883c14deac3febea76c2b84341eceee5e0facbdb` |
+| `src/sinks/main.go` | `a3883fdfed798526ece36369fc8b72bc86bbbb4bd471ef18413696cc3553f44c` |
+| `src/certtool/main.go` | `c0a2ee0e4ca5f29e5652dfc31086ded25e9990d830af5fcc5db4faf97cfd639d` |
+| `config/rbac-policy.json` | `e7b716c5669096e7f8b74dde53fc2f71e3fe9e9f3cc04051ed62380286fe1f13` |
+| `config/hydra.yaml` | `bcd6f6111dd7557a9174b69a4e16fc3cadc3d4f46f26e349508d93f574d72ae4` |
+| `scripts/start_lab.sh` | `8afb2ded227819b7ad62855eda5bff052f8da9dcf43bf23fcba61f17281eadee` |
 
-### 2.1 环境偏差与披露
+完整 source/config/script 清单见 `evidence/env/SOURCE_SHA256SUMS.txt`；二进制/配置清单见 `evidence/env/env_inventory.txt`。
 
-1. **`--dev` 启动参数：** 实验室 issuer 为 `http://127.0.0.1:4444`，Hydra v2.3.0 在非 TLS issuer 下需要 `--dev` 才能启动；因此 public/admin 均以 `--dev` 运行。该配置仅用于隔离实验室，不构成生产配置；生产不得沿用 `--dev`。
-2. **Admin socket 路径调整：** 原计划使用 `$LAB/run/admin.sock`。实际发现该宿主文件系统（`hpvs_fs`）对补充组遍历存在不一致现象，导致 `proxy-svc` 虽在 `hydra-admin` 组内仍无法稳定访问 `$LAB/run`。将运行时 socket 移到 `/run/odq3a04/admin.sock`（`0750 hydra-svc:hydra-admin`）后，组权限在本地运行文件系统上稳定生效；G1 证据均针对最终路径 `/run/odq3a04/admin.sock`。这是实验室环境适配，不是生产路径决策。
-3. **代理证书副本：** 代理使用 `certs/proxy-runtime` 下的服务端证书/CA 副本和 `0600` 私钥；原始 CA 私钥与客户端私钥仍由执行用户持有（`0600`）。未将生产证书或生产私钥带入实验室。
-4. **网络隔离实现方式：** 未新增主机防火墙规则；隔离依靠 public/proxy 仅绑定 `127.0.0.1`、Admin 仅 Unix socket、无非回环监听。证据显示非回环主机地址访问 4444/8443 均 connection refused。生产环境仍需独立网络控制与防火墙基线。
-5. **审计存储性质：** 实验室使用追加打开 + 文件权限 + SHA-256 哈希链 + 启动完整性校验，不等同于内核级 WORM/独立审计存储。生产 WORM 与运维不可篡改证明仍需在后续部署中验证；本报告明确不宣称已具备生产 WORM。
-6. **Owner 告警通道：** 实验室以 `alerts.jsonl`（`0640 proxy-svc:user`）模拟 Owner 可见告警；不是实际分页/邮件/工单通道。
-7. **Break-glass：** 实验室默认策略禁用 `break-glass` 角色（默认拒绝），未实现或测试真实破玻璃流程。
-8. **测试密钥：** 所有 key 为合成测试 key；结束前已删除，数据库 `hydra_jwk=0`。未接触生产密钥、KMS 或 HSM。
+## 3. R-G1～R-G4 整改对照
 
-## 3. 实施摘要
-
-### WP-01 管理面隔离
-
-- 拆分 `hydra serve public` 与 `hydra serve admin` 两个进程；public 仅 `127.0.0.1:4444`，admin 仅 `/run/odq3a04/admin.sock`，不监听 4445 TCP。
-- public 进程文件描述符检查：`/proc/<public_pid>/fd` 中未发现 `admin.sock`/`odq3a04`（见 `g1_isolation.txt`）。
-- socket 目录 `0750 hydra-svc:hydra-admin`，socket `0660 hydra-svc:hydra-admin`；`proxy-svc` 可连接，`probe-unpriv` 与普通 `user` 连接被拒绝。
-- 运行时权限漂移自检：将 socket 临时改为 `0600` 或目录去掉执行位后，代理到后端返回 502；恢复后返回 200。该测试验证权限变化会被内核连接检查生效，不构成持续权限监控。
-
-### WP-02 mTLS 代理与 RBAC
-
-- 代理监听 `127.0.0.1:8443`，TLS 要求并验证客户端证书；从证书 `CN` + SPIFFE URI 映射角色；未知角色/无证书/错误 CA 均拒绝。
-- 角色白名单：
-  - `monitor-reader`：仅 `GET /version`、`/health/alive`、`/health/ready`；
-  - `client-admin`：仅 `/admin/clients` 及单段 `/admin/clients/{id}` 的 GET/POST/PUT/DELETE；
-  - `key-custodian`：仅 `POST /admin/keys/{set}`（`hydra.openid.id-token`、`hydra.jwt.access-token`）；
-  - `key-deletion-operator`：仅 `DELETE /admin/keys/{set}/{kid}`，且必须携带格式有效的 `X-Change-Ticket`；
-  - `break-glass`：实验室默认禁用；其他一律默认拒绝。
-- 路径校验拒绝 `..`、百分号编码、`//`、`?`、`;`、控制字符；不信任 `X-Forwarded-*`/`X-Admin` 等外部头。
-
-### WP-03 私钥响应清洗
-
-- 默认阻断所有 `GET /admin/keys*`；只有 `key-custodian` 的 `POST /admin/keys/{set}` 可返回清洗后的 key set。
-- 清洗严格：顶层只允许 `keys`；每个 JWK 只允许 `use/kty/kid/alg/x5c/n/e/crv/x/y`；删除 `d/p/q/dp/dq/qi/oth/k`；未知字段、类型错误、缺失必要字段、空集合、截断/部分/格式异常、嵌套未知对象均 fail-closed。
-- 代理缓冲后端响应并限制最大字节数（默认 8 MiB；故障注入实例 50 字节）；超过限制或读取不完整返回 502，不转发任何正文。
-- 原始后端响应不写日志、不写临时文件、不进审计；审计只记录请求元数据与 `cleaned` 标志。
-
-### WP-04 审计与故障关闭
-
-- 审计事件为 JSONL，字段包含 `ts/event_id/env/role/method/path/decision/reason/status/request_id` 等；敏感事件写入 `alerts.jsonl`（模拟 Owner 可见）。
-- 审计日志采用 SHA-256 哈希链：每条事件含 `seq`、`prev_hash`、`hash`；启动时逐行校验，发现篡改/权限错误即进入 degraded，敏感操作 503。
-- 审计写入使用追加打开 + `fsync` + 可配置确认超时（默认 2s；故障注入 1ns）；存储不可用、写入失败、确认超时、完整性失败时拒绝后续敏感操作并写失败告警/日志，不静默降级。
-- 当前主要审计：57 行，最后 seq 57，哈希链校验通过，最后 hash `b9e321008f1e1b9dfc02929ebd13825a8c023d0e5545361f2dd9af5651a15ea2`；未发现私钥字段键。
-
-### WP-05 验收与证据
-
-- 已执行 G1～G4 自检及 T-08 相关清洗验证；未执行 T-12；未开始 WO_OD_Q3A_05。
-- 证据文件 SHA-256 清单：`evidence/SHA256SUMS.txt`（当前 40 个文件，不含清单自身；评审时以清单重算为准）。
+| 编号 | 原问题 | 本轮整改 | 主要证据 | 执行侧自检 |
+|---|---|---|---|---|
+| `R-G1` | socket 允许 public 同身份访问；FD 检查仅搜路径字符串 | 删除 `hydra-svc`；拆分 `hydra-admin`/`hydra-public`；socket `root:proxy-clients 0660` + 父目录 `0711 root:root`；仅 `proxy-svc` 在 `proxy-clients`；用 `/proc/net/unix` inode 关联 `/proc/<pid>/fd` | `g1/g1_isolation.txt`、`g1_socket_access.txt`、`g1_tcp_denials.txt`、`g1_runtime_permission_drift.txt` | 自检通过，待独立复核 |
+| `R-G2` | 缺过期/吊销与认证/策略故障 fail-closed | 增加过期/吊销证书与 CA 签名 CRL；CRL 每次握手校验；增加 policy 缺失/非法 JSON、CRL 损坏/缺失测试 | `g2/g2_tls_negative.log`、`g2_subject_mapping.txt`、`g2_fail_closed.log`、`g2_matrix.log` | 自检通过，待独立复核 |
+| `R-G3` | 原始/清洗对照不足；缺流式/部分/故障注入/转储检查 | 同一 key 的原始字段级对照（不保存私钥值）；chunked/嵌套/未知/截断/超大/后端错误 6 模式；核心转储、调试接口、临时文件、日志扫描 | `g3/g3_raw_vs_cleaned.txt`、`g3_t08_matrix.txt`、`g3_runtime_hygiene.txt`、`g3_unit_tests.txt`、`key_create_headers.txt`、`key_create_response.json` | 自检通过，待独立复核 |
+| `R-G4` | 非 WORM；Owner 告警本地模拟；未证明防篡改 | 独立 UID `audit-sink` 与 `owner-alert-svc`；独立文件 `0700/0600`；O_APPEND+fsync+哈希链；无权限账号读写/追加/删除测试；敏感操作 Owner ack 与 request id 交叉核对；四类故障注入与恢复缺口报告 | `g4/g4_audit_permissions.txt`、`g4_audit_implementation.txt`、`g4_owner_alert_delivery.txt`、`g4_alert_failclosed.txt`、`g4_fault_injection.txt`、`g4_recovery_report.txt`、`g4_final_state.txt` | 自检通过；**不宣称内核 WORM / 生产 Owner 通知** |
+| 窗口/清理 | 窗口记录不一致；`R-CLEAN` 待核实 | 统一 `14:00–18:00`；每次故障后 DB 计数为 0；清理测试 key；最终 DB 0、临时目录空、无 core | `env/execution_controls.txt`、`g4_final_state.txt` | 已核实 |
 
 ## 4. G1 管理面不可绕过：自检结果
 
-| 检查 | 结果 | 证据 |
+| 检查 | 实际结果 | 证据 |
 |---|---|---|
-| public/admin 拆分、监听快照 | PASS：仅 `127.0.0.1:4444` 与 `127.0.0.1:8443`；无 4445 TCP；Unix socket `/run/odq3a04/admin.sock` | `evidence/g1/g1_isolation.txt` |
-| socket owner/group/mode | PASS：`srw-rw---- hydra-svc:hydra-admin 660`；目录 `drwxr-x--- hydra-svc:hydra-admin 750` | `g1_isolation.txt` |
-| 非授权本地进程访问 | PASS：`probe-unpriv` 连接失败；目录遍历失败；普通 `user` 连接失败 | `g1_socket_access.txt` |
-| 授权代理访问 | PASS：`proxy-svc` 直连 `/version` 返回 200；代理转发 monitor `/version` 返回 200 | `g1_socket_access.txt` |
-| 直连 Admin TCP | PASS：`127.0.0.1:4445` connection refused | `g1_tcp_denials.txt` |
-| 公网/业务网入口 | PASS：public 4444 的 `/admin/keys/...` 返回 404；主机 IP 的 4444/8443 均 refused | `g1_tcp_denials.txt` |
-| public 进程无 Admin socket 挂载 | PASS：public PID fd 扫描 NONE | `g1_isolation.txt` |
-| 运行时权限变化 | PASS（受控自检）：socket 改 0600 后代理 502；目录去掉 x 后 502；恢复 0660/0750 后 200 | `g1_runtime_permission_drift.txt` |
-| 路径/头绕过 | PASS：`..`、编码、双斜杠、query、分号均 400；伪造头仍 403 | `evidence/g2/g2_matrix.log` |
+| 独立服务身份 | `hydra-admin` uid 999、`hydra-public` uid 998、`proxy-svc` uid 997；`hydra-svc` ABSENT；`proxy-clients` 仅成员 `proxy-svc` | `env/env_inventory.txt`、`g1/g1_isolation.txt` |
+| socket/父目录权限 | `/run/odq3a04` `0711 root:root`；`admin.sock` `0660 root:proxy-clients` | `g1/g1_isolation.txt` |
+| 直接 socket 访问 | `proxy-svc` exit 0 返回 `{"version":"v2.3.0"}`；`hydra-admin`、`hydra-public`、`user`、`probe-unpriv` 均 exit 7 无法连接 | `g1/g1_socket_access.txt` |
+| public 无 Admin socket FD | `/proc/net/unix` admin inode 与 `/proc/<pid>/fd` 关联：`hydra-admin` 匹配 1（fd=7，监听方）；`hydra-public` 0；`proxy-svc` 0（按请求短连接）；`audit-sink`/`owner-alert-svc` 0 | `g1/g1_isolation.txt` |
+| TCP 暴露 | 仅 `127.0.0.1:4444`（public Hydra）与 `127.0.0.1:8443`（proxy）；无 4445；非回环 IP 4444/8443/4445 均 connection refused | `g1/g1_tcp_denials.txt` |
+| 运行时权限漂移 | `chmod 0600 admin.sock` → 代理 502 `backend_unavailable`，恢复 0660 → 200；`chmod 0700 /run/odq3a04` → 代理 503 `audit_unavailable` 并进入 auditDegraded，恢复 0711 后需重启（已记录重启 PIDs） | `g1/g1_runtime_permission_drift.txt`、`g2/g2_post_restart_check.txt` |
+| 路径/头绕过 | `%2e%2e`、`..%2f`、`//`、`;`、`/debug/pprof/` 等均 400 `invalid_path`；伪造 `X-SPIFFE-Role` 仍 403 | `g2/g2_matrix.log` |
 
-说明：G1 没有持续权限变化监控；运行时权限测试是执行侧手动限制后恢复，用来证明内核连接检查生效，不等同于生产监控能力。
+说明：`proxy-svc` 对 Admin socket 按请求建立短连接，静态快照时无持久 fd，因此 inode 匹配数为 0；其访问能力由直接连接测试与经代理请求成功证明，不能据静态 fd 为 0 推断其无权限。
 
 ## 5. G2 身份与权限：自检结果
 
-| 测试 | 期望 | 实际 | 结果 |
+| 测试 | 实际结果 | 证据 |
+|---|---|---|
+| 有效 monitor 证书 | 200 `{"version":"v2.3.0"}` | `g2/g2_tls_negative.log` |
+| 无客户端证书 | TLS 握手失败，HTTP 000；代理日志 `client didn't provide a certificate` | 同上 |
+| 错误 CA 证书 | TLS 握手失败；代理日志 `certificate signed by unknown authority` | 同上 |
+| 过期证书（2026-12-21～22） | TLS 握手失败；日志 `certificate has expired or is not yet valid` | 同上、`g2_subject_mapping.txt` |
+| 吊销证书（CRL 含序列号 `4B4B...8E9F`） | TLS 握手失败；日志 `client certificate revoked` | 同上 |
+| CRL 损坏/缺失 | 证书有效请求也握手失败（curl exit 35）；日志 `client CRL unavailable or invalid: invalid CRL PEM` / `no such file or directory`；恢复 CRL 后 200 | `g2/g2_fail_closed.log` |
+| policy 缺失/非法 JSON | 503 `policy_unavailable`；恢复后 200；未使用重启掩盖 | `g2/g2_fail_closed.log` |
+| RBAC 正向 | monitor `/version`、`/health/alive` 200；client-admin `/admin/clients` 200；key-custodian POST 创建 key 201（清洗） | `g2/g2_matrix.log` |
+| RBAC 反向 | monitor `/admin/clients` 403；client-admin keys 403；custodian GET 403；unknown-role 403；break-glass 403；伪造头 403 | 同上 |
+| 删除操作 ticket | 无 ticket 与非法格式 ticket 403；`CHG-G2-RBAC-001` DELETE 204 | 同上 |
+| 清理 | G2 key 删除后 `hydra_jwk=0`、`hydra_client=0` | 同上 |
+
+说明：`X-Change-Ticket` 由代理校验必填与格式 `^[A-Z0-9_-]{4,64}$`；本实验室未接入外部变更审批系统，不宣称 ticket 值语义已由第三方核验。
+
+## 6. G3 私钥响应保护与 T-08：自检结果
+
+| 检查 | 实际结果 | 证据 |
+|---|---|---|
+| 同一合成 key 原始/清洗对照 | raw Admin socket POST：body 3218 字节，字段 `alg,d,dp,dq,e,kid,kty,n,p,q,qi,use`，私钥字段 `d,dp,dq,p,q,qi` 存在（仅记录字段名，不保存值）；经代理 POST 同 kid：201，779 字节，字段 `alg,e,kid,kty,n,use`，私钥字段 `NONE`，匹配数 0；响应头 `cache-control: no-store`、`x-response-cleaned: true` | `g3/g3_raw_vs_cleaned.txt`、`key_create_headers.txt`、`key_create_response.json` |
+| T-08 响应模式矩阵 | `chunked_valid`（合法分块含私钥字段）→ 201 仅公共字段；`nested`、`unknown` → 502 `response_cleaning_failed_closed`；`partial`、`oversize`（> 2048 字节）→ 502 `backend_response_too_large_or_unreadable`；`backend_error`（500 + 私钥正文）→ 502 `backend_error_response_not_forwarded`；全部模式 marker/私钥字段命中 0 | `g3/g3_t08_matrix.txt` |
+| 单元测试 | `go test -v ./...`：清洗去私钥、fail-closed、路径、RBAC、非法 policy、嵌套/截断 6 项 PASS；`go vet` 通过 | `g3/g3_unit_tests.txt` |
+| 核心转储/调试接口/临时文件 | `PR_SET_DUMPABLE=0` 启动日志、`Max core file size 0`、`CoreDumping 0`、`GOTRACEBACK=none`；core 文件 0；`proxy-tmp` 0 项；`/tmp` 无 odq3a04 残留；`/debug/pprof/*`、`/debug/vars`、`/metrics` 400，`/admin/debug` 403 | `g3/g3_runtime_hygiene.txt` |
+| 日志/审计脱敏 | 审计/告警/代理日志中私钥字段键模式匹配 0、合成 marker 匹配 0；源码 `respBody` 仅内存变量，无日志打印 | 同上 |
+| 清理 | 对照 key 创建后删除 204；DB 0 | `g3/g3_raw_vs_cleaned.txt` |
+
+说明：原始/清洗对照证据中保留了清洗后的公钥 `n` 值（属于可公开字段），未保存原始私钥正文或私钥值；私有字段仅以字段名及长度/字节数形式记录。
+
+## 7. G4 审计、Owner 告警与故障关闭：自检结果
+
+### 7.1 存储权限与防篡改边界
+
+| 检查 | 实际结果 | 证据 |
+|---|---|---|
+| 独立审计存储 | `audit.jsonl` `0600 audit-sink:audit-sink`，目录 `0700`；仅 `audit-sink` 可读写；`owner_alerts.jsonl` `0600 owner-alert-svc`，目录 `0700` | `g4/g4_audit_permissions.txt`、`g4_final_state.txt` |
+| 运维/代理账号篡改测试 | `proxy-svc`、`hydra-admin`、`hydra-public`、`owner-alert-svc`、`user`、`probe-unpriv` 对 `audit.jsonl`：read=NO/write=NO，追加 rc=2、unlink rc=1；对 `owner_alerts.jsonl` 同理（`audit-sink` 对 owner 文件也拒绝）；`audit-sink` 与 `owner-alert-svc` 互相不可读对方文件 | `g4/g4_audit_permissions.txt` |
+| 只追加实现 | sink 仅接受 `append`/`verify`，`{"op":"overwrite"}` 返回 `{"ok":false,"error":"unknown op"}`；源码 `os.OpenFile(..., os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)` + `f.Sync()` + SHA-256 hash chain | `g4/g4_audit_permissions.txt`、`g4/g4_audit_implementation.txt` |
+| 链可观测性 | 敏感 create/delete 后审计从 184 行增至 188 行，verify `integrity_ok=true`，seq 连续 | `g4/g4_audit_permissions.txt` |
+| 内核 WORM 可用性 | `chattr +a` 在 overlayfs 上返回 `Operation not permitted`；本实验室**不宣称内核/WORM 不可变**；采用“独立 UID append-only sink + O_APPEND/fsync + 哈希链 + 权限隔离”；root/宿主机管理员仍是信任根 | 同上 |
+| 管道解耦 | 代理只向 Unix socket 发送审计事件，不直接写审计文件；Owner 告警走独立 `owner-alert-svc` 进程与独立 ack | `g4/g4_audit_implementation.txt`、`g4_owner_alert_delivery.txt` |
+
+### 7.2 Owner 告警到达与通道故障
+
+- 敏感操作 request id `2ccd6d0d...`（create）与 `88a7d2e1...`（delete）：审计 pre/result 4 条、Owner 告警 pre/result 4 条、代理日志 `OWNER_ALERT_ACK` 4 条一一对应；Owner verify `integrity_ok=true`（见 `g4/g4_owner_alert_delivery.txt`）。
+- 停止 `owner-alert-svc` 后：敏感 create 返回 503 `owner_alert_unavailable`，未调用后端，DB 0；审计记录 pre + post deny `reason=owner_alert_unavailable`；恢复重启后 create/delete 201/204（见 `g4/g4_alert_failclosed.txt`）。
+- 说明：Owner 通道是隔离实验室本机 Unix socket + `owner_alerts.jsonl` 接收/确认端点，**不是生产分页/邮件/工单通知系统**；不能据此宣称生产告警到达或独立双人控制。
+
+### 7.3 四类审计故障注入与恢复识别
+
+| 故障 | 注入方式 | 结果 | 恢复后 |
 |---|---|---|---|
-| 无客户端证书 | TLS 拒绝 | `tlsv13 alert certificate required`，HTTP 000 | PASS |
-| wrong-CA 客户端证书 | TLS 拒绝 | `tlsv1 alert unknown ca`，HTTP 000 | PASS |
-| unknown-role 访问 `/version` | 403 | 403 `unknown role` | PASS |
-| break-glass 访问 `/version` | 403 | 403 `break-glass disabled in lab default policy` | PASS |
-| monitor-reader `/version` | 200 | 200 `v2.3.0` | PASS |
-| monitor-reader `/admin/clients`、`/admin/keys/...` | 403 | 403 | PASS |
-| 伪造 `X-Forwarded-User`/`X-Admin`/`X-Client-Cert` | 403 | 403 | PASS |
-| client-admin `/admin/clients` | 200 | 200 `[]` | PASS |
-| client-admin `/admin/keys/...` | 403 | 403 | PASS |
-| key-custodian `GET /admin/keys/...` | 403 | 403 | PASS |
-| key-custodian `DELETE ...` | 403 | 403 | PASS |
-| key-deletion-operator 无 ticket DELETE | 403 | 403 | PASS |
-| key-deletion-operator 带 ticket DELETE | 204 | 204 | PASS |
-| 路径 `..`/编码/`//`/query/分号 | 400 | 400 `invalid_path` | PASS |
-| 直连 public 4444 `/admin/keys/...` | 404 | 404 | PASS |
+| F1 存储不可用 | 停止 `audit-sink` | 503 `audit_unavailable`；DB 0；Owner `audit_failure` 记录 reason `connect: no such file or directory` | 重启后 verify 通过；恢复 key create/delete 201/204 |
+| F2 写入失败 | `chmod 0400 audit.jsonl`（sink 运行中） | 503 `audit_unavailable`；DB 0；sink 日志 `open ... permission denied`；Owner alert 记录 | 恢复 0600/重启；verify 通过；恢复操作 201/204 |
+| F3 确认超时 | `SIGSTOP audit-sink`；代理 `--audit-timeout=2s` | 约 2168ms 后 503 `audit_unavailable`；DB 0；sink 恢复后 pre 事件落盘，verify 报 `dangling_pre=["70932675f81a72fe"]`；重启日志 `RECOVERY_GAP` 并发送 Owner `recovery_gap` 告警 | 重启后识别该中断操作；后续恢复操作 201/204 |
+| F4 完整性失败 | root 篡改 `audit.jsonl` 第 1 行 seq→999 并重启 | sink 日志 `INTEGRITY_CHECK_FAILED ... line 1 sequence mismatch`；代理启动 verify 失败并进入 degraded；敏感请求 503 `audit_unavailable`；DB 0；Owner alert `request_id=startup` reason `startup_audit_verify_failed: line 1 sequence mismatch` | 从 pre-tamper 备份恢复（owner audit-sink 0600）并重启；verify `integrity_ok=true`；恢复操作 201/204 |
 
-证书与私钥权限：服务端 `server.key` 600 `proxy-svc`；客户端角色 key 600 `user`；CA key 600 `user`；证书链 `openssl verify` OK。详见 `evidence/g2/`。
+- 恢复报告 `g4/g4_recovery_report.txt` 给出：audit seq 1–215 连续无缺号（`audit_seq_contiguous=True`）；`dangling_pre=["70932675f81a72fe"]`；该请求 pre seq=207 无 result，下一链序号 208 属于后续恢复操作，标记为操作生命周期语义缺口；F1/F2/F4 未写入 pre 事件但均通过 Owner `audit_failure` 告警与代理日志记录失败原因；F4 启动告警与篡改检测对应。
+- 最终状态（含 2 次健康检查）：审计 217 行，最后 hash `77b6014785131d391c362f204b5cd47e38b6eac3b874c6c4961f08d35258f466`，verify `ok=true, integrity_ok=true, dangling_pre=["70932675f81a72fe"]`；Owner 告警 144 行，最后 hash `c032d43eb8555e5fb2bc6e2123073213fcfb7714d02474ddfb09c08a6f1b85ab`，verify `integrity_ok=true`；DB `hydra_jwk=0, hydra_client=0`（见 `g4/g4_final_state.txt`）。
 
-## 6. G3 私钥响应保护：自检结果
+## 8. 残余风险、偏差与未完成项
 
-| 检查 | 结果 | 证据 |
-|---|---|---|
-| 后端原始响应基线 | 直接 Admin socket `POST` 返回 JWK 字段含 `d,dp,dq,p,q,qi`（原始正文未保存） | `evidence/g3/raw_baseline_fields.txt` |
-| 代理清洗响应 | 201；顶层仅 `keys`；JWK 字段为 `alg,e,kid,kty,n,use`；`x-response-cleaned: true`；无私钥字段 | `g3/key_create_status.txt`、`key_create_headers.txt`、`key_create_check.txt`、`key_create_response.json` |
-| 未知字段/嵌套 JWK | fail-closed 拒绝（单元测试） | `evidence/go-unit-tests.log` |
-| 格式异常/部分/截断/空集合/缺失字段 | fail-closed 拒绝（单元测试 + 集成错误路径） | `go-unit-tests.log`、`g3/backend_error_path.txt` |
-| 超大响应 | 50 字节限制实例返回 502 `backend_response_too_large_or_unreadable`；未转发正文；清理后数据库 0 key | `g3/oversize_response_path.txt`、`oversize_fault_proxy.log` |
-| 后端错误响应 | Hydra 400 被代理映射为 502 `backend_error_response_not_forwarded`，不转发错误正文 | `g3/backend_error_path.txt` |
-| 删除与清理 | 带 ticket DELETE 返回 204；`odq3a04-proxy-test-key-002`、`odq3a04-test-key-001`、`odq3a04-g3-raw-baseline-001`、`odq3a04-g3-oversize-001` 均已删除；最终 `hydra_jwk=0` | `g3/delete_with_ticket.txt`、`delete_prior_test_key.txt`、`delete_raw_baseline.txt`、`g3/oversize_response_path.txt`、`final_state.txt` |
-| 原始正文不落日志/缓存/临时文件 | 代理审计只记录元数据；未发现私钥字段键；未写原始响应文件 | `g4/audit_summary.txt`、`g3/raw_baseline_fields.txt` |
+1. **内核 WORM 未实现/未验证：** overlayfs 不支持 `chattr +a`；本轮提供独立 UID append-only sink + O_APPEND/fsync + 哈希链 + 权限隔离，不将其称为 WORM。root/宿主机管理员仍是信任根；生产若要求硬件/内核 WORM，需另行部署并验证（不在本工单授权内）。
+2. **Owner 告警为实验室接收端点：** `owner-alert-svc` 是隔离环境内独立进程/文件/ack，不是生产通知渠道；生产分页/工单到达需后续接入并验证。
+3. **`--dev` 与 SQLite：** 实验室 issuer 为 http 回环，Hydra 需 `--dev` 启动；SQLite 单机；不构成生产配置。
+4. **单执行操作员：** 实验室由单一执行方操作（可 root）；`wuxiaoxian` 兼任现实未改变，不宣称独立双人控制。
+5. **T-08 边界：** 合成 fake backend 验证了流式/分块、嵌套、未知字段、截断、超大、错误响应与清洗 fail-closed；实际 Hydra 的响应正文未保存私钥正文；独立 Reviewer 需按设计原始定义判断覆盖是否充分。
+6. **T-12：** 保持 `NOT_RUN / EXTERNAL_DEPENDENCY`，由具备独立 HSM 环境和单独授权的后续工单处理；本工单不计入完成率或验收结果。
+7. **后续生命周期：** `T-10/T-14/T-15/T-17`、旧公钥删除闸门、备份恢复属于 `WO_OD_Q3A_05`，本轮未执行。
+8. **变更 ticket：** 仅校验必填与格式，不接入外部变更审批系统。
+9. **路径漂移测试副作用：** G1 的 `chmod 0700 /run/odq3a04` 会同时阻断审计/告警 socket，导致代理进入 auditDegraded；已记录重启后的 PIDs 与恢复检查，未将漂移后的失败请求伪装为成功。
+10. **清理：** 测试 key 全部删除；最终 DB 0；`proxy-tmp` 空；无 core dump；`/tmp` 无 odq3a04 残留。实验室服务当前仍运行（PIDs 见 `g4_final_state.txt`），供 Reviewer/后续处理，不代表生产运行。
 
-说明：T-08 的完整原始定义仍以冻结设计文档为准；本报告给出执行侧覆盖证据，不替代独立 Reviewer 对 T-08 的复核。流式响应在代理中被完整缓冲后才清洗；代理不提供流式透传路径，截断/部分响应在单元测试中拒绝。
-
-## 7. G4 审计与故障关闭：自检结果
-
-| 检查 | 结果 | 证据 |
-|---|---|---|
-| 审计事件完整性/哈希链 | PASS：57 行，seq 1–57，链校验通过 | `g4/audit_summary.txt`、`g4/audit_chain_verify_final.txt` |
-| 脱敏检查 | PASS：审计/告警均未发现 `d/p/q/dp/dq/qi/oth/k` 私钥字段键 | `g4/audit_summary.txt` |
-| 权限 | 审计/告警 `0640 proxy-svc:user`；目录 `2770 proxy-svc:user`（Owner 可读、运行账户可写；非内核 WORM） | `g4/audit_permissions.txt` |
-| 告警可见性 | `alerts.jsonl` 记录敏感允许/拒绝事件；故障注入有 `audit_failure` 告警 | `g4/alerts_tail.txt`、`g4/g4_*` |
-| 审计存储不可用 | 503 `audit_unavailable`；key 未创建；告警含 `no such file or directory` | `g4/g4_audit_storage_unavailable.txt`、`g4_storage_fault_proxy.log` |
-| 审计写入失败 | 503；key 未创建；告警含 `permission denied` | `g4/g4_audit_write_failure.txt`、`g4_write_failure_proxy.log` |
-| 写入确认超时 | 1ns 注入下 503；key 未创建；告警 `audit_write_confirmation_timeout` | `g4/g4_audit_timeout.txt`、`g4_timeout_fault_proxy.log` |
-| 完整性校验失败 | 篡改第 50 行后启动即 `audit line 50 hash mismatch`；敏感操作 503；key 未创建；告警 `integrity_check_failed` | `g4/g4_audit_integrity_failure.txt`、`g4_integrity_fault_proxy.log` |
-| 故障恢复 | 主代理恢复正常 200；审计链保持有效；故障实例进程已停止 | `final_state.txt`、`g4/audit_chain_verify_final.txt` |
-
-所有故障注入均验证“未创建 key”与“无审计不执行”。需要 Reviewer 注意：审计为文件级追加 + 哈希链，不是生产 WORM；`alerts.jsonl` 是实验室 Owner 可见模拟，不是实际通知渠道。
-
-## 8. 验收关口汇总
-
-| 关口 | 执行侧自检 | 主要证据 | 待独立复核事项 |
-|---|---|---|---|
-| G1 | PASS（隔离实验室） | `evidence/g1/*`、`final_state.txt` | 复核路径、socket 访问、运行时权限、监听与 public fd 证据 |
-| G2 | PASS | `evidence/g2/*` | 复核证书链、负向 TLS、RBAC 矩阵、路径/头绕过 |
-| G3 | PASS（T-08 覆盖证据） | `evidence/g3/*`、`go-unit-tests.log` | 复核原始/清洗对照、未知/嵌套/截断/超大/错误路径、T-08 定义映射 |
-| G4 | PASS（文件级审计与故障注入） | `evidence/g4/*`、`g4/*` | 复核哈希链、故障注入、恢复记录、Owner 可见性；确认生产 WORM 为后续要求 |
-
-**执行侧结论：** G1～G4 在 `ENV-Q3A-04-ISOLATED-01` 自检通过；`T-12` 保持 `NOT_RUN / EXTERNAL_DEPENDENCY`，不计入本工单测试完成率或验收通过结果。最终验收状态待独立 Reviewer 复核。
-
-## 9. 测试追溯（按工单 §5.1）
-
-| 测试 | 本报告覆盖 | 状态 |
-|---|---|---|
-| `T-01`～`T-02`、`T-05`～`T-07` | G1 隔离、socket 权限、直连拒绝、public 入口隔离、运行时权限 | 自检覆盖，待 Reviewer 按原始定义复核 |
-| `T-03`～`T-06` | G2 mTLS、证书负向、RBAC 正反向、路径/头绕过、默认拒绝 | 自检覆盖，待 Reviewer 按原始定义复核 |
-| `T-08` | G3 原始/清洗对照、未知/嵌套/截断/超大/错误路径、fail-closed | 自检覆盖，待 Reviewer 按原始定义复核 |
-| `T-16` | G4 审计哈希链、告警、故障注入、恢复记录 | 自检覆盖，待 Reviewer 按原始定义复核 |
-| `T-12` | HSM 轮换冲突等 | `NOT_RUN / EXTERNAL_DEPENDENCY` |
-| `T-10`、`T-14`、`T-15`、`T-17` | 后续生命周期/缓存/删除闸门 | `NOT_IN_SCOPE`，移交 `WO_OD_Q3A_05` |
-
-## 10. 缺陷、修复与残余风险
-
-### 10.1 自检中发现并修复的缺陷
-
-1. **client-admin 基础路径授权过严：** 初版 `authorize` 对 `/admin/clients` 误判为子路径而返回 403；已修复为精确匹配基础路径或单段子路径，并重跑 G2 矩阵，`client-admin GET /admin/clients` 返回 200。该修复未扩大角色到 `/admin/keys`。
-2. **清理器缺失必需字段校验：** 初版对缺失 RSA `n/e` 或 EC `crv/x/y` 未报错；已修复为类型断言后校验必需字段，并增加单元测试；`go test` 全部通过。
-3. **代理后端 keep-alive 影响权限漂移测试：** 初版复用 Unix socket 连接，目录去掉执行位后旧连接仍可用；已关闭后端 keep-alive，运行时权限变化测试重新执行并得到预期 502/200。
-4. **审计超时后可能留下无结果的前置事件：** 写入确认超时后 goroutine 可能仍落盘 pre 事件；当前通过 degraded 标记、失败告警（`audit_failure`）和 stderr 日志标识操作中断，不再执行后续敏感操作。此行为已在超时故障注入证据中展示；生产应使用具备原子事务/独立审计服务的存储，避免此类模糊窗口。
-5. **首次代理启动因宿主文件系统补充组遍历问题失败：** 已将 Admin runtime socket 移至 `/run/odq3a04`，并让代理使用专属运行时证书目录；最终 G1 证据基于调整后环境。
-
-### 10.2 残余风险与未决项
-
-- 独立 Reviewer 尚未对证据包做字节级哈希核验与内容复核；本报告不能替代该复核。
-- 实验室使用 `--dev`、SQLite、单机回环、文件级审计和模拟 Owner 告警，不具备生产高可用、WORM、真实告警与独立运维分权。
-- 未执行 HSM 相关 T-12；未验证密钥轮换/旧公钥删除/备份恢复（WO_OD_Q3A_05）。
-- 未验证生产 KMS/HSM、生产证书、生产网络策略或生产数据库。
-- 真实 `break-glass` 流程未启用/未验证。
-- 审计超时后的“pre 事件可能存在但无 result”窗口需要在生产审计设计中处理；当前以 fail-closed 和告警暴露，不作为生产最终设计。
-- 测试 key 已清理；`hydra_jwk=0`、`hydra_client=0`；实验室数据库仅保留 schema 与 `networks` 记录。
-- 当前实验室进程仍在运行供 Reviewer 复核（public 6799、admin 6800、proxy 7952；以最新 `final_state.txt` 为准），后续由 Owner/Reviewer 决定保留或销毁。
-
-## 11. 证据索引与校验
+## 9. 证据索引与校验
 
 - 证据根：`/home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/evidence/`
-- 校验清单：`evidence/SHA256SUMS.txt`
-- 关键文件：
-  - `evidence/env/env_inventory.txt`
-  - `evidence/env/cert_inventory.txt`
-  - `evidence/env/db_inventory.txt`
-  - `evidence/g1/g1_isolation.txt`
-  - `evidence/g1/g1_tcp_denials.txt`
-  - `evidence/g1/g1_socket_access.txt`
-  - `evidence/g1/g1_runtime_permission_drift.txt`
-  - `evidence/g2/g2_matrix.log`
-  - `evidence/g2/g2_tls_negative.log`
-  - `evidence/g2/g2_cert_permissions.log`
-  - `evidence/g3/key_create_check.txt`
-  - `evidence/g3/raw_baseline_fields.txt`
-  - `evidence/g3/oversize_response_path.txt`
-  - `evidence/g4/audit_summary.txt`
-  - `evidence/g4/audit_chain_verify_final.txt`
-  - `evidence/g4/g4_audit_storage_unavailable.txt`
-  - `evidence/g4/g4_audit_write_failure.txt`
-  - `evidence/g4/g4_audit_timeout.txt`
-  - `evidence/g4/g4_audit_integrity_failure.txt`
-  - `evidence/final_state.txt`
-- 最终审计：57 行，最后 hash `b9e321008f1e1b9dfc02929ebd13825a8c023d0e5545361f2dd9af5651a15ea2`，链校验通过。
-- 最终数据库：`hydra_jwk=0`，`hydra_client=0`。
+- 证据清单：`evidence/SHA256SUMS.txt`（27 个证据文件，不含清单自身；清单 SHA-256 `E47F131E185072694D62A02C558F537783E285D88AEBF75518959390A2E7EF6A`）
+- 修订证据包：`WO_OD_Q3A_04_REVISION_EVIDENCE_20261223.zip`（SHA-256 `1627B8884466BEB87CCAA4CE7E5B950F7B6ED504D7C1C7B94753E3DC73109D8D`）
+- 关键证据：
+  - `evidence/env/env_inventory.txt`、`cert_inventory.txt`、`execution_controls.txt`、`db_inventory.txt`、`SOURCE_SHA256SUMS.txt`
+  - `evidence/g1/g1_isolation.txt`、`g1_socket_access.txt`、`g1_tcp_denials.txt`、`g1_runtime_permission_drift.txt`
+  - `evidence/g2/g2_post_restart_check.txt`、`g2_tls_negative.log`、`g2_subject_mapping.txt`、`g2_fail_closed.log`、`g2_matrix.log`
+  - `evidence/g3/g3_raw_vs_cleaned.txt`、`key_create_headers.txt`、`key_create_response.json`、`g3_t08_matrix.txt`、`g3_runtime_hygiene.txt`、`g3_unit_tests.txt`
+  - `evidence/g4/g4_audit_permissions.txt`、`g4_audit_implementation.txt`、`g4_owner_alert_delivery.txt`、`g4_alert_failclosed.txt`、`g4_fault_injection.txt`、`g4_recovery_report.txt`、`g4_final_state.txt`
+- 审核仓库包：`reviewer_packets/20261223_OD_Q3A_04_IMPLEMENTATION_EVIDENCE_REVIEW/`（本修订提交；包清单见 `PACKET_SHA256SUMS.txt`）。
+- 基线保留：提交 `dad92fa7a53cbb8e9dadd4bbb4e035548b98b359` 仍为本轮 `CHANGES_REQUIRED` 复核基线；本修订未创建 PR。
 
-## 12. 提交独立 Reviewer 的复核请求
+## 10. 提交独立 Reviewer 的复核请求
 
-建议 Reviewer 按以下顺序复核：
+建议 Reviewer 按以下顺序复核本轮修订：
 
-1. 核验 `evidence/SHA256SUMS.txt` 与证据文件字节；
-2. 复核 Owner 授权记录与环境标识 `ENV-Q3A-04-ISOLATED-01` 的边界；
-3. 复核 G1 的监听、socket 权限、非授权访问、public fd 与运行时权限证据；
-4. 复核 G2 的证书负向、RBAC 正反向、路径/头绕过；
-5. 复核 G3 的原始/清洗字段对照、未知/嵌套/截断/超大/错误路径及 T-08 原始定义映射；
-6. 复核 G4 的哈希链、四类故障注入、恢复记录与 Owner 可见性；
-7. 对实验室偏差（`--dev`、文件级审计、模拟告警、非生产路径）是否影响 G1～G4 接受作出独立判断。
+1. 核验修订包和 `evidence/SHA256SUMS.txt`、`PACKET_SHA256SUMS.txt` 的字节哈希；
+2. 复核 `R-G1`：独立 UID、`root:proxy-clients 0660` + `0711`、`hydra-admin`/`hydra-public`/`user` 拒绝访问、`hydra-public` admin socket inode 匹配 0、`proxy-svc` 访问成功及运行时漂移；
+3. 复核 `R-G2`：过期/吊销证书拒绝、CRL 损坏/缺失 fail-closed、policy 缺失/非法 JSON 503；
+4. 复核 `R-G3`：同一 key 原始/清洗字段对照（无保存私钥值）、6 模式 T-08 故障矩阵、核心转储/调试接口/临时文件/日志扫描；
+5. 复核 `R-G4`：独立 audit-sink/owner-alert-svc 权限隔离、只追加协议、运维账号不能篡改、Owner ack 与 request id 对应、四类故障注入与恢复缺口报告；同时确认报告已如实披露“非内核 WORM / 实验室告警端点 / root 信任根”；
+6. 对 `--dev`、SQLite、单执行操作员、`T-12` 排除及 `R-CLEAN` 清理结果作出独立判断。
 
-在 Reviewer 出具结论前，不将本报告表述为独立验收通过，不启动 `WO_OD_Q3A_05`，不扩大生产/Q5/Q8c/KMS/HSM 授权。
+在 Reviewer 出具新结论前，`REVIEWER_IMPLEMENTATION_EVIDENCE_REVIEW` 保持 `PENDING`，不将本报告表述为独立验收通过，不创建 PR，不启动 `WO_OD_Q3A_05`，不扩大生产/Q5/Q8c/KMS/HSM/正式登记授权。

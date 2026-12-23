@@ -1,1 +1,0 @@
-audit_lines= 51 last_seq= 51 chain_ok=true last_hash= 79f6f5764fbb55805e0a91ba022cabdb0de91ce5d09047b6a164980e672d57c2

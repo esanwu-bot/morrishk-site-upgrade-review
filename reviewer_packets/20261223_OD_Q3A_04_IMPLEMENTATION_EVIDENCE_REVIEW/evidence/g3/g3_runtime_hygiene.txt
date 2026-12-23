@@ -1,0 +1,128 @@
+G3 static and runtime hygiene checks at 2026-12-23T15:12:59+08:00
+proxy_pid=9529
+--- process cmdline ---
+/home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-mtls-proxy --listen 127.0.0.1:8443 --admin-socket /run/odq3a04/admin.sock --tls-cert /etc/odq3a04/proxy/server.crt --tls-key /etc/odq3a04/proxy/server.key --client-ca /etc/odq3a04/proxy/client-ca.pem --client-crl /etc/odq3a04/proxy/client-crl.pem --policy-file /etc/odq3a04/proxy/rbac-policy.json --audit-socket /run/odq3a04/audit/audit.sock --alert-socket /run/odq3a04/owner/owner-alerts.sock --audit-timeout 2s 
+--- process security-relevant env ---
+HOME=/nonexistent
+TMPDIR=/var/lib/odq3a04/proxy-tmp
+GOTRACEBACK=none
+PATH=/usr/bin:/bin
+--- process limits (core) ---
+Max core file size        0                    0                    bytes     
+Max open files            1048576              1048576              files     
+--- process status core flags ---
+CoreDumping:	0
+NoNewPrivs:	0
+Seccomp:	0
+Seccomp_filters:	0
+--- startup coredump policy log (last startup entries) ---
+2026/12/23 15:10:05 coredump policy: PR_SET_DUMPABLE=0 (core dumps disabled for proxy process)
+2026/12/23 15:10:05 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8443 admin_socket=/run/odq3a04/admin.sock audit_socket=/run/odq3a04/audit/audit.sock alert_socket=/run/odq3a04/owner/owner-alerts.sock
+2026/12/23 15:10:30 coredump policy: PR_SET_DUMPABLE=0 (core dumps disabled for proxy process)
+2026/12/23 15:10:30 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8443 admin_socket=/run/odq3a04/admin.sock audit_socket=/run/odq3a04/audit/audit.sock alert_socket=/run/odq3a04/owner/owner-alerts.sock
+--- core dump files under lab/runtime/logs (must be none) ---
+core_files_found=0
+--- proxy TMPDIR contents (must be empty) ---
+proxy_tmp_entries=0
+--- leftover odq3a04 temp files in /tmp (must be none) ---
+NONE
+--- debug / pprof endpoint probes via proxy (authenticated) ---
+path=/debug/pprof/ http=400 body={"error":"invalid_path","request_id":"3ccc72e50520126c"} 
+path=/debug/pprof/goroutine http=400 body={"error":"invalid_path","request_id":"773212c05353eb85"} 
+path=/debug/vars http=400 body={"error":"invalid_path","request_id":"d16455514f13117f"} 
+path=/metrics http=400 body={"error":"invalid_path","request_id":"e1f478045b044f33"} 
+path=/admin/debug http=403 body={"error":"policy default deny: no matching rule","request_id":"220e75d140305428"} 
+--- listening TCP sockets (lab ports only) ---
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                                 
+LISTEN 0      4096       127.0.0.1:4444       0.0.0.0:*    users:(("hydra",pid=9532,fd=7))                        
+LISTEN 0      4096       127.0.0.1:8443       0.0.0.0:*    users:(("od-mtls-proxy",pid=9529,fd=3))                
+--- source: allowed/private field whitelist and fail-closed cleaning ---
+344:func cleanKeySetResponse(body []byte) ([]byte, error) {
+345-	var top map[string]json.RawMessage
+346-	if err := json.Unmarshal(body, &top); err != nil {
+347-		return nil, fmt.Errorf("invalid json: %w", err)
+348-	}
+349-	if len(top) != 1 {
+350-		return nil, errors.New("unexpected top-level fields")
+351-	}
+352-	rawKeys, ok := top["keys"]
+353-	if !ok {
+354-		return nil, errors.New("missing keys")
+355-	}
+356-	var arr []json.RawMessage
+357-	if err := json.Unmarshal(rawKeys, &arr); err != nil {
+358-		return nil, fmt.Errorf("keys is not array: %w", err)
+359-	}
+360-	if len(arr) == 0 {
+361-		return nil, errors.New("empty key set")
+362-	}
+363-	cleaned := make([]map[string]any, 0, len(arr))
+364-	for _, item := range arr {
+365-		var m map[string]json.RawMessage
+366-		if err := json.Unmarshal(item, &m); err != nil {
+367-			return nil, fmt.Errorf("jwk is not object: %w", err)
+368-		}
+369-		out := map[string]any{}
+370-		for f, raw := range m {
+371-			if privateJWKField[f] {
+372-				continue
+373-			}
+374-			if !publicJWKField[f] {
+375-				return nil, fmt.Errorf("unknown JWK field: %s", f)
+376-			}
+377-			if f == "x5c" {
+378-				var xs []string
+379-				if err := json.Unmarshal(raw, &xs); err != nil {
+--- source: field definitions ---
+55:	publicJWKField  = map[string]bool{"use": true, "kty": true, "kid": true, "alg": true, "x5c": true, "n": true, "e": true, "crv": true, "x": true, "y": true}
+56:	privateJWKField = map[string]bool{"d": true, "p": true, "q": true, "dp": true, "dq": true, "qi": true, "oth": true, "k": true}
+57-	knownRoles      = map[string]bool{"monitor-reader": true, "client-admin": true, "key-custodian": true, "key-deletion-operator": true, "break-glass": true}
+58-	auditDegraded   atomic.Bool
+59-	auditMu         sync.Mutex
+60-)
+61-
+62-type auditEvent map[string]any
+63-
+64-func newEventID() string {
+--
+371:			if privateJWKField[f] {
+372-				continue
+373-			}
+374:			if !publicJWKField[f] {
+375-				return nil, fmt.Errorf("unknown JWK field: %s", f)
+376-			}
+377-			if f == "x5c" {
+378-				var xs []string
+379-				if err := json.Unmarshal(raw, &xs); err != nil {
+380-					return nil, fmt.Errorf("x5c invalid: %w", err)
+381-				}
+382-				out[f] = xs
+--- source: response size limit / no logging of raw body ---
+42:	maxRespBytes = flag.Int64("max-response-bytes", 8*1024*1024, "max backend response bytes")
+592:		body, err := io.ReadAll(io.LimitReader(r.Body, *maxReqBytes+1))
+619:			respBody, rerr = io.ReadAll(io.LimitReader(resp.Body, limit+1))
+respBody occurrences in proxy source (memory-only; no log/printf):
+613:		var respBody []byte
+619:			respBody, rerr = io.ReadAll(io.LimitReader(resp.Body, limit+1))
+620:			if rerr != nil || int64(len(respBody)) > limit {
+623:				respBody = nil
+628:					respBody = nil
+629:				} else if cleanedBody, cerr := cleanKeySetResponse(respBody); cerr != nil {
+632:					respBody = nil
+636:					respBody = cleanedBody
+653:			respBody = nil
+688:		if respBody == nil && status == http.StatusBadGateway {
+693:		if len(respBody) > 0 {
+694:			_, _ = w.Write(respBody)
+log.Printf lines that mention body/private: 0
+73:	_, _, errno := syscall.Syscall6(syscall.SYS_PRCTL, 4 /* PR_SET_DUMPABLE */, 0, 0, 0, 0, 0)
+77:		log.Printf("coredump policy: PR_SET_DUMPABLE=0 (core dumps disabled for proxy process)")
+484:	w.Header().Set("Cache-Control", "no-store")
+639:					respHeaders.Set("Cache-Control", "no-store")
+640:					respHeaders.Set("X-Response-Cleaned", "true")
+645:				for _, h := range []string{"Content-Type", "Cache-Control", "Location"} {
+--- runtime sensitive value scan (private field key patterns and synthetic marker) ---
+private_field_key_matches_in_audit_owner_proxy_log=0
+synthetic_marker_matches_in_runtime=0
+--- final DB counts ---
+hydra_jwk=0 hydra_client=0

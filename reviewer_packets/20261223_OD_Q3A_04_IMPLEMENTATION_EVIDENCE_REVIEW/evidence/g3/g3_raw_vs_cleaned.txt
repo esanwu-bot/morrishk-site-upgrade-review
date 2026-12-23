@@ -1,0 +1,47 @@
+G3 raw vs cleaned response comparison at 2026-12-23T15:12:31+08:00
+synthetic key id=odq3a04-g3-pair-001; private key VALUES are not printed, persisted or copied into this evidence file
+--- A) raw Hydra Admin API via Unix socket (proxy-svc only) ---
+[raw POST]
+status=HTTP/1.1 201 Created
+Cache-Control: private, no-cache, no-store, must-revalidate
+Content-Type: application/json; charset=utf-8
+top_level_keys=keys
+key_count=1
+jwk[0]_fields=alg,d,dp,dq,e,kid,kty,n,p,q,qi,use
+jwk[0]_private_fields_present=d,dp,dq,p,q,qi
+jwk[0].kty=RSA
+jwk[0].kid=odq3a04-g3-pair-001
+jwk[0].alg=RS256
+jwk[0].use=sig
+body_bytes=3218
+[raw DELETE]
+status=HTTP/1.1 204 No Content
+Cache-Control: private, no-cache, no-store, must-revalidate
+body=EMPTY
+--- B) through mTLS proxy with key-custodian certificate ---
+proxy_create_http=201 response_bytes=779
+[response headers]
+HTTP/2 201 
+cache-control: no-store
+content-type: application/json
+x-request-id: 6763052946748018
+x-response-cleaned: true
+content-length: 779
+date: Wed, 23 Dec 2026 07:12:35 GMT
+
+[response fields only]
+top_level_keys=keys
+key_count=1
+jwk[0]_fields=alg,e,kid,kty,n,use
+jwk[0]_private_fields_present=NONE
+jwk[0].kty=RSA
+jwk[0].kid=odq3a04-g3-pair-001
+jwk[0].alg=RS256
+jwk[0].use=sig
+byte_length=779
+{"keys":[{"alg":"RS256","e":"AQAB","kid":"odq3a04-g3-pair-001","kty":"RSA","n":"wP9RDXDvQtVk0tB6spzt-xGxkZXGs3EdN3C1gCYuXXAEjjOli1xIptmIAVexPOIjzPiL7gMdICTUEVaGpm8nBA6V04qGaHFBnCBQWWcCvQ1EJI7BeO2GjUbKfIfww8UPiktBwH2uUbhCn21rLEv43FTHLED0zo0GCSVNNF87xWvn1KaY0UtqVhfLQmR_7Ki2LkGUktY9k7P9XXBqRQjMCoKhyVDMRkHULZsoN9SWf8e3fzNiE84p3rc12-rEdlMLuCLPQ2QrzX3biPfY8q7ezxWLvkR9FagZutidTGNNVVUJnTGA0YrtUKodBloNDfQBXULFcSpdiveBRUrdtm2yA97xeLryVCKGh-bA5ThQzV6ZOm2sTVe32vzj5g85Ii8akCkTz--ehYFQtsq5FnyXXm_KwavKoVHth6AoRAFf7uos2XpTQXsVs1Tq7ZZAYeqIxp_gRKS5FgIFMpyXBpH3F2QWJovF9AVF_TwZ8fnge-SX1iM7mDPbW_7ibqs9y6wZvs3OUJV44kA0SKTkGnDW5eodKY8g273Sy6Nc6jlx4XTheHuPThSKsRMPmt29miToODT68ls8vl7aUKxnpnrpHmI2332EOYwX793nNUsiTZbm2Z9P9umk13x_lV0QOZ_-KxcekrJfs3p9zX3v7gmjBHw8JZoaFS6CBoRvNKfC8AE","use":"sig"}]}
+private_field_value_scan_on_response_matches=0
+[proxy DELETE with change ticket]
+proxy_delete_http=204 body=
+--- database counts after pair cleanup ---
+hydra_jwk=0 hydra_client=0

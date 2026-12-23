@@ -1,0 +1,67 @@
+G4 Owner alert delivery and acknowledgement correlation at 2026-12-23T15:14:40+08:00
+pids: owner-alert-svc=9516 proxy-svc=9529 audit-sink=9503
+--- channel inventory ---
+drwx--x--- 710 owner-alert-svc:proxy-clients /run/odq3a04/owner
+srw-rw---- 660 root:proxy-clients /run/odq3a04/owner/owner-alerts.sock
+drwx------ 700 owner-alert-svc:owner-alert-svc /var/lib/odq3a04/owner
+-rw------- 600 owner-alert-svc:owner-alert-svc /var/lib/odq3a04/owner/owner_alerts.jsonl
+owner_alerts_lines_before=114
+audit_verify_before:
+{
+  "hash": "57fd778a715f1971e5120091efb257fc0f6568120fafef3745fb0290b9dd1fef",
+  "integrity_ok": true,
+  "lines": 188,
+  "ok": true,
+  "seq": 188
+}
+owner_verify_before:
+{
+  "hash": "dcfe8aee2604b22eca000356861fa932a8ef337629e0dcbb511f4cd78ad63f9a",
+  "integrity_ok": true,
+  "lines": 114,
+  "ok": true,
+  "seq": 114
+}
+sensitive_create_http=201 request_id=2ccd6d0dfdd0a73c
+sensitive_delete_http=204 request_id=88a7d2e1075a1940
+db_after=hydra_jwk=0 hydra_client=0
+--- proxy log acknowledgement lines ---
+2026/12/23 15:14:40 OWNER_ALERT_ACK request_id=2ccd6d0dfdd0a73c phase=pre seq=115 hash=6e024838873f5866f7d70969efcb28ad53391f95f21633c77ec0e6cbcb2bc86a
+2026/12/23 15:14:41 OWNER_ALERT_ACK request_id=2ccd6d0dfdd0a73c phase=result seq=116 hash=b9ee656eb19872dc65f131e31943df485626a922f91dff0f185cd87c7a137c87
+2026/12/23 15:14:41 OWNER_ALERT_ACK request_id=88a7d2e1075a1940 phase=pre seq=117 hash=e81f59a7c4970b57c55eaac326ad31e9c5f37875ab64e9216109a0b91423420b
+2026/12/23 15:14:41 OWNER_ALERT_ACK request_id=88a7d2e1075a1940 phase=result seq=118 hash=3409eb2be9f645bf51f6dce22d5d3782baf3b74453ed8e78624ac0deeda8ee9d
+--- audit records for these request ids ---
+{"change_ticket": "", "decision": "allow", "event_id": "2ccd6d0dfdd0a73c", "hash": "ddfe2815f1ba80fa216d86ac39780a6c5d83b3d302dd8eb701324bdd29fa2b48", "method": "POST", "path": "/admin/keys/hydra.openid.id-token", "phase": "pre", "reason": "key-custodian-policy-match", "role": "key-custodian", "seq": 189, "status": null}
+{"change_ticket": null, "decision": "allowed_result", "event_id": "2ccd6d0dfdd0a73c", "hash": "282c03faa285e1b3686eafd4800a5ebea92047359d1c8f53f777e08db5a35395", "method": "POST", "path": "/admin/keys/hydra.openid.id-token", "phase": "result", "reason": "key-custodian-policy-match", "role": "key-custodian", "seq": 190, "status": 201}
+{"change_ticket": "CHG-G4-ALERT-001", "decision": "allow", "event_id": "88a7d2e1075a1940", "hash": "983f60f102f482515f4638fff33e31dd4dfbe6998298032d3f2ad689f0593928", "method": "DELETE", "path": "/admin/keys/hydra.openid.id-token/odq3a04-g4-alert-001", "phase": "pre", "reason": "key-deletion-operator-policy-match", "role": "key-deletion-operator", "seq": 191, "status": null}
+{"change_ticket": null, "decision": "allowed_result", "event_id": "88a7d2e1075a1940", "hash": "cd97237fe9c31631a4bda5bc64507ae59f8d9cf4b4894de2711ad0421005e2b2", "method": "DELETE", "path": "/admin/keys/hydra.openid.id-token/odq3a04-g4-alert-001", "phase": "result", "reason": "key-deletion-operator-policy-match", "role": "key-deletion-operator", "seq": 192, "status": 204}
+--- owner alert records for these request ids ---
+{"decision": "allow", "event_id": "2ccd6d0dfdd0a73c", "hash": "6e024838873f5866f7d70969efcb28ad53391f95f21633c77ec0e6cbcb2bc86a", "method": "POST", "path": "/admin/keys/hydra.openid.id-token", "phase": "pre", "prev_hash": "dcfe8aee2604b22eca000356861fa932a8ef337629e0dcbb511f4cd78ad63f9a", "reason": "key-custodian-policy-match", "role": "key-custodian", "seq": 115, "status": null}
+{"decision": "allowed_result", "event_id": "2ccd6d0dfdd0a73c", "hash": "b9ee656eb19872dc65f131e31943df485626a922f91dff0f185cd87c7a137c87", "method": "POST", "path": "/admin/keys/hydra.openid.id-token", "phase": "result", "prev_hash": "6e024838873f5866f7d70969efcb28ad53391f95f21633c77ec0e6cbcb2bc86a", "reason": "key-custodian-policy-match", "role": "key-custodian", "seq": 116, "status": 201}
+{"decision": "allow", "event_id": "88a7d2e1075a1940", "hash": "e81f59a7c4970b57c55eaac326ad31e9c5f37875ab64e9216109a0b91423420b", "method": "DELETE", "path": "/admin/keys/hydra.openid.id-token/odq3a04-g4-alert-001", "phase": "pre", "prev_hash": "b9ee656eb19872dc65f131e31943df485626a922f91dff0f185cd87c7a137c87", "reason": "key-deletion-operator-policy-match", "role": "key-deletion-operator", "seq": 117, "status": null}
+{"decision": "allowed_result", "event_id": "88a7d2e1075a1940", "hash": "3409eb2be9f645bf51f6dce22d5d3782baf3b74453ed8e78624ac0deeda8ee9d", "method": "DELETE", "path": "/admin/keys/hydra.openid.id-token/odq3a04-g4-alert-001", "phase": "result", "prev_hash": "e81f59a7c4970b57c55eaac326ad31e9c5f37875ab64e9216109a0b91423420b", "reason": "key-deletion-operator-policy-match", "role": "key-deletion-operator", "seq": 118, "status": 204}
+matched_owner_alert_events=4
+owner_alerts_lines_after=118
+--- owner sink log tail ---
+2026/12/23 15:10:05 store loaded mode=owner-alert-sink file=/var/lib/odq3a04/owner/owner_alerts.jsonl seq=0 hash=genesis lines=0
+2026/12/23 15:10:05 owner-alert-sink listening socket=/run/odq3a04/owner/owner-alerts.sock allowed_uid=997
+2026/12/23 15:10:30 store loaded mode=owner-alert-sink file=/var/lib/odq3a04/owner/owner_alerts.jsonl seq=6 hash=a47eafa7340a1c9903be4a94801fd2a9e64e2b8b518f60177fd76b999c0aecf1 lines=6
+2026/12/23 15:10:30 owner-alert-sink listening socket=/run/odq3a04/owner/owner-alerts.sock allowed_uid=997
+audit_verify_after:
+{
+  "hash": "cd97237fe9c31631a4bda5bc64507ae59f8d9cf4b4894de2711ad0421005e2b2",
+  "integrity_ok": true,
+  "lines": 192,
+  "ok": true,
+  "seq": 192
+}
+owner_verify_after:
+{
+  "hash": "3409eb2be9f645bf51f6dce22d5d3782baf3b74453ed8e78624ac0deeda8ee9d",
+  "integrity_ok": true,
+  "lines": 118,
+  "ok": true,
+  "seq": 118
+}
+--- interpretation ---
+Owner alert delivery = record accepted, fsync+hash-chained and acknowledged by isolated lab owner-alert-svc UID 995 over its Unix socket; request ids match the proxy's sensitive pre/result audit records. This is an isolated lab receiver, not a production paging/notification system; host/root remains trust root.

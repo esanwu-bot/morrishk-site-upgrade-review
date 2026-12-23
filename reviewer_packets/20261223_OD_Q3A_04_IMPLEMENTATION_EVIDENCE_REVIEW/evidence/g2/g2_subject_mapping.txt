@@ -1,0 +1,102 @@
+G2 client subject / certificate mapping at 2026-12-23T15:11:38+08:00
+== break-glass.crt
+subject=CN = break-glass
+serial=0C30DDFEB20B518404A2580EEB5CDC211B041857
+notBefore=Dec 23 06:03:01 2026 GMT
+notAfter=Jan 22 06:03:01 2027 GMT
+    URI:spiffe://od-q3a-04-isolated-01/role/break-glass
+== client-admin.crt
+subject=CN = client-admin
+serial=294A60C946584D62DB17EA11865035923563515A
+notBefore=Dec 23 06:03:00 2026 GMT
+notAfter=Jan 22 06:03:00 2027 GMT
+    URI:spiffe://od-q3a-04-isolated-01/role/client-admin
+== expired-client.crt
+subject=CN = client-admin
+serial=740FD98A886DEB6FCD93EFF5F0A602
+notBefore=Dec 21 06:57:39 2026 GMT
+notAfter=Dec 22 06:57:39 2026 GMT
+    URI:spiffe://od-q3a-04-isolated-01/role/client-admin
+== key-custodian.crt
+subject=CN = key-custodian
+serial=6A5816368DEA1E8F2B395D7F6261FC8EBA3D1BE6
+notBefore=Dec 23 06:03:00 2026 GMT
+notAfter=Jan 22 06:03:00 2027 GMT
+    URI:spiffe://od-q3a-04-isolated-01/role/key-custodian
+== key-deletion-operator.crt
+subject=CN = key-deletion-operator
+serial=2E4D35840ED8030A990A6D831203B88184AD5239
+notBefore=Dec 23 06:03:00 2026 GMT
+notAfter=Jan 22 06:03:00 2027 GMT
+    URI:spiffe://od-q3a-04-isolated-01/role/key-deletion-operator
+== monitor-reader.crt
+subject=CN = monitor-reader
+serial=23B53657953C15FF42659D39C2D310A06EA68CAD
+notBefore=Dec 23 06:03:00 2026 GMT
+notAfter=Jan 22 06:03:00 2027 GMT
+    URI:spiffe://od-q3a-04-isolated-01/role/monitor-reader
+== revoked-client.crt
+subject=CN = client-admin
+serial=4B4B47171880C034F7762246580E9F
+notBefore=Dec 23 05:57:39 2026 GMT
+notAfter=Dec 24 06:57:39 2026 GMT
+    URI:spiffe://od-q3a-04-isolated-01/role/client-admin
+== unknown-role.crt
+subject=CN = unknown-role
+serial=0CB6958423832CDD0964426A17618157E765422E
+notBefore=Dec 23 06:03:01 2026 GMT
+notAfter=Jan 22 06:03:01 2027 GMT
+    URI:spiffe://od-q3a-04-isolated-01/role/unknown-role
+== wrong-ca.crt
+subject=CN = wrong-ca-client
+serial=3A07109A34550387150B495FC319346B276D2688
+notBefore=Dec 23 06:03:01 2026 GMT
+notAfter=Jan 22 06:03:01 2027 GMT
+--- CRL details ---
+Certificate Revocation List (CRL):
+        Version 2 (0x1)
+        Signature Algorithm: sha256WithRSAEncryption
+        Issuer: CN = OD-Q3A-04-ISOLATED-01-CA
+        Last Update: Dec 23 05:57:39 2026 GMT
+        Next Update: Dec 30 06:57:39 2026 GMT
+        CRL extensions:
+            X509v3 Authority Key Identifier: 
+                EB:EB:E5:2A:E3:25:2F:8B:04:D0:26:50:5C:C3:50:9C:B2:E7:0F:F3
+            X509v3 CRL Number: 
+                1065346084239585935174914853160014635
+Revoked Certificates:
+    Serial Number: 4B4B47171880C034F7762246580E9F
+        Revocation Date: Dec 23 06:47:39 2026 GMT
+        CRL entry extensions:
+            X509v3 CRL Reason Code: 
+                Superseded
+    Signature Algorithm: sha256WithRSAEncryption
+    Signature Value:
+        38:d9:a0:4f:1f:e8:85:b2:b4:3e:d8:ac:74:e4:a7:88:e1:e6:
+        15:3e:cd:dc:26:c6:bd:7c:9e:87:32:52:a9:22:67:9c:6c:79:
+        39:25:63:c1:21:ba:54:d8:a1:88:cf:72:a4:b7:42:65:ce:d3:
+        0e:35:e8:00:ea:b0:a0:f9:20:e8:d8:02:58:ca:ba:57:f1:81:
+        50:05:f1:18:56:e2:e0:28:88:84:ef:20:25:68:c7:8e:bb:c0:
+        fd:45:75:f1:66:fd:8a:7e:6e:44:c9:05:9e:99:c6:80:45:5f:
+        69:56:57:4c:7d:9e:6e:34:23:b6:40:ec:8a:72:97:24:1e:f0:
+        2f:97:d1:08:fb:ea:16:ac:18:82:9b:33:fc:e0:c5:e6:e5:9b:
+        34:28:be:b8:db:87:f7:2f:a1:f5:3a:dc:36:b2:d6:e8:07:e9:
+        3a:68:0a:b2:93:06:a3:b5:97:16:08:cf:54:15:ab:8a:32:74:
+        ca:a1:1e:57:8b:df:4d:e6:b6:9c:f3:01:bd:b6:ff:d5:38:cd:
+        89:ae:7b:68:df:21:e8:2e:6f:2b:ab:6b:d7:d9:a3:3c:e3:d5:
+        b0:02:f7:77:5c:b5:29:85:fe:8a:07:ed:28:c3:4b:55:bc:fd:
+        8f:5c:53:ef:81:c8:fe:a4:b5:ee:d5:79:a5:2d:58:a9:72:6d:
+        04:d0:9e:c0
+--- openssl verify expectations ---
+/home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/certs/clients/monitor-reader.crt: OK
+CN = client-admin
+error 10 at 0 depth lookup: certificate has expired
+error /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/certs/clients/expired-client.crt: verification failed
+CN = wrong-ca-client
+error 18 at 0 depth lookup: self-signed certificate
+error /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/certs/clients/wrong-ca.crt: verification failed
+CN = client-admin
+error 23 at 0 depth lookup: certificate revoked
+error /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/certs/clients/revoked-client.crt: verification failed
+--- mapping rule in proxy ---
+role URI = spiffe://od-q3a-04-isolated-01/role/<role>; role is read from verified client certificate URI SAN only; caller-supplied X-SPIFFE-Role headers are ignored.

@@ -1,8 +1,0 @@
---- oversized response path (max-response-bytes=50), expect 502
-{"error":"backend_response_too_large_or_unreadable","request_id":"8423e4427887604b"}
-
-HTTP:502
---- cleanup oversized test key via main proxy
-HTTP:204
---- final DB key count
-hydra_jwk_count= 0

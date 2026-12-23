@@ -1,16 +1,29 @@
---- runtime drift (no keep-alive): remove dir execute 0640, expect proxy 502
-{"error":"backend_unavailable","request_id":"a82eec89dbe43769"}
-
-HTTP:502
---- restored dir: expect 200
-{"version":"v2.3.0"}
-
-HTTP:200
---- runtime drift socket 0600, expect 502
-{"error":"backend_unavailable","request_id":"f5d287738f072920"}
-
-HTTP:502
---- restored socket: expect 200
-{"version":"v2.3.0"}
-
-HTTP:200
+G1 runtime permission drift tests at 2026-12-23T15:10:09+08:00 (segment baseline pids: admin=8944 public=8990 proxy=8987)
+request: client-admin GET https://127.0.0.1:8443/admin/clients
+baseline http=200 body=[]
+after chmod 0600 admin.sock http=502 body={"error":"backend_unavailable","request_id":"bf3164a247f4bb89"}
+after restore admin.sock 0660 root:proxy-clients http=200 body=[]
+after chmod 0700 /run/odq3a04 http=503 body={"error":"audit_unavailable","request_id":"eb9e3bcddfac3c74"}
+after restore /run/odq3a04 0711 root:root http=503 body={"error":"audit_unavailable","request_id":"b2a0aeee02f9750b"}
+--- proxy log tail after drift ---
+2026/12/23 15:10:09 OWNER_ALERT_ACK request_id=a3f7b6164389be1a phase=result seq=2 hash=a896be556cda7bfda31ec4fc4d7c647e01449a695c488d4bb9a49f73322b3137
+2026/12/23 15:10:09 AUDIT_APPEND_OK phase=pre request_id=bf3164a247f4bb89 seq=3 hash=de798ddeb7c66e53ded7727c4a223b162114ab309a2d1b2da9a8c851e8882328
+2026/12/23 15:10:09 OWNER_ALERT_ACK request_id=bf3164a247f4bb89 phase=pre seq=3 hash=de798ddeb7c66e53ded7727c4a223b162114ab309a2d1b2da9a8c851e8882328
+2026/12/23 15:10:09 AUDIT_APPEND_OK phase=result request_id=bf3164a247f4bb89 seq=4 hash=0d77aae41b55c8ae1bf6e374df0c3bbb18783650c5231644e9456ea82b362516
+2026/12/23 15:10:09 OWNER_ALERT_ACK request_id=bf3164a247f4bb89 phase=result seq=4 hash=0d77aae41b55c8ae1bf6e374df0c3bbb18783650c5231644e9456ea82b362516
+2026/12/23 15:10:10 AUDIT_APPEND_OK phase=pre request_id=fe81f17025416e0a seq=5 hash=308e0e061931170cb544117c34d47594e76a15a01c066d01507027e2cfc5078f
+2026/12/23 15:10:10 OWNER_ALERT_ACK request_id=fe81f17025416e0a phase=pre seq=5 hash=308e0e061931170cb544117c34d47594e76a15a01c066d01507027e2cfc5078f
+2026/12/23 15:10:10 AUDIT_APPEND_OK phase=result request_id=fe81f17025416e0a seq=6 hash=a47eafa7340a1c9903be4a94801fd2a9e64e2b8b518f60177fd76b999c0aecf1
+2026/12/23 15:10:10 OWNER_ALERT_ACK request_id=fe81f17025416e0a phase=result seq=6 hash=a47eafa7340a1c9903be4a94801fd2a9e64e2b8b518f60177fd76b999c0aecf1
+2026/12/23 15:10:10 AUDIT FAILURE request_id=eb9e3bcddfac3c74 role=client-admin method=GET path=/admin/clients reason=audit_append_failed: dial unix /run/odq3a04/audit/audit.sock: connect: permission denied
+2026/12/23 15:10:10 OWNER ALERT FAILED request_id=eb9e3bcddfac3c74 phase=audit_failure reason=audit_append_failed: dial unix /run/odq3a04/audit/audit.sock: connect: permission denied err=dial unix /run/odq3a04/owner/owner-alerts.sock: connect: permission denied
+2026/12/23 15:10:10 AUDIT DEGRADED request_id=b2a0aeee02f9750b role=client-admin path=/admin/clients
+--- expected conclusion ---
+socket chmod 0600 makes the authorized proxy fail closed (502 backend_unavailable) and restore recovers 200. chmod 0700 on the parent directory also blocks audit/owner socket paths; the proxy fails closed at the pre-audit check (503 audit_unavailable) and enters auditDegraded state, requiring lab restart before the next gate.
+--- G1 drift recovery restart ---
+restart_at=2026-12-23T15:10:31+08:00 after intentional parent-directory permission drift caused auditDegraded; start_lab.sh restarted all lab services
+  audit-sink=9503
+  hydra-admin=9486
+  hydra-public=9532
+  owner-alert-svc=9516
+  proxy-svc=9529

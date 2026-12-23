@@ -1,12 +1,13 @@
 # 工单：OD-Q3A-04 Admin API 安全加固实施
 
 - **工单编号：** `WO_OD_Q3A_04_ADMIN_API_HARDENING_20261223`
-- **当前状态：** `IN_PROGRESS`（Owner 实施授权已授予；隔离环境准备与 G1～G4 自检证据已产生，待独立 Reviewer 复核）
+- **当前状态：** `IN_PROGRESS`（Owner 实施授权已授予；首轮实施经 Reviewer `CHANGES_REQUIRED`，修订实现与证据已提交，待独立 Reviewer 复核）
 - **工单性质：** 实施范围定义、环境准备要求、操作边界和验收设计；实际实施受 Owner 单独授权约束
 - **Reviewer 工单复核：** `PASS`（第二轮定点复核；R1～R3 均已关闭）
 - **Reviewer 工单哈希核验：** `NOT_PERFORMED`（Reviewer 基于文本做内容复核，未取得原始文件独立计算 SHA-256）
 - **Owner 实施授权：** `AUTHORIZED`（环境 `ENV-Q3A-04-ISOLATED-01`；范围 `WP-01`～`WP-05`；记录见 `OWNER_IMPLEMENTATION_AUTHORIZATION_OD_Q3A_04_20261223.md`）
-- **修订记录：** 2026-12-23 按首轮独立复核 R1～R3 修订并通过第二轮定点内容复核；2026-12-23 记录 Owner 实施授权及隔离实验室执行状态；不改变范围、授权边界、冻结设计文档或 Owner 决策记录。
+- **Reviewer 实施证据复核：** 基线 `dad92fa` → `CHANGES_REQUIRED`（R-G1～R-G4）；本轮修订 → `PENDING`（未独立通过）
+- **修订记录：** 2026-12-23 按首轮工单复核 R1～R3 修订并通过第二轮定点内容复核；2026-12-23 记录 Owner 实施授权及首轮实施证据；2026-12-23 按 Reviewer 对 `dad92fa` 的 `CHANGES_REQUIRED` 完成 R-G1～R-G4 修订并形成新审核提交（未创建 PR）。不改变范围、授权边界、冻结设计文档或 Owner 决策记录。
 - **关联决策：** `OD-Q3A-03`（已签署：`OWNER_DECIDED` / `SIGNED`，签署人 `wuxiaoxian`，日期 `2026-12-23`）
 - **关联设计：** `OD_Q3A_03_ADMIN_API_AND_KEY_MANAGEMENT_DESIGN_20261223.md`（Reviewer 内容复核 `PASS`；哈希核验 `PASS`；冻结提交 `8c2e2899c6c8da7d1f809ef9e12f12313c0d60ee`；SHA-256 `BE349C705780EE015E16E45E4705D85D1BAC6FCFF203497BD52F6E0F390DFDD3`）
 - **前序工单：** `WO_OD_Q3A_03_ADMIN_API_AND_KEY_MANAGEMENT_DESIGN_20261223`（`DESIGN_COMPLETED`，设计交付物已归档）
@@ -138,7 +139,7 @@
 `REVIEWER_WORK_ORDER_HASH_VERIFICATION: NOT_PERFORMED`  
 `OWNER_IMPLEMENTATION_AUTHORIZATION: AUTHORIZED`  
 `OWNER_IMPLEMENTATION_AUTHORIZATION.ENV: ENV-Q3A-04-ISOLATED-01`  
-`REVIEWER_IMPLEMENTATION_EVIDENCE_REVIEW: PENDING`  
+`REVIEWER_IMPLEMENTATION_EVIDENCE_REVIEW: CHANGES_REQUIRED (baseline dad92fa) / PENDING (revision)`
 `WO_OD_Q3A_05: NOT_ISSUED`  
 `WO_OD_Q3A_06: NOT_ISSUED`  
 `OD-Q3A-02: OPEN`  
@@ -191,19 +192,41 @@
 | 项目 | 执行方记录 |
 |---|---|
 | 环境 | `ENV-Q3A-04-ISOLATED-01`；Linux 云主机隔离实验室 |
-| Hydra | v2.3.0（Git `ee8c339ddada3a42529c0416897abc32bad03bbb`；SQLite；public/admin 双进程） |
-| Admin 监听 | `/run/odq3a04/admin.sock`（仅 Unix socket；无 4445 TCP） |
-| 代理 | `127.0.0.1:8443`，强制 mTLS、角色 RBAC、路径校验、私钥响应清洗、审计哈希链与故障关闭 |
-| 环境准备报告 | `WO_OD_Q3A_04_ENV_PREP_AND_VERIFICATION_REPORT_20261223.md`（SHA-256 `0FB1D919A624FD9D0D4A8148EA759EE73EAC91E1AB02CDF3F9893D3EBE36983F`） |
-| 证据包 | `WO_OD_Q3A_04_EVIDENCE_BUNDLE_20261223.zip`（SHA-256 `F7939D6752F33A7343D45778CDA78E880CF9EF5643AF0CC31D83D5FF2404ACD1`） |
-| G1～G4 自检 | `SELF_TEST_G1_G4_PASS`（隔离实验室）；独立 Reviewer 复核 `PENDING` |
-| 测试密钥 | 已全部删除；最终 `hydra_jwk=0`、`hydra_client=0` |
+| Hydra | v2.3.0（Git `ee8c339ddada3a42529c0416897abc32bad03bbb`；SQLite；public/admin 双进程、独立 UID） |
+| Admin 监听 | `/run/odq3a04/admin.sock`（`0660 root:proxy-clients`，父目录 `0711 root:root`；仅 Unix socket；无 4445 TCP） |
+| 服务身份 | `hydra-admin` uid 999、`hydra-public` uid 998、`proxy-svc` uid 997（唯一 `proxy-clients` 成员）、`audit-sink` uid 996、`owner-alert-svc` uid 995；`hydra-svc` 已删除 |
+| 代理 | `127.0.0.1:8443`，强制 mTLS、每握手 CRL、角色 RBAC、路径校验、私钥响应清洗、独立审计/Owner sink、故障关闭 |
+| 环境准备报告 | `WO_OD_Q3A_04_ENV_PREP_AND_VERIFICATION_REPORT_20261223.md`（修订版 SHA-256 `6A94CC2B7ACCC9B654D67A48F5C7D4F3ECCAEF03BBE4434052284C0EEDAFF689`） |
+| 修订证据包 | `WO_OD_Q3A_04_REVISION_EVIDENCE_20261223.zip`（SHA-256 `1627B8884466BEB87CCAA4CE7E5B950F7B6ED504D7C1C7B94753E3DC73109D8D`） |
+| 证据清单 | `evidence/SHA256SUMS.txt`（SHA-256 `E47F131E185072694D62A02C558F537783E285D88AEBF75518959390A2E7EF6A`） |
+| G1～G4 自检 | 修订轮自检完成并提交（`PENDING_INDEPENDENT_RE_REVIEW`）；独立验收不登记为通过 |
+| 测试密钥 | 已全部删除；最终 `hydra_jwk=0`、`hydra_client=0`；`proxy-tmp` 空、无 core |
 | `T-12` | `NOT_RUN / EXTERNAL_DEPENDENCY` |
-| 独立 Reviewer 实施证据复核 | `PENDING` |
+| 独立 Reviewer 实施证据复核 | 基线 `dad92fa`：`CHANGES_REQUIRED`；修订提交：`PENDING` |
 
 ### 9.3 边界与后续
 
 - 第 8 节保留编制阶段与 R1～R3 修订历史；第 9 节不追溯改写该历史。
 - 本次执行未修改冻结设计交付物、Owner 决策记录、审核仓库冻结包或 PR #4。
 - 当前不启动 `WO_OD_Q3A_05`，不宣称生产、KMS/HSM、Q5/Q8c 或正式登记获得授权。
-- 下一步：将本工单更新状态、授权记录、环境准备与核验报告及证据包提交独立 Reviewer，复核 G1～G4 证据；Reviewer 结论出具前，`REVIEWER_IMPLEMENTATION_EVIDENCE_REVIEW` 保持 `PENDING`。
+- 下一步：将修订提交、授权记录、报告及审核包提交独立 Reviewer 复核 R-G1～R-G4；Reviewer 结论出具前，`REVIEWER_IMPLEMENTATION_EVIDENCE_REVIEW` 保持 `PENDING`，不创建 PR。
+
+### 9.4 Reviewer 首轮证据复核整改（R-G1～R-G4）
+
+基线 `dad92fa7a53cbb8e9dadd4bbb4e035548b98b359` 的独立复核结论为 `CHANGES_REQUIRED`。修订轮处理如下：
+
+| 编号 | 整改实现 | 本轮证据 | 自检状态 |
+|---|---|---|---|
+| `R-G1` | 删除 `hydra-svc`；`hydra-admin`/`hydra-public` 独立 UID；admin socket `root:proxy-clients 0660` + 父目录 `0711 root:root`；`proxy-svc` 为 `proxy-clients` 唯一成员；以 admin socket inode 关联 `/proc/<pid>/fd` 验证 public 0 匹配、admin 1 匹配 | `g1/g1_isolation.txt`、`g1_socket_access.txt`、`g1_tcp_denials.txt`、`g1_runtime_permission_drift.txt` | 待独立复核 |
+| `R-G2` | 新增过期/吊销客户端证书与 CA 签名 CRL；每握手重新加载校验 CRL；补 policy 缺失/非法 JSON、CRL 损坏/缺失 fail-closed | `g2/g2_tls_negative.log`、`g2_subject_mapping.txt`、`g2_fail_closed.log`、`g2_matrix.log` | 待独立复核 |
+| `R-G3` | 同一合成 key 的原始/清洗字段级对照（仅字段名，不保存私钥值）；6 模式 T-08 矩阵（含 chunked/partial/oversize/backend_error/嵌套/未知）；核心转储、调试接口、临时文件、日志扫描；`PR_SET_DUMPABLE=0`/`ulimit -c 0`/`GOTRACEBACK=none` | `g3/g3_raw_vs_cleaned.txt`、`g3_t08_matrix.txt`、`g3_runtime_hygiene.txt`、`g3_unit_tests.txt` | 待独立复核 |
+| `R-G4` | 独立 `audit-sink`/`owner-alert-svc` 进程、UID、文件与 ack；`O_APPEND`+`fsync`+SHA-256 链；运维/代理账号读写/追加/删除全拒；Owner ack 与审计 request id 交叉核对；四类故障注入与中断识别报告；Owner 通道故障 fail-closed | `g4/g4_audit_permissions.txt`、`g4_audit_implementation.txt`、`g4_owner_alert_delivery.txt`、`g4_alert_failclosed.txt`、`g4_fault_injection.txt`、`g4_recovery_report.txt`、`g4_final_state.txt` | 待独立复核；**不宣称内核 WORM/生产通知** |
+| 操作窗口/清理 | 统一操作窗口 `14:00–18:00`；修订证据采集 `15:08–15:17`；最终 DB 0、临时目录空、无 core、无残留 marker | `env/execution_controls.txt`、`g4/g4_final_state.txt` | 已核实 |
+
+### 9.5 修订轮披露与残余边界
+
+- **审计存储：** 当前为独立 UID 的 append-only 服务（`O_APPEND` + `fsync` + SHA-256 链 + 权限隔离），内核 `chattr +a` 在 overlayfs 不可用；不称 WORM，root/宿主机管理员是信任根。
+- **Owner 告警：** `owner-alert-svc` 为隔离实验室本机接收/确认端点，不是生产分页、邮件或工单系统。
+- **T-08/T-12：** T-08 覆盖由执行侧自检提交，最终按设计原始定义由 Reviewer 判断；T-12 保持 `NOT_RUN / EXTERNAL_DEPENDENCY`。
+- **实验室偏差：** `--dev`、SQLite、单机回环、单执行操作员、break-glass 禁用、变更 ticket 仅校验格式；均不构成生产配置或独立双人控制。
+- **未创建 PR：** 未创建 Pull Request，未启动 `WO_OD_Q3A_05`，未扩大原授权范围。

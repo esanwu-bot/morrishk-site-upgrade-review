@@ -1,6 +1,0 @@
-audit.jsonl lines= 57 roles= {'monitor-reader': 29, 'unknown-role': 2, 'break-glass': 2, 'client-admin': 5, 'key-custodian': 10, 'key-deletion-operator': 9} decisions= {'allow': 21, 'deny': 28, 'allowed_result': 8} private_field_keys_found= 0
-first_seq= 1 last_seq= 57
-sensitive_events= 38
-last_event= {'seq': 57, 'phase': 'result', 'role': 'key-deletion-operator', 'method': 'DELETE', 'path': '/admin/keys/hydra.openid.id-token/odq3a04-g3-oversize-001', 'decision': 'allowed_result', 'status': 204, 'cleaned': False, 'request_id': '63dfaecb2333fe8f'}
-alerts.jsonl lines= 40 roles= {'monitor-reader': 16, 'client-admin': 5, 'key-custodian': 10, 'key-deletion-operator': 9} decisions= {'deny': 24, 'allow': 8, 'allowed_result': 8} private_field_keys_found= 0
-chain_verify lines= 57 last_seq= 57 chain_ok=true last_hash= b9e321008f1e1b9dfc02929ebd13825a8c023d0e5545361f2dd9af5651a15ea2

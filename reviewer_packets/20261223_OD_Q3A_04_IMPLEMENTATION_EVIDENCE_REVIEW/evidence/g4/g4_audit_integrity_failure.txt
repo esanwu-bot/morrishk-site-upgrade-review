@@ -1,7 +1,0 @@
---- fault: tampered audit chain (integrity mismatch), expect startup detection and 503
-{"error":"audit_unavailable","request_id":"afd115a776b9fef3"}
-
-HTTP:503
-kid_present= 0
---- audit failure alert (owner-visible)
-{"decision":"audit_unavailable","env":"ENV-Q3A-04-ISOLATED-01","phase":"audit_failure","reason":"integrity_check_failed: audit line 50 hash mismatch","ts":"2026-12-23T06:15:29.695687039Z"}

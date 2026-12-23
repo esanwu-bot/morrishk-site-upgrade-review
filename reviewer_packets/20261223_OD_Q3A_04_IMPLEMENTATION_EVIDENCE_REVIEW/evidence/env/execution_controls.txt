@@ -1,8 +1,11 @@
-ENV=ENV-Q3A-04-ISOLATED-01
-Execution role: lab operator (OS user `user`, passwordless sudo for lab setup and evidence capture)
-Service accounts: hydra-svc (uid 1235, primary gid 1236, supplementary hydra-admin gid 1235); proxy-svc (uid 1236, primary gid 1237, supplementary hydra-admin gid 1235); probe-unpriv (uid 1237, primary gid 1238; NOT in hydra-admin)
-Operation window (UTC+8): 2026-12-23 14:00 - 15:00 (actual evidence captured 14:02 - 14:17)
-Environment restriction: isolated non-production lab on the Linux cloud host; Hydra public and proxy listen on 127.0.0.1 only; Hydra Admin listens on Unix socket /run/odq3a04/admin.sock only; no production credentials, no production keys, no KMS/HSM, no Q5/Q8c, no formal registration change, no T-12 execution.
-Test key policy: dedicated synthetic key IDs only; all created test keys deleted before report. DB inventory shows hydra_jwk=0 and hydra_client=0. Earlier direct-socket baseline key odq3a04-test-key-001 and proxy-created key odq3a04-proxy-test-key-002 were deleted via DELETE with X-Change-Ticket. Failed fault-injection key IDs were never created.
-Stop conditions: any G1-G4 gate failure; any non-loopback management exposure; any production secret/key access; any unapproved scope expansion (KMS/HSM, Q5/Q8c, T-12, production); any unexplained audit failure; any request from Owner/Reviewer to stop. On stop, halt tests and preserve evidence.
-Authorization status: Owner implementation authorization recorded separately; environment prep and self-test evidence remain subject to independent Reviewer verification. T-12 remains NOT_RUN / EXTERNAL_DEPENDENCY.
+Execution controls for ENV-Q3A-04-ISOLATED-01
+operation_window=2026-12-23 14:00-18:00 Asia/Shanghai (unified with Owner authorization; no separate 14:00-15:00 window)
+actual_evidence_collection_window=see per-file collected_at timestamps (all within 14:00-18:00)
+authorization=OWNER_IMPLEMENTATION_AUTHORIZATION: AUTHORIZED for WO_OD_Q3A_04, env ENV-Q3A-04-ISOLATED-01, WP-01..WP-05
+scope_excluded=production deployment, production keys, KMS/HSM procurement/integration, Q5/Q8c, formal registry changes, T-12 external dependency tests
+key_material=synthetic test-only certificates and keys generated for this lab; no production key access
+data=synthetic keys/clients created and deleted during tests (hydra_jwk and hydra_client expected zero at end)
+operator=single execution operator with root on isolated vm; root/host administrator is explicit trust root; not a production separation-of-duties claim
+stop_conditions=stop if any isolation/identity precondition fails; any unauthorized account can connect/read/write; any private key field or synthetic marker reaches response/log/temp; any gate fails; any audit write/ack/verify fails unexpectedly; operation outside window
+changes_since_first_submission=shared hydra-svc removed; hydra-admin and hydra-public distinct uids; admin socket root:proxy-clients 0660 under 0711 root:root; proxy-svc sole proxy-clients member; separate audit-sink and owner-alert-svc services and UIDs; proxy reject/cert/CRL/policy/coredump hardened
+role_boundary=execution operator drafted evidence; independent Reviewer must review; no self-acceptance of gates

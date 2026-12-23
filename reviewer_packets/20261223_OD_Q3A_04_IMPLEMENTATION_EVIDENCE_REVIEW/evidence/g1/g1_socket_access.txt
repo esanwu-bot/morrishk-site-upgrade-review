@@ -1,16 +1,17 @@
---- proxy-svc admin unix socket (expect 200)
-{"version":"v2.3.0"}
-
-HTTP:200
---- probe-unpriv admin unix socket (expect permission denied)
-curl: (7) Couldn't connect to server
-
-HTTP:000
---- probe-unpriv dir traverse (expect fail)
-ls: cannot open directory '/run/odq3a04': Permission denied
-X_FAIL
---- user (non-group) admin unix socket
-user_in_hydra_admin=NO
-curl: (7) Couldn't connect to server
-
-HTTP:000
+G1 direct Unix socket access tests at 2026-12-23T15:10:09+08:00
+socket=/run/odq3a04/admin.sock mode=srw-rw---- root:proxy-clients parent=drwx--x--x root:root
+test command: curl --unix-socket /run/odq3a04/admin.sock -sS -m 3 http://localhost/version
+account=proxy-svc exit=0 output={"version":"v2.3.0"}
+account=hydra-admin exit=7 output=curl: (7) Couldn't connect to server
+account=hydra-public exit=7 output=curl: (7) Couldn't connect to server
+account=user exit=7 output=curl: (7) Couldn't connect to server
+account=probe-unpriv exit=7 output=curl: (7) Couldn't connect to server
+--- identities ---
+uid=997(proxy-svc) gid=995(proxy-svc) groups=995(proxy-svc),994(proxy-clients)
+uid=999(hydra-admin) gid=999(hydra-admin) groups=999(hydra-admin),997(hydra-config),996(hydra-db)
+uid=998(hydra-public) gid=998(hydra-public) groups=998(hydra-public),997(hydra-config),996(hydra-db)
+uid=1234(user) gid=1234(user) groups=1234(user)
+uid=994(probe-unpriv) gid=991(probe-unpriv) groups=991(probe-unpriv)
+hydra-svc: ABSENT
+proxy-clients:x:994:proxy-svc
+expected: only proxy-svc (same uid, member of proxy-clients) can connect and receives Hydra /version 200; all other listed accounts fail to connect; hydra-svc absent.

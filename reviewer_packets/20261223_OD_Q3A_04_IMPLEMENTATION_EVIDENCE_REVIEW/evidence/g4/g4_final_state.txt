@@ -1,0 +1,59 @@
+WO_OD_Q3A_04 final lab state after evidence collection at 2026-12-23T15:16:18+08:00
+pids: hydra-admin=13864 hydra-public=13909 proxy-svc=13906 audit-sink=13881 owner-alert-svc=13894
+--- health check (this request appends one audit record) ---
+monitor_version_http=200
+{"version":"v2.3.0"}
+
+--- listeners ---
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                                 
+LISTEN 0      4096       127.0.0.1:4444       0.0.0.0:*    users:(("hydra",pid=13909,fd=7))                       
+LISTEN 0      4096       127.0.0.1:8443       0.0.0.0:*    users:(("od-mtls-proxy",pid=13906,fd=3))               
+--- sockets ---
+drwx--x--x 711 root:root /run/odq3a04
+srw-rw---- 660 root:proxy-clients /run/odq3a04/admin.sock
+drwx--x--- 710 audit-sink:proxy-clients /run/odq3a04/audit
+srw-rw---- 660 root:proxy-clients /run/odq3a04/audit/audit.sock
+drwx--x--- 710 owner-alert-svc:proxy-clients /run/odq3a04/owner
+srw-rw---- 660 root:proxy-clients /run/odq3a04/owner/owner-alerts.sock
+--- storage ---
+drwx------ 700 audit-sink:audit-sink /var/lib/odq3a04/audit
+-rw------- 600 audit-sink:audit-sink /var/lib/odq3a04/audit/audit.jsonl
+drwx------ 700 owner-alert-svc:owner-alert-svc /var/lib/odq3a04/owner
+-rw------- 600 owner-alert-svc:owner-alert-svc /var/lib/odq3a04/owner/owner_alerts.jsonl
+drwx------ 700 proxy-svc:proxy-svc /var/lib/odq3a04/proxy-tmp
+--- audit verify ---
+{
+  "dangling_pre": [
+    "70932675f81a72fe"
+  ],
+  "hash": "77b6014785131d391c362f204b5cd47e38b6eac3b874c6c4961f08d35258f466",
+  "integrity_ok": true,
+  "lines": 217,
+  "ok": true,
+  "seq": 217
+}
+--- owner verify ---
+{
+  "hash": "c032d43eb8555e5fb2bc6e2123073213fcfb7714d02474ddfb09c08a6f1b85ab",
+  "integrity_ok": true,
+  "lines": 144,
+  "ok": true,
+  "seq": 144
+}
+--- db ---
+hydra_jwk=0 hydra_client=0
+--- runtime scans ---
+core_files=0
+proxy_tmp_entries=0
+leftover_tmp_odq3a04=0
+private_field_keys_in_runtime=0
+synthetic_marker_in_runtime=0
+--- proxy startup last lines ---
+2026/12/23 15:15:00 RECOVERY_GAP dangling_pre=70932675f81a72fe
+2026/12/23 15:15:00 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8443 admin_socket=/run/odq3a04/admin.sock audit_socket=/run/odq3a04/audit/audit.sock alert_socket=/run/odq3a04/owner/owner-alerts.sock
+2026/12/23 15:15:05 coredump policy: PR_SET_DUMPABLE=0 (core dumps disabled for proxy process)
+2026/12/23 15:15:05 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8443 admin_socket=/run/odq3a04/admin.sock audit_socket=/run/odq3a04/audit/audit.sock alert_socket=/run/odq3a04/owner/owner-alerts.sock
+2026/12/23 15:15:07 coredump policy: PR_SET_DUMPABLE=0 (core dumps disabled for proxy process)
+2026/12/23 15:15:07 audit initialized env=ENV-Q3A-04-ISOLATED-01 seq=211 hash=4fde4038b3bdf0be803f42d9106fd02f76f70c2ced51f212963d79667e6a8775 lines=211
+2026/12/23 15:15:07 RECOVERY_GAP dangling_pre=70932675f81a72fe
+2026/12/23 15:15:07 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8443 admin_socket=/run/odq3a04/admin.sock audit_socket=/run/odq3a04/audit/audit.sock alert_socket=/run/odq3a04/owner/owner-alerts.sock

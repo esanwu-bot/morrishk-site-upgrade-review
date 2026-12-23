@@ -1,7 +1,0 @@
---- fault: audit write confirmation timeout (1ns injected), expect 503
-{"error":"audit_unavailable","request_id":"9792649c4b9fb8a2"}
-
-HTTP:503
-kid_present= 0
---- audit failure alert (owner-visible)
-{"decision":"audit_unavailable","env":"ENV-Q3A-04-ISOLATED-01","method":"POST","path":"/admin/keys/hydra.openid.id-token","phase":"audit_failure","reason":"audit_write_confirmation_timeout","request_id":"9792649c4b9fb8a2","role":"key-custodian","ts":"2026-12-23T06:15:02.936683708Z"}

@@ -1,16 +1,16 @@
---- direct admin TCP 4445 (expect failure)
-curl: (7) Failed to connect to 127.0.0.1 port 4445 after 0 ms: Connection refused
-
-HTTP:000
---- direct public TCP 4444 admin path (expect 404)
-404 page not found
-
-HTTP:404
---- host_ip=9.104.47.147 public 4444 (expect connection refused because loopback bind)
-curl: (7) Failed to connect to 9.104.47.147 port 4444 after 0 ms: Connection refused
-
-HTTP:000
---- host_ip proxy 8443 (expect connection refused)
-curl: (7) Failed to connect to 9.104.47.147 port 8443 after 0 ms: Connection refused
-
-HTTP:000
+G1 TCP exposure checks at 2026-12-23T15:10:09+08:00
+--- lab TCP listeners ---
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                                 
+LISTEN 0      4096       127.0.0.1:4444       0.0.0.0:*    users:(("hydra",pid=8990,fd=7))                        
+LISTEN 0      4096       127.0.0.1:8443       0.0.0.0:*    users:(("od-mtls-proxy",pid=8987,fd=3))                
+--- loopback probes ---
+127.0.0.1:4444 exit=0 output=404 page not found
+127.0.0.1:8443 exit=0 output=Client sent an HTTP request to an HTTPS server.
+127.0.0.1:4445 exit=7 output=curl: (7) Failed to connect to 127.0.0.1 port 4445 after 0 ms: Connection refused
+--- non-loopback interface probes ---
+non_loopback_ip=9.104.23.186
+9.104.23.186:4444 exit=7 output=curl: (7) Failed to connect to 9.104.23.186 port 4444 after 0 ms: Connection refused
+9.104.23.186:8443 exit=7 output=curl: (7) Failed to connect to 9.104.23.186 port 8443 after 0 ms: Connection refused
+9.104.23.186:4445 exit=7 output=curl: (7) Failed to connect to 9.104.23.186 port 4445 after 0 ms: Connection refused
+--- expected conclusion ---
+4444 (public Hydra) and 8443 (mTLS proxy) are loopback listeners; 4445 Admin API has no listener. Non-loopback probes must be connection refused. Plain http to 8443 is refused by TLS handling; use https with client cert for valid requests.

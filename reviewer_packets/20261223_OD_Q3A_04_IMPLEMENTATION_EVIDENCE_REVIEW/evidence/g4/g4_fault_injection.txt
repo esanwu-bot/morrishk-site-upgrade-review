@@ -1,0 +1,129 @@
+G4 audit fault injection and recovery at 2026-12-23T15:14:46+08:00
+each case checks: sensitive POST /admin/keys/hydra.openid.id-token -> fail closed; DB hydra_jwk stays 0; then restore + restart + recovery create/delete; audit chain verified
+=== F1 audit storage unavailable: SIGTERM audit-sink pid=12754 (proxy running) ===
+case=f1_fault request_id=97d85498560e1b2c http=503 body={"error":"audit_unavailable","request_id":"97d85498560e1b2c"}  db=hydra_jwk=0 hydra_client=0
+proxy_log_tail:
+2026/12/23 15:14:46 AUDIT_APPEND_OK phase=pre request_id=037237d58568259c seq=197 hash=2ad49f7d07f332ffb62a0a3a02434edb6f4377d711afff9de9e7581c7c9f030d
+2026/12/23 15:14:46 OWNER_ALERT_ACK request_id=037237d58568259c phase=pre seq=121 hash=bc23ec67fc67305de7994ae1baa7443a3845d0a39eb381ce2273040fd4639bb2
+2026/12/23 15:14:46 AUDIT_APPEND_OK phase=result request_id=037237d58568259c seq=198 hash=0e01cb777ef369d96a8df8660e2325eaa158681138f9c8dc0090a57a25c1a56f
+2026/12/23 15:14:46 OWNER_ALERT_ACK request_id=037237d58568259c phase=result seq=122 hash=3a3207f80b63839c04ac0437bd315c9b210d04d8d52e6295a4e0f2e846bef071
+2026/12/23 15:14:47 AUDIT FAILURE request_id=97d85498560e1b2c role=key-custodian method=POST path=/admin/keys/hydra.openid.id-token reason=audit_append_failed: dial unix /run/odq3a04/audit/audit.sock: connect: no such file or directory
+2026/12/23 15:14:47 OWNER_ALERT_ACK request_id=97d85498560e1b2c phase=audit_failure seq=123 hash=dfe683764ab93ea0962351f3539294e2cd1c07cc15f09378ac73965475385059
+restart_pids: admin=12969 public=13013 proxy=13010 audit=12985 owner=12998
+audit_verify_after_restart:
+{
+  "hash": "0e01cb777ef369d96a8df8660e2325eaa158681138f9c8dc0090a57a25c1a56f",
+  "integrity_ok": true,
+  "lines": 198,
+  "ok": true,
+  "seq": 198
+}
+case=f1_recovery request_id=8214cb5bc0d3adf0 http=201 delete_request_id=81cb96dbd94cb991 delete_http=204 db=hydra_jwk=0 hydra_client=0
+=== F2 audit write failure: chmod 0400 audit.jsonl (audit-sink remains running) ===
+case=f2_fault request_id=b0622f321b28ca37 http=503 body={"error":"audit_unavailable","request_id":"b0622f321b28ca37"}  db=hydra_jwk=0 hydra_client=0
+audit_sink_log_tail:
+2026/12/23 15:14:43 store loaded mode=audit-sink file=/var/lib/odq3a04/audit/audit.jsonl seq=194 hash=43fd3968453e959ca8e3d796ff1988bfdd3157b8fa0ba31c53976fab690e373a lines=194
+2026/12/23 15:14:43 audit-sink listening socket=/run/odq3a04/audit/audit.sock allowed_uid=997
+2026/12/23 15:14:48 store loaded mode=audit-sink file=/var/lib/odq3a04/audit/audit.jsonl seq=198 hash=0e01cb777ef369d96a8df8660e2325eaa158681138f9c8dc0090a57a25c1a56f lines=198
+2026/12/23 15:14:48 audit-sink listening socket=/run/odq3a04/audit/audit.sock allowed_uid=997
+2026/12/23 15:14:50 append failed kind=audit error=open /var/lib/odq3a04/audit/audit.jsonl: permission denied
+proxy_log_tail:
+2026/12/23 15:14:50 AUDIT_APPEND_OK phase=pre request_id=81cb96dbd94cb991 seq=201 hash=38c727426f10a416e732a1ecd5b1a0853ecb45180c019c68df5ca5890d7ff295
+2026/12/23 15:14:50 OWNER_ALERT_ACK request_id=81cb96dbd94cb991 phase=pre seq=126 hash=987afae12c3e47016d1c937fe630c9de9db4921771edc41086803d7a76248563
+2026/12/23 15:14:50 AUDIT_APPEND_OK phase=result request_id=81cb96dbd94cb991 seq=202 hash=856d4da4edaf80ecdad819710ebe7f9265afc5d67237b749b466f3a95937a007
+2026/12/23 15:14:50 OWNER_ALERT_ACK request_id=81cb96dbd94cb991 phase=result seq=127 hash=97ccdd1e463074acc8493373e363361c88f387641eeeddc2120641dd45d812a8
+2026/12/23 15:14:50 AUDIT FAILURE request_id=b0622f321b28ca37 role=key-custodian method=POST path=/admin/keys/hydra.openid.id-token reason=audit_append_failed: open /var/lib/odq3a04/audit/audit.jsonl: permission denied
+2026/12/23 15:14:50 OWNER_ALERT_ACK request_id=b0622f321b28ca37 phase=audit_failure seq=128 hash=68ec159ea53855f3c12bdaad55dd8edf144a106060e95f52fd4f0ec2b4d665b0
+restart_pids: admin=13200 public=13245 proxy=13242 audit=13217 owner=13230
+audit_verify_after_restart:
+{
+  "hash": "856d4da4edaf80ecdad819710ebe7f9265afc5d67237b749b466f3a95937a007",
+  "integrity_ok": true,
+  "lines": 202,
+  "ok": true,
+  "seq": 202
+}
+case=f2_recovery request_id=e3e5178abf09f193 http=201 delete_request_id=b4e4aa55c238f091 delete_http=204 db=hydra_jwk=0 hydra_client=0
+=== F3 audit ack timeout: SIGSTOP audit-sink pid=13217; proxy --audit-timeout=2s ===
+case=f3_fault request_id=70932675f81a72fe http=503 elapsed_ms=2168 body={"error":"audit_unavailable","request_id":"70932675f81a72fe"}  db=hydra_jwk=0 hydra_client=0
+audit_verify_after_resume (expect dangling_pre contains 70932675f81a72fe):
+{
+  "dangling_pre": [
+    "70932675f81a72fe"
+  ],
+  "hash": "ef3c698a6675808388f94b9da28348ecbfabe19f009cb7ff3873c051416e2b5c",
+  "integrity_ok": true,
+  "lines": 207,
+  "ok": true,
+  "seq": 207
+}
+proxy_log_tail_after_timeout:
+2026/12/23 15:14:55 AUDIT_APPEND_OK phase=result request_id=e3e5178abf09f193 seq=204 hash=20f063f73119c1a99f60369b9bd26b18d87bf544048ca827dd592f59cf4bca58
+2026/12/23 15:14:55 OWNER_ALERT_ACK request_id=e3e5178abf09f193 phase=result seq=130 hash=836c8d474921cabe76b116d8b3f1dea1399de2e716648658869da3485cea216e
+2026/12/23 15:14:55 AUDIT_APPEND_OK phase=pre request_id=b4e4aa55c238f091 seq=205 hash=5b2aba10c67f37c34d8d11a7e8aa1e3cb748b02f335cc360812ea1effba6ac65
+2026/12/23 15:14:55 OWNER_ALERT_ACK request_id=b4e4aa55c238f091 phase=pre seq=131 hash=1d016843ce7a1822582be9b072ebaa2b8a9abe64778c4494eaf3edb749b9d188
+2026/12/23 15:14:55 AUDIT_APPEND_OK phase=result request_id=b4e4aa55c238f091 seq=206 hash=e727f9d1f068c0d89017dd0b15893d22eda167c92d19154aad10abdfe5f97299
+2026/12/23 15:14:55 OWNER_ALERT_ACK request_id=b4e4aa55c238f091 phase=result seq=132 hash=50bd40018726fec73a2e6b30b322f2ba84efdeeb7ae6d18fc44da89ac219307d
+2026/12/23 15:14:58 AUDIT FAILURE request_id=70932675f81a72fe role=key-custodian method=POST path=/admin/keys/hydra.openid.id-token reason=audit_append_failed: read unix @->/run/odq3a04/audit/audit.sock: i/o timeout
+2026/12/23 15:14:58 OWNER_ALERT_ACK request_id=70932675f81a72fe phase=audit_failure seq=133 hash=d2756bbd202bef3d2076c44f88d721537bbece1453b9e8a2df2393617d7f990a
+restart_pids: admin=13436 public=13481 proxy=13478 audit=13453 owner=13466
+proxy_startup_recovery_log:
+2026/12/23 15:10:05 audit initialized env=ENV-Q3A-04-ISOLATED-01 seq=0 hash=genesis lines=0
+2026/12/23 15:10:30 audit initialized env=ENV-Q3A-04-ISOLATED-01 seq=6 hash=a47eafa7340a1c9903be4a94801fd2a9e64e2b8b518f60177fd76b999c0aecf1 lines=6
+2026/12/23 15:14:44 audit initialized env=ENV-Q3A-04-ISOLATED-01 seq=194 hash=43fd3968453e959ca8e3d796ff1988bfdd3157b8fa0ba31c53976fab690e373a lines=194
+2026/12/23 15:14:48 audit initialized env=ENV-Q3A-04-ISOLATED-01 seq=198 hash=0e01cb777ef369d96a8df8660e2325eaa158681138f9c8dc0090a57a25c1a56f lines=198
+2026/12/23 15:14:51 audit initialized env=ENV-Q3A-04-ISOLATED-01 seq=202 hash=856d4da4edaf80ecdad819710ebe7f9265afc5d67237b749b466f3a95937a007 lines=202
+2026/12/23 15:15:00 audit initialized env=ENV-Q3A-04-ISOLATED-01 seq=207 hash=ef3c698a6675808388f94b9da28348ecbfabe19f009cb7ff3873c051416e2b5c lines=207
+2026/12/23 15:15:00 RECOVERY_GAP dangling_pre=70932675f81a72fe
+2026/12/23 15:15:00 OWNER_ALERT_ACK request_id=70932675f81a72fe phase=recovery_gap seq=134 hash=0f7fb545be16cf1eeba3cba6187cf7d9dad406fb165c8780617f864fd118058b
+audit_verify_after_restart:
+{
+  "dangling_pre": [
+    "70932675f81a72fe"
+  ],
+  "hash": "ef3c698a6675808388f94b9da28348ecbfabe19f009cb7ff3873c051416e2b5c",
+  "integrity_ok": true,
+  "lines": 207,
+  "ok": true,
+  "seq": 207
+}
+case=f3_recovery request_id=a042ee52853082ed http=201 delete_request_id=05f8d18944da78a7 delete_http=204 db=hydra_jwk=0 hydra_client=0
+=== F4 audit integrity check failure: tamper seq in line 1 of audit.jsonl as root; restart lab ===
+tamper_applied=line1 seq changed to 999 (chain integrity should fail)
+restart_pids_tampered: admin=13653 public=13699 proxy=13695 audit=13670 owner=13683
+audit_sink_log_tail:
+2026/12/23 15:14:51 store loaded mode=audit-sink file=/var/lib/odq3a04/audit/audit.jsonl seq=202 hash=856d4da4edaf80ecdad819710ebe7f9265afc5d67237b749b466f3a95937a007 lines=202
+2026/12/23 15:14:51 audit-sink listening socket=/run/odq3a04/audit/audit.sock allowed_uid=997
+2026/12/23 15:15:00 store loaded mode=audit-sink file=/var/lib/odq3a04/audit/audit.jsonl seq=207 hash=ef3c698a6675808388f94b9da28348ecbfabe19f009cb7ff3873c051416e2b5c lines=207
+2026/12/23 15:15:00 audit-sink listening socket=/run/odq3a04/audit/audit.sock allowed_uid=997
+2026/12/23 15:15:04 INTEGRITY_CHECK_FAILED mode=audit-sink file=/var/lib/odq3a04/audit/audit.jsonl error=line 1 sequence mismatch
+2026/12/23 15:15:04 audit-sink listening socket=/run/odq3a04/audit/audit.sock allowed_uid=997
+proxy_startup_log_tail:
+2026/12/23 15:15:03 OWNER_ALERT_ACK request_id=05f8d18944da78a7 phase=pre seq=137 hash=20d370a9b63ea0c05fc8859f785252a878add1c3c008bd0442f948f48e60cc6d
+2026/12/23 15:15:03 AUDIT_APPEND_OK phase=result request_id=05f8d18944da78a7 seq=211 hash=4fde4038b3bdf0be803f42d9106fd02f76f70c2ced51f212963d79667e6a8775
+2026/12/23 15:15:03 OWNER_ALERT_ACK request_id=05f8d18944da78a7 phase=result seq=138 hash=ee337af990a53f18d3e9eb7bcd885b90ce6af6ef1f796ac5a8b4725d9117769e
+2026/12/23 15:15:05 coredump policy: PR_SET_DUMPABLE=0 (core dumps disabled for proxy process)
+2026/12/23 15:15:05 AUDIT INTEGRITY/AVAILABILITY CHECK FAILED env=ENV-Q3A-04-ISOLATED-01: line 1 sequence mismatch
+2026/12/23 15:15:05 AUDIT FAILURE request_id=startup role=system method=- path=- reason=startup_audit_verify_failed: line 1 sequence mismatch
+2026/12/23 15:15:05 OWNER_ALERT_ACK request_id=startup phase=audit_failure seq=139 hash=56cf7518e13708842852ba74708504fe1d7c15a0953b1bad2a8d0f6dff2f0bb0
+2026/12/23 15:15:05 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8443 admin_socket=/run/odq3a04/admin.sock audit_socket=/run/odq3a04/audit/audit.sock alert_socket=/run/odq3a04/owner/owner-alerts.sock
+case=f4_fault request_id=bc5390641781c9ed http=503 body={"error":"audit_unavailable","request_id":"bc5390641781c9ed"}  db=hydra_jwk=0 hydra_client=0
+owner_alert_record_for_integrity_failure:
+{"decision": "allowed_result", "event_id": "a042ee52853082ed", "hash": "346c3d7d5d5aa53d7e1ddd7907bd95820bc2c2247ebefe4625ee3985d30834c5", "phase": "result", "reason": "key-custodian-policy-match", "seq": 136, "status": 201}
+{"decision": "allow", "event_id": "05f8d18944da78a7", "hash": "20d370a9b63ea0c05fc8859f785252a878add1c3c008bd0442f948f48e60cc6d", "phase": "pre", "reason": "key-deletion-operator-policy-match", "seq": 137, "status": null}
+{"decision": "allowed_result", "event_id": "05f8d18944da78a7", "hash": "ee337af990a53f18d3e9eb7bcd885b90ce6af6ef1f796ac5a8b4725d9117769e", "phase": "result", "reason": "key-deletion-operator-policy-match", "seq": 138, "status": 204}
+{"decision": "audit_unavailable", "event_id": null, "hash": "56cf7518e13708842852ba74708504fe1d7c15a0953b1bad2a8d0f6dff2f0bb0", "phase": "audit_failure", "reason": "startup_audit_verify_failed: line 1 sequence mismatch", "seq": 139, "status": null}
+restored=audit.jsonl restored from pre-tamper backup, owner audit-sink mode 0600
+restart_pids_restored: admin=13864 public=13909 proxy=13906 audit=13881 owner=13894
+audit_verify_after_restore:
+{
+  "dangling_pre": [
+    "70932675f81a72fe"
+  ],
+  "hash": "4fde4038b3bdf0be803f42d9106fd02f76f70c2ced51f212963d79667e6a8775",
+  "integrity_ok": true,
+  "lines": 211,
+  "ok": true,
+  "seq": 211
+}
+case=f4_recovery request_id=84ba1db205505e19 http=201 delete_request_id=55e01e382973d556 delete_http=204 db=hydra_jwk=0 hydra_client=0

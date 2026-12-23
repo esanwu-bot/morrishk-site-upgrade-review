@@ -1,5 +1,0 @@
-top_level_fields= ['keys']
-key_count= 1
-first_key_fields= ['alg', 'e', 'kid', 'kty', 'n', 'use']
-private_fields_present=false
-kid= odq3a04-proxy-test-key-002

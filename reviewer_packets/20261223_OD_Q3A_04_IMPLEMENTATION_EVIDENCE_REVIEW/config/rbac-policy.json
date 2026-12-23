@@ -1,0 +1,19 @@
+{
+  "default": "deny",
+  "roles": {
+    "monitor-reader": [
+      {"methods": ["GET"], "path_regex": "^/(version|health/alive|health/ready)$"}
+    ],
+    "client-admin": [
+      {"methods": ["GET", "POST", "PUT", "DELETE"], "path_regex": "^/admin/clients$"},
+      {"methods": ["GET", "POST", "PUT", "DELETE"], "path_regex": "^/admin/clients/[^/]+$"}
+    ],
+    "key-custodian": [
+      {"methods": ["POST"], "path_regex": "^/admin/keys/(hydra\\.openid\\.id-token|hydra\\.jwt\\.access-token)$"}
+    ],
+    "key-deletion-operator": [
+      {"methods": ["DELETE"], "path_regex": "^/admin/keys/(hydra\\.openid\\.id-token|hydra\\.jwt\\.access-token)/[A-Za-z0-9._-]+$", "require_change_ticket": true}
+    ],
+    "break-glass": []
+  }
+}

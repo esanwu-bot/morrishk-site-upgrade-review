@@ -1,0 +1,120 @@
+G4 audit storage implementation and traversal evidence at 2026-12-23T15:15:27+08:00
+--- root namei traversal of audit file (supplement to non-root namei denial) ---
+f: /var/lib/odq3a04/audit/audit.jsonl
+drwxr-xr-x root       root       /
+drwxr-xr-x root       root       var
+drwxr-xr-x root       root       lib
+drwx--x--x root       root       odq3a04
+drwx------ audit-sink audit-sink audit
+-rw------- audit-sink audit-sink audit.jsonl
+--- sink source: O_APPEND + fsync + SHA-256 chain ---
+	file     string
+	seq      int64
+	hash     string
+	lines    int
+	loadErr  error
+	kind     string
+}
+
+func computeHash(prev string, ev map[string]interface{}) string {
+	b, _ := json.Marshal(ev)
+	sum := sha256.Sum256([]byte(prev + "\n" + string(b)))
+	return hex.EncodeToString(sum[:])
+}
+
+func openStore(file, kind string) *store {
+	s := &store{file: file, hash: "genesis", kind: kind}
+	if err := os.MkdirAll(filepath.Dir(file), 0700); err != nil {
+		s.loadErr = err
+		return s
+	}
+	f, err := os.Open(file)
+	default:
+		return 0, errors.New("not a number")
+	}
+}
+
+func (s *store) appendEvent(ev map[string]interface{}) (int64, string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.loadErr != nil {
+		return 0, "", fmt.Errorf("integrity check failed: %w", s.loadErr)
+	}
+	seq := s.seq + 1
+	ev["seq"] = seq
+	ev["prev_hash"] = s.hash
+	delete(ev, "hash")
+	h := computeHash(s.hash, ev)
+	ev["hash"] = h
+	b, err := json.Marshal(ev)
+	if err != nil {
+		return 0, "", err
+	}
+	b = append(b, '\n')
+	f, err := os.OpenFile(s.file, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0600)
+	if err != nil {
+		return 0, "", err
+	}
+	defer f.Close()
+	if _, err := f.Write(b); err != nil {
+		return 0, "", err
+	}
+	if err := f.Sync(); err != nil {
+		return 0, "", err
+	}
+	s.seq = seq
+	s.hash = h
+	s.lines++
+	return seq, h, nil
+}
+--- sink protocol handlers (append/verify only; unknown op rejected) ---
+		var req request
+		if err := json.Unmarshal([]byte(line), &req); err != nil {
+			_ = enc.Encode(response{OK: false, Error: "invalid json"})
+			continue
+		}
+		switch req.Op {
+		case "verify":
+			seq, hash, lines, dangling, err := st.verify()
+			if err != nil {
+				_ = enc.Encode(response{OK: false, Error: err.Error(), IntegrityOK: false})
+			} else {
+				_ = enc.Encode(response{OK: true, Seq: seq, Hash: hash, Lines: lines, DanglingPre: dangling, IntegrityOK: true})
+			}
+		case "append":
+			ev := req.Event
+			if st.kind == "owner" {
+				ev = req.Alert
+			}
+			if ev == nil {
+				_ = enc.Encode(response{OK: false, Error: "missing event"})
+				continue
+			}
+			seq, hash, err := st.appendEvent(ev)
+			if err != nil {
+				log.Printf("append failed kind=%s error=%v", st.kind, err)
+				_ = enc.Encode(response{OK: false, Error: err.Error()})
+			} else {
+				_ = enc.Encode(response{OK: true, Seq: seq, Hash: hash})
+			}
+		default:
+			_ = enc.Encode(response{OK: false, Error: "unknown op"})
+		}
+	}
+}--- proxy sends audit to separate sink over Unix socket; does not write audit file directly ---
+40:	auditSocket  = flag.String("audit-socket", "", "append-only audit sink Unix socket")
+82:	d := net.Dialer{Timeout: timeout}
+120:func appendAudit(ev auditEvent) (int64, string, error) {
+127:	resp, err := sinkRoundTrip(*auditSocket, map[string]any{"op": "append", "event": map[string]any(ev)}, *auditTimeout)
+165:	resp, err := sinkRoundTrip(*auditSocket, map[string]any{"op": "verify"}, *auditTimeout)
+491:	if *adminSocket == "" || *tlsCert == "" || *tlsKey == "" || *clientCA == "" || *clientCRL == "" || *policyFile == "" || *auditSocket == "" || *alertSocket == "" {
+523:			return (&net.Dialer{Timeout: 5 * time.Second}).DialContext(ctx, "unix", *adminSocket)
+544:			_, _, _ = appendAudit(ev)
+551:			_, _, _ = appendAudit(ev)
+561:				if _, _, err := appendAudit(ev); err != nil {
+570:				_, _, _ = appendAudit(ev)
+578:			aseq, ahash, err := appendAudit(ev)
+586:				_, _, _ = appendAudit(post)
+661:			sseq, shash, aerr := appendAudit(post)
+677:			_, _, _ = appendAudit(ev)
+705:	log.Printf("ENV=%s listening=%s admin_socket=%s audit_socket=%s alert_socket=%s", envID, *listenAddr, *adminSocket, *auditSocket, *alertSocket)

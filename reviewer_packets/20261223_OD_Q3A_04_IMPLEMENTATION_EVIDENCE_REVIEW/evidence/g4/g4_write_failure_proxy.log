@@ -1,3 +1,0 @@
-2026/12/23 14:15:11 audit initialized env=ENV-Q3A-04-ISOLATED-01 seq=50 hash=875d72f5216603b64a3f8125919fed98732c4f81dfed8d3fdbb135b0d3059500
-2026/12/23 14:15:11 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8448 admin_socket=/run/odq3a04/admin.sock
-2026/12/23 14:15:13 AUDIT FAILURE request_id=4130d67ad31bfc45 role=key-custodian method=POST path=/admin/keys/hydra.openid.id-token reason=audit_write_failed: open /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/logs/audit/writefail-copy.jsonl: permission denied

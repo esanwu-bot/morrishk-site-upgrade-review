@@ -1,5 +1,0 @@
-2026/12/23 14:13:55 audit initialized env=ENV-Q3A-04-ISOLATED-01 seq=0 hash=genesis
-2026/12/23 14:13:55 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8445 admin_socket=/run/odq3a04/admin.sock
-2026/12/23 14:15:20 audit initialized env=ENV-Q3A-04-ISOLATED-01 seq=0 hash=genesis
-2026/12/23 14:15:20 ENV=ENV-Q3A-04-ISOLATED-01 listening=127.0.0.1:8445 admin_socket=/run/odq3a04/admin.sock
-2026/12/23 14:15:22 AUDIT FAILURE request_id=022b99e1f143fa45 role=key-custodian method=POST path=/admin/keys/hydra.openid.id-token reason=audit_write_failed: open /nonexistent/odq3a04/audit.jsonl: no such file or directory

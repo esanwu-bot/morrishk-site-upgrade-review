@@ -1,8 +1,18 @@
---- no client certificate (expect TLS failure)
-curl: (56) OpenSSL SSL_read: error:0A00045C:SSL routines::tlsv13 alert certificate required, errno 0
-
-HTTP:000
---- wrong CA client certificate (expect TLS failure)
-curl: (56) OpenSSL SSL_read: error:0A000418:SSL routines::tlsv1 alert unknown ca, errno 0
-
-HTTP:000
+G2 mTLS certificate negative tests at 2026-12-23T15:11:37+08:00
+endpoint=https://127.0.0.1:8443/version (monitor-reader cert for positive case)
+case=valid-monitor exit=0 http=200 body_prefix={"version":"v2.3.0"}
+  proxy_log_last_tls_error=NONE
+case=no-client-cert exit=16 curl: (16) OpenSSL SSL_write: Broken pipe, errno 32
+http=000 body_prefix=
+  proxy_log_last_tls_error=2026/12/23 15:11:37 http: TLS handshake error from 127.0.0.1:37984: tls: client didn't provide a certificate
+case=wrong-ca exit=56 curl: (56) OpenSSL SSL_read: error:0A000418:SSL routines::tlsv1 alert unknown ca, errno 0
+http=000 body_prefix=
+  proxy_log_last_tls_error=2026/12/23 15:11:37 http: TLS handshake error from 127.0.0.1:37986: tls: failed to verify certificate: x509: certificate signed by unknown authority
+case=expired exit=55 curl: (55) OpenSSL SSL_write: Connection reset by peer, errno 104
+http=000 body_prefix=
+  proxy_log_last_tls_error=2026/12/23 15:11:38 http: TLS handshake error from 127.0.0.1:37990: tls: failed to verify certificate: x509: certificate has expired or is not yet valid: current time 2026-12-23T15:11:38+08:00 is after 2026-12-22T06:57:39Z
+case=revoked exit=16 curl: (16) OpenSSL SSL_write: Broken pipe, errno 32
+http=000 body_prefix=
+  proxy_log_last_tls_error=2026/12/23 15:11:38 http: TLS handshake error from 127.0.0.1:37998: client certificate revoked
+--- expected ---
+valid-monitor: 200. no-client-cert / wrong-ca / expired / revoked: TLS handshake failure, no HTTP response; proxy log shows corresponding reason.

@@ -1,19 +1,80 @@
-ENV_ID=ENV-Q3A-04-ISOLATED-01
-time_utc=2026-12-23T06:16:07Z
-hostname=vefaas-bih626p3-r1mik0bslr-dclm4e824cc2gaf3l2gg-sandbox
-uname=Linux vefaas-bih626p3-r1mik0bslr-dclm4e824cc2gaf3l2gg-sandbox 6.6.95.bck.4-rc6-amd64 #rc6 SMP Debian 6.6.95.bck.4-rc6 Thu Nov 19 15:10:04 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
-os_release=Ubuntu 22.04.5 LTS
-hydra_version=Version:    v2.3.0 Git Hash:   ee8c339ddada3a42529c0416897abc32bad03bbb Build Time: 2026-12-23 
-go_version=go version go1.23.0 linux/amd64
-hydra_binary_sha256=ad8f868815383d3d47663ce59234d9a602e22b24bb53c8d487c171cd097469d9
-proxy_binary_sha256=81849eeeca6da8fc8a6ea8b1c33bb5ca63831781bb87f0f6487f4d11fd785efc
-proxy_source_sha256=6f9c0adafeae6f7a97120f132efa0bbb30c1a22e913edab943d56f72f1cf1a02
-proxy_binary_size=9353531
-config_sha256=2a34c1006f212f3cd7a9961a8c2543b8857b0106ca745836f06f87e9fe8c8b0a
-data_db_sha256=588557ce8ab29f7a663d7367e5e61840d4424699cd6cbfe327a6828a1661193b
---- service users
-hydra-svc:x:1235:1236::/home/hydra-svc:/usr/sbin/nologin
-proxy-svc:x:1236:1237::/home/proxy-svc:/usr/sbin/nologin
-probe-unpriv:x:1237:1238::/home/probe-unpriv:/usr/sbin/nologin
---- group hydra-admin
-hydra-admin:x:1235:hydra-svc,proxy-svc
+ENV=ENV-Q3A-04-ISOLATED-01 collected_at=2026-12-23T15:16:03+08:00
+host=vefaas-6jukx3zv-licvedmtcv-dclmurg24cc2gaf56od0-sandbox kernel=Linux 6.6.95.bck.4-rc6-amd64 x86_64 os=PRETTY_NAME="Ubuntu 22.04.5 LTS" VERSION_ID="22.04" 
+note=isolated Linux lab host (vm); single operator root trust root; synthetic data only
+--- service identities ---
+uid=999(hydra-admin) gid=999(hydra-admin) groups=999(hydra-admin),997(hydra-config),996(hydra-db)
+primary_group=hydra-admin gid=999 members=
+uid=998(hydra-public) gid=998(hydra-public) groups=998(hydra-public),997(hydra-config),996(hydra-db)
+primary_group=hydra-public gid=998 members=
+uid=997(proxy-svc) gid=995(proxy-svc) groups=995(proxy-svc),994(proxy-clients)
+primary_group=proxy-svc gid=995 members=
+uid=996(audit-sink) gid=993(audit-sink) groups=993(audit-sink)
+primary_group=audit-sink gid=993 members=
+uid=995(owner-alert-svc) gid=992(owner-alert-svc) groups=992(owner-alert-svc)
+primary_group=owner-alert-svc gid=992 members=
+uid=994(probe-unpriv) gid=991(probe-unpriv) groups=991(probe-unpriv)
+primary_group=probe-unpriv gid=991 members=
+uid=1234(user) gid=1234(user) groups=1234(user)
+primary_group=user gid=1234 members=
+hydra-svc: ABSENT
+--- relevant group memberships ---
+hydra-admin:x:999:
+hydra-public:x:998:
+hydra-config:x:997:hydra-admin,hydra-public
+hydra-db:x:996:hydra-admin,hydra-public
+proxy-svc:x:995:
+proxy-clients:x:994:proxy-svc
+audit-sink:x:993:
+owner-alert-svc:x:992:
+probe-unpriv:x:991:
+--- binary inventory ---
+binary=hydra path=/home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/hydra
+ad8f868815383d3d47663ce59234d9a602e22b24bb53c8d487c171cd097469d9  /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/hydra
+Version:    v2.3.0
+Git Hash:   ee8c339ddada3a42529c0416897abc32bad03bbb
+Build Time: 2026-12-23
+binary=od-mtls-proxy path=/home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-mtls-proxy
+a2a80a19ed5ed159ccb684f21cbb3d496ca114443dc8d6d1d142c6b52db848c9  /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-mtls-proxy
+/home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-mtls-proxy: go1.23.0
+	path	odq3a04proxy
+	mod	odq3a04proxy	(devel)	
+	build	-buildmode=exe
+binary=od-sinks path=/home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-sinks
+3bd6803a7712b9894058ea964e4bf6a2a7f97494662176f03810af80a4a3d5d5  /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-sinks
+/home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-sinks: go1.23.0
+	path	od-sinks
+	mod	od-sinks	(devel)	
+	build	-buildmode=exe
+binary=od-certtool path=/home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-certtool
+460db59c16ed1f91dbb748eda2b4c6e558cae4a56fcac7f5bdd29111a4def0d7  /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-certtool
+/home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-certtool: go1.23.0
+	path	od-certtool
+	mod	od-certtool	(devel)	
+	build	-buildmode=exe
+--- tool versions ---
+go version go1.23.0 linux/amd64
+OpenSSL 3.0.2 15 Mar 2022 (Library: OpenSSL 3.0.2 15 Mar 2022)
+Python 3.12.11
+--- config inventory ---
+config=/home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/config/hydra.yaml
+bcd6f6111dd7557a9174b69a4e16fc3cadc3d4f46f26e349508d93f574d72ae4  /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/config/hydra.yaml
+config=/home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/config/rbac-policy.json
+e7b716c5669096e7f8b74dde53fc2f71e3fe9e9f3cc04051ed62380286fe1f13  /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/config/rbac-policy.json
+--- deployed permissions ---
+drwx------ 700 audit-sink:audit-sink /var/lib/odq3a04/audit
+drwx------ 700 owner-alert-svc:owner-alert-svc /var/lib/odq3a04/owner
+drwx------ 700 proxy-svc:proxy-svc /var/lib/odq3a04/proxy-tmp
+drwxrws--- 2770 root:hydra-db /var/lib/odq3a04/hydra
+drwxr-x--- 750 root:hydra-config /etc/odq3a04/hydra
+drwxr-x--- 750 root:proxy-svc /etc/odq3a04/proxy
+drwx--x--x 711 root:root /etc/odq3a04
+drwx--x--x 711 root:root /var/lib/odq3a04
+-r--r----- 440 root:proxy-svc /etc/odq3a04/proxy/client-ca.pem
+-r--r----- 440 root:proxy-svc /etc/odq3a04/proxy/client-crl.pem
+-r--r----- 440 root:proxy-svc /etc/odq3a04/proxy/rbac-policy.json
+-r--r----- 440 root:proxy-svc /etc/odq3a04/proxy/server.crt
+-r--r----- 440 root:proxy-svc /etc/odq3a04/proxy/server.key
+-rw------- 600 audit-sink:audit-sink /var/lib/odq3a04/audit/audit.jsonl
+-rw------- 600 owner-alert-svc:owner-alert-svc /var/lib/odq3a04/owner/owner_alerts.jsonl
+-rw-r----- 640 root:hydra-config /etc/odq3a04/hydra/hydra.yaml
+-rw-rw---- 660 root:hydra-db /var/lib/odq3a04/hydra/hydra.sqlite

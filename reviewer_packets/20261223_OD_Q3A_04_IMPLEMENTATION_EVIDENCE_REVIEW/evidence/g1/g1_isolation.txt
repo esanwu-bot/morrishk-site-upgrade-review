@@ -1,24 +1,89 @@
-ENV=ENV-Q3A-04-ISOLATED-01
-time_utc=2026-12-23T06:11:57Z
-pids public=6799 admin=6800 proxy=6959
---- socket/dir stat
-drwxr-x--- hydra-svc:hydra-admin 750 /run/odq3a04
-srw-rw---- hydra-svc:hydra-admin 660 /run/odq3a04/admin.sock
---- namei (root view)
+G1 socket and identity isolation at 2026-12-23T15:10:08+08:00 ENV=ENV-Q3A-04-ISOLATED-01
+run_segment=G1 baseline before intentional drift test
+pids: hydra-admin=8944 hydra-public=8990 proxy-svc=8987 audit-sink=8961 owner-alert-svc=8975
+--- process identity and cmdline ---
+== pid=8944
+ 8944   999   999 hydra-a+ hydra-a+ /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/hydra serve admin --dev --config /etc/odq3a04/hydra/hydra.yaml
+cmdline=/home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/hydra serve admin --dev --config /etc/odq3a04/hydra/hydra.yaml 
+status=Uid:	999	999	999	999 Gid:	999	999	999	999 Groups:	996 997 999  CoreDumping:	0 
+== pid=8990
+ 8990   998   998 hydra-p+ hydra-p+ /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/hydra serve public --dev --config /etc/odq3a04/hydra/hydra.yaml
+cmdline=/home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/hydra serve public --dev --config /etc/odq3a04/hydra/hydra.yaml 
+status=Uid:	998	998	998	998 Gid:	998	998	998	998 Groups:	996 997 998  CoreDumping:	0 
+== pid=8987
+ 8987   997   995 proxy-s+ proxy-s+ /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-mtls-proxy --listen 127.0.0.1:8443 --admin-socket /run/odq3a04/admin.sock --tls-cert /etc/odq3a04/proxy/server.crt --tls-key /etc/odq3a04/proxy/server.key --client-ca /etc/odq3a04/proxy/client-ca.pem --client-crl /etc/odq3a04/proxy/client-crl.pem --policy-file /etc/odq3a04/proxy/rbac-policy.json --audit-socket /run/odq3a04/audit/audit.sock --alert-socket /run/odq3a04/owner/owner-alerts.sock --audit-timeout 2s
+cmdline=/home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-mtls-proxy --listen 127.0.0.1:8443 --admin-socket /run/odq3a04/admin.sock --tls-cert /etc/odq3a04/proxy/server.crt --tls-key /etc/odq3a04/proxy/server.key --client-ca /etc/odq3a04/proxy/client-ca.pem --client-crl /etc/odq3a04/proxy/client-crl.pem --policy-file /etc/odq3a04/proxy/rbac-policy.json --audit-socket /run/odq3a04/audit/audit.sock --alert-socket /run/odq3a04/owner/owner-alerts.sock --audit-timeout 2s 
+status=Uid:	997	997	997	997 Gid:	995	995	995	995 Groups:	994 995  CoreDumping:	0 
+== pid=8961
+ 8961   996   993 audit-s+ audit-s+ /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-sinks audit-sink --socket /run/odq3a04/audit/audit.sock --data-dir /var/lib/odq3a04/audit --allowed-uid 997
+cmdline=/home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-sinks audit-sink --socket /run/odq3a04/audit/audit.sock --data-dir /var/lib/odq3a04/audit --allowed-uid 997 
+status=Uid:	996	996	996	996 Gid:	993	993	993	993 Groups:	993  CoreDumping:	0 
+== pid=8975
+ 8975   995   992 owner-a+ owner-a+ /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-sinks owner-alert-sink --socket /run/odq3a04/owner/owner-alerts.sock --data-dir /var/lib/odq3a04/owner --allowed-uid 997
+cmdline=/home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-sinks owner-alert-sink --socket /run/odq3a04/owner/owner-alerts.sock --data-dir /var/lib/odq3a04/owner --allowed-uid 997 
+status=Uid:	995	995	995	995 Gid:	992	992	992	992 Groups:	992  CoreDumping:	0 
+--- process start time ---
+  PID                  STARTED     ELAPSED COMMAND
+ 8944 Wed Dec 23 15:10:04 2026       00:03 /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/hydra serve admin --dev --config /etc/odq3a04/hydra/hydra.yaml
+ 8961 Wed Dec 23 15:10:04 2026       00:03 /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-sinks audit-sink --socket /run/odq3a04/audit/audit.sock --data-dir /var/lib/odq3a04/audit --allowed-uid 997
+ 8975 Wed Dec 23 15:10:04 2026       00:03 /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-sinks owner-alert-sink --socket /run/odq3a04/owner/owner-alerts.sock --data-dir /var/lib/odq3a04/owner --allowed-uid 997
+ 8987 Wed Dec 23 15:10:04 2026       00:03 /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/od-mtls-proxy --listen 127.0.0.1:8443 --admin-socket /run/odq3a04/admin.sock --tls-cert /etc/odq3a04/proxy/server.crt --tls-key /etc/odq3a04/proxy/server.key --client-ca /etc/odq3a04/proxy/client-ca.pem --client-crl /etc/odq3a04/proxy/client-crl.pem --policy-file /etc/odq3a04/proxy/rbac-policy.json --audit-socket /run/odq3a04/audit/audit.sock --alert-socket /run/odq3a04/owner/owner-alerts.sock --audit-timeout 2s
+ 8990 Wed Dec 23 15:10:04 2026       00:03 /home/user/Doubao/chats/38461371714362370/od_q3a_04_lab/bin/hydra serve public --dev --config /etc/odq3a04/hydra/hydra.yaml
+--- runtime directory and socket permissions ---
+/run/odq3a04:
+total 0
+drwx--x--x 4 root            root          100 Dec 23 15:10 .
+drwxr-xr-x 7 root            root          200 Dec 23 15:10 ..
+srw-rw---- 1 root            proxy-clients   0 Dec 23 15:10 admin.sock
+drwx--x--- 2 audit-sink      proxy-clients  60 Dec 23 15:10 audit
+drwx--x--- 2 owner-alert-svc proxy-clients  60 Dec 23 15:10 owner
+
+/run/odq3a04/audit:
+total 0
+drwx--x--- 2 audit-sink proxy-clients  60 Dec 23 15:10 .
+drwx--x--x 4 root       root          100 Dec 23 15:10 ..
+srw-rw---- 1 root       proxy-clients   0 Dec 23 15:10 audit.sock
+
+/run/odq3a04/owner:
+total 0
+drwx--x--- 2 owner-alert-svc proxy-clients  60 Dec 23 15:10 .
+drwx--x--x 4 root            root          100 Dec 23 15:10 ..
+srw-rw---- 1 root            proxy-clients   0 Dec 23 15:10 owner-alerts.sock
+drwx--x--x 711 root:root directory /run/odq3a04
+srw-rw---- 660 root:proxy-clients socket /run/odq3a04/admin.sock
+srw-rw---- 660 root:proxy-clients socket /run/odq3a04/audit/audit.sock
+srw-rw---- 660 root:proxy-clients socket /run/odq3a04/owner/owner-alerts.sock
 f: /run/odq3a04/admin.sock
-drwxr-xr-x root      root        /
-drwxr-xr-x root      root        run
-drwxr-x--- hydra-svc hydra-admin odq3a04
-srw-rw---- hydra-svc hydra-admin admin.sock
---- listeners tcp
-LISTEN 0      4096       127.0.0.1:4444       0.0.0.0:*                                           
-LISTEN 0      4096       127.0.0.1:8443       0.0.0.0:*                                           
---- listeners unix
-u_str LISTEN 0      0                                   /run/odq3a04/admin.sock 23238            * 0                                         
---- public process admin socket fds (expect none)
-NONE
---- admin process admin socket fds
-NONE
---- public / admin cmdline
-./bin/hydra serve public --dev -c config/hydra.yaml 
-./bin/hydra serve admin --dev -c config/hydra.yaml 
+drwxr-xr-x root root          /
+drwxr-xr-x root root          run
+drwx--x--x root root          odq3a04
+srw-rw---- root proxy-clients admin.sock
+--- proxy-clients group ---
+proxy-clients:x:994:proxy-svc
+id: ‘hydra-svc’: no such user
+--- /proc/net/unix entries for lab sockets ---
+000000004399d49f: 00000002 00000000 00010000 0001 01 46711 /run/odq3a04/admin.sock
+00000000144ece49: 00000002 00000000 00010000 0001 01 45699 /run/odq3a04/audit/audit.sock
+00000000929e8b50: 00000002 00000000 00010000 0001 01 45722 /run/odq3a04/owner/owner-alerts.sock
+admin_socket_inode=46711
+--- FD association: admin socket inode vs /proc/<pid>/fd (socket:[inode] targets) ---
+hydra-admin pid=8944 admin_socket_inode_matches=1 fd=7
+  all_socket_fds_for_hydra-admin=7->socket:[46711]
+hydra-public pid=8990 admin_socket_inode_matches=0 
+  all_socket_fds_for_hydra-public=7->socket:[46793]
+proxy-svc pid=8987 admin_socket_inode_matches=0 
+  all_socket_fds_for_proxy-svc=3->socket:[45754]
+audit-sink pid=8961 admin_socket_inode_matches=0 
+  all_socket_fds_for_audit-sink=3->socket:[45699]
+owner-alert-svc pid=8975 admin_socket_inode_matches=0 
+  all_socket_fds_for_owner-alert-svc=3->socket:[45722]
+--- listeners (TCP and Unix) ---
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                                 
+LISTEN 0      4096       127.0.0.1:4444       0.0.0.0:*    users:(("hydra",pid=8990,fd=7))                        
+LISTEN 0      4096       127.0.0.1:8443       0.0.0.0:*    users:(("od-mtls-proxy",pid=8987,fd=3))                
+Netid State  Recv-Q Send-Q                                        Local Address:Port  Peer Address:PortProcess                                 
+u_str LISTEN 0      0                             /run/odq3a04/audit/audit.sock 45699            * 0    users:(("od-sinks",pid=8961,fd=3))     
+u_str LISTEN 0      0                      /run/odq3a04/owner/owner-alerts.sock 45722            * 0    users:(("od-sinks",pid=8975,fd=3))     
+u_str LISTEN 0      0                                   /run/odq3a04/admin.sock 46711            * 0    users:(("hydra",pid=8944,fd=7))        
+--- expected conclusion for G1 isolation ---
+public Hydra uid=998, admin Hydra uid=999, distinct; admin socket owner root group proxy-clients mode 0660; proxy-svc is only proxy-clients member; public/admin socket inode matches must be 0 for public and 1 for admin listener.
