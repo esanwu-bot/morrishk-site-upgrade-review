@@ -1,7 +1,7 @@
 # WO-IQ10-IQ22-RQ-COLLECTION — Q10c 生效前置条件书面确认收集工单（已获 Owner 接受的工单草案基线）
 
 - **工单状态：** `OWNER_ACCEPTED`（已获 Owner 接受的工单草案基线；原始提交 `e6fa7b9`）
-- **状态说明：** 本草案最初提交时状态为 `PROPOSED_NOT_APPROVED`；Owner 已于 2026-12-24 签署 `OWNER_ACCEPTED`（见 `OWNER_DECISION_WO_IQ10_IQ22_RQ_COLLECTION_20261224.md`，基于 `e6fa7b9`），当前按批准范围开展书面确认收集。
+- **状态说明：** 本草案最初提交时状态为 `PROPOSED_NOT_APPROVED`；Owner 已于 2026-12-24 签署 `OWNER_ACCEPTED`（见 `OWNER_DECISION_WO_IQ10_IQ22_RQ_COLLECTION_20261224.md`，基于 `e6fa7b9`），当前按 Owner 接受的范围开展书面确认收集。
 - **日期：** 2026-12-24（Asia/Shanghai）
 - **目标：** 收集并核实 IQ-10、IQ-22 所需的运维与安全书面确认，为 Q10c 的最终生效提供依据。
 - **依据：** 2026-12-24 Owner 决定（Q3a/Q10c/Q10d，依据 R2 `8918984`）；Q10c 已 `OWNER_DECIDED`，但最终生效仍依赖 IQ-10、IQ-22 运维和安全书面确认。
@@ -25,7 +25,7 @@
 
 ## 2. 当前执行状态
 
-- 本工单已获 Owner 批准（`OWNER_ACCEPTED`，2026-12-24；原始批准基线 `e6fa7b9`），当前按批准范围开展书面确认收集；历史状态为“最初提交时待批准”；
+- 本工单已获 Owner 接受（`OWNER_ACCEPTED`，2026-12-24；原始接受基线 `e6fa7b9`），当前按 Owner 接受的范围开展书面确认收集；历史状态为“最初提交时待批准”；
 - 已准备空白书面确认表、责任矩阵和未解决事项清单，供责任方填写与签署；
 - **当前 `CONFIRMED = 0`、`PENDING_CONFIRMATION = 14`**；没有任何运维或安全书面确认被代填、代签或推定；
 - 未取得签字及原始书面证据前，IQ-10、IQ-22 仍为 `OPEN`，Q10c 仍不具备最终生效条件；
@@ -35,7 +35,7 @@
 
 | 交付物 | 对应文件 | 当前状态 |
 |---|---|---|
-| 工单草案 | `WO_IQ10_IQ22_RQ_COLLECTION_DRAFT_20261224.md` | `OWNER_ACCEPTED`（已获 Owner 接受，作为批准工单的原始草案基线） |
+| 工单草案 | `WO_IQ10_IQ22_RQ_COLLECTION_DRAFT_20261224.md` | `OWNER_ACCEPTED`（已获 Owner 接受，作为 Owner 接受工单的原始草案基线） |
 | IQ-10/IQ-22 书面确认材料 | `IQ10_IQ22_WRITTEN_CONFIRMATION_FORM_20261224.md` | `BLANK_TEMPLATE_PENDING_SIGNATURE` |
 | 依赖证据与责任矩阵 | `IQ10_IQ22_RESPONSIBILITY_MATRIX_20261224.md` | `ALL_ITEMS_PENDING_CONFIRMATION` |
 | 未解决事项清单 | `IQ10_IQ22_OPEN_ITEMS_20261224.md` | `OPEN` |
@@ -58,4 +58,4 @@
 3. 单独提交 WP-02 真实认证实现授权申请；
 4. 获得新授权后，才开始真实 JWT 验证实施。
 
-> 本文件为已获 Owner 接受的工单草案基线（原始提交 `e6fa7b9`）；Owner 接受仅批准工单范围，不构成 WP-02 或任何实施授权。
+> 本文件为已获 Owner 接受的工单草案基线（原始提交 `e6fa7b9`）；Owner 接受仅确认工单范围，不构成 WP-02 或任何实施授权。
