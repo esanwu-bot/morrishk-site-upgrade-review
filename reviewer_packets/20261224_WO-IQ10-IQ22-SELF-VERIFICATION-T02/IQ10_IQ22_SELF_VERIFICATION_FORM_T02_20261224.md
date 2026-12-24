@@ -2,7 +2,7 @@
 
 - **状态：** `BLANK_TEMPLATE_PENDING_SELF_VERIFICATION`
 - **日期：** 2026-12-24（Asia/Shanghai）
-- **对应子工单：** `WO-IQ10-IQ22-SELF-VERIFICATION-T02`（草案状态 `PROPOSED_NOT_APPROVED`；仅在 Owner 接受 T02 后填写）
+- **对应子工单：** `WO-IQ10-IQ22-SELF-VERIFICATION-T02`（`OWNER_ACCEPTED`，基线 `c3b53b0`；由 `wuxiaoxian` 本人填写）
 - **用途：** 由 `wuxiaoxian` 本人分别以 `OWNER` / `OPS` / `SECURITY` 角色核实 IQ-10 / IQ-22 共 14 项的实际状态并签署，作为 Q10c 最终生效前置书面材料。
 - **重要：**
   - 本表必须由本人依据实际核实结果填写，执行侧不得代填、代签或推定确认；
@@ -76,4 +76,4 @@ ________________________________________________________________________________
 
 ____________________________________________________________________________________
 
-> 本表当前为空白模板。仅在 Owner 接受 T02 后由 `wuxiaoxian` 本人填写并签署。签署仅证明确认人作出了该确认，不能自动证明技术事实正确；事实是否成立仍须由 Reviewer 核验原始证据。所有项目在取得证据核验结果及 Owner 决定前，继续保持 `PENDING_CONFIRMATION`。
+> 本表当前为空白模板。T02 已获 Owner 接受（`OWNER_ACCEPTED`，基线 `c3b53b0`）；由 `wuxiaoxian` 本人填写并签署，执行侧不得代填。签署仅证明确认人作出了该确认，不能自动证明技术事实正确；事实是否成立仍须由 Reviewer 核验原始证据。所有项目在取得证据核验结果及 Owner 决定前，继续保持 `PENDING_CONFIRMATION`。

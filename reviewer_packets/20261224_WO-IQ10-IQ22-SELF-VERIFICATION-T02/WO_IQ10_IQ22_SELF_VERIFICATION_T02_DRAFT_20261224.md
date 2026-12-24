@@ -1,6 +1,7 @@
 # WO-IQ10-IQ22-SELF-VERIFICATION-T02 — IQ-10 / IQ-22 单人自核实与原始证据收集子工单（草案）
 
-- **工单状态：** `PROPOSED_NOT_APPROVED`（尚未获 Owner 接受，不构成执行授权）
+- **工单状态：** `OWNER_ACCEPTED`（已获 Owner 接受；原始提交基线 `c3b53b0`）
+- **状态说明：** 本草案最初提交时状态为 `PROPOSED_NOT_APPROVED`（`c3b53b0`）；Owner 已于 2026-12-24 签署 `OWNER_ACCEPTED`（见 `OWNER_DECISION_WO_IQ10_IQ22_SELF_VERIFICATION_T02_20261224.md`），当前按 Owner 接受的范围开展单人自核实与证据收集。
 - **日期：** 2026-12-24（Asia/Shanghai）
 - **上级工单：** `WO-IQ10-IQ22-RQ-COLLECTION`（`OWNER_ACCEPTED`，原始接受基线 `e6fa7b9`；已复核收集包 `2f0d348`）
 - **关系说明：** 本文件是在上级工单范围内提出的执行方式调整草案；不推翻上级工单，不修改已通过 Reviewer 复核的 6 文件冻结包。
@@ -25,11 +26,11 @@
 
 ### 2.1 启动前提（全部满足后方可执行）
 
-- [ ] Owner 接受本 T02 工单，记录为 `OWNER_ACCEPTED`；
-- [ ] Owner 明确确认 `wuxiaoxian` 本人为 IQ-10 / IQ-22 的实际运维与安全责任角色，并在确认表中作 `SINGLE_PERSON_ROLE_COMBINATION` 披露；
-- [ ] 明确原始证据的受控存放位置，以及可提交到审核仓库的脱敏副本范围。
+- [x] Owner 接受本 T02 工单，记录为 `OWNER_ACCEPTED`（2026-12-24，基线 `c3b53b0`）；
+- [x] Owner 接受单人角色组合执行安排，由 `wuxiaoxian` 本人分别以 `OWNER` / `OPS` / `SECURITY` 角色自核实；正式确认表仍须在签署时填写 `SINGLE_PERSON_ROLE_COMBINATION` 披露，不因本决定自动视为已填写；
+- [ ] 明确原始证据的受控存放位置，以及可提交到审核仓库的脱敏副本范围（首次提交证据前由 Owner 明确）。
 
-> 上述前提未满足前，本工单保持 `PROPOSED_NOT_APPROVED`，不填写、不签署、不收集或提交任何确认材料。
+> T02 已获 Owner 接受；在本人签署正式确认表及证据受控存放位置明确前，暂不提交确认表或证据材料，仅可准备自核实材料，执行侧不得代填、代签或推定确认。
 
 ## 3. 工作范围
 
@@ -61,7 +62,7 @@
 
 ## 4. 执行步骤
 
-1. **Owner 决定：** Owner 审阅本 T02 草案，决定是否接受；未获接受前不得进入执行。
+1. **Owner 决定（已完成）：** Owner 已审阅本 T02 草案并记录 `OWNER_ACCEPTED`（2026-12-24，基线 `c3b53b0`），按本工单范围进入自核实准备；不得超出 T02 范围执行。
 2. **单人自核实：** `wuxiaoxian` 分别以 `OWNER` / `OPS` / `SECURITY` 角色逐项核实实际状态，填写 `IQ10_IQ22_SELF_VERIFICATION_FORM_T02_20261224.md` 并签署，附原始证据或标记 `EVIDENCE_MISSING`；披露 `SINGLE_PERSON_ROLE_COMBINATION`。
 3. **执行侧整理：** 仅根据 Owner 提交的材料整理 `IQ10_IQ22_EVIDENCE_REGISTER_T02_20261224.md`、证据目录清单和 SHA-256 清单，不代填事实、不修改确认结论、不推定确认。
 4. **独立复核：** 独立 Reviewer 只读核验确认表、原始证据、来源、时间、环境对应关系、角色披露及 SHA-256，出具 `EVIDENCE_VERIFIED` 或 `EVIDENCE_INSUFFICIENT`；对无法直接访问的机器、平台或环境作披露。
@@ -86,10 +87,11 @@
 
 | 交付物 | 对应文件 | 当前状态 |
 |---|---|---|
-| T02 子工单草案 | `WO_IQ10_IQ22_SELF_VERIFICATION_T02_DRAFT_20261224.md` | `PROPOSED_NOT_APPROVED` |
+| T02 子工单草案 | `WO_IQ10_IQ22_SELF_VERIFICATION_T02_DRAFT_20261224.md` | `OWNER_ACCEPTED`（原始接受基线 `c3b53b0`） |
+| Owner 决定记录 | `OWNER_DECISION_WO_IQ10_IQ22_SELF_VERIFICATION_T02_20261224.md` | `OWNER_ACCEPTED`（2026-12-24） |
 | 单人自核实确认表模板 | `IQ10_IQ22_SELF_VERIFICATION_FORM_T02_20261224.md` | `BLANK_TEMPLATE` |
 | 原始证据登记表模板 | `IQ10_IQ22_EVIDENCE_REGISTER_T02_20261224.md` | `BLANK_TEMPLATE` |
-| SHA-256 清单 | `SHA256SUMS.txt` | 覆盖本 T02 草案包 3 份文档 |
+| SHA-256 清单 | `SHA256SUMS.txt` | 覆盖本 T02 包含 Owner 决定记录在内的 4 份文档 |
 | 执行后材料（待产生） | 已填写确认表、脱敏证据包、证据登记表、更新后的责任矩阵与未解决事项清单 | 尚未产生 |
 | 独立复核报告（待产生） | 审核仓库复核记录 | 由 Reviewer 出具，执行侧不代写 |
 
@@ -116,9 +118,11 @@
 ## 9. 当前状态记录
 
 ```text
-T02_WORK_ORDER = PROPOSED_NOT_APPROVED
-OWNER_ACCEPTANCE = PENDING_OWNER_DECISION
+T02_WORK_ORDER = OWNER_ACCEPTED
+OWNER_ACCEPTANCE = ACCEPTED (2026-12-24; baseline c3b53b02ded005f439819f1620fa4c6dc9fa5e1d)
 PARENT_WORK_ORDER = OWNER_ACCEPTED (baseline e6fa7b9; frozen package 2f0d348)
+SELF_VERIFICATION = NOT_STARTED
+EVIDENCE_RECORDS = 0
 CONFIRMED_ITEMS = 0 / 14
 PENDING_CONFIRMATION = 14
 OPS_SECURITY_CONFIRMED = 0
@@ -129,4 +133,4 @@ WP-02 = NOT_AUTHORIZED / BLOCKED
 product.read = NOT_READY
 ```
 
-> 本文件为提交复核的草案。在 Owner 明确接受前，状态保持 `PROPOSED_NOT_APPROVED`，不执行任何核实、填写、签署或证据提交操作；Owner 接受本工单仅确认自核实与证据收集范围，不构成 WP-02 或其他实施授权。
+> 本文件为已获 Owner 接受的 T02 子工单草案（原始接受基线 `c3b53b0`）。Owner 接受仅确认单人自核实与证据收集范围，不构成 WP-02 或其他实施授权；在本人签署确认表、证据经独立复核及 Owner 作出后续决定前，14 项继续保持 `PENDING_CONFIRMATION`，IQ-10 / IQ-22 保持 `OPEN`，Q10c 不转为 `EFFECTIVE`。

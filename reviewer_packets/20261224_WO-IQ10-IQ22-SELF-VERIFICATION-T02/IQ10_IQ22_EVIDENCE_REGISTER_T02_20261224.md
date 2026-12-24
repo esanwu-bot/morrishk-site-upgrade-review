@@ -2,7 +2,7 @@
 
 - **状态：** `BLANK_TEMPLATE_PENDING_EVIDENCE_COLLECTION`
 - **日期：** 2026-12-24（Asia/Shanghai）
-- **对应子工单：** `WO-IQ10-IQ22-SELF-VERIFICATION-T02`（草案状态 `PROPOSED_NOT_APPROVED`；仅在 Owner 接受 T02 后使用）
+- **对应子工单：** `WO-IQ10-IQ22-SELF-VERIFICATION-T02`（`OWNER_ACCEPTED`，基线 `c3b53b0`；由 `wuxiaoxian` 本人提交证据后使用）
 - **用途：** 为 IQ-10 / IQ-22 的 14 项确认材料登记原始证据编号、来源、采集信息、适用环境和 SHA-256，供独立 Reviewer 核验。
 
 ## 1. 建议目录结构
@@ -54,7 +54,7 @@ IQ10_IQ22_EVIDENCE/
 ## 4. 当前记录
 
 ```text
-T02_WORK_ORDER = PROPOSED_NOT_APPROVED
+T02_WORK_ORDER = OWNER_ACCEPTED
 EVIDENCE_RECORDS = 0
 EVIDENCE_VERIFIED = 0
 EVIDENCE_MISSING = NOT_ASSESSED (14 items pending self-verification)
@@ -62,4 +62,4 @@ OPS_SECURITY_CONFIRMED = 0 / 14
 PENDING_CONFIRMATION = 14
 ```
 
-> 本表当前为空白模板。仅在 Owner 接受 T02 后由本人收集证据并提交，执行侧据实登记，提交独立 Reviewer 只读复核。
+> 本表当前为空白模板。T02 已获 Owner 接受（`OWNER_ACCEPTED`，基线 `c3b53b0`）；待 `wuxiaoxian` 本人收集并提交证据后，由执行侧据实登记，并提交独立 Reviewer 只读复核。
