@@ -5,6 +5,7 @@
 > 本草案不代填、不代签 Owner 批准决定。
 
 - **工单编号：** `WO-WP-06-01-APPROVAL-READINESS`
+- **修订轮次：** R1（响应目标提交 `12f094d5d363b316f9f205c9a67fc9ca71bbf5a2` 的 R1-02 修订指令）
 - **草案编制日期：** 2026-12-24
 - **固定技术方案：** `WP-06-01 Independent Audit Storage Technical Plan v1.3`
 - **Repository：** `esanwu-bot/morrishk-site-upgrade-review`
@@ -14,6 +15,7 @@
 - **Reviewer 结论：** `PASS_WITH_DISCLOSURE`（文档设计复核）
 - **前置文档交付接受：** `WO-WP-06-01-DOC-ACCEPTANCE` 已完成；`DOCUMENT_DELIVERY_ACCEPTANCE: ACCEPTED_BY_OWNER`
 - **当前方案状态：** `WP-06-01: NOT_APPROVED`
+- **当前工单状态：** `APPROVAL_READINESS: CHANGES_REQUIRED`（R1 修订已提交，等待独立 Reviewer 复核）
 - **当前授权状态：** `OWNER_RESOURCE_APPROVAL: NOT_GRANTED`；`EXTERNAL_RESOURCE_PROVISIONING: NOT_AUTHORIZED`；`OWNER_IMPLEMENTATION_AUTHORIZATION: NOT_GRANTED`
 
 ## 1. 草案目的
@@ -32,27 +34,31 @@
 
 ## 3. 决策选项与影响
 
-### 选项 A：有条件批准 v1.3 为技术设计基线（不授权资源与实施）
+### 选项 A：有条件批准 v1.3 为技术设计基线（必须同案关闭 AP-04；不授权资源与实施）
 
-**建议适用条件：** Owner 认同 v1.3 设计文档完整性（Reviewer `PASS_WITH_DISCLOSURE`），并明确批准决定**仅接受设计基线**；同时认可供应商书面能力确认、正式报价/配额、保留期政策、资源审批和单独实施授权均作为后续独立门槛，未关闭前不采购、不开通、不进入实施。
+**选择 A 的前置条件（必须全部满足，缺一不可）：**
+1. 独立 Reviewer 已对 R1 修订及 `AP-03d`～`AP-03g`（T1/T1-M 完整事务边界/故障恢复、leader fencing、快照隔离、fail-closed）给出明确复核结论；未获结论前，不得选择 A。
+2. Owner 认同 v1.3 技术设计基线，并明确批准决定**仅接受设计基线**，不授权资源与实施。
+3. Owner **必须在同一正式批准决定中明确选择正式保留期政策**（覆盖业务审计与日志归档保留期、合规依据及变更审批限制），并**在同一决定中登记关闭 `AP-04`**。`AP-04` 为 Category A，不得继续留作选项 A 下的后续未关闭门槛；若保留期政策尚未确定或 `AP-04` 未关闭，选项 A 不成立，必须选择选项 B 并保持 `WP-06-01: NOT_APPROVED`。
+4. Owner 明确接受 `AP-05` 所列残余风险或提出批准附加条件；同时确认供应商书面能力确认、正式报价/配额、资源审批和单独实施授权仍为资源/实施阶段的独立门槛，未关闭前不采购、不开通、不进入实施。
 
 **影响：**
-- 方案设计基线固定为 commit `d5347d3…`，可据此进入供应商询价/能力确认与资源审批准备；
-- `WP-06-01` 状态可登记为 `APPROVED`（仅限技术设计基线，若 Owner 明确选择），但 `OWNER_RESOURCE_APPROVAL`、`EXTERNAL_RESOURCE_PROVISIONING`、`OWNER_IMPLEMENTATION_AUTHORIZATION` 仍保持未授予/未授权；
+- 在满足上述全部条件后，方案设计基线固定为 commit `d5347d3…`，可据此进入供应商询价/能力确认与资源审批准备；
+- `WP-06-01` 状态方可登记为 `APPROVED`（仅限技术设计基线，若 Owner 明确选择），但 `OWNER_RESOURCE_APPROVAL`、`EXTERNAL_RESOURCE_PROVISIONING`、`OWNER_IMPLEMENTATION_AUTHORIZATION` 仍保持未授予/未授权；
 - 设计批准不表示任何 WORM/Object Lock、ACC、fencing、清单物化或 fail-closed 已通过运行验证；`G4` 仍未修复；
 - 若供应商后续无法满足 Compliance Mode/ACC 能力等关键要求，须重新评估供应商/方案并提交 Owner，不得降级。
 
-**未关闭风险/条件：** 残余风险 `RK-05`、`RK-06`、`RK-12`、`RK-13` 等需 Owner 明确接受或附加条件；保留期 `TBD-04` 与供应商书证/报价/配额作为后续门槛保留；所有 RT 项未执行。
+**未关闭风险/条件：** 若选择 A，`AP-04` 必须已同案关闭；残余风险 `RK-05`、`RK-06`、`RK-12`、`RK-13` 等需 Owner 明确接受或附加条件；供应商书证/报价/配额与所有 RT 运行验证仍为后续门槛，未执行前不得声称已关闭。
 
-**选择 A 时需同时填写：** 批准范围（仅设计基线）、是否接受残余风险、保留期政策（或批准草案 180 天为初始基线）、批准附加条件。
+**选择 A 时需同时填写：** 批准范围（仅设计基线）、正式保留期政策（业务审计与日志归档）、合规依据、`AP-04` 关闭登记、残余风险接受、批准附加条件。
 
 ### 选项 B：暂缓批准，先取得供应商书面确认/报价与保留期政策
 
-**适用条件：** Owner 希望在正式批准设计基线前，先看到候选供应商对 Compliance Mode/WORM、对象一致性/条件写、ACC 线性化/fencing、日志导出、配额/报价的书面确认，以及正式保留期政策。
+**适用条件：** Owner 尚未确定正式保留期政策（`AP-04` 仍 `OPEN`），或希望先看到候选供应商对 Compliance Mode/WORM、对象一致性/条件写、ACC 线性化/fencing、日志导出、配额/报价的书面确认，或等待独立 Reviewer 完成 R1 修订及 `AP-03d`～`AP-03g` 复核。
 
 **影响：**
-- `WP-06-01` 继续保持 `NOT_APPROVED`；
-- 供应商选型/询价与合规保留期确认需先行推进，可能延长进度；
+- `WP-06-01` 保持 `NOT_APPROVED`；`AP-04` 保持 `OPEN`；不得以选项 A 或任何“后续补关闭”方式批准；
+- 供应商选型/询价、正式保留期政策与 R1 复核需先行推进，可能延长进度；
 - 降低在关键供应商能力不满足时批准后返工或更换方案的风险；
 - 不产生资源、实施或测试授权。
 
@@ -74,13 +80,13 @@
 
 | 类别 | 事项 | 当前状态 | 对批准/实施的影响 |
 |---|---|---|---|
-| 设计验证边界 | 独立复核仅文档设计，不是运行验证 | `已披露` | 设计基线可批准，但不得宣称运行通过或 `G4` 修复 |
+| 设计验证边界 | 独立复核确认 R-01、R-02 单飞行、R-02 清单物化屏障（仅文档设计）；`leader fencing`、`快照隔离`、`fail-closed` 及 T1/T1-M 完整事务边界/故障恢复未获独立复核；均非运行验证 | `DESIGN_DOCUMENTED / NOT_INDEPENDENTLY_REVIEWED` / `NOT_VERIFIED` | 在独立 Reviewer 复核确认前，`AP-03d`～`AP-03g` 不得关闭；不得宣称运行通过或 `G4` 修复 |
 | 供应商能力 | Compliance Mode/WORM、保留不可绕过、版本/条件写、强一致性、权限隔离、日志归档、配额 | `NOT_VERIFIED` | 资源审批/实施前必须取得书面确认；若要求无条件批准则阻发放行 |
 | ACC 能力 | 强一致事务日志、唯一约束、单飞行、`pending_manifest` 物化屏障、fencing、快照 | `NOT_VERIFIED` | 实施前需实现/供应商证明；运行验收前需实测 |
-| 政策 | 保留期 `TBD-04`（草案 180 天未批准）、数据地域/合规/销毁要求 | `PENDING_OWNER_DECISION` | 影响容量、费用、验收；批准时应明确 |
+| 政策 | 保留期 `TBD-04`（草案 180 天未批准）、数据地域/合规/销毁要求；`AP-04` 为 Category A | `OPEN / PENDING_OWNER_DECISION` | **必须在正式批准决定中明确选择正式保留期政策并关闭 `AP-04`**；若未确定，只能选择选项 B 并保持 `WP-06-01: NOT_APPROVED`，不得选择 A |
 | 费用配额 | 报价、币种、配额、预算（`TBD-06`/`TBD-07`） | `TBD` | 资源审批前置；未批准不得采购/开通 |
 | 环境与实施 | 环境、网络、IdP、KMS、break-glass、日志导出、实施授权（`TBD-01`/`TBD-08`～`TBD-12`） | `TBD` / `NOT_GRANTED` | 实施前置；未关闭不得实施 |
-| 残余风险 | `RK-05`、`RK-06`、`RK-12`、`RK-13` 等 | `需 Owner 接受或附加条件` | 批准决定中明确处理 |
+| 残余风险 | `RK-05`、`RK-06`、`RK-12`、`RK-13` 等 | `OPEN / PENDING_OWNER_DECISION` | 批准决定中明确处理（`AP-05`） |
 | 运行验证 | §8 的 `V-06-01-01`～`V-06-06-05` | `NOT_VERIFIED / NOT_EXECUTED` | 运行验收/G4 关闭前置 |
 | 计划性控制 | `V-06-06-05` 为验证计划，不是已执行测试 | `NOT_VERIFIED` | 不得写成已通过 |
 
@@ -101,14 +107,19 @@
 
 ```text
 WORK_ORDER: WO-WP-06-01-APPROVAL-READINESS
+REVISION: R1
+APPROVAL_READINESS: CHANGES_REQUIRED
 FIXED_COMMIT: d5347d331ade79a0b28475ba07edf1b57a43b35a
 OWNER_DECISION_STATUS: PENDING
 WP-06-01: NOT_APPROVED
-OWNER_APPROVAL_DECISION: [待 Owner 填写：A / B / C 或自行表述]
+OWNER_APPROVAL_DECISION: [待 Owner 填写：A / B / C 或自行表述；未关闭 AP-04 时只能选 B]
 OWNER_APPROVAL_SCOPE: [待 Owner 填写：仅技术设计基线 / 其他范围]
 OWNER_APPROVAL_CONDITIONS: [待 Owner 填写]
+OWNER_AP04_DECISION: [待 Owner 填写：选择正式保留期政策并登记 AP-04 CLOSED；未选则保留 OPEN 且不得选 A]
+FORMAL_RETENTION_POLICY: [待 Owner 填写：业务审计保留期 / 日志归档保留期 / 合规依据]
+AP-04_CLOSURE: [待 Owner 在同一决定中填写 CLOSED 或 OPEN]
 OWNER_RISK_ACCEPTANCE: [待 Owner 填写：接受/不接受哪些残余风险]
-RETENTION_POLICY_DECISION: [待 Owner 填写]
+AP-05_CLOSURE: [待 Owner 填写 CLOSED 或 OPEN]
 OWNER_RESOURCE_APPROVAL: NOT_GRANTED
 EXTERNAL_RESOURCE_PROVISIONING: NOT_AUTHORIZED
 OWNER_IMPLEMENTATION_AUTHORIZATION: NOT_GRANTED
@@ -119,16 +130,16 @@ EFFECTIVE_STATUS: DRAFT_NOT_EFFECTIVE
 
 **请 Owner 仅选择一项：**
 
-- [ ] **A：有条件批准** v1.3 为技术设计基线（条件与风险接受见 Owner 填写；不授权资源/实施）
-- [ ] **B：暂缓批准**，先取得供应商书面确认、报价/配额及保留期政策后再决定
+- [ ] **A：有条件批准** v1.3 为技术设计基线（必须同时明确选择正式保留期政策并关闭 `AP-04`、接受 `AP-05` 残余风险；且 `AP-03d`～`AP-03g` 已获独立 Reviewer 复核；不授权资源/实施）
+- [ ] **B：暂缓批准**（保留期政策未确定时选择本项；`WP-06-01` 保持 `NOT_APPROVED`，先取得供应商书面确认、报价/配额及正式保留期政策后再决定）
 - [ ] **C：拒绝/退回** v1.3，要求重新设计或切换备选方案
 - [ ] **其他/补充意见：** ________________________________
 
 ## 7. 待 Owner 审阅确认的问题
 
-1. 是否批准 `WP-06-01` v1.3 作为技术设计基线，及批准范围是否严格限缩为设计文档？
-2. 业务审计与日志归档保留期采用何种政策（`TBD-04`；草案 180 天是否可作初始基线）？
-3. 是否接受 `RK-05`、`RK-06`、`RK-12`、`RK-13` 等残余风险及供应商能力/报价/配额/实施授权作为后续独立门槛？
+1. 是否批准 `WP-06-01` v1.3 作为技术设计基线，及批准范围是否严格限缩为设计文档？（仅在 `AP-03d`～`AP-03g` 经独立复核且同案关闭 `AP-04` 时可选择 A）
+2. 是否明确选择正式保留期政策（业务审计与日志归档保留期及合规依据）并在本次决定中关闭 `AP-04`？若未确定，只能选择选项 B 且 `WP-06-01: NOT_APPROVED`。
+3. 是否接受 `RK-05`、`RK-06`、`RK-12`、`RK-13` 等残余风险；是否确认供应商能力/报价/配额/实施授权为后续独立门槛？
 4. 是否同意后续资源审批与实施授权须另案办理，且本决定不产生任何资源、环境、测试或源码授权？
 
-在 Owner 明确决定前，`OWNER_DECISION_STATUS` 保持 `PENDING`，`WP-06-01: NOT_APPROVED` 保持不变；本草案不得视为批准。`
+在 Owner 明确决定前，`OWNER_DECISION_STATUS` 保持 `PENDING`，`WP-06-01: NOT_APPROVED` 保持不变；本草案不得视为批准。
