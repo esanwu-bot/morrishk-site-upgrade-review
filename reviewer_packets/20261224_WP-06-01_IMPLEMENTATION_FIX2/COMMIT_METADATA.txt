@@ -1,0 +1,69 @@
+fix2_commit=a250c59662bf7880cd1c1b2444f0967557576a7a
+fix1_commit=24a43cbd71946e6622e2267a61df5857f737a2f5
+original_delivery_commit=5ab983dfb9d153bb4a95b7c2914eaf0db3a015ce
+application_baseline=96ec641547880910ec3989c3f797d666291e0067
+supplementary_design_baseline=d3cc7aaed8936a425e6b57256f0ddeb44c121aa0
+branch=feat/wp-06-01-independent-audit-storage-20261224
+codeup_remote=https://codeup.aliyun.com/5f0af04d5fd102f22f6b747c/icpdf-extractor.git
+sha256_manifest_entries=18
+
+git show --stat (FIX2 commit):
+commit a250c59662bf7880cd1c1b2444f0967557576a7a
+Author:     esan <esan.wu@gmail.com>
+AuthorDate: Thu Dec 24 21:04:40 2026 +0800
+Commit:     esan <esan.wu@gmail.com>
+CommitDate: Thu Dec 24 21:04:40 2026 +0800
+
+    fix(wp-06-01): bind audit metadata to manifests/closures and hide unbacked idempotency_key
+
+ .../IMPLEMENTATION_COMPLETION_REPORT.md            |  20 ++-
+ .../IMPLEMENTATION_FILE_MANIFEST.md                |   4 +-
+ .../IMPLEMENTATION_NOTES.md                        |  18 ++-
+ .../SHA256SUMS.txt                                 |  12 +-
+ .../TEST_AND_INTEGRITY_REPORT.md                   |  29 +++-
+ src/icpdf/api/audit_store/acc.py                   | 175 ++++++++++++++++++++-
+ tests/unit/test_audit_store_acc.py                 | 136 +++++++++++++++-
+ 7 files changed, 357 insertions(+), 37 deletions(-)
+
+
+git diff --stat 24a43cbd71946e6622e2267a61df5857f737a2f5..a250c59662bf7880cd1c1b2444f0967557576a7a:
+ .../IMPLEMENTATION_COMPLETION_REPORT.md            |  20 ++-
+ .../IMPLEMENTATION_FILE_MANIFEST.md                |   4 +-
+ .../IMPLEMENTATION_NOTES.md                        |  18 ++-
+ .../SHA256SUMS.txt                                 |  12 +-
+ .../TEST_AND_INTEGRITY_REPORT.md                   |  29 +++-
+ src/icpdf/api/audit_store/acc.py                   | 175 ++++++++++++++++++++-
+ tests/unit/test_audit_store_acc.py                 | 136 +++++++++++++++-
+ 7 files changed, 357 insertions(+), 37 deletions(-)
+
+git diff --stat 5ab983dfb9d153bb4a95b7c2914eaf0db3a015ce..a250c59662bf7880cd1c1b2444f0967557576a7a:
+ .../IMPLEMENTATION_COMPLETION_REPORT.md            |  25 +-
+ .../IMPLEMENTATION_FILE_MANIFEST.md                |   4 +-
+ .../IMPLEMENTATION_NOTES.md                        |  19 +-
+ .../SHA256SUMS.txt                                 |  12 +-
+ .../TEST_AND_INTEGRITY_REPORT.md                   |  42 ++-
+ src/icpdf/api/audit_store/acc.py                   | 275 +++++++++++++++--
+ tests/unit/test_audit_store_acc.py                 | 332 ++++++++++++++++++++-
+ 7 files changed, 665 insertions(+), 44 deletions(-)
+
+git diff --stat 96ec641547880910ec3989c3f797d666291e0067..a250c59662bf7880cd1c1b2444f0967557576a7a:
+ .env.example                                       |   11 +-
+ .../IMPLEMENTATION_COMPLETION_REPORT.md            |   84 +
+ .../IMPLEMENTATION_FILE_MANIFEST.md                |   71 +
+ .../IMPLEMENTATION_NOTES.md                        |  201 +++
+ .../SHA256SUMS.txt                                 |   18 +
+ .../TEST_AND_INTEGRITY_REPORT.md                   |  130 ++
+ src/icpdf/api/app.py                               |   23 +-
+ src/icpdf/api/audit_store/__init__.py              |   44 +
+ src/icpdf/api/audit_store/acc.py                   | 1681 ++++++++++++++++++++
+ src/icpdf/api/audit_store/models.py                |  216 +++
+ src/icpdf/api/audit_store/object_store.py          |  127 ++
+ src/icpdf/api/audit_store/schema.py                |   10 +
+ src/icpdf/api/config.py                            |   35 +-
+ src/icpdf/api/handlers.py                          |  101 +-
+ .../api/migrations/002_audit_store_schema.sql      |  112 ++
+ src/icpdf/api/server.py                            |   17 +
+ tests/integration/test_product_read_audit_store.py |  438 +++++
+ tests/unit/test_audit_store_acc.py                 |  758 +++++++++
+ tests/unit/test_audit_store_config.py              |  112 ++
+ 19 files changed, 4173 insertions(+), 16 deletions(-)

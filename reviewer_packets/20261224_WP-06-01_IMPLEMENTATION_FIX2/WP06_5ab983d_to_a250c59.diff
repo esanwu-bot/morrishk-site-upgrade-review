@@ -1,0 +1,955 @@
+diff --git a/docs/wp-06-01-implementation-20261224/IMPLEMENTATION_COMPLETION_REPORT.md b/docs/wp-06-01-implementation-20261224/IMPLEMENTATION_COMPLETION_REPORT.md
+index 6e11a70fa220934a409ff2a7f1107977bbddc9f9..da29cce638fcc7aaeb2dd045728f85feba9b0915 100644
+--- a/docs/wp-06-01-implementation-20261224/IMPLEMENTATION_COMPLETION_REPORT.md
++++ b/docs/wp-06-01-implementation-20261224/IMPLEMENTATION_COMPLETION_REPORT.md
+@@ -11,7 +11,22 @@
+ - 应用基线：`96ec641547880910ec3989c3f797d666291e0067`
+ - 补充设计基线：`d3cc7aaed8936a425e6b57256f0ddeb44c121aa0`
+ - 实现分支：`feat/wp-06-01-independent-audit-storage-20261224`
+-- 实现位置：独立 git worktree（未触碰主工作树既有未提交文件）；固定提交为包含本报告与全部交付文件的提交，由交付消息提供其 commit id。
++- 原始交付固定提交：`5ab983dfb9d153bb4a95b7c2914eaf0db3a015ce`（Reviewer 复核结论为 `NEEDS_CHANGES`；该提交保持不变、未 amend 或覆盖）。
++- FIX1 提交：`24a43cbd71946e6622e2267a61df5857f737a2f5`（保留为历史节点，未改动）。
++- 本轮 FIX2 交付：在 FIX1 之上的新提交（直接父提交为 `24a43cb...`，commit id 由交付消息提供），针对 Reviewer FIX1 复核新发现的审计元数据/Manifest 一致性缺口做最小修复并更新文档与 SHA-256 清单。
++
++### 1.1 Reviewer `NEEDS_CHANGES` 修复摘要
++
++1. **事件对象与数据库交叉校验（阻断项，已修复）**：新增 `_event_integrity_errors()`，`read_verify()` 逐条比较 `events.event_json` 字节与不可变对象字节、核对 `object_sha256`、重算业务内容 `payload_hash` 并核对关键列。`get_event()`/`list_events()` 先交叉校验再返回，校验失败抛 `AuditIntegrityError`，不输出未验证事件内容。新增 3 项回归测试覆盖仅篡改 `event_json`、仅篡改 `payload_hash`、同时篡改并重算哈希、恢复闭合/控制中止记录正常校验。
++2. **T1 fencing token 与 open intent 绑定（建议补强，已一并处理）**：T1 显式比较 `open_intent.fencing_token` 与当前 leader token，不一致抛 `NotLeaderError` 并回滚 T1；`recover_pending()` 仍以当前 leader token 将旧 intent 关闭为 `CONTROL_ABORT`。新增 1 项同 `leader_id` 显式配置下的跨 epoch 测试。
++3. **FIX1 不变项声明**：未修改参数白名单、未新增 `evidence_id`、未实现 `/evidence` API，未触碰原提交 `5ab983d...`。
++
++### 1.2 FIX1 复核 `NEEDS_CHANGES`（审计元数据/Manifest 一致性）修复摘要
++
++1. **Manifest `records` 与事件表逐条绑定**：新增 `_event_manifest_errors()`，校验对应 `commit_seq` 的 Manifest 为 `VERIFIED`、正文摘要与不可变对象字节一致、`manifest.commit_seq` 匹配，并在 `records` 中按 `seq` 唯一匹配后核对 `event_type`、`event_id`、`status`、`object_key`、`object_sha256`（同时核对 `created_at`）。`read_verify()` 另检查 Manifest `commit_seq`/`high_water_mark`/`state`/对象键、跨 Manifest `seq` 不重复及与 `events` 双向覆盖。
++2. **`commit_seq` 一致性**：`events.commit_seq` 必须与包含该 `seq` 的已验证 Manifest 序号一致，指向其它已存在 Manifest 或不存在的 `commit_seq` 均失败。
++3. **其余 `_record` 元数据逐项核对可信来源**：`created_at`/`retention_until`/`terminal_status`/`closure_type` 与不可变 `event_json` 一致（`created_at` 还与 Manifest 一致），`original_pre_seq` 按事件类型与 JSON 及 `closures` 核对（新增 `_event_closure_errors`），`payload_hash` 重算且与 `closures.content_hash` 核对；无不可变来源的 `idempotency_key` 从 `_record` 中移除（`AppendResult` 不受影响）。
++4. **新增回归测试**：单列篡改 `status`、单列篡改 `commit_seq`（指向其它 Manifest 及不存在的序号）、伪造 `pending_manifest` 正文与摘要（不可变对象不变）、5 组其它元数据列篡改参数化用例，全部断言 `read_verify().ok == False` 且 `get_event`/`list_events` 抛 `AuditIntegrityError`。
+ 
+ ## 2. 实际修改范围
+ 
+@@ -27,10 +42,10 @@
+ 
+ ### 2.2 测试
+ 
+-- 新增 42 项测试（15 项 ACC 单元测试、13 项配置单元测试、14 项 `product.read` 集成测试）。
++- 新增 54 项测试（27 项 ACC 单元测试、13 项配置单元测试、14 项 `product.read` 集成测试）。
+ - 全部使用合成数据、合成 Token 字面量、临时 SQLite/对象目录；未连接真实数据库或外部服务。
+-- WP-06-01 相关与既有 D-15/配置回归：73 passed。
+-- 全量测试：1157 passed、21 skipped、2 xfailed、1 failed；唯一失败为基线 Windows 检出换行符导致的 `test_a1_10_pipeline_py_is_byte_identical_to_the_authorised_snapshot`（详见 `TEST_AND_INTEGRITY_REPORT.md`），本次未修改 `pipeline.py`。
++- WP-06-01 相关与既有 D-15/配置回归：85 passed（FIX2 重跑；FIX1 为 77 passed，原 `5ab983d` 为 73 passed）。
++- 全量测试：1169 passed、21 skipped、2 xfailed、1 failed；唯一失败为基线 Windows 检出换行符导致的 `test_a1_10_pipeline_py_is_byte_identical_to_the_authorised_snapshot`（详见 `TEST_AND_INTEGRITY_REPORT.md`），本次未修改 `pipeline.py`。
+ 
+ ### 2.3 交付文档与校验清单
+ 
+@@ -44,7 +59,7 @@
+ 
+ 1. 单元/集成测试命令与结果见 `TEST_AND_INTEGRITY_REPORT.md`；
+ 2. 通过测试覆盖正常、失败、重复幂等、并发提交、闭合冲突、领导租约/fencing、对象写失败控制中止、T1 后 manifest 恢复、租约过期 PRE 恢复、对象缺失完整性检测、`product.read` fail-closed 与敏感信息排除；
+-3. `read_verify()` 校验序列连续性、闭合唯一性、事件对象 SHA-256、manifest 链与 `head_hash`；
++3. `read_verify()` 校验序列连续性、闭合唯一性、事件对象 SHA-256、`event_json` 与不可变对象字节一致性、`payload_hash` 重算一致性、Manifest `records` 与 `commit_seq`/`status` 逐条绑定、闭合元数据一致性、manifest 链与 `head_hash`；`get_event()`/`list_events()` 同样先做交叉校验，失败抛 `AuditIntegrityError`，且 `_record` 不含无不可变来源的 `idempotency_key`；
+ 4. `SHA256SUMS.txt` 覆盖本次全部代码、测试、配置示例及除自身外的交付文档。
+ 
+ ## 4. 未完成事项与需要 Owner 裁定/后续批准的事项
+diff --git a/docs/wp-06-01-implementation-20261224/IMPLEMENTATION_FILE_MANIFEST.md b/docs/wp-06-01-implementation-20261224/IMPLEMENTATION_FILE_MANIFEST.md
+index 439367643020da3189f1fdd6860ef929afcb4f88..989318c0ada9664560fa14321b4200117135ee15 100644
+--- a/docs/wp-06-01-implementation-20261224/IMPLEMENTATION_FILE_MANIFEST.md
++++ b/docs/wp-06-01-implementation-20261224/IMPLEMENTATION_FILE_MANIFEST.md
+@@ -24,13 +24,13 @@
+ | `src/icpdf/api/audit_store/models.py` | 数据模型、异常、保留策略、D-15 字段约束与验证报告 |
+ | `src/icpdf/api/audit_store/object_store.py` | 对象存储协议与本地 write-once 实现 |
+ | `src/icpdf/api/audit_store/schema.py` | schema SQL 加载器 |
+-| `src/icpdf/api/audit_store/acc.py` | ACC 领导者/fencing、提交协议、幂等、闭合仲裁、恢复与完整性校验 |
++| `src/icpdf/api/audit_store/acc.py` | ACC 领导者/fencing（含 T1 open intent fencing token 校验）、提交协议、幂等、闭合仲裁、恢复与完整性交叉校验（`event_json`/`object_sha256`/`payload_hash`/Manifest `records`/`commit_seq`/`status`/`closures` 元数据绑定） |
+ 
+ ## 新增测试文件
+ 
+ | 文件 | 测试数 | 用途 |
+ | --- | --- | --- |
+-| `tests/unit/test_audit_store_acc.py` | 15 | ACC、序列、幂等、闭合、fencing、恢复、并发、完整性、保留策略 |
++| `tests/unit/test_audit_store_acc.py` | 27 | ACC、序列、幂等、闭合、fencing（含跨 epoch intent 拒绝）、恢复、并发、SQLite 载荷与审计元数据（`status`/`commit_seq`/Manifest/其它列）篡改交叉校验、保留策略 |
+ | `tests/unit/test_audit_store_config.py` | 13 | 新旧配置校验与本地入口装配 |
+ | `tests/integration/test_product_read_audit_store.py` | 14 | `product.read` 正常/拒绝/失败/并发/恢复接入及敏感信息排除 |
+ 
+diff --git a/docs/wp-06-01-implementation-20261224/IMPLEMENTATION_NOTES.md b/docs/wp-06-01-implementation-20261224/IMPLEMENTATION_NOTES.md
+index 68f5e8523d77882dc1956c340d02aba84a2682dc..06712501e9389bbf973ba2d16ce9ed4cc1721ee1 100644
+--- a/docs/wp-06-01-implementation-20261224/IMPLEMENTATION_NOTES.md
++++ b/docs/wp-06-01-implementation-20261224/IMPLEMENTATION_NOTES.md
+@@ -51,10 +51,10 @@
+ 
+ 1. **T0（`BEGIN IMMEDIATE`）**：校验 leader 租约/fencing token；按 idempotency key 检查已有事件与载荷哈希；检查唯一 open intent；闭合提案检查 `original_pre_seq` 是否已有有效闭合；预保留 `seq = high_water_mark + 1` 与 `commit_seq + 1`；写入 `open_intent` 并设置 `acc_state.open_intent_id`。
+ 2. **对象写入**：事务外写入不可变事件对象并校验 SHA-256。对象写入失败时，尝试在保留的 `seq` 写入 `CONTROL_ABORT` 并完成 manifest；若中止也失败，保持 open intent，由 `recover_pending()` 处理。
+-3. **T1（`BEGIN IMMEDIATE`）**：重新校验 leader/fencing 与 open intent；写入 `events`、必要的 `closures`；在事务内生成 `pending_manifest`（含 `prev_commit_hash`、`commit_seq`、`high_water_mark`、记录摘要），推进 `high_water_mark`/`commit_seq`，将 open intent 置为 `COMMITTED_MANIFEST_PENDING`。
++3. **T1（`BEGIN IMMEDIATE`）**：重新校验 leader/fencing 与 open intent，并显式比较 `open_intent.fencing_token == acc_state.fencing_token`（不一致时抛 `NotLeaderError`，拒绝跨 fencing epoch 接续旧 intent，交由 `recover_pending()` 以 `CONTROL_ABORT` 关闭旧 intent）；写入 `events`、必要的 `closures`；在事务内生成 `pending_manifest`（含 `prev_commit_hash`、`commit_seq`、`high_water_mark`、记录摘要），推进 `high_water_mark`/`commit_seq`，将 open intent 置为 `COMMITTED_MANIFEST_PENDING`。
+ 4. **T1-M**：将 manifest 写入 `commits/{commit_seq:020d}.json` 并回读校验 SHA-256，随后在事务中确认：`head_hash = manifest_sha256`、`pending_manifest.state = VERIFIED`、释放 open intent。成功响应只在 manifest 确认后返回。
+ 
+-幂等规则：同一 idempotency key + 相同载荷哈希返回既有结果（`reused=True`），不新增 `seq`；相同 key + 不同载荷哈希抛 `IdempotencyConflictError`。
++幂等与载荷哈希规则：同一 idempotency key + 相同载荷哈希返回既有结果（`reused=True`），不新增 `seq`；相同 key + 不同载荷哈希抛 `IdempotencyConflictError`。`events.payload_hash` 是业务内容字典（剥离包装元数据键 `seq`、`event_id`、`object_key`、`created_at`、`timestamp`、`retention_days`、`retention_until`、`lease_expires_at`）的 canonical JSON SHA-256；`object_sha256` 是完整事件对象 JSON 字节的 SHA-256。`create_recovery_closure` 的业务内容字典不再重复放入 `event_id` 键（其值原本也会被 `_build_payload` 覆盖）；校验端对 `5ab983d` 已产生的含旧格式 `payload_hash` 的 `RECOVERY_CLOSURE` 记录保留只读兼容比对。
+ 
+ ### 2.4 恢复语义
+ 
+@@ -63,7 +63,18 @@
+   - `OPEN` intent：在保留的 `seq` 提交 `CONTROL_ABORT`，推进序列并释放单飞行槽位；
+   - 若 manifest 对象已存在但内容哈希不一致：fail-closed 抛 `AuditIntegrityError`，不覆盖对象。
+ - `recover_stale_pres()`：扫描租约已过期且未被闭合的 `PRE`，写入唯一 `RECOVERY_CLOSURE`，`terminal_status` 为 `INTERRUPTED`（也支持显式 `OUTCOME_UNKNOWN`），不会伪造 `SUCCESS`/`REJECTED`。
+-- `read_verify()`：核对序列连续性、`PRE` 闭合状态、事件对象存在与 SHA-256、manifest 对象/事务日志摘要/`prev_commit_hash` 链/`head_hash`、闭合引用一致性，并返回保留期元数据记录。
++- `read_verify()`：核对序列连续性、`PRE` 闭合状态、manifest 对象/事务日志摘要/`prev_commit_hash` 链/`head_hash`、闭合引用一致性，并对每条事件做对象与数据库交叉校验（见下）；返回保留期元数据记录。
++- 事件内容与元数据交叉校验（`get_event()`/`list_events()` 要求三组校验全部通过；`read_verify()` 分别写入 `object_integrity_errors`、`manifest_integrity_errors`、`closure_integrity_errors`）：
++  1. 不可变对象存在且对象字节 SHA-256 等于 `events.object_sha256`；SQLite `events.event_json` UTF-8 字节与不可变对象字节完全一致；
++  2. 从 `event_json` 剥离包装元数据键后重算的 `payload_hash` 与 `events.payload_hash` 一致（兼容 `5ab983d` 旧格式 `RECOVERY_CLOSURE` 哈希）；
++  3. 不可变事件 JSON 可直接保护的列：`seq`、`event_id`、`event_type`、`object_key`、`created_at`、`retention_until`、`terminal_status`、`closure_type` 与 JSON 字段逐一相等；`original_pre_seq` 对 `TERMINAL`/`RECOVERY_CLOSURE` 与 JSON 一致、其它事件类型必须为 NULL（`CONFLICT` 的 `original_pre_seq` 仅在不可变 JSON 载荷中）；
++  4. **Manifest 绑定（`_event_manifest_errors`）**：按 `events.commit_seq` 查 `pending_manifest`，要求 `state == 'VERIFIED'`、`manifest_sha256` 与正文摘要一致且与不可变 Manifest 对象字节一致、`manifest_body.commit_seq` 等于 `commit_seq`、`manifest.created_at` 与事件 `created_at` 一致；`records` 中恰有 1 条 `seq` 等于本事件序号，并逐项核对 `seq`、`event_type`、`event_id`、`status`、`object_key`、`object_sha256`；
++  5. **闭合记录绑定（`_event_closure_errors`）**：闭合事件的 `closures` 行须与 `original_pre_seq`、`effective_event_seq`、`terminal_status`、`closure_type`、`content_hash`、`idempotency_key`（TERMINAL 另核 `terminal_event_id`）一致；非闭合事件不得被 `closures.effective_event_seq` 引用；
++  6. `read_verify()` 另核对 Manifest 的 `commit_seq`/`high_water_mark` 字段、`state == 'VERIFIED'`、对象键命名、跨 Manifest `seq` 不重复且与 `events` 双向覆盖，以及 manifest 哈希链与 `head_hash`。
++  - **`_record` 字段与可信来源对应**：`seq`/`event_id`/`event_type`/`object_key`（JSON+Manifest）、`object_sha256`（对象字节+Manifest）、`status`/`commit_seq`（Manifest）、`created_at`（JSON+Manifest）、`retention_until`/`terminal_status`/`closure_type`/`original_pre_seq`（JSON，闭合字段另加 `closures`）。
++  - **`idempotency_key` 处理**：该值是 SQLite 唯一索引列，不在不可变事件 JSON 或 Manifest `records` 中（闭合事件虽在 `closures.idempotency_key` 中交叉核对，但其他事件无可信来源），因此 **`get_event()`/`list_events()` 返回的 `_record` 不再包含 `idempotency_key`**，不将未受保护的列冒充已验证元数据。写入接口返回的 `AppendResult.idempotency_key`（刚提交内容）不受影响。
++  - 任一失败时：`read_verify()` 返回 `ok=False`，错误列表仅含固定标签与序号（不含载荷值）；`get_event()`/`list_events()` 抛 `AuditIntegrityError`，不返回任何未通过校验的内容或元数据。
++  - 边界：该校验能发现 SQLite 单行或单列被单独篡改；若主机 root/管理员同时重写 SQLite 与不可变对象，仍超出本地参考实现防御边界（AP-05 残余风险）。
+ 
+ ## 3. `product.read` 接入语义
+ 
+@@ -179,7 +190,7 @@ assert report.ok
+ 
+ ### 7.3 已验证与未验证边界
+ 
+-已由自动化测试验证（使用合成数据）：正常 pre/终态、重复幂等、闭合冲突、领导租约过期与 fencing、对象写失败 CONTROL_ABORT、T1 后 manifest 崩溃恢复、新 leader 恢复、租约过期 PRE 恢复、并发提交、对象缺失检测、`product.read` 各类响应和审计失败 fail-closed。
++已由自动化测试验证（使用合成数据）：正常 pre/终态、重复幂等、闭合冲突、领导租约过期与 fencing、T1 拒绝旧 fencing epoch intent（同 `leader_id` 显式指定场景）、对象写失败 CONTROL_ABORT、T1 后 manifest 崩溃恢复、新 leader 恢复、租约过期 PRE 恢复、并发提交、对象缺失检测、SQLite `event_json`/`payload_hash` 单独篡改检测、SQLite `status`/`commit_seq` 单列篡改与伪造 Manifest `records` 篡改检测、其余 `_record` 元数据列（`created_at`/`retention_until`/`terminal_status`/`closure_type`/`original_pre_seq`）篡改检测（`get_event`/`list_events` 均拒绝输出）、`product.read` 各类响应和审计失败 fail-closed。
+ 
+ 未验证 / 不在第一版范围：
+ - 云对象存储 WORM/Object Lock/ComplianceMode 行为与供应商约束；
+diff --git a/docs/wp-06-01-implementation-20261224/SHA256SUMS.txt b/docs/wp-06-01-implementation-20261224/SHA256SUMS.txt
+index 501350b1093f1001da04bdfcec5d3bf73444ca55..48598ee3b0de434874cb747e09eef05e91cbe7ab 100644
+--- a/docs/wp-06-01-implementation-20261224/SHA256SUMS.txt
++++ b/docs/wp-06-01-implementation-20261224/SHA256SUMS.txt
+@@ -1,11 +1,11 @@
+ cf28473cd7a2c3f1917519ef1696b0bc85123e74a5f5b9d017f34d0b718cdb47  .env.example
+-4172de6e17b5eccc07d87941f44ff2618f1752dc73759344e9b78dc21fe9f106  docs/wp-06-01-implementation-20261224/IMPLEMENTATION_COMPLETION_REPORT.md
+-c3d1c1667dc7575f7c72f801bf4a439a0e9d599b2cc0b5d08c0253cc00ce6843  docs/wp-06-01-implementation-20261224/IMPLEMENTATION_FILE_MANIFEST.md
+-120e9d92082343f61b5300bd681a5d563361a62b0ff67fe54caa302b271b7b00  docs/wp-06-01-implementation-20261224/IMPLEMENTATION_NOTES.md
+-e4fcc688c27a8d171462060971086ca40d31d1b34b1eddfb4f50740ac9fada33  docs/wp-06-01-implementation-20261224/TEST_AND_INTEGRITY_REPORT.md
++5d2f71849f7ff20aefe667962eca78f43c54524862db447a2c9615880fc93f65  docs/wp-06-01-implementation-20261224/IMPLEMENTATION_COMPLETION_REPORT.md
++8255e72cbe33cf4573c753493bf59bb7ac698ce2575db212d2158e51a8fd2683  docs/wp-06-01-implementation-20261224/IMPLEMENTATION_FILE_MANIFEST.md
++19dbb3780904e770e08d3ec390c12ad1e1d6b8f4940d5926368e8ba7be8bedfd  docs/wp-06-01-implementation-20261224/IMPLEMENTATION_NOTES.md
++45647561a90839b71afd1b3463ae40ece12343bd6f7f9b6e7cad6c720ac103ef  docs/wp-06-01-implementation-20261224/TEST_AND_INTEGRITY_REPORT.md
+ d18f877fcc58587ee80582be9fc2c5f06b652f0f42470b578282ba840c3023a8  src/icpdf/api/app.py
+ 1392c89a2cb46275346adb0adf4e13587a1c427c3e9ce98fdd6474ac745e2864  src/icpdf/api/audit_store/__init__.py
+-067cf2e41209b71e1b4a7c45b1210ea9f3d21a96aecbaac4bec69c5eaf45b4c0  src/icpdf/api/audit_store/acc.py
++427b24a819ca3c092e507c858781ae5289b0194550500c4d5d0aebb59f6cf226  src/icpdf/api/audit_store/acc.py
+ 934334f812f6c5d98a25a3a733f94d898491493a1925cdac95d22bcfea0da30f  src/icpdf/api/audit_store/models.py
+ c25c7b7490a2c1d0903f30779eb38775660e8470a4bb90e4e5a4ac165aabe402  src/icpdf/api/audit_store/object_store.py
+ 4791b4d1700c83374da0d24dc50aeea4cacc688fee77239aa0da7ed463f497e2  src/icpdf/api/audit_store/schema.py
+@@ -14,5 +14,5 @@ c25c7b7490a2c1d0903f30779eb38775660e8470a4bb90e4e5a4ac165aabe402  src/icpdf/api/
+ 36a00503fe0d0471747258464de4cede3881fcbb48f5f3d1839c02236a4a71c9  src/icpdf/api/migrations/002_audit_store_schema.sql
+ 6be23ec9ec42f6c156a8ae75f6a3351d97a4f215d1073620fedb46f03662499b  src/icpdf/api/server.py
+ bafdfc497a10f6f745e63784a0f97b23fd7fccdba2beb450dfe03011ef4eac48  tests/integration/test_product_read_audit_store.py
+-28b96e9371991b8d67c6fbac937b0e413066181768c837803c81afa4e2bc3755  tests/unit/test_audit_store_acc.py
++d72dbfe31478bbcb147124f2d8d893ff92925cfb0421e8e8cedba9d97d4d792f  tests/unit/test_audit_store_acc.py
+ 9624c8c471e78e575f9d474fee44037e3ae8cbe61e55a43a3a53588d50b3c13c  tests/unit/test_audit_store_config.py
+diff --git a/docs/wp-06-01-implementation-20261224/TEST_AND_INTEGRITY_REPORT.md b/docs/wp-06-01-implementation-20261224/TEST_AND_INTEGRITY_REPORT.md
+index bbb4bd3c7ed3abe9864fc1733ead4ebfb1a95955..469e98c69496cfff70657485de998b7398fddde7 100644
+--- a/docs/wp-06-01-implementation-20261224/TEST_AND_INTEGRITY_REPORT.md
++++ b/docs/wp-06-01-implementation-20261224/TEST_AND_INTEGRITY_REPORT.md
+@@ -3,8 +3,29 @@
+ 工单：`WO-WP-06-01-IMPLEMENTATION-01`
+ 应用基线：`96ec641547880910ec3989c3f797d666291e0067`
+ 执行环境：Windows 本地 PowerShell 7.6.4，Python 3.13.15
++原始交付提交：`5ab983dfb9d153bb4a95b7c2914eaf0db3a015ce`（保留不改写）；FIX1 提交：`24a43cbd71946e6622e2267a61df5857f737a2f5`（保留为历史节点）；本轮 FIX2 为 FIX1 之上的新提交（直接父提交 `24a43cb...`）。
+ 数据声明：本报告所有测试仅使用合成数据、合成 Token 字面量、临时目录和本地隔离 SQLite/对象目录；未连接真实数据库、生产/预生产环境、真实业务证据、截图、真实凭据或外部资源。
+ 
++## 0. Reviewer 复核意见修复对照（本轮新增）
++
++Reviewer 对 `5ab983d...` 首轮结论为 `NEEDS_CHANGES`（FIX1 已修复以下两项）；Reviewer 对 FIX1 `24a43cb...` 复核认为首轮两项已修复，但新发现审计元数据与 Manifest 一致性缺口，本轮 FIX2 针对该新缺口修复：
++
++| Reviewer 意见 | 修复内容 | 新增/更新测试 | 结果 |
++| --- | --- | --- | --- |
++| 必须修复：`get_event()` 直接读 `event_json`；`read_verify()` 只查对象存在与 `object_sha256`，未比对 `event_json` 与对象内容，也未重算 `payload_hash` | 新增 `_event_integrity_errors()` 统一交叉校验：对象字节 SHA-256、`event_json` UTF-8 字节与对象字节完全相等、剥离包装键后重算 `payload_hash` 与列值一致、关键元数据列与 JSON 一致。`read_verify()` 对每条事件调用；`get_event()`/`list_events()` 校验失败抛 `AuditIntegrityError`，不返回未验证内容；`create_recovery_closure` 内容去除冗余 `event_id` 键（含旧 `5ab983d` 记录只读哈希兼容） | `test_sqlite_event_json_tamper_fails_read_verify_and_get_event`、`test_sqlite_payload_hash_tamper_and_rehashed_json_detected`、`test_recovery_and_abort_records_pass_integrity_crosscheck` | PASS |
++| 建议补强：T1 未显式比较 `open_intent.fencing_token` 与当前 leader token（允许显式相同 `leader_id` 时存在边界风险） | T1 事务在 `_ensure_leader` 与 open intent 状态检查后，显式校验 `int(intent["fencing_token"]) == int(token)`，不等则抛 `NotLeaderError` 并回滚 T1，提示走 `recover_pending()`（恢复路径仍用当前 leader token 写 `CONTROL_ABORT`） | `test_t1_rejects_open_intent_from_stale_fencing_token`（两个 coordinator 显式相同 `leader_id`，在对象写入阶段接管租约使 token 递增） | PASS |
++
++### 0.1 FIX1 复核 `NEEDS_CHANGES`（审计元数据/Manifest 一致性）修复对照（FIX2 新增）
++
++Reviewer 对 FIX1 `24a43cb...` 复核确认上述首轮两项已在源码层面修复，但指出 `status`/`commit_seq` 等数据库元数据未与 Manifest/不可变对象核对，且 `get_event()` 的 `_record` 仍直接返回数据库列。本轮 FIX2 最小修复：
++
++| Reviewer FIX1 意见 | 修复内容 | 新增测试 | 结果 |
++| --- | --- | --- | --- |
++| Manifest `records` 未与 `events` 表逐条核对（至少 `seq`/`event_type`/`event_id`/`status`/`object_key`/`object_sha256`） | 新增 `_event_manifest_errors()`：`pending_manifest` 必须为 `VERIFIED`，`manifest_body` 摘要与 `manifest_sha256` 一致且与不可变 Manifest 对象字节完全一致；解析正文核对 `commit_seq`、`created_at`，并在 `records` 中按 `seq` 唯一匹配一条记录，逐项比对 `event_type`、`event_id`、`status`、`object_key`、`object_sha256`。`read_verify()` 将全部这些错误写入 `manifest_integrity_errors`（`ok=False`），并额外核对 `state`、`object_key` 命名、`body.commit_seq`、`high_water_mark`、跨 Manifest `seq` 唯一性和与 `events` 双向覆盖 | `test_manifest_records_tamper_detected_against_object`（同时篡改 DB `manifest_body` 与 `manifest_sha256` 而对象不变仍被检出）；`status` 单列篡改测试 | PASS |
++| `commit_seq` 未与 Manifest 序号关系核对 | 按 `events.commit_seq` 查对应 Manifest 后核对 `body.commit_seq` 及该 Manifest `records` 中本 `seq` 的唯一记录；指向其它已存在 Manifest 的序号或不存在 Manifest 的序号均判失败 | `test_sqlite_commit_seq_column_tamper_fails_verify_and_get_event`（覆盖改指向 `term.commit_seq` 和 `999`） | PASS |
++| `status` 单列篡改仍让 `get_event` 返回篡改 `_record` 且 `read_verify` 不报错 | `status` 与 Manifest `records` 中的 `status` 强绑定；`_record` 各字段按可信来源核对后返回 | `test_sqlite_status_column_tamper_fails_verify_and_get_event`（断言 `object_integrity_errors == ()`、`manifest_integrity_errors` 命中，`get_event`/`list_events` 抛 `AuditIntegrityError`） | PASS |
++| 其他 `_record` 元数据逐项确认可信来源；无可信来源的不作为已验证信息返回 | `created_at`（JSON+Manifest）、`retention_until`/`terminal_status`/`closure_type`（JSON）逐一相等；`original_pre_seq` 对闭合事件与 JSON 一致、其它类型必须为 NULL；新增 `_event_closure_errors` 对闭合事件的 `original_pre_seq`/`terminal_status`/`closure_type`/`content_hash`/`idempotency_key`/`terminal_event_id` 与 `closures` 表核对；`idempotency_key` 无通用不可变/Manifest 来源，**从 `_record` 移除不再返回** | `test_other_record_metadata_columns_are_crosschecked`（参数化 5 个用例：`created_at`、`retention_until`、`terminal_status`、`closure_type`、`original_pre_seq`）；并在 Manifest 测试中显式断言 `"idempotency_key" not in clean["_record"]` | PASS |
++
+ ## 1. 测试命令与结果
+ 
+ ### 1.1 WP-06-01 及相关基线测试
+@@ -22,13 +43,13 @@ python -m pytest -o addopts='' `
+ Pop-Location
+ ```
+ 
+-结果：`73 passed, 1 warning in 14.53s`（通过）。
++结果（FIX2 重跑）：`85 passed, 1 warning in 21.23s`（通过）。FIX1 为 `77 passed`，原交付 `5ab983d` 为 `73 passed`。
+ 
+ 其中新增测试：
+-- `tests/unit/test_audit_store_acc.py`：15 项；
++- `tests/unit/test_audit_store_acc.py`：27 项（原 15 项 + FIX1 新增 4 项 + FIX2 新增 8 个测试项）；
+ - `tests/unit/test_audit_store_config.py`：13 项；
+ - `tests/integration/test_product_read_audit_store.py`：14 项；
+-- 合计新增 42 项；既有 D-15 JSONL 审计与配置测试保持通过。
++- 合计新增 54 项；既有 D-15 JSONL 审计与配置测试保持通过。
+ 
+ ### 1.2 全量测试套件
+ 
+@@ -36,7 +57,7 @@ Pop-Location
+ python -m pytest -o addopts='' -q --tb=short
+ ```
+ 
+-结果：`1 failed, 1157 passed, 21 skipped, 2 xfailed, 9 warnings in 115.65s`。
++结果（FIX2 重跑）：`1 failed, 1169 passed, 21 skipped, 2 xfailed, 9 warnings in 137.36s`（FIX1 为 `1 failed, 1161 passed`，原交付 `5ab983d` 为 `1 failed, 1157 passed`）。唯一失败项与哈希值未变。
+ 
+ 唯一失败项：`tests/unit/test_assembly.py::test_a1_10_pipeline_py_is_byte_identical_to_the_authorised_snapshot`。
+ 
+@@ -59,7 +80,7 @@ python -m pytest -o addopts='' -q --tb=short
+ | 重复请求/幂等 | 同 idempotency key 同载荷返回原记录且不新增 `seq`；同 key 不同载荷抛 `IdempotencyConflictError` | PASS |
+ | 终态重试/闭合仲裁 | 同终态重试返回原闭合；不同终态提案写入 `CONFLICT` 并抛 `ClosureConflictError`；原闭合不变 | PASS |
+ | 并发 | 12 组 PRE+TERMINAL 多线程提交：24 条事件连续无缺口、12 个闭合；8 路 `product.read` 并发：16 条事件、8 个闭合、无 dangling | PASS |
+-| ACC 领导与 fencing | 两个 coordinator 竞争；旧 leader 租约过期后 token 递增；旧 leader 写入被 `NotLeaderError` 拒绝 | PASS |
++| ACC 领导与 fencing | 两个 coordinator 竞争；旧 leader 租约过期后 token 递增；旧 leader 写入被 `NotLeaderError` 拒绝；显式相同 `leader_id` 下 open intent 的 fencing token 落后于当前 leader token 时 T1 拒绝并回滚，随后 `recover_pending()` 写 `CONTROL_ABORT` | PASS |
+ | PRE 租约恢复 | 到期未闭合 PRE 由 `recover_stale_pres` 写入 `RECOVERY_CLOSURE`/`INTERRUPTED`；未到期 PRE 保持 | PASS |
+ | 单飞行/进程中断 | 模拟 T0 后中断遗留 OPEN intent：新提交被 `RecoveryRequiredError` 阻塞；`recover_pending` 写入 `CONTROL_ABORT` 并释放 | PASS |
+ | 对象写入失败 | 模拟事件对象写失败：自动写 `CONTROL_ABORT` 并推进序列；不泄露异常消息 | PASS |
+@@ -69,7 +90,9 @@ python -m pytest -o addopts='' -q --tb=short
+ | 审计失败 fail-closed | 成功路径终态写失败：返回空体 500，不返回产品数据；遗留 PRE 在租约到期后可恢复闭合 | PASS |
+ | 拒绝路径审计失败 | 终态写失败时保留 403 契约响应；记录脱敏错误日志；遗留 PRE 可恢复 | PASS |
+ | 保留策略 | 默认 180 天；可配置 30/90 天；`retention_until` 与策略一致；`list_retention_due` 只读列出到期记录且不删除；非法天数被拒绝；未将 180 天表述为法定合规期限 | PASS |
+-| 完整性验证 | `read_verify` 检查对象存在与 SHA-256、manifest 对象/事务日志摘要/`prev_commit_hash` 链/`head_hash`、闭合引用、序列缺口、dangling PRE；删除对象后报告失败 | PASS |
++| 完整性验证 | `read_verify` 检查对象存在与 SHA-256、`event_json` 与对象字节一致、`payload_hash` 重算一致、关键列与 JSON 一致、manifest 对象/事务日志摘要/`prev_commit_hash` 链/`head_hash`、闭合引用、序列缺口、dangling PRE；删除对象或篡改 `event_json`/`payload_hash` 后报告失败 | PASS |
++| 读取防泄露 | 仅篡改 SQLite `event_json`（保留不可变对象不变）：`get_event` 抛 `AuditIntegrityError` 且异常消息不含篡改标记，`list_events` 同步失败；未篡改记录仍可正常读取；同时篡改 `event_json` 并重算列哈希仍因对象字节不一致被检出 |
++| 元数据防篡改 | 仅篡改 `status`、`commit_seq`（指向其它 Manifest 或不存在序号）、或 `created_at`/`retention_until`/`terminal_status`/`closure_type`/`original_pre_seq`：`read_verify().ok == False` 且 `get_event`/`list_events` 抛 `AuditIntegrityError`；伪造 Manifest 正文和摘要（对象不变）也被拒绝；`_record` 不返回无不可变来源的 `idempotency_key` | PASS |
+ | 敏感信息排除 | 存储事件 JSON 中不存在 Token、Authorization、`document_id` 值、产品字段、异常消息、`evidence_id`、`/evidence` 内容 | PASS |
+ | 配置 | 新旧审计后端配置互斥/成对校验；本地 server 正确装配 store 或旧 JSONL sink；双后端注入被 `create_app` 拒绝 | PASS |
+ 
+@@ -80,13 +103,18 @@ python -m pytest -o addopts='' -q --tb=short
+ - `high_water_mark` 与 `events` 连续覆盖一致，`sequence_gaps == []`；
+ - `commit_seq` 与 `pending_manifest` 数量一致，manifest 对象字节与事务日志 manifest 正文一致；
+ - manifest 的 `prev_commit_hash` 从 `GENESIS_HASH` 形成链，最终等于 ACC `head_hash`；
+-- 每个事件对象存在且 SHA-256 等于 `events.object_sha256`；
++- 每个事件对象存在且对象字节 SHA-256 等于 `events.object_sha256`；
++- 每条记录的 `events.event_json` UTF-8 字节与不可变对象字节完全一致；`payload_hash` 与剥离包装键后内容哈希重算结果一致；`seq`/`event_id`/`event_type`/`object_key` 列与 JSON 字段一致；
++- `get_event()`/`list_events()` 仅在对象/JSON/payload_hash、Manifest `records`/`commit_seq`/`status` 及 `closures` 三组交叉校验全部通过后返回事件；失败抛 `AuditIntegrityError`；`_record` 不包含无不可变来源的 `idempotency_key`；
+ - 每个 `closures.original_pre_seq` 唯一，且其 `effective_event_seq` 指向 `TERMINAL` 或 `RECOVERY_CLOSURE` 且 `original_pre_seq` 一致；
+ - 正常/拒绝/内部异常路径结束后无 dangling PRE；终态写失败后可观测 dangling PRE，并在恢复闭合后恢复 `ok == True`；
+ - 保留期元数据（`retention_days`、`retention_until_records`）可被报告且与实际存储事件一致。
+ 
+ 测试观察到的失败闭环：
+ - 删除事件对象后 `read_verify().ok == False`，`object_integrity_errors` 包含对象缺失条目；
++- 仅修改 SQLite `event_json` 而保持对象文件不变：`read_verify().ok == False`，`object_integrity_errors` 包含 `event_json differs from immutable object`，`get_event()` 抛 `AuditIntegrityError`；
++- 仅修改 `payload_hash` 列：`read_verify().ok == False` 且 `get_event()` 抛 `AuditIntegrityError`；同时伪造 `event_json` 与重算哈希仍被对象字节比对检出；
++- 仅修改 `status` 或 `commit_seq` 列（`event_json`、对象、Manifest 均不变）：`read_verify().ok == False`、`manifest_integrity_errors` 非空，`get_event()`/`list_events()` 抛 `AuditIntegrityError`；
+ - 模拟终态写失败后 `read_verify().dangling_pre == (1,)`，执行恢复闭合后 `ok == True`、`recovery_closure_count == 1`；
+ - 模拟对象写失败后以 `CONTROL_ABORT` 占位，序列无缺口，`verify.ok == True`。
+ 
+diff --git a/src/icpdf/api/audit_store/acc.py b/src/icpdf/api/audit_store/acc.py
+index 9c8cb92108dca47ccd5febae8d0ec4f0bf8f41ce..6adb45482c3ed6c58b18009f58a58a765e520c10 100644
+--- a/src/icpdf/api/audit_store/acc.py
++++ b/src/icpdf/api/audit_store/acc.py
+@@ -48,6 +48,23 @@ from icpdf.api.audit_store.schema import load_schema_sql
+ _DB_LOCKS_GUARD = threading.Lock()
+ _DB_LOCKS: dict[str, threading.RLock] = {}
+ 
++# Metadata fields added to the business content dict by _build_payload (and
++# the equivalent wrapper for CONTROL_ABORT). Stripping exactly these keys from
++# the stored event JSON recovers the canonical business content whose SHA-256
++# is persisted as events.payload_hash.
++_WRAPPER_METADATA_FIELDS = frozenset(
++    {
++        "seq",
++        "event_id",
++        "object_key",
++        "created_at",
++        "timestamp",
++        "retention_days",
++        "retention_until",
++        "lease_expires_at",
++    }
++)
++
+ 
+ def _lock_for(db_path: Path) -> threading.RLock:
+     key = str(db_path)
+@@ -482,7 +499,6 @@ class AuditCommitCoordinator:
+         original_pre_seq = int(original_pre_seq)
+         content: dict[str, Any] = {
+             "event_type": "RECOVERY_CLOSURE",
+-            "event_id": event_id,
+             "original_pre_seq": original_pre_seq,
+             "terminal_status": terminal_status,
+             "closure_type": "RECOVERY_CLOSURE",
+@@ -751,6 +767,11 @@ class AuditCommitCoordinator:
+                     )
+                 if state["open_intent_id"] != intent_id:
+                     raise AuditIntegrityError("ACC open_intent pointer mismatch")
++                if int(intent["fencing_token"]) != int(token):
++                    raise NotLeaderError(
++                        "open intent belongs to a different fencing epoch than the "
++                        "current leader token; run recover_pending() instead"
++                    )
+                 if int(intent["seq"]) != int(state["high_water_mark"]) + 1:
+                     raise AuditIntegrityError("reserved seq is not high_water_mark + 1")
+                 # T0 holds the global lock and single-flight open intent, so
+@@ -1240,10 +1261,200 @@ class AuditCommitCoordinator:
+         with self._transaction(immediate=False) as conn:
+             return self._state(conn)
+ 
++    def _event_integrity_errors(self, event: sqlite3.Row) -> list[str]:
++        """Cross-check DB columns, ``event_json``, ``payload_hash`` and object bytes.
++
++        Error strings contain only sequence numbers and fixed failure labels,
++        never event payload values.
++        """
++
++        seq = int(event["seq"])
++        errors: list[str] = []
++        try:
++            data = self.object_store.get(str(event["object_key"]))
++        except FileNotFoundError:
++            return [f"seq={seq}: object missing ({event['object_key']})"]
++        except Exception as exc:
++            return [f"seq={seq}: object read failed ({type(exc).__name__})"]
++
++        if sha256_bytes(data) != str(event["object_sha256"]):
++            errors.append(
++                f"seq={seq}: object SHA-256 mismatch ({event['object_key']})"
++            )
++
++        raw_event_json = str(event["event_json"]).encode("utf-8")
++        if raw_event_json != data:
++            errors.append(f"seq={seq}: event_json differs from immutable object")
++
++        try:
++            parsed = json.loads(raw_event_json)
++        except (ValueError, TypeError):
++            errors.append(f"seq={seq}: event_json is not valid JSON")
++            return errors
++
++        if not isinstance(parsed, dict):
++            errors.append(f"seq={seq}: event_json is not a JSON object")
++            return errors
++
++        content = {
++            key: value
++            for key, value in parsed.items()
++            if key not in _WRAPPER_METADATA_FIELDS
++        }
++        expected_hashes = {_content_hash(content)}
++        if parsed.get("event_type") == "RECOVERY_CLOSURE":
++            # 5ab983d included the optional method arg event_id (default None)
++            # in content before _build_payload overwrote payload["event_id"].
++            expected_hashes.add(_content_hash({**content, "event_id": None}))
++        if str(event["payload_hash"]) not in expected_hashes:
++            errors.append(f"seq={seq}: payload_hash mismatch")
++
++        if (
++            parsed.get("seq") != seq
++            or parsed.get("event_id") != event["event_id"]
++            or parsed.get("event_type") != event["event_type"]
++            or parsed.get("object_key") != event["object_key"]
++        ):
++            errors.append(f"seq={seq}: event metadata column mismatch")
++
++        # Remaining event_json-backed metadata columns returned in _record.
++        if parsed.get("created_at") != event["created_at"]:
++            errors.append(f"seq={seq}: created_at differs from event payload")
++        if parsed.get("retention_until") != event["retention_until"]:
++            errors.append(f"seq={seq}: retention_until differs from event payload")
++        if parsed.get("terminal_status") != event["terminal_status"]:
++            errors.append(f"seq={seq}: terminal_status differs from event payload")
++        if parsed.get("closure_type") != event["closure_type"]:
++            errors.append(f"seq={seq}: closure_type differs from event payload")
++        if event["event_type"] in ("TERMINAL", "RECOVERY_CLOSURE"):
++            if parsed.get("original_pre_seq") != event["original_pre_seq"]:
++                errors.append(
++                    f"seq={seq}: original_pre_seq differs from event payload"
++                )
++        elif event["original_pre_seq"] is not None:
++            errors.append(f"seq={seq}: unexpected original_pre_seq column value")
++        return errors
++
++    def _event_manifest_errors(self, event: sqlite3.Row) -> list[str]:
++        """Bind ``status``/``commit_seq`` and object refs to the commit manifest."""
++
++        seq = int(event["seq"])
++        cs = int(event["commit_seq"])
++        errors: list[str] = []
++        with self._transaction(immediate=False) as conn:
++            mrow = conn.execute(
++                "SELECT * FROM pending_manifest WHERE commit_seq = ?", (cs,)
++            ).fetchone()
++        if mrow is None:
++            return [f"seq={seq}: manifest row missing for commit_seq={cs}"]
++        if mrow["state"] != "VERIFIED":
++            errors.append(f"seq={seq}: manifest state is not VERIFIED")
++
++        body = str(mrow["manifest_body"]).encode("utf-8")
++        expected_sha = str(mrow["manifest_sha256"])
++        if hashlib.sha256(body).hexdigest() != expected_sha:
++            errors.append(f"seq={seq}: manifest transaction-log digest mismatch")
++        try:
++            obj_bytes = self.object_store.get(str(mrow["object_key"]))
++        except Exception as exc:
++            errors.append(
++                f"seq={seq}: manifest object read failed ({type(exc).__name__})"
++            )
++            return errors
++        if obj_bytes != body or sha256_bytes(obj_bytes) != expected_sha:
++            errors.append(
++                f"seq={seq}: manifest object differs from verified manifest"
++            )
++
++        try:
++            manifest = json.loads(body)
++        except (ValueError, TypeError):
++            errors.append(f"seq={seq}: manifest body is not valid JSON")
++            return errors
++        if not isinstance(manifest, dict) or manifest.get("commit_seq") != cs:
++            errors.append(f"seq={seq}: manifest body commit_seq mismatch")
++            return errors
++        if manifest.get("created_at") != event["created_at"]:
++            errors.append(f"seq={seq}: created_at differs from manifest")
++
++        records = manifest.get("records")
++        if not isinstance(records, list):
++            errors.append(f"seq={seq}: manifest records missing")
++            return errors
++        matching = [
++            rec
++            for rec in records
++            if isinstance(rec, dict) and rec.get("seq") == seq
++        ]
++        if len(matching) != 1:
++            errors.append(f"seq={seq}: manifest record not unique for seq")
++            return errors
++        rec = matching[0]
++        for field in (
++            "event_type",
++            "event_id",
++            "status",
++            "object_key",
++            "object_sha256",
++        ):
++            if rec.get(field) != event[field]:
++                errors.append(f"seq={seq}: {field} differs from manifest")
++        return errors
++
++    def _event_closure_errors(self, event: sqlite3.Row) -> list[str]:
++        """Cross-check closure-backed DB metadata against the closures table."""
++
++        seq = int(event["seq"])
++        errors: list[str] = []
++        with self._transaction(immediate=False) as conn:
++            by_eff = conn.execute(
++                "SELECT * FROM closures WHERE effective_event_seq = ?", (seq,)
++            ).fetchone()
++        is_closure_event = event["event_type"] in ("TERMINAL", "RECOVERY_CLOSURE") and (
++            event["original_pre_seq"] is not None
++        )
++        if not is_closure_event:
++            if by_eff is not None:
++                errors.append(f"seq={seq}: non-closure event referenced by closures")
++            return errors
++        if by_eff is None:
++            return [f"seq={seq}: closure row missing for effective event"]
++        if (
++            int(by_eff["original_pre_seq"]) != int(event["original_pre_seq"])
++            or by_eff["terminal_status"] != event["terminal_status"]
++            or by_eff["closure_type"] != event["closure_type"]
++            or str(by_eff["content_hash"]) != str(event["payload_hash"])
++            or str(by_eff["idempotency_key"]) != str(event["idempotency_key"])
++            or (
++                event["event_type"] == "TERMINAL"
++                and by_eff["terminal_event_id"] != event["event_id"]
++            )
++        ):
++            errors.append(f"seq={seq}: closure metadata column mismatch")
++        return errors
++
+     def get_event(self, seq: int) -> dict[str, Any] | None:
++        """Return a verified event, or raise ``AuditIntegrityError``.
++
++        Every field returned (payload plus ``_record`` metadata) is cross-checked
++        against the immutable object, the verified commit manifest, or the
++        closures record before anything is returned. ``idempotency_key`` is a
++        SQLite-only index column without immutable payload/manifest backing and
++        is therefore not returned as verified ``_record`` metadata.
++        """
++
+         row = self._get_event_row(seq)
+         if row is None:
+             return None
++        errors = (
++            self._event_integrity_errors(row)
++            + self._event_manifest_errors(row)
++            + self._event_closure_errors(row)
++        )
++        if errors:
++            raise AuditIntegrityError(
++                "event integrity verification failed: " + "; ".join(errors)
++            )
+         data = json.loads(row["event_json"])
+         data["_record"] = {
+             "seq": int(row["seq"]),
+@@ -1256,7 +1467,6 @@ class AuditCommitCoordinator:
+             "payload_hash": row["payload_hash"],
+             "object_key": row["object_key"],
+             "object_sha256": row["object_sha256"],
+-            "idempotency_key": row["idempotency_key"],
+             "created_at": row["created_at"],
+             "retention_until": row["retention_until"],
+             "commit_seq": int(row["commit_seq"]),
+@@ -1330,30 +1540,25 @@ class AuditCommitCoordinator:
+                 )
+             )
+             object_errors: list[str] = []
++            manifest_errors: list[str] = []
++            closure_errors: list[str] = []
+             retention_records: list[tuple[int, str]] = []
+             for event in events:
+                 seq = int(event["seq"])
+                 retention_records.append((seq, str(event["retention_until"])))
+-                try:
+-                    data = self.object_store.get(str(event["object_key"]))
+-                    if sha256_bytes(data) != str(event["object_sha256"]):
+-                        object_errors.append(
+-                            f"seq={seq}: object SHA-256 mismatch ({event['object_key']})"
+-                        )
+-                except FileNotFoundError:
+-                    object_errors.append(
+-                        f"seq={seq}: object missing ({event['object_key']})"
+-                    )
+-                except Exception as exc:
+-                    object_errors.append(
+-                        f"seq={seq}: object read failed ({type(exc).__name__})"
+-                    )
+-            manifest_errors: list[str] = []
++                object_errors.extend(self._event_integrity_errors(event))
++                manifest_errors.extend(self._event_manifest_errors(event))
++                closure_errors.extend(self._event_closure_errors(event))
+             prior_hash = GENESIS_HASH
++            manifest_record_seqs: dict[int, int] = {}
+             for manifest in manifests:
+                 cs = int(manifest["commit_seq"])
+                 body = str(manifest["manifest_body"])
+                 expected_sha = str(manifest["manifest_sha256"])
++                if str(manifest["state"]) != "VERIFIED":
++                    manifest_errors.append(f"commit_seq={cs}: manifest is not VERIFIED")
++                if str(manifest["object_key"]) != f"commits/{cs:020d}.json":
++                    manifest_errors.append(f"commit_seq={cs}: manifest object_key mismatch")
+                 actual_sha = hashlib.sha256(body.encode("utf-8")).hexdigest()
+                 if actual_sha != expected_sha:
+                     manifest_errors.append(
+@@ -1379,20 +1584,52 @@ class AuditCommitCoordinator:
+                     )
+                 try:
+                     parsed = json.loads(body)
++                    if not isinstance(parsed, dict) or parsed.get("commit_seq") != cs:
++                        manifest_errors.append(
++                            f"commit_seq={cs}: manifest body commit_seq mismatch"
++                        )
+                     if parsed.get("prev_commit_hash") != prior_hash:
+                         manifest_errors.append(
+                             f"commit_seq={cs}: prev_commit_hash mismatch"
+                         )
++                    records = parsed.get("records") if isinstance(parsed, dict) else None
++                    if not isinstance(records, list) or not records:
++                        manifest_errors.append(f"commit_seq={cs}: manifest records empty")
++                    else:
++                        rec_seqs = [
++                            int(r["seq"])
++                            for r in records
++                            if isinstance(r, dict) and "seq" in r
++                        ]
++                        if len(rec_seqs) != len(records):
++                            manifest_errors.append(
++                                f"commit_seq={cs}: manifest record seq missing"
++                            )
++                        if parsed.get("high_water_mark") != max(rec_seqs, default=None):
++                            manifest_errors.append(
++                                f"commit_seq={cs}: manifest high_water_mark mismatch"
++                            )
++                        for rseq in rec_seqs:
++                            if rseq in manifest_record_seqs:
++                                manifest_errors.append(
++                                    f"seq={rseq}: listed in multiple manifests"
++                                )
++                            manifest_record_seqs[rseq] = cs
+                     prior_hash = expected_sha
+-                except (ValueError, AttributeError):
++                except (ValueError, TypeError, AttributeError):
+                     manifest_errors.append(
+                         f"commit_seq={cs}: manifest body is not valid JSON"
+                     )
++            present_set = {int(e["seq"]) for e in events}
++            for rseq in sorted(manifest_record_seqs):
++                if rseq not in present_set:
++                    manifest_errors.append(
++                        f"seq={rseq}: manifest record has no events row"
++                    )
+             if prior_hash != head_hash:
+                 manifest_errors.append(
+                     f"head_hash mismatch: expected={head_hash}; chain={prior_hash}"
+                 )
+-            closure_errors: list[str] = []
+             event_by_seq = {int(e["seq"]): e for e in events}
+             for closure in closures:
+                 pre_seq = int(closure["original_pre_seq"])
+diff --git a/tests/unit/test_audit_store_acc.py b/tests/unit/test_audit_store_acc.py
+index 180990a4bc662e8e2e2cddb4f7053c97ba4ca0a2..ae7da45b76323d285b45e2d310eb6c2a59775499 100644
+--- a/tests/unit/test_audit_store_acc.py
++++ b/tests/unit/test_audit_store_acc.py
+@@ -2,8 +2,10 @@
+ 
+ from __future__ import annotations
+ 
++import hashlib
+ import json
+ import os
++import sqlite3
+ import time
+ from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
+@@ -12,6 +14,7 @@ import pytest
+ 
+ from icpdf.api.audit_store import (
+     AuditCommitCoordinator,
++    AuditIntegrityError,
+     AuditUnavailableError,
+     ClosureConflictError,
+     IdempotencyConflictError,
+@@ -425,4 +428,331 @@ def test_verify_report_serializes_to_plain_dict(tmp_path: Path) -> None:
+     data = report.as_dict()
+     assert isinstance(data["dangling_pre"], list)
+     assert isinstance(data["retention_until_records"], list)
+-    assert data["ok"] is True
+\ No newline at end of file
++    assert data["ok"] is True
++
++
++def _update_events_sql(acc: AuditCommitCoordinator, sql: str, params: tuple) -> None:
++    conn = sqlite3.connect(str(acc.db_path), isolation_level=None)
++    try:
++        conn.execute("BEGIN IMMEDIATE")
++        conn.execute(sql, params)
++        conn.execute("COMMIT")
++    finally:
++        conn.close()
++
++
++def test_sqlite_event_json_tamper_fails_read_verify_and_get_event(
++    tmp_path: Path,
++) -> None:
++    acc, _ = _coordinator(tmp_path)
++    pre = _pre(acc, "pre-tamper-json", now=1_700_000_000.0)
++    term = _terminal(acc, pre.seq, "term-tamper-json", now=1_700_000_010.0)
++    assert acc.read_verify().ok is True
++    assert acc.get_event(pre.seq) is not None
++
++    original = acc.get_event(pre.seq)
++    assert original is not None
++    tampered = {k: v for k, v in original.items() if k != "_record"}
++    tampered["caller_client_id"] = "tampered-unverified-marker"
++    tampered_json = json.dumps(tampered, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
++    _update_events_sql(
++        acc,
++        "UPDATE events SET event_json = ? WHERE seq = ?",
++        (tampered_json, pre.seq),
++    )
++
++    report = acc.read_verify()
++    assert report.ok is False
++    assert any(
++        f"seq={pre.seq}: event_json differs from immutable object" in error
++        for error in report.object_integrity_errors
++    )
++
++    with pytest.raises(AuditIntegrityError) as excinfo:
++        acc.get_event(pre.seq)
++    assert "tampered-unverified-marker" not in str(excinfo.value)
++    with pytest.raises(AuditIntegrityError):
++        acc.list_events()
++
++    # Untouched record is still verifiable and returned normally.
++    assert acc.get_event(term.seq)["seq"] == term.seq
++
++
++def test_sqlite_payload_hash_tamper_and_rehashed_json_detected(
++    tmp_path: Path,
++) -> None:
++    acc, _ = _coordinator(tmp_path)
++    pre = _pre(acc, "pre-tamper-hash", now=1_700_000_000.0)
++
++    # Case A: only payload_hash column altered while event_json/object stay intact.
++    _update_events_sql(
++        acc,
++        "UPDATE events SET payload_hash = ? WHERE seq = ?",
++        ("0" * 64, pre.seq),
++    )
++    report = acc.read_verify()
++    assert report.ok is False
++    assert any("payload_hash mismatch" in e for e in report.object_integrity_errors)
++    with pytest.raises(AuditIntegrityError):
++        acc.get_event(pre.seq)
++
++    # Case B: attacker alters both event_json and payload_hash consistently,
++    # but cannot update the immutable object; byte comparison must catch it.
++    stored = json.loads(
++        acc._get_event_row(pre.seq)["event_json"]  # type: ignore[index]
++    )
++    stored["client_ip"] = "203.0.113.99"
++    forged_json = json.dumps(
++        stored, ensure_ascii=False, sort_keys=True, separators=(",", ":")
++    )
++    forged_hash = hashlib.sha256(forged_json.encode("utf-8")).hexdigest()
++    _update_events_sql(
++        acc,
++        "UPDATE events SET event_json = ?, payload_hash = ? WHERE seq = ?",
++        (forged_json, forged_hash, pre.seq),
++    )
++    report2 = acc.read_verify()
++    assert report2.ok is False
++    assert any(
++        "event_json differs from immutable object" in e
++        for e in report2.object_integrity_errors
++    )
++    with pytest.raises(AuditIntegrityError):
++        acc.get_event(pre.seq)
++
++
++def test_recovery_and_abort_records_pass_integrity_crosscheck(
++    tmp_path: Path,
++) -> None:
++    acc, _ = _coordinator(tmp_path)
++    pre_closed = _pre(acc, "pre-closed", now=1_700_000_000.0)
++    _terminal(acc, pre_closed.seq, "term-closed", now=1_700_000_005.0)
++    _pre(acc, "pre-dangling", now=1_700_000_020.0)
++
++    recovered = acc.recover_stale_pres(now=1_700_000_400.0)
++    assert len(recovered) == 1
++    assert acc.read_verify().ok is True
++    for event in acc.list_events():
++        assert event["seq"] >= 1
++
++    # Inject a failed write after object materialization? Use non-object failure
++    # by directly verifying a CONTROL_ABORT produced by recovery of an open intent.
++    acc2_root = tmp_path / "abort_case"
++    acc2_root.mkdir()
++    acc2, obj_store = _coordinator(acc2_root)
++
++    original_put = obj_store.put_if_absent
++
++    def failing_put(key: str, data: bytes) -> object:
++        if key.startswith("events/"):
++            raise RuntimeError("simulated object write failure")
++        return original_put(key, data)
++
++    obj_store.put_if_absent = failing_put  # type: ignore[method-assign]
++    try:
++        with pytest.raises(Exception):
++            _pre(acc2, "pre-abort")
++    finally:
++        obj_store.put_if_absent = original_put  # type: ignore[method-assign]
++
++    assert acc2.read_verify().ok is True
++    abort_events = [e for e in acc2.list_events() if e["event_type"] == "CONTROL_ABORT"]
++    assert len(abort_events) == 1
++    assert acc2.get_event(abort_events[0]["seq"])["event_type"] == "CONTROL_ABORT"
++
++
++def test_t1_rejects_open_intent_from_stale_fencing_token(tmp_path: Path) -> None:
++    object_store = LocalImmutableObjectStore(tmp_path / "objects")
++    db_path = tmp_path / "acc.sqlite3"
++    shared_leader = "shared-leader-id"
++    acc_a = AuditCommitCoordinator(
++        db_path,
++        object_store,
++        leader_id=shared_leader,
++        lease_seconds=10.0,
++    )
++    acc_b = AuditCommitCoordinator(
++        db_path,
++        object_store,
++        leader_id=shared_leader,
++        lease_seconds=10.0,
++    )
++    with acc_a._transaction() as conn:
++        initial_row = conn.execute(
++            "SELECT fencing_token, lease_expires_at FROM acc_state WHERE singleton = 1"
++        ).fetchone()
++        token_a = int(initial_row["fencing_token"])
++        lease_expires_at = float(initial_row["lease_expires_at"])
++
++    takeover_done = False
++    original_put = object_store.put_if_absent
++
++    def takeover_during_object_write(key: str, data: bytes) -> object:
++        nonlocal takeover_done
++        ref = original_put(key, data)
++        if key.startswith("events/") and not takeover_done:
++            takeover_done = True
++            acc_b.acquire_leadership(now=lease_expires_at + 1.0)
++        return ref
++
++    object_store.put_if_absent = takeover_during_object_write  # type: ignore[method-assign]
++    try:
++        with pytest.raises(NotLeaderError, match="fencing epoch"):
++            _pre(acc_a, "pre-stale-fencing")
++    finally:
++        object_store.put_if_absent = original_put  # type: ignore[method-assign]
++
++    assert takeover_done is True
++    # T1 rolled back: no PRE committed, sequence high-water mark still 0.
++    with acc_b._transaction() as conn:
++        committed = conn.execute("SELECT COUNT(*) FROM events").fetchone()[0]
++        state = conn.execute(
++            "SELECT high_water_mark, open_intent_id FROM acc_state WHERE singleton = 1"
++        ).fetchone()
++    assert int(committed) == 0
++    assert int(state["high_water_mark"]) == 0
++    assert state["open_intent_id"] is not None
++
++    # Recovery closes the stale intent with CONTROL_ABORT without reusing epoch 1.
++    acc_b.recover_pending()
++    report = acc_b.read_verify()
++    assert report.ok is True
++    assert report.dangling_pre == ()
++    assert report.high_water_mark == 1
++    event1 = acc_b.get_event(1)
++    assert event1 is not None
++    assert event1["event_type"] == "CONTROL_ABORT"
++def test_sqlite_status_column_tamper_fails_verify_and_get_event(tmp_path: Path) -> None:
++    acc, _ = _coordinator(tmp_path)
++    pre = _pre(acc, "pre-status-tamper")
++    _terminal(acc, pre.seq, "term-status-tamper")
++    assert acc.read_verify().ok is True
++
++    # status is not in event_json; it is bound by the immutable Manifest.
++    _update_events_sql(
++        acc,
++        "UPDATE events SET status = ? WHERE seq = ?",
++        ("COMMITTED_ABORTED", pre.seq),
++    )
++    report = acc.read_verify()
++    assert report.ok is False
++    assert report.object_integrity_errors == ()
++    assert any(
++        f"seq={pre.seq}: status differs from manifest" in e
++        for e in report.manifest_integrity_errors
++    )
++    with pytest.raises(AuditIntegrityError) as excinfo:
++        acc.get_event(pre.seq)
++    assert "status differs from manifest" in str(excinfo.value)
++    with pytest.raises(AuditIntegrityError):
++        acc.list_events()
++
++
++def test_sqlite_commit_seq_column_tamper_fails_verify_and_get_event(
++    tmp_path: Path,
++) -> None:
++    acc, _ = _coordinator(tmp_path)
++    pre = _pre(acc, "pre-cs-tamper")
++    term = _terminal(acc, pre.seq, "term-cs-tamper")
++    assert acc.read_verify().ok is True
++
++    # Point event seq=1 at the existing manifest for commit_seq=2.
++    _update_events_sql(
++        acc,
++        "UPDATE events SET commit_seq = ? WHERE seq = ?",
++        (term.commit_seq, pre.seq),
++    )
++    report = acc.read_verify()
++    assert report.ok is False
++    assert report.object_integrity_errors == ()
++    assert any(
++        f"seq={pre.seq}:" in e for e in report.manifest_integrity_errors
++    )
++    with pytest.raises(AuditIntegrityError):
++        acc.get_event(pre.seq)
++    with pytest.raises(AuditIntegrityError):
++        acc.list_events()
++
++    # Also test a non-existent commit_seq.
++    _update_events_sql(
++        acc,
++        "UPDATE events SET commit_seq = ? WHERE seq = ?",
++        (999, pre.seq),
++    )
++    report_missing = acc.read_verify()
++    assert report_missing.ok is False
++    assert any(
++        "manifest row missing" in e for e in report_missing.manifest_integrity_errors
++    )
++    with pytest.raises(AuditIntegrityError):
++        acc.get_event(pre.seq)
++
++
++def test_manifest_records_tamper_detected_against_object(tmp_path: Path) -> None:
++    acc, _ = _coordinator(tmp_path)
++    pre = _pre(acc, "pre-mrec-tamper")
++    _terminal(acc, pre.seq, "term-mrec-tamper")
++    clean = acc.get_event(pre.seq)
++    assert clean is not None
++    # Unverified SQLite-only idempotency_key is not exposed as verified metadata.
++    assert "idempotency_key" not in clean["_record"]
++
++    with acc._transaction() as conn:
++        mrow = conn.execute(
++            "SELECT manifest_body, manifest_sha256 FROM pending_manifest WHERE commit_seq = ?",
++            (pre.commit_seq,),
++        ).fetchone()
++    body = json.loads(str(mrow["manifest_body"]))
++    body["records"][0]["status"] = "COMMITTED_ABORTED"
++    forged_body = json.dumps(body, sort_keys=True, separators=(",", ":"))
++    forged_sha = hashlib.sha256(forged_body.encode("utf-8")).hexdigest()
++
++    conn = sqlite3.connect(str(acc.db_path), isolation_level=None)
++    try:
++        conn.execute("BEGIN IMMEDIATE")
++        conn.execute(
++            "UPDATE pending_manifest SET manifest_body = ?, manifest_sha256 = ? "
++            "WHERE commit_seq = ?",
++            (forged_body, forged_sha, pre.commit_seq),
++        )
++        conn.execute("COMMIT")
++    finally:
++        conn.close()
++
++    report = acc.read_verify()
++    assert report.ok is False
++    assert report.manifest_integrity_errors
++    with pytest.raises(AuditIntegrityError):
++        acc.get_event(pre.seq)
++
++
++@pytest.mark.parametrize(
++    ("column", "bad_value"),
++    [
++        ("created_at", "2030-01-01T00:00:00Z"),
++        ("retention_until", "2099-01-01T00:00:00Z"),
++        ("terminal_status", "FAILED"),
++        ("closure_type", "RECOVERY_CLOSURE"),
++        ("original_pre_seq", 999),
++    ],
++)
++def test_other_record_metadata_columns_are_crosschecked(
++    tmp_path: Path, column: str, bad_value: object
++) -> None:
++    acc, _ = _coordinator(tmp_path)
++    pre = _pre(acc, f"pre-col-{column}")
++    term = _terminal(acc, pre.seq, f"term-col-{column}")
++    target_seq = term.seq if column in {"terminal_status", "closure_type", "original_pre_seq"} else pre.seq
++
++    _update_events_sql(
++        acc,
++        f"UPDATE events SET {column} = ? WHERE seq = ?",
++        (bad_value, target_seq),
++    )
++    report = acc.read_verify()
++    assert report.ok is False
++    with pytest.raises(AuditIntegrityError) as excinfo:
++        acc.get_event(target_seq)
++    assert "integrity verification failed" in str(excinfo.value)
++    with pytest.raises(AuditIntegrityError):
++        acc.list_events()
