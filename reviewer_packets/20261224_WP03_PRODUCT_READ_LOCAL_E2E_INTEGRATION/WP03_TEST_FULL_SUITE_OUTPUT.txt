@@ -1,0 +1,63 @@
+TEST RUN: full repository test suite
+generated_at_utc: 2026-12-24T07:00:56.681287Z
+cwd: C:\Users\Administrator\AppData\Local\Temp\wp03-review-checkout-f85ec7a (clean detached worktree; HEAD=f85ec7a54a294a6de08e8af6c23a0665c579aaaf)
+command: D:\Program Files (x86)\python\python.exe -m pytest -o addopts= -q
+exit_code: 1
+--- stdout ---
+.............................ssssssssssssss............................. [  6%]
+..............sssssss.....xx............................................ [ 12%]
+........................................................................ [ 19%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+........................................................................ [ 38%]
+..........................F............................................. [ 44%]
+........................................................................ [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 70%]
+........................................................................ [ 76%]
+........................................................................ [ 83%]
+........................................................................ [ 89%]
+........................................................................ [ 95%]
+..............................................                           [100%]
+================================== FAILURES ===================================
+_____ test_a1_10_pipeline_py_is_byte_identical_to_the_authorised_snapshot _____
+
+    def test_a1_10_pipeline_py_is_byte_identical_to_the_authorised_snapshot() -> None:
+        pipeline = (
+            Path(__file__).resolve().parents[2]
+            / "src" / "icpdf" / "parser" / "pipeline.py"
+        )
+        payload = pipeline.read_bytes()
+        digest = hashlib.sha256(payload).hexdigest()
+    
+        # The current bytes must equal the A3-W1 authorised revision.
+>       assert digest == PIPELINE_A3_W1_SHA256
+E       AssertionError: assert '86c005496957...79ac6ab1b2fa5' == '3394bb66e94c...684a11d4bef0a'
+E         
+E         - 3394bb66e94c000fd726d466cb5c56ab6a0747c9bcfdfee3f44684a11d4bef0a
+E         + 86c0054969572c17f8bc19d5bd14f332053a5926c0a2300777c79ac6ab1b2fa5
+
+tests\unit\test_assembly.py:588: AssertionError
+============================== warnings summary ===============================
+D:\Program Files (x86)\python\Lib\site-packages\fastapi\testclient.py:1
+  D:\Program Files (x86)\python\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/integration/test_product_read_r2_followup.py::test_f1_nested_model_construct_enum_in_dict_is_blocked[debug-off]
+tests/integration/test_product_read_r2_followup.py::test_f1_nested_model_construct_enum_in_dict_is_blocked[debug-on]
+tests/integration/test_product_read_r2_followup.py::test_f2_nested_object_setattr_enum_in_dict_is_blocked[debug-off]
+tests/integration/test_product_read_r2_followup.py::test_f2_nested_object_setattr_enum_in_dict_is_blocked[debug-on]
+tests/integration/test_product_read_r2_followup.py::test_f5_nested_dict_with_illegal_model_is_blocked[debug-off]
+tests/integration/test_product_read_r2_followup.py::test_f5_nested_dict_with_illegal_model_is_blocked[debug-on]
+tests/integration/test_product_read_r2_followup.py::test_f6_model_payload_with_illegal_nested_model_is_blocked[debug-off]
+tests/integration/test_product_read_r2_followup.py::test_f6_model_payload_with_illegal_nested_model_is_blocked[debug-on]
+  D:\Program Files (x86)\python\Lib\site-packages\pydantic\main.py:520: UserWarning: Pydantic serializer warnings:
+    PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='brand_status', input_value='ALIEN', input_type=str])
+    return self.__pydantic_serializer__.to_python(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/unit/test_assembly.py::test_a1_10_pipeline_py_is_byte_identical_to_the_authorised_snapshot
+1 failed, 1102 passed, 21 skipped, 2 xfailed, 9 warnings in 76.54s (0:01:16)
+

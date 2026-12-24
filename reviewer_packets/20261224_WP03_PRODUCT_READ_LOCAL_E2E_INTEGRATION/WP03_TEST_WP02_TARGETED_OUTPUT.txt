@@ -1,0 +1,16 @@
+TEST RUN: WP-02 targeted tests (including WP-03 additions to audit tests)
+generated_at_utc: 2026-12-24T07:00:56.681287Z
+cwd: C:\Users\Administrator\AppData\Local\Temp\wp03-review-checkout-f85ec7a (clean detached worktree; HEAD=f85ec7a54a294a6de08e8af6c23a0665c579aaaf)
+command: D:\Program Files (x86)\python\python.exe -m pytest -o addopts= tests/unit/test_product_read_jwt_verifier.py tests/unit/test_product_read_config.py tests/integration/test_product_read_audit.py tests/integration/test_product_read_postgres_repository.py tests/integration/test_product_read_postgres_e2e.py -q
+exit_code: 0
+--- stdout ---
+........................................................................ [ 87%]
+..........                                                               [100%]
+============================== warnings summary ===============================
+D:\Program Files (x86)\python\Lib\site-packages\fastapi\testclient.py:1
+  D:\Program Files (x86)\python\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+82 passed, 1 warning in 21.37s
+
