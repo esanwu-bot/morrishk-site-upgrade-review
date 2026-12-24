@@ -1,0 +1,18 @@
+WP-05 BASELINE GIT EVIDENCE
+Work order: WO-WP-05-EVIDENCE-READ-CONTRACT-AND-DATA-MAPPING v1
+Status: PROPOSED_NOT_APPROVED
+
+[Application worktree: wp05-inspect-96ec641]
+96ec641547880910ec3989c3f797d666291e0067
+96ec641547880910ec3989c3f797d666291e0067
+2026-12-24T15:39:47+08:00
+feat(product-read): add WP-04 business integration verification
+
+[Application repository local HEAD/branch/status at investigation time]
+96ec641547880910ec3989c3f797d666291e0067
+feat/product-read-wp04-functional-integration-20261224
+ M tests/integration/test_product_read_request_validation.py
+?? aq_product_read_review.patch
+?? reviewer/p0_2_dc_decision_20261125/review_verdicts/iq01_independent_review/
+
+Note: application worktree was detached at the fixed baseline and read-only. Existing dirty items in the local application repository were not created or modified by WP-05.
