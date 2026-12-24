@@ -1,0 +1,696 @@
+{
+  "task": "WP-03 PRODUCT_READ_LOCAL_E2E_INTEGRATION",
+  "execution_scope": "LOCAL_SYNTHETIC_LOOPBACK_ONLY",
+  "generated_at_utc": "2026-12-24T07:16:14.457088Z",
+  "http_scenarios": [
+    {
+      "scenario_id": "WP03-03-01",
+      "name": "正常产品读取（confirmed）",
+      "request_condition": "有效 RS256 Token + product.read scope + synthetic confirmed document",
+      "status_code": 200,
+      "expected_status": 200,
+      "body_shape": "product_confirmed",
+      "contract_ok": true,
+      "repository_access": "ACCESSED (real PostgreSQL read returned synthetic record)",
+      "audit_expected": "success/read_succeeded/200",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "success",
+        "reason": "read_succeeded",
+        "status_code": 200,
+        "caller_client_id": "synthetic-client-01",
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "scenario_id": "WP03-03-02",
+      "name": "正常产品读取（pending）",
+      "request_condition": "有效 RS256 Token + product.read scope + synthetic pending document",
+      "status_code": 200,
+      "expected_status": 200,
+      "body_shape": "product_pending",
+      "contract_ok": true,
+      "repository_access": "ACCESSED (real PostgreSQL read returned synthetic pending record)",
+      "audit_expected": "success/read_succeeded/200",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "success",
+        "reason": "read_succeeded",
+        "status_code": 200,
+        "caller_client_id": "synthetic-client-01",
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "scenario_id": "WP03-03-03",
+      "name": "缺少 Authorization",
+      "request_condition": "请求不带 Authorization 头",
+      "status_code": 401,
+      "expected_status": 401,
+      "body_shape": "contract_error_MISSING_CREDENTIALS",
+      "contract_ok": true,
+      "repository_access": "NOT_ACCESSED (L1/L2 before repository; verified with DB probe)",
+      "audit_expected": "rejected/missing_credentials/401",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "rejected",
+        "reason": "missing_credentials",
+        "status_code": 401,
+        "caller_client_id": null,
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "scenario_id": "WP03-03-04",
+      "name": "认证请求格式错误（Bearer 无凭证）",
+      "request_condition": "Authorization: Bearer（无 token）",
+      "status_code": 400,
+      "expected_status": 400,
+      "body_shape": "contract_error_INVALID_REQUEST",
+      "contract_ok": true,
+      "repository_access": "NOT_ACCESSED (classifier before repository)",
+      "audit_expected": "rejected/invalid_request/400",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "rejected",
+        "reason": "invalid_request",
+        "status_code": 400,
+        "caller_client_id": null,
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "scenario_id": "WP03-03-05",
+      "name": "Token 格式错误（无法解析 JWT）",
+      "request_condition": "Authorization: Bearer not-a-jwt（语法为 Bearer，JWT 不可解析）",
+      "status_code": 401,
+      "expected_status": 401,
+      "body_shape": "contract_error_INVALID_TOKEN",
+      "contract_ok": true,
+      "repository_access": "NOT_ACCESSED (L1 verification before repository)",
+      "audit_expected": "rejected/malformed_token/401",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "rejected",
+        "reason": "malformed_token",
+        "status_code": 401,
+        "caller_client_id": null,
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "scenario_id": "WP03-03-06",
+      "name": "签名不正确",
+      "request_condition": "Token 由另一把合成 RSA 私钥签发，kid 正常匹配",
+      "status_code": 401,
+      "expected_status": 401,
+      "body_shape": "contract_error_INVALID_TOKEN",
+      "contract_ok": true,
+      "repository_access": "NOT_ACCESSED (L1 verification before repository)",
+      "audit_expected": "rejected/signature_verification_failed/401",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "rejected",
+        "reason": "signature_verification_failed",
+        "status_code": 401,
+        "caller_client_id": null,
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "scenario_id": "WP03-03-07",
+      "name": "Token 已过期",
+      "request_condition": "exp 已过期且 exp-iat<=300s，签名与 issuer/audience 均有效",
+      "status_code": 401,
+      "expected_status": 401,
+      "body_shape": "contract_error_INVALID_TOKEN",
+      "contract_ok": true,
+      "repository_access": "NOT_ACCESSED (L1 verification before repository)",
+      "audit_expected": "rejected/token_expired/401",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "rejected",
+        "reason": "token_expired",
+        "status_code": 401,
+        "caller_client_id": null,
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "scenario_id": "WP03-03-08",
+      "name": "issuer 不匹配",
+      "request_condition": "Token iss 与配置 issuer 不同，签名与其余声明有效",
+      "status_code": 401,
+      "expected_status": 401,
+      "body_shape": "contract_error_INVALID_TOKEN",
+      "contract_ok": true,
+      "repository_access": "NOT_ACCESSED (L1 verification before repository)",
+      "audit_expected": "rejected/issuer_mismatch/401",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "rejected",
+        "reason": "issuer_mismatch",
+        "status_code": 401,
+        "caller_client_id": null,
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "scenario_id": "WP03-03-09",
+      "name": "audience 不匹配",
+      "request_condition": "Token aud 非 dsbit-business-api，签名与其余声明有效",
+      "status_code": 401,
+      "expected_status": 401,
+      "body_shape": "contract_error_INVALID_TOKEN",
+      "contract_ok": true,
+      "repository_access": "NOT_ACCESSED (L1 verification before repository)",
+      "audit_expected": "rejected/audience_mismatch/401",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "rejected",
+        "reason": "audience_mismatch",
+        "status_code": 401,
+        "caller_client_id": null,
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "scenario_id": "WP03-03-10",
+      "name": "缺少 product.read scope",
+      "request_condition": "Token 有效但 scope=openid",
+      "status_code": 403,
+      "expected_status": 403,
+      "body_shape": "contract_error_FORBIDDEN",
+      "contract_ok": true,
+      "repository_access": "NOT_ACCESSED (L2 scope check before repository)",
+      "audit_expected": "rejected/insufficient_scope/403",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "rejected",
+        "reason": "insufficient_scope",
+        "status_code": 403,
+        "caller_client_id": "synthetic-client-01",
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "scenario_id": "WP03-03-11",
+      "name": "kid 不存在",
+      "request_condition": "Token kid 不在合成 JWKS 中，签名使用有效私钥",
+      "status_code": 401,
+      "expected_status": 401,
+      "body_shape": "contract_error_INVALID_TOKEN",
+      "contract_ok": true,
+      "repository_access": "NOT_ACCESSED (L1 JWKS lookup before repository)",
+      "audit_expected": "rejected/unknown_kid/401",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "rejected",
+        "reason": "unknown_kid",
+        "status_code": 401,
+        "caller_client_id": null,
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "scenario_id": "WP03-03-12",
+      "name": "产品记录不存在",
+      "request_condition": "有效 Token + product.read scope + 未播种 document_id",
+      "status_code": 403,
+      "expected_status": 403,
+      "body_shape": "contract_error_FORBIDDEN",
+      "contract_ok": true,
+      "repository_access": "ACCESSED (real PostgreSQL query returned no row)",
+      "audit_expected": "rejected/resource_not_found/403",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "rejected",
+        "reason": "resource_not_found",
+        "status_code": 403,
+        "caller_client_id": "synthetic-client-01",
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "scenario_id": "WP03-03-13",
+      "name": "非法请求路径（缺少 document_id 路径段）",
+      "request_condition": "GET /product/read/，未匹配路由",
+      "status_code": 404,
+      "expected_status": 404,
+      "body_shape": "framework_404",
+      "contract_ok": true,
+      "repository_access": "NOT_ACCESSED (route not matched; handler not invoked)",
+      "audit_expected": "none (route unmatched, handler not invoked)",
+      "audit_actual": null,
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "scenario_id": "WP03-03-14",
+      "name": "非法请求路径（多余路径段）",
+      "request_condition": "GET /product/read/{id}/extra，未匹配路由",
+      "status_code": 404,
+      "expected_status": 404,
+      "body_shape": "framework_404",
+      "contract_ok": true,
+      "repository_access": "NOT_ACCESSED (route not matched; handler not invoked)",
+      "audit_expected": "none (route unmatched, handler not invoked)",
+      "audit_actual": null,
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": ""
+    }
+  ],
+  "boundary_scenarios": [
+    {
+      "scenario_id": "WP03-03-15",
+      "name": "数据库连接失败",
+      "request_condition": "有效 Token + 127.0.0.1 上仅接受 TCP 后立即关闭的探测端口作为本地 DB URL",
+      "status_code": 500,
+      "expected_status": 500,
+      "body_shape": "internal_500_empty",
+      "contract_ok": true,
+      "repository_access": "ACCESSED (TCP probe observed connection attempt; PostgreSQL connection failed)",
+      "audit_expected": "server_error/internal_error/500",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "server_error",
+        "reason": "internal_error",
+        "status_code": 500,
+        "caller_client_id": "synthetic-client-01",
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": "Internal error HTTP shape is empty 500; not a v3/v4 contract response."
+    },
+    {
+      "scenario_id": "WP03-03-16",
+      "name": "JWKS 服务不可用",
+      "request_condition": "服务 issuer 指向本机未监听端口 127.0.0.1:52162，首个请求触发 JWKS 获取失败",
+      "status_code": 500,
+      "expected_status": 500,
+      "body_shape": "internal_500_empty",
+      "contract_ok": true,
+      "repository_access": "NOT_ACCESSED (JWKS verification failed before repository)",
+      "audit_expected": "server_error/internal_error/500",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "server_error",
+        "reason": "internal_error",
+        "status_code": 500,
+        "caller_client_id": null,
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": "Actual behavior recorded only; external HTTP shape remains an Owner-open decision."
+    }
+  ],
+  "jwks_policy_checks": [
+    {
+      "check_id": "WP03-04-01",
+      "name": "有效 RS256 Token 通过验证且 JWKS 缓存命中（两次请求仅抓取一次）",
+      "pass": true,
+      "detail": "client_id=synthetic-client-01, jwks_fetch_count=1"
+    },
+    {
+      "check_id": "WP03-04-02",
+      "name": "不同私钥签发 Token 被拒绝",
+      "pass": true,
+      "detail": "rejected reason=signature_verification_failed"
+    },
+    {
+      "check_id": "WP03-04-03",
+      "name": "过期 Token 被拒绝（零 leeway）",
+      "pass": true,
+      "detail": "rejected reason=token_expired"
+    },
+    {
+      "check_id": "WP03-04-04",
+      "name": "issuer 不匹配被拒绝",
+      "pass": true,
+      "detail": "rejected reason=issuer_mismatch"
+    },
+    {
+      "check_id": "WP03-04-05",
+      "name": "audience 不匹配被拒绝",
+      "pass": true,
+      "detail": "rejected reason=audience_mismatch"
+    },
+    {
+      "check_id": "WP03-04-06",
+      "name": "kid 精确匹配；新鲜缓存期内未知 kid 不触发额外抓取",
+      "pass": true,
+      "detail": "rejected reason=unknown_kid, fetch_delta=0"
+    },
+    {
+      "check_id": "WP03-04-07",
+      "name": "RSA 公钥长度 <2048 被策略排除",
+      "pass": true,
+      "detail": "1024-bit key skipped; rejected reason=unknown_kid"
+    },
+    {
+      "check_id": "WP03-04-08",
+      "name": "JWKS 60s 缓存过期后按策略刷新并接受新 kid",
+      "pass": true,
+      "detail": "jwks_fetch_count=2"
+    },
+    {
+      "check_id": "WP03-04-09",
+      "name": "并发刷新由单次在途刷新合并（8 并发只抓取一次）",
+      "pass": true,
+      "detail": "fetch_delta=1"
+    },
+    {
+      "check_id": "WP03-04-10",
+      "name": "JWKS 503 时 fail-closed",
+      "pass": true,
+      "detail": "fail-closed JwksUnavailableError: JWKS refresh failed"
+    },
+    {
+      "check_id": "WP03-04-11",
+      "name": "JWKS 慢响应触发 3s 总 deadline 并 fail-closed",
+      "pass": true,
+      "detail": "fail-closed after 2.43s (configured total deadline 3s)"
+    }
+  ],
+  "database_checks": {
+    "database_url_local_synthetic": "postgresql://icpdf_wp02_test_role@127.0.0.1:5432/icpdf_wp02_test",
+    "confirmed_read_ok": true,
+    "pending_read_ok": true,
+    "missing_record_raised_product_not_found": true,
+    "row_counts_before": [
+      1,
+      1,
+      1
+    ],
+    "row_counts_after": [
+      1,
+      1,
+      1
+    ],
+    "rows_unchanged": true,
+    "role_and_privileges": {
+      "identity": [
+        "icpdf_wp02_test_role",
+        "icpdf_wp02_test",
+        "127.0.0.1",
+        "5432"
+      ],
+      "role_attributes": [
+        "icpdf_wp02_test_role",
+        false,
+        false,
+        false,
+        true
+      ],
+      "database_owner": "icpdf_wp02_test_role",
+      "table_owners": [
+        [
+          "product_read",
+          "pending_product_records",
+          "icpdf_wp02_test_role"
+        ],
+        [
+          "product_read",
+          "product_documents",
+          "icpdf_wp02_test_role"
+        ],
+        [
+          "product_read",
+          "product_identities",
+          "icpdf_wp02_test_role"
+        ]
+      ],
+      "effective_privileges": [
+        [
+          "pending_product_records",
+          "DELETE"
+        ],
+        [
+          "pending_product_records",
+          "INSERT"
+        ],
+        [
+          "pending_product_records",
+          "REFERENCES"
+        ],
+        [
+          "pending_product_records",
+          "SELECT"
+        ],
+        [
+          "pending_product_records",
+          "TRIGGER"
+        ],
+        [
+          "pending_product_records",
+          "TRUNCATE"
+        ],
+        [
+          "pending_product_records",
+          "UPDATE"
+        ],
+        [
+          "product_documents",
+          "DELETE"
+        ],
+        [
+          "product_documents",
+          "INSERT"
+        ],
+        [
+          "product_documents",
+          "REFERENCES"
+        ],
+        [
+          "product_documents",
+          "SELECT"
+        ],
+        [
+          "product_documents",
+          "TRIGGER"
+        ],
+        [
+          "product_documents",
+          "TRUNCATE"
+        ],
+        [
+          "product_documents",
+          "UPDATE"
+        ],
+        [
+          "product_identities",
+          "DELETE"
+        ],
+        [
+          "product_identities",
+          "INSERT"
+        ],
+        [
+          "product_identities",
+          "REFERENCES"
+        ],
+        [
+          "product_identities",
+          "SELECT"
+        ],
+        [
+          "product_identities",
+          "TRIGGER"
+        ],
+        [
+          "product_identities",
+          "TRUNCATE"
+        ],
+        [
+          "product_identities",
+          "UPDATE"
+        ]
+      ]
+    },
+    "read_only_transaction_probe": {
+      "transaction_read_only": "on",
+      "write_blocked": true,
+      "sqlstate": "25006",
+      "exception_type": "ReadOnlySqlTransaction",
+      "rows_before_probe": 1,
+      "rows_after_probe": 1
+    },
+    "rejected_database_urls": {
+      "remote_host": true,
+      "host_query_override": true,
+      "remote_hostaddr": true,
+      "mixed_host_list": true,
+      "service_parameter": true,
+      "missing_host": true,
+      "wrong_database_name": true,
+      "dbname_query_override": true
+    },
+    "all_rejected": true,
+    "disclosure": "icpdf_wp02_test_role owns the local synthetic test database/tables and therefore has owner write privileges; it is not a production least-privilege role. SELECT query is parameterized and executed in a READ ONLY transaction; write probe is blocked with SQLSTATE 25006."
+  },
+  "boundary_info": {
+    "db_probe": {
+      "repository_connections_before_missing_auth": 0,
+      "repository_connections_after_missing_auth": 0,
+      "repository_connections_after_bad_signature": 0,
+      "repository_connections_after_valid_token_db_failure": 1,
+      "missing_auth_status": 401,
+      "bad_signature_status": 401,
+      "db_failure_status": 500
+    },
+    "jwks_unavailable": {
+      "issuer": "http://127.0.0.1:52162/realms/dsbit-business-api",
+      "status_code": 500,
+      "body_bytes": 0,
+      "audit": {
+        "operation": "product.read",
+        "outcome": "server_error",
+        "reason": "internal_error",
+        "status_code": 500,
+        "caller_client_id": null,
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      }
+    }
+  },
+  "primary_jwks_fetch_count": 1,
+  "primary_audit_records": 12,
+  "primary_audit_schema_and_secret_check": {
+    "all_parsed": true,
+    "allowed_keys_only": true,
+    "no_secret_values": true,
+    "client_ip_present_on_all_records": true,
+    "request_parameter_names_fixed_on_all_records": true
+  },
+  "all_pass": true
+}

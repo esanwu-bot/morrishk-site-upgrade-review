@@ -1,0 +1,328 @@
+diff --git a/docs/WP02_PRODUCT_READ_LOCAL_IMPLEMENTATION.md b/docs/WP02_PRODUCT_READ_LOCAL_IMPLEMENTATION.md
+index 458b846..09d0176 100644
+--- a/docs/WP02_PRODUCT_READ_LOCAL_IMPLEMENTATION.md
++++ b/docs/WP02_PRODUCT_READ_LOCAL_IMPLEMENTATION.md
+@@ -6,7 +6,7 @@
+ 
+ - `src/icpdf/api/jwt_verifier.py`：Q10d RS256 JWT 验证与 JWKS 客户端（`kid` 精确匹配、RSA ≥2048、60s 惰性缓存、30s 进程级强制刷新冷却、单次在途刷新、3s 总 deadline、严格 `iss`/`aud`/`exp`/`iat`/`nbf`、零 leeway、`azp` 取调用方、失败 fail-closed）。
+ - `src/icpdf/api/postgres_repository.py` + `src/icpdf/api/migrations/001_product_read_schema.sql`：只读 PostgreSQL Repository 与最小隔离 schema。连接 URL 按实际 PostgreSQL conninfo 参数校验：`host` 仅允许 `127.0.0.1`/`localhost`/`::1`，`hostaddr` 仅允许 `127.0.0.1`/`::1`，禁止 `service` 参数，数据库名固定为隔离测试库 `icpdf_wp02_test`；非回环或非测试库配置在启动时失败。
+-- `src/icpdf/api/audit.py`：D-15 最小结构化 JSONL 审计（记录 operation、correlation_id、outcome、reason、status_code、timestamp、client_ip，以及认证后的 caller_client_id；不记录 Token、Secret、请求头、文档 ID 或响应正文）；每条记录 `flush` 后执行 `fsync`。
++- `src/icpdf/api/audit.py`：D-15 最小结构化 JSONL 审计（记录 operation、correlation_id、outcome、reason、status_code、timestamp、client_ip、固定允许列表的请求参数名称 `request_parameter_names`（当前仅 `["document_id"]`，绝不记录参数值），以及认证后的 caller_client_id；不记录 Token、Secret、请求头、查询串、完整 URL、文档 ID 或响应正文）；每条记录 `flush` 后执行 `fsync`。
+ - `src/icpdf/api/handlers.py`：成功读取在返回 200 产品数据之前必须先成功写入审计记录；若已配置的审计 Sink 写入失败，则返回既有空体 500 内部错误路径，不返回产品数据，并输出固定字段、不含 Token/文档 ID/响应数据的运维错误日志。非成功响应路径的审计写入失败保留既有契约响应，同时输出同类脱敏运维错误日志。
+ - `src/icpdf/api/server.py`：本地独立启动入口，固定绑定 `127.0.0.1`。
+ - `src/icpdf/api/config.py`：缺失或非回环配置在启动时 fail-closed。
+diff --git a/docs/WP03_PRODUCT_READ_LOCAL_E2E.md b/docs/WP03_PRODUCT_READ_LOCAL_E2E.md
+index f5af922..1b94067 100644
+--- a/docs/WP03_PRODUCT_READ_LOCAL_E2E.md
++++ b/docs/WP03_PRODUCT_READ_LOCAL_E2E.md
+@@ -31,7 +31,7 @@ python tools/wp03_local_e2e.py --output-dir <evidence-output-directory>
+ - 真实 `python -m icpdf.api.server` 子进程与 HTTP 客户端：正常读取（confirmed/pending）、缺少 Authorization、Bearer 格式错误、JWT 格式错误、错误签名、过期、issuer/audience 不匹配、缺少 scope、未知 kid、记录不存在、非法路径、数据库连接失败、JWKS 不可用；
+ - JWT/JWKS：有效 RS256、错误私钥、issuer/audience、零 leeway 过期、kid 精确匹配、<2048-bit 公钥排除、60s 缓存、过期刷新、8 并发单次在途刷新、503 与慢响应 fail-closed、3s 总 deadline；
+ - PostgreSQL：真实读取、pending 空值映射、不存在记录不泄露、行数不变、只读事务 `SET TRANSACTION READ ONLY` 下写入被 SQLSTATE `25006` 拒绝、远程主机/hostaddr/service/错误库名仍被拒绝；
+-- D-15 审计：成功读取先审计后返回、字段仅允许集合（含 `client_ip`）、JSONL 可解析、`flush+fsync`、无 Token/文档 ID/uid/pbk1 泄露、写入失败不返回产品数据、失败路径审计异常保留契约响应并记录脱敏运维日志。
++- D-15 审计：成功读取先审计后返回、字段仅允许集合（含 `client_ip` 与固定白名单元数据 `request_parameter_names: ["document_id"]`，不记录任何参数值、Token、查询串或完整 URL）、JSONL 可解析、`flush+fsync`、无 Token/文档 ID/uid/pbk1 泄露、写入失败不返回产品数据、失败路径审计异常保留契约响应并记录脱敏运维日志。
+ 
+ ## 已知披露
+ 
+diff --git a/src/icpdf/api/audit.py b/src/icpdf/api/audit.py
+index 26bd17b..e9e8bb1 100644
+--- a/src/icpdf/api/audit.py
++++ b/src/icpdf/api/audit.py
+@@ -2,9 +2,11 @@
+ 
+ The audit record deliberately contains only the minimum fields needed to
+ correlate a request with its outcome: operation (interface), correlation id,
+-outcome, reason, status code, timestamp, client IP, and (only after
+-authentication) the verified caller's client id. It never records Bearer
+-tokens, secrets, raw request headers, document ids, or response bodies.
++outcome, reason, status code, timestamp, client IP, a fixed allow-listed
++metadata list of request parameter names, and (only after authentication)
++the verified caller's client id. It never records Bearer tokens, secrets,
++raw request headers, query strings, full URLs, request parameter values
++(including document ids), or response bodies.
+ 
+ `create_app` defaults to no audit sink so existing contract tests keep their
+ original behavior; the real local server entrypoint always injects the
+@@ -22,6 +24,9 @@ from pathlib import Path
+ from typing import Protocol
+ 
+ OPERATION_PRODUCT_READ = "product.read"
++# Fixed allow-list of request parameter *names* that may appear in D-15
++# audit metadata. Values are never accepted by AuditEvent/make_event.
++ALLOWED_REQUEST_PARAMETER_NAMES = frozenset({"document_id"})
+ 
+ 
+ @dataclass(frozen=True)
+@@ -34,9 +39,20 @@ class AuditEvent:
+     timestamp: str
+     caller_client_id: str | None = None
+     client_ip: str | None = None
++    request_parameter_names: tuple[str, ...] = ()
++
++    def __post_init__(self) -> None:
++        if not set(self.request_parameter_names) <= ALLOWED_REQUEST_PARAMETER_NAMES:
++            raise ValueError("unsupported audit request parameter metadata name")
++        object.__setattr__(
++            self,
++            "request_parameter_names",
++            tuple(sorted(set(self.request_parameter_names))),
++        )
+ 
+     def as_dict(self) -> dict[str, object]:
+         data = asdict(self)
++        data["request_parameter_names"] = list(self.request_parameter_names)
+         if data["caller_client_id"] is None:
+             data.pop("caller_client_id")
+         if data["client_ip"] is None:
+@@ -57,6 +73,7 @@ def make_event(
+     status_code: int,
+     caller_client_id: str | None = None,
+     client_ip: str | None = None,
++    request_parameter_names: tuple[str, ...] = (),
+ ) -> AuditEvent:
+     return AuditEvent(
+         operation=OPERATION_PRODUCT_READ,
+@@ -67,6 +84,7 @@ def make_event(
+         timestamp=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+         caller_client_id=caller_client_id,
+         client_ip=client_ip,
++        request_parameter_names=request_parameter_names,
+     )
+ 
+ 
+diff --git a/src/icpdf/api/handlers.py b/src/icpdf/api/handlers.py
+index 75e331e..e25d0d1 100644
+--- a/src/icpdf/api/handlers.py
++++ b/src/icpdf/api/handlers.py
+@@ -37,9 +37,11 @@ Fixed Minimal Structure", 2026-12-03):
+   WP-02 (2026-12-24) added minimal D-15 structured audit emission: when an
+   audit sink is configured on `app.state`, authentication failures, scope
+   failures, resource-not-found and successful reads are recorded with only
+-  correlation id, outcome/reason, status, timestamp, client IP and verified
+-  client id. Tokens, secrets, request headers, document ids and response
+-  bodies are never recorded. Success is fail-closed: a configured audit sink must
++  correlation id, outcome/reason, status, timestamp, client IP, fixed
++  allow-listed request parameter names (`["document_id"]`), and verified
++  client id. Tokens, secrets, request headers, query strings, parameter
++  values (including document ids) and response bodies are never recorded.
++  Success is fail-closed: a configured audit sink must
+   successfully persist the success event before the 200 product payload is
+   returned; an audit write failure returns the empty-body 500 and emits a
+   sanitized operational error log instead. Deployment and external exposure
+@@ -143,6 +145,9 @@ from icpdf.api.repository import ProductNotFoundError, ProductReadRepository
+ 
+ router = APIRouter()
+ _audit_logger = logging.getLogger("icpdf.api.audit")
++# Fixed, code-owned metadata for D-15 "request parameters (minimal fields)".
++# Only names are recorded; request parameter values never enter audit.
++_AUDIT_REQUEST_PARAMETER_NAMES = ("document_id",)
+ 
+ # Maximum nesting depth accepted by `_plainify`. A cyclical or absurdly deep
+ # repository payload must terminate as a boundary failure, not as a
+@@ -388,8 +393,9 @@ def _write_audit(
+ 
+     When no sink is configured (`create_app`'s test-oriented default) this is
+     a no-op returning True. The real local server always injects the JSONL
+-    sink. The helper never receives tokens, secrets, headers, document ids or
+-    response bodies.
++    sink. The helper never receives tokens, secrets, headers, query strings,
++    document id values or response bodies; it records only the fixed
++    parameter-name metadata.
+     """
+ 
+     sink = getattr(request.app.state, "product_read_audit_sink", None)
+@@ -405,6 +411,7 @@ def _write_audit(
+                 status_code=status_code,
+                 caller_client_id=caller_client_id,
+                 client_ip=client_ip,
++                request_parameter_names=_AUDIT_REQUEST_PARAMETER_NAMES,
+             )
+         )
+     except Exception:
+diff --git a/tests/integration/test_product_read_audit.py b/tests/integration/test_product_read_audit.py
+index a6c261c..0e7bc88 100644
+--- a/tests/integration/test_product_read_audit.py
++++ b/tests/integration/test_product_read_audit.py
+@@ -20,7 +20,7 @@ from _product_read_auth_doubles import (
+ )
+ 
+ from icpdf.api.app import create_app
+-from icpdf.api.audit import AuditEvent, JsonLineAuditSink
++from icpdf.api.audit import AuditEvent, JsonLineAuditSink, make_event
+ from icpdf.api.jwt_verifier import JwksFetchError, JwtTokenVerifier
+ from icpdf.api.models import IdentityStatus, ProductReadResponse
+ from icpdf.api.repository import SyntheticProductReadRepository
+@@ -73,7 +73,9 @@ def test_success_emits_minimal_audit_without_token_or_secret() -> None:
+     assert event.status_code == 200
+     assert event.caller_client_id == TEST_CLIENT_ID
+     assert event.client_ip == "testclient"
++    assert event.request_parameter_names == ("document_id",)
+     serialized = json.dumps(event.as_dict())
++    assert event.as_dict()["request_parameter_names"] == ["document_id"]
+     assert AUTH_HEADERS["Authorization"].split(" ", 1)[1] not in serialized
+     assert DOC_ID not in serialized
+     assert "uid-synthetic" not in serialized
+@@ -81,6 +83,38 @@ def test_success_emits_minimal_audit_without_token_or_secret() -> None:
+     assert "secret" not in serialized.lower()
+ 
+ 
++def test_request_parameter_metadata_is_allowlisted_names_only() -> None:
++    sink = RecordingAuditSink()
++    client = _client(sink=sink)
++    response = client.get(
++        f"/product/read/{DOC_ID}?document_id={DOC_ID}&extra=must-not-be-audited",
++        headers={"X-Untrusted-Metadata": "authorization=must-not-be-audited"},
++    )
++    assert response.status_code == 200
++    assert len(sink.events) == 1
++    event = sink.events[0]
++    assert event.request_parameter_names == ("document_id",)
++    record = event.as_dict()
++    assert record["request_parameter_names"] == ["document_id"]
++    serialized = json.dumps(record)
++    assert DOC_ID not in serialized
++    assert "must-not-be-audited" not in serialized
++    assert "X-Untrusted-Metadata" not in serialized
++    assert "Authorization" not in serialized
++    assert "secret" not in serialized.lower()
++
++
++def test_make_event_rejects_unapproved_request_parameter_names() -> None:
++    with pytest.raises(ValueError):
++        make_event(
++            correlation_id="synthetic-corr-unapproved-name",
++            outcome="success",
++            reason="read_succeeded",
++            status_code=200,
++            request_parameter_names=("document_id", "authorization"),
++        )
++
++
+ def test_invalid_token_emits_audit_without_credentials_leak() -> None:
+     sink = RecordingAuditSink()
+     client = _client(sink=sink)
+@@ -95,7 +129,10 @@ def test_invalid_token_emits_audit_without_credentials_leak() -> None:
+     assert event.status_code == 401
+     assert event.caller_client_id is None
+     assert event.client_ip == "testclient"
+-    assert OTHER_TEST_TOKEN not in json.dumps(event.as_dict())
++    assert event.as_dict()["request_parameter_names"] == ["document_id"]
++    serialized = json.dumps(event.as_dict())
++    assert OTHER_TEST_TOKEN not in serialized
++    assert DOC_ID not in serialized
+ 
+ 
+ def test_missing_credentials_and_malformed_request_emit_audit() -> None:
+@@ -113,6 +150,9 @@ def test_missing_credentials_and_malformed_request_emit_audit() -> None:
+         ("missing_credentials", 401),
+         ("invalid_request", 400),
+     ]
++    for event in sink.events:
++        assert event.as_dict()["request_parameter_names"] == ["document_id"]
++        assert DOC_ID not in json.dumps(event.as_dict())
+ 
+ 
+ def test_insufficient_scope_and_not_found_emit_audited_caller() -> None:
+@@ -128,6 +168,10 @@ def test_insufficient_scope_and_not_found_emit_audited_caller() -> None:
+     assert sink.events[0].caller_client_id == TEST_CLIENT_ID
+     assert sink.events[1].reason == "resource_not_found"
+     assert sink.events[1].caller_client_id == TEST_CLIENT_ID
++    for event in sink.events:
++        assert event.as_dict()["request_parameter_names"] == ["document_id"]
++        assert "doc-does-not-exist-synthetic" not in json.dumps(event.as_dict())
++        assert DOC_ID not in json.dumps(event.as_dict())
+ 
+ 
+ def test_audit_sink_failure_blocks_successful_read_and_logs_sanitized_error(
+@@ -181,16 +225,16 @@ def test_json_line_sink_writes_structured_line(tmp_path: Path) -> None:
+     assert record["status_code"] == 200
+     assert record["caller_client_id"] == TEST_CLIENT_ID
+     assert record["client_ip"] == "testclient"
++    assert record["request_parameter_names"] == ["document_id"]
+     assert "authorization" not in lines[0].lower()
+     assert "synthetic-test-token" not in lines[0]
++    assert DOC_ID not in lines[0]
+ 
+ 
+ def test_json_line_sink_flushes_and_fsyncs_each_record(
+     tmp_path: Path,
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+-    from icpdf.api.audit import make_event
+-
+     path = tmp_path / "audit.jsonl"
+     fsync_calls: list[int] = []
+     monkeypatch.setattr("icpdf.api.audit.os.fsync", lambda fd: fsync_calls.append(fd))
+diff --git a/tests/integration/test_product_read_wp03_local_e2e.py b/tests/integration/test_product_read_wp03_local_e2e.py
+index f98ebcb..b26d506 100644
+--- a/tests/integration/test_product_read_wp03_local_e2e.py
++++ b/tests/integration/test_product_read_wp03_local_e2e.py
+@@ -16,6 +16,12 @@ def test_wp03_local_e2e_runner_all_checks_pass(tmp_path: Path) -> None:
+     assert summary["all_pass"] is True
+     assert summary["primary_jwks_fetch_count"] == 1
+     assert summary["primary_audit_records"] == 12
++    assert (
++        summary["primary_audit_schema_and_secret_check"][
++            "request_parameter_names_fixed_on_all_records"
++        ]
++        is True
++    )
+     assert all(item["pass"] for item in summary["http_scenarios"])
+     assert all(item["pass"] for item in summary["boundary_scenarios"])
+     assert all(item["pass"] for item in summary["jwks_policy_checks"])
+diff --git a/tools/wp03_local_e2e.py b/tools/wp03_local_e2e.py
+index 443130d..3409ecd 100644
+--- a/tools/wp03_local_e2e.py
++++ b/tools/wp03_local_e2e.py
+@@ -88,7 +88,9 @@ ALLOWED_AUDIT_KEYS = {
+     "timestamp",
+     "caller_client_id",
+     "client_ip",
++    "request_parameter_names",
+ }
++EXPECTED_REQUEST_PARAMETER_NAMES = ["document_id"]
+ SYNTHETIC_CLIENT_ID = "synthetic-client-01"
+ 
+ 
+@@ -429,6 +431,7 @@ def _audit_snapshot(event: dict[str, Any] | None) -> dict[str, Any] | None:
+         "status_code": event.get("status_code"),
+         "caller_client_id": event.get("caller_client_id"),
+         "client_ip": event.get("client_ip"),
++        "request_parameter_names": event.get("request_parameter_names"),
+         "has_correlation_id": bool(event.get("correlation_id")),
+         "has_timestamp": bool(event.get("timestamp")),
+     }
+@@ -455,6 +458,8 @@ def _check_audit_event(
+         return False
+     if event.get("client_ip") != "127.0.0.1":
+         return False
++    if event.get("request_parameter_names") != EXPECTED_REQUEST_PARAMETER_NAMES:
++        return False
+     if caller is None:
+         if "caller_client_id" in event:
+             return False
+@@ -1386,9 +1391,16 @@ def run(output_dir: Path) -> dict[str, Any]:
+                 and isinstance(e.get("timestamp"), str)
+                 for e in audit_entries
+             )
++            request_parameter_names_all_ok = all(
++                e.get("request_parameter_names") == EXPECTED_REQUEST_PARAMETER_NAMES
++                for e in audit_entries
++            )
+             audit_text = primary_audit.read_text(encoding="utf-8")
+             audit_no_secrets = _no_secrets(audit_text, secrets)
+             assert audit_all_ok and audit_no_secrets, "audit schema/secret check failed"
++            assert request_parameter_names_all_ok, (
++                "audit request_parameter_names metadata check failed"
++            )
+             (output_dir / "wp03_primary_audit.jsonl").write_text(
+                 audit_text, encoding="utf-8"
+             )
+@@ -1438,6 +1450,7 @@ def run(output_dir: Path) -> dict[str, Any]:
+             "allowed_keys_only": audit_all_ok,
+             "no_secret_values": audit_no_secrets,
+             "client_ip_present_on_all_records": True,
++            "request_parameter_names_fixed_on_all_records": request_parameter_names_all_ok,
+         },
+         "all_pass": all_pass,
+     }

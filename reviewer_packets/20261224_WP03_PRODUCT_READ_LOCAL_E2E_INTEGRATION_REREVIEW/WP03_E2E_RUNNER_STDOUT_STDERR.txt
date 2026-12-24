@@ -1,0 +1,15 @@
+command: D:\Program Files (x86)\python\python.exe tools/wp03_local_e2e.py --output-dir runtime_evidence
+cwd: C:\Users\Administrator\AppData\Local\Temp\wp03-review-checkout-27e7227
+exit_code: 0
+--- stdout ---
+WP-03 local synthetic E2E integration summary
+generated_at_utc=2026-12-24T07:16:14.457088Z
+all_pass=True
+http_scenarios=14/14
+boundary_scenarios=2/2
+jwks_policy_checks=11/11
+primary_jwks_fetch_count=1
+primary_audit_records=12
+
+--- stderr ---
+

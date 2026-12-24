@@ -1,0 +1,31 @@
+TEST RUN: all product.read tests including WP-03 local E2E regression
+generated_at_utc: 2026-12-24T07:15:35.724667Z
+cwd: C:\Users\Administrator\AppData\Local\Temp\wp03-review-checkout-27e7227 (clean detached worktree; HEAD=27e7227ac61a5beb0c6adf73d9284690f4235766)
+command: D:\Program Files (x86)\python\python.exe -m pytest -o addopts= tests/unit/test_product_read_jwt_verifier.py tests/unit/test_product_read_config.py tests/integration/test_product_read_audit.py tests/integration/test_product_read_postgres_repository.py tests/integration/test_product_read_postgres_e2e.py tests/integration/test_product_read_api_contract.py tests/integration/test_product_read_auth_contract.py tests/integration/test_product_read_internal_error_path.py tests/integration/test_product_read_output_boundary.py tests/integration/test_product_read_r2_followup.py tests/integration/test_product_read_request_validation.py tests/integration/test_product_read_wp03_local_e2e.py tests/unit/test_product_read_error_model.py tests/unit/test_product_read_model_immutability.py tests/unit/test_product_read_repository.py -q
+exit_code: 0
+--- stdout ---
+........................................................................ [ 23%]
+........................................................................ [ 46%]
+........................................................................ [ 69%]
+........................................................................ [ 92%]
+........................                                                 [100%]
+============================== warnings summary ===============================
+D:\Program Files (x86)\python\Lib\site-packages\fastapi\testclient.py:1
+  D:\Program Files (x86)\python\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/integration/test_product_read_r2_followup.py::test_f1_nested_model_construct_enum_in_dict_is_blocked[debug-off]
+tests/integration/test_product_read_r2_followup.py::test_f1_nested_model_construct_enum_in_dict_is_blocked[debug-on]
+tests/integration/test_product_read_r2_followup.py::test_f2_nested_object_setattr_enum_in_dict_is_blocked[debug-off]
+tests/integration/test_product_read_r2_followup.py::test_f2_nested_object_setattr_enum_in_dict_is_blocked[debug-on]
+tests/integration/test_product_read_r2_followup.py::test_f5_nested_dict_with_illegal_model_is_blocked[debug-off]
+tests/integration/test_product_read_r2_followup.py::test_f5_nested_dict_with_illegal_model_is_blocked[debug-on]
+tests/integration/test_product_read_r2_followup.py::test_f6_model_payload_with_illegal_nested_model_is_blocked[debug-off]
+tests/integration/test_product_read_r2_followup.py::test_f6_model_payload_with_illegal_nested_model_is_blocked[debug-on]
+  D:\Program Files (x86)\python\Lib\site-packages\pydantic\main.py:520: UserWarning: Pydantic serializer warnings:
+    PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='brand_status', input_value='ALIEN', input_type=str])
+    return self.__pydantic_serializer__.to_python(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+312 passed, 9 warnings in 50.67s
+

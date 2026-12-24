@@ -1,0 +1,71 @@
+WP-03 CORRECTION BASELINE AND COMMIT EVIDENCE
+generated_at_utc: 2026-12-24T07:15:35.724667Z
+repository_url: https://codeup.aliyun.com/5f0af04d5fd102f22f6b747c/icpdf-extractor.git
+local_checkout: E:\workspace\icpdf-extractor
+clean_test_worktree: C:\Users\Administrator\AppData\Local\Temp\wp03-review-checkout-27e7227 (detached at 27e7227ac61a5beb0c6adf73d9284690f4235766)
+wp03_baseline_commit: 1bdefc67e72ce52889e7fdfc13b8022228887620
+wp03_previous_implementation_commit: f85ec7a54a294a6de08e8af6c23a0665c579aaaf
+wp03_correction_commit: 27e7227ac61a5beb0c6adf73d9284690f4235766
+remote_branch_head_at_generation: 1bdefc67e72ce52889e7fdfc13b8022228887620	refs/heads/feat/product-read-wp02-20261224
+remote_baseline_contains_1bdefc6: True
+--- local branch ---
+feat/product-read-wp02-20261224
+--- local HEAD ---
+27e7227ac61a5beb0c6adf73d9284690f4235766
+--- correction commit parent ---
+f85ec7a54a294a6de08e8af6c23a0665c579aaaf
+--- previous implementation parent ---
+1bdefc67e72ce52889e7fdfc13b8022228887620
+--- correction commit tree ---
+ebff3ccf07568b3b3aeeb4d5e19b8593d25a2bb6
+--- correction commit show --no-patch ---
+commit 27e7227ac61a5beb0c6adf73d9284690f4235766
+Author:     esan <esan.wu@gmail.com>
+AuthorDate: Thu Dec 24 15:15:01 2026 +0800
+Commit:     esan <esan.wu@gmail.com>
+CommitDate: Thu Dec 24 15:15:01 2026 +0800
+
+    fix(api): emit allow-listed D-15 request parameter names in audit
+--- git diff --stat correction previous..correction ---
+ docs/WP02_PRODUCT_READ_LOCAL_IMPLEMENTATION.md     |  2 +-
+ docs/WP03_PRODUCT_READ_LOCAL_E2E.md                |  2 +-
+ src/icpdf/api/audit.py                             | 24 ++++++++--
+ src/icpdf/api/handlers.py                          | 17 ++++---
+ tests/integration/test_product_read_audit.py       | 52 ++++++++++++++++++++--
+ .../test_product_read_wp03_local_e2e.py            |  6 +++
+ tools/wp03_local_e2e.py                            | 13 ++++++
+ 7 files changed, 102 insertions(+), 14 deletions(-)
+--- correction changed files previous..correction ---
+docs/WP02_PRODUCT_READ_LOCAL_IMPLEMENTATION.md
+docs/WP03_PRODUCT_READ_LOCAL_E2E.md
+src/icpdf/api/audit.py
+src/icpdf/api/handlers.py
+tests/integration/test_product_read_audit.py
+tests/integration/test_product_read_wp03_local_e2e.py
+tools/wp03_local_e2e.py
+--- git diff --stat cumulative baseline..correction ---
+ docs/WP02_PRODUCT_READ_LOCAL_IMPLEMENTATION.md     |    2 +-
+ docs/WP03_PRODUCT_READ_LOCAL_E2E.md                |   40 +
+ src/icpdf/api/audit.py                             |   31 +-
+ src/icpdf/api/handlers.py                          |   19 +-
+ tests/integration/test_product_read_audit.py       |   94 +-
+ .../test_product_read_wp03_local_e2e.py            |   30 +
+ tools/wp03_local_e2e.py                            | 1496 ++++++++++++++++++++
+ 7 files changed, 1700 insertions(+), 12 deletions(-)
+--- cumulative changed files baseline..correction ---
+docs/WP02_PRODUCT_READ_LOCAL_IMPLEMENTATION.md
+docs/WP03_PRODUCT_READ_LOCAL_E2E.md
+src/icpdf/api/audit.py
+src/icpdf/api/handlers.py
+tests/integration/test_product_read_audit.py
+tests/integration/test_product_read_wp03_local_e2e.py
+tools/wp03_local_e2e.py
+--- git status --short (all local uncommitted files excluded from commits) ---
+ M tests/integration/test_product_read_request_validation.py
+?? aq_product_read_review.patch
+?? reviewer/p0_2_dc_decision_20261125/review_verdicts/iq01_independent_review/
+--- check parent of correction equals previous WP-03 commit ---
+f85ec7a54a294a6de08e8af6c23a0665c579aaaf == f85ec7a54a294a6de08e8af6c23a0665c579aaaf
+--- check parent of previous WP-03 commit equals authorized baseline ---
+1bdefc67e72ce52889e7fdfc13b8022228887620 == 1bdefc67e72ce52889e7fdfc13b8022228887620
+
