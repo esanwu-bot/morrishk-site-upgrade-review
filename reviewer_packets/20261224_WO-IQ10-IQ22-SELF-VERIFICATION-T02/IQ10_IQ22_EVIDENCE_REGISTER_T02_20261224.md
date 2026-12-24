@@ -118,13 +118,19 @@ REVIEW_COPY_ROOT = reviewer_packets/20261224_IQ10_IQ22_EVIDENCE_REVIEW/
 LOCAL_PROTECTION = ACL_RESTRICTED (current account + SYSTEM) + EFS_ENABLED (AES-256)
 VOLUME_ENCRYPTION = BITLOCKER_OFF (no TPM; directory-level EFS used)
 CLOUD_SYNC_OR_SHARE = NONE_DETECTED (no active sync process/service; no SMB share covering E:)
+IQ10-01 = OWNER_SELF_REPORTED (not evidence-verified; subdomain DNS config NOT_VERIFIED)
+IQ10-01_EVIDENCE = EVIDENCE_MISSING
+T02_EXECUTION_STATUS = PAUSED_BY_OWNER (2026-12-24; priority shifted to WP-02 implementation authorization)
 RAW_EVIDENCE_RECORDS = 0
 REVIEW_COPY_RECORDS = 0
 EVIDENCE_RECORDS = 0
 EVIDENCE_VERIFIED = 0
-EVIDENCE_MISSING = NOT_ASSESSED (14 items pending self-verification)
+EVIDENCE_MISSING = NOT_ASSESSED (remaining items pending self-verification)
 OPS_SECURITY_CONFIRMED = 0 / 14
 PENDING_CONFIRMATION = 14
 ```
+
+- **IQ10-01（Owner 自述，非独立核验）：** `0668xgwl.com` 由 `wuxiaoxian` 在阿里云注册；DNS 解析由 `wuxiaoxian` 登录阿里云平台自行管理。尚未实际核实子域解析配置，不记为已完成，原始证据状态 `EVIDENCE_MISSING`。
+- **T02 执行状态：** Owner 决定暂停逐项证据收集，优先转向 WP-02 `product.read` 真实可运行实现与实施授权范围确认；恢复时间由 Owner 另行指示，暂停不改变 14 项 `PENDING_CONFIRMATION` 与 IQ-10 / IQ-22 `OPEN` 状态。
 
 > 本表当前为空白模板。T02 已获 Owner 接受（`OWNER_ACCEPTED`，基线 `c3b53b0`），两层证据存放规则已明确；待 `wuxiaoxian` 本人收集并提交证据后，由执行侧据实登记，并提交独立 Reviewer 只读复核。
