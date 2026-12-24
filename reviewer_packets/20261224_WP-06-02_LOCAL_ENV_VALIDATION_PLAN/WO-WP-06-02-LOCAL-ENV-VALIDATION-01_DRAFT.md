@@ -32,10 +32,11 @@
 ### 0.2 草案修订记录
 
 - **V0（审核提交 `04a720fc3b0ababaef22a76ceaaf7f8f0e19d4d7`，分支 `review/20261224-wp-06-02-verification-plan`）**：原始规划草案，SHA-256 为 `6e3aaddd15c8c063212058399cefd75705cf1f98ce7e512c9d32512cf018247c`。Reviewer 对该固定提交给出只读复核 `NEEDS_CHANGES`（Reviewer 披露：已核对工单 blob SHA-1 为 `4df058705f8f7e7b1c2bfb0047345b3ee07bd259` 并读取清单值，但未独立重算原始字节 SHA-256）。V0 工单状态保持 `PROPOSED_NOT_APPROVED`。
-- **V1（本修订版）**：针对 Reviewer V0 `NEEDS_CHANGES` 的三项意见修订如下，工单状态继续保持 `PROPOSED_NOT_APPROVED` 不变：
+- **V1（审核提交 `3ea8bb436ba29bdc26299f122a805480104da769`，SHA-256 `7ac34fc428ea4492a72d160ab270459bf3e26c515c5c70772206fad9663760d8`）**：针对 Reviewer V0 `NEEDS_CHANGES` 的三项意见修订如下，工单状态继续保持 `PROPOSED_NOT_APPROVED` 不变（Reviewer 对该提交复核结论：三项意见实质闭环、SHA-256 独立重算一致，仅 TI-03 计数文字有误给出 `NEEDS_CHANGES`）：
   1. **CF-03**：采纳 Reviewer 简化建议，L1 拒绝验证阶段改为调用 `append_pre()`、`append_terminal()`、`acquire_leadership()` 时**均不传 `now` 参数**（直接使用默认系统时钟），并明确先保证 L2 提交的 `PRE` 尚未闭合（避免 `append_terminal` 先触发已闭合预检 `ClosureConflictError`），断言旧 leader 抛 `NotLeaderError` 且无新增事件或对象。事实核对备注：经核对 `a250c59` 提交 `src/icpdf/api/audit_store/acc.py` 源码，`append_pre` 第 367 行与 `append_terminal` 第 410 行均已声明 `now: float | None = None` 形参，原写法在运行时不会触发 `TypeError`；本次改为不传 `now` 是为了消除时钟参数歧义、简化证据链，L2 接管后 `acc_state.leader_id` 已变为 L2，旧实例 L1 在 `_ensure_leader` 的身份比较中即被拒绝。
   2. **TI-03**：新增 `object_sha256` 独立克隆单列篡改子用例（只改 `events.object_sha256` 为另一合法 64 位十六进制值，对象文件与其它列不动），并补齐 `event_id`、`payload_hash` 单列子用例与 `seq` 主键特殊说明，使单列篡改覆盖与 `_record` 13 个键形成完整对应映射表。
   3. **VG-3 与 INV-5 措辞统一**：VG-3 总体通过条件改为“所有篡改均须满足对应用例规定的硬性检出标准；对于代码不保证单条读取拒绝的场景，按用例明确列出的观测项披露，不得将局部读取成功解释为全局完整性通过”，并在 `INV-5` 注明针对数据库行仍存在但校验失败的事件（`TI-02c` 整行删除等例外场景按对应用例硬断言与观测项执行），同时按 `acc.py` 第 1446–1479 行核实并写准 `TI-02c` 删行后 `get_event(k)` 返回 `None`、`list_events()` 返回剩余行列表的具体表现。
+- **V1.1（本修订版）**：仅修正 TI-03 逻辑子用例计数文字——13 个 `_record` 键各 1 个子用例，`commit_seq` 拆分 A/B 仅额外增加 1 个，合计 **14 个逻辑子用例**（`seq` 特殊子用例 1 个 + 其余普通子用例 **13 个**），不新增任何测试项或改变范围。其余正文、授权与治理边界保持与 V1 一致，工单状态仍为 `PROPOSED_NOT_APPROVED`。
 
 ---
 
@@ -460,9 +461,9 @@
   - 除 `seq` 主键特殊子用例外的所有 SQL 更新成功落库的单列篡改子用例（**含 `object_sha256`、`status`、两种 `commit_seq` 及全部其它元数据列**）：`read_verify().ok` 全部为 `False`（`object_integrity_errors`、`manifest_integrity_errors`、`closure_integrity_errors` 至少一组非空）；`get_event(k)` 全部抛 `AuditIntegrityError`；`list_events()` 全部抛 `AuditIntegrityError`。
   - `seq` 主键子用例满足其专用硬断言（`read_verify().ok is False`、`get_event(k_new)` 与 `list_events()` 抛 `AuditIntegrityError`），`get_event(k) is None` 作为局部读取观测项披露。
   - 若某候选篡改值因 SQLite `NOT NULL`/`CHECK`/`UNIQUE` 约束导致 `UPDATE` 语句本身失败，记录该约束拦截事实并另选不违反约束的不同值完成逻辑篡改验证（不允许用“SQL 写不进去”跳过逻辑交叉校验测试，须确保至少该列逻辑篡改确实写入后仍被检出）。
-  - 下列映射关系须全部在 `TI03_MATRIX.csv` 中逐行可查（共 13 个 `_record` 键、15 个逻辑子用例）：`seq`→`seq` 特殊子用例；`event_id`→`event_id`；`event_type`→`event_type`；`status`→`status`；`original_pre_seq`→`original_pre_seq`；`terminal_status`→`terminal_status`；`closure_type`→`closure_type`；`payload_hash`→`payload_hash`；`object_key`→`object_key`；`object_sha256`→`object_sha256`；`created_at`→`created_at`；`retention_until`→`retention_until`；`commit_seq`→子情形 A/B 两行。
+  - 下列映射关系须全部在 `TI03_MATRIX.csv` 中逐行可查（共 13 个 `_record` 键、14 个逻辑子用例，即 `seq` 特殊子用例 1 个 + 其余 12 个单列子用例 + `commit_seq` 子情形 A/B 2 个 = 14 项）：`seq`→`seq` 特殊子用例；`event_id`→`event_id`；`event_type`→`event_type`；`status`→`status`；`original_pre_seq`→`original_pre_seq`；`terminal_status`→`terminal_status`；`closure_type`→`closure_type`；`payload_hash`→`payload_hash`；`object_key`→`object_key`；`object_sha256`→`object_sha256`；`created_at`→`created_at`；`retention_until`→`retention_until`；`commit_seq`→子情形 A/B 两行。
 - **证据要求**：参数化子用例清单表 `TI03_MATRIX.csv`（含 `_record` 键名、对应 SQL 列名、原值哈希/类型、篡改目标值、UPDATE 是否落库成功、UPDATE 前后 `events` 其它列与对象目录哈希未变的对照证明、命中的错误列表归属、三类 API 调用结果）；`object_sha256` 子用例单独保存目标 64 位 hex 值、对象文件 SHA-256 前后不变证明及 `read_verify()` 完整错误清单；`get_event(k)`（或 `get_event(k_new)`）异常文本；正常库 13 键集合精确比对结果；汇总 CSV 的 SHA-256。
-- **验收标准**：上述 15 个逻辑子用例（覆盖全部 13 个 `_record` 键）100% 满足各自规定的硬断言——除 `seq` 主键特殊子用例按专用断言通过外，其余 14 个逻辑子用例（含 `object_sha256` 独立子用例）均满足 `read_verify().ok is False` 且 `get_event(k)`/`list_events()` 均抛 `AuditIntegrityError`；`seq` 子用例不得把 `get_event(k) is None` 单独计为检出通过；正常 `_record` 键集合精确匹配 13 键且无 `idempotency_key`；零失败零豁免。
+- **验收标准**：上述 14 个逻辑子用例（覆盖全部 13 个 `_record` 键）100% 满足各自规定的硬断言——`seq` 主键特殊子用例（1 个）按专用断言通过，其余 13 个逻辑子用例（含 `object_sha256` 独立子用例）均满足 `read_verify().ok is False` 且 `get_event(k)`/`list_events()` 均抛 `AuditIntegrityError`；`seq` 子用例不得把 `get_event(k) is None` 单独计为检出通过；正常 `_record` 键集合精确匹配 13 键且无 `idempotency_key`；零失败零豁免。
 
 #### TI-04：`closures` 表与 `pending_manifest` 事务日志（`manifest_body`）篡改
 
