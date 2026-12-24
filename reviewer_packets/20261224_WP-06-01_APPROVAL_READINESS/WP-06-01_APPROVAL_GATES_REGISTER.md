@@ -2,10 +2,11 @@
 
 - **工单编号：** `WO-WP-06-01-APPROVAL-READINESS`
 - **日期：** 2026-12-24
-- **修订轮次：** R1（响应目标提交 `12f094d5d363b316f9f205c9a67fc9ca71bbf5a2` 的 R1-01、R1-02 修订指令）
+- **修订轮次：** R2（状态同步；R1 内容修订已由独立 Reviewer 复核，复核对象 `0997f49965afbc08ba3aec998a874d3c08122398`，父提交 `12f094d5d363b316f9f205c9a67fc9ca71bbf5a2`）
+- **R1 独立复核结论：** `PASS_WITH_DISCLOSURE`（R1-01、R1-02 PASS；`AP-03d`～`AP-03g` 文档设计复核 `PASS_WITH_DISCLOSURE`，仅限文档设计）
 - **固定技术方案：** `WP-06-01 Independent Audit Storage Technical Plan v1.3`
 - **固定 commit：** `d5347d331ade79a0b28475ba07edf1b57a43b35a`
-- **当前状态：** `APPROVAL_READINESS: CHANGES_REQUIRED`（R1 修订已提交，等待独立 Reviewer 复核）；`WP-06-01: NOT_APPROVED`；`OWNER_RESOURCE_APPROVAL: NOT_GRANTED`；`EXTERNAL_RESOURCE_PROVISIONING: NOT_AUTHORIZED`；`OWNER_IMPLEMENTATION_AUTHORIZATION: NOT_GRANTED`
+- **当前状态：** `APPROVAL_READINESS: READY_FOR_OWNER_REVIEW`（R2 状态同步完成）；`WP-06-01: NOT_APPROVED`；`OWNER_RESOURCE_APPROVAL: NOT_GRANTED`；`EXTERNAL_RESOURCE_PROVISIONING: NOT_AUTHORIZED`；`OWNER_IMPLEMENTATION_AUTHORIZATION: NOT_GRANTED`
 - **门槛类别：**
   - `A`：正式批准前必须关闭；
   - `B`：可由 Owner 明确接受风险后批准；
@@ -21,14 +22,14 @@
 |---|---|---|---|---|---|---|---|---|---|---|
 | `AP-01` | A | 固定技术方案身份、字节/SHA-256、提交父链或交付完整性不一致 | 无法确认批准对象；可能批准错误版本 | 独立复核三份文件字节/哈希/UTF-8/提交范围通过；Owner 文档交付接受已登记 | 无（对固定 commit `d5347d3…`） | 保留固定 commit 与清单；任何变更须新 commit/新复核 | 执行方 + 独立 Reviewer | 是 | 否 | `CLOSED / PASS` |
 | `AP-02` | A | 未取得独立文档复核结论或未接受披露 | 无法证明设计完整、披露充分 | Reviewer `PASS_WITH_DISCLOSURE`；Owner 文档交付接受（2026-12-24） | 无 | 以固定 commit 的复核结论与接受记录为准 | Owner + Reviewer | 是 | 否 | `CLOSED / ACCEPTED` |
-| `AP-03a` | A | R-01 终态竞争、失败占号及恢复闭环存在未解设计矛盾 | 无法形成单一闭合仲裁或恢复闭环 | v1.3 §6.2.4、§7.2、§8；前轮独立 Reviewer 对 R-01 设计复核结论为通过（仅文档设计） | 运行验证未执行（另列 RT-01～RT-11；R-01 对应 `V-06-06-02`） | 保留独立复核结论作为文档设计依据；运行行为只能通过后续 `V-06-06-02` 关闭，不得标为运行 `PASS` | 执行方 + 独立 Reviewer | 是 | 否 | `CLOSED / DESIGN_REVIEWED（REVIEW_CONCLUSION_PASS，仅设计）` |
-| `AP-03b` | A | R-02 单飞行 INTENT 与序号分配存在未解设计矛盾 | 并发预留或失败占号可能破坏唯一提交协议 | v1.3 §6.2.3、§6.2.4、§6.2.6；前轮独立 Reviewer 对 R-02 单飞行设计复核结论为通过（仅文档设计） | 运行验证未执行（`V-06-06-01`、`V-06-06-04`） | 保留独立复核结论作为文档设计依据；运行行为由后续验证关闭 | 执行方 + 独立 Reviewer | 是 | 否 | `CLOSED / DESIGN_REVIEWED（REVIEW_CONCLUSION_PASS，仅设计）` |
-| `AP-03c` | A | R-02 提交清单物化屏障存在未解设计矛盾 | 提交链可能引用未物化/未校验清单，破坏顺序与可恢复性 | v1.3 §6.2.3、§6.2.7、§6.3；v1.3 独立 Reviewer 对清单顺序物化屏障设计复核结论为通过（仅文档设计） | 运行验证未执行（`V-06-06-05`） | 保留独立复核结论作为文档设计依据；物化屏障运行行为由 `V-06-06-05` 关闭 | 执行方 + 独立 Reviewer | 是 | 否 | `CLOSED / DESIGN_REVIEWED（REVIEW_CONCLUSION_PASS，仅设计）` |
-| `AP-03d` | A | T1/T1-M 完整事务边界、重复执行与故障恢复未获独立复核；仅清单物化顺序部分随 AP-03c 复核 | 事务/恢复边界可能存在未识别缺口 | v1.3 §6.2.7、§7.3 有文档规则；无本轮 Reviewer 对完整事务边界与故障恢复的明确复核结论 | 独立 Reviewer 明确复核结论；`V-06-06-04`、`V-06-06-05`、`V-06-02-02` 运行证据 | 由独立 Reviewer 对 T1/T1-M 完整事务边界、重复执行与故障恢复明确复核；运行验证按 RT 门槛执行 | 执行方 + 独立 Reviewer | 是 | 否 | `OPEN / DESIGN_DOCUMENTED / NOT_INDEPENDENTLY_REVIEWED` |
-| `AP-03e` | A | Leader fencing 与接管仅见文档设计，本轮独立 Reviewer 是否实际复核无明确证据 | 双 leader 或接管顺序错误可能导致提交分叉；但当前不能推定已复核或已运行通过 | v1.3 §6.2.1、§6.2.6、§7.3；无本轮 Reviewer 已复核该项目的明确证据 | 独立 Reviewer 明确复核意见；实际双实例/切换证据（`V-06-06-04`、`V-06-02-01`） | 提交独立 Reviewer 明确复核；运行验证按 RT-09 执行；复核前不得标 `DESIGN_REVIEWED` 或 `PASS` | 执行方 + 独立 Reviewer | 是 | 否 | `OPEN / DESIGN_DOCUMENTED / NOT_INDEPENDENTLY_REVIEWED` |
-| `AP-03f` | A | 快照隔离与高水位一致性仅见文档设计，本轮独立 Reviewer 是否实际复核无明确证据 | 快照可能漏记/重复/越界；但当前不能推定已复核或已运行通过 | v1.3 §6.3、§6.4；无本轮 Reviewer 已复核该项目的明确证据 | 独立 Reviewer 明确复核意见；持续写入/快照测试证据（`V-06-06-01`） | 提交独立 Reviewer 明确复核；运行验证按 RT-07 执行；复核前不得标 `DESIGN_REVIEWED` 或 `PASS` | 执行方 + 独立 Reviewer | 是 | 否 | `OPEN / DESIGN_DOCUMENTED / NOT_INDEPENDENTLY_REVIEWED` |
-| `AP-03g` | A | Fail-closed 语义仅见文档设计，本轮独立 Reviewer 是否实际复核无明确证据 | 不可用/冲突/恢复异常时可能产生无审计副作用或绕过；但当前不能推定已复核或已运行通过 | v1.3 §7.3；无本轮 Reviewer 已复核该项目的明确证据 | 独立 Reviewer 明确复核意见；故障注入证据（`V-06-02-02`、`V-06-06-03`、`V-06-06-05`） | 提交独立 Reviewer 明确复核；运行验证按 RT-05 执行；复核前不得标 `DESIGN_REVIEWED` 或 `PASS` | 执行方 + 独立 Reviewer | 是 | 否 | `OPEN / DESIGN_DOCUMENTED / NOT_INDEPENDENTLY_REVIEWED` |
-| `AP-04` | A | 业务审计与日志归档保留期未形成 Owner/合规正式政策（`TBD-04`；草案 180 天非已批准政策） | 容量、费用、合规基线和验收标准不确定；未在正式批准决定中关闭 `AP-04` 则正式批准条件不满足 | 方案 §11.2 仅有草案基线 180 天及公式 | 正式书面保留期政策/合规依据 | **Owner 必须在正式技术方案批准决定中明确选择正式保留期政策，并在同一决定中登记关闭 `AP-04`**（含业务审计与日志归档保留期、合规依据、变更审批限制）；若未确定，不得选择选项 A，只能选择选项 B 且保持 `WP-06-01: NOT_APPROVED`；不得将 `AP-04` 留作选项 A 下后续未关闭门槛 | Owner + 合规/审计负责人 | 是 | 是 | `OPEN / PENDING_OWNER_DECISION` |
+| `AP-03a` | A | R-01 终态竞争、失败占号及恢复闭环存在未解设计矛盾 | 无法形成单一闭合仲裁或恢复闭环 | v1.3 §6.2.4、§7.2、§8；前轮独立 Reviewer 对 R-01 设计复核结论为通过（仅文档设计） | 运行验证未执行（另列 RT-01～RT-11；R-01 对应 `V-06-06-02`） | 保留独立复核结论作为文档设计依据；运行行为只能通过后续 `V-06-06-02` 关闭，不得标为运行 `PASS` | 执行方 + 独立 Reviewer | 是 | 否 | `CLOSED / DESIGN_REVIEWED / PASS（仅文档设计）` |
+| `AP-03b` | A | R-02 单飞行 INTENT 与序号分配存在未解设计矛盾 | 并发预留或失败占号可能破坏唯一提交协议 | v1.3 §6.2.3、§6.2.4、§6.2.6；前轮独立 Reviewer 对 R-02 单飞行设计复核结论为通过（仅文档设计） | 运行验证未执行（`V-06-06-01`、`V-06-06-04`） | 保留独立复核结论作为文档设计依据；运行行为由后续验证关闭 | 执行方 + 独立 Reviewer | 是 | 否 | `CLOSED / DESIGN_REVIEWED / PASS（仅文档设计）` |
+| `AP-03c` | A | R-02 提交清单物化屏障存在未解设计矛盾 | 提交链可能引用未物化/未校验清单，破坏顺序与可恢复性 | v1.3 §6.2.3、§6.2.7、§6.3；v1.3 独立 Reviewer 对清单顺序物化屏障设计复核结论为通过（仅文档设计） | 运行验证未执行（`V-06-06-05`） | 保留独立复核结论作为文档设计依据；物化屏障运行行为由 `V-06-06-05` 关闭 | 执行方 + 独立 Reviewer | 是 | 否 | `CLOSED / DESIGN_REVIEWED / PASS（仅文档设计）` |
+| `AP-03d` | A | T1/T1-M 完整事务边界、重复执行与故障恢复的文档设计已复核，但实际事务存储/对象存储能力未验证 | 若实际能力不足，事务/恢复边界可能在实施中不成立 | v1.3 §6.2.7、§7.3；R1 独立复核（commit `0997f49…`）对 `AP-03d` 文档设计结论 `PASS_WITH_DISCLOSURE` | 实际事务存储与对象存储能力；`V-06-06-04`、`V-06-06-05`、`V-06-02-02` 运行证据未执行 | 文档设计门槛已关闭（仅文档设计）；实施后按 RT 门槛执行验证，不得以文档复核替代运行验证 | 执行方 + 独立 Reviewer | 是 | 否 | `CLOSED / DESIGN_REVIEWED / PASS_WITH_DISCLOSURE（仅文档设计）` |
+| `AP-03e` | A | Leader fencing 与接管文档设计已复核，但 token 获取、租约及底层事务服务真实保证未验证 | 双 leader/接管顺序错误风险仍须靠实施设计与运行验证约束 | v1.3 §6.2.1、§6.2.6、§7.3；R1 独立复核（commit `0997f49…`）对 `AP-03e` 文档设计结论 `PASS_WITH_DISCLOSURE` | token 获取/租约/底层事务服务保证；双实例切换证据（`V-06-06-04`、`V-06-02-01`）未执行 | 文档设计门槛已关闭（仅文档设计）；实施设计与运行验证按 RT-09 等执行 | 执行方 + 独立 Reviewer | 是 | 否 | `CLOSED / DESIGN_REVIEWED / PASS_WITH_DISCLOSURE（仅文档设计）` |
+| `AP-03f` | A | 快照隔离与高水位文档设计已复核，但实际 ACC 快照语义及对象版本读取一致性未验证 | 快照漏记/重复/越界风险仍须靠运行验证约束 | v1.3 §6.3、§6.4；R1 独立复核（commit `0997f49…`）对 `AP-03f` 文档设计结论 `PASS_WITH_DISCLOSURE` | 实际 ACC 快照语义、对象版本读取一致性；持续写入/快照测试（`V-06-06-01`）未执行 | 文档设计门槛已关闭（仅文档设计）；运行验证按 RT-07 执行 | 执行方 + 独立 Reviewer | 是 | 否 | `CLOSED / DESIGN_REVIEWED / PASS_WITH_DISCLOSURE（仅文档设计）` |
+| `AP-03g` | A | Fail-closed 语义文档设计已复核，但实际故障注入尚未执行 | 不可用/冲突/恢复异常时的实际阻断行为仍未知 | v1.3 §7.3；R1 独立复核（commit `0997f49…`）对 `AP-03g` 文档设计结论 `PASS_WITH_DISCLOSURE` | 实际故障注入证据（`V-06-02-02`、`V-06-06-03`、`V-06-06-05`）未执行 | 文档设计门槛已关闭（仅文档设计）；运行验证按 RT-05 等执行 | 执行方 + 独立 Reviewer | 是 | 否 | `CLOSED / DESIGN_REVIEWED / PASS_WITH_DISCLOSURE（仅文档设计）` |
+| `AP-04` | A | 业务审计与日志归档保留期未形成 Owner/合规正式政策（`TBD-04`；草案 180 天非已批准政策） | 容量、费用、合规基线和验收标准不确定；未在正式批准决定中关闭 `AP-04` 则正式批准条件不满足 | 方案 §11.2 仅有草案基线 180 天及公式 | 正式书面保留期政策，以及合规/审计责任方的书面依据或确认 | **Owner 必须在正式技术方案批准决定中明确选择正式保留期政策，并在同一决定中登记关闭 `AP-04`**（含业务审计与日志归档保留期、合规依据、变更审批限制）；**须有合规/审计责任方的书面依据或确认，不能仅凭未说明依据的天数自动认定合规**；若未确定或缺少书面依据，不得选择选项 A，只能选择选项 B 且保持 `WP-06-01: NOT_APPROVED`；不得将 `AP-04` 留作选项 A 下后续未关闭门槛 | Owner + 合规/审计负责人 | 是 | 是 | `OPEN / PENDING_OWNER_DECISION` |
 | `AP-05` | B | 存在已知/结构性残余风险：应用 VM root 提交前伪造/抑制（`RK-05`）、平台超级管理员控制（`RK-06`）、ACC 故障/fencing 风险（`RK-12`）、Writer API 滥用（`RK-13`） | Owner 可能在未完全消除风险的情况下批准设计，后续需护栏、披露和验证 | 方案 §10.1 已列风险与缓解；文档复核已披露 | Owner 对这些风险是否接受及附带条件的明确记录 | Owner 在批准决定中逐项明确接受风险或附加条件；不得将接受风险表述为风险已消除 | Owner | 是 | 否 | `OPEN / PENDING_OWNER_DECISION` |
 | `AP-06` | B | 供应商 Compliance Mode/WORM、不可绕过保留、对象版本/条件写、强一致性和权限隔离能力尚未书面确认（`TBD-02`、`TBD-03`、`SUP-01`～`SUP-08`） | 若供应商不支持，方案 A 不可行，需更换供应商或方案；但设计基线本身已定义控制要求 | 方案 §4、§9 与 §10；无供应商原始文档/合同/书面确认 | 供应商书面能力确认、API/合同条款、实际报价/配额 | 由采购/存储负责人取得书面确认；在 Owner 批准决定中明确其为资源审批/实施前置；若要求无条件批准，则须先关闭本项 | 存储/安全负责人 + 采购 + 供应商 | 否（设计基线）；是（若批准范围含资源/实施） | 是 | `NOT_VERIFIED` |
 | `AP-07` | 资源/实施前置 | 未取得正式报价、币种、配额与预算批准（`TBD-06`/`TBD-07`） | 无法完成资源审批和预算判断；不得采购或开通 | 方案 §11.3 全部费用 `TBD` | 供应商正式报价/费用计算器、配额承诺、Owner 预算批准 | 询价并形成费用/配额清单；Owner 另行书面资源批准 | Owner + 采购/财务 + 供应商 | 否 | 是 | `OPEN / NOT_GRANTED` |
@@ -70,25 +71,25 @@
 
 | 编号 | Owner 待决事项 | 选项/所需决定 | 当前状态 | 影响 |
 |---|---|---|---|---|
-| `OD-01` | 是否批准 `WP-06-01` v1.3 作为技术设计基线 | 选项 A（仅在 AP-03 剩余项经独立复核且同案关闭 AP-04/接受 AP-05 时）、选项 B 暂缓、选项 C 拒绝/退回 | `PENDING_OWNER_DECISION` | 决定是否进入后续资源/实施准备；不自动产生资源或实施授权 |
-| `OD-02` | 业务审计与日志归档保留期政策（`TBD-04`，Category A / `AP-04`） | 必须选择正式保留期政策（可与选项 A 同一决定中关闭 AP-04），或暂缓（选项 B 保持 `NOT_APPROVED`）；明确合规/法务依据 | `PENDING_OWNER_DECISION` | 选项 A 必须同案关闭 AP-04；未确定时不得选择 A |
+| `OD-01` | 是否批准 `WP-06-01` v1.3 作为技术设计基线 | 选项 A（须同案关闭 AP-04 并接受 AP-05；AP-03 文档设计复核已完成）、选项 B 暂缓、选项 C 拒绝/退回 | `PENDING_OWNER_DECISION` | 决定是否进入后续资源/实施准备；不自动产生资源或实施授权 |
+| `OD-02` | 业务审计与日志归档保留期政策（`TBD-04`，Category A / `AP-04`） | 必须选择正式保留期政策并经合规/审计责任方书面依据或确认（可与选项 A 同一决定中关闭 AP-04），或暂缓（选项 B 保持 `NOT_APPROVED`）；不能仅凭未说明依据的天数自动认定合规 | `PENDING_OWNER_DECISION` | 选项 A 必须同案关闭 AP-04；未确定或缺少书面依据时不得选择 A |
 | `OD-03` | 是否接受已披露残余风险及“供应商能力/报价/配额/实施授权作为后续独立门槛” | 逐项接受或提出附加条件 | `PENDING_OWNER_DECISION` | 允许设计基线批准与未验证能力管理方式的边界确定 |
 | `OD-04` | 供应商、区域、预算与资源审批 | 选定供应商/区域、批准报价和配额范围 | `NOT_GRANTED / PENDING` | 资源审批/采购前置；未批准不得开通 |
 | `OD-05` | 是否以及何时签发独立实施授权 | 另案签署实施授权，明确环境、范围、窗口、禁止事项和证据要求 | `NOT_GRANTED / PENDING` | 实施、测试、环境访问前置；未签发不得执行 |
 
 ## 5. 关闭状态汇总
 
-- **已关闭（仅设计文档复核）：** `AP-01`、`AP-02`、`AP-03a`（R-01）、`AP-03b`（R-02 单飞行）、`AP-03c`（R-02 清单物化屏障）。其中 `AP-03a/b/c` 仅确认独立 Reviewer 文档设计复核结论为通过，不代表运行验证通过。
-- **待独立 Reviewer 复核：** `AP-03d`（T1/T1-M 完整事务边界/故障恢复）、`AP-03e`（leader fencing）、`AP-03f`（快照隔离）、`AP-03g`（fail-closed），均为 `DESIGN_DOCUMENTED / NOT_INDEPENDENTLY_REVIEWED` 且 `OPEN`。
-- **Owner 必须在正式批准决定中关闭：** `AP-04`（正式保留期政策，Category A）、`AP-05`（残余风险接受）；未关闭 `AP-04` 不得选择选项 A，只能选择选项 B 并保持 `WP-06-01: NOT_APPROVED`。
+- **已关闭（仅设计文档复核）：** `AP-01`、`AP-02`、`AP-03a`～`AP-03g`。其中 `AP-03a`～`AP-03c` 为独立 Reviewer 文档设计 `PASS`；`AP-03d`～`AP-03g` 为独立 Reviewer 文档设计 `PASS_WITH_DISCLOSURE`（复核对象 commit `0997f49…`）；均不代表运行验证通过或供应商能力确认。
+- **Owner 必须在正式批准决定中关闭：** `AP-04`（正式保留期政策，Category A；须有合规/审计责任方的书面依据或确认，不能仅凭未说明依据的天数自动认定合规）、`AP-05`（残余风险接受）；未关闭 `AP-04` 不得选择选项 A，只能选择选项 B 并保持 `WP-06-01: NOT_APPROVED`。
 - **资源/实施前必须关闭：** `AP-06`～`AP-09`、`IP-01`～`IP-08`（供应商书面确认、报价/配额/预算、环境与身份方案、单独资源审批与实施授权）。
 - **运行验收前必须关闭：** `RT-01`～`RT-11`（全部 `NOT_VERIFIED / NOT_EXECUTED`；不是已通过测试）。
 
 ```text
 WORK_ORDER: WO-WP-06-01-APPROVAL-READINESS
-APPROVAL_READINESS: CHANGES_REQUIRED
-REVISION: R1
-REVISION_BASE_COMMIT: 12f094d5d363b316f9f205c9a67fc9ca71bbf5a2
+APPROVAL_READINESS: READY_FOR_OWNER_REVIEW
+REVISION: R2
+R1_REVIEW_COMMIT: 0997f49965afbc08ba3aec998a874d3c08122398
+R1_REVIEW_CONCLUSION: PASS_WITH_DISCLOSURE
 WP-06-01: NOT_APPROVED
 OWNER_RESOURCE_APPROVAL: NOT_GRANTED
 EXTERNAL_RESOURCE_PROVISIONING: NOT_AUTHORIZED
