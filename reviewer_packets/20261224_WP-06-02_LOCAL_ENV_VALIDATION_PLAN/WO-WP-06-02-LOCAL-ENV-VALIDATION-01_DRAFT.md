@@ -29,6 +29,14 @@
 | D-15（5 项集成设计/语义待决事项） | `PENDING_OWNER_DECISION`（实现当前采用已获交付接受的默认语义，不等于 Owner 单独批准该 5 项决策） |
 | 云端 WORM / Object Lock / ComplianceMode、多主机分布式 ACC、跨机网络分区、真实主机断电 | `NOT_VERIFIED`，保留为后续独立规划方向，不纳入本阶段验收完成率分母 |
 
+### 0.2 草案修订记录
+
+- **V0（审核提交 `04a720fc3b0ababaef22a76ceaaf7f8f0e19d4d7`，分支 `review/20261224-wp-06-02-verification-plan`）**：原始规划草案，SHA-256 为 `6e3aaddd15c8c063212058399cefd75705cf1f98ce7e512c9d32512cf018247c`。Reviewer 对该固定提交给出只读复核 `NEEDS_CHANGES`（Reviewer 披露：已核对工单 blob SHA-1 为 `4df058705f8f7e7b1c2bfb0047345b3ee07bd259` 并读取清单值，但未独立重算原始字节 SHA-256）。V0 工单状态保持 `PROPOSED_NOT_APPROVED`。
+- **V1（本修订版）**：针对 Reviewer V0 `NEEDS_CHANGES` 的三项意见修订如下，工单状态继续保持 `PROPOSED_NOT_APPROVED` 不变：
+  1. **CF-03**：采纳 Reviewer 简化建议，L1 拒绝验证阶段改为调用 `append_pre()`、`append_terminal()`、`acquire_leadership()` 时**均不传 `now` 参数**（直接使用默认系统时钟），并明确先保证 L2 提交的 `PRE` 尚未闭合（避免 `append_terminal` 先触发已闭合预检 `ClosureConflictError`），断言旧 leader 抛 `NotLeaderError` 且无新增事件或对象。事实核对备注：经核对 `a250c59` 提交 `src/icpdf/api/audit_store/acc.py` 源码，`append_pre` 第 367 行与 `append_terminal` 第 410 行均已声明 `now: float | None = None` 形参，原写法在运行时不会触发 `TypeError`；本次改为不传 `now` 是为了消除时钟参数歧义、简化证据链，L2 接管后 `acc_state.leader_id` 已变为 L2，旧实例 L1 在 `_ensure_leader` 的身份比较中即被拒绝。
+  2. **TI-03**：新增 `object_sha256` 独立克隆单列篡改子用例（只改 `events.object_sha256` 为另一合法 64 位十六进制值，对象文件与其它列不动），并补齐 `event_id`、`payload_hash` 单列子用例与 `seq` 主键特殊说明，使单列篡改覆盖与 `_record` 13 个键形成完整对应映射表。
+  3. **VG-3 与 INV-5 措辞统一**：VG-3 总体通过条件改为“所有篡改均须满足对应用例规定的硬性检出标准；对于代码不保证单条读取拒绝的场景，按用例明确列出的观测项披露，不得将局部读取成功解释为全局完整性通过”，并在 `INV-5` 注明针对数据库行仍存在但校验失败的事件（`TI-02c` 整行删除等例外场景按对应用例硬断言与观测项执行），同时按 `acc.py` 第 1446–1479 行核实并写准 `TI-02c` 删行后 `get_event(k)` 返回 `None`、`list_events()` 返回剩余行列表的具体表现。
+
 ---
 
 ## 1. 目的、范围与非目标
@@ -129,7 +137,7 @@
 | `INV-2` | **闭合唯一性**：`closures.original_pre_seq` 主键无重复；每行闭合的 `effective_event_seq` 对应 `TERMINAL` 或 `RECOVERY_CLOSURE` 且其 `original_pre_seq` 一致；`report.dangling_pre` 精确等于全部未闭合 `PRE` 的 seq 有序集合。 |
 | `INV-3` | **Manifest 哈希链与覆盖**：从 `GENESIS_HASH` 起逐条核对 `prev_commit_hash`，末值等于 `acc_state.head_hash`；每个 Manifest 对象存在、SHA-256 匹配且字节与 `pending_manifest.manifest_body` 完全一致；`records` 中 `seq` 不跨 Manifest 重复且与 `events` 双向覆盖。 |
 | `INV-4` | **三组交叉校验**：最终完成态 `report.object_integrity_errors == ()`、`report.manifest_integrity_errors == ()`、`report.closure_integrity_errors == ()`。 |
-| `INV-5` | **读取接口门槛**：正常事件 `get_event(seq)["_record"]` 键集合精确等于 13 键（不含 `idempotency_key`）；任一事件存在完整性错误时，`get_event(该seq)` 必抛 `AuditIntegrityError`，`list_events()` 必抛 `AuditIntegrityError` 且不返回部分列表。 |
+| `INV-5` | **读取接口门槛**：正常事件 `get_event(seq)["_record"]` 键集合精确等于 13 键（不含 `idempotency_key`）；数据库中该事件行仍存在且存在完整性错误时，`get_event(该seq)` 必抛 `AuditIntegrityError`，`list_events()` 必抛 `AuditIntegrityError` 且不返回部分列表（整行删除 `TI-02c`、全局链头 `TI-05a` 等代码不保证单条拒绝的场景，按对应用例硬断言与观测项执行并披露，见 VG-3 口径）。 |
 | `INV-6` | **两阶段恢复判定**：分阶段 1（仅完成 `recover_pending()` / `recover_stale_pres()` 且处理完未闭合 PRE 前）允许因预期内 `dangling_pre` 而 `ok=False`，但 `INV-1`（除 `open_intent` 外）及 `INV-3`、`INV-4` 必须成立；分阶段 2（所有 PRE 配对闭合或恢复闭合后）必须满足 `read_verify().ok is True`。 |
 | `INV-7` | **不泄露与脱敏**：`event_json`、对象文件、`VerifyReport.as_dict()` 序列化结果、所有被捕获异常的字符串以及 HTTP 非成功响应体中，均不含 `CANARY_SECRET_`、测试 token 原文、密钥材料或异常堆栈原文；`request_parameter_names` 恒为 `["document_id"]`。 |
 | `INV-8` | **不静默降级**：配置 ACC store 时，`JsonLineAuditSink` 不被调用；`product.read` 在 PRE 确认前不读 repository，在成功路径终态确认前不返回 200 或产品数据。 |
@@ -143,7 +151,7 @@
 | `VG-0` 授权与隔离准入 | 授权文件核对、环境标识/窗口匹配、detached worktree 与 `a250c59` 一致性、`PYTHONPATH` 与运行目录隔离、合成数据与 token 规则、无外网/无真实库连接自检 | 全部准入断言为 True；任一不满足则整个验证禁止启动，状态记 `BLOCKED` |
 | `VG-1` 进程崩溃恢复 | `CR-01` ~ `CR-06` 全部用例 | 全部用例状态为 `PASS`，证据齐全；无依赖人工改库/手工补记才达成的不变量 |
 | `VG-2` 并发与 fencing | `CF-01` ~ `CF-05` 全部用例 | 全部安全不变量与 fencing 断言通过；`CF-02` 可用性观测值如实报告（若 Owner 在实施授权中指定了最低成功率指标，则须同时满足该指标） |
-| `VG-3` 备份恢复与篡改检测 | `BR-01` ~ `BR-04`、`TI-01` ~ `TI-06` 全部用例 | 所有合法备份恢复完整且可继续写；所有错配与篡改 100% 被检出、相关读取拒绝且无载荷泄露 |
+| `VG-3` 备份恢复与篡改检测 | `BR-01` ~ `BR-04`、`TI-01` ~ `TI-06` 全部用例 | 所有合法备份恢复完整且可继续写；所有篡改均须满足对应用例规定的硬性检出标准（含 `read_verify()` 检出及用例规定硬断言），无载荷泄露；对于代码不保证单条读取拒绝的场景（如 `TI-02c` 整行删除后 `get_event(k)` 返回 `None` / `list_events()` 返回剩余行、`TI-05a` 全局 `head_hash` 篡改后未受影响事件仍可读），按用例明确列出的观测项披露，不得将局部读取成功解释为全局完整性通过 |
 | `VG-4` fail-closed 与回归收尾 | `FC-01` ~ `FC-06` 全部用例；相关测试集回归；全量测试与基线失败披露核对；被测源码树未被修改复核 | `FC` 用例全部 `PASS`；相关 5 个测试文件集合全通过；基线 CRLF 快照差异按披露项单列；源码树哈希与 `a250c59` 100% 一致 |
 
 **用例状态枚举与判定纪律**：
@@ -295,16 +303,20 @@
 #### CF-03：不同 `leader_id` 租约互斥、到期接管与旧 leader fencing
 
 - **执行步骤**：
-  1. 实例 L1 以 `leader_id="SYNTH-L1"`、`lease_seconds=10` 初始化并提交一对已闭合记录，记录 `fencing_token`（记为 `T1`）和 `lease_expires_at`。
-  2. 在 L1 租约未到期时构造实例 L2（`leader_id="SYNTH-L2"`，同库同对象目录），尝试 `L2.acquire_leadership(now=t)` 与 `L2.append_pre(...)`，记录异常类型。
-  3. 以受控时钟 `t_expire = lease_expires_at + 1` 调用 `L2.acquire_leadership(now=t_expire)`；随后 L2 调用 `recover_pending(now=t_expire+0.5)`（清理可能存在的旧 OPEN intent，本步骤可先用 L1 预先制造一个挂起的 OPEN intent 以联合验证跨 epoch 恢复，或保持干净库直接验证 fencing，若制造 OPEN intent 需在此明确记录）。
-  4. L2 成功提交 1 对 `PRE`/`TERMINAL` 后，用旧实例 L1 在 `now=t_expire+2`（但注意 L2 写入可能已续租 `lease_expires_at` 至更晚，故 L1 用 `now=L2最新lease_expires_at - 0.5` 调用）尝试 `append_pre` 与 `append_terminal`，并在 L2 持有新租约时尝试 `L1.acquire_leadership`。
+  1. 实例 L1 以 `leader_id="SYNTH-L1"`、`lease_seconds=10` 初始化并提交一对已闭合记录，记录 `fencing_token`（记为 `T1`）和 `lease_expires_at`。若选用受控 `now` 参数构造时间，应保证推进后的租约时间戳位于真实系统时钟 `time.time()` 的未来（推荐以 `time.time()` 当前值加上偏移量作为受控基准），以便步骤 4 直接依赖默认系统时钟。
+  2. 在 L1 租约未到期时构造实例 L2（`leader_id="SYNTH-L2"`，同库同对象目录），尝试 `L2.acquire_leadership()`（默认时钟）与 `L2.append_pre(...)`（不传 `now`），记录异常类型；读取 `acc_state` 证明当前 `leader_id` 仍为 L1、`fencing_token` 保持 `T1`。
+  3. 调用 `L2.acquire_leadership(now=t_expire)`（`t_expire = 原 lease_expires_at + 1`）在 L1 租约过期后接管领导权；随后 L2 调用 `recover_pending(now=t_expire+0.5)`（若步骤 1 后已由 L1 预先制造一个挂起的 `OPEN` intent 则在此清理并写 `CONTROL_ABORT`，否则保持干净库直接验证 fencing；是否预置 OPEN intent 须在证据中明确记录）。
+  4. L2 提交 1 个 `PRE`（记为 `seq_l2_pre`），**暂不提交其配对 `TERMINAL`**（确保该 PRE 处于未闭合状态，使后续 L1 的 `append_terminal` 不会先被 `_precheck_closure` 的已闭合冲突检查拦截，而是进入 T0 的 `_ensure_leader` 领导校验）。在 L2 提交完成且当前库中 `open_intent` 已释放的状态下，用旧实例 L1 **不传 `now` 参数**依次直接调用：
+     - `L1.append_pre(idempotency_key="SYNTH-WP06-CF03-L1-pre", operation="product.read", correlation_id="SYNTH-WP06-CF03-L1-pre-corr")`；
+     - `L1.append_terminal(original_pre_seq=seq_l2_pre, idempotency_key="SYNTH-WP06-CF03-L1-term", operation="product.read", correlation_id="SYNTH-WP06-CF03-L1-term-corr", outcome="success", reason="read_succeeded", status_code=200)`；
+     - `L1.acquire_leadership()`。
+     调用后立即读取 SQLite 断言无新增 `events` 行、无新增对象文件、`acc_state` 的 `leader_id`/`fencing_token`/`open_intent_id` 未变，且未留下 L1 产生的 `open_intent`。随后由 L2 对该 `seq_l2_pre` 提交配对 `TERMINAL` 完成闭合。
 - **预期结果**：
-  - 步骤 2 中 L2 `acquire_leadership` 与 `append_pre` 均抛 `NotLeaderError`，L2 未写入任何事件，`fencing_token` 保持 `T1`。
-  - 步骤 3 中 L2 租约过期后接管成功，返回新 `fencing_token == T1 + 1`；若接管时存在旧 OPEN intent，L2 先经 `recover_pending` 写 `CONTROL_ABORT`（不覆盖旧 `seq`），随后新提交使用后续连续 `seq`。
-  - 步骤 4 中 L1 的所有写入与重新获取领导权请求均抛 `NotLeaderError`，L1 未产生任何新行或对象记录（验证写前无孤儿对象副作用：L1 在 T0 的 `_ensure_leader` 即失败，因此连 T0 都不进入）。
-- **证据要求**：三次时间参数与 `acc_state`（`leader_id`、`lease_expires_at`、`fencing_token`）逐步快照；L1/L2 各次调用的异常类型与消息（确认含 leader lease / leader 拒绝含义）；前后 `events` 数量、最大 `seq` 与对象目录文件数对照；最终 `VerifyReport`。
-- **验收标准**：L2 接管后 `fencing_token` 严格递增（`T_new > T1`）；旧 leader L1 在 L2 持有效租约期间写入 0 次成功（全部被 `NotLeaderError` 拒绝）；`sequence_gaps == ()`；最终 PRE 均闭合且 `read_verify().ok is True`（若有跨 leader `CONTROL_ABORT` 也正常通过全部交叉校验）。
+  - 步骤 2 中 L2 `acquire_leadership` 与 `append_pre` 均抛 `NotLeaderError`，L2 未写入任何事件或对象，`fencing_token` 保持 `T1`，`acc_state.leader_id` 仍为 `SYNTH-L1`。
+  - 步骤 3 中 L2 租约过期后接管成功，返回新 `fencing_token`（记为 `T2`）严格大于 `T1`（规划基准下等于 `T1 + 1`），`acc_state.leader_id` 变为 `SYNTH-L2`；若接管时存在旧 OPEN intent，L2 先经 `recover_pending` 写 `CONTROL_ABORT`（占住旧保留 `seq`、不覆盖旧记录），随后新提交使用后续连续 `seq`。
+  - 步骤 4 中 L1 的三次调用（`append_pre`、`append_terminal`、`acquire_leadership`，均不传 `now`）均因 `acc_state.leader_id != L1.leader_id`（及当前租约有效）在 T0 `_ensure_leader` 处抛 `NotLeaderError`，不进入对象写入与 T1，因此 `events` 行数、对象目录文件数与 `open_intent` 均无变化，也不生成孤儿对象或 `CONFLICT` 记录。若传入 `now` 也不违反接口签名（`a250c59` 中 `append_pre` 第 367 行、`append_terminal` 第 410 行均支持 `now: float | None = None`），但本用例按上述规定不传 `now` 以减少时钟变量。
+- **证据要求**：受控时间参数（如有）与调用前真实 `time.time()` 记录；步骤 1/2/3/4 各阶段的 `acc_state`（`leader_id`、`lease_expires_at`、`fencing_token`、`open_intent_id`）快照；L1 三次调用时 `lease_expires_at > time.time()` 的前置断言值；L1/L2 各次调用的异常类型与完整消息（确认类型为 `NotLeaderError` 而非 `ClosureConflictError` 或 `TypeError`）；L1 调用前后 `events` 行数、最大 `seq` 与对象目录全量文件 SHA-256 清单差值对照（差值必须为 0）；L2 后续闭合 `seq_l2_pre` 的终态 `AppendResult`；最终 `VerifyReport`。
+- **验收标准**：L2 接管后 `leader_id` 为 `SYNTH-L2` 且 `fencing_token` 严格递增（`T2 > T1`）；步骤 2 与步骤 4 中 L2/L1 的非授权调用 100% 抛出 `NotLeaderError`（L1 的 `append_terminal` 若误抛 `ClosureConflictError` 说明测试 PRE 选取不当或接口走了错误分支，用例判 `FAIL` 并检查夹具）；旧 leader L1 在 L2 持有效租约期间写入成功次数为 0、新增对象文件数为 0；`sequence_gaps == ()`；最终所有 PRE 均闭合且 `read_verify().ok is True`（若有跨 leader `CONTROL_ABORT` 也正常通过全部交叉校验）。
 
 #### CF-04：同 `leader_id` 跨 fencing epoch 接续旧 intent 的 T1 拒绝（FIX1 防护的环境级复验）
 
@@ -421,7 +433,7 @@
 - **预期结果**：
   - `TI-02a`：因 SQLite `event_json` 字节与不可变对象字节不一致，以及 JSON 字段与列不一致，进入 `object_integrity_errors`（或非空完整性错误列表），`read_verify().ok=False`；`get_event(k)` 与 `list_events()` 抛 `AuditIntegrityError`。
   - `TI-02b`：重算后的 `payload_hash` 仍与对象真实哈希及 `Manifest` 记录摘要不符（对象未变），交叉校验检出，`read_verify().ok=False`，`get_event(k)` 抛 `AuditIntegrityError`；`CANARY_SECRET_TI02A` 不出现在报告/异常中。
-  - `TI-02c`（删行硬断言与附带观测分开）：`sequence_gaps` 包含 `k`，且触发 Manifest `records` 有该 seq 但 `events` 无行的 `manifest_integrity_errors`，`read_verify().ok is False`；`get_event(k)` 因 SQLite 行已删返回 `None`。附带观测：由于 `list_events()` 是遍历现存 `events` 行逐个调用 `get_event`，删行场景下它可能对剩余完整行返回长度为 `原 event_count - 1` 的列表（而不抛异常）。规划将**硬验收**定在 `read_verify().ok is False` 且 `sequence_gaps` 与 Manifest 覆盖错误均非空，并在报告中明确声明 `list_events()` 返回值仅为现存行结果、不代表全序列完整；不得把该观测行为改写为“全量历史完整通过”。
+  - `TI-02c`（删行硬断言与附带观测分开）：`sequence_gaps` 包含 `k`，且触发 Manifest `records` 有该 seq 但 `events` 无行的 `manifest_integrity_errors`，`read_verify().ok is False`；按 `acc.py` 第 1446–1448 行，`_get_event_row(k)` 为空时 `get_event(k)` 返回 `None`（不抛错）。附带观测：按第 1476–1479 行，`list_events()` 遍历现存 `events` 行逐个调用 `get_event` 并跳过 `None`，因此纯单行删行且无其它篡改时预期返回长度为 `原 event_count - 1` 的剩余已验证行列表而不抛异常（若夹具混入其它损坏行则可能抛 `AuditIntegrityError`，须如实记录）。规划将**硬验收**定在 `read_verify().ok is False` 且 `sequence_gaps` 与 Manifest 覆盖错误均非空，并将上述读取结果列为用例观测项披露、明确声明 `list_events()` 返回值仅为现存行结果、不代表全序列完整；不得把局部读取成功或 `get_event(k) is None` 解释为全局完整性通过。
 - **证据要求**：修改/删除的 SQL 语句文本（仅作用于临时副本）；篡改前后 `event_json` 字节长度与 SHA-256；`sequence_gaps`、三类错误列表原值；`get_event(k)` 返回值或异常；`list_events()` 返回长度/异常情况及硬断言判定。
 - **验收标准**：`TI-02a`/`02b` 的 `get_event(k)` 与 `list_events()` 均抛 `AuditIntegrityError`；`TI-02c` 的 `read_verify().ok` 为 `False` 且 `sequence_gaps` 与 Manifest 覆盖错误均非空（`list_events` 行为按上条观测记录，不作静默完整性通过解释）；三者的 `INV-7` 哨兵泄露检查均为 0 命中。
 
@@ -429,22 +441,28 @@
 
 - **执行步骤**：
   1. 对正常未篡改库先执行一次 `get_event(seq)`，断言 `_record.keys()` 精确等于 13 键集合且不含 `idempotency_key`。
-  2. 在独立克隆库上依次对 `seq=k` 的单行做单列更新（每列一个新克隆）：
+  2. 在独立克隆库上依次对 `seq=k` 的单行做单列更新（每个子用例从同一未篡改基线快照独立克隆，绝不串改），逐一下列覆盖 `_record` 全部 13 个键对应的数据库列：
      - `status`：改为另一合法枚举值（如将 `COMMITTED` 改为 `COMMITTED_ABORTED`，或反向）；
      - `commit_seq`：子情形 A 改为**另一个确实存在且已 `VERIFIED`** 的 `commit_seq`；子情形 B 改为**不存在**的 `commit_seq`（如 `999999`）；
      - `created_at`：改为合法 ISO 时间串但与 JSON/Manifest 不同；
      - `retention_until`：改为不同合法 ISO 时间串；
      - `terminal_status`：对闭合事件改为另一合法终态枚举（如 `SUCCESS` 改 `FAILED`）；
-     - `closure_type`：改为另一字符串或 NULL（在不满足约束时记录 SQLite 约束错误本身即构成阻断）；
+     - `closure_type`：改为另一字符串或 NULL（在不满足约束时记录 SQLite 约束错误本身即构成阻断，并另选不触发约束的值完成逻辑篡改）；
      - `original_pre_seq`：对普通 `PRE` 或 `TERMINAL` 改为其它整数（使与 JSON/closures 不一致）；
      - `object_key`：改为另一个真实存在的对象键（指向别的事件对象文件）；
-     - `event_type`：改为另一个合法事件类型枚举（如 `TERMINAL` 改 `PRE` 或 `CONFLICT`）。
-  3. 每个子用例运行 `read_verify()`、`get_event(k)` 与 `list_events()`。
+     - `event_type`：改为另一个合法事件类型枚举（如 `TERMINAL` 改 `PRE` 或 `CONFLICT`）；
+     - **`object_sha256`（独立子用例）**：只修改 `UPDATE events SET object_sha256 = ? WHERE seq = k`，目标值为与原值不同的**合法 64 位小写十六进制字符串**（如将原值首个十六进制字符 `0` 改为 `1`、其余改 `0`，确保长度恰为 64 且不等于原 `object_sha256`）；**不修改对象文件字节、`event_json`、`payload_hash` 及任何其它数据库字段**。随后验证：`read_verify().ok is False`（`object_integrity_errors` 中出现 `object SHA-256 mismatch`，并可能同时出现 Manifest `object_sha256` 不一致报错）；`get_event(k)` 抛 `AuditIntegrityError`；`list_events()` 抛 `AuditIntegrityError`；
+     - `payload_hash`（独立子用例）：仅修改 `events.payload_hash` 为另一个合法 64 位十六进制值，保持对象与 `event_json` 不变；预期 `read_verify().ok is False`，`get_event(k)`/`list_events()` 抛 `AuditIntegrityError`；
+     - `event_id`（独立子用例）：仅修改 `events.event_id` 为另一个不重复的合法事件 ID 字符串（保持 JSON 与对象不变）；预期 `read_verify().ok is False`，`get_event(k)`/`list_events()` 抛 `AuditIntegrityError`；
+     - `seq`（主键特殊子用例，单独断言、不与普通列混用同一断言模板）：仅将 `events.seq` 由 `k` 改为未占用的整数 `k_new`（例如 `k + 10000`）。此时行未被删除而是**主键迁移**：硬断言为 `read_verify().ok is False`（序列洞与 Manifest 覆盖错误）、`get_event(k_new)` 抛 `AuditIntegrityError`（因 JSON `seq`、`object_key` 与 Manifest `seq` 仍为 `k`）、`list_events()` 抛 `AuditIntegrityError`；`get_event(k)` 的观测结果预期为 `None`（原 `seq` 下已无行，对应 `acc.py` 第 1446–1448 行），作为观测项记录，不将 `get_event(k) is None` 误判为完整性校验通过。
+  3. 除 `seq` 子用例按上述专用断言执行外，每个其余子用例在 UPDATE 提交并关闭直连写连接后，使用新的 `AuditCommitCoordinator` 实例运行 `read_verify()`、`get_event(k)` 与 `list_events()`。
 - **预期结果**：
-  - 所有 SQL 更新成功落库的列篡改子用例：`read_verify().ok` 全部为 `False`（`_event_integrity_errors`、`_event_manifest_errors` 或 `_event_closure_errors` 至少一组报错）；`get_event(k)` 全部抛 `AuditIntegrityError`；`list_events()` 全部抛 `AuditIntegrityError`。
-  - 若某候选篡改值因 SQLite `NOT NULL`/`CHECK` 约束导致 `UPDATE` 语句本身失败，记录该约束拦截事实并另选不违反约束的不同值完成逻辑篡改验证（不允许用“SQL 写不进去”跳过逻辑交叉校验测试，须确保至少该列逻辑篡改确实写入后仍被检出）。
-- **证据要求**：参数化子用例清单表（列名、原值哈希/类型、篡改目标值、UPDATE 是否成功、命中的错误列表归属、三类 API 结果）；`get_event(k)` 异常文本；正常库 13 键集合精确比对结果；汇总 `TI03_MATRIX.csv` 及 SHA-256。
-- **验收标准**：逻辑篡改成功写入数据库的全部子用例（含 `status` 和两种 `commit_seq` 情形）100% 满足 `read_verify().ok is False` 且 `get_event(k)`/`list_events()` 均抛 `AuditIntegrityError`；`_record` 键集合精确匹配 13 键且无 `idempotency_key`；零失败零豁免。
+  - 除 `seq` 主键特殊子用例外的所有 SQL 更新成功落库的单列篡改子用例（**含 `object_sha256`、`status`、两种 `commit_seq` 及全部其它元数据列**）：`read_verify().ok` 全部为 `False`（`object_integrity_errors`、`manifest_integrity_errors`、`closure_integrity_errors` 至少一组非空）；`get_event(k)` 全部抛 `AuditIntegrityError`；`list_events()` 全部抛 `AuditIntegrityError`。
+  - `seq` 主键子用例满足其专用硬断言（`read_verify().ok is False`、`get_event(k_new)` 与 `list_events()` 抛 `AuditIntegrityError`），`get_event(k) is None` 作为局部读取观测项披露。
+  - 若某候选篡改值因 SQLite `NOT NULL`/`CHECK`/`UNIQUE` 约束导致 `UPDATE` 语句本身失败，记录该约束拦截事实并另选不违反约束的不同值完成逻辑篡改验证（不允许用“SQL 写不进去”跳过逻辑交叉校验测试，须确保至少该列逻辑篡改确实写入后仍被检出）。
+  - 下列映射关系须全部在 `TI03_MATRIX.csv` 中逐行可查（共 13 个 `_record` 键、15 个逻辑子用例）：`seq`→`seq` 特殊子用例；`event_id`→`event_id`；`event_type`→`event_type`；`status`→`status`；`original_pre_seq`→`original_pre_seq`；`terminal_status`→`terminal_status`；`closure_type`→`closure_type`；`payload_hash`→`payload_hash`；`object_key`→`object_key`；`object_sha256`→`object_sha256`；`created_at`→`created_at`；`retention_until`→`retention_until`；`commit_seq`→子情形 A/B 两行。
+- **证据要求**：参数化子用例清单表 `TI03_MATRIX.csv`（含 `_record` 键名、对应 SQL 列名、原值哈希/类型、篡改目标值、UPDATE 是否落库成功、UPDATE 前后 `events` 其它列与对象目录哈希未变的对照证明、命中的错误列表归属、三类 API 调用结果）；`object_sha256` 子用例单独保存目标 64 位 hex 值、对象文件 SHA-256 前后不变证明及 `read_verify()` 完整错误清单；`get_event(k)`（或 `get_event(k_new)`）异常文本；正常库 13 键集合精确比对结果；汇总 CSV 的 SHA-256。
+- **验收标准**：上述 15 个逻辑子用例（覆盖全部 13 个 `_record` 键）100% 满足各自规定的硬断言——除 `seq` 主键特殊子用例按专用断言通过外，其余 14 个逻辑子用例（含 `object_sha256` 独立子用例）均满足 `read_verify().ok is False` 且 `get_event(k)`/`list_events()` 均抛 `AuditIntegrityError`；`seq` 子用例不得把 `get_event(k) is None` 单独计为检出通过；正常 `_record` 键集合精确匹配 13 键且无 `idempotency_key`；零失败零豁免。
 
 #### TI-04：`closures` 表与 `pending_manifest` 事务日志（`manifest_body`）篡改
 
