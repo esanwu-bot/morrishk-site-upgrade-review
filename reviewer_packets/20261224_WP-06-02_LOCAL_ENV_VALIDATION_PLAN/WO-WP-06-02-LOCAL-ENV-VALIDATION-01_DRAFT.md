@@ -36,7 +36,7 @@
   1. **CF-03**：采纳 Reviewer 简化建议，L1 拒绝验证阶段改为调用 `append_pre()`、`append_terminal()`、`acquire_leadership()` 时**均不传 `now` 参数**（直接使用默认系统时钟），并明确先保证 L2 提交的 `PRE` 尚未闭合（避免 `append_terminal` 先触发已闭合预检 `ClosureConflictError`），断言旧 leader 抛 `NotLeaderError` 且无新增事件或对象。事实核对备注：经核对 `a250c59` 提交 `src/icpdf/api/audit_store/acc.py` 源码，`append_pre` 第 367 行与 `append_terminal` 第 410 行均已声明 `now: float | None = None` 形参，原写法在运行时不会触发 `TypeError`；本次改为不传 `now` 是为了消除时钟参数歧义、简化证据链，L2 接管后 `acc_state.leader_id` 已变为 L2，旧实例 L1 在 `_ensure_leader` 的身份比较中即被拒绝。
   2. **TI-03**：新增 `object_sha256` 独立克隆单列篡改子用例（只改 `events.object_sha256` 为另一合法 64 位十六进制值，对象文件与其它列不动），并补齐 `event_id`、`payload_hash` 单列子用例与 `seq` 主键特殊说明，使单列篡改覆盖与 `_record` 13 个键形成完整对应映射表。
   3. **VG-3 与 INV-5 措辞统一**：VG-3 总体通过条件改为“所有篡改均须满足对应用例规定的硬性检出标准；对于代码不保证单条读取拒绝的场景，按用例明确列出的观测项披露，不得将局部读取成功解释为全局完整性通过”，并在 `INV-5` 注明针对数据库行仍存在但校验失败的事件（`TI-02c` 整行删除等例外场景按对应用例硬断言与观测项执行），同时按 `acc.py` 第 1446–1479 行核实并写准 `TI-02c` 删行后 `get_event(k)` 返回 `None`、`list_events()` 返回剩余行列表的具体表现。
-- **V1.1（本修订版）**：仅修正 TI-03 逻辑子用例计数文字——13 个 `_record` 键各 1 个子用例，`commit_seq` 拆分 A/B 仅额外增加 1 个，合计 **14 个逻辑子用例**（`seq` 特殊子用例 1 个 + 其余普通子用例 **13 个**），不新增任何测试项或改变范围。其余正文、授权与治理边界保持与 V1 一致，工单状态仍为 `PROPOSED_NOT_APPROVED`。
+- **V1.1（本修订版）**：仅修正 TI-03 逻辑子用例计数文字——13 个 `_record` 键各 1 个子用例，`commit_seq` 拆分 A/B 仅额外增加 1 个，合计 **14 个逻辑子用例**（`seq` 特殊子用例 1 个 + 其余 11 个普通单列子用例 + `commit_seq` 子情形 A/B 2 个 = 14 个逻辑子用例），不新增任何测试项或改变范围。其余正文、授权与治理边界保持与 V1 一致，工单状态仍为 `PROPOSED_NOT_APPROVED`。
 
 ---
 
