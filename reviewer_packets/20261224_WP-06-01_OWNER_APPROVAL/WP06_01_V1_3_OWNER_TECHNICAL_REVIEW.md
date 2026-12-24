@@ -8,7 +8,8 @@
 - **固定父提交：** `604a54e55a39f5d0e4520b96442a1af9d099b7e5`
 - **原始审查基线：** `39ed0d706b418e03c84cd857f7f09335a224fe05`
 - **工单执行权限：** 仅只读审查、差异核对和审批材料整理
-- **工单状态：** `OWNER_REVIEW_READY`（仅表示审批材料准备完成，不代表 Owner 已批准）
+- **文档交付状态：** `OWNER_ACCEPTED`（已由 Owner 通过 `WO-WP-06-01-DOC-ACCEPTANCE` 接受；本工单不重复要求文档交付决定）
+- **工单状态：** `OWNER_REVIEW_READY`（仅表示审批材料准备完成，不代表 Owner 已批准技术方案或资源需求）
 
 > 本文件不是独立 Reviewer 对 v1.3 的原始复核结论，也不替代该复核；它是本工单在固定提交上进行只读审查后形成的 Owner 审批准备材料。所有 `TBD`、`NOT_VERIFIED` 与未执行事项均按原文保留，不因本审查而变为已验证事实。
 
@@ -212,11 +213,11 @@ Owner 文档交付接受记录（`OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_2026
 
 ## 7. 技术审查结论与建议
 
-### 7.1 文档交付审查
+### 7.1 文档交付状态
 
-**建议：`ACCEPT`（保留披露）。**
+**状态：`OWNER_ACCEPTED`（无需重复决策）。**
 
-理由：固定提交身份与 SHA-256 已独立核验；技术方案覆盖架构、权限、不可变保留、管理审计、事件流、生命周期、验证方法、风险与资源需求；没有发现足以否定文档交付的阻塞性矛盾；但 §4.2、§3.8 所列披露与缺口必须保留，不得把文档交付接受写成技术方案批准、运行验证通过或 G4 已修复。
+Owner 已通过 `OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_20261224.md` 接受 `WP-06-01` v1.3 文档交付（固定 commit `d5347d331ade79a0b28475ba07edf1b57a43b35a`），接受范围仅限文档交付，并保留 Reviewer 的 `PASS_WITH_DISCLOSURE` 及全部披露；同时明确 `WP-06-01: NOT_APPROVED`、资源/开通/实施均未授权。本次只读审查再次确认固定提交身份、三份文件字节/SHA-256/UTF-8 与清单一致，未发现足以否定文档交付的阻塞性矛盾；因此本审批准备材料将文档交付登记为 `OWNER_ACCEPTED`，不再将其列为待 Owner 决定事项。§4.2、§3.8 所列披露与缺口继续保留，不得把文档交付接受写成技术方案批准、运行验证通过或 G4 已修复。
 
 ### 7.2 技术方案批准建议
 
@@ -247,8 +248,9 @@ Owner 文档交付接受记录（`OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_2026
 
 ```text
 WORK_ORDER: WO-WP-06-01-OWNER-APPROVAL-01
+REVISION: R1
 FIXED_COMMIT: d5347d331ade79a0b28475ba07edf1b57a43b35a
-DOCUMENT_DELIVERY_REVIEW: ACCEPT_WITH_DISCLOSURE_RETAINED
+DOCUMENT_DELIVERY_STATUS: OWNER_ACCEPTED
 TECHNICAL_PLAN_REVIEW: DEFER_RECOMMENDED
 WP-06-01: NOT_APPROVED
 OWNER_RESOURCE_APPROVAL: NOT_GRANTED

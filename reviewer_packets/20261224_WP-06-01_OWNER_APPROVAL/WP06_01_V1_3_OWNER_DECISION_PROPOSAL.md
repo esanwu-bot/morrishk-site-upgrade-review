@@ -6,7 +6,8 @@
 - **基准交付版本：** `WP-06-01` Independent Audit Storage Technical Plan v1.3
 - **固定审查基线：** `esanwu-bot/morrishk-site-upgrade-review` / 分支 `review/20261223-wp-06-01-audit-storage-plan` / commit `d5347d331ade79a0b28475ba07edf1b57a43b35a`
 - **工单状态：** `OWNER_REVIEW_READY`
-- **决策状态：** `PENDING_OWNER_DECISION`（本文件不构成 Owner 决定、不构成批准）
+- **文档交付状态：** `OWNER_ACCEPTED`（此前已由 Owner 接受；本次不重复决策）
+- **待决事项：** 技术方案、资源需求、`AP-04`、`AP-05`（`PENDING_OWNER_DECISION`；本文件不构成 Owner 决定、不构成批准）
 
 > 本建议基于固定提交的只读审查、独立 SHA-256 复核、资源需求核对及既有披露核对形成。它不代替 Owner 作出任何决定，也不修改原始 v1.3 交付文件或历史提交。
 
@@ -16,23 +17,23 @@
 
 | 决策事项 | 允许结论 | 本工单建议 | 说明 |
 |---|---|---|---|
-| v1.3 文档交付 | ACCEPT / CHANGES_REQUIRED / REJECT | **ACCEPT** | 固定提交、三份文件字节/SHA-256/UTF-8 与清单一致；变更范围仅三份交付文件；文档结构、技术内容、资源与 TBD 披露达到文档交付要求。保留既有及本次新增披露，不将文档接受视为技术方案批准或运行验证通过。 |
+| v1.3 文档交付 | 已关闭 — `OWNER_ACCEPTED`（原允许结论：ACCEPT / CHANGES_REQUIRED / REJECT） | **无需重复决策** | 此前 Owner 已通过 `OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_20261224.md` 接受 v1.3 文档交付，接受范围仅限文档交付，并保留 Reviewer 的 `PASS_WITH_DISCLOSURE` 及全部披露。固定提交、三份文件字节/SHA-256/UTF-8 与清单一致；本次仅确认文档交付状态为 `OWNER_ACCEPTED`，不要求 Owner 再次决定，也不将文档接受视为技术方案批准或运行验证通过。 |
 | 技术方案 | APPROVE / APPROVE_WITH_CONDITIONS / DEFER / REJECT | **DEFER** | 设计文档内部逻辑完整、未发现足以否决的架构矛盾；但 `AP-04` 仍 `OPEN` 且无合规/审计书面依据、`AP-05` 待 Owner 决定、供应商与 ACC 能力未获书面确认、v1.3 缺少 D-15/`product.read` 兼容性映射。现阶段建议暂缓正式批准，保持 `WP-06-01: NOT_APPROVED`；若 Owner 同案关闭 `AP-04` 并处理 `AP-05`，可改为 `APPROVE_WITH_CONDITIONS`（仅限设计基线）。 |
 | 资源需求 | ACCEPT / ACCEPT_WITH_CONDITIONS / DEFER / REJECT | **ACCEPT_WITH_CONDITIONS** | `RS-01`～`RS-10` 资源类别完整，容量公式与示例算术正确，费用/配额/规格均如实标为 `TBD` 或待确认；但 `RS-03` 规格、报价/配额、环境/网络、逐资源责任与回收流程未量化。仅接受需求范围与清单结构，不构成资源批准、采购或开通授权。 |
 | 资源配置授权 | NOT_GRANTED | **NOT_GRANTED** | 未取得供应商报价/配额、预算批准、环境方案与正式资源审批；资源需求接受不产生资源配置授权。 |
 | 环境准备授权 | NOT_GRANTED | **NOT_GRANTED** | 隔离环境、网络、IdP/KMS、break-glass、日志导出与操作窗口尚未指定及审批。 |
 | 实施授权 | NOT_GRANTED | **NOT_GRANTED** | 未签发独立实施授权；不得进入源码、数据库、测试、部署、凭据或环境操作。技术方案或资源需求接受均不自动产生实施授权。 |
 
-**总体建议：** 先完成文档交付接受（可维持 `ACCEPT`），暂缓技术方案正式批准与资源批准；由 Owner 先决定 `AP-04` 正式保留期政策（并取得合规/审计责任方书面依据或确认）、`AP-05` 残余风险接受，明确是否要求先完成 D-15/product.read 映射及供应商书面确认；在上述前置明确前，不进入资源配置、环境准备或实施授权。
+**总体建议：** 文档交付已为 `OWNER_ACCEPTED`，本次不重复要求决定；暂缓技术方案正式批准与资源批准；由 Owner 决定 `AP-04` 正式保留期政策（并取得合规/审计责任方书面依据或确认）、`AP-05` 残余风险接受及资源需求是否按 `ACCEPT_WITH_CONDITIONS` 接受，明确是否要求先完成 D-15/`product.read` 映射及供应商书面确认；在上述前置明确前，不进入资源配置、环境准备或实施授权。
 
 ## 2. 分项建议理由
 
-### 2.1 v1.3 文档交付：建议 `ACCEPT`
+### 2.1 v1.3 文档交付：状态 `OWNER_ACCEPTED`（无需重复决策）
 
-1. **固定基线可验证：** 从固定 commit `d5347d331ade79a0b28475ba07edf1b57a43b35a` 直接读取并重算三份文件字节数与 SHA-256，结果与原始清单一致；严格 UTF-8 通过；相对原始基线 `39ed0d706b418e03c84cd857f7f09335a224fe05` 仅变更这三份文件，无越界文件变更。
-2. **文档内容完整：** 技术方案覆盖背景与 G4 关系、信任域、权限分离、合规对象锁/WORM、管理面审计、ACC 单飞行与提交清单物化屏障、快照与采集完整性、写入/恢复接口、故障与篡改验证方法、备选方案比较、风险/TBD 清单与资源需求；执行报告区分了文本编制、Git 交付阶段与未执行事项。
-3. **边界表述合规：** 明确 `WP-06-01: NOT_APPROVED`、资源/开通/实施均未授权，未将供应商能力、报价、测试或运行验证写成已确认事实。
-4. **披露保留：** 既有 `PASS_WITH_DISCLOSURE` 披露（WORM 运行未验证、对象存储一致性/条件写未验证、leader fencing/T1/T1-M/快照无运行证据、`V-06-06-05` 为计划、`G4` 未修复）仍然成立，必须在文档交付接受中继续保留；本次还发现 D-15/product.read 兼容性缺口与证据来源披露，详见 §3。
+1. **此前 Owner 决定：** `OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_20261224.md` 已登记 `DOCUMENT_DELIVERY_ACCEPTANCE: ACCEPTED_BY_OWNER`、`WORK_ORDER_STATUS: CLOSED`、`EFFECTIVE_STATUS: EFFECTIVE`，固定对象为 v1.3 commit `d5347d3…`；同时明确 `WP-06-01: NOT_APPROVED` 及资源/开通/实施均未授权。
+2. **固定基线可验证：** 从固定 commit `d5347d331ade79a0b28475ba07edf1b57a43b35a` 直接读取并重算三份文件字节数与 SHA-256，结果与原始清单一致；严格 UTF-8 通过；相对原始基线 `39ed0d706b418e03c84cd857f7f09335a224fe05` 仅变更这三份文件，无越界文件变更。
+3. **文档内容完整：** 技术方案覆盖背景与 G4 关系、信任域、权限分离、合规对象锁/WORM、管理面审计、ACC 单飞行与提交清单物化屏障、快照与采集完整性、写入/恢复接口、故障与篡改验证方法、备选方案比较、风险/TBD 清单与资源需求；执行报告区分了文本编制、Git 交付阶段与未执行事项。
+4. **边界与披露：** 文档明确 `WP-06-01: NOT_APPROVED`、资源/开通/实施均未授权，未将供应商能力、报价、测试或运行验证写成已确认事实；既有 `PASS_WITH_DISCLOSURE` 披露（WORM 运行未验证、对象存储一致性/条件写未验证、leader fencing/T1/T1-M/快照无运行证据、`V-06-06-05` 为计划、`G4` 未修复）继续保留；本次还保留 D-15/`product.read` 兼容性缺口与证据来源披露，详见 §3。
 
 ### 2.2 技术方案：建议 `DEFER`（暂缓正式批准）
 
@@ -87,6 +88,8 @@
 
 ## 3. 必须保留和新增的披露
 
+> 编号说明：本节 `D-01`～`D-08` 为本审批包的技术/资源披露编号；独立复核报告中的 `D-01`～`D-03` 为复核披露编号，两者分别记录于交付说明 §9。
+
 | 编号 | 披露事项 | 来源/状态 | 对 Owner 决定的影响 |
 |---|---|---|---|
 | `D-01` | Object Lock/WORM 实际能力、对象存储一致性/条件写/版本读取/保留语义、leader fencing/T1/T1-M/快照隔离均无运行证据 | 既有 Owner 文档交付接受 D-04；v1.3 §8/§10；本次核对仍成立 | 不得把文档接受或设计批准写成 WORM 已验证、G4 已修复或生产可用 |
@@ -102,7 +105,7 @@
 
 ### 路径 1：暂缓批准（本工单推荐）
 
-- 文档交付：`ACCEPT`（保留 D-01～D-08 披露）。
+- 文档交付：`OWNER_ACCEPTED`（已接受，无需重复决定；保留 D-01～D-08 披露）。
 - 技术方案：`DEFER`，`WP-06-01: NOT_APPROVED`。
 - 资源需求：`ACCEPT_WITH_CONDITIONS`（仅需求范围）。
 - 资源配置/环境准备/实施授权：`NOT_GRANTED`。
@@ -112,16 +115,16 @@
 
 ### 路径 2：有条件批准设计基线（仅在设计基线范围内）
 
-- 文档交付：`ACCEPT`。
+- 文档交付：`OWNER_ACCEPTED`（已接受，无需重复决定）。
 - 技术方案：`APPROVE_WITH_CONDITIONS`（仅限 v1.3 设计基线，且必须在同一决定中明确正式保留期政策 + 合规/审计责任方书面依据或确认并关闭 `AP-04`，逐项处理 `AP-05`，将 D-15/product.read 映射、供应商能力确认、报价/配额、独立实施授权列为后续强制条件）。
 - 资源需求：`ACCEPT_WITH_CONDITIONS`。
 - 资源配置/环境准备/实施授权：仍为 `NOT_GRANTED`。
 
 **适用：** Owner 能同案提供并确认 `AP-04` 所需政策与合规依据，愿意接受/附条件处理 `AP-05` 残余风险，并只批准设计基线。**不得**将本路径解释为资源批准、环境访问或实施授权。
 
-### 路径 3：拒绝或退回方案
+### 路径 3：拒绝或退回技术方案/资源方案
 
-- 文档交付：`ACCEPT` 或 `REJECT`（若认为文档仍不满足交付要求；本次审查未发现此类阻断项）。
+- 文档交付：`OWNER_ACCEPTED`（既有接受记录保持有效；本路径不重新决定文档交付；如发现新问题应另行记录和处理，不回改既有接受记录）。
 - 技术方案：`REJECT` 或要求重新设计（例如认为 ACC 单飞行串行化、独立审计域或合规对象锁成本/可行性不可接受，或要求改用方案 B/C）。
 - 资源需求：`REJECT` 或重新编制。
 - 资源配置/环境准备/实施授权：仍为 `NOT_GRANTED`。
@@ -129,22 +132,24 @@
 
 ## 5. 待 Owner 决策的问题
 
-1. **文档交付：** 是否接受 `WP-06-01` v1.3 文档交付（固定 commit `d5347d3…`）并保留 D-01～D-08 披露？（建议 `ACCEPT`）
+1. **文档交付（已关闭）：** `WP-06-01` v1.3 文档交付已为 `OWNER_ACCEPTED`（依据 `OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_20261224.md`），本次不再要求重复决定；D-01～D-08 披露继续保留。
 2. **技术方案：** 是否批准 v1.3 作为技术设计基线？若批准，是否同意范围严格限于设计基线、且 D-05～D-07 作为后续补齐/确认事项？在 `AP-04` 未关闭前是否选择暂缓？（建议 `DEFER`）
 3. **正式保留期政策（`AP-04` / `TBD-04`）：** 业务审计与日志归档的正式保留期分别是多少？合规依据是什么？合规/审计责任方的书面依据或确认是否已取得？是否在同案登记 `AP-04 CLOSED`？（未提供前不得批准路径 2）
 4. **残余风险（`AP-05`）：** 是否接受 `RK-05`、`RK-06`、`RK-12`、`RK-13` 等残余风险，或附加何种条件（监测、批准权限、合同约束、保险/应急处置等）？
 5. **D-15/product.read 兼容性：** 是否要求先补充 D-15/`product.read` → ACC 的字段/事件/失败语义映射与应用侧改造设计，再进入资源或实施审批？（建议要求）
 6. **资源需求：** 是否按 `ACCEPT_WITH_CONDITIONS` 接受 `RS-01`～`RS-10` 作为需求范围基线？是否确认资源报价/配额、环境/网络、ACC 规格与逐资源责任/回收方案需在资源审批前补齐？
 7. **供应商与报价：** 是否授权采购/基础设施负责人向候选供应商取得书面能力确认与正式报价（仅询价/评估，不构成采购或开通）？候选供应商/区域/数据驻留要求是否已确定？
-8. **后续授权顺序：** 是否确认按“文档交付接受 → 技术方案/保留期与风险决定 → 供应商能力与报价确认 → 资源审批 → 独立实施授权”的顺序推进，且任何一步不自动产生下一步授权？
+8. **后续授权顺序：** 是否确认按“已完成的文档交付接受 → 技术方案/保留期与风险决定 → 供应商能力与报价确认 → 资源审批 → 独立实施授权”的顺序推进，且任何一步不自动产生下一步授权？
 
 ## 6. Owner 决定记录区（当前空白，不得由执行方代填）
 
 ```text
 WORK_ORDER: WO-WP-06-01-OWNER-APPROVAL-01
+REVISION: R1
 FIXED_COMMIT: d5347d331ade79a0b28475ba07edf1b57a43b35a
+DOCUMENT_DELIVERY_STATUS: OWNER_ACCEPTED
+DOCUMENT_DELIVERY_DECISION: CLOSED_BY_PRIOR_OWNER_ACCEPTANCE
 OWNER_DECISION_STATUS: PENDING_OWNER_DECISION
-DOCUMENT_DELIVERY_DECISION: [待 Owner 填写：ACCEPT / CHANGES_REQUIRED / REJECT]
 TECHNICAL_PLAN_DECISION: [待 Owner 填写：APPROVE / APPROVE_WITH_CONDITIONS / DEFER / REJECT]
 RESOURCE_REQUIREMENTS_DECISION: [待 Owner 填写：ACCEPT / ACCEPT_WITH_CONDITIONS / DEFER / REJECT]
 FORMAL_RETENTION_POLICY: [待 Owner 填写：业务审计保留期 / 日志归档保留期 / 合规依据]
@@ -177,7 +182,8 @@ OWNER_DECISION_RECORD_OR_COMMIT: [待 Owner 填写]
 
 ```text
 WORK_ORDER: WO-WP-06-01-OWNER-APPROVAL-01
-RECOMMENDED_DOCUMENT_DELIVERY: ACCEPT
+REVISION: R1
+DOCUMENT_DELIVERY_STATUS: OWNER_ACCEPTED
 RECOMMENDED_TECHNICAL_PLAN: DEFER
 RECOMMENDED_RESOURCE_REQUIREMENTS: ACCEPT_WITH_CONDITIONS
 OWNER_RESOURCE_APPROVAL: NOT_GRANTED
@@ -186,3 +192,10 @@ ENVIRONMENT_PREPARATION_AUTHORIZATION: NOT_GRANTED
 IMPLEMENTATION_AUTHORIZATION: NOT_GRANTED
 WP-06-01: NOT_APPROVED
 ```
+
+## 8. R1 状态同步记录
+
+- 独立复核（固定提交 `8d93be2a0ed907399b3a66e894ca31436ea25f5c`）结论为 `PASS_WITH_DISCLOSURE`；其 `D-01` 指出原审批材料把已由 Owner 接受的文档交付再次列为待决。
+- 本次 R1 修订仅同步状态：将 v1.3 文档交付登记为 `OWNER_ACCEPTED`，关闭该重复待决项；保留该复核的 `D-02`（应用源码未由复核方独立重跑）与 `D-03`（SHA-256 清单未由复核方独立重算原始字节）披露。
+- 技术方案 `DEFER`、资源需求 `ACCEPT_WITH_CONDITIONS`、资源配置/环境准备/实施授权 `NOT_GRANTED` 的建议不变；`WP-06-01` 保持 `NOT_APPROVED`。
+- 本次修订不修改已复核提交 `8d93be2…` 或 v1.3 固定提交 `d5347d3…`，仅在其后形成新提交。
