@@ -1,0 +1,2847 @@
+diff --git a/.env.example b/.env.example
+index ece946e..8403a2a 100644
+--- a/.env.example
++++ b/.env.example
+@@ -6,3 +6,16 @@ ICPDF_LLM_TIMEOUT=60
+ # Parser defaults
+ ICPDF_RENDER_DPI=150
+ ICPDF_RUNS_DIR=runs
++
++# WP-02 local-only product.read server (synthetic/local verification only;
++# never put real credentials, production DB URLs, or signing keys here)
++# Issuer examples: https://auth-dsbit.0668xgwl.com/realms/dsbit-business-api
++# Local example:  http://localhost:8080/realms/dsbit-business-api
++ICPDF_PRODUCT_READ_ISSUER=
++# Dedicated local test DB only, e.g. postgresql://<dedicated_test_role>@127.0.0.1:5432/<isolated_test_db>
++ICPDF_PRODUCT_READ_DATABASE_URL=
++# JSONL audit file; parent directory must already exist
++ICPDF_PRODUCT_READ_AUDIT_LOG=./product_read_audit.jsonl
++# Fixed to 127.0.0.1 by the entrypoint; non-loopback values fail closed
++ICPDF_PRODUCT_READ_HOST=127.0.0.1
++ICPDF_PRODUCT_READ_PORT=8000
+diff --git a/docs/WP02_PRODUCT_READ_LOCAL_IMPLEMENTATION.md b/docs/WP02_PRODUCT_READ_LOCAL_IMPLEMENTATION.md
+new file mode 100644
+index 0000000..c3d2999
+--- /dev/null
++++ b/docs/WP02_PRODUCT_READ_LOCAL_IMPLEMENTATION.md
+@@ -0,0 +1,65 @@
++# WP-02 product.read 本地可运行实现说明
++
++> 范围：仅本地隔离验证。Q10c 仍为 `OWNER_DECIDED`，不是 `EFFECTIVE`；不包含 Keycloak 部署、真实凭据、生产/预发连接、DNS/TLS/Nginx 变更或公网暴露。
++
++## 已实现
++
++- `src/icpdf/api/jwt_verifier.py`：Q10d RS256 JWT 验证与 JWKS 客户端（`kid` 精确匹配、RSA ≥2048、60s 惰性缓存、30s 进程级强制刷新冷却、单次在途刷新、3s 总 deadline、严格 `iss`/`aud`/`exp`/`iat`/`nbf`、零 leeway、`azp` 取调用方、失败 fail-closed）。
++- `src/icpdf/api/postgres_repository.py` + `src/icpdf/api/migrations/001_product_read_schema.sql`：只读 PostgreSQL Repository 与最小隔离 schema。
++- `src/icpdf/api/audit.py`：D-15 最小结构化 JSONL 审计（不记录 Token、Secret、请求头、文档 ID 或响应正文）。
++- `src/icpdf/api/server.py`：本地独立启动入口，固定绑定 `127.0.0.1`。
++- `src/icpdf/api/config.py`：缺失或非回环配置在启动时 fail-closed。
++
++## 本地启动步骤
++
++1. 准备独立的非生产测试数据库与专用角色（示例名称，不含真实凭据）：
++
++   ```sql
++   CREATE ROLE icpdf_wp02_test_role LOGIN;
++   CREATE DATABASE icpdf_wp02_test OWNER icpdf_wp02_test_role;
++   ```
++
++   以该角色连接独立测试库后执行：
++
++   ```text
++   src/icpdf/api/migrations/001_product_read_schema.sql
++   ```
++
++2. 配置环境变量（可参考 `.env.example` 中 `ICPDF_PRODUCT_READ_*`）：
++
++   ```powershell
++   $env:ICPDF_PRODUCT_READ_ISSUER = "http://localhost:8080/realms/dsbit-business-api"
++   $env:ICPDF_PRODUCT_READ_DATABASE_URL = "postgresql://icpdf_wp02_test_role@127.0.0.1:5432/icpdf_wp02_test"
++   $env:ICPDF_PRODUCT_READ_AUDIT_LOG = "C:\temp\product_read_audit.jsonl"
++   $env:ICPDF_PRODUCT_READ_HOST = "127.0.0.1"
++   $env:ICPDF_PRODUCT_READ_PORT = "8000"
++   ```
++
++   审计日志父目录必须已存在；issuer 在非回环环境必须使用 HTTPS，回环 `localhost`/`127.0.0.1`/`::1` 才允许 HTTP。
++
++3. 从仓库根目录启动（需要可导入 `src`）：
++
++   ```powershell
++   $env:PYTHONPATH = "E:\workspace\icpdf-extractor\src"
++   python -m icpdf.api.server
++   ```
++
++4. 测试：
++
++   ```powershell
++   python -m pytest tests/unit/test_product_read_jwt_verifier.py `
++     tests/unit/test_product_read_config.py `
++     tests/integration/test_product_read_audit.py `
++     tests/integration/test_product_read_postgres_repository.py `
++     tests/integration/test_product_read_postgres_e2e.py -q
++   ```
++
++端到端测试使用进程内生成的合成 RSA 密钥/JWKS、合成 JWT 和上述隔离 PostgreSQL 测试库，不要求也不包含真实 Keycloak。
++
++## 未授权 / 未完成
++
++- 不部署或配置 Keycloak，不生成真实签名密钥或 `client_secret`。
++- 不连接生产/预发数据库或 Morrishk 真实数据。
++- 不公网暴露、不修改 DNS/TLS/Nginx/防火墙/白名单。
++- 不新增 `evidence.read` 或写操作 API，不改变 v3/v4 冻结契约。
++- JWKS 故障对外 HTTP 形态保持 fail-closed 并保留为 Owner 未决项；测试不把它断言为 v4 契约或 `500` 空体。
+\ No newline at end of file
+diff --git a/pyproject.toml b/pyproject.toml
+index 3be74b1..346f14e 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -18,6 +18,8 @@ dependencies = [
+   "pillow>=13.0.0",
+   "pyyaml>=6.0",
+   "fastapi>=0.115",
++  "PyJWT[crypto]>=2.8,<3",
++  "psycopg[binary]>=3.1,<4",
+ ]
+ 
+ [project.optional-dependencies]
+diff --git a/src/icpdf/api/__init__.py b/src/icpdf/api/__init__.py
+index ae1cfa3..51b7bda 100644
+--- a/src/icpdf/api/__init__.py
++++ b/src/icpdf/api/__init__.py
+@@ -3,30 +3,22 @@
+ Scope: product.read only, per frozen contract v3 (review repo commit
+ `cd120ef`, freeze decision commit `f1626dc`) and frozen contract v4
+ (`CONTRACT_FROZEN`, 2026-12-12 11:11). Does not implement evidence.read,
+-batch, list, or write operations. Does not connect to any real database —
+-see `repository.py` for the abstract interface and the synthetic test
+-implementation.
++batch, list, or write operations.
+ 
+-Implementation status / deployment prohibition:
+-  - The RS-side authentication FRAMEWORK is implemented per Owner decision
+-    P1-2 Q8 = A: the contract v4 400 / 401 / 403 mappings and the
+-    `WWW-Authenticate` challenge header. This is a framework around a port,
+-    not a working authentication system.
+-  - Token verification is NOT implemented. There is NO real `TokenVerifier`
+-    anywhere in this repository, and none can exist before Q10c (issuer)
+-    and Q10d (verification method) are decided: no JWT parsing, signature
+-    algorithm, key material or JWKS code exists here. Only `tests/` supplies
+-    conforming verifiers (fixed synthetic token literals).
+-  - With no verifier injected, the app is fail-closed: every request gets an
+-    empty-body 500 (Owner decision D2). `create_app` has no default verifier
+-    and `src/` contains no permissive implementation.
+-  - The D-15 audit (P1-3) is NOT implemented. Generating a
+-    `correlation_id` is not an audit record, and no authentication or
+-    authorization failure reason is logged or persisted anywhere. The audit
+-    is a required dependency that must be completed before any deployment.
+-  - No formal isolated test environment has been designated yet; current
+-    verification is local pytest with synthetic data and repository/verifier
+-    test doubles only.
+-  - Deployment and external exposure are PROHIBITED. Morrishk must not call
+-    this API. Do not serve it over a network (e.g. uvicorn) — see `app.py`.
++WP-02 implementation status (2026-12-24, local verification only):
++  - RS-side authentication framework: contract v4 400/401/403 mappings and
++    `WWW-Authenticate` challenges (`handlers.py`, `auth.py`).
++  - Real token verification: `jwt_verifier.py` implements Q10d RS256/JWKS
++    rules. `create_app` still defaults to no verifier (fail-closed, D2);
++    the local server entrypoint injects the real verifier explicitly.
++  - Persistence: `postgres_repository.py` plus the minimal schema in
++    `migrations/` is for an isolated, synthetic-only PostgreSQL test DB.
++  - D-15 minimal audit: `audit.py` emits structured JSONL events in the
++    local server; existing tests default to no sink.
++  - Local-only entrypoint: `python -m icpdf.api.server` binds 127.0.0.1.
++  - Deployment, public exposure, Keycloak deployment, and real credentials
++    are NOT authorized or implemented. Q10c remains OWNER_DECIDED, not
++    EFFECTIVE. product.read is not READY for deployment.
+ """
++
++__all__: list[str] = []
+\ No newline at end of file
+diff --git a/src/icpdf/api/app.py b/src/icpdf/api/app.py
+index 7582b87..2fc1c69 100644
+--- a/src/icpdf/api/app.py
++++ b/src/icpdf/api/app.py
+@@ -1,32 +1,24 @@
+ """FastAPI application factory for the product.read local API.
+ 
+-This module only wires routing and dependency instances; it does not
+-configure authentication implementations, gateways, deployment, or
+-production infrastructure. There is no `__main__`/uvicorn launcher here by
+-design — launching as a deployed service is out of scope (see task
+-instruction §4.1 "no deployment facilities"). It must not be exposed by
+-listening externally through uvicorn or any other server: no token
+-verification exists and the D-15 audit is not implemented — see
+-`__init__.py`.
+-
+-Callers (tests, local manual verification) construct the app via
+-`create_app(repository, token_verifier=...)` and must pass in a
+-`ProductReadRepository` implementation explicitly. There is no default
+-production repository to fall back to.
+-
+-`token_verifier` is keyword-only and defaults to `None` — deliberately
+-fail-closed (Owner decision D2, contract v4 Q8 = A). Omitting it does NOT
+-produce an app that accepts requests: every request gets an empty-body 500
+-(see `handlers._verifier_not_configured_response`). There is no permissive
+-default, no lazy construction, and no `src/`-side `TokenVerifier`
+-implementation to fall back to; conforming implementations live only in
+-`tests/`.
++This module wires routing and dependency instances; deployment and public
++exposure are still out of scope. WP-02 (2026-12-24) added a local-only
++entrypoint in `server.py` (`python -m icpdf.api.server`) that injects the
++real Q10d verifier, isolated PostgreSQL repository and JSONL audit sink and
++binds only to `127.0.0.1`. This factory itself has no default verifier and
++no default repository.
++
++Callers construct the app via `create_app(repository, token_verifier=...,
++audit_sink=...)`. `token_verifier` defaults to `None` and remains fail-closed
++(Owner decision D2); omitting it makes every request return 500 without
++reaching the repository. `audit_sink` defaults to `None` for existing tests;
++the real local server injects `JsonLineAuditSink`.
+ """
+ 
+ from __future__ import annotations
+ 
+ from fastapi import FastAPI
+ 
++from icpdf.api.audit import AuditSink
+ from icpdf.api.auth import TokenVerifier
+ from icpdf.api.handlers import router
+ from icpdf.api.repository import ProductReadRepository
+@@ -36,11 +28,15 @@ def create_app(
+     repository: ProductReadRepository,
+     *,
+     token_verifier: TokenVerifier | None = None,
++    audit_sink: AuditSink | None = None,
+ ) -> FastAPI:
+     app = FastAPI(title="icpdf product.read (local, minimal)")
+     app.state.product_read_repository = repository
+     # Stored as-is, including `None`: the None case is the fail-closed wiring
+     # error the handler detects. Do not replace this with a default.
+     app.state.product_read_token_verifier = token_verifier
++    # Optional in unit/contract tests; the real local server always injects
++    # a JSON-lines audit sink. No sink means no audit records are emitted.
++    app.state.product_read_audit_sink = audit_sink
+     app.include_router(router)
+     return app
+diff --git a/src/icpdf/api/audit.py b/src/icpdf/api/audit.py
+new file mode 100644
+index 0000000..da77eed
+--- /dev/null
++++ b/src/icpdf/api/audit.py
+@@ -0,0 +1,95 @@
++"""Minimal D-15 structured audit events for product.read.
++
++The audit record deliberately contains only the minimum fields needed to
++correlate a request with its outcome: operation, correlation id, outcome,
++reason, status code, timestamp, and (only after authentication) the verified
++caller's client id. It never records Bearer tokens, secrets, raw request
++headers, document ids, or response bodies.
++
++`create_app` defaults to no audit sink so existing contract tests keep their
++original behavior; the real local server entrypoint always injects the
++JSON-lines sink.
++"""
++
++from __future__ import annotations
++
++import json
++import threading
++from dataclasses import asdict, dataclass
++from datetime import datetime, timezone
++from pathlib import Path
++from typing import Protocol
++
++OPERATION_PRODUCT_READ = "product.read"
++
++
++@dataclass(frozen=True)
++class AuditEvent:
++    operation: str
++    correlation_id: str
++    outcome: str
++    reason: str
++    status_code: int
++    timestamp: str
++    caller_client_id: str | None = None
++
++    def as_dict(self) -> dict[str, object]:
++        data = asdict(self)
++        if data["caller_client_id"] is None:
++            data.pop("caller_client_id")
++        return data
++
++
++class AuditSink(Protocol):
++    def record(self, event: AuditEvent) -> None:
++        """Persist or emit one structured audit event."""
++
++
++def make_event(
++    *,
++    correlation_id: str,
++    outcome: str,
++    reason: str,
++    status_code: int,
++    caller_client_id: str | None = None,
++) -> AuditEvent:
++    return AuditEvent(
++        operation=OPERATION_PRODUCT_READ,
++        correlation_id=correlation_id,
++        outcome=outcome,
++        reason=reason,
++        status_code=status_code,
++        timestamp=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
++        caller_client_id=caller_client_id,
++    )
++
++
++class JsonLineAuditSink:
++    """Append-only JSON-lines sink with one line per event.
++
++    The path is supplied by local server configuration. Parent directories
++    are not created implicitly: a missing audit destination is a startup-time
++    configuration error, not something that should silently drop audits.
++    """
++
++    def __init__(self, path: str | Path) -> None:
++        self._path = Path(path)
++        if not self._path.parent.exists():
++            raise ValueError("audit log parent directory does not exist")
++        self._lock = threading.Lock()
++
++    @property
++    def path(self) -> Path:
++        return self._path
++
++    def record(self, event: AuditEvent) -> None:
++        line = json.dumps(
++            event.as_dict(),
++            ensure_ascii=False,
++            separators=(",", ":"),
++            sort_keys=True,
++        )
++        with self._lock:
++            with self._path.open("a", encoding="utf-8", newline="\n") as handle:
++                handle.write(line + "\n")
++                handle.flush()
+\ No newline at end of file
+diff --git a/src/icpdf/api/auth.py b/src/icpdf/api/auth.py
+index 562850e..0726dba 100644
+--- a/src/icpdf/api/auth.py
++++ b/src/icpdf/api/auth.py
+@@ -9,19 +9,14 @@ What this module IS:
+   - The fixed challenge-header constants and fixed error messages of
+     contract v4 §2.4 / §2.5 / §2.2 / §2.7.
+ 
+-What this module is NOT, and must not become without a separate Owner
+-authorization:
+-
+-  - It does NOT verify tokens. There is no JWT parsing, no signature
+-    algorithm, no key material, no JWKS, no issuer configuration, and no
+-    credential storage anywhere in this repository. `Q10c` (issuer) and
+-    `Q10d` (token verification method) are still OPEN, so no real verifier
+-    can exist yet.
+-  - It does NOT ship an "allow everything" verifier. The only conforming
+-    implementations in this repository live under `tests/` and compare a
+-    fixed synthetic token literal; `src/` contains no permissive
+-    implementation, and `create_app` has no default verifier. Omitting the
+-    verifier is fail-closed (empty-body 500), see `handlers.py`.
++What this module is NOT:
++
++  - It is not the JWT/JWKS implementation. WP-02 (2026-12-24) added the
++    concrete Q10d verifier in `jwt_verifier.py`; this module keeps the port,
++    request-shape classifier, and fixed contract constants only.
++  - It does NOT ship an "allow everything" verifier. `create_app` has no
++    default verifier; omitting it is fail-closed (empty-body 500) — see
++    `handlers.py`.
+ 
+ Scope of the classifier: §2.6 is a *request shape* rule set — which
+ transport was used, whether the syntax is well formed, whether transports
+@@ -130,8 +125,8 @@ class TokenVerifier(Protocol):
+     error propagates and becomes an empty-body 500 — it is never downgraded
+     to "authenticated", see `handlers.read_product`).
+ 
+-    There is no implementation of this protocol in `src/`: token
+-    verification is not authorized (Q10c/Q10d OPEN). Tests supply doubles.
++    The concrete WP-02 implementation is `jwt_verifier.JwtTokenVerifier`
++    (authorized 2026-12-24); tests may still supply doubles.
+     """
+ 
+     def verify(self, token: str, /) -> VerifiedCaller:
+diff --git a/src/icpdf/api/config.py b/src/icpdf/api/config.py
+new file mode 100644
+index 0000000..20f97e3
+--- /dev/null
++++ b/src/icpdf/api/config.py
+@@ -0,0 +1,85 @@
++"""Fail-closed environment configuration for the local product.read server."""
++
++from __future__ import annotations
++
++import os
++from dataclasses import dataclass
++from typing import Mapping
++
++from icpdf.api.jwt_verifier import derive_jwks_url
++from icpdf.api.postgres_repository import validate_database_url
++
++ENV_ISSUER = "ICPDF_PRODUCT_READ_ISSUER"
++ENV_DATABASE_URL = "ICPDF_PRODUCT_READ_DATABASE_URL"
++ENV_AUDIT_LOG = "ICPDF_PRODUCT_READ_AUDIT_LOG"
++ENV_HOST = "ICPDF_PRODUCT_READ_HOST"
++ENV_PORT = "ICPDF_PRODUCT_READ_PORT"
++
++LOCAL_BIND_HOST = "127.0.0.1"
++
++
++class ServerConfigError(ValueError):
++    """Raised when server configuration is missing or unsafe."""
++
++
++@dataclass(frozen=True)
++class ProductReadServerConfig:
++    issuer: str
++    jwks_url: str
++    database_url: str
++    audit_log_path: str
++    host: str = LOCAL_BIND_HOST
++    port: int = 8000
++
++
++def load_config_from_env(
++    environ: Mapping[str, str] | None = None,
++) -> ProductReadServerConfig:
++    env = os.environ if environ is None else environ
++
++    issuer = (env.get(ENV_ISSUER) or "").strip()
++    if not issuer:
++        raise ServerConfigError(f"missing required environment variable {ENV_ISSUER}")
++    try:
++        jwks_url = derive_jwks_url(issuer)
++    except ValueError as exc:
++        raise ServerConfigError(f"invalid {ENV_ISSUER}: {exc}") from None
++
++    database_url = (env.get(ENV_DATABASE_URL) or "").strip()
++    if not database_url:
++        raise ServerConfigError(
++            f"missing required environment variable {ENV_DATABASE_URL}"
++        )
++    try:
++        validate_database_url(database_url)
++    except ValueError as exc:
++        raise ServerConfigError(f"invalid {ENV_DATABASE_URL}: {exc}") from None
++
++    audit_log_path = (env.get(ENV_AUDIT_LOG) or "").strip()
++    if not audit_log_path:
++        raise ServerConfigError(
++            f"missing required environment variable {ENV_AUDIT_LOG}"
++        )
++
++    host = (env.get(ENV_HOST) or LOCAL_BIND_HOST).strip()
++    if host != LOCAL_BIND_HOST:
++        raise ServerConfigError(
++            f"{ENV_HOST} must be {LOCAL_BIND_HOST} for this local-only entrypoint"
++        )
++
++    raw_port = (env.get(ENV_PORT) or "8000").strip()
++    try:
++        port = int(raw_port)
++    except ValueError:
++        raise ServerConfigError(f"{ENV_PORT} must be an integer") from None
++    if not 1 <= port <= 65535:
++        raise ServerConfigError(f"{ENV_PORT} must be between 1 and 65535")
++
++    return ProductReadServerConfig(
++        issuer=issuer,
++        jwks_url=jwks_url,
++        database_url=database_url,
++        audit_log_path=audit_log_path,
++        host=host,
++        port=port,
++    )
+\ No newline at end of file
+diff --git a/src/icpdf/api/handlers.py b/src/icpdf/api/handlers.py
+index 3dba0a8..46dd91e 100644
+--- a/src/icpdf/api/handlers.py
++++ b/src/icpdf/api/handlers.py
+@@ -6,24 +6,16 @@ Scope: product.read only (frozen contract v3, review repo commit
+ list, or write routes exist here or should be added here.
+ 
+ Authentication (contract v4; Owner decision P1-2 Q8 = A, 2026-12-12):
+-  The RS-side authentication FRAMEWORK is implemented here: the §2.6 request
++  The RS-side authentication framework is implemented here: the §2.6 request
+   shape classification, the L1 authentication step against an abstract
+   `TokenVerifier`, the L2 `product.read` scope check, and the fixed
+   challenge headers of §2.4 / §2.5, with the 400 / 401 / 403 mappings of
+   §2.2, §2.3 and §2.7.
+-  Token verification itself is NOT implemented. There is no real
+-  `TokenVerifier` in this repository, and none can exist yet: Q10c (issuer)
+-  and Q10d (verification method) are OPEN, and no JWT parsing, signature
+-  algorithm, key material or JWKS code is authorized here. `auth.py` holds
+-  only the abstract port and the request-shape rules.
+-  With NO verifier injected, every request is fail-closed: `create_app`
+-  stores `None` and `get_product_read_token_verifier` raises, which lands in
+-  the empty-body 500 below (Owner decision D2). It never falls back to a
+-  default or permissive verifier, and the repository is not called on that
+-  path.
+-  This module therefore must NOT be summarized as "authentication
+-  implemented": what exists is the RS-side framework around an
+-  unimplemented verifier, plus a mandatory fail-closed wiring.
++  WP-02 (2026-12-24) added the concrete Q10d verifier in `jwt_verifier.py`.
++  This module still accepts any `TokenVerifier`; `create_app` remains
++  fail-closed when none is injected (empty-body 500, Owner decision D2).
++  This module is not a deployment mechanism and the local-only `server.py`
++  entrypoint binds only to 127.0.0.1; public deployment is not authorized.
+ 
+ Error handling (contract v3 §2.2, Owner decision "403 Response Body
+ Fixed Minimal Structure", 2026-12-03):
+@@ -41,11 +33,13 @@ Fixed Minimal Structure", 2026-12-03):
+   here rather than assuming it silently. D-28's "always 403" covers the
+   authorization and resource layers only; it does NOT cover authentication
+   failure (contract v4 §2.3, Q1 = B).
+-  `correlation_id` is only a response field — its presence does not mean
+-  the D-15 audit has been implemented. The D-15 audit (P1-3) remains
+-  unimplemented; nothing here logs or persists authentication or
+-  authorization failure reasons (contract v4 §3-4). Deployment and external
+-  exposure remain PROHIBITED (see `__init__.py`).
++  `correlation_id` is a response field, not an audit record by itself.
++  WP-02 (2026-12-24) added minimal D-15 structured audit emission: when an
++  audit sink is configured on `app.state`, authentication failures, scope
++  failures, resource-not-found and successful reads are recorded with only
++  correlation id, outcome/reason, status, timestamp and verified client id.
++  Tokens, secrets, request headers, document ids and response bodies are
++  never recorded. Deployment and external exposure remain prohibited.
+ 
+ Internal errors (NOT contract-defined — read this before touching it):
+   Output-boundary failures and repository exceptions other than
+@@ -121,6 +115,7 @@ from fastapi.responses import JSONResponse, Response
+ from pydantic import BaseModel, ValidationError
+ from starlette.concurrency import run_in_threadpool
+ 
++from icpdf.api.audit import make_event
+ from icpdf.api.auth import (
+     CHALLENGE_INSUFFICIENT_SCOPE,
+     CHALLENGE_INVALID_REQUEST,
+@@ -365,6 +360,46 @@ def get_product_read_token_verifier(request: Request) -> TokenVerifier:
+     return verifier
+ 
+ 
++def _audit_reason(exc: TokenInvalidError) -> str:
++    """Return a bounded, non-secret reason string for internal audit only."""
++
++    if exc.args and isinstance(exc.args[0], str) and exc.args[0]:
++        return exc.args[0][:200]
++    return "invalid_token"
++
++
++def _emit_audit(
++    request: Request,
++    *,
++    correlation_id: str,
++    outcome: str,
++    reason: str,
++    status_code: int,
++    caller_client_id: str | None = None,
++) -> None:
++    """Emit one minimal D-15 event when an audit sink is configured.
++
++    Audit failures must never alter or fail the contract response path, and
++    this helper never receives tokens, secrets, headers, or response bodies.
++    """
++
++    sink = getattr(request.app.state, "product_read_audit_sink", None)
++    if sink is None:
++        return
++    try:
++        sink.record(
++            make_event(
++                correlation_id=correlation_id,
++                outcome=outcome,
++                reason=reason,
++                status_code=status_code,
++                caller_client_id=caller_client_id,
++            )
++        )
++    except Exception:
++        pass
++
++
+ def _authenticate(
+     verifier: TokenVerifier, classification: AuthRequestClassification
+ ) -> VerifiedCaller:
+@@ -421,6 +456,7 @@ def get_product_read_repository(request: Request) -> ProductReadRepository:
+ @router.get("/product/read/{document_id}")
+ async def read_product(document_id: str, request: Request) -> Response:
+     correlation_id = str(uuid.uuid4())
++    caller: VerifiedCaller | None = None
+ 
+     # Everything from the verifier wiring to the construction of the 200
+     # response is inside one try, so no exception can escape this function
+@@ -441,6 +477,13 @@ async def read_product(document_id: str, request: Request) -> Response:
+ 
+         if classification.form is AuthRequestForm.MALFORMED:
+             # §2.6 / §2.7: request-shape error, not an authentication result.
++            _emit_audit(
++                request,
++                correlation_id=correlation_id,
++                outcome="rejected",
++                reason="invalid_request",
++                status_code=400,
++            )
+             return _contract_error_response(
+                 status_code=400,
+                 code="INVALID_REQUEST",
+@@ -452,6 +495,13 @@ async def read_product(document_id: str, request: Request) -> Response:
+         if classification.form is AuthRequestForm.NO_CREDENTIALS:
+             # §2.2: no usable Bearer credential. Challenge carries no `error`
+             # (§2.4, RFC 6750 §3.1).
++            _emit_audit(
++                request,
++                correlation_id=correlation_id,
++                outcome="rejected",
++                reason="missing_credentials",
++                status_code=401,
++            )
+             return _contract_error_response(
+                 status_code=401,
+                 code="MISSING_CREDENTIALS",
+@@ -465,8 +515,15 @@ async def read_product(document_id: str, request: Request) -> Response:
+         # an implementation failure and falls through to the empty-body 500
+         # below — it must never be treated as a successful authentication.
+         try:
+-            caller = _authenticate(verifier, classification)
+-        except TokenInvalidError:
++            caller = await run_in_threadpool(_authenticate, verifier, classification)
++        except TokenInvalidError as exc:
++            _emit_audit(
++                request,
++                correlation_id=correlation_id,
++                outcome="rejected",
++                reason=_audit_reason(exc),
++                status_code=401,
++            )
+             return _contract_error_response(
+                 status_code=401,
+                 code="INVALID_TOKEN",
+@@ -506,6 +563,14 @@ async def read_product(document_id: str, request: Request) -> Response:
+                 "repository result failed contract revalidation at the HTTP output boundary"
+             ) from None
+ 
++        _emit_audit(
++            request,
++            correlation_id=correlation_id,
++            outcome="success",
++            reason="read_succeeded",
++            status_code=200,
++            caller_client_id=caller.client_id,
++        )
+         return JSONResponse(status_code=200, content=validated.model_dump(mode="json"))
+ 
+     except _ScopeInsufficientError:
+@@ -516,6 +581,14 @@ async def read_product(document_id: str, request: Request) -> Response:
+         # this runs inside an `except` clause, so a construction failure here
+         # would not be caught by the sibling clauses and would reach
+         # Starlette's error layer (Owner decision G2).
++        _emit_audit(
++            request,
++            correlation_id=correlation_id,
++            outcome="rejected",
++            reason="insufficient_scope",
++            status_code=403,
++            caller_client_id=caller.client_id if caller is not None else None,
++        )
+         return _contract_error_or_internal(
+             status_code=403,
+             code="FORBIDDEN",
+@@ -533,6 +606,14 @@ async def read_product(document_id: str, request: Request) -> Response:
+         #
+         # Same G2 wrapper as 403(a): construction happens inside an `except`
+         # clause, so it needs its own protection against leaking upward.
++        _emit_audit(
++            request,
++            correlation_id=correlation_id,
++            outcome="rejected",
++            reason="resource_not_found",
++            status_code=403,
++            caller_client_id=caller.client_id if caller is not None else None,
++        )
+         return _contract_error_or_internal(
+             status_code=403,
+             code="FORBIDDEN",
+@@ -544,10 +625,25 @@ async def read_product(document_id: str, request: Request) -> Response:
+     except _VerifierNotConfiguredError:
+         # Owner decision D2. The shape is decided in
+         # `_verifier_not_configured_response` alone.
++        _emit_audit(
++            request,
++            correlation_id=correlation_id,
++            outcome="server_error",
++            reason="verifier_not_configured",
++            status_code=500,
++        )
+         return _verifier_not_configured_response()
+ 
+     except _ProductReadOutputBoundaryError:
+         # Internal error, not a contract response. Empty body.
++        _emit_audit(
++            request,
++            correlation_id=correlation_id,
++            outcome="server_error",
++            reason="output_boundary_failure",
++            status_code=500,
++            caller_client_id=caller.client_id if caller is not None else None,
++        )
+         return _internal_error_response()
+ 
+     except Exception:
+@@ -558,4 +654,12 @@ async def read_product(document_id: str, request: Request) -> Response:
+         # real) verifier or repository happens to raise. Internal error,
+         # empty body — never 400/401/403, never the contract error structure,
+         # and never a pass.
++        _emit_audit(
++            request,
++            correlation_id=correlation_id,
++            outcome="server_error",
++            reason="internal_error",
++            status_code=500,
++            caller_client_id=caller.client_id if caller is not None else None,
++        )
+         return _internal_error_response()
+diff --git a/src/icpdf/api/jwt_verifier.py b/src/icpdf/api/jwt_verifier.py
+new file mode 100644
+index 0000000..f5388e5
+--- /dev/null
++++ b/src/icpdf/api/jwt_verifier.py
+@@ -0,0 +1,425 @@
++"""Real RS256 JWT verification and JWKS handling for product.read.
++
++Implements the parameters approved by Q10d:
++- only RS256, RSA >= 2048 bit, public JWKS keys (`kty=RSA`, `use=sig`);
++- exact `kid` match, required non-empty `kid` header;
++- no trust in token-provided key URLs (`jku`/`x5u`/`x5c`);
++- configured JWKS URL derived from the configured issuer;
++- 60s lazy cache, 30s process-local forced-refresh cooldown, single
++  in-flight refresh per process, 3s total HTTP deadline (2s connect / 2s read);
++- exact issuer, required audience `dsbit-business-api`, strict
++  exp/iat/nbf checks with zero leeway, required `azp`, optional `scope`;
++- fail-closed on JWKS unavailability (raises `JwksUnavailableError`, never
++  accepts an unverified token).
++"""
++
++from __future__ import annotations
++
++import json
++import math
++import threading
++import time
++import urllib.parse
++from typing import Any, Callable, Final, Mapping, Protocol
++
++import httpx
++import jwt
++from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
++from jwt import InvalidTokenError
++from jwt.algorithms import RSAAlgorithm
++
++from icpdf.api.auth import TokenInvalidError, TokenVerifier, VerifiedCaller
++
++ALLOWED_ALGORITHM: Final[str] = "RS256"
++AUDIENCE: Final[str] = "dsbit-business-api"
++JWKS_CACHE_TTL_SECONDS: Final[float] = 60.0
++JWKS_REFRESH_COOLDOWN_SECONDS: Final[float] = 30.0
++JWKS_TOTAL_DEADLINE_SECONDS: Final[float] = 3.0
++JWKS_CONNECT_TIMEOUT_SECONDS: Final[float] = 2.0
++JWKS_READ_TIMEOUT_SECONDS: Final[float] = 2.0
++CLOCK_SKEW_SECONDS: Final[float] = 0.0
++MAX_TOKEN_LIFETIME_SECONDS: Final[float] = 300.0
++
++_JWKS_CERTS_SUFFIX: Final[str] = "/protocol/openid-connect/certs"
++_LOOPBACK_HOSTS: Final[frozenset[str]] = frozenset({"localhost", "127.0.0.1", "::1"})
++_PRIVATE_JWK_FIELDS: Final[frozenset[str]] = frozenset(
++    {"d", "p", "q", "dp", "dq", "qi", "oth"}
++)
++
++
++class JwksUnavailableError(Exception):
++    """Fail-closed internal error: JWKS/verification dependency unavailable.
++
++    This is deliberately NOT `TokenInvalidError`: the handler must not turn a
++    dependency failure into a contract 401. Its outward HTTP shape is an
++    Owner-open decision (Q10d §4.3); this exception only guarantees that no
++    unverified token is ever accepted.
++    """
++
++
++class JwksFetchError(Exception):
++    """Internal fetch failure (network, status, deadline)."""
++
++
++class JwksFormatError(Exception):
++    """JWKS payload is unparseable or violates the required key policy."""
++
++
++class JwksFetcher(Protocol):
++    def fetch(self, url: str) -> bytes:
++        """Return the raw JWKS response body or raise an exception."""
++
++
++def _validate_issuer(issuer: str) -> None:
++    if not isinstance(issuer, str) or not issuer or issuer != issuer.strip():
++        raise ValueError("issuer must be a non-empty string without outer whitespace")
++    if issuer.endswith("/"):
++        raise ValueError("issuer must not end with '/'")
++    parsed = urllib.parse.urlsplit(issuer)
++    if parsed.username or parsed.password or parsed.query or parsed.fragment:
++        raise ValueError("issuer must not contain credentials, query, or fragment")
++    host = (parsed.hostname or "").lower()
++    if not host:
++        raise ValueError("issuer must include a host")
++    if parsed.scheme == "https":
++        return
++    if parsed.scheme == "http" and host in _LOOPBACK_HOSTS:
++        return
++    raise ValueError("issuer must use https (http is allowed only for loopback)")
++
++
++def _validate_jwks_url(url: str) -> None:
++    parsed = urllib.parse.urlsplit(url)
++    if parsed.username or parsed.password or parsed.query or parsed.fragment:
++        raise ValueError("JWKS URL must not contain credentials, query, or fragment")
++    host = (parsed.hostname or "").lower()
++    if not host:
++        raise ValueError("JWKS URL must include a host")
++    if parsed.scheme == "https":
++        return
++    if parsed.scheme == "http" and host in _LOOPBACK_HOSTS:
++        return
++    raise ValueError("JWKS URL must use https (http is allowed only for loopback)")
++
++
++def derive_jwks_url(issuer: str) -> str:
++    """Derive the only allowed JWKS URL for an environment issuer."""
++
++    _validate_issuer(issuer)
++    return f"{issuer}{_JWKS_CERTS_SUFFIX}"
++
++
++class HttpJwksFetcher:
++    """Bounded JWKS fetcher using httpx.
++
++    The whole request runs behind a single wall-clock deadline in a worker
++    thread. httpx's own connect/read limits are each 2 seconds; they are not
++    added together, and the caller waits at most 3 seconds total. Redirects
++    are not followed, so a cross-host redirect can never be followed.
++    """
++
++    def __init__(
++        self,
++        *,
++        total_deadline: float = JWKS_TOTAL_DEADLINE_SECONDS,
++        connect_timeout: float = JWKS_CONNECT_TIMEOUT_SECONDS,
++        read_timeout: float = JWKS_READ_TIMEOUT_SECONDS,
++    ) -> None:
++        if total_deadline <= 0 or connect_timeout <= 0 or read_timeout <= 0:
++            raise ValueError("HTTP timeout values must be positive")
++        self._total_deadline = float(total_deadline)
++        self._connect_timeout = float(connect_timeout)
++        self._read_timeout = float(read_timeout)
++
++    def fetch(self, url: str) -> bytes:
++        _validate_jwks_url(url)
++        deadline = time.monotonic() + self._total_deadline
++        box: dict[str, Any] = {}
++
++        def worker() -> None:
++            client: httpx.Client | None = None
++            try:
++                client = httpx.Client(
++                    follow_redirects=False,
++                    trust_env=False,
++                    timeout=httpx.Timeout(
++                        connect=self._connect_timeout,
++                        read=self._read_timeout,
++                        write=self._read_timeout,
++                        pool=self._connect_timeout,
++                    ),
++                )
++                box["client"] = client
++                response = client.get(url)
++                box["status"] = response.status_code
++                box["body"] = response.content
++            except BaseException as exc:  # noqa: BLE001 - carried to caller below
++                box["error"] = exc
++            finally:
++                if client is not None:
++                    try:
++                        client.close()
++                    except Exception:
++                        pass
++
++        thread = threading.Thread(target=worker, name="product-read-jwks-fetch", daemon=True)
++        thread.start()
++        remaining = max(0.0, deadline - time.monotonic())
++        thread.join(remaining)
++        if thread.is_alive():
++            client = box.get("client")
++            if client is not None:
++                try:
++                    client.close()
++                except Exception:
++                    pass
++            raise JwksFetchError("JWKS request exceeded the total deadline")
++        if "error" in box:
++            raise JwksFetchError("JWKS request failed") from box["error"]
++        status = box.get("status")
++        if status != 200:
++            raise JwksFetchError(f"JWKS endpoint returned status {status}")
++        body = box.get("body")
++        if not isinstance(body, (bytes, bytearray)):
++            raise JwksFetchError("JWKS endpoint returned no body")
++        return bytes(body)
++
++
++def parse_jwks(body: bytes) -> dict[str, RSAPublicKey]:
++    """Parse and policy-check a JWKS response into `{kid: public_key}`.
++
++    Entries not applicable to RS256 signature verification are skipped.
++    Private key material anywhere in a matching RSA signing JWK fails the
++    whole response closed.
++    """
++
++    try:
++        document = json.loads(body.decode("utf-8"))
++    except Exception as exc:
++        raise JwksFormatError("JWKS response is not valid JSON") from exc
++    if not isinstance(document, dict) or not isinstance(document.get("keys"), list):
++        raise JwksFormatError("JWKS response must be an object with a keys array")
++
++    keys: dict[str, RSAPublicKey] = {}
++    for entry in document["keys"]:
++        if not isinstance(entry, Mapping):
++            continue
++        kid = entry.get("kid")
++        if not isinstance(kid, str) or not kid:
++            continue
++        if entry.get("kty") != "RSA" or entry.get("use") != "sig":
++            continue
++        if "alg" in entry and entry["alg"] != ALLOWED_ALGORITHM:
++            continue
++        if any(field in entry for field in _PRIVATE_JWK_FIELDS):
++            raise JwksFormatError("JWKS must not contain private key material")
++        try:
++            key = RSAAlgorithm.from_jwk(json.dumps(entry, separators=(",", ":")))
++        except Exception:
++            continue
++        if not isinstance(key, RSAPublicKey) or key.key_size < 2048:
++            continue
++        if kid in keys:
++            raise JwksFormatError("JWKS contains duplicate kid values")
++        keys[kid] = key
++    return keys
++
++
++def _is_finite_number(value: Any) -> bool:
++    if isinstance(value, bool) or not isinstance(value, (int, float)):
++        return False
++    return math.isfinite(float(value))
++
++
++class JwtTokenVerifier(TokenVerifier):
++    """Concrete Q10d RS256 verifier with lazy JWKS caching/refresh."""
++
++    def __init__(
++        self,
++        *,
++        issuer: str,
++        fetcher: JwksFetcher | None = None,
++        clock: Callable[[], float] = time.time,
++        monotonic: Callable[[], float] = time.monotonic,
++    ) -> None:
++        self._jwks_url = derive_jwks_url(issuer)
++        self._issuer = issuer
++        self._fetcher = fetcher or HttpJwksFetcher()
++        self._clock = clock
++        self._monotonic = monotonic
++        self._condition = threading.Condition(threading.Lock())
++        self._keys: dict[str, RSAPublicKey] = {}
++        self._cache_expires_at: float | None = None
++        self._last_refresh_attempt: float | None = None
++        self._refreshing = False
++        self._refresh_sequence = 0
++        self._last_refresh_sequence = 0
++        self._last_refresh_ok: bool | None = None
++
++    @property
++    def jwks_url(self) -> str:
++        return self._jwks_url
++
++    def verify(self, token: str, /) -> VerifiedCaller:
++        kid = self._extract_kid(token)
++        public_key = self._get_public_key(kid)
++        payload = self._verify_signature(token, public_key)
++        return self._validate_claims(payload)
++
++    def _extract_kid(self, token: str) -> str:
++        try:
++            header = jwt.get_unverified_header(token)
++        except Exception:
++            raise TokenInvalidError("malformed_token") from None
++        if not isinstance(header, dict):
++            raise TokenInvalidError("malformed_token")
++        if header.get("alg") != ALLOWED_ALGORITHM:
++            raise TokenInvalidError("algorithm_not_allowed")
++        kid = header.get("kid")
++        if not isinstance(kid, str) or kid == "":
++            raise TokenInvalidError("missing_kid")
++        # `jku`/`x5u`/`x5c` are intentionally ignored: only the configured
++        # environment JWKS URL is ever used.
++        return kid
++
++    def _get_public_key(self, kid: str) -> RSAPublicKey:
++        while True:
++            with self._condition:
++                now = self._monotonic()
++                cache_fresh = (
++                    self._cache_expires_at is not None
++                    and now < self._cache_expires_at
++                )
++                if cache_fresh and kid in self._keys:
++                    return self._keys[kid]
++
++                if self._refreshing:
++                    in_flight_sequence = self._refresh_sequence
++                    self._condition.wait()
++                    if (
++                        self._last_refresh_sequence == in_flight_sequence
++                        and self._last_refresh_ok is False
++                    ):
++                        raise JwksUnavailableError("JWKS refresh failed")
++                    continue
++
++                can_refresh = (
++                    self._last_refresh_attempt is None
++                    or (now - self._last_refresh_attempt)
++                    >= JWKS_REFRESH_COOLDOWN_SECONDS
++                )
++                if not can_refresh:
++                    if cache_fresh:
++                        # Fresh cache, exact kid not present, cooldown active.
++                        raise TokenInvalidError("unknown_kid")
++                    # Expired/absent cache during cooldown: fail closed, never
++                    # fall back to an expired cache and never emit a contract 401.
++                    raise JwksUnavailableError(
++                        "JWKS cache unavailable during refresh cooldown"
++                    )
++
++                self._refreshing = True
++                self._last_refresh_attempt = now
++                self._refresh_sequence += 1
++                sequence = self._refresh_sequence
++
++            # The lock is released while the single in-flight fetch runs.
++            try:
++                body = self._fetcher.fetch(self._jwks_url)
++                keys = parse_jwks(body)
++            except Exception:
++                with self._condition:
++                    self._last_refresh_sequence = sequence
++                    self._last_refresh_ok = False
++                    self._refreshing = False
++                    self._condition.notify_all()
++                raise JwksUnavailableError("JWKS refresh failed") from None
++
++            with self._condition:
++                self._keys = keys
++                self._cache_expires_at = self._monotonic() + JWKS_CACHE_TTL_SECONDS
++                self._last_refresh_sequence = sequence
++                self._last_refresh_ok = True
++                self._refreshing = False
++                self._condition.notify_all()
++            # Loop: fresh cache is checked on the next iteration. If the newly
++            # fetched set still lacks `kid`, cooldown is active and fresh cache
++            # yields 401 INVALID_TOKEN (unknown kid).
++            continue
++
++    def _verify_signature(self, token: str, public_key: RSAPublicKey) -> dict[str, Any]:
++        try:
++            payload = jwt.decode(
++                token,
++                key=public_key,
++                algorithms=[ALLOWED_ALGORITHM],
++                options={
++                    "verify_signature": True,
++                    "verify_exp": False,
++                    "verify_nbf": False,
++                    "verify_iat": False,
++                    "verify_aud": False,
++                    "verify_iss": False,
++                    "verify_sub": False,
++                    "verify_jti": False,
++                    "strict_aud": False,
++                },
++            )
++        except InvalidTokenError:
++            raise TokenInvalidError("signature_verification_failed") from None
++        except Exception:
++            raise TokenInvalidError("malformed_token") from None
++        if not isinstance(payload, dict):
++            raise TokenInvalidError("malformed_token")
++        return payload
++
++    def _validate_claims(self, payload: Mapping[str, Any]) -> VerifiedCaller:
++        issuer = payload.get("iss")
++        if not isinstance(issuer, str) or issuer != self._issuer:
++            raise TokenInvalidError("issuer_mismatch")
++
++        audience = payload.get("aud")
++        audience_ok = (
++            isinstance(audience, str) and audience == AUDIENCE
++        ) or (
++            isinstance(audience, list)
++            and all(isinstance(item, str) for item in audience)
++            and AUDIENCE in audience
++        )
++        if not audience_ok:
++            raise TokenInvalidError("audience_mismatch")
++
++        exp = payload.get("exp")
++        iat = payload.get("iat")
++        if not _is_finite_number(exp) or not _is_finite_number(iat):
++            raise TokenInvalidError("missing_or_invalid_time_claim")
++        now = float(self._clock()) + CLOCK_SKEW_SECONDS
++        exp_value = float(exp)
++        iat_value = float(iat)
++        if not now < exp_value:
++            raise TokenInvalidError("token_expired")
++        if not iat_value <= now:
++            raise TokenInvalidError("iat_in_future")
++        if not (exp_value - iat_value) <= MAX_TOKEN_LIFETIME_SECONDS:
++            raise TokenInvalidError("token_lifetime_exceeded")
++
++        if "nbf" in payload:
++            nbf = payload.get("nbf")
++            if not _is_finite_number(nbf):
++                raise TokenInvalidError("invalid_nbf")
++            if not float(nbf) <= now:
++                raise TokenInvalidError("token_not_yet_valid")
++
++        client_id = payload.get("azp")
++        if not isinstance(client_id, str) or not client_id.strip():
++            raise TokenInvalidError("missing_azp")
++
++        scope_value = payload.get("scope")
++        if scope_value is None:
++            scopes: frozenset[str] = frozenset()
++        elif isinstance(scope_value, str):
++            scopes = frozenset(part for part in scope_value.split(" ") if part)
++        else:
++            raise TokenInvalidError("invalid_scope_claim")
++
++        return VerifiedCaller(client_id=client_id, scopes=scopes)
+\ No newline at end of file
+diff --git a/src/icpdf/api/migrations/001_product_read_schema.sql b/src/icpdf/api/migrations/001_product_read_schema.sql
+new file mode 100644
+index 0000000..333a3f4
+--- /dev/null
++++ b/src/icpdf/api/migrations/001_product_read_schema.sql
+@@ -0,0 +1,64 @@
++-- WP-02 minimal product.read schema for an isolated, synthetic-only
++-- PostgreSQL 16 test database. This is not a production storage migration.
++
++CREATE SCHEMA IF NOT EXISTS product_read;
++
++-- Formal confirmed product identities (Stage A object 1).
++CREATE TABLE IF NOT EXISTS product_read.product_identities (
++    product_uid text PRIMARY KEY,
++    pbk1 text NOT NULL CHECK (pbk1 LIKE 'pbk1_%'),
++    brand_norm text NOT NULL CHECK (btrim(brand_norm) <> ''),
++    mpn_norm text NOT NULL CHECK (btrim(mpn_norm) <> ''),
++    variant_key text NOT NULL CHECK (btrim(variant_key) <> ''),
++    brand_status text NOT NULL CHECK (brand_status = 'CONFIRMED'),
++    mpn_status text NOT NULL CHECK (mpn_status = 'CONFIRMED'),
++    identity_created_at timestamptz NOT NULL,
++    identity_updated_at timestamptz NOT NULL,
++    normalizer_version_at_creation text NOT NULL
++        CHECK (btrim(normalizer_version_at_creation) <> ''),
++    CHECK (btrim(product_uid) <> ''),
++    CHECK (identity_updated_at >= identity_created_at)
++);
++
++-- Document association for formal identities (Stage A object 4).
++-- `document_id` is a document-processing identifier, not a product identity.
++CREATE TABLE IF NOT EXISTS product_read.product_documents (
++    document_id text PRIMARY KEY,
++    product_uid text NOT NULL REFERENCES product_read.product_identities(product_uid)
++        ON DELETE RESTRICT,
++    document_version text NULL
++        CHECK (document_version IS NULL OR btrim(document_version) <> ''),
++    normalizer_version text NOT NULL CHECK (btrim(normalizer_version) <> ''),
++    created_at timestamptz NOT NULL DEFAULT now(),
++    CHECK (btrim(document_id) <> '')
++);
++
++CREATE INDEX IF NOT EXISTS product_documents_product_uid_idx
++    ON product_read.product_documents (product_uid);
++
++-- Pending/unconfirmed records, logically independent from formal identities
++-- (Stage A objects 2/3). uid/pbk1 fields deliberately do not exist here.
++CREATE TABLE IF NOT EXISTS product_read.pending_product_records (
++    pending_id text PRIMARY KEY,
++    source_run_id text NOT NULL CHECK (btrim(source_run_id) <> ''),
++    source_document_id text NOT NULL UNIQUE
++        CHECK (btrim(source_document_id) <> ''),
++    brand text NOT NULL CHECK (btrim(brand) <> ''),
++    mpn text NOT NULL CHECK (btrim(mpn) <> ''),
++    brand_status text NOT NULL CHECK (brand_status IN ('CONFIRMED', 'PENDING_BRAND')),
++    mpn_status text NOT NULL CHECK (mpn_status IN ('CONFIRMED', 'PENDING')),
++    requested_mpn_raw text NULL,
++    normalized_mpn text NULL,
++    brand_raw text NULL,
++    brand_candidate_ref text NULL,
++    variant_key_candidate text NULL,
++    pending_reasons jsonb NOT NULL CHECK (jsonb_typeof(pending_reasons) = 'array'),
++    evidence_ref jsonb NULL,
++    document_version text NULL
++        CHECK (document_version IS NULL OR btrim(document_version) <> ''),
++    normalizer_version text NOT NULL CHECK (btrim(normalizer_version) <> ''),
++    created_at timestamptz NOT NULL DEFAULT now(),
++    updated_at timestamptz NOT NULL DEFAULT now(),
++    CHECK (btrim(pending_id) <> ''),
++    CHECK (updated_at >= created_at)
++);
+\ No newline at end of file
+diff --git a/src/icpdf/api/postgres_repository.py b/src/icpdf/api/postgres_repository.py
+new file mode 100644
+index 0000000..87ffeff
+--- /dev/null
++++ b/src/icpdf/api/postgres_repository.py
+@@ -0,0 +1,105 @@
++"""Real PostgreSQL read-only repository for product.read.
++
++The repository reads the minimal Stage A-aligned schema in
++`migrations/001_product_read_schema.sql`. Every request runs in a READ ONLY
++transaction so the product.read path cannot write. All tests and local
++verification use a dedicated, synthetic-only database on 127.0.0.1.
++"""
++
++from __future__ import annotations
++
++from typing import Any
++
++import psycopg
++
++from icpdf.api.models import IdentityStatus, ProductReadResponse
++from icpdf.api.repository import ProductNotFoundError, ProductReadRepository
++
++_READ_QUERY = """
++SELECT d.document_id,
++       i.product_uid,
++       i.pbk1,
++       i.brand_norm,
++       i.mpn_norm,
++       i.brand_status,
++       i.mpn_status,
++       d.document_version,
++       d.normalizer_version
++FROM product_read.product_documents AS d
++JOIN product_read.product_identities AS i
++  ON i.product_uid = d.product_uid
++WHERE d.document_id = %s
++UNION ALL
++SELECT p.source_document_id,
++       NULL AS product_uid,
++       NULL AS pbk1,
++       p.brand,
++       p.mpn,
++       p.brand_status,
++       p.mpn_status,
++       p.document_version,
++       p.normalizer_version
++FROM product_read.pending_product_records AS p
++WHERE p.source_document_id = %s
++LIMIT 1
++"""
++
++
++def validate_database_url(database_url: str) -> None:
++    if not isinstance(database_url, str) or not database_url.strip():
++        raise ValueError("database URL must be a non-empty string")
++    if not (
++        database_url.startswith("postgresql://")
++        or database_url.startswith("postgres://")
++    ):
++        raise ValueError("database URL must use the postgresql:// scheme")
++
++
++class PostgresProductReadRepository(ProductReadRepository):
++    """Read `ProductReadResponse` rows from the isolated PostgreSQL schema."""
++
++    def __init__(self, database_url: str, *, connect_timeout: int = 5) -> None:
++        validate_database_url(database_url)
++        self._database_url = database_url
++        self._connect_timeout = int(connect_timeout)
++
++    def get_by_document_id(self, document_id: str) -> ProductReadResponse:
++        with psycopg.connect(
++            self._database_url,
++            connect_timeout=self._connect_timeout,
++        ) as connection:
++            with connection.transaction():
++                connection.execute("SET TRANSACTION READ ONLY")
++                row = connection.execute(
++                    _READ_QUERY, (document_id, document_id)
++                ).fetchone()
++        if row is None:
++            raise ProductNotFoundError(document_id)
++        return self._row_to_response(row)
++
++    @staticmethod
++    def _row_to_response(row: tuple[Any, ...]) -> ProductReadResponse:
++        (
++            document_id,
++            uid,
++            pbk1,
++            brand,
++            mpn,
++            brand_status,
++            mpn_status,
++            document_version,
++            normalizer_version,
++        ) = row
++        return ProductReadResponse(
++            uid=uid,
++            pbk1=pbk1,
++            brand=brand,
++            mpn=mpn,
++            identity_status=IdentityStatus(
++                brand_status=brand_status,
++                mpn_status=mpn_status,
++            ),
++            document_id=document_id,
++            document_version=document_version,
++            normalizer_version=normalizer_version,
++        )
+\ No newline at end of file
+diff --git a/src/icpdf/api/repository.py b/src/icpdf/api/repository.py
+index 925c4cc..8f53ab7 100644
+--- a/src/icpdf/api/repository.py
++++ b/src/icpdf/api/repository.py
+@@ -1,19 +1,11 @@
+ """Repository abstraction for product.read.
+ 
+-CRITICAL BOUNDARY: `STORAGE_AUTHORIZATION` is `AUTHORIZED (stage A design
+-only)` — storage design and DDL draft writing only (review repo commit
+-`1b1a7aa`). DDL execution, database-connection implementation,
+-migrations, and storage implementation are all `NOT_AUTHORIZED`, and
+-deployment is `NOT_AUTHORIZED` as well; no actual storage layer exists in
+-this codebase. Nor does the stage A storage authorization widen this
+-API's own code-writing authorization (`8539f81`): authorization to write
+-this API does not authorize executing or connecting to any database.
+-There is no real persisted product identity registry or PENDING queue in
+-this codebase. This module therefore defines only an abstract interface;
+-`SyntheticProductReadRepository` below is a test double, not a step
+-towards a real implementation, and must never be swapped in for
+-production use without a separate, explicit storage-implementation
+-authorization.
++History: stage A (2026-12-03) authorized only an engine-independent storage
++design. WP-02 (Owner authorized 2026-12-24) permits a minimal PostgreSQL
++schema and read-only repository for an **isolated, synthetic-only local test
++database**. That implementation lives in `postgres_repository.py` with the
++schema in `migrations/001_product_read_schema.sql`; it is not a production
++storage deployment and does not connect to production or Morrishk data.
+ 
+ Do not treat the existing `Product` domain object (`domain/product.py`)
+ or `RunStore` (`storage/run_store.py`) as a stand-in for the formal
+@@ -24,8 +16,7 @@ identity registry:
+ - `RunStore` is an immutable per-run filesystem archive, not a queryable
+   cross-run identity store.
+ Both are real, but neither is the persistence layer this API needs —
+-see stage A design v3 §6.1/§6.3 (review repo, commit `120349c`) for the
+-read-only verification that established this.
++see stage A design v3 §6.1/§6.3 (review repo, commit `120349c`).
+ """
+ 
+ from __future__ import annotations
+diff --git a/src/icpdf/api/server.py b/src/icpdf/api/server.py
+new file mode 100644
+index 0000000..0e046aa
+--- /dev/null
++++ b/src/icpdf/api/server.py
+@@ -0,0 +1,55 @@
++"""Standalone local-only product.read server entrypoint (WP-02).
++
++Run with:
++
++    python -m icpdf.api.server
++
++Required environment variables are documented in `.env.example`. Missing or
++unsafe configuration fails closed at startup. The server always binds to
++`127.0.0.1` only; this entrypoint is for isolated local verification and is
++not a production deployment.
++"""
++
++from __future__ import annotations
++
++import uvicorn
++
++from icpdf.api.app import create_app
++from icpdf.api.audit import JsonLineAuditSink
++from icpdf.api.config import (
++    ProductReadServerConfig,
++    ServerConfigError,
++    load_config_from_env,
++)
++from icpdf.api.jwt_verifier import HttpJwksFetcher, JwtTokenVerifier
++from icpdf.api.postgres_repository import PostgresProductReadRepository
++
++
++def build_app_from_config(config: ProductReadServerConfig):
++    repository = PostgresProductReadRepository(config.database_url)
++    verifier = JwtTokenVerifier(issuer=config.issuer, fetcher=HttpJwksFetcher())
++    audit_sink = JsonLineAuditSink(config.audit_log_path)
++    return create_app(
++        repository,
++        token_verifier=verifier,
++        audit_sink=audit_sink,
++    )
++
++
++def main() -> None:
++    try:
++        config = load_config_from_env()
++        app = build_app_from_config(config)
++    except (ServerConfigError, ValueError) as exc:
++        raise SystemExit(f"product.read server configuration error: {exc}") from None
++    uvicorn.run(
++        app,
++        host=config.host,
++        port=config.port,
++        access_log=False,
++        log_level="warning",
++    )
++
++
++if __name__ == "__main__":
++    main()
+\ No newline at end of file
+diff --git a/tests/integration/test_product_read_audit.py b/tests/integration/test_product_read_audit.py
+new file mode 100644
+index 0000000..120757a
+--- /dev/null
++++ b/tests/integration/test_product_read_audit.py
+@@ -0,0 +1,180 @@
++"""Minimal D-15 audit emission tests for product.read."""
++
++from __future__ import annotations
++
++import json
++import time
++from pathlib import Path
++
++from fastapi.testclient import TestClient
++
++from _product_read_auth_doubles import (
++    AUTH_HEADERS,
++    OTHER_TEST_TOKEN,
++    TEST_CLIENT_ID,
++    CountingProductReadRepository,
++    SyntheticFixedTokenVerifier,
++    bearer_headers,
++)
++
++from icpdf.api.app import create_app
++from icpdf.api.audit import AuditEvent, JsonLineAuditSink
++from icpdf.api.jwt_verifier import JwksFetchError, JwtTokenVerifier
++from icpdf.api.models import IdentityStatus, ProductReadResponse
++from icpdf.api.repository import SyntheticProductReadRepository
++from tests.wp02_jwt_fixtures import SYNTHETIC_ISSUER, make_rsa_keypair, sign_token
++
++DOC_ID = "doc-synthetic-audit-001"
++
++
++class RecordingAuditSink:
++    def __init__(self) -> None:
++        self.events: list[AuditEvent] = []
++
++    def record(self, event: AuditEvent) -> None:
++        self.events.append(event)
++
++
++def _record() -> ProductReadResponse:
++    return ProductReadResponse(
++        uid="uid-synthetic-audit-0001",
++        pbk1="pbk1_syntheticaudit000000000000000000000000000000000000000000000000",
++        brand="synthetic brand",
++        mpn="synthetic-mpn",
++        identity_status=IdentityStatus(brand_status="CONFIRMED", mpn_status="CONFIRMED"),
++        document_id=DOC_ID,
++        document_version=None,
++        normalizer_version="synthetic-normalizer-v0",
++    )
++
++
++def _client(*, verifier=None, sink=None) -> TestClient:
++    repo = SyntheticProductReadRepository({DOC_ID: _record()})
++    app = create_app(
++        repo,
++        token_verifier=verifier or SyntheticFixedTokenVerifier(),
++        audit_sink=sink,
++    )
++    return TestClient(app, headers=AUTH_HEADERS)
++
++
++def test_success_emits_minimal_audit_without_token_or_secret() -> None:
++    sink = RecordingAuditSink()
++    client = _client(sink=sink)
++    response = client.get(f"/product/read/{DOC_ID}")
++    assert response.status_code == 200
++    assert len(sink.events) == 1
++    event = sink.events[0]
++    assert event.operation == "product.read"
++    assert event.outcome == "success"
++    assert event.reason == "read_succeeded"
++    assert event.status_code == 200
++    assert event.caller_client_id == TEST_CLIENT_ID
++    serialized = json.dumps(event.as_dict())
++    assert AUTH_HEADERS["Authorization"].split(" ", 1)[1] not in serialized
++    assert DOC_ID not in serialized
++    assert "uid-synthetic" not in serialized
++    assert "pbk1_synthetic" not in serialized
++    assert "secret" not in serialized.lower()
++
++
++def test_invalid_token_emits_audit_without_credentials_leak() -> None:
++    sink = RecordingAuditSink()
++    client = _client(sink=sink)
++    response = client.get(
++        f"/product/read/{DOC_ID}",
++        headers=bearer_headers(OTHER_TEST_TOKEN),
++    )
++    assert response.status_code == 401
++    event = sink.events[-1]
++    assert event.outcome == "rejected"
++    assert event.reason == "invalid_token"
++    assert event.status_code == 401
++    assert event.caller_client_id is None
++    assert OTHER_TEST_TOKEN not in json.dumps(event.as_dict())
++
++
++def test_missing_credentials_and_malformed_request_emit_audit() -> None:
++    sink = RecordingAuditSink()
++    client = _client(sink=sink)
++    client.headers.pop("Authorization", None)
++    no_auth = client.get(f"/product/read/{DOC_ID}", headers={})
++    assert no_auth.status_code == 401
++    malformed = client.get(
++        f"/product/read/{DOC_ID}",
++        headers={"Authorization": "Bearer"},
++    )
++    assert malformed.status_code == 400
++    assert [(e.reason, e.status_code) for e in sink.events] == [
++        ("missing_credentials", 401),
++        ("invalid_request", 400),
++    ]
++
++
++def test_insufficient_scope_and_not_found_emit_audited_caller() -> None:
++    sink = RecordingAuditSink()
++    no_scope_verifier = SyntheticFixedTokenVerifier(scopes=frozenset())
++    client = _client(verifier=no_scope_verifier, sink=sink)
++    forbidden = client.get(f"/product/read/{DOC_ID}")
++    assert forbidden.status_code == 403
++    scoped_client = _client(sink=sink)
++    missing = scoped_client.get("/product/read/doc-does-not-exist-synthetic")
++    assert missing.status_code == 403
++    assert sink.events[0].reason == "insufficient_scope"
++    assert sink.events[0].caller_client_id == TEST_CLIENT_ID
++    assert sink.events[1].reason == "resource_not_found"
++    assert sink.events[1].caller_client_id == TEST_CLIENT_ID
++
++
++def test_audit_sink_failure_never_changes_contract_response() -> None:
++    class ExplodingSink:
++        def record(self, event: AuditEvent) -> None:
++            raise RuntimeError("synthetic audit sink outage")
++
++    client = _client(sink=ExplodingSink())
++    response = client.get(f"/product/read/{DOC_ID}")
++    assert response.status_code == 200
++    assert response.json()["document_id"] == DOC_ID
++
++
++def test_json_line_sink_writes_structured_line(tmp_path: Path) -> None:
++    path = tmp_path / "audit.jsonl"
++    sink = JsonLineAuditSink(path)
++    client = _client(sink=sink)
++    response = client.get(f"/product/read/{DOC_ID}")
++    assert response.status_code == 200
++    lines = path.read_text(encoding="utf-8").splitlines()
++    assert len(lines) == 1
++    record = json.loads(lines[0])
++    assert record["operation"] == "product.read"
++    assert record["status_code"] == 200
++    assert record["caller_client_id"] == TEST_CLIENT_ID
++    assert "authorization" not in lines[0].lower()
++    assert "synthetic-test-token" not in lines[0]
++
++
++def test_jwks_unavailable_fails_closed_and_is_audited_without_contract_assertion() -> None:
++    """JWKS failure must never authenticate; outward HTTP shape is Owner-open,
++    so this test deliberately does not pin a 500 body or a v4 contract shape."""
++
++    private_key, _ = make_rsa_keypair()
++
++    class FailingFetcher:
++        def fetch(self, url: str) -> bytes:
++            raise JwksFetchError("synthetic JWKS outage")
++
++    verifier = JwtTokenVerifier(issuer=SYNTHETIC_ISSUER, fetcher=FailingFetcher())
++    repo = CountingProductReadRepository({DOC_ID: _record()})
++    sink = RecordingAuditSink()
++    app = create_app(repo, token_verifier=verifier, audit_sink=sink)
++    token = sign_token(private_key, issuer=SYNTHETIC_ISSUER, now=int(time.time()))
++    client = TestClient(app, headers=bearer_headers(token), raise_server_exceptions=False)
++    response = client.get(f"/product/read/{DOC_ID}")
++
++    assert response.status_code != 200
++    assert repo.call_count == 0
++    assert token not in response.text
++    assert sink.events
++    assert sink.events[-1].outcome == "server_error"
++    assert sink.events[-1].reason == "internal_error"
++    assert token not in json.dumps(sink.events[-1].as_dict())
+\ No newline at end of file
+diff --git a/tests/integration/test_product_read_postgres_e2e.py b/tests/integration/test_product_read_postgres_e2e.py
+new file mode 100644
+index 0000000..6b8d51e
+--- /dev/null
++++ b/tests/integration/test_product_read_postgres_e2e.py
+@@ -0,0 +1,286 @@
++"""Local loopback end-to-end test for the standalone WP-02 server.
++
++Starts a synthetic JWKS HTTP server and the real `python -m icpdf.api.server`
++process configured with the isolated PostgreSQL test database, then verifies
++authentication, scope, data reads, error responses, and the JSONL audit file.
++"""
++
++from __future__ import annotations
++
++import json
++import os
++import socket
++import subprocess
++import sys
++import threading
++import time
++from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
++from pathlib import Path
++
++import httpx
++import pytest
++
++from tests.wp02_jwt_fixtures import (
++    SYNTHETIC_KID,
++    jwks_bytes,
++    make_rsa_keypair,
++    public_jwk,
++    sign_token,
++)
++from tests.wp02_pg_fixtures import reset_and_migrate, resolve_test_db_url, seed_synthetic_data
++
++REPO_ROOT = Path(__file__).resolve().parents[2]
++
++
++def _free_port() -> int:
++    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
++        sock.bind(("127.0.0.1", 0))
++        return int(sock.getsockname()[1])
++
++
++def _wait_for_port(port: int, process: subprocess.Popen, timeout: float = 15.0) -> None:
++    deadline = time.monotonic() + timeout
++    while time.monotonic() < deadline:
++        if process.poll() is not None:
++            stdout, stderr = process.communicate(timeout=5)
++            raise AssertionError(
++                f"server exited early rc={process.returncode}\nstdout={stdout}\nstderr={stderr}"
++            )
++        try:
++            with socket.create_connection(("127.0.0.1", port), timeout=0.2):
++                return
++        except OSError:
++            time.sleep(0.05)
++    raise AssertionError("timed out waiting for local product.read server")
++
++
++def test_standalone_server_loopback_e2e(tmp_path: Path) -> None:
++    db_url = resolve_test_db_url()
++    try:
++        reset_and_migrate(db_url)
++        seed_synthetic_data(db_url)
++    except Exception as exc:
++        pytest.skip(f"local PostgreSQL test database unavailable: {exc}")
++
++    private_key, public_key = make_rsa_keypair()
++    other_private_key, _ = make_rsa_keypair()
++    jwks_body = jwks_bytes(public_jwk(public_key))
++
++    class JwksHandler(BaseHTTPRequestHandler):
++        fetch_count = 0
++        lock = threading.Lock()
++
++        def do_GET(self):  # noqa: N802
++            if self.path != "/realms/dsbit-business-api/protocol/openid-connect/certs":
++                self.send_response(404)
++                self.end_headers()
++                return
++            with type(self).lock:
++                type(self).fetch_count += 1
++                body = jwks_body
++            self.send_response(200)
++            self.send_header("Content-Type", "application/json")
++            self.send_header("Content-Length", str(len(body)))
++            self.end_headers()
++            self.wfile.write(body)
++
++        def log_message(self, format, *args):  # noqa: A002
++            return
++
++    jwks_server = ThreadingHTTPServer(("127.0.0.1", 0), JwksHandler)
++    jwks_server.daemon_threads = True
++    jwks_thread = threading.Thread(target=jwks_server.serve_forever, daemon=True)
++    jwks_thread.start()
++    issuer = (
++        f"http://127.0.0.1:{jwks_server.server_port}"
++        "/realms/dsbit-business-api"
++    )
++
++    api_port = _free_port()
++    audit_path = tmp_path / "product_read_audit.jsonl"
++    env = os.environ.copy()
++    existing_pythonpath = env.get("PYTHONPATH", "")
++    env["PYTHONPATH"] = (
++        str(REPO_ROOT / "src")
++        if not existing_pythonpath
++        else str(REPO_ROOT / "src") + os.pathsep + existing_pythonpath
++    )
++    env.update(
++        {
++            "ICPDF_PRODUCT_READ_ISSUER": issuer,
++            "ICPDF_PRODUCT_READ_DATABASE_URL": db_url,
++            "ICPDF_PRODUCT_READ_AUDIT_LOG": str(audit_path),
++            "ICPDF_PRODUCT_READ_HOST": "127.0.0.1",
++            "ICPDF_PRODUCT_READ_PORT": str(api_port),
++        }
++    )
++    process = subprocess.Popen(
++        [sys.executable, "-m", "icpdf.api.server"],
++        cwd=str(REPO_ROOT),
++        env=env,
++        stdout=subprocess.PIPE,
++        stderr=subprocess.PIPE,
++        text=True,
++        encoding="utf-8",
++        errors="replace",
++    )
++    try:
++        _wait_for_port(api_port, process)
++        base_url = f"http://127.0.0.1:{api_port}"
++        now = int(time.time())
++        valid = sign_token(private_key, issuer=issuer, now=now)
++        pending = sign_token(
++            private_key,
++            issuer=issuer,
++            now=now,
++            scopes="product.read",
++        )
++        no_scope = sign_token(private_key, issuer=issuer, now=now, scopes="openid")
++        bad_signature = sign_token(other_private_key, issuer=issuer, now=now)
++        unknown_kid = sign_token(
++            private_key, issuer=issuer, kid="unknown-kid", now=now
++        )
++
++        with httpx.Client(base_url=base_url, timeout=5.0, trust_env=False) as client:
++            response = client.get(
++                "/product/read/doc-synthetic-confirmed-001",
++                headers={"Authorization": f"Bearer {valid}"},
++            )
++            assert response.status_code == 200
++            body = response.json()
++            assert body == {
++                "uid": "uid-synthetic-0001",
++                "pbk1": "pbk1_synthetic0000000000000000000000000000000000000000000000000",
++                "brand": "texas instruments",
++                "mpn": "lm358dr",
++                "identity_status": {
++                    "brand_status": "CONFIRMED",
++                    "mpn_status": "CONFIRMED",
++                },
++                "document_id": "doc-synthetic-confirmed-001",
++                "document_version": "rev-a-synthetic",
++                "normalizer_version": "b5-min-v0.2",
++            }
++
++            pending_response = client.get(
++                "/product/read/doc-synthetic-pending-001",
++                headers={"Authorization": f"Bearer {pending}"},
++            )
++            assert pending_response.status_code == 200
++            pending_body = pending_response.json()
++            assert pending_body["uid"] is None
++            assert pending_body["pbk1"] is None
++            assert pending_body["document_version"] is None
++            assert pending_body["identity_status"] == {
++                "brand_status": "PENDING_BRAND",
++                "mpn_status": "PENDING",
++            }
++
++            no_scope_response = client.get(
++                "/product/read/doc-synthetic-confirmed-001",
++                headers={"Authorization": f"Bearer {no_scope}"},
++            )
++            assert no_scope_response.status_code == 403
++            assert no_scope_response.json()["error"]["code"] == "FORBIDDEN"
++            assert "insufficient_scope" in no_scope_response.headers["www-authenticate"]
++            no_scope_correlation = no_scope_response.json()["error"]["correlation_id"]
++
++            missing_response = client.get(
++                "/product/read/doc-synthetic-confirmed-001",
++                headers={},
++            )
++            assert missing_response.status_code == 401
++            assert missing_response.json()["error"]["code"] == "MISSING_CREDENTIALS"
++
++            not_found = client.get(
++                "/product/read/doc-does-not-exist-synthetic",
++                headers={"Authorization": f"Bearer {valid}"},
++            )
++            assert not_found.status_code == 403
++            assert "www-authenticate" not in not_found.headers
++
++            bad_sig = client.get(
++                "/product/read/doc-synthetic-confirmed-001",
++                headers={"Authorization": f"Bearer {bad_signature}"},
++            )
++            assert bad_sig.status_code == 401
++            assert bad_sig.json()["error"]["code"] == "INVALID_TOKEN"
++
++            unknown_kid_response = client.get(
++                "/product/read/doc-synthetic-confirmed-001",
++                headers={"Authorization": f"Bearer {unknown_kid}"},
++            )
++            assert unknown_kid_response.status_code == 401
++            assert unknown_kid_response.json()["error"]["code"] == "INVALID_TOKEN"
++
++        assert JwksHandler.fetch_count == 1, (
++            "JWKS should be fetched once and reused during TTL/cooldown"
++        )
++        max_audit_wait = time.monotonic() + 2.0
++        lines: list[str] = []
++        while time.monotonic() < max_audit_wait:
++            if audit_path.exists():
++                lines = audit_path.read_text(encoding="utf-8").splitlines()
++                if len(lines) >= 7:
++                    break
++            time.sleep(0.05)
++        assert len(lines) == 7, f"expected 7 audit lines, got {len(lines)}"
++        events = [json.loads(line) for line in lines]
++        reasons = [event["reason"] for event in events]
++        assert "read_succeeded" in reasons
++        assert "insufficient_scope" in reasons
++        assert "resource_not_found" in reasons
++        assert "signature_verification_failed" in reasons
++        assert "unknown_kid" in reasons
++        assert no_scope_correlation in [event["correlation_id"] for event in events]
++        audit_text = "\n".join(lines)
++        for secret in (
++            valid,
++            pending,
++            no_scope,
++            bad_signature,
++            unknown_kid,
++            db_url,
++            "doc-synthetic-confirmed-001",
++            "uid-synthetic-0001",
++            "pbk1_synthetic",
++        ):
++            assert secret not in audit_text
++    finally:
++        process.terminate()
++        try:
++            process.communicate(timeout=10)
++        except subprocess.TimeoutExpired:
++            process.kill()
++            process.communicate(timeout=5)
++        jwks_server.shutdown()
++        jwks_server.server_close()
++        try:
++            reset_and_migrate(db_url)
++        except Exception:
++            pass
++
++
++def test_standalone_server_refuses_missing_configuration() -> None:
++    env = os.environ.copy()
++    env["PYTHONPATH"] = str(REPO_ROOT / "src")
++    for name in (
++        "ICPDF_PRODUCT_READ_ISSUER",
++        "ICPDF_PRODUCT_READ_DATABASE_URL",
++        "ICPDF_PRODUCT_READ_AUDIT_LOG",
++        "ICPDF_PRODUCT_READ_HOST",
++        "ICPDF_PRODUCT_READ_PORT",
++    ):
++        env.pop(name, None)
++    completed = subprocess.run(
++        [sys.executable, "-m", "icpdf.api.server"],
++        cwd=str(REPO_ROOT),
++        env=env,
++        capture_output=True,
++        text=True,
++        encoding="utf-8",
++        errors="replace",
++        timeout=15,
++    )
++    assert completed.returncode != 0
++    assert "configuration error" in (completed.stderr + completed.stdout).lower()
+\ No newline at end of file
+diff --git a/tests/integration/test_product_read_postgres_repository.py b/tests/integration/test_product_read_postgres_repository.py
+new file mode 100644
+index 0000000..0c36457
+--- /dev/null
++++ b/tests/integration/test_product_read_postgres_repository.py
+@@ -0,0 +1,98 @@
++"""Real PostgreSQL 16 repository tests against a dedicated synthetic-only DB."""
++
++from __future__ import annotations
++
++import psycopg
++import pytest
++
++from icpdf.api.models import BrandStatus, MpnStatus
++from icpdf.api.postgres_repository import PostgresProductReadRepository
++from icpdf.api.repository import ProductNotFoundError
++from tests.wp02_pg_fixtures import (
++    reset_and_migrate,
++    resolve_test_db_url,
++    seed_synthetic_data,
++)
++
++
++@pytest.fixture()
++def db_url() -> str:
++    url = resolve_test_db_url()
++    try:
++        reset_and_migrate(url)
++    except Exception as exc:
++        pytest.skip(f"local PostgreSQL test database unavailable: {exc}")
++    yield url
++    try:
++        reset_and_migrate(url)
++    except Exception:
++        pass
++
++
++def test_confirmed_document_maps_to_v3_response(db_url) -> None:
++    seed_synthetic_data(db_url)
++    repo = PostgresProductReadRepository(db_url)
++    result = repo.get_by_document_id("doc-synthetic-confirmed-001")
++    assert result.uid == "uid-synthetic-0001"
++    assert result.pbk1 == (
++        "pbk1_synthetic0000000000000000000000000000000000000000000000000"
++    )
++    assert result.brand == "texas instruments"
++    assert result.mpn == "lm358dr"
++    assert result.identity_status.brand_status is BrandStatus.CONFIRMED
++    assert result.identity_status.mpn_status is MpnStatus.CONFIRMED
++    assert result.document_id == "doc-synthetic-confirmed-001"
++    assert result.document_version == "rev-a-synthetic"
++    assert result.normalizer_version == "b5-min-v0.2"
++    assert not hasattr(result, "lifecycle_status")
++
++
++def test_pending_document_returns_null_uid_pbk1_and_null_document_version(db_url) -> None:
++    seed_synthetic_data(db_url)
++    repo = PostgresProductReadRepository(db_url)
++    result = repo.get_by_document_id("doc-synthetic-pending-001")
++    assert result.uid is None
++    assert result.pbk1 is None
++    assert result.brand == "unbranded-raw-text-synthetic"
++    assert result.mpn == "unknown-mpn-synthetic"
++    assert result.identity_status.brand_status is BrandStatus.PENDING_BRAND
++    assert result.identity_status.mpn_status is MpnStatus.PENDING
++    assert result.document_id == "doc-synthetic-pending-001"
++    assert result.document_version is None
++    assert result.normalizer_version == "b5-min-v0.2"
++
++
++def test_unknown_document_raises_product_not_found(db_url) -> None:
++    seed_synthetic_data(db_url)
++    repo = PostgresProductReadRepository(db_url)
++    with pytest.raises(ProductNotFoundError):
++        repo.get_by_document_id("doc-does-not-exist-synthetic")
++
++
++def test_read_path_does_not_modify_rows(db_url) -> None:
++    seed_synthetic_data(db_url)
++    repo = PostgresProductReadRepository(db_url)
++    before = _counts(db_url)
++    repo.get_by_document_id("doc-synthetic-confirmed-001")
++    repo.get_by_document_id("doc-synthetic-pending-001")
++    with pytest.raises(ProductNotFoundError):
++        repo.get_by_document_id("doc-does-not-exist-synthetic")
++    assert _counts(db_url) == before
++
++
++def _counts(db_url: str) -> tuple[int, int, int]:
++    with psycopg.connect(db_url) as conn:
++        row = conn.execute(
++            """
++            SELECT (SELECT count(*) FROM product_read.product_identities),
++                   (SELECT count(*) FROM product_read.product_documents),
++                   (SELECT count(*) FROM product_read.pending_product_records)
++            """
++        ).fetchone()
++    assert row is not None
++    return (int(row[0]), int(row[1]), int(row[2]))
++
++
++def test_repository_rejects_non_postgres_url() -> None:
++    with pytest.raises(ValueError):
++        PostgresProductReadRepository("mysql://user@localhost/db")
+\ No newline at end of file
+diff --git a/tests/unit/test_product_read_config.py b/tests/unit/test_product_read_config.py
+new file mode 100644
+index 0000000..b331058
+--- /dev/null
++++ b/tests/unit/test_product_read_config.py
+@@ -0,0 +1,71 @@
++"""Unit tests for fail-closed WP-02 local server configuration."""
++
++from __future__ import annotations
++
++import pytest
++
++from icpdf.api.config import (
++    ENV_AUDIT_LOG,
++    ENV_DATABASE_URL,
++    ENV_HOST,
++    ENV_ISSUER,
++    ENV_PORT,
++    ServerConfigError,
++    load_config_from_env,
++)
++
++
++def _base_env() -> dict[str, str]:
++    return {
++        ENV_ISSUER: "http://localhost:8080/realms/dsbit-business-api",
++        ENV_DATABASE_URL: "postgresql://icpdf_wp02_test_role@127.0.0.1:5432/icpdf_wp02_test",
++        ENV_AUDIT_LOG: "synthetic-audit.jsonl",
++    }
++
++
++def test_valid_local_config_derives_jwks_url() -> None:
++    cfg = load_config_from_env(_base_env())
++    assert cfg.host == "127.0.0.1"
++    assert cfg.port == 8000
++    assert cfg.jwks_url == (
++        "http://localhost:8080/realms/dsbit-business-api"
++        "/protocol/openid-connect/certs"
++    )
++
++
++@pytest.mark.parametrize("missing", [ENV_ISSUER, ENV_DATABASE_URL, ENV_AUDIT_LOG])
++def test_missing_required_env_fails_closed(missing) -> None:
++    env = _base_env()
++    env.pop(missing)
++    with pytest.raises(ServerConfigError):
++        load_config_from_env(env)
++
++
++@pytest.mark.parametrize("host", ["0.0.0.0", "::", "192.168.1.10", "localhost"])
++def test_non_loopback_bind_host_rejected(host) -> None:
++    env = _base_env()
++    env[ENV_HOST] = host
++    with pytest.raises(ServerConfigError):
++        load_config_from_env(env)
++
++
++@pytest.mark.parametrize("port", ["0", "65536", "abc", "-1"])
++def test_invalid_port_rejected(port) -> None:
++    env = _base_env()
++    env[ENV_PORT] = port
++    with pytest.raises(ServerConfigError):
++        load_config_from_env(env)
++
++
++def test_non_postgres_database_url_rejected() -> None:
++    env = _base_env()
++    env[ENV_DATABASE_URL] = "mysql://user@localhost/db"
++    with pytest.raises(ServerConfigError):
++        load_config_from_env(env)
++
++
++def test_insecure_non_loopback_issuer_rejected() -> None:
++    env = _base_env()
++    env[ENV_ISSUER] = "http://auth.example.test/realms/dsbit-business-api"
++    with pytest.raises(ServerConfigError):
++        load_config_from_env(env)
+\ No newline at end of file
+diff --git a/tests/unit/test_product_read_jwt_verifier.py b/tests/unit/test_product_read_jwt_verifier.py
+new file mode 100644
+index 0000000..251d2f1
+--- /dev/null
++++ b/tests/unit/test_product_read_jwt_verifier.py
+@@ -0,0 +1,540 @@
++"""Unit tests for the WP-02 Q10d RS256 verifier and JWKS client."""
++
++from __future__ import annotations
++
++import threading
++import time
++from concurrent.futures import ThreadPoolExecutor
++from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
++
++import pytest
++
++from icpdf.api.auth import TokenInvalidError, VerifiedCaller
++from icpdf.api.jwt_verifier import (
++    ALLOWED_ALGORITHM,
++    JWKS_CACHE_TTL_SECONDS,
++    JWKS_REFRESH_COOLDOWN_SECONDS,
++    JwksFetchError,
++    JwksFormatError,
++    JwksUnavailableError,
++    JwtTokenVerifier,
++    HttpJwksFetcher,
++    derive_jwks_url,
++    parse_jwks,
++)
++from tests.wp02_jwt_fixtures import (
++    SYNTHETIC_AUDIENCE,
++    SYNTHETIC_CLIENT_ID,
++    SYNTHETIC_ISSUER,
++    SYNTHETIC_KID,
++    craft_token,
++    jwks_bytes,
++    make_rsa_keypair,
++    public_jwk,
++    sign_token,
++)
++
++NOW = 1_700_000_000.0
++
++
++class MutableClock:
++    def __init__(self, value: float = NOW) -> None:
++        self.value = value
++
++    def __call__(self) -> float:
++        return self.value
++
++
++class FakeFetcher:
++    def __init__(self, *, body: bytes | None = None, error: Exception | None = None) -> None:
++        self.body = body
++        self.error = error
++        self.calls: list[str] = []
++
++    def fetch(self, url: str) -> bytes:
++        self.calls.append(url)
++        if self.error is not None:
++            raise self.error
++        assert self.body is not None
++        return self.body
++
++
++@pytest.fixture()
++def keys():
++    return make_rsa_keypair()
++
++
++def _verifier(public_key, *, clock=None, monotonic=None, fetcher=None):
++    clock = clock or MutableClock(NOW)
++    monotonic = monotonic or MutableClock(0.0)
++    fetcher = fetcher or FakeFetcher(body=jwks_bytes(public_jwk(public_key)))
++    verifier = JwtTokenVerifier(
++        issuer=SYNTHETIC_ISSUER,
++        fetcher=fetcher,
++        clock=clock,
++        monotonic=monotonic,
++    )
++    return verifier, fetcher, clock, monotonic
++
++
++def test_valid_rs256_token_returns_verified_caller(keys) -> None:
++    private_key, public_key = keys
++    verifier, fetcher, _, _ = _verifier(public_key)
++    token = sign_token(private_key, now=int(NOW))
++    caller = verifier.verify(token)
++    assert caller == VerifiedCaller(
++        client_id=SYNTHETIC_CLIENT_ID,
++        scopes=frozenset({"product.read"}),
++    )
++    assert fetcher.calls == [derive_jwks_url(SYNTHETIC_ISSUER)]
++
++
++@pytest.mark.parametrize("scopes", [None, "", "openid profile"])
++def test_missing_or_non_product_scope_authenticates_without_scope(keys, scopes) -> None:
++    private_key, public_key = keys
++    verifier, _, _, _ = _verifier(public_key)
++    token = sign_token(private_key, now=int(NOW), scopes=scopes)
++    caller = verifier.verify(token)
++    assert caller.client_id == SYNTHETIC_CLIENT_ID
++    assert "product.read" not in caller.scopes
++
++
++def test_scope_is_split_on_spaces(keys) -> None:
++    private_key, public_key = keys
++    verifier, _, _, _ = _verifier(public_key)
++    caller = verifier.verify(sign_token(private_key, now=int(NOW), scopes="a  product.read  b"))
++    assert caller.scopes == frozenset({"a", "product.read", "b"})
++
++
++def test_alg_none_rejected_before_jwks(keys) -> None:
++    _, public_key = keys
++    verifier, fetcher, _, _ = _verifier(public_key)
++    token = sign_token(None, algorithm="none", now=int(NOW))
++    with pytest.raises(TokenInvalidError):
++        verifier.verify(token)
++    assert fetcher.calls == []
++
++
++def test_alg_hs256_and_rs384_rejected_before_jwks(keys) -> None:
++    _, public_key = keys
++    verifier, fetcher, _, _ = _verifier(public_key)
++    # Syntactically crafted headers are enough: header check precedes JWKS.
++    for alg in ("HS256", "RS384", "ES256", "PS256", "rs256"):
++        token = craft_token({"alg": alg, "kid": SYNTHETIC_KID})
++        with pytest.raises(TokenInvalidError, match="algorithm_not_allowed"):
++            verifier.verify(token)
++    assert fetcher.calls == []
++
++
++@pytest.mark.parametrize("kid", [None, "", 123])
++def test_missing_or_non_string_kid_rejected_before_jwks(keys, kid) -> None:
++    _, public_key = keys
++    verifier, fetcher, _, _ = _verifier(public_key)
++    header = {"alg": "RS256"}
++    if kid is not None:
++        header["kid"] = kid
++    token = craft_token(header)
++    with pytest.raises(TokenInvalidError):
++        verifier.verify(token)
++    assert fetcher.calls == []
++
++
++def test_jku_x5u_x5c_are_ignored_and_configured_jwks_used(keys) -> None:
++    private_key, public_key = keys
++    verifier, fetcher, _, _ = _verifier(public_key)
++    token = sign_token(
++        private_key,
++        now=int(NOW),
++        extra_headers={
++            "jku": "https://attacker.example.test/keys",
++            "x5u": "https://attacker.example.test/cert",
++        },
++    )
++    caller = verifier.verify(token)
++    assert caller.client_id == SYNTHETIC_CLIENT_ID
++    assert fetcher.calls == [derive_jwks_url(SYNTHETIC_ISSUER)]
++
++
++def test_signature_with_other_key_fails_even_with_matching_kid(keys) -> None:
++    private_key, public_key = keys
++    other_private_key, _ = make_rsa_keypair()
++    verifier, fetcher, _, _ = _verifier(public_key)
++    token = sign_token(other_private_key, now=int(NOW))
++    with pytest.raises(TokenInvalidError, match="signature_verification_failed"):
++        verifier.verify(token)
++    assert len(fetcher.calls) == 1
++
++
++def test_unknown_kid_triggers_single_refresh_then_cooldown(keys) -> None:
++    private_key, public_key = keys
++    key_set = jwks_bytes(public_jwk(public_key))
++    fetched_bodies = [key_set, key_set]
++    calls = {"n": 0}
++
++    class SequenceFetcher:
++        def fetch(self, url: str) -> bytes:
++            body = fetched_bodies[calls["n"]]
++            calls["n"] += 1
++            return body
++
++    mono = MutableClock(0.0)
++    verifier = JwtTokenVerifier(
++        issuer=SYNTHETIC_ISSUER,
++        fetcher=SequenceFetcher(),
++        clock=MutableClock(NOW),
++        monotonic=mono,
++    )
++    unknown = sign_token(private_key, kid="unknown-kid", now=int(NOW))
++    with pytest.raises(TokenInvalidError, match="unknown_kid"):
++        verifier.verify(unknown)
++    assert calls["n"] == 1
++
++    # Fresh cache (within 60s TTL) and cooldown active -> 401 path, no fetch.
++    mono.value = 10.0
++    with pytest.raises(TokenInvalidError, match="unknown_kid"):
++        verifier.verify(unknown)
++    assert calls["n"] == 1
++
++    # Still inside 30s cooldown.
++    mono.value = JWKS_REFRESH_COOLDOWN_SECONDS - 1.0
++    with pytest.raises(TokenInvalidError, match="unknown_kid"):
++        verifier.verify(unknown)
++    assert calls["n"] == 1
++
++    # After cooldown, one more refresh attempt is allowed.
++    mono.value = JWKS_REFRESH_COOLDOWN_SECONDS
++    with pytest.raises(TokenInvalidError, match="unknown_kid"):
++        verifier.verify(unknown)
++    assert calls["n"] == 2
++
++
++def test_fresh_cache_hit_does_not_fetch_even_during_cooldown(keys) -> None:
++    private_key, public_key = keys
++    verifier, fetcher, _, mono = _verifier(public_key)
++    token = sign_token(private_key, now=int(NOW))
++    assert verifier.verify(token).client_id == SYNTHETIC_CLIENT_ID
++    mono.value = 5.0
++    assert verifier.verify(token).client_id == SYNTHETIC_CLIENT_ID
++    assert len(fetcher.calls) == 1
++
++
++def test_ttl_expiry_refreshes_even_for_known_kid(keys) -> None:
++    private_key, public_key = keys
++    calls = {"n": 0}
++
++    class RotatingFetcher:
++        def fetch(self, url: str) -> bytes:
++            calls["n"] += 1
++            return jwks_bytes(public_jwk(public_key))
++
++    mono = MutableClock(0.0)
++    verifier = JwtTokenVerifier(
++        issuer=SYNTHETIC_ISSUER,
++        fetcher=RotatingFetcher(),
++        clock=MutableClock(NOW),
++        monotonic=mono,
++    )
++    token = sign_token(private_key, now=int(NOW))
++    verifier.verify(token)
++    assert calls["n"] == 1
++    mono.value = JWKS_CACHE_TTL_SECONDS - 0.1
++    verifier.verify(token)
++    assert calls["n"] == 1
++    mono.value = JWKS_CACHE_TTL_SECONDS
++    verifier.verify(token)
++    assert calls["n"] == 2
++
++
++def test_expired_cache_during_cooldown_fails_closed_not_401(keys) -> None:
++    private_key, public_key = keys
++    calls = {"n": 0}
++
++    class Fetcher:
++        def fetch(self, url: str) -> bytes:
++            calls["n"] += 1
++            if calls["n"] == 1:
++                return jwks_bytes(public_jwk(public_key))
++            raise JwksFetchError("synthetic outage")
++
++    mono = MutableClock(0.0)
++    verifier = JwtTokenVerifier(
++        issuer=SYNTHETIC_ISSUER,
++        fetcher=Fetcher(),
++        clock=MutableClock(NOW),
++        monotonic=mono,
++    )
++    known = sign_token(private_key, now=int(NOW))
++    unknown = sign_token(private_key, kid="unknown-kid", now=int(NOW))
++    verifier.verify(known)  # primes cache at t=0, TTL until 60
++    assert calls["n"] == 1
++
++    # Unknown kid at t=59 triggers a forced refresh that fails. The cache is
++    # still fresh, but this failure must fail closed (not 401).
++    mono.value = 59.0
++    with pytest.raises(JwksUnavailableError):
++        verifier.verify(unknown)
++    assert calls["n"] == 2
++
++    # At t=61 the cache is expired; cooldown from t=59 is still active, so
++    # even a known kid must fail closed without a new fetch and without 401.
++    mono.value = 61.0
++    with pytest.raises(JwksUnavailableError):
++        verifier.verify(known)
++    assert calls["n"] == 2
++
++
++def test_unknown_kid_refresh_failure_fails_closed_even_with_fresh_cache(keys) -> None:
++    private_key, public_key = keys
++    calls = {"n": 0}
++
++    class FlakyFetcher:
++        def fetch(self, url: str) -> bytes:
++            calls["n"] += 1
++            if calls["n"] == 1:
++                return jwks_bytes(public_jwk(public_key))
++            raise JwksFetchError("synthetic outage")
++
++    mono = MutableClock(0.0)
++    verifier = JwtTokenVerifier(
++        issuer=SYNTHETIC_ISSUER,
++        fetcher=FlakyFetcher(),
++        clock=MutableClock(NOW),
++        monotonic=mono,
++    )
++    # Prime fresh cache with known kid.
++    assert verifier.verify(sign_token(private_key, now=int(NOW))).client_id == SYNTHETIC_CLIENT_ID
++    mono.value = 31.0  # cooldown elapsed, cache still fresh (TTL 60)
++    unknown = sign_token(private_key, kid="unknown-kid", now=int(NOW))
++    with pytest.raises(JwksUnavailableError):
++        verifier.verify(unknown)
++    assert calls["n"] == 2
++
++
++def test_concurrent_unknown_kids_share_one_inflight_refresh(keys) -> None:
++    private_key, public_key = keys
++    started = threading.Event()
++    release = threading.Event()
++    calls = {"n": 0}
++
++    class BlockingFetcher:
++        def fetch(self, url: str) -> bytes:
++            calls["n"] += 1
++            started.set()
++            assert release.wait(timeout=5)
++            return jwks_bytes(public_jwk(public_key, kid="known-after-refresh"))
++
++    mono = MutableClock(0.0)
++    verifier = JwtTokenVerifier(
++        issuer=SYNTHETIC_ISSUER,
++        fetcher=BlockingFetcher(),
++        clock=MutableClock(NOW),
++        monotonic=mono,
++    )
++    token_a = sign_token(private_key, kid="known-after-refresh", now=int(NOW))
++    token_b = sign_token(private_key, kid="other-unknown", now=int(NOW))
++
++    with ThreadPoolExecutor(max_workers=2) as pool:
++        future_a = pool.submit(verifier.verify, token_a)
++        assert started.wait(timeout=5)
++        future_b = pool.submit(verifier.verify, token_b)
++        time.sleep(0.1)
++        release.set()
++        caller_a = future_a.result(timeout=5)
++        assert caller_a.client_id == SYNTHETIC_CLIENT_ID
++        with pytest.raises(TokenInvalidError, match="unknown_kid"):
++            future_b.result(timeout=5)
++    assert calls["n"] == 1
++
++
++@pytest.mark.parametrize(
++    "claims, reason",
++    [
++        ({"iss": "https://other.example.test/realms/x"}, "issuer_mismatch"),
++        ({"aud": "other-audience"}, "audience_mismatch"),
++        ({"aud": ["other", "another"]}, "audience_mismatch"),
++        ({"azp": ""}, "missing_azp"),
++        ({"azp": None}, "missing_azp"),
++    ],
++)
++def test_issuer_audience_azp_claims(keys, claims, reason) -> None:
++    private_key, public_key = keys
++    verifier, _, _, _ = _verifier(public_key)
++    token = sign_token(private_key, now=int(NOW), extra_claims=claims)
++    with pytest.raises(TokenInvalidError, match=reason):
++        verifier.verify(token)
++
++
++def test_audience_list_containing_required_audience_is_accepted(keys) -> None:
++    private_key, public_key = keys
++    verifier, _, _, _ = _verifier(public_key)
++    token = sign_token(private_key, now=int(NOW), audience=["other", SYNTHETIC_AUDIENCE])
++    assert verifier.verify(token).client_id == SYNTHETIC_CLIENT_ID
++
++
++def test_time_claims_zero_skew_strict_boundaries(keys) -> None:
++    private_key, public_key = keys
++    verifier, fetcher, clock, _ = _verifier(public_key)
++    # exp == now: rejected (now < exp required)
++    token = sign_token(private_key, now=int(NOW) - 300, lifetime=300)
++    with pytest.raises(TokenInvalidError, match="token_expired"):
++        verifier.verify(token)
++
++    # exp - iat == 300 and nbf == now and iat == now: allowed
++    claims = {"exp": int(NOW) + 300, "iat": int(NOW), "nbf": int(NOW)}
++    token = sign_token(private_key, now=int(NOW), extra_claims=claims)
++    assert verifier.verify(token).client_id == SYNTHETIC_CLIENT_ID
++
++    # lifetime 301 rejected
++    token = sign_token(private_key, now=int(NOW), lifetime=301)
++    with pytest.raises(TokenInvalidError, match="token_lifetime_exceeded"):
++        verifier.verify(token)
++
++    # iat in future rejected
++    token = sign_token(private_key, now=int(NOW) + 1, lifetime=60)
++    with pytest.raises(TokenInvalidError, match="iat_in_future"):
++        verifier.verify(token)
++
++    # nbf in future rejected
++    token = sign_token(
++        private_key,
++        now=int(NOW),
++        extra_claims={"nbf": int(NOW) + 1},
++    )
++    with pytest.raises(TokenInvalidError, match="token_not_yet_valid"):
++        verifier.verify(token)
++    assert len(fetcher.calls) >= 1
++
++
++def test_missing_exp_or_iat_rejected(keys) -> None:
++    private_key, public_key = keys
++    verifier, _, _, _ = _verifier(public_key)
++    token = sign_token(private_key, now=int(NOW))
++    # Remove exp by constructing a token with an explicit override.
++    import jwt as pyjwt
++
++    payload = pyjwt.decode(token, options={"verify_signature": False})
++    payload.pop("exp")
++    token_no_exp = pyjwt.encode(payload, private_key, algorithm=ALLOWED_ALGORITHM, headers={"kid": SYNTHETIC_KID})
++    with pytest.raises(TokenInvalidError, match="missing_or_invalid_time_claim"):
++        verifier.verify(token_no_exp)
++
++
++def test_jwks_policy_filters_wrong_kty_use_alg_and_weak_keys(keys) -> None:
++    private_key, public_key = keys
++    weak_private, weak_public = make_rsa_keypair(key_size=1024)
++    jwks = jwks_bytes(
++        public_jwk(public_key, kid="ok"),
++        public_jwk(public_key, kid="wrong-use", use="enc"),
++        public_jwk(public_key, kid="wrong-alg", alg="RS512"),
++        public_jwk(public_key, kid="wrong-kty", kty="EC"),
++        public_jwk(weak_public, kid="weak"),
++    )
++    parsed = parse_jwks(jwks)
++    assert set(parsed) == {"ok"}
++
++
++def test_jwks_private_material_fails_closed(keys) -> None:
++    _, public_key = keys
++    private_jwk = public_jwk(public_key)
++    private_jwk["d"] = "synthetic-private-material"
++    with pytest.raises(JwksFormatError):
++        parse_jwks(jwks_bytes(private_jwk))
++
++
++def test_jwks_duplicate_kid_fails_closed(keys) -> None:
++    _, public_key = keys
++    with pytest.raises(JwksFormatError):
++        parse_jwks(jwks_bytes(public_jwk(public_key, kid="dup"), public_jwk(public_key, kid="dup")))
++
++
++def test_jwks_unparseable_response_fails_closed(keys) -> None:
++    private_key, public_key = keys
++    bad = FakeFetcher(body=b"{not-json")
++    verifier, _, _, _ = _verifier(public_key, fetcher=bad)
++    with pytest.raises(JwksUnavailableError):
++        verifier.verify(sign_token(private_key, now=int(NOW)))
++
++
++def test_issuer_and_jwks_url_validation() -> None:
++    assert derive_jwks_url("https://auth.example.test/realms/r") == (
++        "https://auth.example.test/realms/r/protocol/openid-connect/certs"
++    )
++    assert derive_jwks_url("http://localhost:8080/realms/r").startswith("http://localhost:8080/")
++    assert derive_jwks_url("http://127.0.0.1:8080/realms/r").startswith("http://127.0.0.1:8080/")
++    for bad in (
++        "",
++        "http://example.test/realms/r",
++        " https://auth.example.test/realms/r",
++        "https://auth.example.test/realms/r/",
++        "https://user:pass@auth.example.test/realms/r",
++        "https://auth.example.test/realms/r?x=1",
++    ):
++        with pytest.raises(ValueError):
++            derive_jwks_url(bad)
++
++
++def test_http_fetcher_returns_body_and_does_not_follow_redirect() -> None:
++    class Handler(BaseHTTPRequestHandler):
++        mode = "ok"
++
++        def do_GET(self):  # noqa: N802
++            if Handler.mode == "ok":
++                body = b'{"keys": []}'
++                self.send_response(200)
++                self.send_header("Content-Type", "application/json")
++                self.send_header("Content-Length", str(len(body)))
++                self.end_headers()
++                self.wfile.write(body)
++            else:
++                self.send_response(302)
++                self.send_header("Location", "http://example.test/other")
++                self.end_headers()
++
++        def log_message(self, format, *args):  # noqa: A002
++            return
++
++    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
++    server.daemon_threads = True
++    thread = threading.Thread(target=server.serve_forever, daemon=True)
++    thread.start()
++    try:
++        url = f"http://127.0.0.1:{server.server_port}/realms/r/protocol/openid-connect/certs"
++        fetcher = HttpJwksFetcher()
++        assert fetcher.fetch(url) == b'{"keys": []}'
++
++        Handler.mode = "redirect"
++        with pytest.raises(JwksFetchError):
++            fetcher.fetch(url)
++    finally:
++        server.shutdown()
++        server.server_close()
++
++
++def test_http_fetcher_total_deadline_cancels_slow_response() -> None:
++    class SlowHandler(BaseHTTPRequestHandler):
++        def do_GET(self):  # noqa: N802
++            time.sleep(1.0)
++            try:
++                self.send_response(200)
++                self.end_headers()
++            except Exception:
++                pass
++
++        def log_message(self, format, *args):  # noqa: A002
++            return
++
++    server = ThreadingHTTPServer(("127.0.0.1", 0), SlowHandler)
++    server.daemon_threads = True
++    thread = threading.Thread(target=server.serve_forever, daemon=True)
++    thread.start()
++    try:
++        url = f"http://127.0.0.1:{server.server_port}/realms/r/protocol/openid-connect/certs"
++        fetcher = HttpJwksFetcher(total_deadline=0.2)
++        started = time.monotonic()
++        with pytest.raises(JwksFetchError):
++            fetcher.fetch(url)
++        elapsed = time.monotonic() - started
++        assert elapsed < 0.8, f"total deadline not enforced: {elapsed:.3f}s"
++    finally:
++        server.shutdown()
++        server.server_close()
+\ No newline at end of file
+diff --git a/tests/wp02_jwt_fixtures.py b/tests/wp02_jwt_fixtures.py
+new file mode 100644
+index 0000000..06bb26b
+--- /dev/null
++++ b/tests/wp02_jwt_fixtures.py
+@@ -0,0 +1,107 @@
++"""Synthetic RSA/JWT fixtures for WP-02 tests only.
++
++These keys are generated in-process for tests and are never production or
++Morrishk credentials. Every token is explicitly synthetic.
++"""
++
++from __future__ import annotations
++
++import base64
++import json
++import time
++from typing import Any
++
++import jwt
++from cryptography.hazmat.primitives import serialization
++from cryptography.hazmat.primitives.asymmetric import rsa
++from jwt.algorithms import RSAAlgorithm
++
++SYNTHETIC_KID = "synthetic-kid-001"
++SYNTHETIC_ISSUER = "https://auth-dsbit.example.test/realms/dsbit-business-api"
++SYNTHETIC_AUDIENCE = "dsbit-business-api"
++SYNTHETIC_CLIENT_ID = "synthetic-client-01"
++
++
++def make_rsa_keypair(key_size: int = 2048):
++    private_key = rsa.generate_private_key(public_exponent=65537, key_size=key_size)
++    return private_key, private_key.public_key()
++
++
++def private_key_pem(private_key) -> bytes:
++    return private_key.private_bytes(
++        encoding=serialization.Encoding.PEM,
++        format=serialization.PrivateFormat.PKCS8,
++        encryption_algorithm=serialization.NoEncryption(),
++    )
++
++
++def public_jwk(public_key, kid: str = SYNTHETIC_KID, **overrides: Any) -> dict[str, Any]:
++    jwk = json.loads(RSAAlgorithm.to_jwk(public_key))
++    jwk.update({"kid": kid, "use": "sig", "alg": "RS256"})
++    jwk.update(overrides)
++    return jwk
++
++
++def jwks_bytes(*keys: dict[str, Any]) -> bytes:
++    return json.dumps({"keys": list(keys)}).encode("utf-8")
++
++
++def _b64url(data: bytes) -> str:
++    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
++
++
++def craft_token(header: dict[str, Any], claims: dict[str, Any] | None = None) -> str:
++    """Build a syntactically valid JWT with an arbitrary header and dummy signature.
++
++    Used only for header rejection tests where the verifier must reject before
++    any signature/JWKS work; the signature is never valid.
++    """
++
++    payload = claims or {
++        "iss": SYNTHETIC_ISSUER,
++        "aud": SYNTHETIC_AUDIENCE,
++        "exp": int(time.time()) + 120,
++        "iat": int(time.time()),
++        "azp": SYNTHETIC_CLIENT_ID,
++        "scope": "product.read",
++    }
++    header_part = _b64url(json.dumps(header, separators=(",", ":")).encode("utf-8"))
++    payload_part = _b64url(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
++    return f"{header_part}.{payload_part}.{_b64url(b'not-a-real-signature')}"
++
++
++def sign_token(
++    private_key,
++    *,
++    kid: str | None = SYNTHETIC_KID,
++    issuer: str = SYNTHETIC_ISSUER,
++    audience: Any = SYNTHETIC_AUDIENCE,
++    client_id: str | None = SYNTHETIC_CLIENT_ID,
++    scopes: str | None = "product.read",
++    now: int | None = None,
++    lifetime: int = 120,
++    extra_claims: dict[str, Any] | None = None,
++    extra_headers: dict[str, Any] | None = None,
++    algorithm: str = "RS256",
++) -> str:
++    issued_at = int(time.time() if now is None else now)
++    claims: dict[str, Any] = {
++        "iss": issuer,
++        "aud": audience,
++        "exp": issued_at + int(lifetime),
++        "iat": issued_at,
++    }
++    if client_id is not None:
++        claims["azp"] = client_id
++    if scopes is not None:
++        claims["scope"] = scopes
++    if extra_claims:
++        claims.update(extra_claims)
++    headers: dict[str, Any] = {}
++    if kid is not None:
++        headers["kid"] = kid
++    if extra_headers:
++        headers.update(extra_headers)
++    if algorithm == "none":
++        return jwt.encode(claims, key=None, algorithm="none", headers=headers)
++    return jwt.encode(claims, private_key, algorithm=algorithm, headers=headers)
+\ No newline at end of file
+diff --git a/tests/wp02_pg_fixtures.py b/tests/wp02_pg_fixtures.py
+new file mode 100644
+index 0000000..cceb093
+--- /dev/null
++++ b/tests/wp02_pg_fixtures.py
+@@ -0,0 +1,90 @@
++"""Synthetic PostgreSQL setup helpers for WP-02 integration/E2E tests."""
++
++from __future__ import annotations
++
++import os
++from pathlib import Path
++
++import psycopg
++
++DEFAULT_TEST_DB_URL = (
++    "postgresql://icpdf_wp02_test_role@127.0.0.1:5432/icpdf_wp02_test"
++)
++MIGRATION_PATH = (
++    Path(__file__).resolve().parents[1]
++    / "src"
++    / "icpdf"
++    / "api"
++    / "migrations"
++    / "001_product_read_schema.sql"
++)
++SYNTHETIC_DB_URL_ENV = "ICPDF_WP02_TEST_DATABASE_URL"
++
++
++def resolve_test_db_url() -> str:
++    return os.environ.get(SYNTHETIC_DB_URL_ENV, DEFAULT_TEST_DB_URL)
++
++
++def reset_and_migrate(db_url: str) -> None:
++    schema_sql = MIGRATION_PATH.read_text(encoding="utf-8")
++    with psycopg.connect(db_url, connect_timeout=2) as conn:
++        conn.execute(schema_sql)
++        conn.commit()
++        conn.execute(
++            "TRUNCATE product_read.product_documents, "
++            "product_read.product_identities, "
++            "product_read.pending_product_records CASCADE"
++        )
++        conn.commit()
++
++
++def seed_synthetic_data(db_url: str) -> None:
++    with psycopg.connect(db_url) as conn:
++        with conn.transaction():
++            conn.execute(
++                """
++                INSERT INTO product_read.product_identities (
++                    product_uid, pbk1, brand_norm, mpn_norm, variant_key,
++                    brand_status, mpn_status, identity_created_at,
++                    identity_updated_at, normalizer_version_at_creation
++                ) VALUES (
++                    'uid-synthetic-0001',
++                    'pbk1_synthetic0000000000000000000000000000000000000000000000000',
++                    'texas instruments', 'lm358dr', 'soic-8',
++                    'CONFIRMED', 'CONFIRMED',
++                    '2026-12-24T00:00:00+00:00', '2026-12-24T00:00:00+00:00',
++                    'b5-min-v0.2'
++                )
++                """
++            )
++            conn.execute(
++                """
++                INSERT INTO product_read.product_documents (
++                    document_id, product_uid, document_version, normalizer_version
++                ) VALUES (
++                    'doc-synthetic-confirmed-001', 'uid-synthetic-0001',
++                    'rev-a-synthetic', 'b5-min-v0.2'
++                )
++                """
++            )
++            conn.execute(
++                """
++                INSERT INTO product_read.pending_product_records (
++                    pending_id, source_run_id, source_document_id,
++                    brand, mpn, brand_status, mpn_status,
++                    requested_mpn_raw, normalized_mpn, brand_raw,
++                    brand_candidate_ref, variant_key_candidate,
++                    pending_reasons, evidence_ref, document_version,
++                    normalizer_version
++                ) VALUES (
++                    'pending-synthetic-0001', 'run-synthetic-001',
++                    'doc-synthetic-pending-001',
++                    'unbranded-raw-text-synthetic', 'unknown-mpn-synthetic',
++                    'PENDING_BRAND', 'PENDING',
++                    'UNKNOWN-MPN-SYNTHETIC', 'unknown-mpn-synthetic',
++                    'unbranded-raw-text-synthetic', NULL, NULL,
++                    '["BRAND_PENDING", "MPN_PENDING"]'::jsonb, NULL, NULL,
++                    'b5-min-v0.2'
++                )
++                """
++            )
+\ No newline at end of file

@@ -1,0 +1,46 @@
+POSTGRESQL ROLE AND READ-ONLY BOUNDARY EVIDENCE
+generated_at_utc: 2026-12-24T06:35:28.766715Z
+test_database_url: postgresql://icpdf_wp02_test_role@127.0.0.1:5432/icpdf_wp02_test
+[version] SELECT version()
+  ('PostgreSQL 16.10, compiled by Visual C++ build 1944, 64-bit',)
+[identity] SELECT current_user, current_database(), inet_server_addr(), inet_server_port()
+  ('icpdf_wp02_test_role', 'icpdf_wp02_test', IPv4Address('127.0.0.1'), 5432)
+[role_attributes] SELECT rolname, rolsuper, rolcreaterole, rolcreatedb, rolcanlogin FROM pg_roles WHERE rolname = current_user
+  ('icpdf_wp02_test_role', False, False, False, True)
+[database_owner] SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname = current_database()
+  ('icpdf_wp02_test_role',)
+[table_owners] SELECT schemaname, tablename, tableowner FROM pg_tables WHERE schemaname = 'product_read' ORDER BY tablename
+  ('product_read', 'pending_product_records', 'icpdf_wp02_test_role')
+  ('product_read', 'product_documents', 'icpdf_wp02_test_role')
+  ('product_read', 'product_identities', 'icpdf_wp02_test_role')
+[effective_privileges] SELECT table_name, privilege_type FROM information_schema.role_table_grants WHERE grantee = current_user AND table_schema = 'product_read' ORDER BY table_name, privilege_type
+  ('pending_product_records', 'DELETE')
+  ('pending_product_records', 'INSERT')
+  ('pending_product_records', 'REFERENCES')
+  ('pending_product_records', 'SELECT')
+  ('pending_product_records', 'TRIGGER')
+  ('pending_product_records', 'TRUNCATE')
+  ('pending_product_records', 'UPDATE')
+  ('product_documents', 'DELETE')
+  ('product_documents', 'INSERT')
+  ('product_documents', 'REFERENCES')
+  ('product_documents', 'SELECT')
+  ('product_documents', 'TRIGGER')
+  ('product_documents', 'TRUNCATE')
+  ('product_documents', 'UPDATE')
+  ('product_identities', 'DELETE')
+  ('product_identities', 'INSERT')
+  ('product_identities', 'REFERENCES')
+  ('product_identities', 'SELECT')
+  ('product_identities', 'TRIGGER')
+  ('product_identities', 'TRUNCATE')
+  ('product_identities', 'UPDATE')
+[counts] SELECT (SELECT count(*) FROM product_read.product_identities), (SELECT count(*) FROM product_read.product_documents), (SELECT count(*) FROM product_read.pending_product_records)
+  (0, 0, 0)
+[read_only_tx_show] transaction_read_only=on
+[read_only_write_probe] blocked sqlstate=25006 type=ReadOnlySqlTransaction message=cannot execute INSERT in a read-only transaction
+[row_count_after_probe] before=0 after=0
+DISCLOSURE:
+  This role owns the isolated synthetic test database/schema and therefore has write privileges by ownership.
+  It is a local synthetic-only test role, not a production least-privilege role; production deployment is not authorized.
+  The repository path itself executes SET TRANSACTION READ ONLY before its SELECT; the probe confirms PostgreSQL blocks writes in that transaction.
