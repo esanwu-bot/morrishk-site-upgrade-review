@@ -1,0 +1,34 @@
+fixed_commit: 5ab983dfb9d153bb4a95b7c2914eaf0db3a015ce
+baseline_commit: 96ec641547880910ec3989c3f797d666291e0067
+branch: feat/wp-06-01-independent-audit-storage-20261224
+
+--- git show -s --format=fuller ---
+commit 5ab983dfb9d153bb4a95b7c2914eaf0db3a015ce
+Author:     esan <esan.wu@gmail.com>
+AuthorDate: Thu Dec 24 18:32:29 2026 +0800
+Commit:     esan <esan.wu@gmail.com>
+CommitDate: Thu Dec 24 18:33:04 2026 +0800
+
+    feat(wp-06-01): implement first-version local independent audit storage
+
+--- git diff --stat baseline..fixed ---
+ .env.example                                       |   11 +-
+ .../IMPLEMENTATION_COMPLETION_REPORT.md            |   69 +
+ .../IMPLEMENTATION_FILE_MANIFEST.md                |   71 +
+ .../IMPLEMENTATION_NOTES.md                        |  190 +++
+ .../SHA256SUMS.txt                                 |   18 +
+ .../TEST_AND_INTEGRITY_REPORT.md                   |  102 ++
+ src/icpdf/api/app.py                               |   23 +-
+ src/icpdf/api/audit_store/__init__.py              |   44 +
+ src/icpdf/api/audit_store/acc.py                   | 1444 ++++++++++++++++++++
+ src/icpdf/api/audit_store/models.py                |  216 +++
+ src/icpdf/api/audit_store/object_store.py          |  127 ++
+ src/icpdf/api/audit_store/schema.py                |   10 +
+ src/icpdf/api/config.py                            |   35 +-
+ src/icpdf/api/handlers.py                          |  101 +-
+ .../api/migrations/002_audit_store_schema.sql      |  112 ++
+ src/icpdf/api/server.py                            |   17 +
+ tests/integration/test_product_read_audit_store.py |  438 ++++++
+ tests/unit/test_audit_store_acc.py                 |  428 ++++++
+ tests/unit/test_audit_store_config.py              |  112 ++
+ 19 files changed, 3552 insertions(+), 16 deletions(-)
