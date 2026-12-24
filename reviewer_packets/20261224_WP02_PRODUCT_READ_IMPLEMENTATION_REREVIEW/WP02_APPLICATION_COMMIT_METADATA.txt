@@ -1,0 +1,63 @@
+WP-02 CORRECTION REVIEW PACKET - APPLICATION COMMIT METADATA
+generated_at_utc: 2026-12-24T06:45:20.422809Z
+application_repository: https://codeup.aliyun.com/5f0af04d5fd102f22f6b747c/icpdf-extractor.git
+local_checkout: E:\workspace\icpdf-extractor
+clean_test_checkout: C:\Users\Administrator\AppData\Local\Temp\wp02-review-checkout-1bdefc6 (detached worktree at 1bdefc67e72ce52889e7fdfc13b8022228887620)
+authorization_review_commit: dd2366f960a23a73bbd3ad6bb1eb82dc7f4eb51f
+authorization_path: reviewer_packets/20261224_OWNER_IMPLEMENTATION_AUTHORIZATION_WP02/OWNER_IMPLEMENTATION_AUTHORIZATION_WP02_PRODUCT_READ_20261224.md
+authorization_blob_oid: e9dc87fdd67f2870d85de1146d75df58bed1a1b4
+authorization_doc_sha256: 99d5e0b730dd9e069ab137121a8a63db4c2ad55790aeff72a32e97fb661bc6cf
+base_commit: 818bcadfbf056337df2c2c598c24ac6689415c46
+prior_reviewed_commit: fae096862f8e0a9a7fa10eafff41de5ece72e31e
+reviewed_commit: 1bdefc67e72ce52889e7fdfc13b8022228887620
+local_branch: feat/product-read-wp02-20261224
+--- git rev-parse ---
+HEAD=1bdefc67e72ce52889e7fdfc13b8022228887620
+tree=08b58e5435bacaa2743c32d7237d8284acc206e0
+parent=fae096862f8e0a9a7fa10eafff41de5ece72e31e
+--- git show --no-patch --format=fuller ---
+commit 1bdefc67e72ce52889e7fdfc13b8022228887620
+Author:     esan <esan.wu@gmail.com>
+AuthorDate: Thu Dec 24 14:44:44 2026 +0800
+Commit:     esan <esan.wu@gmail.com>
+CommitDate: Thu Dec 24 14:44:44 2026 +0800
+
+    fix(api): enforce loopback test DB and fail-closed success audit
+--- git diff --stat base..reviewed (cumulative) ---
+ .env.example                                       |  16 +
+ docs/WP02_PRODUCT_READ_LOCAL_IMPLEMENTATION.md     |  66 +++
+ pyproject.toml                                     |   2 +
+ src/icpdf/api/__init__.py                          |  42 +-
+ src/icpdf/api/app.py                               |  38 +-
+ src/icpdf/api/audit.py                             |  97 ++++
+ src/icpdf/api/auth.py                              |  25 +-
+ src/icpdf/api/config.py                            |  85 ++++
+ src/icpdf/api/handlers.py                          | 250 +++++++++-
+ src/icpdf/api/jwt_verifier.py                      | 425 ++++++++++++++++
+ .../api/migrations/001_product_read_schema.sql     |  64 +++
+ src/icpdf/api/postgres_repository.py               | 146 ++++++
+ src/icpdf/api/repository.py                        |  23 +-
+ src/icpdf/api/server.py                            |  55 +++
+ tests/integration/test_product_read_audit.py       | 209 ++++++++
+ .../integration/test_product_read_postgres_e2e.py  | 318 ++++++++++++
+ .../test_product_read_postgres_repository.py       | 141 ++++++
+ tests/unit/test_product_read_config.py             |  95 ++++
+ tests/unit/test_product_read_jwt_verifier.py       | 540 +++++++++++++++++++++
+ tests/wp02_jwt_fixtures.py                         | 107 ++++
+ tests/wp02_pg_fixtures.py                          |  90 ++++
+ 21 files changed, 2733 insertions(+), 101 deletions(-)
+--- git diff --stat prior..reviewed (correction only) ---
+ .env.example                                       |   5 +-
+ docs/WP02_PRODUCT_READ_LOCAL_IMPLEMENTATION.md     |   7 +-
+ src/icpdf/api/audit.py                             |   4 +-
+ src/icpdf/api/handlers.py                          | 124 ++++++++++++++++++---
+ src/icpdf/api/postgres_repository.py               |  41 +++++++
+ tests/integration/test_product_read_audit.py       |  39 ++++++-
+ .../integration/test_product_read_postgres_e2e.py  |  32 ++++++
+ .../test_product_read_postgres_repository.py       |  45 +++++++-
+ tests/unit/test_product_read_config.py             |  24 ++++
+ 9 files changed, 297 insertions(+), 24 deletions(-)
+--- git status --short after commit (pre-existing items remain untouched) ---
+ M tests/integration/test_product_read_request_validation.py
+?? aq_product_read_review.patch
+?? reviewer/p0_2_dc_decision_20261125/review_verdicts/iq01_independent_review/

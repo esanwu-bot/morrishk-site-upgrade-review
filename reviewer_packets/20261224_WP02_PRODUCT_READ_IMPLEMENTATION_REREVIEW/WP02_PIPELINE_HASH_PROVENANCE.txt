@@ -1,0 +1,39 @@
+PIPELINE HASH FAILURE PROVENANCE (READ-ONLY)
+generated_at_utc: 2026-12-24T06:45:20.422809Z
+expected_hash_constant: 3394bb66e94c000fd726d466cb5c56ab6a0747c9bcfdfee3f44684a11d4bef0a
+test_source: tests/unit/test_assembly.py:72-74,588
+blob_oid_818bcad: 9eae913533c31769b54e4a31c084064cfd33dbc6
+blob_oid_1bdefc6: 9eae913533c31769b54e4a31c084064cfd33dbc6
+blob_oid_identical: True
+git_diff_818bcad_to_1bdefc6_for_pipeline: (empty below)
+
+[git_blob_818bcad]
+  bytes=8335 crlf=0 lf=198
+  sha256_raw=3394bb66e94c000fd726d466cb5c56ab6a0747c9bcfdfee3f44684a11d4bef0a
+  sha256_lf_normalized=3394bb66e94c000fd726d466cb5c56ab6a0747c9bcfdfee3f44684a11d4bef0a
+
+[git_blob_1bdefc6]
+  bytes=8335 crlf=0 lf=198
+  sha256_raw=3394bb66e94c000fd726d466cb5c56ab6a0747c9bcfdfee3f44684a11d4bef0a
+  sha256_lf_normalized=3394bb66e94c000fd726d466cb5c56ab6a0747c9bcfdfee3f44684a11d4bef0a
+
+[windows_working_tree_checkout]
+  bytes=8533 crlf=198 lf=198
+  sha256_raw=86c0054969572c17f8bc19d5bd14f332053a5926c0a2300777c79ac6ab1b2fa5
+  sha256_lf_normalized=3394bb66e94c000fd726d466cb5c56ab6a0747c9bcfdfee3f44684a11d4bef0a
+
+---- pipeline history ----
+2bb1c78 C2: wire the evidence layer into parse_pdf
+8779a53 B0: land accepted S2b / A1 / A2 / A3-E0 / A3-E1 slices
+d7c674b feat(s2b): add schema snapshot and manifest validation
+e6cba6b feat(parser): Phase 1.4 S2a visual boundary lattice
+ad6f9cb feat(parser): add Phase 1.2 gold set and five-layer table pipeline
+1d8c722 feat(parser): freeze coordinate chain and config-driven thresholds
+853a80d feat: initialize icpdf-extractor with Phase 0 contract and Phase 1 deterministic parser
+---- existing evidence doc references ----
+docs/PHASE1_4_S2B_A3_W1_EVIDENCE.md:286,317,392 record the A3-W1 expected hash
+reviewer/p0_2_dc_decision_20261125/P0_2_OWNER_DECISION_EVIDENCE_PACKET.md:330,339,340 record the same expected value
+CONCLUSION (execution-side fact only):
+  The git blob is identical at 818bcad and 1bdefc6 and its raw LF hash equals the expected hash.
+  The Windows working-tree checkout converts LF to CRLF (198 CRLF lines), so Path.read_bytes() hashes CRLF bytes and the test fails on Windows checkout.
+  The failure is present before WP-02 and is not caused by 1bdefc6; pipeline.py was not modified.
