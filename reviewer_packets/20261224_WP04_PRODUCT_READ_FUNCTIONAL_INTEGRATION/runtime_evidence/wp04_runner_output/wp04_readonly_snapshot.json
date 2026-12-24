@@ -1,0 +1,404 @@
+{
+  "before": {
+    "product_identities": {
+      "count": 3,
+      "sha256": "93f5ba5e7efc25283ce85b543914314a1ba96501b2159ca49824aceb0061fcb1",
+      "rows": [
+        {
+          "product_uid": "uid-wp04-ambig-confirmed-0001",
+          "pbk1": "pbk1_wp04ambigconf000000000000000000000000000000000000000000000",
+          "brand_norm": "stmicroelectronics",
+          "mpn_norm": "lm317t",
+          "variant_key": "to-220",
+          "brand_status": "CONFIRMED",
+          "mpn_status": "CONFIRMED",
+          "identity_created_at": "2026-12-24 08:00:00+08:00",
+          "identity_updated_at": "2026-12-24 08:00:00+08:00",
+          "normalizer_version_at_creation": "wp04-normalizer-v1"
+        },
+        {
+          "product_uid": "uid-wp04-confirmed-0001",
+          "pbk1": "pbk1_wp04confirmed0000000000000000000000000000000000000000000000",
+          "brand_norm": "texas instruments",
+          "mpn_norm": "lm358dr",
+          "variant_key": "soic-8",
+          "brand_status": "CONFIRMED",
+          "mpn_status": "CONFIRMED",
+          "identity_created_at": "2026-12-24 08:00:00+08:00",
+          "identity_updated_at": "2026-12-24 08:00:00+08:00",
+          "normalizer_version_at_creation": "wp04-normalizer-v1"
+        },
+        {
+          "product_uid": "uid-wp04-nullver-0001",
+          "pbk1": "pbk1_wp04nullver0000000000000000000000000000000000000000000000",
+          "brand_norm": "analog devices",
+          "mpn_norm": "ad8226armz",
+          "variant_key": "msop-8",
+          "brand_status": "CONFIRMED",
+          "mpn_status": "CONFIRMED",
+          "identity_created_at": "2026-12-24 08:00:00+08:00",
+          "identity_updated_at": "2026-12-24 08:00:00+08:00",
+          "normalizer_version_at_creation": "wp04-normalizer-v1"
+        }
+      ]
+    },
+    "product_documents": {
+      "count": 4,
+      "sha256": "c51bfc4670dc4d4e86e0e64f847522b0b420daee3ae27426de693dc4f90e56f6",
+      "rows": [
+        {
+          "document_id": "doc-wp04-confirmed-001",
+          "product_uid": "uid-wp04-confirmed-0001",
+          "document_version": "rev-wp04-a",
+          "normalizer_version": "wp04-normalizer-v1",
+          "created_at": "2026-12-24 15:50:25.200442+08:00"
+        },
+        {
+          "document_id": "doc-wp04-confirmed-002",
+          "product_uid": "uid-wp04-confirmed-0001",
+          "document_version": "rev-wp04-b",
+          "normalizer_version": "wp04-normalizer-v2",
+          "created_at": "2026-12-24 15:50:25.200442+08:00"
+        },
+        {
+          "document_id": "doc-wp04-confirmed-nullver-001",
+          "product_uid": "uid-wp04-nullver-0001",
+          "document_version": null,
+          "normalizer_version": "wp04-normalizer-v1",
+          "created_at": "2026-12-24 15:50:25.200442+08:00"
+        },
+        {
+          "document_id": "doc-wp04-conflict-001",
+          "product_uid": "uid-wp04-ambig-confirmed-0001",
+          "document_version": "rev-wp04-conflict-confirmed",
+          "normalizer_version": "wp04-normalizer-v1",
+          "created_at": "2026-12-24 15:50:25.200442+08:00"
+        }
+      ]
+    },
+    "pending_product_records": {
+      "count": 4,
+      "sha256": "0f4d88117afed4dff59ef04a5810703323a0d62ef2bee9552f2a9cbb5faaf7ee",
+      "rows": [
+        {
+          "pending_id": "pending-wp04-both-001",
+          "source_run_id": "run-wp04-synthetic-003",
+          "source_document_id": "doc-wp04-pending-both-001",
+          "brand": "unknown-brand-synthetic",
+          "mpn": "unknown-mpn-synthetic",
+          "brand_status": "PENDING_BRAND",
+          "mpn_status": "PENDING",
+          "requested_mpn_raw": null,
+          "normalized_mpn": null,
+          "brand_raw": null,
+          "brand_candidate_ref": null,
+          "variant_key_candidate": null,
+          "pending_reasons": [
+            "BRAND_PENDING",
+            "MPN_PENDING"
+          ],
+          "evidence_ref": null,
+          "document_version": null,
+          "normalizer_version": "wp04-normalizer-v1",
+          "created_at": "2026-12-24 15:50:25.200442+08:00",
+          "updated_at": "2026-12-24 15:50:25.200442+08:00"
+        },
+        {
+          "pending_id": "pending-wp04-brand-001",
+          "source_run_id": "run-wp04-synthetic-001",
+          "source_document_id": "doc-wp04-pending-brand-001",
+          "brand": "acme-synthetic",
+          "mpn": "ne555dr",
+          "brand_status": "PENDING_BRAND",
+          "mpn_status": "CONFIRMED",
+          "requested_mpn_raw": "NE555DR",
+          "normalized_mpn": "ne555dr",
+          "brand_raw": "ACME-SYNTHETIC",
+          "brand_candidate_ref": "candidate-wp04-brand-001",
+          "variant_key_candidate": "soic-8",
+          "pending_reasons": [
+            "BRAND_PENDING"
+          ],
+          "evidence_ref": {
+            "page": 1,
+            "synthetic": true
+          },
+          "document_version": "rev-wp04-pending-brand",
+          "normalizer_version": "wp04-normalizer-v1",
+          "created_at": "2026-12-24 15:50:25.200442+08:00",
+          "updated_at": "2026-12-24 15:50:25.200442+08:00"
+        },
+        {
+          "pending_id": "pending-wp04-conflict-001",
+          "source_run_id": "run-wp04-synthetic-004",
+          "source_document_id": "doc-wp04-conflict-001",
+          "brand": "conflicting-brand-synthetic",
+          "mpn": "conflicting-mpn-synthetic",
+          "brand_status": "PENDING_BRAND",
+          "mpn_status": "PENDING",
+          "requested_mpn_raw": "CONFLICTING-MPN-RAW",
+          "normalized_mpn": "conflicting-mpn-synthetic",
+          "brand_raw": "CONFLICTING-BRAND-RAW",
+          "brand_candidate_ref": null,
+          "variant_key_candidate": null,
+          "pending_reasons": [
+            "SYNTHETIC_AMBIGUITY_FIXTURE"
+          ],
+          "evidence_ref": {
+            "synthetic": true
+          },
+          "document_version": null,
+          "normalizer_version": "wp04-normalizer-v1",
+          "created_at": "2026-12-24 15:50:25.200442+08:00",
+          "updated_at": "2026-12-24 15:50:25.200442+08:00"
+        },
+        {
+          "pending_id": "pending-wp04-mpn-lowconf-001",
+          "source_run_id": "run-wp04-synthetic-002",
+          "source_document_id": "doc-wp04-pending-mpn-lowconf-001",
+          "brand": "microchip",
+          "mpn": "mcp23017-sp",
+          "brand_status": "CONFIRMED",
+          "mpn_status": "PENDING",
+          "requested_mpn_raw": "MCP23017-SP-LOW-CONF",
+          "normalized_mpn": "mcp23017-sp",
+          "brand_raw": "MICROCHIP",
+          "brand_candidate_ref": "candidate-wp04-mpn-001",
+          "variant_key_candidate": "spdip-28",
+          "pending_reasons": [
+            "MPN_LOW_CONFIDENCE",
+            "MANUAL_REVIEW_REQUIRED"
+          ],
+          "evidence_ref": {
+            "synthetic": true,
+            "confidence": 0.42,
+            "manual_review": true
+          },
+          "document_version": null,
+          "normalizer_version": "wp04-normalizer-v2",
+          "created_at": "2026-12-24 15:50:25.200442+08:00",
+          "updated_at": "2026-12-24 15:50:25.200442+08:00"
+        }
+      ]
+    },
+    "combined_sha256": "fb3de55a0e1e8ec4393eb03af5991baf972437fbf4c8e341e52144818453c811"
+  },
+  "after": {
+    "product_identities": {
+      "count": 3,
+      "sha256": "93f5ba5e7efc25283ce85b543914314a1ba96501b2159ca49824aceb0061fcb1",
+      "rows": [
+        {
+          "product_uid": "uid-wp04-ambig-confirmed-0001",
+          "pbk1": "pbk1_wp04ambigconf000000000000000000000000000000000000000000000",
+          "brand_norm": "stmicroelectronics",
+          "mpn_norm": "lm317t",
+          "variant_key": "to-220",
+          "brand_status": "CONFIRMED",
+          "mpn_status": "CONFIRMED",
+          "identity_created_at": "2026-12-24 08:00:00+08:00",
+          "identity_updated_at": "2026-12-24 08:00:00+08:00",
+          "normalizer_version_at_creation": "wp04-normalizer-v1"
+        },
+        {
+          "product_uid": "uid-wp04-confirmed-0001",
+          "pbk1": "pbk1_wp04confirmed0000000000000000000000000000000000000000000000",
+          "brand_norm": "texas instruments",
+          "mpn_norm": "lm358dr",
+          "variant_key": "soic-8",
+          "brand_status": "CONFIRMED",
+          "mpn_status": "CONFIRMED",
+          "identity_created_at": "2026-12-24 08:00:00+08:00",
+          "identity_updated_at": "2026-12-24 08:00:00+08:00",
+          "normalizer_version_at_creation": "wp04-normalizer-v1"
+        },
+        {
+          "product_uid": "uid-wp04-nullver-0001",
+          "pbk1": "pbk1_wp04nullver0000000000000000000000000000000000000000000000",
+          "brand_norm": "analog devices",
+          "mpn_norm": "ad8226armz",
+          "variant_key": "msop-8",
+          "brand_status": "CONFIRMED",
+          "mpn_status": "CONFIRMED",
+          "identity_created_at": "2026-12-24 08:00:00+08:00",
+          "identity_updated_at": "2026-12-24 08:00:00+08:00",
+          "normalizer_version_at_creation": "wp04-normalizer-v1"
+        }
+      ]
+    },
+    "product_documents": {
+      "count": 4,
+      "sha256": "c51bfc4670dc4d4e86e0e64f847522b0b420daee3ae27426de693dc4f90e56f6",
+      "rows": [
+        {
+          "document_id": "doc-wp04-confirmed-001",
+          "product_uid": "uid-wp04-confirmed-0001",
+          "document_version": "rev-wp04-a",
+          "normalizer_version": "wp04-normalizer-v1",
+          "created_at": "2026-12-24 15:50:25.200442+08:00"
+        },
+        {
+          "document_id": "doc-wp04-confirmed-002",
+          "product_uid": "uid-wp04-confirmed-0001",
+          "document_version": "rev-wp04-b",
+          "normalizer_version": "wp04-normalizer-v2",
+          "created_at": "2026-12-24 15:50:25.200442+08:00"
+        },
+        {
+          "document_id": "doc-wp04-confirmed-nullver-001",
+          "product_uid": "uid-wp04-nullver-0001",
+          "document_version": null,
+          "normalizer_version": "wp04-normalizer-v1",
+          "created_at": "2026-12-24 15:50:25.200442+08:00"
+        },
+        {
+          "document_id": "doc-wp04-conflict-001",
+          "product_uid": "uid-wp04-ambig-confirmed-0001",
+          "document_version": "rev-wp04-conflict-confirmed",
+          "normalizer_version": "wp04-normalizer-v1",
+          "created_at": "2026-12-24 15:50:25.200442+08:00"
+        }
+      ]
+    },
+    "pending_product_records": {
+      "count": 4,
+      "sha256": "0f4d88117afed4dff59ef04a5810703323a0d62ef2bee9552f2a9cbb5faaf7ee",
+      "rows": [
+        {
+          "pending_id": "pending-wp04-both-001",
+          "source_run_id": "run-wp04-synthetic-003",
+          "source_document_id": "doc-wp04-pending-both-001",
+          "brand": "unknown-brand-synthetic",
+          "mpn": "unknown-mpn-synthetic",
+          "brand_status": "PENDING_BRAND",
+          "mpn_status": "PENDING",
+          "requested_mpn_raw": null,
+          "normalized_mpn": null,
+          "brand_raw": null,
+          "brand_candidate_ref": null,
+          "variant_key_candidate": null,
+          "pending_reasons": [
+            "BRAND_PENDING",
+            "MPN_PENDING"
+          ],
+          "evidence_ref": null,
+          "document_version": null,
+          "normalizer_version": "wp04-normalizer-v1",
+          "created_at": "2026-12-24 15:50:25.200442+08:00",
+          "updated_at": "2026-12-24 15:50:25.200442+08:00"
+        },
+        {
+          "pending_id": "pending-wp04-brand-001",
+          "source_run_id": "run-wp04-synthetic-001",
+          "source_document_id": "doc-wp04-pending-brand-001",
+          "brand": "acme-synthetic",
+          "mpn": "ne555dr",
+          "brand_status": "PENDING_BRAND",
+          "mpn_status": "CONFIRMED",
+          "requested_mpn_raw": "NE555DR",
+          "normalized_mpn": "ne555dr",
+          "brand_raw": "ACME-SYNTHETIC",
+          "brand_candidate_ref": "candidate-wp04-brand-001",
+          "variant_key_candidate": "soic-8",
+          "pending_reasons": [
+            "BRAND_PENDING"
+          ],
+          "evidence_ref": {
+            "page": 1,
+            "synthetic": true
+          },
+          "document_version": "rev-wp04-pending-brand",
+          "normalizer_version": "wp04-normalizer-v1",
+          "created_at": "2026-12-24 15:50:25.200442+08:00",
+          "updated_at": "2026-12-24 15:50:25.200442+08:00"
+        },
+        {
+          "pending_id": "pending-wp04-conflict-001",
+          "source_run_id": "run-wp04-synthetic-004",
+          "source_document_id": "doc-wp04-conflict-001",
+          "brand": "conflicting-brand-synthetic",
+          "mpn": "conflicting-mpn-synthetic",
+          "brand_status": "PENDING_BRAND",
+          "mpn_status": "PENDING",
+          "requested_mpn_raw": "CONFLICTING-MPN-RAW",
+          "normalized_mpn": "conflicting-mpn-synthetic",
+          "brand_raw": "CONFLICTING-BRAND-RAW",
+          "brand_candidate_ref": null,
+          "variant_key_candidate": null,
+          "pending_reasons": [
+            "SYNTHETIC_AMBIGUITY_FIXTURE"
+          ],
+          "evidence_ref": {
+            "synthetic": true
+          },
+          "document_version": null,
+          "normalizer_version": "wp04-normalizer-v1",
+          "created_at": "2026-12-24 15:50:25.200442+08:00",
+          "updated_at": "2026-12-24 15:50:25.200442+08:00"
+        },
+        {
+          "pending_id": "pending-wp04-mpn-lowconf-001",
+          "source_run_id": "run-wp04-synthetic-002",
+          "source_document_id": "doc-wp04-pending-mpn-lowconf-001",
+          "brand": "microchip",
+          "mpn": "mcp23017-sp",
+          "brand_status": "CONFIRMED",
+          "mpn_status": "PENDING",
+          "requested_mpn_raw": "MCP23017-SP-LOW-CONF",
+          "normalized_mpn": "mcp23017-sp",
+          "brand_raw": "MICROCHIP",
+          "brand_candidate_ref": "candidate-wp04-mpn-001",
+          "variant_key_candidate": "spdip-28",
+          "pending_reasons": [
+            "MPN_LOW_CONFIDENCE",
+            "MANUAL_REVIEW_REQUIRED"
+          ],
+          "evidence_ref": {
+            "synthetic": true,
+            "confidence": 0.42,
+            "manual_review": true
+          },
+          "document_version": null,
+          "normalizer_version": "wp04-normalizer-v2",
+          "created_at": "2026-12-24 15:50:25.200442+08:00",
+          "updated_at": "2026-12-24 15:50:25.200442+08:00"
+        }
+      ]
+    },
+    "combined_sha256": "fb3de55a0e1e8ec4393eb03af5991baf972437fbf4c8e341e52144818453c811"
+  },
+  "evidence": {
+    "before_counts": {
+      "product_identities": 3,
+      "product_documents": 4,
+      "pending_product_records": 4
+    },
+    "after_counts": {
+      "product_identities": 3,
+      "product_documents": 4,
+      "pending_product_records": 4
+    },
+    "before_sha256_by_table": {
+      "product_identities": "93f5ba5e7efc25283ce85b543914314a1ba96501b2159ca49824aceb0061fcb1",
+      "product_documents": "c51bfc4670dc4d4e86e0e64f847522b0b420daee3ae27426de693dc4f90e56f6",
+      "pending_product_records": "0f4d88117afed4dff59ef04a5810703323a0d62ef2bee9552f2a9cbb5faaf7ee"
+    },
+    "after_sha256_by_table": {
+      "product_identities": "93f5ba5e7efc25283ce85b543914314a1ba96501b2159ca49824aceb0061fcb1",
+      "product_documents": "c51bfc4670dc4d4e86e0e64f847522b0b420daee3ae27426de693dc4f90e56f6",
+      "pending_product_records": "0f4d88117afed4dff59ef04a5810703323a0d62ef2bee9552f2a9cbb5faaf7ee"
+    },
+    "before_combined_sha256": "fb3de55a0e1e8ec4393eb03af5991baf972437fbf4c8e341e52144818453c811",
+    "after_combined_sha256": "fb3de55a0e1e8ec4393eb03af5991baf972437fbf4c8e341e52144818453c811",
+    "rows_unchanged": true,
+    "write_probe": {
+      "transaction_read_only": "on",
+      "write_blocked": true,
+      "sqlstate": "25006",
+      "exception_type": "ReadOnlySqlTransaction",
+      "pending_rows_before": 4,
+      "pending_rows_after": 4
+    },
+    "write_probe_pass": true
+  }
+}

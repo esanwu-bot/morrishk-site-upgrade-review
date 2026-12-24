@@ -1,0 +1,9 @@
+WP-04 local synthetic product.read business integration summary
+generated_at_utc=2026-12-24T07:50:52.199134Z
+all_pass=True
+mapping_cases=8/8
+business_cases=15/15
+client_checks=6/6
+rows_unchanged=True
+readonly_write_probe_pass=True
+primary_audit_records=12

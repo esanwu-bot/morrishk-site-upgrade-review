@@ -1,0 +1,5 @@
+WP-04 local synthetic business integration summary
+all_pass=True
+mapping_cases=8/8
+business_cases=15/15
+client_checks=6/6

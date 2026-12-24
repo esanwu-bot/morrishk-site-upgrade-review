@@ -1,0 +1,1 @@
+{"client_ip":"127.0.0.1","correlation_id":"8092b8eb-312c-40c7-a684-1dc8be2927ec","operation":"product.read","outcome":"server_error","reason":"internal_error","request_parameter_names":["document_id"],"status_code":500,"timestamp":"2026-12-24T07:50:44.197274Z"}

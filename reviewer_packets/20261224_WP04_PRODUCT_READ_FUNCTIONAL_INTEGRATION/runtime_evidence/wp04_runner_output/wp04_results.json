@@ -1,0 +1,766 @@
+{
+  "task": "WP-04 PRODUCT_READ_FUNCTIONAL_INTEGRATION",
+  "execution_scope": "LOCAL_SYNTHETIC_LOOPBACK_ONLY",
+  "generated_at_utc": "2026-12-24T07:50:52.199134Z",
+  "mapping_cases": [
+    {
+      "case_id": "WP04-01-M01",
+      "name": "已确认品牌+MPN，确认记录 A",
+      "document_id": "doc-wp04-confirmed-001",
+      "expected": {
+        "uid": "uid-wp04-confirmed-0001",
+        "pbk1": "pbk1_wp04confirmed0000000000000000000000000000000000000000000000",
+        "brand": "texas instruments",
+        "mpn": "lm358dr",
+        "identity_status": {
+          "brand_status": "CONFIRMED",
+          "mpn_status": "CONFIRMED"
+        },
+        "document_id": "doc-wp04-confirmed-001",
+        "document_version": "rev-wp04-a",
+        "normalizer_version": "wp04-normalizer-v1"
+      },
+      "actual": {
+        "uid": "uid-wp04-confirmed-0001",
+        "pbk1": "pbk1_wp04confirmed0000000000000000000000000000000000000000000000",
+        "brand": "texas instruments",
+        "mpn": "lm358dr",
+        "identity_status": {
+          "brand_status": "CONFIRMED",
+          "mpn_status": "CONFIRMED"
+        },
+        "document_id": "doc-wp04-confirmed-001",
+        "document_version": "rev-wp04-a",
+        "normalizer_version": "wp04-normalizer-v1"
+      },
+      "internal_fields_exposed": [],
+      "pass": true
+    },
+    {
+      "case_id": "WP04-01-M02",
+      "name": "同一产品身份关联多条文档，按 document_id 精确返回文档 B",
+      "document_id": "doc-wp04-confirmed-002",
+      "expected": {
+        "uid": "uid-wp04-confirmed-0001",
+        "pbk1": "pbk1_wp04confirmed0000000000000000000000000000000000000000000000",
+        "brand": "texas instruments",
+        "mpn": "lm358dr",
+        "identity_status": {
+          "brand_status": "CONFIRMED",
+          "mpn_status": "CONFIRMED"
+        },
+        "document_id": "doc-wp04-confirmed-002",
+        "document_version": "rev-wp04-b",
+        "normalizer_version": "wp04-normalizer-v2"
+      },
+      "actual": {
+        "uid": "uid-wp04-confirmed-0001",
+        "pbk1": "pbk1_wp04confirmed0000000000000000000000000000000000000000000000",
+        "brand": "texas instruments",
+        "mpn": "lm358dr",
+        "identity_status": {
+          "brand_status": "CONFIRMED",
+          "mpn_status": "CONFIRMED"
+        },
+        "document_id": "doc-wp04-confirmed-002",
+        "document_version": "rev-wp04-b",
+        "normalizer_version": "wp04-normalizer-v2"
+      },
+      "internal_fields_exposed": [],
+      "pass": true
+    },
+    {
+      "case_id": "WP04-01-M03",
+      "name": "已确认记录但 document_version 缺失，返回 null 且不缺失字段",
+      "document_id": "doc-wp04-confirmed-nullver-001",
+      "expected": {
+        "uid": "uid-wp04-nullver-0001",
+        "pbk1": "pbk1_wp04nullver0000000000000000000000000000000000000000000000",
+        "brand": "analog devices",
+        "mpn": "ad8226armz",
+        "identity_status": {
+          "brand_status": "CONFIRMED",
+          "mpn_status": "CONFIRMED"
+        },
+        "document_id": "doc-wp04-confirmed-nullver-001",
+        "document_version": null,
+        "normalizer_version": "wp04-normalizer-v1"
+      },
+      "actual": {
+        "uid": "uid-wp04-nullver-0001",
+        "pbk1": "pbk1_wp04nullver0000000000000000000000000000000000000000000000",
+        "brand": "analog devices",
+        "mpn": "ad8226armz",
+        "identity_status": {
+          "brand_status": "CONFIRMED",
+          "mpn_status": "CONFIRMED"
+        },
+        "document_id": "doc-wp04-confirmed-nullver-001",
+        "document_version": null,
+        "normalizer_version": "wp04-normalizer-v1"
+      },
+      "internal_fields_exposed": [],
+      "pass": true
+    },
+    {
+      "case_id": "WP04-01-M04",
+      "name": "品牌待确认、MPN 已确认，uid/pbk1 必须为 null",
+      "document_id": "doc-wp04-pending-brand-001",
+      "expected": {
+        "uid": null,
+        "pbk1": null,
+        "brand": "acme-synthetic",
+        "mpn": "ne555dr",
+        "identity_status": {
+          "brand_status": "PENDING_BRAND",
+          "mpn_status": "CONFIRMED"
+        },
+        "document_id": "doc-wp04-pending-brand-001",
+        "document_version": "rev-wp04-pending-brand",
+        "normalizer_version": "wp04-normalizer-v1"
+      },
+      "actual": {
+        "uid": null,
+        "pbk1": null,
+        "brand": "acme-synthetic",
+        "mpn": "ne555dr",
+        "identity_status": {
+          "brand_status": "PENDING_BRAND",
+          "mpn_status": "CONFIRMED"
+        },
+        "document_id": "doc-wp04-pending-brand-001",
+        "document_version": "rev-wp04-pending-brand",
+        "normalizer_version": "wp04-normalizer-v1"
+      },
+      "internal_fields_exposed": [],
+      "pass": true
+    },
+    {
+      "case_id": "WP04-01-M05",
+      "name": "MPN 低置信度待人工复核，品牌已确认，uid/pbk1 必须为 null",
+      "document_id": "doc-wp04-pending-mpn-lowconf-001",
+      "expected": {
+        "uid": null,
+        "pbk1": null,
+        "brand": "microchip",
+        "mpn": "mcp23017-sp",
+        "identity_status": {
+          "brand_status": "CONFIRMED",
+          "mpn_status": "PENDING"
+        },
+        "document_id": "doc-wp04-pending-mpn-lowconf-001",
+        "document_version": null,
+        "normalizer_version": "wp04-normalizer-v2"
+      },
+      "actual": {
+        "uid": null,
+        "pbk1": null,
+        "brand": "microchip",
+        "mpn": "mcp23017-sp",
+        "identity_status": {
+          "brand_status": "CONFIRMED",
+          "mpn_status": "PENDING"
+        },
+        "document_id": "doc-wp04-pending-mpn-lowconf-001",
+        "document_version": null,
+        "normalizer_version": "wp04-normalizer-v2"
+      },
+      "internal_fields_exposed": [],
+      "pass": true
+    },
+    {
+      "case_id": "WP04-01-M06",
+      "name": "品牌与 MPN 双待确认，可选字段缺失且 document_version 为 null",
+      "document_id": "doc-wp04-pending-both-001",
+      "expected": {
+        "uid": null,
+        "pbk1": null,
+        "brand": "unknown-brand-synthetic",
+        "mpn": "unknown-mpn-synthetic",
+        "identity_status": {
+          "brand_status": "PENDING_BRAND",
+          "mpn_status": "PENDING"
+        },
+        "document_id": "doc-wp04-pending-both-001",
+        "document_version": null,
+        "normalizer_version": "wp04-normalizer-v1"
+      },
+      "actual": {
+        "uid": null,
+        "pbk1": null,
+        "brand": "unknown-brand-synthetic",
+        "mpn": "unknown-mpn-synthetic",
+        "identity_status": {
+          "brand_status": "PENDING_BRAND",
+          "mpn_status": "PENDING"
+        },
+        "document_id": "doc-wp04-pending-both-001",
+        "document_version": null,
+        "normalizer_version": "wp04-normalizer-v1"
+      },
+      "internal_fields_exposed": [],
+      "pass": true
+    },
+    {
+      "case_id": "WP04-01-M07",
+      "name": "产品记录不存在：抛出 ProductNotFoundError",
+      "document_id": "doc-wp04-does-not-exist-synthetic",
+      "expected": "ProductNotFoundError",
+      "actual": "ProductNotFoundError",
+      "message_contains_document_id": true,
+      "pass": true
+    },
+    {
+      "case_id": "WP04-01-M08",
+      "name": "同一 document_id 同时存在于确认表与待确认表：拒绝任意选行",
+      "document_id": "doc-wp04-conflict-001",
+      "expected": "ProductReadAmbiguityError",
+      "actual": "ProductReadAmbiguityError",
+      "message_contains_document_id": false,
+      "pass": true
+    }
+  ],
+  "business_cases": [
+    {
+      "case_id": "WP04-02-01",
+      "name": "已确认产品读取（文档 A）",
+      "request_condition": "有效合成 Token + product.read scope；已确认品牌与 MPN 合成记录 A",
+      "expected_status": 200,
+      "http_status": 200,
+      "error_code": null,
+      "has_correlation_id": false,
+      "body_shape": "product_v3_success",
+      "contract_ok": true,
+      "audit_expected": "success/read_succeeded/200",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "success",
+        "reason": "read_succeeded",
+        "status_code": 200,
+        "caller_client_id": "synthetic-client-01",
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": "200 body checked against frozen v3 field set; no lifecycle_status or internal pending fields."
+    },
+    {
+      "case_id": "WP04-02-02",
+      "name": "同一产品身份的第二条文档读取（文档 B）",
+      "request_condition": "有效合成 Token；同一 product_uid 关联文档 B，验证按 document_id 精确返回",
+      "expected_status": 200,
+      "http_status": 200,
+      "error_code": null,
+      "has_correlation_id": false,
+      "body_shape": "product_v3_success",
+      "contract_ok": true,
+      "audit_expected": "success/read_succeeded/200",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "success",
+        "reason": "read_succeeded",
+        "status_code": 200,
+        "caller_client_id": "synthetic-client-01",
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": "200 body checked against frozen v3 field set; no lifecycle_status or internal pending fields."
+    },
+    {
+      "case_id": "WP04-02-03",
+      "name": "已确认记录但 document_version 缺失",
+      "request_condition": "有效合成 Token；document_version 为数据库 NULL",
+      "expected_status": 200,
+      "http_status": 200,
+      "error_code": null,
+      "has_correlation_id": false,
+      "body_shape": "product_v3_success",
+      "contract_ok": true,
+      "audit_expected": "success/read_succeeded/200",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "success",
+        "reason": "read_succeeded",
+        "status_code": 200,
+        "caller_client_id": "synthetic-client-01",
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": "200 body checked against frozen v3 field set; no lifecycle_status or internal pending fields."
+    },
+    {
+      "case_id": "WP04-02-04",
+      "name": "品牌待确认、MPN 已确认",
+      "request_condition": "有效合成 Token；brand_status=PENDING_BRAND, mpn_status=CONFIRMED",
+      "expected_status": 200,
+      "http_status": 200,
+      "error_code": null,
+      "has_correlation_id": false,
+      "body_shape": "product_v3_success",
+      "contract_ok": true,
+      "audit_expected": "success/read_succeeded/200",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "success",
+        "reason": "read_succeeded",
+        "status_code": 200,
+        "caller_client_id": "synthetic-client-01",
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": "200 body checked against frozen v3 field set; no lifecycle_status or internal pending fields."
+    },
+    {
+      "case_id": "WP04-02-05",
+      "name": "MPN 低置信度待人工复核",
+      "request_condition": "有效合成 Token；brand_status=CONFIRMED, mpn_status=PENDING，pending_reasons 含低置信度与人工复核",
+      "expected_status": 200,
+      "http_status": 200,
+      "error_code": null,
+      "has_correlation_id": false,
+      "body_shape": "product_v3_success",
+      "contract_ok": true,
+      "audit_expected": "success/read_succeeded/200",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "success",
+        "reason": "read_succeeded",
+        "status_code": 200,
+        "caller_client_id": "synthetic-client-01",
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": "200 body checked against frozen v3 field set; no lifecycle_status or internal pending fields."
+    },
+    {
+      "case_id": "WP04-02-06",
+      "name": "品牌与 MPN 双待确认、可选字段缺失",
+      "request_condition": "有效合成 Token；双待确认、可选字段与 document_version 均为 NULL",
+      "expected_status": 200,
+      "http_status": 200,
+      "error_code": null,
+      "has_correlation_id": false,
+      "body_shape": "product_v3_success",
+      "contract_ok": true,
+      "audit_expected": "success/read_succeeded/200",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "success",
+        "reason": "read_succeeded",
+        "status_code": 200,
+        "caller_client_id": "synthetic-client-01",
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": "200 body checked against frozen v3 field set; no lifecycle_status or internal pending fields."
+    },
+    {
+      "case_id": "WP04-02-07",
+      "name": "产品记录不存在",
+      "request_condition": "有效 Token + 不存在的合成 document_id",
+      "expected_status": 403,
+      "http_status": 403,
+      "error_code": "FORBIDDEN",
+      "has_correlation_id": true,
+      "body_shape": "contract_error",
+      "contract_ok": true,
+      "audit_expected": "rejected/resource_not_found/403",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "rejected",
+        "reason": "resource_not_found",
+        "status_code": 403,
+        "caller_client_id": "synthetic-client-01",
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": "D-28 existence-hiding 403(b), no WWW-Authenticate."
+    },
+    {
+      "case_id": "WP04-02-08",
+      "name": "同一 document_id 存在确认与待确认冲突记录",
+      "request_condition": "有效 Token；同一 document_id 同时存在于 product_documents 与 pending_product_records",
+      "expected_status": 500,
+      "http_status": 500,
+      "error_code": null,
+      "has_correlation_id": false,
+      "body_shape": "empty_body_500",
+      "contract_ok": true,
+      "audit_expected": "server_error/internal_error/500",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "server_error",
+        "reason": "internal_error",
+        "status_code": 500,
+        "caller_client_id": "synthetic-client-01",
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": "Repository fails closed on ambiguity; handler returns existing empty-body 500, never arbitrary row."
+    },
+    {
+      "case_id": "WP04-02-09",
+      "name": "缺少认证凭据",
+      "request_condition": "无 Authorization 请求头",
+      "expected_status": 401,
+      "http_status": 401,
+      "error_code": "MISSING_CREDENTIALS",
+      "has_correlation_id": true,
+      "body_shape": "contract_error",
+      "contract_ok": true,
+      "audit_expected": "rejected/missing_credentials/401",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "rejected",
+        "reason": "missing_credentials",
+        "status_code": 401,
+        "caller_client_id": null,
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": "401 contract error; audit has no caller_client_id."
+    },
+    {
+      "case_id": "WP04-02-10",
+      "name": "JWT 签名无效",
+      "request_condition": "合成 Token 由不同 RSA 私钥签发，签名校验失败",
+      "expected_status": 401,
+      "http_status": 401,
+      "error_code": "INVALID_TOKEN",
+      "has_correlation_id": true,
+      "body_shape": "contract_error",
+      "contract_ok": true,
+      "audit_expected": "rejected/signature_verification_failed/401",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "rejected",
+        "reason": "signature_verification_failed",
+        "status_code": 401,
+        "caller_client_id": null,
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": "401 INVALID_TOKEN contract error."
+    },
+    {
+      "case_id": "WP04-02-11",
+      "name": "JWT 已过期",
+      "request_condition": "合成 Token exp 已过期且 exp-iat<=300s",
+      "expected_status": 401,
+      "http_status": 401,
+      "error_code": "INVALID_TOKEN",
+      "has_correlation_id": true,
+      "body_shape": "contract_error",
+      "contract_ok": true,
+      "audit_expected": "rejected/token_expired/401",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "rejected",
+        "reason": "token_expired",
+        "status_code": 401,
+        "caller_client_id": null,
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": "401 INVALID_TOKEN contract error; expired token rejected."
+    },
+    {
+      "case_id": "WP04-02-12",
+      "name": "Scope 不足",
+      "request_condition": "有效签名 Token 仅含 openid，不含 product.read",
+      "expected_status": 403,
+      "http_status": 403,
+      "error_code": "FORBIDDEN",
+      "has_correlation_id": true,
+      "body_shape": "contract_error",
+      "contract_ok": true,
+      "audit_expected": "rejected/insufficient_scope/403",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "rejected",
+        "reason": "insufficient_scope",
+        "status_code": 403,
+        "caller_client_id": "synthetic-client-01",
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": "403(a) contract error with insufficient_scope challenge."
+    },
+    {
+      "case_id": "WP04-02-13",
+      "name": "数据库不可用",
+      "request_condition": "有效合成 Token；数据库 URL 指向本机接受后立即关闭的 TCP 探测端口",
+      "expected_status": 500,
+      "http_status": 500,
+      "error_code": null,
+      "has_correlation_id": false,
+      "body_shape": "empty_body_500",
+      "contract_ok": true,
+      "audit_expected": "server_error/internal_error/500",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "server_error",
+        "reason": "internal_error",
+        "status_code": 500,
+        "caller_client_id": "synthetic-client-01",
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": "Database connection failure follows the existing empty-body 500 internal-error path."
+    },
+    {
+      "case_id": "WP04-02-14",
+      "name": "JWKS 不可用",
+      "request_condition": "服务 issuer 指向本机未监听端口；数据库 URL 指向 TCP 探测端口",
+      "expected_status": 500,
+      "http_status": 500,
+      "error_code": null,
+      "has_correlation_id": false,
+      "body_shape": "empty_body_500",
+      "contract_ok": true,
+      "audit_expected": "server_error/internal_error/500",
+      "audit_actual": {
+        "operation": "product.read",
+        "outcome": "server_error",
+        "reason": "internal_error",
+        "status_code": 500,
+        "caller_client_id": null,
+        "client_ip": "127.0.0.1",
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "has_correlation_id": true,
+        "has_timestamp": true
+      },
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": "JWKS failure fails closed with empty 500; outward HTTP shape remains an Owner-open item."
+    },
+    {
+      "case_id": "WP04-02-15",
+      "name": "审计写入失败（成功读取路径）",
+      "request_condition": "服务启动后把审计文件路径替换为目录，使 JSONL 追加失败；其余配置有效",
+      "expected_status": 500,
+      "http_status": 500,
+      "body_shape": "empty_body_500",
+      "contract_ok": true,
+      "audit_expected": "required success audit write fails -> no product data",
+      "audit_actual": null,
+      "audit_ok": true,
+      "sensitive_leak": false,
+      "pass": true,
+      "notes": "Operational error log is checked after server stop; product data must not be returned."
+    }
+  ],
+  "boundary_info": {
+    "auth_no_repo_probe": {
+      "missing_auth_status": 401,
+      "bad_signature_status": 401,
+      "probe_connections_before": 0,
+      "probe_connections_after_missing_auth": 0,
+      "probe_connections_after_bad_signature": 0,
+      "pass": true
+    },
+    "db_unavailable": {
+      "probe_connections_before_request": 0,
+      "probe_connections_after_request": 1,
+      "response_status": 500,
+      "response_body_is_none": true
+    },
+    "jwks_unavailable": {
+      "probe_connections": 0,
+      "response_status": 500,
+      "response_body_is_none": true,
+      "external_shape_owner_open": true
+    },
+    "audit_write_failure": {
+      "stderr_has_fixed_operational_error": true,
+      "stderr_has_no_sensitive_values": true,
+      "pass": true
+    }
+  },
+  "client_checks": [
+    {
+      "check_id": "WP04-03-C01",
+      "name": "客户端仅允许无凭据的 loopback base URL",
+      "detail": [
+        "rejected",
+        "rejected",
+        "rejected",
+        "rejected"
+      ],
+      "pass": true
+    },
+    {
+      "check_id": "WP04-03-C02",
+      "name": "客户端 repr 不包含 Token",
+      "detail": "redacted",
+      "pass": true
+    },
+    {
+      "check_id": "WP04-03-C03",
+      "name": "客户端处理 404 框架响应（不伪装为产品数据）",
+      "detail": {
+        "status_code": 404,
+        "ok": false,
+        "body_is_dict": true,
+        "error_code": null
+      },
+      "pass": true
+    },
+    {
+      "check_id": "WP04-03-C04",
+      "name": "客户端超时返回安全失败且不泄露 Token/文档参数",
+      "detail": "product.read request timed out",
+      "pass": true
+    },
+    {
+      "check_id": "WP04-03-C05",
+      "name": "客户端连接失败返回安全失败且不泄露 Token/文档参数",
+      "detail": "product.read service unavailable",
+      "pass": true
+    },
+    {
+      "check_id": "WP04-03-C06",
+      "name": "客户端普通日志不含 Token、文档 ID、产品数据或数据库连接信息",
+      "detail": {
+        "log_record_count": 20,
+        "sensitive_value_found": false
+      },
+      "pass": true
+    }
+  ],
+  "readonly_evidence": {
+    "before_counts": {
+      "product_identities": 3,
+      "product_documents": 4,
+      "pending_product_records": 4
+    },
+    "after_counts": {
+      "product_identities": 3,
+      "product_documents": 4,
+      "pending_product_records": 4
+    },
+    "before_sha256_by_table": {
+      "product_identities": "93f5ba5e7efc25283ce85b543914314a1ba96501b2159ca49824aceb0061fcb1",
+      "product_documents": "c51bfc4670dc4d4e86e0e64f847522b0b420daee3ae27426de693dc4f90e56f6",
+      "pending_product_records": "0f4d88117afed4dff59ef04a5810703323a0d62ef2bee9552f2a9cbb5faaf7ee"
+    },
+    "after_sha256_by_table": {
+      "product_identities": "93f5ba5e7efc25283ce85b543914314a1ba96501b2159ca49824aceb0061fcb1",
+      "product_documents": "c51bfc4670dc4d4e86e0e64f847522b0b420daee3ae27426de693dc4f90e56f6",
+      "pending_product_records": "0f4d88117afed4dff59ef04a5810703323a0d62ef2bee9552f2a9cbb5faaf7ee"
+    },
+    "before_combined_sha256": "fb3de55a0e1e8ec4393eb03af5991baf972437fbf4c8e341e52144818453c811",
+    "after_combined_sha256": "fb3de55a0e1e8ec4393eb03af5991baf972437fbf4c8e341e52144818453c811",
+    "rows_unchanged": true,
+    "write_probe": {
+      "transaction_read_only": "on",
+      "write_blocked": true,
+      "sqlstate": "25006",
+      "exception_type": "ReadOnlySqlTransaction",
+      "pending_rows_before": 4,
+      "pending_rows_after": 4
+    },
+    "write_probe_pass": true
+  },
+  "audit_evidence": {
+    "primary_records": 12,
+    "all_parsed": true,
+    "allowed_keys_only": true,
+    "no_secret_values": true,
+    "request_parameter_names_fixed": true
+  },
+  "all_pass": true
+}

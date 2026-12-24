@@ -1,0 +1,61 @@
+WP-04 baseline and commit git evidence
+repository: E:\workspace\icpdf-extractor
+branch: feat/product-read-wp04-functional-integration-20261224
+head: 96ec641547880910ec3989c3f797d666291e0067
+wp03_baseline: 27e7227ac61a5beb0c6adf73d9284690f4235766
+wp04_commit: 96ec641547880910ec3989c3f797d666291e0067
+merge_base_with_baseline: 27e7227ac61a5beb0c6adf73d9284690f4235766
+
+--- git log --oneline --decorate -3 ---
+96ec641 (HEAD -> feat/product-read-wp04-functional-integration-20261224) feat(product-read): add WP-04 business integration verification
+27e7227 (origin/feat/product-read-wp02-20261224, feat/product-read-wp02-20261224) fix(api): emit allow-listed D-15 request parameter names in audit
+f85ec7a test(api): add WP-03 local E2E integration verification and audit client IP
+
+--- git log --oneline 27e7227..HEAD ---
+96ec641 feat(product-read): add WP-04 business integration verification
+
+--- git diff --stat 27e7227..96ec641 ---
+ docs/WP04_PRODUCT_READ_FUNCTIONAL_INTEGRATION.md   |   50 +
+ src/icpdf/api/postgres_repository.py               |   22 +-
+ src/icpdf/api/repository.py                        |   13 +
+ .../test_product_read_wp04_business_integration.py |   33 +
+ .../integration/test_product_read_wp04_mapping.py  |  212 +++
+ tests/unit/test_wp04_local_client.py               |  270 ++++
+ tests/wp04_product_read_fixtures.py                |  238 ++++
+ tools/wp04_business_integration.py                 | 1441 ++++++++++++++++++++
+ tools/wp04_local_client.py                         |  255 ++++
+ 9 files changed, 2528 insertions(+), 6 deletions(-)
+
+--- git diff --name-status 27e7227..96ec641 ---
+A	docs/WP04_PRODUCT_READ_FUNCTIONAL_INTEGRATION.md
+M	src/icpdf/api/postgres_repository.py
+M	src/icpdf/api/repository.py
+A	tests/integration/test_product_read_wp04_business_integration.py
+A	tests/integration/test_product_read_wp04_mapping.py
+A	tests/unit/test_wp04_local_client.py
+A	tests/wp04_product_read_fixtures.py
+A	tools/wp04_business_integration.py
+A	tools/wp04_local_client.py
+
+--- git show --stat --oneline HEAD ---
+96ec641 feat(product-read): add WP-04 business integration verification
+ docs/WP04_PRODUCT_READ_FUNCTIONAL_INTEGRATION.md   |   50 +
+ src/icpdf/api/postgres_repository.py               |   22 +-
+ src/icpdf/api/repository.py                        |   13 +
+ .../test_product_read_wp04_business_integration.py |   33 +
+ .../integration/test_product_read_wp04_mapping.py  |  212 +++
+ tests/unit/test_wp04_local_client.py               |  270 ++++
+ tests/wp04_product_read_fixtures.py                |  238 ++++
+ tools/wp04_business_integration.py                 | 1441 ++++++++++++++++++++
+ tools/wp04_local_client.py                         |  255 ++++
+ 9 files changed, 2528 insertions(+), 6 deletions(-)
+
+--- application working tree status (pre-existing non-WP04 items remain untouched) ---
+ M tests/integration/test_product_read_request_validation.py
+?? aq_product_read_review.patch
+?? reviewer/p0_2_dc_decision_20261125/review_verdicts/iq01_independent_review/
+
+--- clean verification worktree status ---
+
+--- clean verification worktree head ---
+96ec641547880910ec3989c3f797d666291e0067
