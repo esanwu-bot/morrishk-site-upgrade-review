@@ -28,9 +28,10 @@
 
 - [x] Owner 接受本 T02 工单，记录为 `OWNER_ACCEPTED`（2026-12-24，基线 `c3b53b0`）；
 - [x] Owner 接受单人角色组合执行安排，由 `wuxiaoxian` 本人分别以 `OWNER` / `OPS` / `SECURITY` 角色自核实；正式确认表仍须在签署时填写 `SINGLE_PERSON_ROLE_COMBINATION` 披露，不因本决定自动视为已填写；
-- [ ] 明确原始证据的受控存放位置，以及可提交到审核仓库的脱敏副本范围（首次提交证据前由 Owner 明确）。
+- [x] 证据两层存放规则已明确：原始证据仅保存在本地受控目录 `E:\project-evidence\dsbit\IQ10-IQ22\`，审核仓库仅提交脱敏副本至 `reviewer_packets/20261224_IQ10_IQ22_EVIDENCE_REVIEW/`；原始文件与脱敏副本分别计算 SHA-256（Owner 2026-12-24 确认，详见 `IQ10_IQ22_EVIDENCE_REGISTER_T02_20261224.md`）；
+- [ ] 由 `wuxiaoxian` 本人在确认表中签署并填写 `SINGLE_PERSON_ROLE_COMBINATION` 披露（签署时填写，不自动视为已填写）。
 
-> T02 已获 Owner 接受；在本人签署正式确认表及证据受控存放位置明确前，暂不提交确认表或证据材料，仅可准备自核实材料，执行侧不得代填、代签或推定确认。
+> T02 已获 Owner 接受，证据两层存放规则已明确。在 `wuxiaoxian` 本人签署正式确认表并完成实际核实前，不提交确认表或证据材料，仅可准备自核实材料，执行侧不得代填、代签或推定确认。
 
 ## 3. 工作范围
 
@@ -90,7 +91,7 @@
 | T02 子工单草案 | `WO_IQ10_IQ22_SELF_VERIFICATION_T02_DRAFT_20261224.md` | `OWNER_ACCEPTED`（原始接受基线 `c3b53b0`） |
 | Owner 决定记录 | `OWNER_DECISION_WO_IQ10_IQ22_SELF_VERIFICATION_T02_20261224.md` | `OWNER_ACCEPTED`（2026-12-24） |
 | 单人自核实确认表模板 | `IQ10_IQ22_SELF_VERIFICATION_FORM_T02_20261224.md` | `BLANK_TEMPLATE` |
-| 原始证据登记表模板 | `IQ10_IQ22_EVIDENCE_REGISTER_T02_20261224.md` | `BLANK_TEMPLATE` |
+| 原始证据与脱敏审核副本登记表模板 | `IQ10_IQ22_EVIDENCE_REGISTER_T02_20261224.md` | `BLANK_TEMPLATE`（两层存放规则 `TWO_LAYER_RAW_LOCAL_REVIEW_REDACTED`） |
 | SHA-256 清单 | `SHA256SUMS.txt` | 覆盖本 T02 包含 Owner 决定记录在内的 4 份文档 |
 | 执行后材料（待产生） | 已填写确认表、脱敏证据包、证据登记表、更新后的责任矩阵与未解决事项清单 | 尚未产生 |
 | 独立复核报告（待产生） | 审核仓库复核记录 | 由 Reviewer 出具，执行侧不代写 |
@@ -104,7 +105,8 @@
 - 不修改 `2f0d348` 已冻结的 6 文件收集包；如需变更，另行提交并重新复核；
 - 不将 IQ-10 / IQ-22 从 `OPEN` 关闭，不将 Q10c 标为 `EFFECTIVE`，不将 `product.read` 标为 `READY`；
 - 不虚构多部门、多人员签字，不将单人自核实表述为独立双人交叉确认；
-- 不上传私钥、密钥、Token、密码或包含此类信息的原始材料至普通审核仓库；
+- 原始证据仅保存在本地受控目录 `E:\project-evidence\dsbit\IQ10-IQ22\`，不提交审核仓库；审核仓库仅提交最小必要的脱敏副本至 `reviewer_packets/20261224_IQ10_IQ22_EVIDENCE_REVIEW/`；
+- 不上传 TLS 私钥、JWT 签名私钥、`client_secret`、Token、密码、数据库连接凭据、管理后台会话信息，或包含无关个人信息/敏感网络信息的完整配置至审核仓库；如验证依赖敏感内容，仅提供脱敏后的配置结构、公开密钥或验证结果；
 - 本 T02 仅确认自核实与证据收集范围，不构成任何实施授权。
 
 ## 8. 验收条件
@@ -121,6 +123,9 @@
 T02_WORK_ORDER = OWNER_ACCEPTED
 OWNER_ACCEPTANCE = ACCEPTED (2026-12-24; baseline c3b53b02ded005f439819f1620fa4c6dc9fa5e1d)
 PARENT_WORK_ORDER = OWNER_ACCEPTED (baseline e6fa7b9; frozen package 2f0d348)
+EVIDENCE_MANAGEMENT = TWO_LAYER_RAW_LOCAL_REVIEW_REDACTED
+RAW_EVIDENCE_ROOT = E:\project-evidence\dsbit\IQ10-IQ22\ (local only; not in review repo)
+REVIEW_COPY_ROOT = reviewer_packets/20261224_IQ10_IQ22_EVIDENCE_REVIEW/
 SELF_VERIFICATION = NOT_STARTED
 EVIDENCE_RECORDS = 0
 CONFIRMED_ITEMS = 0 / 14
