@@ -30,8 +30,8 @@
 | `MorrishkDisplayData` | 本站自有展示数据（不来自上游 DTO） | `mpn`, `slug`, `description`, `brand`（`BrandRef`）, `category`, `package`, `stock`, `price`, `status`, `synthetic`, `series`, `mountType`, `rohs`, `imageUrl`, `params`, `documents`, `docsState`, `alternatives` |
 | `ProductView` | 聚合视图，只经 `toDataSource/toSummary/toDetail` 对外 | `identity`, `display`, `provider`, `synthetic`, `fetchedAt`, `mappingVersion`, `publicationPolicyVersion` |
 | `ProductDataSourceMetadata` | 数据源元数据 | 见 §4 |
-| `ProductCache`（`Array`/`File`/`Null` 适配器） | 公开视图缓存与单飞刷新锁 | `get/set/invalidateDocument/clear`；`acquireRefreshLock(key): ?string` 返回唯一 owner token（失败 `null`），`releaseRefreshLock(key, token)` 仅当锁仍由该 token 持有才删除（compare-and-delete） |
-| `InquiryStore`（`ArrayInquiryStore`/`CacheInquiryStore`） | 合成询盘幂等与业务指纹窗口存储（仅内存/本地缓存，非持久化） | `get(key): ?array`、`set(key, value, ttlSeconds)`；`CacheInquiryStore` 键为 `inq_`+sha1，不落邮箱/型号原文 |
+| `ProductCache`（`Array`/`File`/`Null` 适配器） | 公开视图缓存与单飞刷新锁 | `get/set/invalidateDocument/clear`；`acquireRefreshLock(key): ?string` 返回唯一 owner token（失败 `null`），`releaseRefreshLock(key, token)` 原子 compare-and-delete（`FileProductCache` 锁状态存于 `product-locks/<sha1>.lock`，获取/释放全程在同一 `flock(LOCK_EX)` 临界区内，锁文件不 unlink；租约默认 30s，`ProductViewService` 刷新预算默认 20s，超预算结果不写缓存且超时 fail-closed） |
+| `InquiryStore`（`ArrayInquiryStore`/`CacheInquiryStore`） | 合成询盘幂等与业务指纹窗口存储（仅内存/本地缓存，非持久化） | `get(key): ?array`、`set(key, value, ttlSeconds)`、`withExclusiveLock(callable)` 跨进程互斥临界区；`CacheInquiryStore` 键为 `inq_`+sha1（不落邮箱/型号原文），互斥锁文件 `<lockDir>/inquiry-idem-mutex.lock` 通过 `flock(LOCK_EX|LOCK_NB)` 轮询获取（最长等待 3000ms，超时抛 `ProviderTimeoutException` fail-closed 为 503） |
 | `InquiryConflictException` | 业务指纹 10 分钟窗口内重复提交异常 | `leadNo`, `createdAt`（供 409 响应 `data` 使用，不含原始请求内容） |
 
 - `MorrishkDisplayData.status`：`active`（合成正常商品，带价格）、`inquiry_only`（纯询价，不输出 `price`）、`draft`（永不公开）。该字段不是 Ds Bit 生命周期。
@@ -91,6 +91,7 @@
   - **不同 key 但业务指纹相同**：业务指纹 = `lower(trim(email))` + 型号集合（`upper(trim(mpn))` 去重排序，顺序不敏感）；首次提交后 10 分钟窗口内重复提交返回 HTTP `409`、`code=40901`、`message="Duplicate inquiry"`、`data={ lead_no, created_at }`（已有单号），不新建；
   - **窗口过期**：满 24h 后幂等键失效、满 10 分钟后指纹窗口失效，重新提交按新请求创建新 `lead_no`；
   - `lead_no` 由指纹 + 幂等键 + 提交时刻确定性派生（不使用随机数），`created_at` 固定 `2026-12-25T00:00:00Z`；时间窗口由注入时钟判定（默认 `time()`，测试可注入固定时钟）。
+  - **并发语义（F-03 修正后）**：上述幂等判断、指纹判断与两条记录写入在 `InquiryStore::withExclusiveLock` 互斥临界区内整体原子执行；在本机同一互斥锁目录范围内，同一 key 并发提交（即使请求体不同）只新建 1 次（其余 200 重放首次结果），不同 key 同业务指纹并发提交只新建 1 次（其余 409 且 `lead_no` 指向赢家）；锁获取超时 fail-closed 返回 503，不并发双建。
 - 仅 deterministic synthetic Mock：`matched_count` 只统计公开 MPN；幂等/指纹记录仅存于进程内存（`ArrayInquiryStore`）或既有本地缓存（`CacheInquiryStore`，键 `inq_`+sha1，值不含邮箱/型号原文），不持久化、不写真实商机、不发邮件、不接 DB/Redis；清理本地缓存即重置窗口。
 
 ## 4. `data_source`（ProductDataSourceMetadata）
@@ -121,7 +122,7 @@
 | SYN-010 | `MOCK_SCENARIO=malformed` | — | — | — | 503 `50301`（`corr-synth-010-protocol`，不重试） |
 | SYN-011 | `SYNTH-ILLEGAL-011` | PENDING_BRAND / PENDING，但 `uid/pbk1` 非空 | — | — | 映射前拒绝，不形成 ProductView、不缓存 |
 | SYN-012 | `SYNTH-MULTIDOC-012`（两个 `document_id`） | CONFIRMED / CONFIRMED ×2 | `r1` / `r2` | `active` | 歧义 fail-closed，不随机选取 |
-| SYN-013 | `POST /api/v1/inquiries` | — | — | — | 首次 201 / 同 key 24h 重放 200 / 同指纹不同 key 10min 内 409 `40901`；不依赖产品 Provider 场景；无邮件/DB 副作用 |
+| SYN-013 | `POST /api/v1/inquiries` | — | — | — | 首次 201 / 同 key 24h 重放 200 / 同指纹不同 key 10min 内 409 `40901`；本机多进程并发下同样满足（互斥临界区原子占位）；不依赖产品 Provider 场景；无邮件/DB 副作用 |
 
 ## 6. 错误码与日志字段
 

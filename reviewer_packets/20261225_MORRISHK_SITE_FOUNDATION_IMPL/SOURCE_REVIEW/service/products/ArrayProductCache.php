@@ -10,17 +10,21 @@ class ArrayProductCache implements ProductCache
     /** @var array<string, array{value: array, expires_ms: float, doc_ids: array}> */
     private $entries = [];
 
-    /** @var array<string, string> owner token per lock key */
+    /** @var array<string, array{token: string, expires_at_ms: float}> 锁记录（含租约到期时间） */
     private $locks = [];
+
+    /** @var int 锁租约（毫秒），默认与 ProductViewService 刷新租约一致 */
+    private $lockTtlMs;
 
     /** @var callable */
     private $clockMs;
 
-    public function __construct(?callable $clockMs = null)
+    public function __construct(?callable $clockMs = null, int $lockTtlSeconds = ProductViewService::REFRESH_LEASE_TTL_SECONDS)
     {
         $this->clockMs = $clockMs ?: function () {
             return microtime(true) * 1000;
         };
+        $this->lockTtlMs = ($lockTtlSeconds > 0 ? $lockTtlSeconds : ProductViewService::REFRESH_LEASE_TTL_SECONDS) * 1000;
     }
 
     public function get(string $key): ?array
@@ -65,17 +69,18 @@ class ArrayProductCache implements ProductCache
 
     public function acquireRefreshLock(string $key): ?string
     {
-        if (isset($this->locks[$key])) {
+        $now = ($this->clockMs)();
+        if (isset($this->locks[$key]) && $now < $this->locks[$key]['expires_at_ms']) {
             return null;
         }
-        $token = bin2hex(random_bytes(8));
-        $this->locks[$key] = $token;
+        $token = bin2hex(random_bytes(16));
+        $this->locks[$key] = ['token' => $token, 'expires_at_ms' => $now + $this->lockTtlMs];
         return $token;
     }
 
     public function releaseRefreshLock(string $key, string $token): void
     {
-        if (isset($this->locks[$key]) && hash_equals($this->locks[$key], $token)) {
+        if (isset($this->locks[$key]) && $token !== '' && hash_equals($this->locks[$key]['token'], $token)) {
             unset($this->locks[$key]);
         }
     }

@@ -20,6 +20,12 @@ class ProductViewService
     /** 并发等待期间轮询缓存的间隔 */
     const REFRESH_WAIT_INTERVAL_MS = 10;
 
+    /** 刷新锁租约（秒）：须大于单次刷新最大执行预算，避免刷新未完成时锁过期 */
+    const REFRESH_LEASE_TTL_SECONDS = 30;
+
+    /** 单次刷新最大执行预算（毫秒）：超出即丢弃结果并 fail-closed，不写缓存 */
+    const REFRESH_MAX_DURATION_MS = 20000;
+
     /** @var ProductViewRepository */
     private $repository;
 
@@ -38,13 +44,20 @@ class ProductViewService
     /** @var int 等待期间轮询缓存/重试取锁的间隔（毫秒） */
     private $refreshWaitIntervalMs;
 
+    /** @var int 单次刷新最大执行预算（毫秒） */
+    private $refreshMaxDurationMs;
+
+    /** @var float 当前刷新截止时间戳（微秒），非刷新阶段为 0 */
+    private $refreshDeadlineAt = 0.0;
+
     public function __construct(
         ProductViewRepository $repository,
         ProductCache $cache,
         string $configuredProvider = 'mock',
         bool $providerBlocked = false,
         int $refreshWaitTimeoutMs = self::REFRESH_WAIT_TIMEOUT_MS,
-        int $refreshWaitIntervalMs = self::REFRESH_WAIT_INTERVAL_MS
+        int $refreshWaitIntervalMs = self::REFRESH_WAIT_INTERVAL_MS,
+        int $refreshMaxDurationMs = self::REFRESH_MAX_DURATION_MS
     ) {
         $this->repository = $repository;
         $this->cache = $cache;
@@ -52,6 +65,7 @@ class ProductViewService
         $this->providerBlocked = $providerBlocked;
         $this->refreshWaitTimeoutMs = $refreshWaitTimeoutMs > 0 ? $refreshWaitTimeoutMs : self::REFRESH_WAIT_TIMEOUT_MS;
         $this->refreshWaitIntervalMs = $refreshWaitIntervalMs > 0 ? $refreshWaitIntervalMs : self::REFRESH_WAIT_INTERVAL_MS;
+        $this->refreshMaxDurationMs = $refreshMaxDurationMs > 0 ? $refreshMaxDurationMs : self::REFRESH_MAX_DURATION_MS;
     }
 
     private function assertProviderUsable(): void
@@ -116,8 +130,10 @@ class ProductViewService
                 'data_source' => $this->baseDataSource('miss'),
             ];
 
-            // 只缓存已过滤后的公开数据；先写缓存再释放锁，等待中的并发请求可立即读到
-            $this->cache->set($key, $out, self::CACHE_TTL_SECONDS, []);
+            // 只缓存已过滤后的公开数据；在预算与租约有效期内先写缓存再释放锁，等待中的并发请求可立即读到
+            if ($this->isRefreshWithinBudget()) {
+                $this->cache->set($key, $out, self::CACHE_TTL_SECONDS, []);
+            }
             return $out;
         });
         return $out;
@@ -148,7 +164,9 @@ class ProductViewService
                 'data' => $view->toDetail(),
                 'data_source' => array_merge($view->toDataSource(), ['cache_status' => 'miss']),
             ];
-            $this->cache->set($key, $out, self::CACHE_TTL_SECONDS, [$view->identity->documentId]);
+            if ($this->isRefreshWithinBudget()) {
+                $this->cache->set($key, $out, self::CACHE_TTL_SECONDS, [$view->identity->documentId]);
+            }
             return $out;
         });
         return $out;
@@ -252,7 +270,9 @@ class ProductViewService
                 ],
                 'data_source' => $this->baseDataSource('miss'),
             ];
-            $this->cache->set($key, $out, self::CACHE_TTL_SECONDS, []);
+            if ($this->isRefreshWithinBudget()) {
+                $this->cache->set($key, $out, self::CACHE_TTL_SECONDS, []);
+            }
             return $out;
         });
         return $out;
@@ -263,7 +283,10 @@ class ProductViewService
      * - 取得 owner token 的请求执行仓储读取并写缓存，finally 按 token 释放锁；
      * - 未取得锁的并发请求不调用仓储，轮询等待 leader 写入缓存（命中返回 hit）；
      *   若 leader 失败/返回不可缓存结果并释放锁，则重新竞争锁后自行刷新；
-     * - 等待超过 REFRESH_WAIT_TIMEOUT_MS 仍无结果时 fail-closed 为 ProviderTimeoutException。
+     * - 等待超过 REFRESH_WAIT_TIMEOUT_MS 仍无结果时 fail-closed 为 ProviderTimeoutException；
+     * - 租约保护：锁租约默认 30s（REFRESH_LEASE_TTL_SECONDS）大于单次刷新最大执行预算默认 20s
+     *   （REFRESH_MAX_DURATION_MS）；一旦刷新超过预算，结果不写缓存、不返回给调用方，按超时 fail-closed，
+     *   避免租约到期锁被其他请求接管后，旧 owner 仍写入过期结果或并发重复刷新生效。
      *
      * @return array|null
      * @throws ProviderException
@@ -289,10 +312,21 @@ class ProductViewService
                 usleep($this->refreshWaitIntervalMs * 1000);
             }
         }
+        $this->refreshDeadlineAt = microtime(true) + $this->refreshMaxDurationMs / 1000;
         try {
-            return $refresh();
+            $result = $refresh();
+            if (!$this->isRefreshWithinBudget()) {
+                throw new ProviderTimeoutException('Refresh exceeded max execution budget');
+            }
+            return $result;
         } finally {
+            $this->refreshDeadlineAt = 0.0;
             $this->cache->releaseRefreshLock($key, $token);
         }
+    }
+
+    private function isRefreshWithinBudget(): bool
+    {
+        return $this->refreshDeadlineAt > 0.0 && microtime(true) <= $this->refreshDeadlineAt;
     }
 }

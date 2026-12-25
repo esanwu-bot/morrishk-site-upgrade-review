@@ -70,27 +70,181 @@ class SingleFlightAndLockTest extends Unit
 
     public function testStaleOwnerReleaseDoesNotDeleteLaterLock(): void
     {
-        $yiiCache = new ArrayCache();
-        $cache = new FileProductCache($yiiCache);
+        $tmpDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'morrishk-lock-' . bin2hex(random_bytes(4));
+        mkdir($tmpDir, 0777, true);
+        $lockDir = $tmpDir . '/locks';
+        try {
+            // 注入可控时钟：租约 10s，模拟 A 的刷新耗时超过租约导致锁过期
+            $now = 1000.0;
+            $clock = function () use (&$now) {
+                return $now;
+            };
+            $yiiCache = new ArrayCache();
+            $cache = new FileProductCache($yiiCache, 10, $lockDir, $clock);
 
-        $tokenA = $cache->acquireRefreshLock('key1');
-        $this->assertIsString($tokenA);
-        $this->assertNull($cache->acquireRefreshLock('key1'));
+            $tokenA = $cache->acquireRefreshLock('key1');
+            $this->assertIsString($tokenA);
+            $this->assertNull($cache->acquireRefreshLock('key1'));
 
-        // 模拟 A 的锁因 TTL 过期：删除底层锁键，B 随后取得新锁
-        $yiiCache->delete('pcl_' . sha1('key1'));
-        $tokenB = $cache->acquireRefreshLock('key1');
-        $this->assertIsString($tokenB);
-        $this->assertNotSame($tokenA, $tokenB);
+            // 锁未到期时 A 的租约保护其他请求不取得锁
+            $now = 1009.9;
+            $this->assertNull($cache->acquireRefreshLock('key1'));
 
-        // A 的迟到释放必须 compare-and-delete，不能误删 B 的锁
-        $cache->releaseRefreshLock('key1', $tokenA);
-        $this->assertNull($cache->acquireRefreshLock('key1'), 'Stale owner must not release the new lock');
+            // 锁在 t=1010 到期（A 仍在执行），B 随后取得新锁 tokenB
+            $now = 1010.5;
+            $tokenB = $cache->acquireRefreshLock('key1');
+            $this->assertIsString($tokenB);
+            $this->assertNotSame($tokenA, $tokenB);
 
-        $cache->releaseRefreshLock('key1', $tokenB);
-        $tokenC = $cache->acquireRefreshLock('key1');
-        $this->assertIsString($tokenC);
-        $cache->releaseRefreshLock('key1', $tokenC);
+            // A 的迟到释放必须原子 compare-and-delete，不能误删 B 的锁
+            $cache->releaseRefreshLock('key1', $tokenA);
+            $this->assertNull($cache->acquireRefreshLock('key1'), 'Stale owner must not release the new lock');
+
+            $cache->releaseRefreshLock('key1', $tokenB);
+            $tokenC = $cache->acquireRefreshLock('key1');
+            $this->assertIsString($tokenC);
+            $cache->releaseRefreshLock('key1', $tokenC);
+        } finally {
+            $this->removeDir($tmpDir);
+        }
+    }
+
+    /**
+     * 跨进程验证释放与获取的临界区互斥：A 在释放临界区内暂停 350ms 时，B 的 acquireRefreshLock 必须阻塞等待，
+     * 直到 A 完成清除并释放 flock 后才能取得新 token（不存在 A 读 token 与清锁之间的外部交错窗口）。
+     */
+    public function testReleaseCriticalSectionSerializesWithConcurrentAcquireAcrossProcesses(): void
+    {
+        $tmpDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'morrishk-lock-toctou-' . bin2hex(random_bytes(4));
+        $cacheDir = $tmpDir . '/cache';
+        $lockDir = $tmpDir . '/locks';
+        $marker = $tmpDir . '/release.marker';
+        mkdir($cacheDir, 0777, true);
+        $key = 'lock-interleave-key';
+        $script = __DIR__ . '/support/lock_release_pause.php';
+
+        $pipes = [];
+        $proc = proc_open(
+            [PHP_BINARY, $script, $cacheDir, $lockDir, $marker, $key, '350'],
+            [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes,
+            dirname(__DIR__, 2)
+        );
+        $this->assertIsResource($proc);
+        fclose($pipes[0]);
+        $closed = false;
+        try {
+            $deadline = microtime(true) + 5.0;
+            while (!is_file($marker) && microtime(true) < $deadline) {
+                usleep(5000);
+            }
+            $this->assertFileExists($marker, 'Child did not enter release critical section');
+            $tokenA = trim((string) file_get_contents($marker));
+            $this->assertNotSame('', $tokenA);
+
+            $parentCache = new FileProductCache(new FileCache(['cachePath' => $cacheDir, 'gcProbability' => 0]), 30, $lockDir);
+            $started = microtime(true);
+            $tokenB = $parentCache->acquireRefreshLock($key);
+            $waited = microtime(true) - $started;
+
+            $stdout = stream_get_contents($pipes[1]);
+            $stderr = stream_get_contents($pipes[2]);
+            fclose($pipes[1]);
+            fclose($pipes[2]);
+            $exit = proc_close($proc);
+            $closed = true;
+
+            $this->assertSame(0, $exit, 'Child process failed: ' . $stderr);
+            $this->assertIsString($tokenB, 'After A releases, B must acquire the lock');
+            $this->assertNotSame($tokenA, $tokenB);
+            $this->assertGreaterThanOrEqual(0.2, $waited, 'Concurrent acquire must block until A release critical section ends');
+            $this->assertNull($parentCache->acquireRefreshLock($key), 'B now holds lock');
+            $parentCache->releaseRefreshLock($key, $tokenB);
+        } finally {
+            if (!$closed) {
+                @proc_terminate($proc);
+                foreach ($pipes as $pipe) {
+                    if (is_resource($pipe)) {
+                        @fclose($pipe);
+                    }
+                }
+                @proc_close($proc);
+            }
+            $this->removeDir($tmpDir);
+        }
+    }
+
+    public function testFileProductCacheLockDirIsolationAndLeaseDefaults(): void
+    {
+        $this->assertSame(30, FileProductCache::DEFAULT_LOCK_TTL_SECONDS);
+        $this->assertSame(30, ProductViewService::REFRESH_LEASE_TTL_SECONDS);
+        $this->assertSame(20000, ProductViewService::REFRESH_MAX_DURATION_MS);
+        // 租约必须大于单次刷新最大执行预算（留出安全余量），避免刷新仍在执行时锁过期
+        $this->assertGreaterThan(ProductViewService::REFRESH_MAX_DURATION_MS / 1000, ProductViewService::REFRESH_LEASE_TTL_SECONDS);
+        $this->assertGreaterThanOrEqual(
+            ProductViewService::REFRESH_LEASE_TTL_SECONDS,
+            FileProductCache::DEFAULT_LOCK_TTL_SECONDS
+        );
+    }
+
+    public function testOverBudgetRefreshFailsClosedAndDoesNotWriteCache(): void
+    {
+        $inner = new MockProductViewRepository('normal');
+        $slowRepo = new class($inner) implements ProductViewRepository {
+            public $calls = 0;
+            private $inner;
+
+            public function __construct(ProductViewRepository $inner)
+            {
+                $this->inner = $inner;
+            }
+
+            public function findPublicByMpn(string $mpn): ?ProductView
+            {
+                usleep(120000);
+                $this->calls++;
+                return $this->inner->findPublicByMpn($mpn);
+            }
+
+            public function searchPublic(array $query): array
+            {
+                $this->calls++;
+                usleep(120000); // 模拟仓储刷新超过 50ms 的执行预算
+                return $this->inner->searchPublic($query);
+            }
+        };
+
+        $cache = new class extends ArrayProductCache {
+            public $setCalls = 0;
+            public $releasedTokens = [];
+
+            public function set(string $key, array $value, int $ttlSeconds, array $documentIds = []): void
+            {
+                $this->setCalls++;
+                parent::set($key, $value, $ttlSeconds, $documentIds);
+            }
+
+            public function releaseRefreshLock(string $key, string $token): void
+            {
+                $this->releasedTokens[] = $token;
+                parent::releaseRefreshLock($key, $token);
+            }
+        };
+
+        // 执行预算 50ms，仓储耗时 ~120ms：超预算结果必须丢弃且不写缓存
+        $service = new ProductViewService($slowRepo, $cache, 'mock', false, 1000, 5, 50);
+        $caught = null;
+        try {
+            $service->search(['q' => 'SYNTH']);
+        } catch (\Throwable $e) {
+            $caught = $e;
+        }
+
+        $this->assertInstanceOf(ProviderTimeoutException::class, $caught);
+        $this->assertSame(1, $slowRepo->calls);
+        $this->assertSame(0, $cache->setCalls, 'Over-budget refresh result must not be written to cache');
+        $this->assertCount(1, $cache->releasedTokens, 'Lock must still be released by owner token in finally');
+        $this->assertNull($cache->get('search:' . hash('sha256', json_encode(['q' => 'SYNTH']))));
     }
 
     public function testWaiterReturnsLeaderCachedResultWithoutCallingRepository(): void
@@ -341,6 +495,7 @@ class SingleFlightAndLockTest extends Unit
     {
         $tmpDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'morrishk-sf-' . bin2hex(random_bytes(4));
         $cacheDir = $tmpDir . DIRECTORY_SEPARATOR . 'cache';
+        $lockDir = $tmpDir . DIRECTORY_SEPARATOR . 'locks';
         $marker = $tmpDir . DIRECTORY_SEPARATOR . 'leader.marker';
         mkdir($cacheDir, 0777, true);
         $query = ['q' => 'SYNTH', 'limit' => 50];
@@ -348,7 +503,7 @@ class SingleFlightAndLockTest extends Unit
 
         $pipes = [];
         $proc = proc_open(
-            [PHP_BINARY, $script, $cacheDir, $marker, '700', json_encode($query)],
+            [PHP_BINARY, $script, $cacheDir, $marker, '700', json_encode($query), $lockDir],
             [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes,
             dirname(__DIR__, 2)
@@ -365,7 +520,8 @@ class SingleFlightAndLockTest extends Unit
             $this->assertFileExists($marker, 'Leader process did not enter blocking repository in time');
 
             $yiiCache = new FileCache(['cachePath' => $cacheDir, 'gcProbability' => 0]);
-            $parentCache = new FileProductCache($yiiCache);
+            $parentCache = new FileProductCache($yiiCache, 30, $lockDir);
+
             $repo = $this->countingRepository();
             $service = new ProductViewService($repo, $parentCache, 'mock', false, 3000, 5);
 

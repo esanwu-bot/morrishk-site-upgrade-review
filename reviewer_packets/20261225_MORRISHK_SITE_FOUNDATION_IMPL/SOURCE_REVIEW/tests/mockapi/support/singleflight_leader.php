@@ -5,7 +5,7 @@
  * 取得 FileProductCache 刷新锁后阻塞在仓储读取（可控阻塞仓储），
  * 供父进程验证并发等待者不重复调用仓储、只消费 leader 写入的缓存结果。
  *
- * 用法: php singleflight_leader.php <cacheDir> <markerFile> <sleepMs> <queryJson>
+ * 用法: php singleflight_leader.php <cacheDir> <markerFile> <sleepMs> <queryJson> [<lockDir>]
  */
 
 use app\service\products\FileProductCache;
@@ -19,11 +19,12 @@ require dirname(__DIR__, 2) . '/_bootstrap.php';
 Yii::setAlias('@app', dirname(__DIR__, 3));
 
 list(, $cacheDir, $markerFile, $sleepMs, $queryJson) = $argv;
+$lockDir = isset($argv[5]) && $argv[5] !== '' ? $argv[5] : null;
 $sleepMs = (int) $sleepMs;
 $query = json_decode($queryJson, true);
 
 $yiiCache = new FileCache(['cachePath' => $cacheDir, 'gcProbability' => 0]);
-$cache = new FileProductCache($yiiCache);
+$cache = new FileProductCache($yiiCache, 30, $lockDir);
 $inner = new MockProductViewRepository('normal');
 
 $blocking = new class($inner, $markerFile, $sleepMs) implements ProductViewRepository {

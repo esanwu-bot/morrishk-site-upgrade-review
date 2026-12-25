@@ -87,10 +87,11 @@ return [
             return ProductServiceFactory::createViewService(Yii::$app->params, Yii::$app->get('cache'));
         },
         'mockInquiryService' => static function () {
-            // 幂等/指纹窗口仅写入既有本地缓存组件（不接 DB/Redis），不落邮箱或型号原文
+            // 幂等/指纹窗口写入既有本地缓存组件（不接 DB/Redis），不落邮箱或型号原文；
+            // 并发占位通过 runtime/api/inquiry-locks 下的本机 flock 互斥锁串行化
             return new MockInquiryService(
                 MockInquiryService::DEFAULT_PUBLIC_MPNS,
-                new CacheInquiryStore(Yii::$app->get('cache'))
+                new CacheInquiryStore(Yii::$app->get('cache'), Yii::$app->getRuntimePath() . '/inquiry-locks')
             );
         },
     ],

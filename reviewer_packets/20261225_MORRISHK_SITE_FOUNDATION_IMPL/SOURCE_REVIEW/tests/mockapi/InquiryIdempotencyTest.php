@@ -138,7 +138,8 @@ class InquiryIdempotencyTest extends Unit
     public function testCacheInquiryStorePersistsOnlyHashedKeysAndNoRawPii(): void
     {
         $yiiCache = new ArrayCache();
-        $store = new CacheInquiryStore($yiiCache);
+        $lockDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'morrishk-inq-pii-test-' . bin2hex(random_bytes(4));
+        $store = new CacheInquiryStore($yiiCache, $lockDir);
         $clock = function () {
             return 1700000000;
         };
@@ -160,6 +161,15 @@ class InquiryIdempotencyTest extends Unit
         $replay = $service2->createSyntheticResult($payload, 'SYNTH-KEY-3001');
         $this->assertTrue($replay['replayed']);
         $this->assertSame($result['data'], $replay['data']);
+
+        // 互斥锁文件不写入邮箱/型号等 PII，也不写入记录内容（flock 锁由内核句柄语义保证）
+        foreach (glob($lockDir . DIRECTORY_SEPARATOR . '*.lock') ?: [] as $lockFile) {
+            $lockContent = (string) file_get_contents($lockFile);
+            $this->assertStringNotContainsString('secret.buyer@example.test', $lockContent);
+            $this->assertStringNotContainsString('SYNTH-LM358-001', $lockContent);
+            @unlink($lockFile);
+        }
+        @rmdir($lockDir);
     }
 
     public function testConflictExceptionMapsTo409EnvelopeCategory(): void

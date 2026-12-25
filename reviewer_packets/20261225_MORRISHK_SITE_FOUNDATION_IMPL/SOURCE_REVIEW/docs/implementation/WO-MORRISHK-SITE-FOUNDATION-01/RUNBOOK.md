@@ -94,7 +94,7 @@ for f in $(find components config controllers service tests/fake tests/mockapi t
 "$PHP" vendor/bin/codecept run mockapi --no-interaction
 ```
 
-`tests/mockapi` 套件不加载 `config/test.php`、不注册 db，仅使用 `Asserts` + `Helper\Unit` 与 `config/api-test.php`（ArrayCache + 内存日志）。当前基线：**46 tests / 1158 assertions**，含 F-01（身份/展示 MPN 一致性）、F-02（owner-token 单飞锁与跨进程阻塞 leader 等待）、F-03（询盘 24h 重放 / 10min 指纹冲突）定向测试；跨进程用例通过 `proc_open` 启动 `tests/mockapi/support/singleflight_leader.php` 子进程，需本机 PHP CLI 可执行。
+`tests/mockapi` 套件不加载 `config/test.php`、不注册 db，仅使用 `Asserts` + `Helper\Unit` 与 `config/api-test.php`（ArrayCache + 内存日志）。当前基线：**53 tests / 1268 assertions**（81 个相关 PHP 文件 `php -l` 通过），含 F-01（身份/展示 MPN 一致性，已关闭）、F-02（owner-token 单飞锁、原子 flock 临界区释放、30s 租约与 20s 刷新预算保护）、F-03（询盘 24h 重放 / 10min 指纹冲突及并发幂等）定向测试；跨进程用例通过 `proc_open` 启动 `tests/mockapi/support/singleflight_leader.php`（阻塞 leader）、`lock_release_pause.php`（释放临界区暂停）与 `inquiry_worker.php`（并发询盘 worker），需本机 PHP CLI 可执行。Windows 下并发测试依赖 `flock` 跨进程互斥与 `clearstatcache()`，避免单进程模拟并发的假阳性。
 
 ### 5.2 前端类型检查、单测、构建
 
@@ -158,8 +158,8 @@ curl -s -i -X POST http://127.0.0.1:8080/api/v1/inquiries \
   - 特殊 MPN 详情 404：确认 URL 中 `+` 编码为 `%2B`、`/` 编码为 `%2F`；页面路由参数会统一解码一次后再 `encodeURIComponent` 请求 Yii2。
   - Next 构建报 `wmic.exe`：使用 `next build --webpack`，不要修改 `package.json`。
   - 测试缓存串场景：清理 `frontend/.next/cache/fetch-cache` 与 `runtime/api/cache/api-product` 后重启。
-  - 询盘重复冒烟返回 200/409 而非 201：属预期契约行为。幂等键（24h）与业务指纹（10min）记录保存在 `runtime/api/cache/api-product` 的 `inq_*` 缓存项（仅本地缓存、非持久化），清理该目录即可重置窗口；E2E 脚本每次运行使用唯一 key/email 避免跨次冲突。
-  - 并发刷新等待超时 `503 50301`：single-flight leader 未在 5000ms 内写回缓存时的 fail-closed 行为，不并发重复调用仓储；检查是否有残留锁（`pcl_*` 缓存项 10 秒 TTL 自动过期）。
+  - 询盘重复冒烟返回 200/409 而非 201：属预期契约行为。幂等键（24h）与业务指纹（10min）记录保存在 `runtime/api/cache/api-product` 的 `inq_*` 缓存项（仅本地缓存、非持久化），清理该目录即可重置窗口；互斥锁文件位于 `runtime/api/inquiry-locks/inquiry-idem-mutex.lock`（仅存内核 `flock`，不写记录内容、不随释放删除），一般无需清理；E2E 脚本每次运行使用唯一 key/email 避免跨次冲突。
+  - 并发刷新等待超时 `503 50301`：single-flight leader 未在 5000ms 内写回缓存时的 fail-closed 行为，不并发重复调用仓储；刷新锁文件位于 `runtime/api/product-locks/<sha1>.lock`（锁文件保留不 unlink，状态字段含 `token` 与 `expires_at`），默认租约 30s 到期后自动可被接管；若怀疑锁文件损坏，先停止本地 API 进程再清理 `product-locks` 目录。
 
 ## 8. 禁止事项（本阶段）
 

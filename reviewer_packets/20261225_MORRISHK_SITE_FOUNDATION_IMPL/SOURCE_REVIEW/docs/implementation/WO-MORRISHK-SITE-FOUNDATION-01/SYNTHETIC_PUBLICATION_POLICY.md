@@ -54,7 +54,7 @@
 |---|---|---|
 | 映射 | `ProductMapper::map` | 调 `IdentityAdmissibilityPolicy::assertLegal`，非法身份组合直接拒绝；校验身份 MPN 与展示 MPN 归一化后一致，不一致抛 `ProviderProtocolException` |
 | 仓储 | `ProjectionBackedProductRepository`（`publicViews` / `findPublicByMpn` / `searchPublic` / 首页分区） | 所有读取先经 `SyntheticPublicationPolicy` 过滤；身份/协议拒绝与歧义 MPN 整体剔除 |
-| 用例 | `ProductViewService`（`home` / `search` / `detail`） | 仅输出仓储已过滤的公开结果；Provider 故障抛错，不降级为空结果或 Mock 回退；统一经 `refreshSingleFlight` 合并并发刷新（owner-token 锁，等待者不调用仓储） |
+| 用例 | `ProductViewService`（`home` / `search` / `detail`） | 仅输出仓储已过滤的公开结果；Provider 故障抛错，不降级为空结果或 Mock 回退；统一经 `refreshSingleFlight` 合并并发刷新（owner-token 锁，原子 flock 临界区释放，租约 30s > 刷新预算 20s，超预算丢弃且不写缓存，等待者不调用仓储） |
 | HTTP | `controllers/api/v1/*` | 未批准/不存在/歧义统一 404 `40401 "Not found"`，不泄露具体原因；询盘按契约返回 201/200/409 `40901` |
 | 前端 | 页面 / sitemap / JSON-LD | 仅消费公开 API 结果；未批准详情 `notFound()` 返回真实 HTTP 404；sitemap 只枚举公开搜索结果 |
 | 缓存 | `ProductViewService` + `ProductCache` | 只缓存成功公开结果；异常、未公开、未批准记录不写缓存；TTL 到期物理删除，无 stale-if-error；刷新锁按 owner token compare-and-delete 释放 |
@@ -88,4 +88,4 @@
 
 - `POST /api/v1/inquiries` 仅使用 `MockInquiryService` + 内存/本地缓存 `InquiryStore`（`CacheInquiryStore` 键 `inq_`+sha1），不读取产品 Provider，因此产品 Provider 超时或禁用时仍独立返回 synthetic 201/200/409。
 - 同一 `Idempotency-Key` 24h 内重放返回首次结果（HTTP 200）；不同 key 同业务指纹（邮箱 + 型号集合）10 分钟内重复返回 409 `40901` + 已有 `lead_no`；超过窗口视为新提交。
-- 不写真实商机、不发邮件、不连接数据库或第三方服务；缓存清理即重置窗口，非持久化、非事务存储。
+- 并发保护：幂等键与指纹的读取、判定与占位写入在同一 `InquiryStore::withExclusiveLock` 临界区完成（`CacheInquiryStore` 以本机 `flock` 互斥锁跨进程串行化）；同 key 并发不同请求体不会双建，同指纹并发不同 key 也不会双建。\n- 不写真实商机、不发邮件、不连接数据库或第三方服务；缓存清理即重置窗口，非持久化、非事务存储；互斥为单机文件锁，跨机分布式并发去重不在本轮范围。
