@@ -44,4 +44,9 @@ PASS  sitemap.xml includes public synthetic MPNs
 PASS  sitemap.xml excludes unapproved and build-time mock MPNs
 PASS  German locale detail page HTTP 200
 PASS  RFQ page HTTP 200
-=== RESULT: 45 passed, 0 failed ===
+PASS  Inquiry first submit HTTP 201 with synthetic lead_no
+PASS  Inquiry response marked synthetic=true
+PASS  Inquiry same Idempotency-Key replay HTTP 200 with same lead_no
+PASS  Inquiry different key same fingerprint returns HTTP 409 code 40901 with existing lead_no
+PASS  Inquiry different key and fingerprint creates new lead_no HTTP 201
+=== RESULT: 50 passed, 0 failed ===

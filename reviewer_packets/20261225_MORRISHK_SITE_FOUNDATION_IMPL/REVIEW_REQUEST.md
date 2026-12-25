@@ -1,7 +1,7 @@
-# Reviewer 审核请求 — WO-MORRISHK-SITE-FOUNDATION-01 实施交付独立复核
+# Reviewer 审核请求 — WO-MORRISHK-SITE-FOUNDATION-01 实施交付独立复核（F-01/F-02/F-03 修正轮）
 
-> 状态：实施方自检完成，等待独立 Reviewer 复核；**尚未进入 Owner 验收**。
-> 复核前约束：不 push、不合并 `main`、不启用真实 Ds Bit Provider、不连接 Keycloak/真实数据库/外部服务。
+> 状态：实施方已按上一轮独立复核 `CHANGES_REQUIRED`（目标 `5f2e4fd9482e5052c72bd66d7af131db246a2246`）完成 **F-01 / F-02 / F-03** 三项 P1 定向修正与定向测试，等待 Reviewer 复核；**尚未进入 Owner 验收**。
+> 复核前约束：实施分支不 push、不合并 `main`、不启用真实 Ds Bit Provider、不连接 Keycloak/真实数据库/外部服务。
 
 ## 1. 复核目标（固定提交）
 
@@ -10,11 +10,12 @@
 | 工单 | `WO-MORRISHK-SITE-FOUNDATION-01`（R2 依据 `389d16b87c6b7f5440e76ec190ace58f8c2956dc`） |
 | 应用基线 commit | `ca9a5615fe24c5882eae6e8286b0073e8afe4524` |
 | 实施分支 | `feat/20261225-morrishk-site-foundation-01` |
-| **复核目标 commit** | **`5f2e4fd9482e5052c72bd66d7af131db246a2246`** |
-| 目标 tree | `DIFF_SUMMARY.md` 中记录（可由 `git rev-parse 5f2e4fd^{tree}` 复核） |
-| 与先前报告 `4f5d3ca6…` 的差异 | 代码完全相同；`5f2e4fd` 仅重新生成 `SHA256SUMS.txt`（13 行哈希，改为按提交树 canonical LF 内容计算），使干净检出可复算 |
+| **复核目标 commit** | **`12f1085821125a3d1e3d65168be04bc1f2ab106d`** |
+| 目标 tree | `68d0bae13637e360974dafdab23108edae07aa6d`（可由 `git rev-parse 12f1085^{tree}` 复核） |
+| 父提交（上一轮复核目标） | `5f2e4fd9482e5052c72bd66d7af131db246a2246` |
+| 与 `5f2e4fd…` 的差异 | 32 files changed, 1624 insertions(+), 242 deletions(-)：仅 F-01/F-02/F-03 修正、定向测试、对应文档/证据与 `SHA256SUMS.txt`；未改写 `5f2e4fd` 及更早历史，未改前端源码，未改依赖清单 |
 | 授权范围 | `LOCAL_SYNTHETIC_MOCK_IMPLEMENTATION`（`OWNER_ACCEPTED` / `AUTHORIZED`） |
-| 远程 push / 合并 main | 未执行、未授权 |
+| 远程 push / 合并 main | 实施分支未 push、未合并 `main`；审核包按 Owner 指示推送至审核资料仓库 `morrishk-site-upgrade-review` 的审核分支 `review/20261225-morrishk-site-foundation-impl` |
 
 ## 2. Reviewer 工作目录与审核包
 
@@ -24,15 +25,15 @@
 E:\workspace\.scratch\morrishk-site-foundation-impl-review
 ```
 
-- 以 `git worktree add --detach` 创建，detached HEAD = `5f2e4fd9482e5052c72bd66d7af131db246a2246`。
+- detached HEAD = `12f1085821125a3d1e3d65168be04bc1f2ab106d`（已从上一轮 `5f2e4fd…` 更新）。
 - 以 `core.autocrlf=false` 检出，文件为提交树 canonical LF 内容；在此目录执行：
   ```bash
   git rev-parse HEAD
   git status --short
   sha256sum -c docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/SHA256SUMS.txt
   ```
-  预期：HEAD 为 `5f2e4fd…`、`git status` 为空、**104/104 OK**（已由执行方复核）。
-- 注意：审核工作目录是干净检出，**不含**被 gitignore 的 `vendor/` 与 `frontend/node_modules/`。如需实际运行测试，可使用同一提交的实施工作目录 `E:\workspace\独立站\morrishk-site-foundation-wt`（HEAD 同为 `5f2e4fd…`、工作区干净、已备好 PHP `vendor/` 与前端 `node_modules/`），或将这两项目录以 junction 方式接入审核工作目录。实施工作目录沿用仓库 `core.autocrlf=true` 检出，13 个既有文本文件为 CRLF，故 SHA256SUMS 的权威复算请以审核工作目录（canonical LF）为准。
+  预期：HEAD 为 `12f1085…`、`git status` 为空、**112/112 OK**（已由执行方复核）。
+- 注意：审核工作目录是干净检出，**不含**被 gitignore 的 `vendor/` 与 `frontend/node_modules/`。如需实际运行测试，可使用同一提交的实施工作目录 `E:\workspace\独立站\morrishk-site-foundation-wt`（HEAD 同为 `12f1085…`、工作区干净、已备好 PHP `vendor/` 与前端 `node_modules/`），或将这两项目录以 junction 方式接入审核工作目录。实施工作目录沿用仓库 `core.autocrlf=true` 检出，部分既有文本文件为 CRLF，故 SHA256SUMS 的权威复算请以审核工作目录（canonical LF）或 bundle 独立克隆（`core.autocrlf=false`）为准。
 
 ### 2.2 审核包目录
 
@@ -42,80 +43,110 @@ E:\workspace\.scratch\morrishk-site-foundation-impl-review-packet\20261225_MORRI
 
 包含：
 - `REVIEW_REQUEST.md`（本文件）
-- `DIFF_SUMMARY.md`（提交链、变更统计、文件清单、目标提交内 SHA256 核验输出）
-- `EVIDENCE/`（4 份 E2E 日志、构建日志、12 张响应式截图副本）
-- `SHA256SUMS.txt`（审核包自身文件清单）
-- `morrishk-site-foundation-01-5f2e4fd-full.bundle`（**完整仓库 bundle**：含目标分支 `feat/20261225-morrishk-site-foundation-01` 的完整历史、基线 `ca9a5615…` 及其全部祖先、实现提交 `4f5d3ca6…` 与目标提交 `5f2e4fd…`，无 prerequisite，可离线独立克隆复核）
+- `DIFF_SUMMARY.md`（提交链、本轮 `5f2e4fd..12f1085` 与基线..目标差异统计、完整文件清单、目标提交内 SHA256 核验与 bundle 克隆验证输出）
+- `EVIDENCE/`（`codecept-mockapi.log`、4 份最新 E2E 日志、构建日志、12 张响应式截图副本）
+- `SHA256SUMS.txt`（审核包自身文件清单，含新 bundle 名称）
+- `morrishk-site-foundation-01-12f1085-full.bundle`（**完整仓库 bundle**：含目标分支 `feat/20261225-morrishk-site-foundation-01` 完整历史、基线 `ca9a5615…` 及全部祖先、`4f5d3ca6…`、`5f2e4fd…`、目标 `12f1085…`，无 prerequisite，可离线独立克隆复核）
 
-> 未推送远程、未创建远程 review 分支；如后续需要远程评审分支，请 Owner 另行明确授权 push 目标与分支名。
+> 旧增量包与上一轮 `morrishk-site-foundation-01-5f2e4fd-full.bundle` 已从审核包移除，替换为新的完整 bundle。审核资料按 Owner 指示通过 `E:\workspace\独立站\morrishk-site-upgrade-review` 推送到审核分支；实施仓库本身未 push、未合并 `main`。
 
-### 2.3 完整 bundle 补充说明（针对 R1 前置对象缺口）
+### 2.3 完整 bundle 验证（执行方独立克隆）
 
-- 前一版增量 bundle（`^ca9a5615 refs/heads/feat/...`）缺少基线对象，Reviewer 无法独立克隆；现已**替换为完整 bundle**，并已从审核包移除旧增量包。
-- 执行方已用独立克隆验证：
-  ```bash
-  git clone -b feat/20261225-morrishk-site-foundation-01 \
-    morrishk-site-foundation-01-5f2e4fd-full.bundle /tmp/review-clone
-  cd /tmp/review-clone
-  git rev-parse HEAD          # 5f2e4fd9482e5052c72bd66d7af131db246a2246
-  git cat-file -t ca9a5615fe24c5882eae6e8286b0073e8afe4524   # commit
-  git rev-parse 5f2e4fd9482e5052c72bd66d7af131db246a2246^{tree} # 41694d1a2b6c487982ef12b0acff4968fb787cc6
-  git diff --stat 4f5d3ca6a96298e6804b319d211b4724b41667ba 5f2e4fd9482e5052c72bd66d7af131db246a2246
-  # 仅 SHA256SUMS.txt 1 file changed, 13 insertions(+), 13 deletions(-)
-  ```
-- `git bundle verify` 输出：`is okay`、`records a complete history`，无 prerequisite；`git fsck --full` 无错误。
+```bash
+git bundle verify morrishk-site-foundation-01-12f1085-full.bundle
+# is okay; contains ref 12f1085821125a3d1e3d65168be04bc1f2ab106d refs/heads/feat/20261225-morrishk-site-foundation-01
+# records a complete history
 
-## 3. 建议重点复核的五个风险点
+git -c core.autocrlf=false clone -b feat/20261225-morrishk-site-foundation-01 \
+  morrishk-site-foundation-01-12f1085-full.bundle /tmp/review-clone-12f1085
+cd /tmp/review-clone-12f1085
+git rev-parse HEAD            # 12f1085821125a3d1e3d65168be04bc1f2ab106d
+git rev-parse HEAD^{tree}     # 68d0bae13637e360974dafdab23108edae07aa6d
+git cat-file -t ca9a5615fe24c5882eae6e8286b0073e8afe4524   # commit
+git status --short            # 0 行
+sha256sum -c docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/SHA256SUMS.txt
+# 112/112 OK
+git fsck --full               # 无错误
+```
+
+## 3. 上一轮 findings 修正说明（F-01 / F-02 / F-03）
+
+### F-01（P1）：身份 MPN 与展示 MPN 不一致时 fail-closed
+
+- 修改文件：`service/products/ProductMapper.php`（新增可选 `ProductLocator` 依赖，默认 `new ProductLocator()`；`map()` 在 `assertLegal` 后比较 `normalizeMpn($snapshot->mpnText)` 与 `normalizeMpn($display->mpn)`，任一为空或不相等即抛 `ProviderProtocolException('Identity mpn does not match display mpn')`）。`ProjectionBackedProductRepository::publicViews()` 既有 `catch (ProviderProtocolException)` 以脱敏类别 `protocol` 拒绝并跳过该记录，不形成 `ProductView`、不进入公开出口、不写缓存。
+- 关键点：
+  - 比较使用后端唯一归一化规则 `strtoupper(trim())`，不是简单字符串比较（大小写/首尾空白差异规范化后一致允许映射）。
+  - 不一致记录在映射阶段即被拒绝，**不参与多文档分组**：既不能借展示 MPN 公开，也不能使合法记录被误判歧义；`ProductLocator` 的歧义计数/唯一解析仍按归一化 `identity.mpnText` 匹配 `document_id`。
+- 新增定向测试（`tests/mockapi/MappingAndPublicationTest.php`）：
+  - `testIdentityAndDisplayMpnMismatchFailsClosedInMapper`：不一致拒绝、规范化后一致放行、空白 MPN 拒绝。
+  - `testMismatchedMpnRecordRejectedBeforePublicExitsAndMultiDocumentDetection`：不一致记录在任一 MPN 下详情/搜索均不可见；真实多文档歧义仍 fail-closed；合法记录不受影响且展示 MPN 相同的非法记录不泄漏；拒绝类别恰为 2 个 `protocol` + 1 个 `ambiguous_document`，不含 `document_id`。
+  - `testProductLocatorAmbiguityUsesNormalizedIdentityMpn`：`ProductLocator` 按归一化身份 MPN 计数不同 `document_id`，唯一解析/歧义 fail-closed。
+- 既有测试更新：`testNonSyntheticAndDraftNeverPublishableEvenIfIdentityConfirmed` 的展示 MPN 改为与身份 MPN 一致，确保继续命中发布策略路径而非 F-01 映射拒绝。
+
+### F-02（P1）：缓存刷新锁未实现真正 single-flight
+
+- 修改文件：
+  - `service/products/ProductCache.php`：锁接口改为 owner-token 语义 `acquireRefreshLock(string $key): ?string`（成功返回唯一 token，已有刷新返回 `null`）、`releaseRefreshLock(string $key, string $token): void`。
+  - `ArrayProductCache`：锁表保存 `key => token`，释放时 `hash_equals` 校验；`FileProductCache`：`Cache::add('pcl_'.sha1($key), $token, 10)` 取锁，释放时读取当前值并 `hash_equals` 后删除（compare-and-delete）；`NullProductCache`：返回唯一 token（仅禁用保护路径使用）。
+  - `service/products/ProductViewService.php`：新增 `refreshSingleFlight(string $key, callable $refresh)`：
+    - 取得 token 的请求执行 `$refresh()`（内部调用仓储并写缓存），`finally` 按 token 释放；
+    - 未取得锁的请求**不调用仓储**，按 `REFRESH_WAIT_INTERVAL_MS=10ms` 轮询缓存，命中返回 `cache_status='hit'`；
+    - leader 失败/返回不可缓存结果并释放锁后，等待者重新竞争锁并自行刷新；
+    - 等待超过 `REFRESH_WAIT_TIMEOUT_MS=5000ms` 抛 `ProviderTimeoutException('Timed out waiting for concurrent refresh')`（fail-closed，不并发打上游）。
+    - `search`/`detail`/`home` 统一经该路径；构造函数新增可选 `$refreshWaitTimeoutMs` / `$refreshWaitIntervalMs`（默认 5000/10，仅测试注入更短值）。
+- 新增定向测试（`tests/mockapi/SingleFlightAndLockTest.php`，8 个）：
+  - `testRefreshLockOwnerTokenSemanticsOnArrayCache`：唯一 token、二次取锁失败、错误 token 不释放、正确 token 释放后可重取且新 token 不同。
+  - `testStaleOwnerReleaseDoesNotDeleteLaterLock`：模拟 A 锁过期、B 取得新锁后，A 的迟到释放不删除 B 的锁。
+  - `testWaiterReturnsLeaderCachedResultWithoutCallingRepository` / `testDetailWaiterAlsoReturnsLeaderCachedResultWithoutCallingRepository`：等待者不调用仓储（调用次数 0）、不写缓存、不释放锁，返回 leader 写入的缓存（`hit`）。
+  - `testWaiterTakesOverRefreshWhenLeaderReleasesWithoutCache`：leader 释放后等待者重试取得 token，仅其调用仓储一次并写入缓存。
+  - `testWaiterFailsClosedWithTimeoutWhenRefreshLockNeverClears`：超时抛 `ProviderTimeoutException`、仓储调用 0、耗时受控。
+  - `testLeaderExceptionReleasesLockForNextRequest`：leader 抛异常后 `finally` 释放锁，后续请求正常刷新并命中。
+  - `testCrossProcessBlockedLeaderSingleFlightWait`：`proc_open` 启动 `tests/mockapi/support/singleflight_leader.php` 子进程，使用共享临时目录 `FileCache` + `FileProductCache`，子进程持锁并阻塞在仓储 700ms（写 marker 文件），父进程等待后调用 `search`，断言父进程仓储调用次数 0、返回 `hit` 且结果与 leader 一致、确实等待 leader（>100ms 且 <3000ms）。
+- 既有测试更新：`ProviderSafetyAndBudgetTest` 的 spy `ProductCache` 适配新签名；`CacheAndLogSecurityTest` 锁断言改为 token 语义。
+
+### F-03（P1）：询盘幂等行为未满足 API 契约
+
+- 新增/修改文件：
+  - `service/products/InquiryStore.php`（端口 `get(string $key): ?array` / `set(string $key, array $value, int $ttlSeconds): void`）、`ArrayInquiryStore.php`（测试内存）、`CacheInquiryStore.php`（既有 Yii 缓存组件，键 `inq_`+sha1，不落邮箱/型号原文）、`InquiryConflictException.php`（携带 `leadNo` / `createdAt`）。
+  - `service/products/MockInquiryService.php`：`createSyntheticResult(array $payload, string $idempotencyKey): array{data, replayed}`（保留 `createSynthetic()` 兼容入口）；`IDEMPOTENCY_TTL_SECONDS=86400`、`FINGERPRINT_WINDOW_SECONDS=600`；可注入 `InquiryStore` 与时钟（默认 `time()`）。
+    - 处理顺序：① 同 `Idempotency-Key` 且 `now - recorded_at < 86400` → 返回首次存储结果（`replayed=true`，不比较请求体）；② 业务指纹 = `sha256(lower(trim(email)) . '|' . implode(',', sorted unique upper(trim(mpn))))`，若该指纹在 `< 600s` 内已存在 → 抛 `InquiryConflictException(已有 lead_no, created_at)`；③ 新建：`lead_no` 由 `sha256(fingerprint . '|' . idempotencyKey . '|' . now)` 确定性派生（不使用随机数），`created_at` 保持固定合成时间；写入幂等记录（TTL 86400）与指纹记录（TTL 600）。
+  - `controllers/api/v1/InquiryController.php`：首次 201；`replayed=true` 返回 200 + 首次 `data`；捕获 `InquiryConflictException` 返回 409 + `data={lead_no, created_at}`（经统一 `errorResponse` 写审计日志）。
+  - `service/products/ProviderErrorMapper.php`：新增 `PUBLIC_CODE_CONFLICT=40901`，`InquiryConflictException` → HTTP 409、`code=40901`、`message="Duplicate inquiry"`、`category="duplicate_fingerprint"`、`correlation_id=null`。
+  - `config/api.php`、`service/products/ProductServiceFactory.php`：`MockInquiryService` 注入 `CacheInquiryStore(Yii::$app->get('cache'))`（与产品缓存共用本地 FileCache/测试 ArrayCache，键前缀不同，不接 DB/Redis/邮件/真实商机）。
+- 新增/更新定向测试：
+  - `tests/mockapi/InquiryIdempotencyTest.php`（5 个）：同 key 同体/不同体重放、23h59m59s 仍重放、满 24h 后重新创建且新 `lead_no`；不同 key 同指纹（大小写/空白/顺序变化）冲突、9m59s 仍冲突、满 10 分钟后可新建、不同邮箱不冲突；同 key 重放优先于指纹冲突；`CacheInquiryStore` 仅哈希键且缓存值不含邮箱/型号原文、跨服务实例重放；409 映射与日志类别。
+  - `tests/mockapi/HttpApiContractTest.php`：`testInquiryDeterministicSyntheticAndValidation` 与 `testInquiryReplayConflictAndFingerprintWindowOverHttp`（共享 `ArrayCache` 跨请求）覆盖 201/200/409 `40901`/新建 201、同 key 不同体仍 200、409 响应结构与日志白名单、409 后原 key 重放仍 200、Provider 超时下重放 200 与新建 201、400 校验与非法 JSON。
+- E2E 更新（`tools/e2e-verify.php`）：real 模式新增 5 项询盘断言（首次 201、`synthetic=true`、同 key 200 同 `lead_no`、不同 key 同指纹 409 `40901` + 已有 `lead_no`、新指纹 201 新 `lead_no`）；timeout 与 dsbit 模式各新增 1 项 SYN-013 询盘独立可用断言。
+
+## 4. 建议重点复核的风险点（保留上一轮五项并指向修正）
 
 ### 重点 1：真实 Provider 隔离是否全路径 fail-closed
 
-- 关键文件：
-  - `config/api.php`、`config/api-test.php`（环境变量读取与默认值）
-  - `service/products/ProductServiceFactory.php`（`PRODUCT_DATA_PROVIDER` / `DSBIT_PRODUCT_READ_ENABLED` → `providerBlocked` / `NullProductCache`）
-  - `service/products/ProductViewService.php`（`assertProviderUsable()` 位于 `cache->get()` **之前**）
-  - `service/dsbit/DsBitProductProvider.php`、`DisabledDsBitProductProvider.php`
-  - `controllers/api/v1/HealthController.php`（`dsbit(disabled)` 摘要）
-  - `tests/mockapi/ProviderSafetyAndBudgetTest.php`、`StaticBoundaryScanTest.php`
-- 已有证据：`e2e-dsbit-verify.log`（2/2）、`e2e-timeout-verify.log`；另在实施记录中手工验证 `PRODUCT_DATA_PROVIDER=mock + DSBIT_PRODUCT_READ_ENABLED=true` 时 search/home/detail 均 503 `50301`、`cache_status=bypass`、审计日志 `error_category=config`。
-- 建议复核：是否存在任何入口（home/search/detail/inquiries/health/sitemap 前端调用）绕过 `assertProviderUsable()`；`PRODUCT_DATA_PROVIDER` 大小写/空白/未知值处理；`DSBIT_PRODUCT_READ_ENABLED` 取值解析（`1/true/yes/on` 等）；异常路径是否会回退 Mock 或读取 Mock 缓存；生产 PHP 是否出现 `DsBitProductApiClient`/`TokenProvider`/`ClientCredentialsTokenProvider`/Guzzle/curl 等。
+- 关键文件：`config/api.php`、`config/api-test.php`、`service/products/ProductServiceFactory.php`、`service/products/ProductViewService.php`（`assertProviderUsable()` 仍在 `cache->get()` 之前）、`service/dsbit/*`、`controllers/api/v1/HealthController.php`、`tests/mockapi/ProviderSafetyAndBudgetTest.php`、`StaticBoundaryScanTest.php`。
+- 证据：`EVIDENCE/e2e-dsbit-verify.log`（3/3，含询盘独立 201）、`EVIDENCE/e2e-timeout-verify.log`（9/9）；`ProviderSafetyAndBudgetTest` 断言禁用/开关路径 `cache->get` 调用 0 次。
+- 建议复核：修正后是否仍无任何入口绕过 `assertProviderUsable()`；询盘服务不读取产品 Provider 是否符合 SYN-013 预期；是否出现真实 HTTP/Token/DB 调用。
 
-### 重点 2：发布准入正确性（身份准入 + synthetic 发布策略）
+### 重点 2：发布准入正确性（身份准入 + synthetic 发布策略 + F-01 一致性）
 
-- 关键文件：
-  - `service/products/DsBitIdentitySnapshot.php`（v4 结构校验、禁用 `lifecycle_status`/`lifecycle`）
-  - `service/products/IdentityAdmissibilityPolicy.php`（双 CONFIRMED 时 `uid/pbk1` 非空；否则必须同时 `null`）
-  - `service/products/SyntheticPublicationPolicy.php`（`synthetic-20261225-v1`：`synthetic=true` + 技术准入 + `status ∈ {active, inquiry_only}` + 非空 mpn/slug）
-  - `service/products/ProductMapper.php`、`ProductLocator.php`
-  - `service/products/ProjectionBackedProductRepository.php`（统一公开过滤、歧义 MPN 整体剔除、首页/搜索/list/detail）
-  - `service/products/MockFixtures.php`（SYN-001～005、EXTRA-INQUIRY-SPECIAL、SYN-011、SYN-012）
-  - `tests/mockapi/MappingAndPublicationTest.php`、`RepositoryContractTest.php`
-- 建议复核：空字符串 vs `null` 的 `uid/pbk1` 边界；`draft`/未知展示状态；`inquiry_only` 是否可能带出 `price` 或 JSON-LD `offers`；同一 MPN 多文档歧义是否在 list/search/home/detail/sitemap/缓存全部 fail-closed；首页嵌套条目是否同样过滤；`document_version` 键是否始终保留；`document_id`/`uid`/`pbk1` 是否可能泄漏到公开输出或日志。
+- 关键文件：`DsBitIdentitySnapshot.php`、`IdentityAdmissibilityPolicy.php`、`SyntheticPublicationPolicy.php`、`ProductMapper.php`、`ProductLocator.php`、`ProjectionBackedProductRepository.php`、`MockFixtures.php`、`MappingAndPublicationTest.php`、`RepositoryContractTest.php`。
+- 建议复核：F-01 是否真正在形成 `ProductView` 之前拒绝（含规范化规则）；不一致记录是否确实无法进入 list/search/home/detail/sitemap/缓存或多文档分组；`inquiry_only` 不输出 `price`/JSON-LD `offers`；`document_id`/`uid`/`pbk1` 不泄漏。
 
 ### 重点 3：Yii2 独立 API 入口隔离性
 
-- 关键文件：
-  - `web/api/index.php`、`web/api/router.php`、`web/api/.htaccess`
-  - `config/api.php`、`config/api-test.php`
-  - `controllers/api/v1/BaseApiController.php` 及 5 个控制器
-  - `components/api/ApiContext.php`、`ApiLogger.php`、`ApiErrorHandler.php`
-  - `tests/mockapi/ApiHttpTestCase.php`、`HttpApiContractTest.php`
-- 建议复核：是否确实不加载 `config/web.php`/旧站 UrlRules/后台登录/Gii；是否未注册 `db`/`mailer` 组件（测试断言 `app_has_db` / `app_has_mailer` 为 false）；`config/api-test.php` 是否只使用 ArrayCache/内存日志；`web/api/index.php` 是否仅 `MORRISHK_API_DEBUG==='1'` 开启 debug；`/admin` 是否未被 Next middleware 捕获；旧 `web/index.php`、生产 nginx、数据库是否零改动；`runtimePath` 是否隔离到 `runtime/api`。
+- 关键文件：`web/api/index.php`、`web/api/router.php`、`web/api/.htaccess`、`config/api.php`、`config/api-test.php`、`controllers/api/v1/*`、`components/api/*`、`tests/mockapi/ApiHttpTestCase.php`、`HttpApiContractTest.php`。
+- 建议复核：不加载 `config/web.php`/旧站 UrlRules/后台登录/Gii；未注册 `db`/`mailer`；`config/api-test.php` 仅 ArrayCache/内存日志；询盘 `CacheInquiryStore` 是否仅使用既有本地缓存组件。
 
-### 重点 4：错误与缓存语义
+### 重点 4：错误、缓存与单飞/询盘语义（F-02 / F-03）
 
-- 关键文件：
-  - `controllers/api/v1/BaseApiController.php`（400/404/503、`X-Request-Id`、`Cache-Control: no-store`、`nosniff`）
-  - `components/api/ApiErrorHandler.php`（兜底 404/405/非法 JSON 统一 JSON ErrorEnvelope）
-  - `service/products/ProviderErrorMapper.php`、`ApiLogger.php`（字段白名单与 `correlation_id` 仅日志）
-  - `service/products/ProductViewService.php`（仅成功公开结果缓存、单飞锁、TTL 物理删除、无 stale-if-error）
-  - `service/products/FileProductCache.php`、`ArrayProductCache.php`、`NullProductCache.php`
-  - `tests/mockapi/HttpApiContractTest.php`、`CacheAndLogSecurityTest.php`
-- 建议复核：404（未批准/不存在/歧义）与 503（Provider 故障/配置禁用）是否稳定区分且不互相伪装；400 字段错误结构；异常是否绝不写缓存；缓存 key 是否按 locale/query 正确区分、是否存在跨请求/跨 locale 污染；`cache_status` 与日志 `cache_status` 是否一致；响应/日志是否泄漏 `document_id`、URL、email/company、Token、上游原始响应。
-- **已知观察（请 Reviewer 判断）**：Yii2 `UrlManager` 可能在 `runtime/api/cache/api-product` 下写入框架内部的路由规则序列化缓存（非产品数据、无租户/请求数据），`cache_status` 对产品响应仍为 `bypass`；该缓存不参与产品读取路径。如 Reviewer 认为应禁用框架路由规则缓存，请记为 finding 交 Owner 决定。
+- 关键文件：`ProductCache.php`、`ArrayProductCache.php`、`FileProductCache.php`、`NullProductCache.php`、`ProductViewService.php`、`ProviderErrorMapper.php`、`InquiryStore.php`、`ArrayInquiryStore.php`、`CacheInquiryStore.php`、`InquiryConflictException.php`、`MockInquiryService.php`、`InquiryController.php`、`BaseApiController.php`、`ApiLogger.php`。
+- 建议复核：
+  - 锁是否只在持锁者执行仓储刷新；等待者是否完全不调用仓储；释放是否 compare-and-delete（错误/过期 token 不误删新锁）；leader 异常是否释放锁；等待超时是否 fail-closed；`search`/`detail`/`home` 是否全部走同一路径。
+  - 询盘顺序是否满足契约（同 key 重放优先于指纹冲突；24h / 10min 边界；指纹归一化；409 响应 `code=40901` 与 `data.lead_no`/`created_at`；日志 `duplicate_fingerprint` 且不含邮箱/型号/company 原文）。
+  - 已知边界（请 Reviewer 判断是否构成 finding）：`FileProductCache` 的锁基于本地 `FileCache::add`（单机文件语义，非分布式原子锁）；`CacheInquiryStore` 为本地缓存非持久化、非事务存储，清理缓存即重置窗口，极高并发同指纹不保证严格只落 1 条（真实落库并发去重属已冻结 M3 范围，本轮不实现）。
 
 ### 重点 5：测试证据与固定提交的对应性
 
-- 审核包 `DIFF_SUMMARY.md` 记录目标 commit、tree、文件清单与 SHA256 核验输出。
+- 审核包 `DIFF_SUMMARY.md` 记录目标 commit、tree、`5f2e4fd..12f1085` 差异统计、完整文件清单、SHA256 核验与 bundle 克隆验证输出。
 - 建议 Reviewer 自行复算（不依赖执行方报告）：
   ```bash
   cd E:/workspace/.scratch/morrishk-site-foundation-impl-review
@@ -123,29 +154,35 @@ E:\workspace\.scratch\morrishk-site-foundation-impl-review-packet\20261225_MORRI
   git status --short
   sha256sum -c docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/SHA256SUMS.txt
   ```
-- 证据日志位于审核包 `EVIDENCE/` 与审核工作目录 `docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/evidence/`；截图 12 张覆盖首页/列表/详情/搜索空态 × 360/768/1280（CDP 设备仿真，`innerWidth === scrollWidth`）。
-- 若需复跑测试，建议在实施工作目录（同一 HEAD `5f2e4fd…`、干净、已备 `vendor/` 与 `frontend/node_modules/`）执行，命令见 `docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/RUNBOOK.md` §5；E2E 需按 RUNBOOK 启动本地回环服务并清理缓存。执行方报告的基线结果：PHP 7.4 lint 73 文件通过；Codeception 29 tests / 970 assertions；Vitest 8 files / 54 tests；`next build --webpack` exit 0；E2E real 45/45、timeout 8/8、dsbit 2/2、mock 4/4。
+- 证据日志：`EVIDENCE/codecept-mockapi.log`、`EVIDENCE/e2e-{real,timeout,dsbit,mock}-verify.log`、`EVIDENCE/frontend-next-build-webpack.log`、12 张截图（本轮前端未改，截图与构建日志沿用上一轮同一提交内容）。
+- 若需复跑测试，建议在实施工作目录（同一 HEAD `12f1085…`、干净、已备 `vendor/` 与 `frontend/node_modules/`）执行，命令见 `docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/RUNBOOK.md` §5；E2E 需按 RUNBOOK 启动本地回环服务并清理缓存。
+- 执行方本轮报告结果：PHP 7.4 lint 相关目录 80 个 PHP 文件通过（含新增 7 个）；Codeception **46 tests / 1158 assertions** OK（上一轮 29 / 970，新增 17 tests / 188 assertions）；E2E real **50/50**、timeout **9/9**、dsbit **3/3**、mock **4/4**；前端未修改（上一轮 tsc/vitest 54 tests/next build exit 0 结论保持）；`SHA256SUMS.txt` 112 项按提交树 canonical LF 计算，审核工作目录/独立克隆均 112/112 OK。
 
-## 4. 已知披露（请保留为验收披露，不单独否定交付）
+## 5. 已知披露（请保留为验收披露，不单独否定交付）
 
-1. Node 实际版本 `v22.23.4`（非精确 `22.22.2`；本机未预装、官方下载超时），pnpm `9.12.0`；`pnpm install` 被沙箱拦截，`node_modules` 以本地硬链接镜像准备；四份依赖清单哈希未变。
-2. 默认 Turbopack `pnpm build` 因沙箱拦截 `wmic.exe` 失败（基线同样失败），验收使用 `next build --webpack`，`package.json` 未改。
+1. Node 实际版本 `v22.23.4`（非精确 `22.22.2`）、pnpm `9.12.0`；`pnpm install` 被沙箱拦截，`node_modules` 以本地镜像准备；四份依赖清单哈希未变（本轮未改）。
+2. 默认 Turbopack `pnpm build` 因沙箱拦截 `wmic.exe` 失败（基线同样失败），验收使用 `next build --webpack`，`package.json` 未改（本轮未改）。
 3. AC-20：响应式截图通过 CDP 设备仿真完成；键盘操作仅静态语义/焦点检查，未引入 Playwright/Testing Library 自动化逐键验证；loading 状态未单独截图。
 4. `DatabaseTest`/`MigrationTest`/Docker 集成测试需真实数据库授权，未执行。
-5. `SHA256SUMS.txt` 曾于 `4f5d3ca6` 按混合 CRLF 工作区计算；复核包准备时发现并在 `5f2e4fd` 按提交树 canonical LF 内容重新生成（仅此文件 13 行变化，代码无变化）。当前固定目标为 `5f2e4fd`。
+5. `SHA256SUMS.txt` 曾于 `4f5d3ca6` 按混合 CRLF 工作区计算，后在 `5f2e4fd` 修正为按提交树 canonical LF 内容计算；本轮 `12f1085` 继续按索引/提交树 canonical LF 重算为 112 项（新增 7 个 PHP 文件与 `codecept-mockapi.log`，更新既有交付文件哈希）。
+6. F-02 / F-03 合成范围披露：single-flight 跨进程验证使用本地 `FileCache`（单机文件锁，非分布式锁/Redis）；询盘幂等与指纹窗口仅存于本地缓存/内存（`inq_`+sha1 键，不落邮箱/型号原文），清理缓存即重置 24h/10min 窗口，非持久化、非事务存储；不接 DB/邮件/真实商机。真实 M3 落库与并发去重仍属冻结范围。
+7. 首页营销文案等基线既有内容保持不变（沿用上一轮披露）；测试证据由实施方在同一工作区产生，Reviewer 可独立复跑（含 `tests/mockapi/support/singleflight_leader.php` 跨进程用例）。
 
-## 5. 请 Reviewer 输出的结论
+## 6. 请 Reviewer 输出的结论
 
-请按以下格式给出结论与 findings（每条含严重级别、位置、复现/证据、建议）：
+请按以下格式给出结论与 findings（每条含严重级别、位置、复现/证据、建议；如 F-01/F-02/F-03 已关闭请明确标注）：
 
 ```text
-REVIEW_TARGET: 5f2e4fd9482e5052c72bd66d7af131db246a2246
+REVIEW_TARGET: 12f1085821125a3d1e3d65168be04bc1f2ab106d
 REVIEW_DECISION: PASS | PASS_WITH_DISCLOSURE | CHANGES_REQUIRED
 FOCUS_1_PROVIDER_ISOLATION: ...
 FOCUS_2_PUBLICATION_POLICY: ...
 FOCUS_3_YII2_ISOLATION: ...
 FOCUS_4_ERROR_CACHE_SEMANTICS: ...
 FOCUS_5_EVIDENCE_TRACEABILITY: ...
+F01_STATUS: CLOSED | OPEN
+F02_STATUS: CLOSED | OPEN
+F03_STATUS: CLOSED | OPEN
 FINDINGS: ...
 ```
 

@@ -7,4 +7,5 @@ PASS  List under timeout does NOT show empty-category state
 PASS  Search under timeout distinguishes provider failure from 0 results
 PASS  Detail under timeout is NOT converted into 404/notFound
 PASS  sitemap.xml under timeout has no model detail URLs
-=== RESULT: 8 passed, 0 failed ===
+PASS  Inquiry still works (HTTP 201 synthetic) during product provider timeout
+=== RESULT: 9 passed, 0 failed ===
