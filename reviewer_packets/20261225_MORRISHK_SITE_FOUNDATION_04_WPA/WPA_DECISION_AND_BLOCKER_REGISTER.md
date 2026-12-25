@@ -72,7 +72,7 @@
 
 | 硬阻断编号 | 阻断内容 | 当前证据 | 消除所需的书面/客观证据 | 归属消除阶段 |
 |---|---|---|---|---|
-| `HB-01` | 上游实施总授权处于关闭态：`product.read = NOT_READY`、`WP-02 = NOT_AUTHORIZED` | 2026-12-24 Owner 决策文件明确保留上述状态 | Owner 在 WP-A 的 P0 全部满足、Reviewer §8 复核达 `PASS`/`PASS_WITH_DISCLOSURE` 后，**另行签署**真实 Provider 实施授权文件 | WP-A 闭合后由 Owner 单独签署（WP-C 启动前置） |
+| `HB-01` | 上游实施总授权处于关闭态：`product.read = NOT_READY`、`WP-02 = NOT_AUTHORIZED` | 2026-12-24 Owner 决策文件明确保留上述状态 | Owner 在 WP-A 的全部 P0 按 `WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` §2 各 CQ 的 `CloseRule` 证据组合规则满足（P0 `MET` 比例 100%）、Reviewer §8 复核达 `PASS`/`PASS_WITH_DISCLOSURE` 后，**另行签署**真实 Provider 实施授权文件 | WP-A 闭合后由 Owner 单独签署（WP-C 启动前置） |
 | `HB-02` | 目标系统与上游接口契约未定且候选 v1 未冻结、未实现 | CQ-21、CQ-01 未决；候选 16 端点代码零实现；IQ-05/09/15 `OPEN` | Owner 签署 `OD-WPA-01/02/03` + Ds Bit 书面确认接口范围（`EC-DSB-01`）；若选候选须有正式冻结契约及哈希（`EC-DSB-02`） | WP-A 纸面 P0（代码实现端点属 WP-B/Ds Bit 交付，时间须写入承诺） |
 | `HB-03` | 产品身份定位、多文档消歧、展示字段真源与真实发布闸门未定 | CQ-05～10 未闭合；现有策略依赖 `synthetic=true` 与 `document_id` 计数 | Owner 签署 `OD-WPA-05`～`09` + Ds Bit 键/Normalizer/Schema 书面确认（`EC-DSB-05/06/07`） | WP-A 纸面 P0 |
 | `HB-04` | 撤回 SLA、错误映射与 Scope 契约未定 | CQ-11/15/18 未闭合；上游撤回机制未确认 | `OD-WPA-10`、`OD-WPA-12` 签署 + `EC-DSB-08/10/12` 书面确认 | WP-A 纸面 P0（撤回实测在 T4） |
@@ -83,32 +83,34 @@
 
 ## 4. CQ-01 ～ CQ-22 全覆盖追踪矩阵（22 项当前 CQ 状态全部 `OPEN`）
 
-> 诚实声明：**WP-A 本轮文档编写本身没有关闭任何 CQ。** 下表“当前 CQ 状态”全部为 `OPEN`（若后续 Owner 签署或外部回复到位，才在增量更新中改为 `CLOSED_BY_OWNER_DECISION` / `CLOSED_BY_WRITTEN_CONFIRMATION` / `CLOSED_BY_SCOPE_EXCLUSION_WITH_RISK_ACCEPTANCE` 等可追溯状态，并附证据文件/指令引用）。覆盖率：**22 / 22 = 100%**，无遗漏编号。
+> 诚实声明：**WP-A 本轮文档编写本身没有关闭任何 CQ。** 下表“当前 CQ 状态”全部为 `OPEN`。
+>
+> **关闭状态回填规则（F-02 修订，与 `WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` §2 完全一致）**：不得因单项证据到位就改状态。只有满足该 CQ 在表 A 中的 `CloseRule` 组合（`close_mode`）且通过底线检查时，才可改为 `CLOSED_MET`（并在引用中写明对应的 `MET_O_AND_E` / `MET_O_ONLY` / `MET_BY_SCOPED_X` 证据组合出处，附各 `O`/`E`/`X` 文件 SHA-256 或 Owner 指令引用）；仅有 `O` 或仅有 `E` 而缺另一方时只能标注 `PARTIAL`（P0 仍判 `UNMET`）。若按 `SCOPE_CUT_ELIGIBLE` 规则移出本阶段范围，则记 `NOT_TRIGGERED_BY_SCOPE`（CQ-02）或 `MOVED_OUT_OF_P0_BY_SCOPE`（CQ-17），**不伪装成已实现的 `MET`**。下表“close_mode”列与表 A 逐行一致。覆盖率：**22 / 22 = 100%**，无遗漏编号。
 
-| CQ 编号 | 原优先级（WO-03 核心） | 本评估门禁级别 | 归属 WP-A 工作包（主 / 辅） | 主说明文档（章节） | 关联 OD | 关联 EC | 当前 CQ 状态 |
-|---|---|---|---|---|---|---|---|
-| CQ-01 | `P0` | `P0` | WP-A2（主）/ WP-A1 | `WPA_UPSTREAM_CONTRACT_DECISION.md` §2；`WPA_API_CAPABILITY_MATRIX.md` | `OD-WPA-03`（关联 `OD-WPA-02`） | `EC-DSB-01` | `OPEN` |
-| CQ-02 | `P0（若候选 v1 被选用）` | `条件P0-单列` | WP-A2（主）/ WP-A6 | `WPA_UPSTREAM_CONTRACT_DECISION.md` §1/§2/§6；`WPA_DECISION_AND_BLOCKER_REGISTER.md` | `OD-WPA-03`、`OD-WPA-15` | `EC-DSB-02` | `OPEN` |
-| CQ-03 | `P0（联调前必须确认）` | `P0` | WP-A2（主）/ WP-A5 | `WPA_UPSTREAM_CONTRACT_DECISION.md` §4.1；`WPA_API_CAPABILITY_MATRIX.md` §3 | 无独立 OD（事实拓扑确认项） | `EC-DSB-03`、`EC-OPS-01` | `OPEN` |
-| CQ-04 | `P0` | `P0`（纸面 commit/方案部分） | WP-A2（主）/ WP-A5 | `WPA_UPSTREAM_CONTRACT_DECISION.md` §4.2 | 无独立 OD（事实基线确认项） | `EC-DSB-04`（实例运行门禁另在 WP-B） | `OPEN` |
-| CQ-05 | `P0` | `P0` | WP-A3（主） | `WPA_PRODUCT_IDENTITY_DECISIONS.md` §1/§2；`WPA_PRODUCT_DATA_AUTHORITY_MATRIX.md` | `OD-WPA-05` | `EC-DSB-05` | `OPEN` |
-| CQ-06 | `P0` | `P0` | WP-A3（主） | `WPA_PRODUCT_IDENTITY_DECISIONS.md` §3 | `OD-WPA-06` | `EC-DSB-06` | `OPEN` |
-| CQ-07 | `P0` | `P0` | WP-A3（主） | `WPA_PRODUCT_IDENTITY_DECISIONS.md` §4 | `OD-WPA-07` | `EC-DSB-05` | `OPEN` |
-| CQ-08 | `P0` | `P0` | WP-A3（主） | `WPA_PRODUCT_IDENTITY_DECISIONS.md` §5；`WPA_PRODUCT_DATA_AUTHORITY_MATRIX.md` §3 | `OD-WPA-08` | `EC-DSB-07`、`EC-PM-01` | `OPEN` |
-| CQ-09 | `P0（若混用两套数据）` | `P0`（保守计入） | WP-A2（主模型表）/ WP-A3（公开准入） | `WPA_UPSTREAM_CONTRACT_DECISION.md` §5；`WPA_PRODUCT_IDENTITY_DECISIONS.md` §6 | `OD-WPA-09`（公开准入联动） | `EC-DSB-07` | `OPEN` |
-| CQ-10 | `P0` | `P0` | WP-A3（主）/ WP-A4 | `WPA_PRODUCT_IDENTITY_DECISIONS.md` §6 | `OD-WPA-09` | `EC-DSB-07` | `OPEN` |
-| CQ-11 | `P0` | `P0` | WP-A4（主） | `WPA_SECURITY_AND_ERROR_CONTRACT.md` §2/§3/§4 | `OD-WPA-10` | `EC-DSB-08` | `OPEN` |
-| CQ-12 | `P1（联调 T2/T4 前必闭合）` | `P1` | WP-A4（主） | `WPA_SECURITY_AND_ERROR_CONTRACT.md` §5 | `OD-WPA-11` | `EC-DSB-09` | `OPEN` |
-| CQ-13 | `P0` | `P0` | WP-A2（主）/ WP-A3（游标与前端） | `WPA_UPSTREAM_CONTRACT_DECISION.md` §3；`WPA_API_CAPABILITY_MATRIX.md` §1 | `OD-WPA-04` | `EC-DSB-01`、`EC-PM-02` | `OPEN` |
-| CQ-14 | `P1` | `P1` | WP-A4（主，按 Owner 批准默认安排补入） | `WPA_SECURITY_AND_ERROR_CONTRACT.md` §6.3；`WPA_CACHE_AND_REVOCATION_REQUIREMENTS.md`（配额约束轮询） | `OD-WPA-11`（退避联动，签署块在 `WPA_SECURITY_AND_ERROR_CONTRACT.md`） | `EC-OPS-02`、`EC-DSB-09` | `OPEN` |
-| CQ-15 | `P0` | `P0` | WP-A4（主） | `WPA_CACHE_AND_REVOCATION_REQUIREMENTS.md` | `OD-WPA-12` | `EC-DSB-12` | `OPEN` |
-| CQ-16 | `P2` | `P2` | WP-A4（主） | `WPA_SECURITY_AND_ERROR_CONTRACT.md` §6.4 | 无独立 OD（按确认规则桥接） | `EC-DSB-08`、`EC-OPS-03` | `OPEN` |
-| CQ-17 | `P1（若首页/搜索保留分类维度则升为 P0）` | `P0`（保守计入，可经 `OD-WPA-04` 下线转 P1） | WP-A3（字段/映射）/ WP-A2（搜索范围） | `WPA_PRODUCT_DATA_AUTHORITY_MATRIX.md` §3（`category` 行）与 §5；`WPA_UPSTREAM_CONTRACT_DECISION.md` §3 | `OD-WPA-04`（分类是否保留）；`OD-WPA-08`（字段真源联动） | `EC-DSB-13`、`EC-PM-01` | `OPEN` |
-| CQ-18 | `P0` | `P0` | WP-A4（主）/ WP-A3（最小权限） | `WPA_SECURITY_AND_ERROR_CONTRACT.md` §6.1；`WPA_PRODUCT_IDENTITY_DECISIONS.md` §6 | `OD-WPA-09`（最小 scope 原则） | `EC-DSB-10`、`EC-OPS-04` | `OPEN` |
-| CQ-19 | `P1（实施 TokenProvider 前必须确认 URL）` | `P1` | WP-A4（主） | `WPA_SECURITY_AND_ERROR_CONTRACT.md` §6.2 | 无独立 OD（依 Q3a 已决方向 + 书面 URL 确认） | `EC-DSB-11`、`EC-OPS-01` | `OPEN` |
-| CQ-20 | `P0` | `P0` | WP-A4（主）/ WP-A5 | `WPA_SECURITY_AND_ERROR_CONTRACT.md` §6.2/§7；`WPA_UPSTREAM_CONTRACT_DECISION.md` §4.1 | `OD-WPA-13`（本地偏差部分） | `EC-OPS-05`（IQ-10/22 部分）、`EC-DSB-03` | `OPEN` |
-| CQ-21 | `P0` | `P0` | WP-A1（主） | `WPA_TARGET_SYSTEM_DECISION.md` | `OD-WPA-01`（关联 `OD-WPA-02`） | 无外部 EC（Owner 决策项；若选 B 新平台仓库信息由 Owner 提供） | `OPEN` |
-| CQ-22 | `P1` | `P1` | WP-A2（契约治理）/ WP-A6（准入矩阵） | `WPA_UPSTREAM_CONTRACT_DECISION.md` §6；`WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` §2 | `OD-WPA-15` | `EC-DSB-02`（授权维护人状态口径部分） | `OPEN` |
+| CQ 编号 | 原优先级（WO-03 核心） | 本评估门禁级别 | close_mode | 归属 WP-A 工作包（主 / 辅） | 主说明文档（章节） | 关联 OD | 关联 EC | 当前 CQ 状态 |
+|---|---|---|---|---|---|---|---|---|
+| CQ-01 | `P0` | `P0` | `O_AND_E` | WP-A2（主）/ WP-A1 | `WPA_UPSTREAM_CONTRACT_DECISION.md` §2；`WPA_API_CAPABILITY_MATRIX.md` | `OD-WPA-03`（关联 `OD-WPA-02`） | `EC-DSB-01` | `OPEN` |
+| CQ-02 | `P0（若候选 v1 被选用）` | `条件P0-单列` | `SCOPE_CUT_ELIGIBLE` | WP-A2（主）/ WP-A6 | `WPA_UPSTREAM_CONTRACT_DECISION.md` §1/§2/§6；`WPA_DECISION_AND_BLOCKER_REGISTER.md` | `OD-WPA-03`、`OD-WPA-15` | `EC-DSB-02` | `OPEN` |
+| CQ-03 | `P0（联调前必须确认）` | `P0` | `O_AND_E` | WP-A2（主）/ WP-A5 | `WPA_UPSTREAM_CONTRACT_DECISION.md` §4.1；`WPA_API_CAPABILITY_MATRIX.md` §3 | 无独立 OD（事实拓扑确认项） | `EC-DSB-03`、`EC-OPS-01` | `OPEN` |
+| CQ-04 | `P0` | `P0`（纸面 commit/方案部分） | `O_AND_E` | WP-A2（主）/ WP-A5 | `WPA_UPSTREAM_CONTRACT_DECISION.md` §4.2 | 无独立 OD（事实基线确认项） | `EC-DSB-04`（实例运行门禁另在 WP-B） | `OPEN` |
+| CQ-05 | `P0` | `P0` | `O_AND_E` | WP-A3（主） | `WPA_PRODUCT_IDENTITY_DECISIONS.md` §1/§2；`WPA_PRODUCT_DATA_AUTHORITY_MATRIX.md` | `OD-WPA-05` | `EC-DSB-05` | `OPEN` |
+| CQ-06 | `P0` | `P0` | `O_AND_E` | WP-A3（主） | `WPA_PRODUCT_IDENTITY_DECISIONS.md` §3 | `OD-WPA-06` | `EC-DSB-06` | `OPEN` |
+| CQ-07 | `P0` | `P0` | `O_AND_E` | WP-A3（主） | `WPA_PRODUCT_IDENTITY_DECISIONS.md` §4 | `OD-WPA-07` | `EC-DSB-05` | `OPEN` |
+| CQ-08 | `P0` | `P0` | `O_AND_E` | WP-A3（主） | `WPA_PRODUCT_IDENTITY_DECISIONS.md` §5；`WPA_PRODUCT_DATA_AUTHORITY_MATRIX.md` §3 | `OD-WPA-08` | `EC-DSB-07`、`EC-PM-01` | `OPEN` |
+| CQ-09 | `P0（若混用两套数据）` | `P0`（保守计入） | `O_AND_E` | WP-A2（主模型表）/ WP-A3（公开准入） | `WPA_UPSTREAM_CONTRACT_DECISION.md` §5；`WPA_PRODUCT_IDENTITY_DECISIONS.md` §6 | `OD-WPA-09`（公开准入联动） | `EC-DSB-07` | `OPEN` |
+| CQ-10 | `P0` | `P0` | `O_AND_E` | WP-A3（主）/ WP-A4 | `WPA_PRODUCT_IDENTITY_DECISIONS.md` §6 | `OD-WPA-09` | `EC-DSB-07` | `OPEN` |
+| CQ-11 | `P0` | `P0` | `O_AND_E` | WP-A4（主） | `WPA_SECURITY_AND_ERROR_CONTRACT.md` §2/§3/§4 | `OD-WPA-10` | `EC-DSB-08` | `OPEN` |
+| CQ-12 | `P1（联调 T2/T4 前必闭合）` | `P1` | `O_AND_E` | WP-A4（主） | `WPA_SECURITY_AND_ERROR_CONTRACT.md` §5 | `OD-WPA-11` | `EC-DSB-09` | `OPEN` |
+| CQ-13 | `P0` | `P0` | `SCOPE_CUT_ELIGIBLE` | WP-A2（主）/ WP-A3（游标与前端） | `WPA_UPSTREAM_CONTRACT_DECISION.md` §3；`WPA_API_CAPABILITY_MATRIX.md` §1 | `OD-WPA-04` | `EC-DSB-01`、`EC-PM-02` | `OPEN` |
+| CQ-14 | `P1` | `P1` | `O_AND_E` | WP-A4（主，按 Owner 批准默认安排补入） | `WPA_SECURITY_AND_ERROR_CONTRACT.md` §6.3；`WPA_CACHE_AND_REVOCATION_REQUIREMENTS.md`（配额约束轮询） | `OD-WPA-11`（退避联动，签署块在 `WPA_SECURITY_AND_ERROR_CONTRACT.md`） | `EC-OPS-02`、`EC-DSB-09` | `OPEN` |
+| CQ-15 | `P0` | `P0` | `O_AND_E` | WP-A4（主） | `WPA_CACHE_AND_REVOCATION_REQUIREMENTS.md` | `OD-WPA-12` | `EC-DSB-12` | `OPEN` |
+| CQ-16 | `P2` | `P2` | `O_AND_E` | WP-A4（主） | `WPA_SECURITY_AND_ERROR_CONTRACT.md` §6.4 | 无独立 OD（按确认规则桥接） | `EC-DSB-08`、`EC-OPS-03` | `OPEN` |
+| CQ-17 | `P1（若首页/搜索保留分类维度则升为 P0）` | `P0`（保守计入，可经 `OD-WPA-04` 下线转 P1） | `SCOPE_CUT_ELIGIBLE` | WP-A3（字段/映射）/ WP-A2（搜索范围） | `WPA_PRODUCT_DATA_AUTHORITY_MATRIX.md` §3（`category` 行）与 §5；`WPA_UPSTREAM_CONTRACT_DECISION.md` §3 | `OD-WPA-04`（分类是否保留）；`OD-WPA-08`（字段真源联动） | `EC-DSB-13`、`EC-PM-01` | `OPEN` |
+| CQ-18 | `P0` | `P0` | `O_AND_E` | WP-A4（主）/ WP-A3（最小权限） | `WPA_SECURITY_AND_ERROR_CONTRACT.md` §6.1；`WPA_PRODUCT_IDENTITY_DECISIONS.md` §6 | `OD-WPA-09`（最小 scope 原则） | `EC-DSB-10`、`EC-OPS-04` | `OPEN` |
+| CQ-19 | `P1（实施 TokenProvider 前必须确认 URL）` | `P1` | `O_AND_E` | WP-A4（主） | `WPA_SECURITY_AND_ERROR_CONTRACT.md` §6.2 | 无独立 OD（依 Q3a 已决方向 + 书面 URL 确认） | `EC-DSB-11`、`EC-OPS-01` | `OPEN` |
+| CQ-20 | `P0` | `P0` | `O_AND_E` | WP-A4（主）/ WP-A5 | `WPA_SECURITY_AND_ERROR_CONTRACT.md` §6.2/§7；`WPA_UPSTREAM_CONTRACT_DECISION.md` §4.1 | `OD-WPA-13`（本地偏差部分） | `EC-OPS-05`（IQ-10/22 部分）、`EC-DSB-03` | `OPEN` |
+| CQ-21 | `P0` | `P0` | `O_ONLY` | WP-A1（主） | `WPA_TARGET_SYSTEM_DECISION.md` | `OD-WPA-01`（关联 `OD-WPA-02`） | 无外部 EC（Owner 决策项；若选 B 新平台仓库信息由 Owner 提供） | `OPEN` |
+| CQ-22 | `P1` | `P1` | `O_AND_E` | WP-A2（契约治理）/ WP-A6（准入矩阵） | `WPA_UPSTREAM_CONTRACT_DECISION.md` §6；`WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` §2 | `OD-WPA-15` | `EC-DSB-02`（授权维护人状态口径部分） | `OPEN` |
 
 ---
 

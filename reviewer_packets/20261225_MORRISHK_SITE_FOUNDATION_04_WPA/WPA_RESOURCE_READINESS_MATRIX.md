@@ -4,7 +4,7 @@
 |---|---|
 | 所属工单 | `WO-MORRISHK-SITE-FOUNDATION-04`（WP-A） |
 | 固定输入基线 | WO-03 提交 `c672dbe002a1a215cc0c7c1e12a4b75c47fc6ef2` 中的 `REAL_PROVIDER_RESOURCE_CHECKLIST.md`（SHA-256 `552e2da1f88b066741f87d9b6a90db04664c3f7c91dbf802965ade4ac9f8f47d`）与 `NEXT_PHASE_READINESS_SUMMARY.md` |
-| **核心口径说明（防误读）** | WP-A 本轮是**纯文档/决策简报/确认函起草**工作，未申请凭证、未部署服务、未外发确认函、未配置 DNS/TLS/防火墙、未建库。因此，**物理与授权资源的实际可用性相对 WO-03 没有发生实质提升**；变化的只是部分资源的“需求规格、确认问题与关闭模板”被整理清楚了。WO-03 原 70 项统计（`AVAILABLE` 12 / `MISSING` 23 / `NEEDS_CONFIRMATION` 30 / `NOT_AUTHORIZED` 5）**继续有效，本矩阵不将其改写为更多 `AVAILABLE`**。 |
+| **核心口径说明（防误读）** | WP-A 本轮是**纯文档/决策简报/确认函起草**工作，未申请凭证、未部署服务、未外发确认函、未配置 DNS/TLS/防火墙、未建库。因此，**WO-03 原 70 项外部物理与业务授权资源的实际可用性相对 WO-03 没有发生实质提升**；变化的只是部分资源的“需求规格、确认问题与关闭模板”被整理清楚了。WO-03 原 70 项统计（`AVAILABLE` 12 / `MISSING` 23 / `NEEDS_CONFIRMATION` 30 / `NOT_AUTHORIZED` 5）**继续有效，本矩阵不将其改写为更多 `AVAILABLE`**。唯一与 WP-A 自身文档流转有关的变化是：WP-A 初始批准为“本地提交，暂不 push”，形成初始提交后 Owner 又明确指示“直接push 送审”，故 WP-A 审核分支送审推送授权已实际授予并执行（详见 `WPR-16` / `WPR-55` 的两时点完整记录，该授权仅限本审核分支送审，不改变任何外部服务、凭证或生产授权）。 |
 | 状态标签规则 | “状态”列严格为四个单一标签之一：`AVAILABLE` / `MISSING` / `NEEDS_CONFIRMATION` / `NOT_AUTHORIZED`（定义与 WO-03 WP-06 完全一致）。本矩阵行编号用 `WPR-*` 与 WO-03 的 `R-*` 区分。 |
 
 ---
@@ -46,7 +46,7 @@
 | `WPR-13` | 若采用本地同步库/混合模式：IQ-14（同步调度位置）与 IQ-15（新表引擎/字符集）裁定 | IQ-15 在 `DECISION_REGISTER` 中裁定栏空 `OPEN`；IQ-14 在 WO-03 资源 `R-09-05` 标注 `OPEN` | `NEEDS_CONFIRMATION` | 仅在 `OD-WPA-02` 选 Mode S/H 时需要闭合；Owner 签 `OD-WPA-02` 并裁定 IQ-14/15 | Owner + 运维 + Morrishk 技术负责人 |
 | `WPR-14` | 数据库连接与迁移执行授权 | WO-04 §4 第 6 条禁止连接或修改任何数据库；`fd25ab5` `/api/v1` 当前无 `db` | `NOT_AUTHORIZED` | 后续若需建表/迁移，须另行提交数据库与迁移专项授权工单 | Owner |
 | `WPR-15` | 已验收 Mock 安全外壳（`fd25ab5`）干净可追溯基线 | HEAD `fd25ab5811f9111c24cfd9f7309bcb171f68dbf9`，0 未提交变更，Codeception 57/1323 等证据见 `ACCEPTANCE_REPORT` | `AVAILABLE` | 后续实施另建新分支，不污染 `fd25ab5` 固定基线 | Morrishk 实施方 |
-| `WPR-16` | WP-A 独立审核分支与目录环境 | 本工单独立 worktree 与分支 `review/20261225-morrishk-site-foundation-04-wpa`（基于 `acab0473`）已建立，本地提交、暂不 push | `AVAILABLE` | 仅供本包文档 Reviewer 复核；送审 push 须 Owner 批准 | 本工单执行 Agent |
+| `WPR-16` | WP-A 独立审核分支与目录环境 | 本工单独立 worktree 与分支 `review/20261225-morrishk-site-foundation-04-wpa`（基于 `acab0473`）已建立。**时点 1**：初始批准为本地提交、暂不 push，生成原始快照提交 `075c17f8622d6dee384fa7fa775ea3487e289462`；**时点 2**：Owner 后续明确指示“直接push 送审”，该分支已非强制推送至审核仓库远端，经 `git ls-remote` 核验远端分支 HEAD 为 `075c17f`、远端 `main` 仍为 `acab0473`；Reviewer 已对 `075c17f` 复核给出 `CHANGES_REQUIRED`。本修订在其上追加新提交（不改写 `075c17f`） | `AVAILABLE` | 分支已存在并用于远端送审与复审；后续仅非强制推送本审核分支供 Reviewer 复核，修订后精确 HEAD SHA 与远端核验由执行方在推送后汇报给出 | 本工单执行 Agent（推送动作依 Owner 送审指令） |
 
 ### 2.3 Ds Bit 服务与代码基线（6 项）
 
@@ -108,7 +108,7 @@
 | 编号 | 资源项 | 当前事实与依据 | 状态 | 补齐动作 / 关联项 | 责任方 |
 |---|---|---|---|---|---|
 | `WPR-47` | Owner 决策人与项目治理通道 | Owner 本人已多次签署决策（含 WO-03 验收与 WP-A 批准） | `AVAILABLE` | 继续由 Owner 本人签署 OD 简报，Agent 不代签 | Owner |
-| `WPR-48` | 独立 Reviewer 复核通道 | 已对 WO-01 R4、WO-03 给出 `PASS_WITH_DISCLOSURE` | `AVAILABLE` | 后续 WP-A 复核、契约冻结复核与代码复核继续由独立 Reviewer 执行 | Reviewer |
+| `WPR-48` | 独立 Reviewer 复核通道 | 已对 WO-01 R4、WO-03 给出 `PASS_WITH_DISCLOSURE`；已对 WO-04 固定提交 `075c17f` 给出 `CHANGES_REQUIRED`（F-01/F-02/F-03），Reviewer 通道正常工作 | `AVAILABLE` | 修订后的新提交继续送独立 Reviewer 复核；后续契约冻结复核与代码复核亦由独立 Reviewer 执行 | Reviewer |
 | `WPR-49` | IQ 登记表正式签署与 Reviewer 验收闭环（IQ-01/02/13/21 等） | `DECISION_REGISTER` §2.4 仍“待签署/Reviewer PENDING”，与 `IQ 台账` `REGISTERED` 表述不一 | `NEEDS_CONFIRMATION` | `OD-WPA-15` 裁定治理路径，授权维护人更新（Agent 不代填） | Owner + 授权文档维护人 + Reviewer |
 | `WPR-50` | 具名 Ds Bit 接口/联调对接人与固定响应窗口 | 仅角色未具名 | `NEEDS_CONFIRMATION` | `EC-DSB-14` 确认 | Ds Bit 负责人 |
 | `WPR-51` | 后续真实实施开发与测试人力排期 | 实施工单尚未立项，无人力与工期承诺 | `MISSING` | 待 WP-A P0 闭合后编制 WP-B/WP-C 工单并排期 | Owner + 技术负责人 |
@@ -120,8 +120,8 @@
 | `WPR-52` | `product.read` 整体状态与 `WP-02` 实施授权状态 | 2026-12-24 Owner 决策保留 `product.read = NOT_READY`、`WP-02 = NOT_AUTHORIZED` | `NOT_AUTHORIZED` | 须待前置条件满足并由 Owner 单独签署后续实施授权文件方可改变 | Owner |
 | `WPR-53` | 本工单阶段连接 Ds Bit API / Keycloak / 数据库的权限 | WO-04 §4 第 4、6 条禁止 | `NOT_AUTHORIZED` | 持续禁止直至对应联调/环境工单获批 | 全体执行 Agent |
 | `WPR-54` | 本工单阶段部署服务、改 DNS/TLS/防火墙、合并 main、生产发布的权限 | WO-04 §4 第 7、9 条禁止 | `NOT_AUTHORIZED` | 持续禁止；后续各阶段单独授权 | Owner |
-| `WPR-55` | 本地分支推送到远端送审的授权（WP-A 本轮） | Owner 本轮明确批准“本地提交，暂不 push”；远端送审推送尚未获本轮授权 | `NOT_AUTHORIZED` | 需 Owner 明确批准推送后，方可非强制推送本 WP-A 分支 | Owner |
-| `WPR-56` | WP-A 材料本身交付给 Owner 验收的条件（文件与哈希完整性） | 12 份独立 MD + `SHA256SUMS.txt` + `.gitattributes` 已形成 | `AVAILABLE` | 具备提交 Reviewer 材料复核条件；但**准入通过与否另由 P0 闭合情况决定** | 本工单执行 Agent |
+| `WPR-55` | 本地分支推送到远端送审的授权（WP-A 本轮，仅限审核分支非强制送审） | **同时保留两个时间点**：① Owner 初始批准原文为“批准 WO-04（WP-A）按默认安排执行，本地提交，暂不 push”；② 初始提交 `075c17f` 形成后，Owner 又明确指示“直接push 送审”，后续授权改变了①中“暂不 push”的执行约束，且推送已实际完成（`ls-remote` 曾核验远端该分支 = `075c17f`）。Reviewer 对 `075c17f` 提出修订后要求“在新提交中修订、对新提交进行复核”，在同一送审流程下本修订提交按该送审授权非强制推送 | `AVAILABLE` | 授权边界严格限定：仅限 `review/20261225-morrishk-site-foundation-04-wpa` 审核分支的非强制送审/复审推送；严禁 force push 改写 `075c17f` 历史、严禁推送或合并 `main`、不含应用实施仓库代码推送授权 | Owner |
+| `WPR-56` | WP-A 材料本身交付给 Owner 验收的条件（文件与哈希完整性） | 12 份独立 MD + `SHA256SUMS.txt` + `.gitattributes` 已形成；原始快照 `075c17f` 经 Reviewer 复核指出 F-01/F-02/F-03，本修订提交已完成对应修订并重新生成 `SHA256SUMS.txt` | `AVAILABLE` | 具备再次提交 Reviewer 材料复核的条件；但材料复核结论与**真实实施准入（仍 `BLOCKED`）分别判定** | 本工单执行 Agent |
 
 ---
 
@@ -141,11 +141,12 @@
 | 2.6 网络、域名与 TLS（6 项） | 6 | 0 | 3 | 3 | 0 |
 | 2.7 测试数据与联调支撑（5 项） | 5 | 2 | 3 | 0 | 0 |
 | 2.8 人员与治理流程（5 项） | 5 | 2 | 1 | 2 | 0 |
-| 2.9 授权与环境边界（5 项） | 5 | 1 | 0 | 0 | 4 |
-| **合计** | **56** | **11** | **21** | **16** | **8** |
+| 2.9 授权与环境边界（5 项） | 5 | 2 | 0 | 0 | 3 |
+| **合计** | **56** | **12** | **21** | **16** | **7** |
 
 <!--WPR_STATS_END-->
 
 ### 解读说明
-- `WPR` 表中的 `AVAILABLE` 大部分代表“已有冻结文本/已签署决策/本地模板或 Mock 基线/工作区”就绪；**绝不能**被引用为“外部确认已完成”或“真实链路可上线”。
+- 本修订仅将 `WPR-55`（WP-A 审核分支送审推送授权）由 `NOT_AUTHORIZED` 更正为 `AVAILABLE`（因后续已获 Owner 明确推送指令且已执行推送），因此 `AVAILABLE` 由 11 变为 **12**、`NOT_AUTHORIZED` 由 8 变为 **7**（`2.9` 类由 `1/0/0/4` 变为 `2/0/0/3`）；其余 55 行状态均未变。WO-03 原 70 项物理资源状态完全不变。
+- `WPR` 表中的 `AVAILABLE` 大部分代表“已有冻结文本/已签署决策/本地模板或 Mock 基线/工作区/送审通道授权”就绪；**绝不能**被引用为“外部确认已完成”或“真实链路可上线”。
 - 真正决定能否进入真实实施审批的 P0 缺口集中在 `MISSING`（如已签署的目标系统/契约范围决策、编码规范、撤回机制、IQ-10/22 书面确认）与 `NOT_AUTHORIZED`（凭证与真实连接/实施授权）。这些缺口的关闭条件与责任方已在 `WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` 与 `WPA_DECISION_AND_BLOCKER_REGISTER.md` 逐一挂钩。

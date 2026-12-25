@@ -3,10 +3,23 @@
 | 项 | 值 |
 |---|---|
 | 所属工单 | `WO-MORRISHK-SITE-FOUNDATION-04`（WP-A：真实 Ds Bit Provider 接入前置条件收敛工单） |
-| 工单状态流转背景 | WO-04 原文为 `PROPOSED_NOT_APPROVED`，Owner 于 2026-12-25 明确批准按默认安排执行（本地提交、暂不 push），并同指令确认 WO-03 本阶段交付 `OWNER_ACCEPTED`（固定提交 `c672dbe`） |
-| 本包交付状态 | **`WP_A_PREPARATION_DELIVERED`**（WP-A 12 份文档 + 哈希清单本地形成并提交，待独立 Reviewer 材料复核与 Owner 后续裁定；送审 push 未执行） |
+| 工单状态流转背景 | WO-04 原文为 `PROPOSED_NOT_APPROVED`，Owner 于 2026-12-25 明确批准按默认安排执行（当时指示本地提交、暂不 push），并同指令确认 WO-03 本阶段交付 `OWNER_ACCEPTED`（固定提交 `c672dbe`）；随后 Owner 另行明确指示“直接push 送审”（完整时间线见下方 §0） |
+| 本包交付状态 | **`WP_A_PREPARATION_DELIVERED`**（WP-A 12 份文档 + 哈希清单已形成并提交至审核分支送审。**时间线事实**：原始快照 `075c17f8622d6dee384fa7fa775ea3487e289462` 已推送远端并送审，Reviewer 对其给出 `CHANGES_REQUIRED`（F-01/F-02/F-03）；本包为针对该三项问题的修订版本，在 `075c17f` 之上追加新提交、不改写历史。修订提交的精确 HEAD SHA 与推送后远端 `ls-remote` 核验值由执行方在提交推送完成后实测汇报；WP-A 尚未获 Reviewer `PASS` 或 Owner `OWNER_ACCEPTED`） |
 | 真实实施准入结论 | **`BLOCKED` / `NOT_READY_FOR_IMPLEMENTATION_APPROVAL`**——当前**不具备**提交“真实 Provider 编码实施与真实环境联调授权”的条件 |
 | 明确不代表（状态红线） | 不代表 `REAL_PROVIDER_IMPLEMENTATION_AUTHORIZED`、`REAL_AUTHENTICATION_CONFIGURED`、`REAL_SERVICE_CONNECTED`、`E2E_INTEGRATION_VERIFIED`、`PRODUCTION_RELEASE_APPROVED`；也不改变 `product.read = NOT_READY` 与 `WP-02 = NOT_AUTHORIZED` |
+
+---
+
+## 0. 交付状态与授权时间线（完整保留各时点事实，不以后续状态覆盖历史）
+
+| 时点顺序 | 事件 | 可核验事实 / 证据 | 当时的执行边界与结果 |
+|---|---|---|---|
+| **时点 1**（2026-12-25，WP-A 初始批准） | Owner 批准 WO-04（WP-A）按默认安排执行，明确 WO-03 本阶段交付 `OWNER_ACCEPTED`（`c672dbe`） | Owner 原话：“WO-03 本阶段交付验收通过（OWNER_ACCEPTED，固定提交 c672dbe）。批准 WO-04（WP-A）按默认安排执行，本地提交，暂不 push。” | 按当时授权只进行本地分析与本地 commit，**当时确实未 push**。原始快照提交为 `075c17f8622d6dee384fa7fa775ea3487e289462`（父 `acab0473d64dd5a4e9eac621625e04de16924584`）。 |
+| **时点 2**（2026-12-25，送审推送授权与执行） | Owner 在初始提交形成后明确指示“直接push 送审” | Agent 执行非强制 `git push` 至审核仓库 `esanwu-bot/morrishk-site-upgrade-review` 的 `review/20261225-morrishk-site-foundation-04-wpa`；`git ls-remote` 核验远端该分支 = `075c17f8622d6dee384fa7fa775ea3487e289462`，远端 `main` 保持 `acab0473d64dd5a4e9eac621625e04de16924584` 未变 | **送审推送已完成**（审核分支远端存在且指向 `075c17f`）。WO-04 §4 禁止事项第 9 条是“合并 `main` 或发布生产版本”，审核分支送审推送不属于合并 `main` 或生产发布。 |
+| **时点 3**（2026-12-25，Reviewer 独立复核） | Reviewer 对固定提交 `075c17f` 给出 `CHANGES_REQUIRED` | 结论：`CHANGES_REQUIRED`（F-01 远端推送状态与文档不一致；F-02 P0 准入“三选一”规则逻辑漏洞；F-03 `client_secret_basic` 编码表述歧义）。同时确认：**真实实施准入 `BLOCKED` 结论成立、未失效**，Git 结构/CQ 覆盖/待签署待发送边界通过。 | Reviewer 明确要求：**保留 `075c17f` 原始快照、不要改写它**，在新提交中修订 F-01/F-02 并顺手修正 F-03，然后对新提交进行复核。 |
+| **时点 4**（本修订提交） | 实施 Agent 针对 F-01/F-02/F-03 做范围受控修订并送复审 | 在 `075c17f` 之上追加新 commit（父提交链保留 `075c17f`），修改范围仅限本包目录内相关 `.md` 与重新生成的 `SHA256SUMS.txt`，不动任何应用源码或其他仓库基线；推送后精确 HEAD SHA 与 `ls-remote` 结果由执行方实测后在送审汇报中给出（文件内不写本提交自身哈希以避免自引用不一致） | 本修订**只解决材料修订项**，不签署任何 OD、不外发任何 EC、不连接外部、不碰凭证；真实实施准入继续保持 **`BLOCKED`**。 |
+
+> **关于 Git 提交签名（回应 Reviewer 披露的 `unsigned` 元数据）**：`075c17f` 及本仓库历史提交在 GitHub 上显示为 `unsigned`（未使用 GPG/SSH commit signing）属客观事实。WO-04 与仓库现行规则未强制要求 GPG 签名；本包核验的是 Git 对象内容寻址哈希（commit/tree/blob SHA-1）、父提交链、远端 ref 一致性及文件 `SHA256SUMS.txt`，**任何文档与汇报均不声称这些提交已通过数字签名验证**。
 
 ---
 
@@ -31,7 +44,7 @@ WO-04 §8 规定 WP-A 完成后 Reviewer 给出四档之一：
 3. **如何从 `BLOCKED` 走向 `PASS` / `PASS_WITH_DISCLOSURE`（最小解锁闭环）**：
    - 步骤 A：Owner 审阅并**实际签署** P0 相关 `OD-WPA-*` 决策简报（或出具含相同内容的正式 Owner Decision 文件并给出 SHA-256）。
    - 步骤 B：Owner 批准/执行外发 `EC-*` 确认函，收集 Ds Bit、运维/安全、PM/客户业务的**书面回复与证据附件**并归档（记录 SHA-256）。
-   - 步骤 C：将 Owner 签署结果与外部书面确认结果如实回填到本包文档（新 commit，**不篡改本次已固定提交**），重新计算 `WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` 的 P0 矩阵——此时只有满足三条件之一的 P0 才能改判 `MET`。
+   - 步骤 C：将 Owner 签署结果与外部书面确认结果如实回填到本包文档（新 commit，**不篡改已固定提交（含原始快照 `075c17f`）**），重新计算 `WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` 的 P0 矩阵——此时**只有满足该 CQ 在 `WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` §2.3 专属 `CloseRule` 证据组合**（多数 P0 须 `O` 与 `E` 同时有效且 `E` 通过内容充分性审查；仅 CQ-21 为 `O_ONLY`；CQ-02/13/17 按 `SCOPE_CUT_ELIGIBLE` 规则处理）**且通过 §2.4 底线检查**的 P0 才能改判 `MET`。仅有 `O` 或仅有 `E` 只能记 `PARTIAL`（计入未满足）。
    - 步骤 D：若所有 P0 均已 `MET`（且 P1 中影响方案确定的 Token 端点 CQ-19、依赖故障 CQ-12 等已有书面结论或明确排期披露），重新提交 Reviewer 复核，此时 Reviewer 方可按 §8 给出 `PASS` 或 `PASS_WITH_DISCLOSURE`。
    - 步骤 E：Owner 对 WP-A 成果验收，并**另行立项、另行批准**后续 WP-B / WP-C 工单；WP-C 编码还须 Owner 明确授予 `REAL_PROVIDER_IMPLEMENTATION_AUTHORIZED` 并解除 `product.read = NOT_READY` / `WP-02 = NOT_AUTHORIZED`。
 
@@ -80,7 +93,7 @@ WO-04 §8 规定 WP-A 完成后 Reviewer 给出四档之一：
 | 5. 认证参数与既有决策发生实质冲突 | **发现文档/候选层面冲突，均已按已签署决策处理**：候选 §8 opaque/900s/skew 60s、B-2 `270+30` skew 30s 表述、本地 TTL 270s/Issuer 8081、scope 命名不一致 | 一律以已签署 Q3a/Q2a/Q2c/Q10d/Q4 为认证基线（Q10c 注明前置未满足）；明确旧候选描述已被取代；本地偏差仅通过 `OD-WPA-13` 提请 Owner 裁定，未擅自更改既有决策 |
 | 6. 发现需要真实连接或凭证才能完成确认 | **部分验证类事项确实需要，但纸面收敛不需要**：真实 RS 部署可达、Keycloak 与 RS 真实 JWT 联验、Secret 轮换实测均须连接和凭证 | 本工单**零连接、零凭证**；把这些明确划入后续 WP-B / WP-D2 的执行阶段门禁（见 §5 路线），不在 WP-A 伪造验证结果，也不因此豁免 WP-A 纸面 P0 的书面确认要求 |
 | 7. 需要修改已验收实施代码才能推进 | **未来实施时确需修改 `fd25ab5` 已验收代码**：`ProductLocator` 多 `document_id` 剔除、游标 `/^synth:\d+$/` 限制、详情单 MPN 参数、`SyntheticPublicationPolicy`、缓存 key 无命名空间与 `invalidateDocument` 未接线 | 本工单**零代码修改**；把所有需改代码的点写成 `OD-WPA-05/07/09/10/12` 的决策项与缓存/安全要求文档，明确后续须在新分支实施工单中改并重新测试验收 |
-| 8. 出现未经授权的架构、接口或安全边界变更 | **未发生**：本工单所有产出均为独立目录下的新增文档；未变更任何接口实现、Scope 配置、认证参数或部署边界 | 已核验实施工作区 `fd25ab5` 0 变更、审核主检出未动、`icpdf-extractor` 未动；分支本地提交、暂不 push |
+| 8. 出现未经授权的架构、接口或安全边界变更 | **未发生**：本工单所有产出均为独立目录下的新增文档；未变更任何接口实现、Scope 配置、认证参数或部署边界 | 已核验实施工作区 `fd25ab5` 0 变更、审核主检出未动、`icpdf-extractor` 未动；审核分支按 Owner 时点 2“直接 push 送审”指令非强制推送至远端送审（见 §0），未 force push、未改写 `075c17f` |
 
 ---
 
@@ -93,7 +106,7 @@ WO-04 §8 规定 WP-A 完成后 Reviewer 给出四档之一：
         │
         ▼
 [解锁动作（本轮 WP-A 范围内或补充修订提交）：Owner 签署 OD + 外部书面回复 EC]
-        │  门禁：全部 P0 满足 WP-A6 三条件之一，且 Reviewer 按 §8 给出 PASS / PASS_WITH_DISCLOSURE
+        │  门禁：全部 P0 满足各自 CloseRule 组合公式（WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md §2）且底线检查通过，Reviewer §8 达 PASS / PASS_WITH_DISCLOSURE
         ▼
 [Owner 对 WP-A 验收，并另行批准 WP-B 工单（含非生产凭据专项授权）]
         │
@@ -134,7 +147,7 @@ WO-04 §8 规定 WP-A 完成后 Reviewer 给出四档之一：
 ```
 
 ### 严格串行不可跳跃约束（重申）
-1. **P0 未闭合不立项编码实施**：`OD-WPA-03`（契约选型）未签且 Ds Bit 未书面确认接口范围前，连 WP-C 的接口适配器都不应开始写，以免按错契约返工。
+1. **P0 未闭合不立项编码实施**：按合取关闭的德摩根规则（`NOT (O ∧ E) = (NOT O) ∨ (NOT E)`），`OD-WPA-03`（契约选型）**未签**或 Ds Bit **未书面确认**接口范围（`EC-DSB-01`），**只要任意一项缺失**，连 WP-C 的接口适配器都不应开始写，以免按错契约返工。
 2. **Scope 与 Client 未确认注册前不跑 T3**：未闭合 CQ-18 与 WP-B Client 注册前，不执行任何 Token 获取请求。
 3. **T3-10 通过前不进 T4**：未证明 Ds Bit RS 能真实验证 Keycloak 签发的 JWT（含 `iss` 逐字、`aud`、`azp`、scope、skew=0），不得进入端到端联调。
 4. **CQ-11/CQ-15 规则未冻结前不合入发布候选分支**：错误映射与撤回 SLA 直接决定合规底线。
@@ -194,5 +207,14 @@ WO-04 §8 规定 WP-A 完成后 Reviewer 给出四档之一：
 | 6 | 连接或修改任何数据库 | 未连接任何数据库、未执行迁移 |
 | 7 | 部署服务、修改 DNS、TLS 或防火墙 | 未执行 |
 | 8 | 执行真实 E2E 联调 | 未执行（仅文档引用测试场景要求） |
-| 9 | 合并 `main` 或发布生产版本 | 未合并 `main`；审核仓库 `main` 保持 `acab0473`；本分支仅本地提交、**暂不 push** |
+| 9 | 合并 `main` 或发布生产版本 | 未合并 `main`、未发布生产版本；审核仓库 `main` 保持 `acab0473`。审核分支 `review/20261225-morrishk-site-foundation-04-wpa` 经 Owner 后续明确指示“直接 push 送审”已非强制推送至远端（原始快照 `075c17f` 已核验在远端），本次修订继续在同一送审授权与 Reviewer 复审要求下非强制推送该审核分支（严禁 force push 改写 `075c17f`） |
 | 10 | 将候选接口契约直接标记为最终冻结契约 | 未发生；所有候选引用均显式标注 `CANDIDATE_NOT_FROZEN`，决策简报要求正式冻结后才作实施依据 |
+
+
+### 6.4 本轮针对 Reviewer `CHANGES_REQUIRED`（固定提交 `075c17f`）的修订记录
+
+| Reviewer 编号 | 严重级别 | 问题摘要 | 本修订处置（全部在新提交中完成，不改写 `075c17f`） | 涉及文件 |
+|---|---|---|---|---|
+| `F-01` | 必须修订 | 远端推送状态与文档记录不一致（文档仍写“暂不 push / 送审未执行 / WPR-55 未授权”） | 完整保留时点 1（初始批准“本地提交、暂不 push”）与时点 2（Owner 后续“直接push 送审”及 `075c17f` 推送并 `ls-remote` 核验通过）两个历史事实；更新 `NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md`（新增 §0 时间线、表头状态、§4/§6.3 描述）、`WPA_RESOURCE_READINESS_MATRIX.md`（`WPR-16`、`WPR-55`、`WPR-48`、`WPR-56`；`WPR-55` 状态改为 `AVAILABLE` 并据此实算更新统计 `AVAILABLE` 12 / `NOT_AUTHORIZED` 7）、`WPA_TARGET_SYSTEM_DECISION.md`（追加后续授权行，保留原批准原文）。全包检索确认已不再残留把本分支当前状态描述为仅本地未推送的过时断言（§0 与批准记录中的历史时点原文引用除外）。 | `NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md`、`WPA_RESOURCE_READINESS_MATRIX.md`、`WPA_TARGET_SYSTEM_DECISION.md` |
+| `F-02` | 必须修订 | P0 准入“满足任一条件”规则存在逻辑漏洞，单证据可能误关整个 CQ | 重写 `WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` §1/§2/§3/§5：明确 WP-A6 ①②③是证据来源资格而非通用 OR；定义 `O`/`E`/`X`/`B` 原语与 `CloseRule` 合取组合；建立逐 CQ 规则表（`O_AND_E` 18 项、`O_ONLY` 1 项 CQ-21、`SCOPE_CUT_ELIGIBLE` 3 项 CQ-02/13/17），覆盖 Reviewer 点名的 CQ-01/05/08/15/18/20 为 `O∧E`；增加 `E` 内容充分性实质审查、`PARTIAL` 计入未满足、分母变更透明披露、`BL-01`～`BL-11` 不可豁免底线清单；同步更新 `WPA_DECISION_AND_BLOCKER_REGISTER.md`（§4 增加 `close_mode` 列与组合关闭状态规则、`HB-01` 引用）、`WPA_EXTERNAL_CONFIRMATION_REGISTER.md` 与本文档（步骤 C、§5 门禁及“未签**或**未确认”德摩根表述）。 | `WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md`、`WPA_DECISION_AND_BLOCKER_REGISTER.md`、`WPA_EXTERNAL_CONFIRMATION_REGISTER.md`、`NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md` |
+| `F-03` | 建议修订 | `client_secret_basic` 编码说明易被误读为分别 Base64 | 明确写出严格四步：① 分别 form-urlencoded 编码 `client_id`/`client_secret` → ② 用裸冒号 `:` 连接两编码值 → ③ 对整个连接字符串做一次标准 Base64 → ④ 放入 `Authorization: Basic <值>`；补充“先编码后拼接防值内冒号歧义”原因、纯合成测试向量及日志脱敏红线，修正角色表中的简略表述。 | `WPA_SECURITY_AND_ERROR_CONTRACT.md` |

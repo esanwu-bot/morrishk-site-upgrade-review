@@ -14,9 +14,28 @@
 
 | 角色 | 主体 | 核心职责（已签署 Owner 决策） | 明确禁止 |
 |---|---|---|---|
-| OAuth Client | Morrishk 后端（具体宿主代码库待 `OD-WPA-01`） | Client Credentials + **`client_secret_basic`**（RFC 6749 §2.3.1：先对 `client_id`/`client_secret` 分别 `application/x-www-form-urlencoded` 再 Base64）；显式 `scope`；单调时钟缓存 Token（`expires_in` 减提前量 leeway）+ 单飞获取；请求只发 `Authorization: Bearer` | 不本地验签 JWT、不持有签名私钥、不配 RS 的 JWKS 缓存参数；不在 URL query/body 业务请求中传 Token；不用 POST body 传 secret（除非 `client_secret_basic` 配置故障例外？——**不允许**，统一 `client_secret_basic`） |
+| OAuth Client | Morrishk 后端（具体宿主代码库待 `OD-WPA-01`） | Client Credentials + **`client_secret_basic`**（RFC 6749 §2.3.1：严格按本节下方 `1.1` 的**四步顺序**编码后作为单个 HTTP `Authorization: Basic` 头发送，**严禁**分别 Base64 或把 secret 放 body/query）；显式 `scope`；单调时钟缓存 Token（`expires_in` 减提前量 leeway）+ 单飞获取；请求只发 `Authorization: Bearer` | 不本地验签 JWT、不持有签名私钥、不配 RS 的 JWKS 缓存参数；不在 URL query/body 业务请求中传 Token；不用 POST body 传 secret（除非 `client_secret_basic` 配置故障例外？——**不允许**，统一 `client_secret_basic`） |
 | Authorization Server (AS) | 自托管 Keycloak（Q3a：三环境独立实例 + 独立认证 DB；Realm/audience `dsbit-business-api`） | OIDC Token Endpoint 签发 RS256 JWT（Q2a TTL=300s）；JWKS 公钥端点；Client Scope 管理与 Client 认证 | 不复用本地合成测试 Client `dsbit-local-synthetic-client` 冒充正式 `morrishk-*` Client |
 | Resource Server (RS) | Ds Bit Business API / `product.read` 服务 | Q10d：RS256、RSA≥2048、`kid`、JWKS 缓存 60s/冷却 30s/deadline 3s/connect 2s/read 2s、`CLOCK_SKEW_SECONDS=0`、`iss` 与 `aud` 逐字匹配、`azp` 非空作 `client_id`、`scope` 空格分隔校验；v4 错误码/挑战头；D-15 最小 JSONL 审计 | 不接受 query/form Token；不返回未脱敏 Token/参数值入日志；依赖故障不得伪装成“客户端 Token 无效”诱导刷 Token |
+
+
+### 1.1 `client_secret_basic` 精确编码与发送四步规程（F-03 修订：消除实现歧义）
+
+依据 RFC 6749 §2.3.1 与 Appendix B，TokenProvider 构造客户端认证头时**必须严格按以下顺序**执行，不得跳步或调换顺序：
+
+1. **分别编码两个原始值**：分别对原始 `client_id` 字符串和原始 `client_secret` 字符串按 `application/x-www-form-urlencoded` 算法编码（先按 UTF-8 转为字节序列；非 unreserved 字节做 `%XX` 百分号编码，空格按标准表单编码为 `+` 或按 RFC 6749 App. B 允许的 `%20`——同一实现库内固定一种形式，并在 T2 用固定测试向量核验）。**此时不要 Base64**。
+2. **用冒号连接两个编码后的值**：将 `encoded_client_id` + 单个半角冒号 `:`（ASCII `0x3A`，本身不再编码）+ `encoded_secret` 拼接成一个字符串。必须先编码再拼接的原因：原始 `client_id` 或 `client_secret` 中若本身含有冒号 `:`，已在第 1 步被编码为 `%3A`，因此这里拼接用的裸冒号是唯一的分隔符，不会与值内字符混淆。
+3. **对整个连接字符串做一次 Base64 编码**：对第 2 步得到的完整 ASCII 字符串的字节序列做**标准 Base64**（RFC 4648 §4，标准字母表 `+/`、保留 `=` padding；**不是** URL-safe Base64，更**不是**把 `client_id` 和 `client_secret` 各自分别 Base64 后再拼）。
+4. **放入 HTTP Basic Authorization 头发送**：在发往 Token Endpoint 的 `POST` 请求中设置请求头 `Authorization: Basic <第3步结果>`（`Basic` 与 Base64 串之间恰好一个半角空格），请求头 `Content-Type: application/x-www-form-urlencoded`，请求体仅含 `grant_type=client_credentials` 与显式 `scope=...`（body 中**不再重复放** `client_id` / `client_secret`，绝不放 URL query）。
+
+**纯合成编码示意（仅用于说明算法格式，不是任何环境的真实凭证）**：假设 `client_id = "cid:demo"`、`client_secret = "sec ret"`：
+- 第 1 步结果：`cid%3Ademo` 与 `sec+ret`（`:` → `%3A`，空格 → `+`）；
+- 第 2 步连接结果：`cid%3Ademo:sec+ret`；
+- 第 3 步 Base64 结果：`Y2lkJTNBZGVtbzpzZWMrcmV0`；
+- 第 4 步完整请求头值：`Authorization: Basic Y2lkJTNBZGVtbzpzZWMrcmV0`。
+- **禁止写法反例**：分别 Base64 后拼接（如 `base64(cid) + ":" + base64(sec)`）将得到错误凭证；直接 `base64("cid:demo:sec ret")` 在值含 `:` 时会产生分隔歧义，均不符合本节规程。
+
+**脱敏红线**：`Authorization: Basic ...` 完整值、`client_secret` 原文以及第 2 步未编码明文的连接串均属于敏感信息，禁止写入应用日志、`api-audit.jsonl`、异常 message/stack trace 上下文、APM tag 或任何 Git 文件；异常日志只记录 HTTP 状态码、`error` 类别（如 `invalid_client`）、`request_id` 与白名单脱敏字段。
 
 > 已被取代的旧描述（不得采用）：候选 v1 §8 的 opaque Token、TTL 900s、skew 60s、RFC 7009 撤销端点、`POST /api/v1/oauth/token`（与 Keycloak 的关系待 `EC-DSB-11` 确认但 Client 标准配置应直连 Keycloak OIDC 端点）；早期简报 B-2 的 `270+30` skew 模型（Q10d 已签 skew=0）；Hydra v2.3 专属 Admin API/私钥清洗细节（`OD-Q3A-03`）不能直接套到 Keycloak Realm Keys（90 天轮换周期与保留窗口公式等治理原则可参照 `OD-Q3A-02`，需补 Keycloak 专属 Runbook）。
 

@@ -4,6 +4,7 @@
 |---|---|
 | 所属工单 | `WO-MORRISHK-SITE-FOUNDATION-04`（WP-A：真实 Ds Bit Provider 接入前置条件收敛工单） |
 | Owner 批准记录 | Owner 本人于 2026-12-25 明确回复：“WO-03 本阶段交付验收通过（OWNER_ACCEPTED，固定提交 c672dbe）。批准 WO-04（WP-A）按默认安排执行，本地提交，暂不 push。” |
+| 后续推送授权与送审记录（两时点并存，不覆盖历史） | 上述初始批准中的“暂不 push”为时点 1 约束；初始提交 `075c17f8622d6dee384fa7fa775ea3487e289462` 形成后，Owner 于同一日明确指示“直接push 送审”（时点 2），该分支已推送至审核仓库远端并送 Reviewer 复核（Reviewer 对固定提交 `075c17f` 结论为 `CHANGES_REQUIRED`，含 F-01/F-02/F-03）。本轮修订在 `075c17f` 之上追加新提交，不改写历史；精确新 HEAD SHA 与推送后 `ls-remote` 核验值由执行方在提交推送后汇报给出 |
 | 本工单交付分支 / 目录 | `review/20261225-morrishk-site-foundation-04-wpa`（基于 `origin/main` = `acab0473d64dd5a4e9eac621625e04de16924584`） / `reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/` |
 | WO-03 固定输入基线 | 审核仓库提交 `c672dbe002a1a215cc0c7c1e12a4b75c47fc6ef2`（分支 `review/20261225-morrishk-site-foundation-03-prep`，Reviewer `PASS_WITH_DISCLOSURE`，Owner 本阶段 `OWNER_ACCEPTED`） |
 | 站点固定基线 | `morrishk-site` `fd25ab5811f9111c24cfd9f7309bcb171f68dbf9`（tree `7135c7b938587b04acd502377651151589339c4b`） |
