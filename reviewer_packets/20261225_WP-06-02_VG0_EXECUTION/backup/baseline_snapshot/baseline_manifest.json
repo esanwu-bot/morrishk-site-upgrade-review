@@ -1,0 +1,35 @@
+{
+  "case_id": "VG0-SYNTHETIC-BASELINE",
+  "created_at_utc": "2026-12-25T00:02:09Z",
+  "file_count": 5,
+  "files": [
+    {
+      "path": "db/baseline.sqlite3",
+      "sha256": "3b8de7778c37e16e08b83797e4b28c3c8b08df6d61e576b4ca1de37573e68822",
+      "size": 57344
+    },
+    {
+      "path": "objects/commits/00000000000000000001.json",
+      "sha256": "4be0fc04d4ce47163f6171793df1cd9b2ddcc2b2bf8516fcbdf670ea0f4fba3e",
+      "size": 435
+    },
+    {
+      "path": "objects/commits/00000000000000000002.json",
+      "sha256": "255715c2906bd68de1b9d62d297028ed2a96417c1b261bb9e3dd89b8f171517d",
+      "size": 442
+    },
+    {
+      "path": "objects/events/00000000000000000001-SYNTH-WP06-BASELINE-EVT-PRE-001.json",
+      "sha256": "1da60f12eca36107306378a376a8aef7278b16d2c6eaa7dacb39abcb0ae94f41",
+      "size": 586
+    },
+    {
+      "path": "objects/events/00000000000000000002-SYNTH-WP06-BASELINE-EVT-TERM-001.json",
+      "sha256": "f9966e8bbe77d01740bf14f5c60746ba32bd011d4592d11e708699d8ffeb8adb",
+      "size": 596
+    }
+  ],
+  "method": "writes-stopped + sqlite3 wal_checkpoint(TRUNCATE) + file-level copy",
+  "snapshot_root": "F:\\DsBit-Validation\\WP-06-02\\backup\\baseline_snapshot",
+  "total_bytes": 59403
+}

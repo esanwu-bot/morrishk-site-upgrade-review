@@ -1,0 +1,51 @@
+{
+  "recorded_at_utc": "2026-12-25T00:02:41Z",
+  "environment_id": "ENV-WP-06-02-LOCAL-01",
+  "execution_account": "pc-20260409skmj\\administrator",
+  "host": "PC-20260409SKMJ",
+  "verify_root": "F:\\DsBit-Validation\\WP-06-02",
+  "recovery_copy_root": "H:\\DsBit-Validation-Recovery\\WP-06-02",
+  "operation_window_start": "2026-12-25 08:00:00",
+  "operation_window_end": "2026-12-25 12:00:00",
+  "timezone": "UTC+8",
+  "owner_response_window": "08:00-12:00 (UTC+8)",
+  "od_4_to_od_8": "OWNER_CONFIRMED",
+  "owner_implementation_authorization": "ISSUED",
+  "documents": [
+    {
+      "name": "WO-WP-06-02-LOCAL-ENV-VALIDATION-01_DRAFT.md",
+      "sha256": "c1610aecd8e1391b8d0bcd0442ffb28ab50d53d6ec26d1e766378defd8714e27",
+      "bytes": 104856
+    },
+    {
+      "name": "WP-06-02_IMPLEMENTATION_READINESS_CHECKLIST_DRAFT.md",
+      "sha256": "9fb4c633774d0fc2c05647d18e8f6fcab66b1064c0d7103042e36581632a57bd",
+      "bytes": 16125
+    },
+    {
+      "name": "WP-06-02_READINESS_ACCEPTANCE_RECORD.md",
+      "sha256": "1936f49d9b597dd5146d9ba1f435d7658f917d0c15720f43e8a0b4bc74c2f226",
+      "bytes": 6108
+    },
+    {
+      "name": "WP-06-02_BACKUP_RECOVERY_PLAN_DRAFT.md",
+      "sha256": "8321c1de5acb703773f59502a954659af9712df27c66db3992d6851a31033466",
+      "bytes": 13932
+    },
+    {
+      "name": "WP-06-02_VG0_ADMISSION_CHECKLIST_DRAFT.md",
+      "sha256": "2a21c9b6c5fbd542a1d7d1caff049347ebb6bf4b72a62c3aca338da8a6e4d017",
+      "bytes": 15431
+    },
+    {
+      "name": "WP-06-02_OWNER_DECISION_RECORD_20261225.md",
+      "sha256": "926ab546e5de3304d7a6294d46feaf3891e6ca6aae78f6f72f77deed0bed81d5",
+      "bytes": 5581
+    },
+    {
+      "name": "WP-06-02_IMPL_AUTH_RECORD_20261224.md",
+      "sha256": "c0ce6a42f2e6f53e4020c32bf306a207f259cae3eff5e407201209e3e676765d",
+      "bytes": 4510
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "FC-06",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "仓库内部异常与输出边界失败的配对失败终态及脱敏保护"
+}

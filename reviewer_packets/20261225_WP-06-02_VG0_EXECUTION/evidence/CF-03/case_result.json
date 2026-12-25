@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "CF-03",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "不同 `leader_id` 租约互斥、到期接管与旧 leader fencing"
+}

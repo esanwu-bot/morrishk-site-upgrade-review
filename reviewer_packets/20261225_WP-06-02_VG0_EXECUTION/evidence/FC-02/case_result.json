@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "FC-02",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "仓库成功读取后 TERMINAL 写失败（不返回 200、不泄露产品数据、遗留 PRE 可恢复闭合）"
+}

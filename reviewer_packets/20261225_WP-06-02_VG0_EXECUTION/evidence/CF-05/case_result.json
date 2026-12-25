@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "CF-05",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "闭合竞争中的幂等重放、`CONFLICT` 记录与异常分支精确核验"
+}

@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "FC-01",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "L1/L2 通过后 PRE 写入失败矩阵（空体 500、零仓库读取、不降级 JSONL）"
+}

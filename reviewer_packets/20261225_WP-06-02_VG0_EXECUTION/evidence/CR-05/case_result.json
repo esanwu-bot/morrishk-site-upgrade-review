@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "CR-05",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "已提交 `PRE` 后请求进程强杀，过期前后两阶段恢复闭合（绝不伪造 `SUCCESS`/`REJECTED`）"
+}

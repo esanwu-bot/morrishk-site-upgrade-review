@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "CR-04",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "Manifest 对象已写入、SQLite 确认前强制终止（同哈希对象幂等确认）"
+}

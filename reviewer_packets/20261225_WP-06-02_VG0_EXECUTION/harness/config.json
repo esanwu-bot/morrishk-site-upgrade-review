@@ -1,0 +1,30 @@
+{
+  "work_package": "WP-06-02",
+  "environment_id": "ENV-WP-06-02-LOCAL-01",
+  "verify_root": "F:\\DsBit-Validation\\WP-06-02",
+  "source_root": "F:\\DsBit-Validation\\WP-06-02\\src-a250c59",
+  "recovery_copy_root": "H:\\DsBit-Validation-Recovery\\WP-06-02",
+  "fixed_commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "database_path": "F:\\DsBit-Validation\\WP-06-02\\data\\db\\baseline.sqlite3",
+  "object_root": "F:\\DsBit-Validation\\WP-06-02\\data\\objects\\baseline",
+  "synthetic_rules": {
+    "document_id_prefix": "SYNTH-WP06-",
+    "caller_prefix": "synth-caller-",
+    "token_prefix": "SYNTH_TOKEN_NEVER_REAL_",
+    "canary_prefix": "CANARY_SECRET_",
+    "request_parameter_names": ["document_id"]
+  },
+  "network": {
+    "external_outbound": false,
+    "loopback_only": true,
+    "proxy": "NO_PROXY=127.0.0.1,localhost"
+  },
+  "databases": {
+    "external_connections_prohibited": true,
+    "forbidden_services": ["postgres.exe:5432", "mysqld.exe:3307"]
+  },
+  "process_guard": {
+    "kill_only_registered_own_pid": true
+  }
+}

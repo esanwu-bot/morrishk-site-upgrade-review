@@ -1,0 +1,22 @@
+{
+  "PYTHONDONTWRITEBYTECODE": "1",
+  "PYTHONPATH": "F:\\DsBit-Validation\\WP-06-02\\src-a250c59;F:\\DsBit-Validation\\WP-06-02\\src-a250c59\\src",
+  "cwd": "F:\\DsBit-Validation\\WP-06-02",
+  "cwd_inside_verify_root": true,
+  "harness_files": [
+    "README.md",
+    "config.json",
+    "vg0_build_synthetic_baseline.py",
+    "vg0_prepare_case_skeleton.py",
+    "vg0_probe_baseline.py",
+    "vg0_restore_read_check.py",
+    "vg0_runtime_context_check.py",
+    "vg0_snapshot.py"
+  ],
+  "icpdf_file": "F:\\DsBit-Validation\\WP-06-02\\src-a250c59\\src\\icpdf\\__init__.py",
+  "icpdf_import_within_source_copy": true,
+  "python_executable": "D:\\Program Files (x86)\\python\\python.exe",
+  "python_version": "3.13.15",
+  "recorded_at_utc": "2026-12-25T00:07:30Z",
+  "verify_root": "F:\\DsBit-Validation\\WP-06-02"
+}

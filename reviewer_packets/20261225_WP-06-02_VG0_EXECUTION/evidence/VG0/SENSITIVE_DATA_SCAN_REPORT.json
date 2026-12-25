@@ -1,0 +1,35 @@
+{
+  "checked_db_raw_sources": 2,
+  "checked_object_files": 4,
+  "files_checked": [
+    "db:events.seq=1",
+    "db:events.seq=2",
+    "object:commits/00000000000000000001.json",
+    "object:commits/00000000000000000002.json",
+    "object:events/00000000000000000001-SYNTH-WP06-BASELINE-EVT-PRE-001.json",
+    "object:events/00000000000000000002-SYNTH-WP06-BASELINE-EVT-TERM-001.json"
+  ],
+  "hit_counts": {
+    "CANARY_SECRET_": 0,
+    "SYNTH_TOKEN_NEVER_REAL_": 0
+  },
+  "hits_zero": true,
+  "recorded_at_utc": "2026-12-25T00:05:00Z",
+  "scope": "VG-0 baseline only (evidence/VG0 not fully scanned for all future cases)",
+  "synthetic_prefix_counts": {
+    "SYNTH-WP06-": 6,
+    "synth-caller-": 2
+  },
+  "tokens_scanned": [
+    "CANARY_SECRET_",
+    "SYNTH_TOKEN_NEVER_REAL_"
+  ],
+  "rule_metadata_occurrences": {
+    "note": "Literal prefix names occur only in rule declarations/titles and in baseline summary metadata; no payload or object value contains them.",
+    "observed_in": [
+      "evidence\\VG0\\TRACEABILITY_MATRIX.csv (TI-06 title)",
+      "logs\\vg0_synthetic_baseline.log (data_prefixes metadata)"
+    ],
+    "payload_hits_zero": true
+  }
+}

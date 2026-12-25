@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "CF-01",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "单机多线程并发提交与同一 PRE 闭合竞争"
+}

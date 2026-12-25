@@ -1,0 +1,748 @@
+{
+  "recorded_at_utc": "2026-12-25T00:04:01Z",
+  "note": "Snapshot of relevant process families observed during VG-0; this is not a complete process table. No pre-existing process was terminated.",
+  "forbidden_services_observed": [
+    [
+      "postgres.exe PID 3700 D:\\Program Files (x86)\\PostgreSQL\\16\\bin\\postgres.exe",
+      "postgres.exe PID 4984 D:\\Program Files (x86)\\PostgreSQL\\16\\bin\\postgres.exe",
+      "postgres.exe PID 5140 D:\\Program Files (x86)\\PostgreSQL\\16\\bin\\postgres.exe",
+      "postgres.exe PID 5364 D:\\Program Files (x86)\\PostgreSQL\\16\\bin\\postgres.exe",
+      "postgres.exe PID 5376 D:\\Program Files (x86)\\PostgreSQL\\16\\bin\\postgres.exe",
+      "postgres.exe PID 5396 D:\\Program Files (x86)\\PostgreSQL\\16\\bin\\postgres.exe"
+    ],
+    [
+      "mysqld.exe PID 4736 D:\\dev\\mysql\\mysql-8.4.13-winx64\\bin\\mysqld.exe",
+      "mysqld.exe PID 5060 D:\\dev\\mysql\\mysql-8.4.13-winx64\\bin\\mysqld.exe"
+    ]
+  ],
+  "processes": [
+    {
+      "name": "MsMpEng.exe",
+      "pid": 17840,
+      "parent_pid": 752,
+      "executable_path": null,
+      "command_line": null,
+      "creation_date": "2026-12-25T00:03:38Z"
+    },
+    {
+      "name": "mysqld.exe",
+      "pid": 4736,
+      "parent_pid": 752,
+      "executable_path": "D:\\dev\\mysql\\mysql-8.4.13-winx64\\bin\\mysqld.exe",
+      "command_line": "D:\\dev\\mysql\\mysql-8.4.13-winx64\\bin\\mysqld.exe --defaults-file=D:\\dev\\mysql\\my.ini MySQL84LTS",
+      "creation_date": "2026-12-24T23:42:00Z"
+    },
+    {
+      "name": "mysqld.exe",
+      "pid": 5060,
+      "parent_pid": 4736,
+      "executable_path": "D:\\dev\\mysql\\mysql-8.4.13-winx64\\bin\\mysqld.exe",
+      "command_line": "D:\\dev\\mysql\\mysql-8.4.13-winx64\\bin\\mysqld.exe --defaults-file=D:\\dev\\mysql\\my.ini MySQL84LTS",
+      "creation_date": "2026-12-24T23:42:02Z"
+    },
+    {
+      "name": "node.exe",
+      "pid": 6188,
+      "parent_pid": 16636,
+      "executable_path": "C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node\\node.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:44:57Z"
+    },
+    {
+      "name": "node.exe",
+      "pid": 11668,
+      "parent_pid": 12676,
+      "executable_path": "C:\\Users\\Administrator\\.workbuddy-ai\\binaries\\node\\versions\\22.23.4-6\\node.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:46:21Z"
+    },
+    {
+      "name": "node.exe",
+      "pid": 12396,
+      "parent_pid": 12676,
+      "executable_path": "C:\\Users\\Administrator\\.workbuddy-ai\\binaries\\node\\versions\\22.23.4-6\\node.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:46:01Z"
+    },
+    {
+      "name": "node.exe",
+      "pid": 13288,
+      "parent_pid": 12676,
+      "executable_path": "C:\\Users\\Administrator\\.workbuddy-ai\\binaries\\node\\versions\\22.23.4-6\\node.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:46:20Z"
+    },
+    {
+      "name": "node.exe",
+      "pid": 14652,
+      "parent_pid": 16472,
+      "executable_path": "C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node\\node.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:44:57Z"
+    },
+    {
+      "name": "node.exe",
+      "pid": 15668,
+      "parent_pid": 8956,
+      "executable_path": "C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node\\node.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:46:11Z"
+    },
+    {
+      "name": "node.exe",
+      "pid": 17000,
+      "parent_pid": 14808,
+      "executable_path": "C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node\\node.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:46:47Z"
+    },
+    {
+      "name": "postgres.exe",
+      "pid": 3700,
+      "parent_pid": 4984,
+      "executable_path": "D:\\Program Files (x86)\\PostgreSQL\\16\\bin\\postgres.exe",
+      "command_line": "\"D:/Program Files (x86)/PostgreSQL/16/bin/postgres.exe\" \"--forkaux\" \"5360\" \"3\"",
+      "creation_date": "2026-12-24T23:42:05Z"
+    },
+    {
+      "name": "postgres.exe",
+      "pid": 4984,
+      "parent_pid": 4116,
+      "executable_path": "D:\\Program Files (x86)\\PostgreSQL\\16\\bin\\postgres.exe",
+      "command_line": "\"D:\\Program Files (x86)\\PostgreSQL\\16\\bin\\postgres.exe\" -D \"D:\\Program Files (x86)\\PostgreSQL\\16\\data\" ",
+      "creation_date": "2026-12-24T23:42:02Z"
+    },
+    {
+      "name": "postgres.exe",
+      "pid": 5140,
+      "parent_pid": 4984,
+      "executable_path": "D:\\Program Files (x86)\\PostgreSQL\\16\\bin\\postgres.exe",
+      "command_line": "\"D:/Program Files (x86)/PostgreSQL/16/bin/postgres.exe\" \"--forkaux\" \"5356\" \"1\"",
+      "creation_date": "2026-12-24T23:42:05Z"
+    },
+    {
+      "name": "postgres.exe",
+      "pid": 5364,
+      "parent_pid": 4984,
+      "executable_path": "D:\\Program Files (x86)\\PostgreSQL\\16\\bin\\postgres.exe",
+      "command_line": "\"D:/Program Files (x86)/PostgreSQL/16/bin/postgres.exe\" \"--forkaux\" \"5316\" \"4\"",
+      "creation_date": "2026-12-24T23:42:06Z"
+    },
+    {
+      "name": "postgres.exe",
+      "pid": 5376,
+      "parent_pid": 4984,
+      "executable_path": "D:\\Program Files (x86)\\PostgreSQL\\16\\bin\\postgres.exe",
+      "command_line": "\"D:/Program Files (x86)/PostgreSQL/16/bin/postgres.exe\" \"--forkavlauncher\" \"5296\"",
+      "creation_date": "2026-12-24T23:42:06Z"
+    },
+    {
+      "name": "postgres.exe",
+      "pid": 5396,
+      "parent_pid": 4984,
+      "executable_path": "D:\\Program Files (x86)\\PostgreSQL\\16\\bin\\postgres.exe",
+      "command_line": "\"D:/Program Files (x86)/PostgreSQL/16/bin/postgres.exe\" \"--forkbgworker=0\" \"5284\"",
+      "creation_date": "2026-12-24T23:42:06Z"
+    },
+    {
+      "name": "pwsh.exe",
+      "pid": 2308,
+      "parent_pid": 14960,
+      "executable_path": "C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\pwsh\\pwsh.exe",
+      "command_line": "\"C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\pwsh\\pwsh.exe\" -NoLogo -NoProfile -ExecutionPolicy Bypass -NonInteractive -File \"C:\\Users\\Administrator\\AppData\\Local\\Doubao\\User Data\\Profile 1\\agent_infra\\to\\lr_6295339cc453304d\\non_interactive_command_22fe5f04-35c0-45cd-bd42-f54202fa1f66.ps1\"",
+      "creation_date": "2026-12-25T00:03:59Z"
+    },
+    {
+      "name": "pythonw.exe",
+      "pid": 5192,
+      "parent_pid": 1628,
+      "executable_path": "D:\\Program Files (x86)\\python\\pythonw.exe",
+      "command_line": "\"D:\\Program Files (x86)\\python\\pythonw.exe\" \"E:\\workspace\\IcPdfParser\\algorithm_lab\\daemon.py\"",
+      "creation_date": "2026-12-24T23:42:33Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 952,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:57Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 992,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:42:03Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1000,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:57Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1032,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:57Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1124,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:57Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1152,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:57Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1200,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:57Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1216,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:43:01Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1240,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:57Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1280,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:57Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1308,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:42:33Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1316,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:57Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1512,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:57Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1564,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:57Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1628,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:57Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1664,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:57Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1716,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1724,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1732,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1808,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1856,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1896,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1980,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1988,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 1996,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 2080,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 2232,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 2280,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 2364,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 2392,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 2500,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 2640,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 2712,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 2800,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 2840,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 2852,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 2864,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 3032,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:58Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 3100,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:59Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 3108,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:59Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 3116,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:59Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 3240,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:59Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 3288,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:59Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 3368,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:59Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 3416,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:59Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 3452,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:59Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 3668,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:59Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 3744,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:59Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 3752,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:59Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 3760,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:59Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 3768,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:59Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 3784,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\SysWOW64\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:59Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 3916,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:42:33Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 4052,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:59Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 4072,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:41:59Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 5948,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:42:33Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 5992,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:42:33Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 6132,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:42:33Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 6404,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:42:34Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 6580,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:42:34Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 6780,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:42:37Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 6836,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:42:41Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 6864,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:42:35Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 7332,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-25T00:02:54Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 7372,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:42:38Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 8224,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:43:00Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 8316,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:42:44Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 8596,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:43:00Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 8936,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\system32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:42:55Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 14344,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:44:03Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 15116,
+      "parent_pid": 752,
+      "executable_path": null,
+      "command_line": null,
+      "creation_date": "2026-12-24T23:44:03Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 16412,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-24T23:47:35Z"
+    },
+    {
+      "name": "svchost.exe",
+      "pid": 18936,
+      "parent_pid": 752,
+      "executable_path": "C:\\Windows\\System32\\svchost.exe",
+      "command_line": null,
+      "creation_date": "2026-12-25T00:02:23Z"
+    }
+  ]
+}

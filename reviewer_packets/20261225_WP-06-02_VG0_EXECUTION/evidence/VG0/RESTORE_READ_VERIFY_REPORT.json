@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "purpose": "VG0-19 readability check from the H: recovery copy via a disposable local copy; not a 27-case restore execution.",
+  "recorded_at_utc": "2026-12-25T00:05:46Z",
+  "report": {
+    "closure_count": 1,
+    "closure_integrity_errors": [],
+    "commit_seq": 2,
+    "conflict_count": 0,
+    "control_abort_count": 0,
+    "dangling_pre": [],
+    "event_count": 2,
+    "head_hash": "255715c2906bd68de1b9d62d297028ed2a96417c1b261bb9e3dd89b8f171517d",
+    "high_water_mark": 2,
+    "manifest_integrity_errors": [],
+    "object_integrity_errors": [],
+    "ok": true,
+    "pre_count": 1,
+    "recovery_closure_count": 0,
+    "retention_days": 180,
+    "retention_until_records": [
+      [
+        1,
+        "2027-06-23T00:01:43.512273Z"
+      ],
+      [
+        2,
+        "2027-06-23T00:01:43.955117Z"
+      ]
+    ],
+    "sequence_gaps": [],
+    "terminal_count": 1
+  },
+  "source_snapshot": "H:\\DsBit-Validation-Recovery\\WP-06-02\\baseline_snapshot",
+  "temporary_readback_root": "F:\\DsBit-Validation\\WP-06-02\\temp\\vg0_readback_check"
+}

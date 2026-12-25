@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "CR-02",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "事件对象写入完成后、T1 提交前强制终止（孤儿对象与 `CONTROL_ABORT` 共存）"
+}

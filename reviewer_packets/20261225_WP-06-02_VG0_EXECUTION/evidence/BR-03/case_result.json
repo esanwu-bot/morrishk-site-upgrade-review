@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "BR-03",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "跨时间点错配恢复（DB 与对象目录非同一时点配对）检测与拒绝读取"
+}

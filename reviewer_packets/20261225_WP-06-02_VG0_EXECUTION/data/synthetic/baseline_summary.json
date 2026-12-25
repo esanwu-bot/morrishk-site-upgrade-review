@@ -1,0 +1,55 @@
+{
+  "case_id": "VG0-SYNTHETIC-BASELINE",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "created_at_utc": "2026-12-25T00:01:44Z",
+  "data_prefixes": {
+    "caller": "synth-caller-",
+    "canary": "CANARY_SECRET_",
+    "document_id": "SYNTH-WP06-",
+    "token": "SYNTH_TOKEN_NEVER_REAL_"
+  },
+  "db_path": "F:\\DsBit-Validation\\WP-06-02\\data\\db\\baseline.sqlite3",
+  "object_root": "F:\\DsBit-Validation\\WP-06-02\\data\\objects\\baseline",
+  "pre_object_key": "events/00000000000000000001-SYNTH-WP06-BASELINE-EVT-PRE-001.json",
+  "pre_object_sha256": "1da60f12eca36107306378a376a8aef7278b16d2c6eaa7dacb39abcb0ae94f41",
+  "pre_seq": 1,
+  "report": {
+    "closure_count": 1,
+    "closure_integrity_errors": [],
+    "commit_seq": 2,
+    "conflict_count": 0,
+    "control_abort_count": 0,
+    "dangling_pre": [],
+    "event_count": 2,
+    "head_hash": "255715c2906bd68de1b9d62d297028ed2a96417c1b261bb9e3dd89b8f171517d",
+    "high_water_mark": 2,
+    "manifest_integrity_errors": [],
+    "object_integrity_errors": [],
+    "ok": true,
+    "pre_count": 1,
+    "recovery_closure_count": 0,
+    "retention_days": 180,
+    "retention_until_records": [
+      [
+        1,
+        "2027-06-23T00:01:43.512273Z"
+      ],
+      [
+        2,
+        "2027-06-23T00:01:43.955117Z"
+      ]
+    ],
+    "sequence_gaps": [],
+    "terminal_count": 1
+  },
+  "terminal_object_key": "events/00000000000000000002-SYNTH-WP06-BASELINE-EVT-TERM-001.json",
+  "terminal_object_sha256": "f9966e8bbe77d01740bf14f5c60746ba32bd011d4592d11e708699d8ffeb8adb",
+  "terminal_seq": 2,
+  "wal_checkpoint": [
+    [
+      0,
+      0,
+      0
+    ]
+  ]
+}

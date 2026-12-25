@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "TI-02",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "SQLite `event_json`、`payload_hash` 篡改与整行删除"
+}

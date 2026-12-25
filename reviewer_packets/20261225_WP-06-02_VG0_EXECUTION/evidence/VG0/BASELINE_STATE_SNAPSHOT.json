@@ -1,0 +1,63 @@
+{
+  "acc_state": {
+    "commit_seq": 2,
+    "fencing_token": 1,
+    "head_hash": "255715c2906bd68de1b9d62d297028ed2a96417c1b261bb9e3dd89b8f171517d",
+    "high_water_mark": 2,
+    "leader_id": "synth-leader-baseline",
+    "lease_expires_at": 1798157203.9551165,
+    "open_intent_id": null,
+    "singleton": 1
+  },
+  "closures": [
+    {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": "NORMAL_TERMINAL",
+      "commit_seq": 2,
+      "content_hash": "2f2eb29327fb8c1254f2b8a8a43f17bdf386d86423f4571373ab80972e13f07a",
+      "created_at": "2026-12-25T00:01:43.955117Z",
+      "effective_event_seq": 2,
+      "idempotency_key": "SYNTH-WP06-BASELINE-TERM-001",
+      "original_pre_seq": 1,
+      "reason": "ok",
+      "recovery_event_id": null,
+      "terminal_event_id": "SYNTH-WP06-BASELINE-EVT-TERM-001",
+      "terminal_status": "SUCCESS"
+    }
+  ],
+  "db_path": "F:\\DsBit-Validation\\WP-06-02\\data\\db\\baseline.sqlite3",
+  "event_type_counts": {
+    "PRE": 1,
+    "TERMINAL": 1
+  },
+  "events": [
+    {
+      "event_id": "SYNTH-WP06-BASELINE-EVT-PRE-001",
+      "event_type": "PRE",
+      "seq": 1
+    },
+    {
+      "event_id": "SYNTH-WP06-BASELINE-EVT-TERM-001",
+      "event_type": "TERMINAL",
+      "seq": 2
+    }
+  ],
+  "object_root": "F:\\DsBit-Validation\\WP-06-02\\data\\objects\\baseline",
+  "open_intent_count": 0,
+  "pending_manifest": [
+    {
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:01:43.512273Z",
+      "manifest_sha256": "4be0fc04d4ce47163f6171793df1cd9b2ddcc2b2bf8516fcbdf670ea0f4fba3e",
+      "state": "VERIFIED"
+    },
+    {
+      "commit_seq": 2,
+      "created_at": "2026-12-25T00:01:43.955117Z",
+      "manifest_sha256": "255715c2906bd68de1b9d62d297028ed2a96417c1b261bb9e3dd89b8f171517d",
+      "state": "VERIFIED"
+    }
+  ],
+  "recorded_at_utc": "2026-12-25T00:05:00Z"
+}

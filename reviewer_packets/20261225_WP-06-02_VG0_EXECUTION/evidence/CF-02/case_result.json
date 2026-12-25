@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "CF-02",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "单机多进程共享本地 SQLite 与对象目录的跨进程并发（同 `leader_id`）"
+}
