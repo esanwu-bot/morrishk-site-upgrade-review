@@ -23,7 +23,7 @@
 
 依据 RFC 6749 §2.3.1 与 Appendix B，TokenProvider 构造客户端认证头时**必须严格按以下顺序**执行，不得跳步或调换顺序：
 
-1. **分别编码两个原始值**：分别对原始 `client_id` 字符串和原始 `client_secret` 字符串按 `application/x-www-form-urlencoded` 算法编码（先按 UTF-8 转为字节序列；非 unreserved 字节做 `%XX` 百分号编码，空格按标准表单编码为 `+` 或按 RFC 6749 App. B 允许的 `%20`——同一实现库内固定一种形式，并在 T2 用固定测试向量核验）。**此时不要 Base64**。
+1. **分别编码两个原始值**：分别对原始 `client_id` 字符串和原始 `client_secret` 字符串严格按 **RFC 6749 Appendix B 的 HTML 4.0 `application/x-www-form-urlencoded` 表单编码规则**处理（先按 UTF-8 转为字节序列；**空格统一编码为 `+`**，不使用 `%20` 替代写法；其余需转义字节按 `%XX` 大写十六进制百分号编码，例如冒号 `:` 编码为 `%3A`；编码规则以 RFC 6749 Appendix B 为准，并用下方固定测试向量在 T2 核验解码一致）。**此时不要 Base64**。
 2. **用冒号连接两个编码后的值**：将 `encoded_client_id` + 单个半角冒号 `:`（ASCII `0x3A`，本身不再编码）+ `encoded_secret` 拼接成一个字符串。必须先编码再拼接的原因：原始 `client_id` 或 `client_secret` 中若本身含有冒号 `:`，已在第 1 步被编码为 `%3A`，因此这里拼接用的裸冒号是唯一的分隔符，不会与值内字符混淆。
 3. **对整个连接字符串做一次 Base64 编码**：对第 2 步得到的完整 ASCII 字符串的字节序列做**标准 Base64**（RFC 4648 §4，标准字母表 `+/`、保留 `=` padding；**不是** URL-safe Base64，更**不是**把 `client_id` 和 `client_secret` 各自分别 Base64 后再拼）。
 4. **放入 HTTP Basic Authorization 头发送**：在发往 Token Endpoint 的 `POST` 请求中设置请求头 `Authorization: Basic <第3步结果>`（`Basic` 与 Base64 串之间恰好一个半角空格），请求头 `Content-Type: application/x-www-form-urlencoded`，请求体仅含 `grant_type=client_credentials` 与显式 `scope=...`（body 中**不再重复放** `client_id` / `client_secret`，绝不放 URL query）。
