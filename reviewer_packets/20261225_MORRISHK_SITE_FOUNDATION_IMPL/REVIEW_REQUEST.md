@@ -45,7 +45,8 @@ E:\workspace\.scratch\morrishk-site-foundation-impl-review-packet\20261225_MORRI
 - `REVIEW_REQUEST.md`（本文件）
 - `DIFF_SUMMARY.md`（提交链、本轮 `5f2e4fd..12f1085` 与基线..目标差异统计、完整文件清单、目标提交内 SHA256 核验与 bundle 克隆验证输出）
 - `EVIDENCE/`（`codecept-mockapi.log`、4 份最新 E2E 日志、构建日志、12 张响应式截图副本）
-- `SHA256SUMS.txt`（审核包自身文件清单，含新 bundle 名称）
+- `SOURCE_REVIEW/`（**新增，供逐文件源码复核**：`5f2e4fd..12f1085` 的 32 个变更文件按原路径保存的固定提交 tree 原文副本，另含 `MANIFEST.md` 与 `SHA256SUMS.txt`；详见 §2.4）
+- `SHA256SUMS.txt`（审核包自身文件清单，55 项，含完整 bundle 与 `SOURCE_REVIEW/` 全部文件）
 - `morrishk-site-foundation-01-12f1085-full.bundle`（**完整仓库 bundle**：含目标分支 `feat/20261225-morrishk-site-foundation-01` 完整历史、基线 `ca9a5615…` 及全部祖先、`4f5d3ca6…`、`5f2e4fd…`、目标 `12f1085…`，无 prerequisite，可离线独立克隆复核）
 
 > 旧增量包与上一轮 `morrishk-site-foundation-01-5f2e4fd-full.bundle` 已从审核包移除，替换为新的完整 bundle。审核资料按 Owner 指示通过 `E:\workspace\独立站\morrishk-site-upgrade-review` 推送到审核分支；实施仓库本身未 push、未合并 `main`。
@@ -68,6 +69,32 @@ sha256sum -c docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/SHA256SUMS.txt
 # 112/112 OK
 git fsck --full               # 无错误
 ```
+
+### 2.4 普通文本源码审查包（`SOURCE_REVIEW/`，按固定提交 tree 提取）
+
+为便于直接逐文件复核 F-01/F-02/F-03 实现，审核包新增：
+
+```text
+reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_IMPL/SOURCE_REVIEW/
+```
+
+- 内容：`5f2e4fd…..12f1085…` 差异内 **32 个文件**（M 24 / A 8）的完整文本内容，按实施仓库原路径保存（如 `SOURCE_REVIEW/service/products/ProductMapper.php`、`SOURCE_REVIEW/service/products/ProductViewService.php`、`SOURCE_REVIEW/tests/mockapi/SingleFlightAndLockTest.php`）；另含 `MANIFEST.md`（目标 commit / tree / 父提交、逐文件状态、Git blob SHA-1、SHA-256、字节数）与 `SHA256SUMS.txt`（32 项，`sha256sum -c` 格式）。
+- **来源固定为提交对象，不是工作区拷贝**：全部文件由 `git cat-file blob 12f1085…:<path>` 直接读取目标提交树中的 blob 生成，不读取工作区、不经过 smudge/eol 过滤器，内容即提交树 canonical LF 字节。
+- 对应性校验（执行方已做，Reviewer 可独立复算）：
+  - 逐文件 `git hash-object SOURCE_REVIEW/<path>` 与 `git rev-parse 12f1085…:<path>`（该路径在目标 tree 中的 blob 对象 ID）相等：**32/32 PASS**；
+  - `sha256sum -c` 在 `SOURCE_REVIEW/` 内：**32/32 OK**；
+  - `MANIFEST.md` 记录目标 commit `12f1085821125a3d1e3d65168be04bc1f2ab106d`、tree `68d0bae13637e360974dafdab23108edae07aa6d`、父提交 `5f2e4fd9482e5052c72bd66d7af131db246a2246` 及每文件 blob SHA-1 / SHA-256。
+- 复核命令：
+  ```bash
+  cd <审核分支>/reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_IMPL/SOURCE_REVIEW
+  sha256sum -c SHA256SUMS.txt     # 32/32 OK
+  # 对照目标 tree（在只读审核工作目录或 bundle 克隆中执行）：
+  git rev-parse 12f1085821125a3d1e3d65168be04bc1f2ab106d^{tree}   # 68d0bae13637e360974dafdab23108edae07aa6d
+  git rev-parse 12f1085821125a3d1e3d65168be04bc1f2ab106d:service/products/ProductMapper.php
+  # 输出应与 MANIFEST.md 中该路径的 Git blob SHA-1 一致
+  ```
+- 审核包 `SHA256SUMS.txt` 已同步更新为 **55 项**（含 `SOURCE_REVIEW/` 的 34 个文件：32 个源码/文档/证据 + `MANIFEST.md` + `SOURCE_REVIEW/SHA256SUMS.txt`）；在审核包目录执行 `sha256sum -c SHA256SUMS.txt` 预期 **55/55 OK**。
+- 本补充仅追加审核资料（新增 `SOURCE_REVIEW/` 并更新 `REVIEW_REQUEST.md`、`SHA256SUMS.txt`），**不改动**实施提交 `12f1085…`、bundle 内容与既有证据日志。
 
 ## 3. 上一轮 findings 修正说明（F-01 / F-02 / F-03）
 
@@ -147,6 +174,7 @@ git fsck --full               # 无错误
 ### 重点 5：测试证据与固定提交的对应性
 
 - 审核包 `DIFF_SUMMARY.md` 记录目标 commit、tree、`5f2e4fd..12f1085` 差异统计、完整文件清单、SHA256 核验与 bundle 克隆验证输出。
+- 逐文件源码审查包 `SOURCE_REVIEW/`（§2.4）：32 个变更文件按固定提交 tree 原路径保存的普通文本副本，附目标 commit / tree 与逐文件 Git blob SHA-1 / SHA-256，可直接逐文件复核 F-01/F-02/F-03，无需解包 bundle。
 - 建议 Reviewer 自行复算（不依赖执行方报告）：
   ```bash
   cd E:/workspace/.scratch/morrishk-site-foundation-impl-review
