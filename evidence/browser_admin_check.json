@@ -1,0 +1,20 @@
+{
+  "base_url": "http://127.0.0.1:8081",
+  "checks": {
+    "KC-02": {
+      "http_status": 200,
+      "url_after_navigation": "http://127.0.0.1:8081/realms/master/protocol/openid-connect/auth?client_id=security-admin-console&redirect_uri=http%3A%2F%2F127.0.0.1%3A8081%2Fadmin%2Fmaster%2Fconsole%2F&state=e5a8009e-5074-4cd9-8b88-31d49864af65&response_mode=query&response_type=code&scope=openid&nonce=9100bac0-71de-4d23-b163-067d1f65d92f&code_challenge=JtBemQk53jAsPpwvfuothbOENLuRv5x2F7n1ABVw3aI&code_challenge_method=S256",
+      "title": "Sign in to Keycloak",
+      "body_has_keycloak": true,
+      "screenshot": "evidence/KC-02_admin_login_page.png"
+    },
+    "KC-03": {
+      "url_after_login": "http://127.0.0.1:8081/admin/master/console/",
+      "title": "Keycloak Administration Console",
+      "logged_in": true,
+      "body_excerpt": "DsBit Local Admin Keycloak Current realm Manage realms Manage Clients Client scopes Realm roles Users Groups Sessions Events Configure Realm settings Authentication Identity providers User federation Workflows master realm Welcome Server info Provider info Welcome to Keycloak Keycloak provides user federation, strong authentication, user management, fine-grained authorization, and more. Add authentication to applications and secure services with minimum effort. No need to deal with storing users",
+      "screenshot": "evidence/KC-03_admin_console_logged_in.png"
+    }
+  },
+  "ok": true
+}

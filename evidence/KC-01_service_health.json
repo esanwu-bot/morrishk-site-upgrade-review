@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "details": {
+    "health_ready_status": 200,
+    "health_ready_body": {
+      "status": "UP",
+      "checks": [
+        {
+          "name": "Graceful Shutdown",
+          "status": "UP"
+        },
+        {
+          "name": "Keycloak Initialized",
+          "status": "UP"
+        }
+      ]
+    },
+    "health_live_status": 200,
+    "health_live_body": {
+      "status": "UP",
+      "checks": []
+    },
+    "keycloak_version_file": "Keycloak - Version 26.8.4",
+    "base_url": "http://127.0.0.1:8081",
+    "listener_expected": "127.0.0.1:8081"
+  }
+}

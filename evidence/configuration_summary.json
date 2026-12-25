@@ -1,0 +1,65 @@
+{
+  "base_url": "http://127.0.0.1:8081",
+  "realm": "dsbit-business-api",
+  "realm_settings": {
+    "enabled": true,
+    "ssl_required": "none (local loopback only; not for production)",
+    "access_token_lifespan_seconds": 270,
+    "client_access_token_lifespan_seconds": 270,
+    "registration_allowed": false
+  },
+  "client": {
+    "client_id": "dsbit-local-synthetic-client",
+    "uuid": "6af62f09-dfbf-4e66-8381-a9ffce140196",
+    "enabled": true,
+    "public_client": false,
+    "service_accounts_enabled": true,
+    "standard_flow_enabled": false,
+    "direct_access_grants_enabled": false,
+    "full_scope_allowed": false,
+    "secret_location": "F:\\DsBit-Keycloak\\secrets\\local-secrets.env (outside repository; secret not recorded here)"
+  },
+  "client_scopes": {
+    "product.read": {
+      "id": "e23f7422-befe-4de4-afb5-f2f968f742f3",
+      "optional": true
+    },
+    "evidence.read": {
+      "id": "3952b43b-13b1-42c6-b8a6-28b402d9e0ec",
+      "optional": true
+    }
+  },
+  "default_client_scopes_on_client": [],
+  "optional_client_scopes_on_client": [
+    "product.read",
+    "address",
+    "phone",
+    "offline_access",
+    "organization",
+    "microprofile-jwt",
+    "evidence.read"
+  ],
+  "protocol_mapper": {
+    "name": "dsbit-audience",
+    "protocol": "openid-connect",
+    "protocolMapper": "oidc-hardcoded-claim-mapper",
+    "consentRequired": false,
+    "config": {
+      "claim.name": "aud",
+      "claim.value": "dsbit-business-api",
+      "jsonType.label": "String",
+      "id.token.claim": "false",
+      "access.token.claim": "true",
+      "userinfo.token.claim": "false",
+      "introspection.token.claim": "true",
+      "lightweight.access.token.claim": "true"
+    }
+  },
+  "service_account_user": {
+    "id": "1b65c395-0e94-4d26-916e-a97b3341080f",
+    "username": "service-account-dsbit-local-synthetic-client"
+  },
+  "issuer": "http://127.0.0.1:8081/realms/dsbit-business-api",
+  "token_endpoint": "http://127.0.0.1:8081/realms/dsbit-business-api/protocol/openid-connect/token",
+  "jwks_uri": "http://127.0.0.1:8081/realms/dsbit-business-api/protocol/openid-connect/certs"
+}

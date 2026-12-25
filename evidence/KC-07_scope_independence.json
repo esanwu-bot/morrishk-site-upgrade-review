@@ -1,0 +1,10 @@
+{
+  "evidence_only_status": 200,
+  "evidence_only_scope": "evidence.read",
+  "evidence_only_has_product": false,
+  "both_status": 200,
+  "both_scope": "evidence.read product.read",
+  "both_has_product": true,
+  "both_has_evidence": true,
+  "ok": true
+}

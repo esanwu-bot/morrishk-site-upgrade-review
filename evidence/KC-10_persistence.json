@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "details": {
+    "stop_exit": 0,
+    "start_exit": 0,
+    "health_ready_after_restart": true,
+    "realm_persisted": true,
+    "client_persisted": true,
+    "scopes_persisted": true,
+    "token_after_restart_status": 200,
+    "start_output": "Keycloak HTTP ready at http://127.0.0.1:8081\nHealth ready endpoint: http://127.0.0.1:8081/health/ready\njava_pid=95196\nlauncher_pid=95204",
+    "start_error": ""
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "details": {
+    "discovery_status": 200,
+    "issuer": "http://127.0.0.1:8081/realms/dsbit-business-api",
+    "token_endpoint": "http://127.0.0.1:8081/realms/dsbit-business-api/protocol/openid-connect/token",
+    "jwks_uri": "http://127.0.0.1:8081/realms/dsbit-business-api/protocol/openid-connect/certs",
+    "jwks_status": 200,
+    "key_count": 2,
+    "kid_from_token": "SUSQVzz8A2LJZw8PCxoPhB8N7nlP1ZpovuWGt11EVlA",
+    "matching_kid": "SUSQVzz8A2LJZw8PCxoPhB8N7nlP1ZpovuWGt11EVlA",
+    "matching_key_type": "RSA",
+    "matching_alg": "RS256",
+    "private_fields_present": [],
+    "signature_valid": true,
+    "signature_error": null
+  }
+}

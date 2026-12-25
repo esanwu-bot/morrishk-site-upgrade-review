@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "details": {
+    "header": {
+      "alg": "RS256",
+      "typ": "JWT",
+      "kid": "SUSQVzz8A2LJZw8PCxoPhB8N7nlP1ZpovuWGt11EVlA"
+    },
+    "claims": {
+      "iss": "http://127.0.0.1:8081/realms/dsbit-business-api",
+      "aud": "dsbit-business-api",
+      "sub": "1b65c395-0e94-4d26-916e-a97b3341080f",
+      "azp": "dsbit-local-synthetic-client",
+      "scope": "product.read",
+      "iat": 1798175483,
+      "exp": 1798175753,
+      "jti": "trrtcc:0e9153c3-87f2-3191-8b88-248327df091e",
+      "typ": "Bearer"
+    },
+    "claim_keys": [
+      "aud",
+      "azp",
+      "clientAddress",
+      "clientHost",
+      "client_id",
+      "exp",
+      "iat",
+      "iss",
+      "jti",
+      "scope",
+      "sub",
+      "typ"
+    ],
+    "alg_rs256": true,
+    "kid_present": true,
+    "iss_exact": true,
+    "aud_value": "dsbit-business-api",
+    "aud_exact_string": true,
+    "scope_exact_product_read": true,
+    "scope_does_not_include_evidence": true,
+    "exp_minus_iat": 270,
+    "iat_exp_ttl_270": true
+  }
+}

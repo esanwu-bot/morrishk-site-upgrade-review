@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "details": {
+    "realm": "dsbit-business-api",
+    "enabled": true,
+    "sslRequired": "none",
+    "accessTokenLifespan": 270,
+    "registrationAllowed": false,
+    "bruteForceProtected": true
+  }
+}

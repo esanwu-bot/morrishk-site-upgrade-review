@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "details": {
+    "files_scanned": 41,
+    "repo_files": 37,
+    "log_files": 4,
+    "secret_value_hits": [],
+    "assignment_pattern_hits": [],
+    "private_key_pem_hits": [],
+    "secrets_file_location": "F:\\DsBit-Keycloak\\secrets\\local-secrets.env",
+    "secrets_file_outside_repo": true,
+    "secrets_file_acl_restricted": true,
+    "secrets_file_acl_entries": [
+      "\\DsBit-Keycloak\\secrets\\local-secrets.env NT AUTHORITY\\SYSTEM",
+      "PC-20260409SKMJ\\Administrator"
+    ],
+    "ok": true
+  }
+}

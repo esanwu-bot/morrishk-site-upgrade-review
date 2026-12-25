@@ -1,0 +1,356 @@
+{
+  "generated_at": "2026-12-25T05:13:03.856053+00:00",
+  "work_order": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01",
+  "realm": "dsbit-business-api",
+  "issuer": "http://127.0.0.1:8081/realms/dsbit-business-api",
+  "client_id": "dsbit-local-synthetic-client",
+  "results": {
+    "KC-01": {
+      "status": "PASS",
+      "details": {
+        "health_ready_status": 200,
+        "health_ready_body": {
+          "status": "UP",
+          "checks": [
+            {
+              "name": "Graceful Shutdown",
+              "status": "UP"
+            },
+            {
+              "name": "Keycloak Initialized",
+              "status": "UP"
+            }
+          ]
+        },
+        "health_live_status": 200,
+        "health_live_body": {
+          "status": "UP",
+          "checks": []
+        },
+        "keycloak_version_file": "Keycloak - Version 26.8.4",
+        "base_url": "http://127.0.0.1:8081",
+        "listener_expected": "127.0.0.1:8081"
+      }
+    },
+    "KC-02": {
+      "status": "PASS",
+      "details": {
+        "http_status": 200,
+        "url_after_navigation": "http://127.0.0.1:8081/realms/master/protocol/openid-connect/auth?client_id=security-admin-console&redirect_uri=http%3A%2F%2F127.0.0.1%3A8081%2Fadmin%2Fmaster%2Fconsole%2F&state=e5a8009e-5074-4cd9-8b88-31d49864af65&response_mode=query&response_type=code&scope=openid&nonce=9100bac0-71de-4d23-b163-067d1f65d92f&code_challenge=JtBemQk53jAsPpwvfuothbOENLuRv5x2F7n1ABVw3aI&code_challenge_method=S256",
+        "title": "Sign in to Keycloak",
+        "body_has_keycloak": true,
+        "screenshot": "evidence/KC-02_admin_login_page.png"
+      }
+    },
+    "KC-03": {
+      "status": "PASS",
+      "details": {
+        "url_after_login": "http://127.0.0.1:8081/admin/master/console/",
+        "title": "Keycloak Administration Console",
+        "logged_in": true,
+        "body_excerpt": "DsBit Local Admin Keycloak Current realm Manage realms Manage Clients Client scopes Realm roles Users Groups Sessions Events Configure Realm settings Authentication Identity providers User federation Workflows master realm Welcome Server info Provider info Welcome to Keycloak Keycloak provides user federation, strong authentication, user management, fine-grained authorization, and more. Add authentication to applications and secure services with minimum effort. No need to deal with storing users",
+        "screenshot": "evidence/KC-03_admin_console_logged_in.png",
+        "admin_api_password_grant": true,
+        "admin_username_used": "dsbit_local_admin"
+      }
+    },
+    "KC-04": {
+      "status": "PASS",
+      "details": {
+        "realm": "dsbit-business-api",
+        "enabled": true,
+        "sslRequired": "none",
+        "accessTokenLifespan": 270,
+        "registrationAllowed": false,
+        "bruteForceProtected": true
+      }
+    },
+    "KC-05": {
+      "status": "PASS",
+      "details": {
+        "client_id": "dsbit-local-synthetic-client",
+        "client_uuid": "6af62f09-dfbf-4e66-8381-a9ffce140196",
+        "temporary_client_created": true,
+        "temporary_client_create_http": 201,
+        "temporary_client_id": "dsbit-local-create-check-1798175482",
+        "temporary_client_found": true,
+        "temporary_client_deleted_http": 204,
+        "temporary_client_absent_after_delete": true,
+        "enabled_before": true,
+        "serviceAccountsEnabled": true,
+        "publicClient": false,
+        "disable_http": 204,
+        "enabled_after_disable": false,
+        "enable_http": 204,
+        "enabled_after_reenable": true
+      }
+    },
+    "KC-06": {
+      "status": "PASS",
+      "details": {
+        "http_status": 200,
+        "token_type": "Bearer",
+        "expires_in": 270,
+        "scope_echo": "product.read",
+        "has_access_token": true,
+        "token_is_jwt_3_segments": true
+      }
+    },
+    "KC-07": {
+      "status": "PASS",
+      "details": {
+        "header": {
+          "alg": "RS256",
+          "typ": "JWT",
+          "kid": "SUSQVzz8A2LJZw8PCxoPhB8N7nlP1ZpovuWGt11EVlA"
+        },
+        "claims": {
+          "iss": "http://127.0.0.1:8081/realms/dsbit-business-api",
+          "aud": "dsbit-business-api",
+          "sub": "1b65c395-0e94-4d26-916e-a97b3341080f",
+          "azp": "dsbit-local-synthetic-client",
+          "scope": "product.read",
+          "iat": 1798175483,
+          "exp": 1798175753,
+          "jti": "trrtcc:0e9153c3-87f2-3191-8b88-248327df091e",
+          "typ": "Bearer"
+        },
+        "claim_keys": [
+          "aud",
+          "azp",
+          "clientAddress",
+          "clientHost",
+          "client_id",
+          "exp",
+          "iat",
+          "iss",
+          "jti",
+          "scope",
+          "sub",
+          "typ"
+        ],
+        "alg_rs256": true,
+        "kid_present": true,
+        "iss_exact": true,
+        "aud_value": "dsbit-business-api",
+        "aud_exact_string": true,
+        "scope_exact_product_read": true,
+        "scope_does_not_include_evidence": true,
+        "exp_minus_iat": 270,
+        "iat_exp_ttl_270": true
+      }
+    },
+    "KC-08": {
+      "status": "PASS",
+      "details": {
+        "discovery_status": 200,
+        "issuer": "http://127.0.0.1:8081/realms/dsbit-business-api",
+        "token_endpoint": "http://127.0.0.1:8081/realms/dsbit-business-api/protocol/openid-connect/token",
+        "jwks_uri": "http://127.0.0.1:8081/realms/dsbit-business-api/protocol/openid-connect/certs",
+        "jwks_status": 200,
+        "key_count": 2,
+        "kid_from_token": "SUSQVzz8A2LJZw8PCxoPhB8N7nlP1ZpovuWGt11EVlA",
+        "matching_kid": "SUSQVzz8A2LJZw8PCxoPhB8N7nlP1ZpovuWGt11EVlA",
+        "matching_key_type": "RSA",
+        "matching_alg": "RS256",
+        "private_fields_present": [],
+        "signature_valid": true,
+        "signature_error": null
+      }
+    },
+    "KC-09": {
+      "status": "PASS",
+      "details": {
+        "old_secret_before_rotation_status": 200,
+        "rotation_http": 200,
+        "new_secret_length": 86,
+        "secret_file_updated": true,
+        "old_secret_after_rotation_status": 401,
+        "old_secret_after_rotation_error": "unauthorized_client",
+        "new_secret_status": 200,
+        "disable_http": 204,
+        "disabled_token_status": 401,
+        "disabled_token_error": "invalid_client",
+        "enable_http": 204,
+        "reenabled_token_status": 200,
+        "pass": true
+      }
+    },
+    "KC-10": {
+      "status": "PASS",
+      "details": {
+        "stop_exit": 0,
+        "start_exit": 0,
+        "health_ready_after_restart": true,
+        "realm_persisted": true,
+        "client_persisted": true,
+        "scopes_persisted": true,
+        "token_after_restart_status": 200,
+        "start_output": "Keycloak HTTP ready at http://127.0.0.1:8081\nHealth ready endpoint: http://127.0.0.1:8081/health/ready\njava_pid=95196\nlauncher_pid=95204",
+        "start_error": ""
+      }
+    },
+    "KC-11": {
+      "status": "PASS",
+      "details": {
+        "listen_lines_8081": [
+          "TCP    127.0.0.1:8081         0.0.0.0:0              LISTENING       95196",
+          "TCP    127.0.0.1:8081         127.0.0.1:59110        TIME_WAIT       0",
+          "TCP    127.0.0.1:8081         127.0.0.1:59290        FIN_WAIT_2      87580",
+          "TCP    127.0.0.1:8081         127.0.0.1:59291        FIN_WAIT_2      87580",
+          "TCP    127.0.0.1:8081         127.0.0.1:59323        FIN_WAIT_2      87580",
+          "TCP    127.0.0.1:8081         127.0.0.1:59333        FIN_WAIT_2      87580",
+          "TCP    127.0.0.1:8081         127.0.0.1:59334        FIN_WAIT_2      87580",
+          "TCP    127.0.0.1:8081         127.0.0.1:59335        FIN_WAIT_2      87580",
+          "TCP    127.0.0.1:8081         127.0.0.1:59336        FIN_WAIT_2      87580",
+          "TCP    127.0.0.1:8081         127.0.0.1:59337        FIN_WAIT_2      87580",
+          "TCP    127.0.0.1:8081         127.0.0.1:59338        FIN_WAIT_2      87580",
+          "TCP    127.0.0.1:8081         127.0.0.1:59339        FIN_WAIT_2      87580",
+          "TCP    127.0.0.1:8081         127.0.0.1:59340        FIN_WAIT_2      87580",
+          "TCP    127.0.0.1:8081         127.0.0.1:59341        FIN_WAIT_2      87580",
+          "TCP    127.0.0.1:8081         127.0.0.1:59344        FIN_WAIT_2      87580",
+          "TCP    127.0.0.1:8081         127.0.0.1:59347        FIN_WAIT_2      87580",
+          "TCP    127.0.0.1:8081         127.0.0.1:59388        ESTABLISHED     95196",
+          "TCP    127.0.0.1:59205        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59249        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59250        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59251        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59252        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59253        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59254        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59290        127.0.0.1:8081         CLOSE_WAIT      93572",
+          "TCP    127.0.0.1:59291        127.0.0.1:8081         CLOSE_WAIT      93572",
+          "TCP    127.0.0.1:59311        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59314        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59315        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59316        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59318        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59319        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59320        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59321        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59322        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59323        127.0.0.1:8081         CLOSE_WAIT      93572",
+          "TCP    127.0.0.1:59324        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59325        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59326        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59327        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59328        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59329        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59330        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59331        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59332        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59333        127.0.0.1:8081         CLOSE_WAIT      93572",
+          "TCP    127.0.0.1:59334        127.0.0.1:8081         CLOSE_WAIT      93572",
+          "TCP    127.0.0.1:59335        127.0.0.1:8081         CLOSE_WAIT      93572",
+          "TCP    127.0.0.1:59336        127.0.0.1:8081         CLOSE_WAIT      93572",
+          "TCP    127.0.0.1:59337        127.0.0.1:8081         CLOSE_WAIT      93572",
+          "TCP    127.0.0.1:59338        127.0.0.1:8081         CLOSE_WAIT      93572",
+          "TCP    127.0.0.1:59339        127.0.0.1:8081         CLOSE_WAIT      93572",
+          "TCP    127.0.0.1:59340        127.0.0.1:8081         CLOSE_WAIT      93572",
+          "TCP    127.0.0.1:59341        127.0.0.1:8081         CLOSE_WAIT      93572",
+          "TCP    127.0.0.1:59342        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59343        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59344        127.0.0.1:8081         CLOSE_WAIT      93572",
+          "TCP    127.0.0.1:59345        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59346        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59347        127.0.0.1:8081         CLOSE_WAIT      93572",
+          "TCP    127.0.0.1:59380        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59383        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59384        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59385        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59386        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59387        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59388        127.0.0.1:8081         ESTABLISHED     93572"
+        ],
+        "loopback_only_lines": true,
+        "lan_ip": "198.18.0.1",
+        "lan_ip_8081_blocked": true,
+        "java_pids": [
+          95196
+        ],
+        "note": "Keycloak HTTP listener is expected only on 127.0.0.1:8081; health management interface is disabled from a separate port via http-management-health-enabled=false."
+      }
+    },
+    "KC-13": {
+      "status": "PASS",
+      "details": {
+        "db_backend": "keycloak dev-file H2 file database",
+        "db_file": "F:\\DsBit-Keycloak\\data\\keycloak\\dsbit_auth.mv.db",
+        "db_exists": true,
+        "db_bytes": 2146304,
+        "data_files_under_isolated_root": [
+          "F:\\DsBit-Keycloak\\data\\keycloak\\dsbit_auth.mv.db",
+          "F:\\DsBit-Keycloak\\data\\keycloak\\dsbit_auth.trace.db"
+        ],
+        "java_processes_using_keycloak_home": [
+          95196
+        ],
+        "keycloak_java_tcp_connections": [
+          {
+            "State": 2,
+            "LocalAddress": "127.0.0.1",
+            "LocalPort": 59370,
+            "RemoteAddress": "0.0.0.0",
+            "RemotePort": 0
+          },
+          {
+            "State": 5,
+            "LocalAddress": "127.0.0.1",
+            "LocalPort": 8081,
+            "RemoteAddress": "127.0.0.1",
+            "RemotePort": 59388
+          },
+          {
+            "State": 2,
+            "LocalAddress": "127.0.0.1",
+            "LocalPort": 8081,
+            "RemoteAddress": "0.0.0.0",
+            "RemotePort": 0
+          }
+        ],
+        "postgres_5432_connection_from_keycloak": false,
+        "realm_issuer": "http://127.0.0.1:8081/realms/dsbit-business-api",
+        "shared_with_staging_or_production": false
+      }
+    },
+    "KC-14": {
+      "status": "PASS",
+      "details": {
+        "backup_exit": 0,
+        "backup_archive": "F:\\DsBit-Keycloak\\backups\\keycloak-backup-acceptance.zip",
+        "backup_stdout": "sent_ctrl_c_pid=95196\nclosed_launcher_pid=95204\nKeycloak stopped.\nbackup_archive=F:\\DsBit-Keycloak\\backups\\keycloak-backup-acceptance.zip\nbackup_sha256=5d19b0f0b2f2847e2dadd3338d7e8b1a23ecd3690b73c7eebb4039350baeb903\nbackup_files=2\nKeycloak HTTP ready at http://127.0.0.1:8081\nHealth ready endpoint: http://127.0.0.1:8081/health/ready\njava_pid=93776\nlauncher_pid=93940",
+        "backup_stderr": "",
+        "restore_exit": 0,
+        "restore_stdout": "sent_ctrl_c_pid=93776\nclosed_launcher_pid=93940\nKeycloak stopped.\nrestored_data=F:\\DsBit-Keycloak\\data\\keycloak\npre_restore_copy=F:\\DsBit-Keycloak\\data\\keycloak.pre-restore-20261225-131237\nKeycloak HTTP ready at http://127.0.0.1:8081\nHealth ready endpoint: http://127.0.0.1:8081/health/ready\njava_pid=95580\nlauncher_pid=95480",
+        "restore_stderr": "",
+        "health_ready_after_restore": true,
+        "realm_after_restore": true,
+        "client_after_restore": true,
+        "token_after_restore_status": 200,
+        "operations_docs_present": true
+      }
+    },
+    "KC-12": {
+      "status": "PASS",
+      "details": {
+        "files_scanned": 41,
+        "repo_files": 37,
+        "log_files": 4,
+        "secret_value_hits": [],
+        "assignment_pattern_hits": [],
+        "private_key_pem_hits": [],
+        "secrets_file_location": "F:\\DsBit-Keycloak\\secrets\\local-secrets.env",
+        "secrets_file_outside_repo": true,
+        "secrets_file_acl_restricted": true,
+        "secrets_file_acl_entries": [
+          "\\DsBit-Keycloak\\secrets\\local-secrets.env NT AUTHORITY\\SYSTEM",
+          "PC-20260409SKMJ\\Administrator"
+        ],
+        "ok": true
+      }
+    }
+  },
+  "pass_count": 14,
+  "fail_count": 0,
+  "total": 14
+}
