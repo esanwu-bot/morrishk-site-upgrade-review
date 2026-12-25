@@ -5,10 +5,11 @@
 | 项 | 值 |
 |---|---|
 | 文档编号 | `WO-MORRISHK-SITE-FOUNDATION-01` |
-| 版本 / 日期 | v0.2-r1-draft / 2026-12-25 |
+| 版本 / 日期 | v0.2-r2-draft / 2026-12-25 |
 | 编制任务 | `WO-MORRISHK-SITE-PLANNING-01`（Planning Only） |
 | 文档状态 | `DRAFT_PENDING_OWNER_ACCEPTANCE` |
-| R1 修订依据 | 独立 Reviewer 对 `0435cd34ec41caa72143cd602055a67bbbd8e1bf` 的 F-01～F-05；仅收紧边界，不扩大范围 |
+| R1 修订依据 | 独立 Reviewer 对 `0435cd34ec41caa72143cd602055a67bbbd8e1bf` 的 F-01～F-05；仅收紧边界，不扩大范围（F-01～F-04 已复核关闭） |
+| R2 修订依据 | 独立 Reviewer 对 `bf0cf950dcac80c7c5ee9df691f22926eb3dc0e6` 的复核：仅勘误 F-05 算术（4900ms→4700ms）与尝试次数定义，其余不变 |
 | 开发批准 | `NOT_GRANTED` |
 | 实施授权 | `NOT_GRANTED` |
 | 生产部署 | `NOT_AUTHORIZED` |
@@ -262,10 +263,11 @@ Mock Provider 必须让正常用户 API 只能看到允许公开的数据；待�
 
 - fake Token 获取**只存在于测试代码**中作为模拟预算消耗步骤（内存 fake 回调 + 可控时钟/计时桩）；生产代码不创建 `TokenProvider` 接口或类，也不需要启动 HTTP/token server。
 - 保留 Next.js 服务端到 Yii2 的 8000ms 总预算；Yii2 单请求总预算不超过 5000ms。
-- fake Token 获取单次超时 500ms，且只允许 1 次获取尝试，不独立重试。
-- fake 业务读取单次总超时 2000ms；Token 获取与业务读取共享同一个 5000ms deadline，不各自重置预算（最坏耗时校验：500ms + 200ms 退避 + 2×2000ms = 4900ms ≤ 5000ms）。
-- 每次业务请求对 fake 上游总尝试不超过 2 次，退避 200ms；剩余预算不足时不再重试。
-- 400/401/403、非法 JSON、身份校验失败、配置错误不重试；POST `/inquiries` 不在本规则内自动重试。
+- **fake Token 获取：**单独 **1 次**，单次超时 500ms，**不独立重试**；该步骤**不计入**下方 fake 业务读取的尝试次数上限。
+- **fake 业务读取：**单次总超时 2000ms，**最多 2 次尝试**（即最多 1 次原始尝试 + 1 次重试）；仅在允许重试的瞬时故障下，于第 2 次尝试前退避 200ms。
+- **共享 deadline：**Token 模拟步骤与业务读取共用同一个 **5000ms** deadline，不各自重置预算。全部步骤跑满且含 1 次退避的最坏耗时为 `500ms + 200ms + 2×2000ms = 4700ms ≤ 5000ms`。
+- **预算不足即停止：**启动任何下一次操作（包括第 2 次业务读取尝试）前必须检查剩余预算与退避开销；总预算不足时不启动下一次操作，直接按超时/预算耗尽处理。
+- **不重试情形：**400/401/403、非法 JSON、身份校验失败、配置错误不重试（此时业务读取只尝试 1 次）；POST `/inquiries` 不在本规则内自动重试。
 
 ### 8.5 Correlation ID 与日志
 
@@ -382,7 +384,7 @@ Mock Provider 必须让正常用户 API 只能看到允许公开的数据；待�
 | AC-12 | 替换能力 | Mock 与仅测试目录的内存 Fake Provider 通过同一 ProductViewRepository 契约测试；无 HTTP/Token 实现 |
 | AC-13 | 前端解耦 | 组件无 Ds Bit Client/上游 DTO/Token 引用；只依赖 Morrishk 类型；浏览器不直接访问 Yii2 |
 | AC-14 | 配置安全 | 选择 dsbit Provider 时明确失败，不静默回退 Mock；生产代码不存在真实 HTTP Client、TokenProvider/ClientCredentials 实现 |
-| AC-15 | fake 超时/重试 | fake Token 获取 500ms/一次，业务读取 2000ms/次，共享 5000ms 总预算；总尝试最多 2 次；400/401/403/非法响应不重试 |
+| AC-15 | fake 超时/重试 | fake Token 单独 1 次（500ms，不独立重试，仅测试内模拟，不计入业务读取次数）；fake 业务读取最多 2 次（2000ms/次，第 2 次前退避 200ms）；二者共享同一 5000ms deadline（最坏 500+200+2×2000=4700ms），剩余总预算不足时不启动下一次操作；400/401/403/非法响应不重试 |
 | AC-16 | 缓存安全 | 异常和未批准记录不缓存；刷新失败不公开 stale 数据 |
 | AC-17 | 日志关联 | 每个错误有 request_id；synthetic correlation_id 可关联；敏感值零泄漏 |
 | AC-18 | 凭证边界 | 浏览器响应、Git、日志、测试快照不含 secret/token；无真实凭证创建 |
@@ -399,7 +401,7 @@ Mock Provider 必须让正常用户 API 只能看到允许公开的数据；待�
 - **发布策略测试：**对 list/detail/search/sitemap/JSON-LD 各入口分别断言未批准数据不可见。
 - **Repository 契约测试：**同一套测试运行 Mock 与仅测试目录的内存 Fake Provider。
 - **HTTP 契约测试：**Envelope/ErrorEnvelope、request_id、503、404、400、request_id 响应头；统一 `/api/v1` 路径。
-- **禁用保护测试：**选择 dsbit 时零外部 I/O 并返回配置不可用；fake Token/业务请求的预算符合 §8.4。
+- **禁用保护测试：**选择 dsbit 时零外部 I/O 并返回配置不可用；fake Token（单独 1 次）与 fake 业务读取（最多 2 次）共享 5000ms deadline 的预算测试符合 §8.4。
 - **静态越界扫描：**生产代码不得出现 `DsBitProductApiClient`、`ClientCredentialsTokenProvider`、`TokenProvider` 生产实现、真实 Token 获取/刷新或新增 Guzzle 调用；组件不得 import Ds Bit Client/DTO；`"use client"` 文件不得 import `client.ts`。
 - **缓存测试：**TTL、并发单飞、异常不缓存、stale 不公开。
 - **前端测试：**ApiError 分类、状态组件、合成标识、五语种 key 完整性、特殊 MPN URL、Next 服务端请求 Yii2 而非浏览器直连。

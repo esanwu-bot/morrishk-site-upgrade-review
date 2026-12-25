@@ -3,9 +3,10 @@
 | 项 | 值 |
 |---|---|
 | 文档编号 | `REVIEW_NOTES` |
-| 版本 / 日期 | v0.2-r1-draft / 2026-12-25 |
+| 版本 / 日期 | v0.2-r2-draft / 2026-12-25 |
 | 关联任务 | `WO-MORRISHK-SITE-PLANNING-01` |
-| R1 修订依据 | 独立 Reviewer 对 `0435cd34ec41caa72143cd602055a67bbbd8e1bf` 的 F-01～F-05；与工单 R1 边界对齐 |
+| R1 修订依据 | 独立 Reviewer 对 `0435cd34ec41caa72143cd602055a67bbbd8e1bf` 的 F-01～F-05；与工单 R1 边界对齐（F-01～F-04 已复核关闭） |
+| R2 修订依据 | 独立 Reviewer 对 `bf0cf950dcac80c7c5ee9df691f22926eb3dc0e6` 的复核：仅勘误 F-05 算术（4900ms→4700ms）与尝试次数定义 |
 | 状态 | `DRAFT_PENDING_OWNER_ACCEPTANCE` |
 | 开发/联调/部署授权 | 均 `NOT_GRANTED` |
 
@@ -48,25 +49,26 @@
 - 通过上述条件仍不代表满足 D-21 ACTIVE；生产发布还需 Owner 批准的生命周期依据。
 - 本轮只实现 `IdentityAdmissibilityPolicy` 与 `SyntheticPublicationPolicy`：所有公开入口必须在 Repository/Service 边界共享这两道 synthetic 闸门，不能只在前端过滤；`ProductView.status=active` 不是 Ds Bit ACTIVE，本轮不实现真实产品发布策略、生命周期映射或真实产品公开权限。
 
-### 2.2 R1 修订记录与复核历史（F-01～F-05）
+### 2.2 R1/R2 修订记录与复核历史（F-01～F-05）
 
 针对送审 commit `0435cd34ec41caa72143cd602055a67bbbd8e1bf` 的复核过程与处置如下：
 
 1. 早期曾出现 `PASS_WITH_DISCLOSURE` 及 Owner 对该提交的接受记录，随后同一 Reviewer 给出更完整复核并作出 **`CHANGES_REQUIRED`** 结论（F-01～F-05）。后一结论取代前者成为对 `0435cd3…` 的有效复核结论；此前的接受记录仅作历史保留，**不构成当前修订版或任何实施的授权依据**。
-2. 原 commit `0435cd34ec41caa72143cd602055a67bbbd8e1bf` 与 tag `morrishk-site-foundation-v0.1-review` 均保留，不移动、不覆盖、不改写历史。R1 在同一分支 `review/20261225-morrishk-site-foundation-plan` 上以新增 commit 方式提交，并使用新 tag。
-3. R1 修订映射：
+2. 历史 commit 与 tag 均保留，不移动、不覆盖、不改写历史：`0435cd34ec41caa72143cd602055a67bbbd8e1bf` ↔ `morrishk-site-foundation-v0.1-review`；`bf0cf950dcac80c7c5ee9df691f22926eb3dc0e6` ↔ `morrishk-site-foundation-v0.2-r1-review`。R1 与 R2 均在同一分支 `review/20261225-morrishk-site-foundation-plan` 上以新增 commit 方式提交，并使用各自新 tag。
+3. F-01～F-05 当前修订映射（F-05 行已按 R2 勘误更新）：
 
-| 发现 | 级别 | R1 处置 | 主要落点 |
+| 发现 | 级别 | 当前处置（R1 落地，F-05 经 R2 勘误） | 主要落点 |
 |---|---|---|---|
-| F-01 | 高 | WP-06 收缩为 Provider 抽象、`DisabledDsBitProductProvider` 禁用保护、测试目录内内存 fake；明确不创建 `DsBitProductApiClient`、`TokenProvider`、`ClientCredentialsTokenProvider`、真实 HTTP Client 或 fake HTTP/token server；真实 Client/Token/刷新/缓存/连接测试全部另立工作包 | 工单 §1、§6.1、§8、WP-06、AC-12/14、§12.1、§13～15；对接缺口 §4.4、§6、§7 |
-| F-02 | 中 | 唯一首期拓扑固定为 `Browser → Next.js（RSC / Server Actions）→ Yii2 /api/v1`；`client.ts` 仅服务端导入，`API_BASE_URL` 仅服务端可见，不开放 CORS，禁止浏览器直连 Yii2/Ds Bit | 工单 §6.2、§9、WP-01、WP-04、AC-02/13、§12；对接缺口 §1、§6 |
-| F-03 | 中 | 本轮仅实现 `IdentityAdmissibilityPolicy` + `SyntheticPublicationPolicy`；`active` 明确仅为 synthetic Display Data 字段而非 Ds Bit ACTIVE；不实现真实发布策略、生命周期映射或真实公开权限 | 工单 §5.2～5.3、§6.1、WP-00、WP-02、§14；对接缺口 §4.3、§6；本节 §2.1 |
-| F-04 | 低 | 全部首期端点统一在 `/api/v1` 下；明确 OpenAPI `servers` 含 `/api/v1`，列出完整路径与 OpenAPI 相对路径对照，测试和运行手册一致 | 工单 §6.2、§6.4、WP-01、AC-02、§12.1 |
-| F-05 | 低 | fake Token 步骤仅在测试代码模拟（500ms/1 次、不独立重试），fake 业务读取 2000ms/次，共享 5000ms deadline（最坏 4900ms）；并写明未来真实 Token 请求同样受单一外层 deadline 约束 | 工单 §8.3～8.4、WP-06、AC-15、§12.1 |
+| F-01 | 高 | WP-06 收缩为 Provider 抽象、`DisabledDsBitProductProvider` 禁用保护、测试目录内内存 fake；明确不创建 `DsBitProductApiClient`、`TokenProvider`、`ClientCredentialsTokenProvider`、真实 HTTP Client 或 fake HTTP/token server；真实 Client/Token/刷新/缓存/连接测试全部另立工作包 | 工单 §1、§6.1、§8、WP-06、AC-12/14、§12.1、§13～15；对接缺口 §4.4、§6、§7（**R1 复核已 CLOSED**） |
+| F-02 | 中 | 唯一首期拓扑固定为 `Browser → Next.js（RSC / Server Actions）→ Yii2 /api/v1`；`client.ts` 仅服务端导入，`API_BASE_URL` 仅服务端可见，不开放 CORS，禁止浏览器直连 Yii2/Ds Bit | 工单 §6.2、§9、WP-01、WP-04、AC-02/13、§12；对接缺口 §1、§6（**R1 复核已 CLOSED**） |
+| F-03 | 中 | 本轮仅实现 `IdentityAdmissibilityPolicy` + `SyntheticPublicationPolicy`；`active` 明确仅为 synthetic Display Data 字段而非 Ds Bit ACTIVE；不实现真实发布策略、生命周期映射或真实公开权限 | 工单 §5.2～5.3、§6.1、WP-00、WP-02、§14；对接缺口 §4.3、§6；本节 §2.1（**R1 复核已 CLOSED**） |
+| F-04 | 低 | 全部首期端点统一在 `/api/v1` 下；明确 OpenAPI `servers` 含 `/api/v1`，列出完整路径与 OpenAPI 相对路径对照，测试和运行手册一致 | 工单 §6.2、§6.4、WP-01、AC-02、§12.1（**R1 复核已 CLOSED**） |
+| F-05 | 低 | fake Token 获取：单独 1 次（500ms，不独立重试，仅在测试代码内模拟，不计入业务读取次数）；fake 业务读取：最多 2 次（2000ms/次，第 2 次前退避 200ms）；二者共用同一个 5000ms deadline，最坏耗时 `500ms + 200ms + 2×2000ms = 4700ms ≤ 5000ms`；剩余总预算不足时不启动下一次操作；未来真实 Token 请求同样受单一外层 deadline 约束 | 工单 §8.3～8.4、AC-15、§12.1 |
 
-4. 修订范围控制：未重新调查应用仓库或 Ds Bit 工作树，`MORRISHK_SITE_CURRENT_STATE.md` 保持 v0.1 字节不变；仅定点修订工单、`MORRISHK_DS_BIT_INTEGRATION_GAP.md`、`REVIEW_NOTES.md` 与 `REVIEW_REQUEST.md` 并重新生成 `SHA256SUMS.txt`。
-5. 修订位置：R1 在独立审核工作树 `E:\workspace\.scratch\morrishk-site-foundation-plan-review` 中进行并提交到审核仓库送审分支；`E:\workspace\zcode-handler\WO-MORRISHK-SITE-PLANNING-01\` 下的 v0.1 原始交付保持原样未动。本文 §6、§8 描述的是原 Planning Only 阶段的本地编制操作边界，不表示本次 R1 文档修订包未按审核流程 commit/push 到独立审核仓库。
-6. R1 提交后状态回到：Reviewer 结论 `PENDING`（待针对性复核）、Owner 接受 `PENDING`（需 Owner 针对新固定 commit 重新确认）、实施授权 `NOT_GRANTED`、真实 Ds Bit 联调 `NOT_AUTHORIZED`、生产部署 `NOT_AUTHORIZED`。
+4. 修订范围控制：未重新调查应用仓库或 Ds Bit 工作树，`MORRISHK_SITE_CURRENT_STATE.md` 保持 v0.1 字节不变；R1 定点修订了工单、缺口文档、Review Notes 与 Review Request；R2 仅修订工单（§8.4、AC-15、§12.1 预算表述与版本头）、Review Notes（F-05 记录）与 Review Request，对接缺口文档在 R2 保持字节不变，并重新生成 `SHA256SUMS.txt`。
+5. 修订位置：R1/R2 均在独立审核工作树 `E:\workspace\.scratch\morrishk-site-foundation-plan-review` 中进行并提交到审核仓库送审分支；`E:\workspace\zcode-handler\WO-MORRISHK-SITE-PLANNING-01\` 下的 v0.1 原始交付保持原样未动。本文 §6、§8 描述的是原 Planning Only 阶段的本地编制操作边界，不表示后续文档修订包未按审核流程 commit/push 到独立审核仓库。
+6. R1（`bf0cf95…`）复核结果为 `CHANGES_REQUIRED`：F-01～F-04 `CLOSED`，F-05 `PARTIALLY_CLOSED`（仅 `500+200+2×2000` 误算为 4900ms 及 AC-15“总尝试最多 2 次”未排除 Token 模拟步骤）。R2 只修正上述两处文档精度问题，不重做 F-01～F-04。
+7. R2 提交后状态：Reviewer 结论 `PENDING`（待对 R2 作 F-05 最终针对性复核）、Owner 接受 `PENDING`（需 Owner 针对 R2 固定 commit 重新确认）、实施授权 `NOT_GRANTED`、真实 Ds Bit 联调 `NOT_AUTHORIZED`、生产部署 `NOT_AUTHORIZED`。
 
 ## 3. 技术 Reviewer 重点复核项
 
