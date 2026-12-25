@@ -4,27 +4,24 @@ namespace app\service\products;
 
 /**
  * 纯内存缓存（可注入时钟以便测试 TTL 与过期后不回退 stale）。
+ * 锁为单进程内 owner-token 语义：取得后一直持有到显式按 token 释放，不因时间到期被他人抢占。
  */
 class ArrayProductCache implements ProductCache
 {
     /** @var array<string, array{value: array, expires_ms: float, doc_ids: array}> */
     private $entries = [];
 
-    /** @var array<string, array{token: string, expires_at_ms: float}> 锁记录（含租约到期时间） */
+    /** @var array<string, string> 锁 key → owner token */
     private $locks = [];
-
-    /** @var int 锁租约（毫秒），默认与 ProductViewService 刷新租约一致 */
-    private $lockTtlMs;
 
     /** @var callable */
     private $clockMs;
 
-    public function __construct(?callable $clockMs = null, int $lockTtlSeconds = ProductViewService::REFRESH_LEASE_TTL_SECONDS)
+    public function __construct(?callable $clockMs = null)
     {
         $this->clockMs = $clockMs ?: function () {
             return microtime(true) * 1000;
         };
-        $this->lockTtlMs = ($lockTtlSeconds > 0 ? $lockTtlSeconds : ProductViewService::REFRESH_LEASE_TTL_SECONDS) * 1000;
     }
 
     public function get(string $key): ?array
@@ -69,18 +66,17 @@ class ArrayProductCache implements ProductCache
 
     public function acquireRefreshLock(string $key): ?string
     {
-        $now = ($this->clockMs)();
-        if (isset($this->locks[$key]) && $now < $this->locks[$key]['expires_at_ms']) {
+        if (isset($this->locks[$key])) {
             return null;
         }
         $token = bin2hex(random_bytes(16));
-        $this->locks[$key] = ['token' => $token, 'expires_at_ms' => $now + $this->lockTtlMs];
+        $this->locks[$key] = $token;
         return $token;
     }
 
     public function releaseRefreshLock(string $key, string $token): void
     {
-        if (isset($this->locks[$key]) && $token !== '' && hash_equals($this->locks[$key]['token'], $token)) {
+        if (isset($this->locks[$key]) && $token !== '' && hash_equals($this->locks[$key], $token)) {
             unset($this->locks[$key]);
         }
     }

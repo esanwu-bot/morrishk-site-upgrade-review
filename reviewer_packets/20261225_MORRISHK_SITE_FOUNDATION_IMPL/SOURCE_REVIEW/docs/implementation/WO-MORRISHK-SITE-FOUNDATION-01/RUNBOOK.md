@@ -94,7 +94,7 @@ for f in $(find components config controllers service tests/fake tests/mockapi t
 "$PHP" vendor/bin/codecept run mockapi --no-interaction
 ```
 
-`tests/mockapi` 套件不加载 `config/test.php`、不注册 db，仅使用 `Asserts` + `Helper\Unit` 与 `config/api-test.php`（ArrayCache + 内存日志）。当前基线：**53 tests / 1268 assertions**（81 个相关 PHP 文件 `php -l` 通过），含 F-01（身份/展示 MPN 一致性，已关闭）、F-02（owner-token 单飞锁、原子 flock 临界区释放、30s 租约与 20s 刷新预算保护）、F-03（询盘 24h 重放 / 10min 指纹冲突及并发幂等）定向测试；跨进程用例通过 `proc_open` 启动 `tests/mockapi/support/singleflight_leader.php`（阻塞 leader）、`lock_release_pause.php`（释放临界区暂停）与 `inquiry_worker.php`（并发询盘 worker），需本机 PHP CLI 可执行。Windows 下并发测试依赖 `flock` 跨进程互斥与 `clearstatcache()`，避免单进程模拟并发的假阳性。
+`tests/mockapi` 套件不加载 `config/test.php`、不注册 db，仅使用 `Asserts` + `Helper\Unit` 与 `config/api-test.php`（ArrayCache + 内存日志）。当前基线：**57 tests / 1323 assertions**（82 个相关 PHP 文件 `php -l` 通过），含 F-01（身份/展示 MPN 一致性，已关闭）、F-02（持有式 `flock` 执行生命周期单飞锁：覆盖越过参考租约边界的执行不并发接管、租约边界后等待超时 fail-closed、超预算顺序释放接管、kill 进程 OS 自动放锁）、F-03（询盘 24h 重放 / 10min 指纹冲突及并发幂等）定向测试；跨进程用例通过 `proc_open` 启动 `tests/mockapi/support/singleflight_leader.php`（可控阻塞 leader，支持参考租约/预算/并发统计参数）、`lock_release_pause.php`（释放窗口暂停）、`lock_crash_holder.php`（挂起持锁供 kill 验证）与 `inquiry_worker.php`（并发询盘 worker），需本机 PHP CLI 可执行。Windows 下并发测试依赖 `flock` 跨进程互斥与 `clearstatcache()`，避免单进程模拟并发的假阳性。
 
 ### 5.2 前端类型检查、单测、构建
 
@@ -159,7 +159,7 @@ curl -s -i -X POST http://127.0.0.1:8080/api/v1/inquiries \
   - Next 构建报 `wmic.exe`：使用 `next build --webpack`，不要修改 `package.json`。
   - 测试缓存串场景：清理 `frontend/.next/cache/fetch-cache` 与 `runtime/api/cache/api-product` 后重启。
   - 询盘重复冒烟返回 200/409 而非 201：属预期契约行为。幂等键（24h）与业务指纹（10min）记录保存在 `runtime/api/cache/api-product` 的 `inq_*` 缓存项（仅本地缓存、非持久化），清理该目录即可重置窗口；互斥锁文件位于 `runtime/api/inquiry-locks/inquiry-idem-mutex.lock`（仅存内核 `flock`，不写记录内容、不随释放删除），一般无需清理；E2E 脚本每次运行使用唯一 key/email 避免跨次冲突。
-  - 并发刷新等待超时 `503 50301`：single-flight leader 未在 5000ms 内写回缓存时的 fail-closed 行为，不并发重复调用仓储；刷新锁文件位于 `runtime/api/product-locks/<sha1>.lock`（锁文件保留不 unlink，状态字段含 `token` 与 `expires_at`），默认租约 30s 到期后自动可被接管；若怀疑锁文件损坏，先停止本地 API 进程再清理 `product-locks` 目录。
+  - 并发刷新等待超时 `503 50301`：single-flight leader 未在 5000ms 内写回缓存时的 fail-closed 行为，不并发重复调用仓储；刷新锁文件位于 `runtime/api/product-locks/<sha1>.lock`（锁文件保留不 unlink，文件内 `token`/`lease_expires_at` 仅为诊断元数据，互斥由持有进程的 OS `flock` 句柄决定，**不会因参考租约时间到期自动转让**）；若持锁进程崩溃或被 kill，OS 自动释放锁，新请求可立即获取；若持锁进程仍存活但长期挂起，等待者只会超时返回 503 而不并发刷新。不要直接在锁持有期间强删/移动锁文件；如需清理请先停止全部本地 API 进程。
 
 ## 8. 禁止事项（本阶段）
 

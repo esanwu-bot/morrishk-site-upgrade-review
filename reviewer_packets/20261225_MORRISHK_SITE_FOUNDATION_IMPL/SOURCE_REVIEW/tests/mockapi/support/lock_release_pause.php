@@ -2,8 +2,8 @@
 
 /**
  * 测试专用锁释放子进程：
- * 获取锁后调用 releaseRefreshLock，并在释放临界区内（flock 未释放、读取状态之前）暂停指定毫秒，
- * 用于验证父进程并发的 acquireRefreshLock 必须阻塞等待该临界区结束，证明释放与获取互斥原子。
+ * 获取锁后调用 releaseRefreshLock，并在释放方法内（自身 OS flock 句柄尚未 LOCK_UN/fclose 前）暂停指定毫秒，
+ * 用于验证释放窗口内父进程并发的非阻塞 acquireRefreshLock 仍然拿不到锁，直到子进程真正释放句柄。
  *
  * 用法: php lock_release_pause.php <cacheDir> <lockDir> <markerFile> <key> <pauseMs>
  */

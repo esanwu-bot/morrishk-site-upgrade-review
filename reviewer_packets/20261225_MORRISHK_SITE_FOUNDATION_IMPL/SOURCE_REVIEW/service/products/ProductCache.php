@@ -16,15 +16,16 @@ interface ProductCache
     public function clear(): void;
 
     /**
-     * 单飞锁：成功返回唯一 owner token，失败（已有刷新在进行且租约未到期）返回 null。
-     * 锁带有租约（lease）上限，防止持锁进程崩溃后永久死锁；租约须大于单次刷新最大执行预算。
+     * 单飞刷新锁：成功返回唯一 owner token，已有持有者未释放时返回 null（绝不因时间/租约到期提前转让）。
+     * 实现须保证互斥权覆盖持有者整个执行生命周期（FileProductCache 以持续持有的 OS flock 句柄实现，
+     * 进程异常退出时由 OS 回收；ArrayProductCache 在单进程内持有到显式释放）。
      * 调用方不得在未取得锁时绕过单飞并发刷新。
      */
     public function acquireRefreshLock(string $key): ?string;
 
     /**
-     * 原子 compare-and-delete：仅当当前锁仍由该 owner token 持有时才清除。
-     * 读取、比较、清除必须在同一原子临界区内完成，确保过期旧 owner 的迟到释放不会误删新 owner 的锁。
+     * 按 owner token 释放：仅释放当前仍由该 token 持有的锁，错误 token 或旧 token 的迟到释放不得影响当前持有者。
+     * FileProductCache 只释放本实例持有的句柄，不存在 get+delete 的 TOCTOU 竞态。
      */
     public function releaseRefreshLock(string $key, string $token): void;
 }

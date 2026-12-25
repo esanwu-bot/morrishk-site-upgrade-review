@@ -20,10 +20,10 @@ class ProductViewService
     /** 并发等待期间轮询缓存的间隔 */
     const REFRESH_WAIT_INTERVAL_MS = 10;
 
-    /** 刷新锁租约（秒）：须大于单次刷新最大执行预算，避免刷新未完成时锁过期 */
-    const REFRESH_LEASE_TTL_SECONDS = 30;
-
-    /** 单次刷新最大执行预算（毫秒）：超出即丢弃结果并 fail-closed，不写缓存 */
+    /**
+     * 单次刷新最大执行预算（毫秒）：仅作防御性的结果发布保护（超预算不写缓存、按超时 fail-closed），
+     * 不承担互斥职责——互斥由 ProductCache 覆盖完整执行生命周期的持有式锁保证（不依赖租约 TTL）。
+     */
     const REFRESH_MAX_DURATION_MS = 20000;
 
     /** @var ProductViewRepository */
@@ -130,7 +130,7 @@ class ProductViewService
                 'data_source' => $this->baseDataSource('miss'),
             ];
 
-            // 只缓存已过滤后的公开数据；在预算与租约有效期内先写缓存再释放锁，等待中的并发请求可立即读到
+            // 只缓存已过滤后的公开数据；在预算内且仍持有执行锁时先写缓存再释放锁
             if ($this->isRefreshWithinBudget()) {
                 $this->cache->set($key, $out, self::CACHE_TTL_SECONDS, []);
             }
@@ -280,13 +280,12 @@ class ProductViewService
 
     /**
      * 真正的 single-flight 刷新：
-     * - 取得 owner token 的请求执行仓储读取并写缓存，finally 按 token 释放锁；
+     * - 取得 owner token 的请求执行仓储读取并写缓存（写缓存发生在闭包内，早于 finally 释放锁），finally 按 token 释放锁；
      * - 未取得锁的并发请求不调用仓储，轮询等待 leader 写入缓存（命中返回 hit）；
-     *   若 leader 失败/返回不可缓存结果并释放锁，则重新竞争锁后自行刷新；
-     * - 等待超过 REFRESH_WAIT_TIMEOUT_MS 仍无结果时 fail-closed 为 ProviderTimeoutException；
-     * - 租约保护：锁租约默认 30s（REFRESH_LEASE_TTL_SECONDS）大于单次刷新最大执行预算默认 20s
-     *   （REFRESH_MAX_DURATION_MS）；一旦刷新超过预算，结果不写缓存、不返回给调用方，按超时 fail-closed，
-     *   避免租约到期锁被其他请求接管后，旧 owner 仍写入过期结果或并发重复刷新生效。
+     *   若 leader 失败/超预算不写缓存并释放锁，则重新竞争锁后自行刷新（严格先后，绝不并发执行）；
+     * - 等待超过 refreshWaitTimeoutMs 仍无结果且锁未释放时 fail-closed 为 ProviderTimeoutException，不绕过锁并发打仓储；
+     * - 互斥生命周期由锁实现保证（FileProductCache 持续持有 OS flock 句柄直至释放/进程退出），不因墙钟租约到期被接管；
+     *   REFRESH_MAX_DURATION_MS 预算仅作结果发布保护：超预算结果不写缓存、不返回给调用方。
      *
      * @return array|null
      * @throws ProviderException

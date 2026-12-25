@@ -1,22 +1,22 @@
 Codeception PHP Testing Framework v4.1.29
 Powered by PHPUnit 8.5.23 by Sebastian Bergmann and contributors.
 
-[1mMockapi Tests (53) [22m-----------------------------------------------------------------------------------------------------
+[1mMockapi Tests (57) [22m-----------------------------------------------------------------------------------------------------
 [32;1m+[39;22m [35;1mCacheAndLogSecurityTest:[39;22m Cache ttl expiry never serves stale when refresh fails [32m(0.05s)[39m
-[32;1m+[39;22m [35;1mCacheAndLogSecurityTest:[39;22m Search cache stores only filtered public results and single flight lock [32m(0.01s)[39m
+[32;1m+[39;22m [35;1mCacheAndLogSecurityTest:[39;22m Search cache stores only filtered public results and single flight lock [32m(0.00s)[39m
 [32;1m+[39;22m [35;1mCacheAndLogSecurityTest:[39;22m Error mapper hides provider details from public envelope [32m(0.00s)[39m
 [32;1m+[39;22m [35;1mCacheAndLogSecurityTest:[39;22m Api logger strips non whitelisted fields in memory and file modes [32m(0.01s)[39m
-[32;1m+[39;22m [35;1mHttpApiContractTest:[39;22m Test config never registers database or mailer [32m(0.06s)[39m
+[32;1m+[39;22m [35;1mHttpApiContractTest:[39;22m Test config never registers database or mailer [32m(0.05s)[39m
 [32;1m+[39;22m [35;1mHttpApiContractTest:[39;22m Request id header matches body and error envelope shape [32m(0.01s)[39m
-[32;1m+[39;22m [35;1mHttpApiContractTest:[39;22m Home search detail contracts and publication filtering [32m(0.30s)[39m
-[32;1m+[39;22m [35;1mHttpApiContractTest:[39;22m Scenario matrix syn006 through syn010 [32m(0.26s)[39m
+[32;1m+[39;22m [35;1mHttpApiContractTest:[39;22m Home search detail contracts and publication filtering [32m(0.28s)[39m
+[32;1m+[39;22m [35;1mHttpApiContractTest:[39;22m Scenario matrix syn006 through syn010 [32m(0.20s)[39m
 [32;1m+[39;22m [35;1mHttpApiContractTest:[39;22m Dsbit selection and flag fail closed over http [32m(0.02s)[39m
 [32;1m+[39;22m [35;1mHttpApiContractTest:[39;22m Inquiry deterministic synthetic and validation [32m(0.03s)[39m
-[32;1m+[39;22m [35;1mHttpApiContractTest:[39;22m Inquiry replay conflict and fingerprint window over http [32m(0.03s)[39m
+[32;1m+[39;22m [35;1mHttpApiContractTest:[39;22m Inquiry replay conflict and fingerprint window over http [32m(0.02s)[39m
 [32;1m+[39;22m [35;1mHttpApiContractTest:[39;22m Cache header reports hit on repeated http requests with shared cache [32m(0.02s)[39m
-[32;1m+[39;22m [35;1mInquiryConcurrencyTest:[39;22m Concurrent same key different payload creates once and replays all [32m(0.51s)[39m
-[32;1m+[39;22m [35;1mInquiryConcurrencyTest:[39;22m Concurrent different keys same fingerprint creates one and conflicts others [32m(0.55s)[39m
-[32;1m+[39;22m [35;1mInquiryConcurrencyTest:[39;22m Critical section blocks concurrent inquiry until reservation committed [32m(0.67s)[39m
+[32;1m+[39;22m [35;1mInquiryConcurrencyTest:[39;22m Concurrent same key different payload creates once and replays all [32m(0.40s)[39m
+[32;1m+[39;22m [35;1mInquiryConcurrencyTest:[39;22m Concurrent different keys same fingerprint creates one and conflicts others [32m(0.47s)[39m
+[32;1m+[39;22m [35;1mInquiryConcurrencyTest:[39;22m Critical section blocks concurrent inquiry until reservation committed [32m(0.61s)[39m
 [32;1m+[39;22m [35;1mInquiryConcurrencyTest:[39;22m Service performs all store reads and writes inside exclusive lock [32m(0.00s)[39m
 [32;1m+[39;22m [35;1mInquiryIdempotencyTest:[39;22m Same idempotency key replays first result within24 hours regardless of payload [32m(0.00s)[39m
 [32;1m+[39;22m [35;1mInquiryIdempotencyTest:[39;22m Different key same fingerprint conflicts within10 minutes [32m(0.00s)[39m
@@ -27,7 +27,7 @@ Powered by PHPUnit 8.5.23 by Sebastian Bergmann and contributors.
 [32;1m+[39;22m [35;1mMappingAndPublicationTest:[39;22m Protocol rejections for missing or unknown or lifecycle fields [32m(0.00s)[39m
 [32;1m+[39;22m [35;1mMappingAndPublicationTest:[39;22m Illegal uid pbk1 combination rejected before product view [32m(0.00s)[39m
 [32;1m+[39;22m [35;1mMappingAndPublicationTest:[39;22m Non synthetic and draft never publishable even if identity confirmed [32m(0.00s)[39m
-[32;1m+[39;22m [35;1mMappingAndPublicationTest:[39;22m Public repository filters all unapproved scenarios [32m(0.01s)[39m
+[32;1m+[39;22m [35;1mMappingAndPublicationTest:[39;22m Public repository filters all unapproved scenarios [32m(0.00s)[39m
 [32;1m+[39;22m [35;1mMappingAndPublicationTest:[39;22m Product locator fails closed on multiple documents [32m(0.00s)[39m
 [32;1m+[39;22m [35;1mMappingAndPublicationTest:[39;22m Identity and display mpn mismatch fails closed in mapper [32m(0.00s)[39m
 [32;1m+[39;22m [35;1mMappingAndPublicationTest:[39;22m Mismatched mpn record rejected before public exits and multi document detection [32m(0.00s)[39m
@@ -37,20 +37,24 @@ Powered by PHPUnit 8.5.23 by Sebastian Bergmann and contributors.
 [32;1m+[39;22m [35;1mProviderSafetyAndBudgetTest:[39;22m Fake timeout retry budget shares single5000ms deadline [32m(0.00s)[39m
 [32;1m+[39;22m [35;1mProviderSafetyAndBudgetTest:[39;22m Retryable classification matches contract [32m(0.00s)[39m
 [32;1m+[39;22m [35;1mProviderSafetyAndBudgetTest:[39;22m Mock scenario timeout consumes at most two business attempts within budget [32m(0.00s)[39m
-[32;1m+[39;22m [35;1mRepositoryContractTest:[39;22m Mock repository passes contract [32m(0.01s)[39m
+[32;1m+[39;22m [35;1mRepositoryContractTest:[39;22m Mock repository passes contract [32m(0.00s)[39m
 [32;1m+[39;22m [35;1mRepositoryContractTest:[39;22m Fake provider backed repository passes same contract [32m(0.01s)[39m
 [32;1m+[39;22m [35;1mRepositoryContractTest:[39;22m Fake provider read by document id is deterministic and offline [32m(0.00s)[39m
 [32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m Refresh lock owner token semantics on array cache [32m(0.00s)[39m
-[32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m Stale owner release does not delete later lock [32m(0.10s)[39m
-[32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m Release critical section serializes with concurrent acquire across processes [32m(0.66s)[39m
-[32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m File product cache lock dir isolation and lease defaults [32m(0.00s)[39m
-[32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m Over budget refresh fails closed and does not write cache [32m(0.12s)[39m
+[32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m Stale owner release does not delete later lock [32m(1.25s)[39m
+[32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m Release critical section serializes with concurrent acquire across processes [32m(0.61s)[39m
+[32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m File product cache lock lifecycle constants and no ttl takeover constant [32m(0.00s)[39m
+[32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m Over budget refresh fails closed and does not write cache [32m(0.13s)[39m
 [32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m Waiter returns leader cached result without calling repository [32m(0.00s)[39m
 [32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m Detail waiter also returns leader cached result without calling repository [32m(0.00s)[39m
 [32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m Waiter takes over refresh when leader releases without cache [32m(0.00s)[39m
 [32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m Waiter fails closed with timeout when refresh lock never clears [32m(0.09s)[39m
 [32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m Leader exception releases lock for next request [32m(0.00s)[39m
-[32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m Cross process blocked leader single flight wait [32m(1.06s)[39m
+[32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m Cross process blocked leader single flight wait [32m(1.01s)[39m
+[32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m Owner executing past lease boundary keeps mutual exclusion and result integrity [32m(2.33s)[39m
+[32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m Waiter times out past lease boundary without taking over while owner still runs [32m(2.53s)[39m
+[32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m Over budget leader releases sequentially and cannot overwrite next owner [32m(0.69s)[39m
+[32;1m+[39;22m [35;1mSingleFlightAndLockTest:[39;22m Killed owner releases flock without waiting for lease expiry [32m(0.28s)[39m
 [32;1m+[39;22m [35;1mStaticBoundaryScanTest:[39;22m New backend production php has no real client token or http calls [32m(0.05s)[39m
 [32;1m+[39;22m [35;1mStaticBoundaryScanTest:[39;22m Fake provider lives only in tests and implements port [32m(0.00s)[39m
 [32;1m+[39;22m [35;1mStaticBoundaryScanTest:[39;22m Frontend components only depend on morrishk types and server only adapter rule [32m(0.05s)[39m
@@ -58,6 +62,6 @@ Powered by PHPUnit 8.5.23 by Sebastian Bergmann and contributors.
 ------------------------------------------------------------------------------------------------------------------------
 
 
-Time: 5.53 seconds, Memory: 34.00 MB
+Time: 12.06 seconds, Memory: 34.00 MB
 
-[30;42mOK (53 tests, 1268 assertions)[0m
+[30;42mOK (57 tests, 1323 assertions)[0m

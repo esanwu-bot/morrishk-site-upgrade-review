@@ -36,7 +36,7 @@ class ProductServiceFactory
             return [$service, new MockInquiryService(MockInquiryService::DEFAULT_PUBLIC_MPNS, new CacheInquiryStore($yiiCache, $inquiryLockDir)), $dsbitProvider];
         }
 
-        $cache = $cacheAdapter ?: new FileProductCache($yiiCache, ProductViewService::REFRESH_LEASE_TTL_SECONDS, $productLockDir);
+        $cache = $cacheAdapter ?: new FileProductCache($yiiCache, FileProductCache::DEFAULT_LEASE_REFERENCE_SECONDS, $productLockDir);
         $repository = new MockProductViewRepository($scenario);
         $service = new ProductViewService($repository, $cache, 'mock', false);
         return [$service, new MockInquiryService(MockInquiryService::DEFAULT_PUBLIC_MPNS, new CacheInquiryStore($yiiCache, $inquiryLockDir)), $dsbitProvider];

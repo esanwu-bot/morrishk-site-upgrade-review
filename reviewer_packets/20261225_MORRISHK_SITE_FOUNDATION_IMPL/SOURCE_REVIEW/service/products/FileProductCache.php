@@ -8,52 +8,65 @@ use yii\caching\Cache;
  * 基于 Yii 本地 FileCache/Cache 组件的适配器（不引入新缓存服务、不连接数据库）。
  * 自身再做一次毫秒级 expires_ms 判断，到期即删，保证不回退旧数据。
  *
- * 刷新锁（F-02 原子 compare-and-delete 修正）：
- * - 锁状态独立保存在 $lockDir 下的专用锁文件中（不放入 $cache，避免 flushValues 误清锁）；
- * - acquire 与 release 的全部“读取→比较→写入/清除”过程都在同一个 flock(LOCK_EX) 临界区内完成，且锁文件永不 unlink，
- *   因此不存在 get() 后、delete() 前锁过期并被新 owner 接管的 TOCTOU 竞态；
- * - 锁租约 $lockTtlSeconds 默认 30s，大于 ProductViewService 的刷新最大执行预算（20s）；
- *   若刷新超过预算，服务层不会把结果写入缓存且按超时 fail-closed，避免租约到期后被新 owner 接管还继续发布旧结果。
+ * 刷新互斥锁（F-02 执行生命周期锁）：
+ * - 锁所有权绑定在进程持有的 OS flock(LOCK_EX) 文件句柄上，贯穿「仓储读取 → 结果过滤 → 写缓存 → 释放锁」全过程；
+ * - 锁文件中的 lease_expires_at 仅为诊断展示用的参考时间（$leaseReferenceSeconds），绝不参与加锁/抢锁判定：
+ *   即使刷新执行时间超过该参考租约边界，只要持有进程仍在执行并持有句柄，其他进程就无法取得锁；
+ * - 互斥权只在两种情况下结束：① 持有者在 finally 中调用 releaseRefreshLock（比对实例持有的 owner token 后 LOCK_UN + fclose）；
+ *   ② 持有进程异常终止/被杀死/退出，由操作系统自动关闭句柄并回收 flock（无需等待任何租约 TTL）；
+ * - 锁文件永不 unlink（所有进程始终打开同一 inode，避免 unlink 后新旧 inode 分离）；
+ * - releaseRefreshLock 只操作本实例 $heldLocks 中句柄且 token 匹配的记录，因此旧 token 的迟到释放对当前持有者严格无影响。
  */
 class FileProductCache implements ProductCache
 {
-    /** 默认刷新锁租约（秒）：必须大于单次刷新最大执行预算 */
-    const DEFAULT_LOCK_TTL_SECONDS = 30;
+    /** 参考租约（秒）：仅写入锁文件供诊断观察「执行已越过参考租约边界」，不用于抢锁或释放锁 */
+    const DEFAULT_LEASE_REFERENCE_SECONDS = 30;
+
+    /** fopen 遇到瞬时共享冲突时的短重试上限（毫秒）；真正锁占用判定由非阻塞 flock 立即返回 */
+    const LOCK_OPEN_RETRY_MS = 50;
 
     /** @var Cache */
     private $cache;
 
-    /** @var int 锁租约（秒） */
-    private $lockTtlSeconds;
-
     /** @var string 锁文件目录 */
     private $lockDir;
 
-    /** @var callable 返回秒级浮点时间的时钟（便于测试租约过期） */
-    private $clock;
+    /** @var int 参考租约（秒），仅用于诊断元数据 */
+    private $leaseReferenceSeconds;
+
+    /**
+     * 本实例当前持有的刷新锁句柄
+     * @var array<string, array{token: string, handle: resource}>
+     */
+    private $heldLocks = [];
 
     public function __construct(
         Cache $cache,
-        int $lockTtlSeconds = self::DEFAULT_LOCK_TTL_SECONDS,
-        ?string $lockDir = null,
-        ?callable $clock = null
+        int $leaseReferenceSeconds = self::DEFAULT_LEASE_REFERENCE_SECONDS,
+        ?string $lockDir = null
     ) {
         $this->cache = $cache;
-        $this->lockTtlSeconds = $lockTtlSeconds > 0 ? $lockTtlSeconds : self::DEFAULT_LOCK_TTL_SECONDS;
+        $this->leaseReferenceSeconds = $leaseReferenceSeconds > 0 ? $leaseReferenceSeconds : self::DEFAULT_LEASE_REFERENCE_SECONDS;
         $this->lockDir = $lockDir !== null && $lockDir !== ''
             ? $lockDir
             : sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'morrishk-product-locks';
         if (!is_dir($this->lockDir)) {
             @mkdir($this->lockDir, 0777, true);
         }
-        $this->clock = $clock ?: function () {
-            return microtime(true);
-        };
     }
 
-    public function getLockTtlSeconds(): int
+    public function __destruct()
     {
-        return $this->lockTtlSeconds;
+        // 兜底释放仍持有的句柄（正常路径均由 ProductViewService 在 finally 中按 token 显式释放）
+        foreach (array_keys($this->heldLocks) as $key) {
+            $entry = $this->heldLocks[$key];
+            $this->releaseRefreshLock($key, $entry['token']);
+        }
+    }
+
+    public function getLeaseReferenceSeconds(): int
+    {
+        return $this->leaseReferenceSeconds;
     }
 
     public function getLockDir(): string
@@ -116,79 +129,72 @@ class FileProductCache implements ProductCache
         $this->cache->flushValues();
     }
 
-    /** 打开锁文件并获取排他 flock 临界区句柄（短重试；Windows 下他人持锁时 fopen 也可能 Permission denied） */
-    private function openCriticalSectionHandle(string $path, int $maxWaitMs = 1000)
+    /**
+     * 获取执行生命周期刷新锁：非阻塞 flock 一旦成功即持续持有该文件句柄，直到 releaseRefreshLock 或进程终止。
+     * 锁是否可获取只看 OS flock 占用状态，与参考租约时间无关。
+     */
+    public function acquireRefreshLock(string $key): ?string
     {
-        $deadline = microtime(true) + $maxWaitMs / 1000;
+        if (isset($this->heldLocks[$key])) {
+            return null;
+        }
+        $path = $this->lockFilePath($key);
+        $deadline = microtime(true) + self::LOCK_OPEN_RETRY_MS / 1000;
         while (true) {
             clearstatcache();
+            // Windows 下另一进程刚打开/持有文件时，fopen 可能短暂 Permission denied：仅对 fopen 失败做 50ms 有界重试
             $fh = @fopen($path, 'c+');
             if ($fh !== false) {
-                if (@flock($fh, LOCK_EX | LOCK_NB)) {
-                    return $fh;
+                if (!@flock($fh, LOCK_EX | LOCK_NB)) {
+                    @fclose($fh);
+                    return null;
                 }
-                @fclose($fh);
+                $token = bin2hex(random_bytes(16));
+                // 元数据中的 lease_expires_at 仅供诊断读取，任何进程都不会据此抢锁
+                $now = microtime(true);
+                $this->writeLockState($fh, [
+                    'token' => $token,
+                    'pid' => function_exists('getmypid') ? getmypid() : 0,
+                    'acquired_at' => $now,
+                    'lease_expires_at' => $now + $this->leaseReferenceSeconds,
+                ]);
+                // 关键：不执行 flock(LOCK_UN)、不 fclose($fh)，持续持有 OS 排他锁直到显式释放或进程退出
+                $this->heldLocks[$key] = ['token' => $token, 'handle' => $fh];
+                return $token;
             }
             if (microtime(true) >= $deadline) {
-                return false;
+                return null;
             }
             usleep(2000);
         }
     }
 
-    public function acquireRefreshLock(string $key): ?string
-    {
-        $path = $this->lockFilePath($key);
-        // 临界区句柄只包住文件状态读写（正常微秒级），等待上限 1000ms；与文件内 30s 刷新租约无关
-        $fh = $this->openCriticalSectionHandle($path, 1000);
-        if ($fh === false) {
-            return null;
-        }
-        try {
-            $now = (float) call_user_func($this->clock);
-            $state = $this->readLockState($fh);
-            if ($state === null || $state['token'] === '' || $now >= $state['expires_at']) {
-                $token = bin2hex(random_bytes(16));
-                $this->writeLockState($fh, [
-                    'token' => $token,
-                    'expires_at' => $now + $this->lockTtlSeconds,
-                ]);
-                return $token;
-            }
-            return null;
-        } finally {
-            @flock($fh, LOCK_UN);
-            @fclose($fh);
-        }
-    }
-
+    /**
+     * 释放本实例持有的刷新锁：只释放与实例记录 token 匹配的句柄，随后 LOCK_UN 并关闭句柄。
+     * 非持有者、旧 token、其他实例的 token 调用均为严格 no-op，不可能释放当前持有者的锁。
+     */
     public function releaseRefreshLock(string $key, string $token): void
     {
-        if ($token === '') {
+        if ($token === '' || !isset($this->heldLocks[$key])) {
             return;
         }
-        $path = $this->lockFilePath($key);
-        // 释放进入同一临界区句柄协议；短重试等待其他临界区读写完成后原子 compare-and-delete
-        $fh = $this->openCriticalSectionHandle($path, 1000);
-        if ($fh === false) {
+        $held = $this->heldLocks[$key];
+        if (!hash_equals($held['token'], $token)) {
             return;
         }
-        try {
-            // 原子 compare-and-delete：钩子（仅测试子类覆盖）与读取、比较、清除均在同一 flock 临界区内完成
+        $fh = $held['handle'];
+        if (is_resource($fh)) {
+            // 测试接缝：仍在持有 OS flock 的情况下执行（验证释放窗口内其他进程同样无法获取锁）
             $this->beforeReleaseCommit($key, $token);
-            $state = $this->readLockState($fh);
-            if ($state !== null && $state['token'] !== '' && hash_equals($state['token'], $token)) {
-                $this->writeLockState($fh, ['token' => '', 'expires_at' => 0.0]);
-            }
-        } finally {
+            $this->writeLockState($fh, ['token' => '', 'released_at' => microtime(true)]);
             @flock($fh, LOCK_UN);
             @fclose($fh);
         }
+        unset($this->heldLocks[$key]);
     }
 
     /**
-     * 测试接缝：默认空实现。位于 release 的 flock 临界区内、读取锁状态之前，
-     * 用于跨进程验证释放临界区与并发获取的互斥串行化。
+     * 测试接缝：默认空实现。在持有者释放自身句柄（LOCK_UN/fclose）之前调用。
      */
     protected function beforeReleaseCommit(string $key, string $token): void
     {
@@ -197,22 +203,6 @@ class FileProductCache implements ProductCache
     protected function lockFilePath(string $key): string
     {
         return $this->lockDir . DIRECTORY_SEPARATOR . sha1($key) . '.lock';
-    }
-
-    /** @return array{token: string, expires_at: float}|null */
-    private function readLockState($fh): ?array
-    {
-        rewind($fh);
-        $raw = stream_get_contents($fh);
-        if (!is_string($raw) || $raw === '') {
-            return null;
-        }
-        $decoded = json_decode($raw, true);
-        if (!is_array($decoded) || !isset($decoded['token']) || !isset($decoded['expires_at']) || !is_string($decoded['token'])) {
-            // 损坏内容视为空锁：后续释放比对仍按 token 严格匹配，不会误删持有人的锁
-            return null;
-        }
-        return ['token' => $decoded['token'], 'expires_at' => (float) $decoded['expires_at']];
     }
 
     private function writeLockState($fh, array $state): void

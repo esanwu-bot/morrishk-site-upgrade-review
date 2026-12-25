@@ -54,10 +54,10 @@
 |---|---|---|
 | 映射 | `ProductMapper::map` | 调 `IdentityAdmissibilityPolicy::assertLegal`，非法身份组合直接拒绝；校验身份 MPN 与展示 MPN 归一化后一致，不一致抛 `ProviderProtocolException` |
 | 仓储 | `ProjectionBackedProductRepository`（`publicViews` / `findPublicByMpn` / `searchPublic` / 首页分区） | 所有读取先经 `SyntheticPublicationPolicy` 过滤；身份/协议拒绝与歧义 MPN 整体剔除 |
-| 用例 | `ProductViewService`（`home` / `search` / `detail`） | 仅输出仓储已过滤的公开结果；Provider 故障抛错，不降级为空结果或 Mock 回退；统一经 `refreshSingleFlight` 合并并发刷新（owner-token 锁，原子 flock 临界区释放，租约 30s > 刷新预算 20s，超预算丢弃且不写缓存，等待者不调用仓储） |
+| 用例 | `ProductViewService`（`home` / `search` / `detail`） | 仅输出仓储已过滤的公开结果；Provider 故障抛错，不降级为空结果或 Mock 回退；统一经 `refreshSingleFlight` 合并并发刷新（持有式 OS `flock` 句柄锁覆盖整个刷新与写缓存生命周期，不因参考租约到期被接管，超预算结果丢弃且不写缓存，等待者不调用仓储、超时 fail-closed） |
 | HTTP | `controllers/api/v1/*` | 未批准/不存在/歧义统一 404 `40401 "Not found"`，不泄露具体原因；询盘按契约返回 201/200/409 `40901` |
 | 前端 | 页面 / sitemap / JSON-LD | 仅消费公开 API 结果；未批准详情 `notFound()` 返回真实 HTTP 404；sitemap 只枚举公开搜索结果 |
-| 缓存 | `ProductViewService` + `ProductCache` | 只缓存成功公开结果；异常、未公开、未批准记录不写缓存；TTL 到期物理删除，无 stale-if-error；刷新锁按 owner token compare-and-delete 释放 |
+| 缓存 | `ProductViewService` + `ProductCache` | 只缓存成功公开结果；异常、未公开、未批准记录不写缓存；TTL 到期物理删除，无 stale-if-error；刷新锁按本实例持有的 owner token 句柄释放，写缓存在释放锁之前完成 |
 
 ## 4. 公开数据源元数据
 
