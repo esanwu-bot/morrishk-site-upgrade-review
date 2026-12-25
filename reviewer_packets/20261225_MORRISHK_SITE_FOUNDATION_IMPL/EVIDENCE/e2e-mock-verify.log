@@ -1,0 +1,6 @@
+=== E2E MODE: mock (Next=http://127.0.0.1:3000, Yii2=http://127.0.0.1:8080/api/v1) ===
+PASS  API_MODE=mock home works with builtin mock catalog
+PASS  API_MODE=mock home shows SyntheticDataNotice
+PASS  API_MODE=mock products list uses builtin mock without Yii2
+PASS  API_MODE=mock search works and keeps noindex
+=== RESULT: 4 passed, 0 failed ===

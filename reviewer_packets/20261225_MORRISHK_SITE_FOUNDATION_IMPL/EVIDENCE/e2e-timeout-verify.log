@@ -1,0 +1,10 @@
+=== E2E MODE: timeout (Next=http://127.0.0.1:3000, Yii2=http://127.0.0.1:8080/api/v1) ===
+PASS  Yii2 search returns 503 code 50301 under MOCK_SCENARIO=timeout
+PASS  Home under timeout shows recoverable upstream error
+PASS  Home under timeout does NOT fall back to mock catalog
+PASS  List under timeout shows provider error message
+PASS  List under timeout does NOT show empty-category state
+PASS  Search under timeout distinguishes provider failure from 0 results
+PASS  Detail under timeout is NOT converted into 404/notFound
+PASS  sitemap.xml under timeout has no model detail URLs
+=== RESULT: 8 passed, 0 failed ===
