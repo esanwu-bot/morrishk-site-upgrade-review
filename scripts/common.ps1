@@ -29,6 +29,20 @@ function Get-KeycloakJavaProcesses {
         Where-Object { $_.CommandLine -and $_.CommandLine -like "*$($script:KeycloakHome)*" }
 }
 
+function Get-KeycloakInstanceProcess {
+    # Return the process only when its command line proves it belongs to THIS
+    # Keycloak installation (contains the fixed Keycloak home path). Used before
+    # terminating a PID read from the PID file so reused PIDs are never killed.
+    param([int]$ProcessId)
+    if ($ProcessId -le 0) { return $null }
+    $p = Get-CimInstance Win32_Process -Filter "ProcessId=$ProcessId" -ErrorAction SilentlyContinue
+    if (-not $p -or -not $p.CommandLine) { return $null }
+    $normCl = ([string]$p.CommandLine).Replace('/', '\').ToLowerInvariant()
+    $normHome = $script:KeycloakHome.Replace('/', '\').ToLowerInvariant()
+    if ($normCl.Contains($normHome)) { return $p }
+    return $null
+}
+
 function Test-KeycloakHttpReady {
     param([int]$TimeoutSeconds = 3)
     try {

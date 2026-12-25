@@ -4,19 +4,19 @@
     "db_backend": "keycloak dev-file H2 file database",
     "db_file": "F:\\DsBit-Keycloak\\data\\keycloak\\dsbit_auth.mv.db",
     "db_exists": true,
-    "db_bytes": 2146304,
+    "db_bytes": 2191360,
     "data_files_under_isolated_root": [
       "F:\\DsBit-Keycloak\\data\\keycloak\\dsbit_auth.mv.db",
       "F:\\DsBit-Keycloak\\data\\keycloak\\dsbit_auth.trace.db"
     ],
     "java_processes_using_keycloak_home": [
-      95196
+      103352
     ],
     "keycloak_java_tcp_connections": [
       {
         "State": 2,
         "LocalAddress": "127.0.0.1",
-        "LocalPort": 59370,
+        "LocalPort": 55930,
         "RemoteAddress": "0.0.0.0",
         "RemotePort": 0
       },
@@ -25,7 +25,7 @@
         "LocalAddress": "127.0.0.1",
         "LocalPort": 8081,
         "RemoteAddress": "127.0.0.1",
-        "RemotePort": 59388
+        "RemotePort": 55963
       },
       {
         "State": 2,

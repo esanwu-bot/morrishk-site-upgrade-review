@@ -33,7 +33,7 @@
 | `product.read` | Optional Client Scope | 独立权限范围，不隐含 `evidence.read` |
 | `evidence.read` | Optional Client Scope | 独立权限范围，不隐含 `product.read` |
 
-合成 Client 未保留 Keycloak 默认 Client Scope，仅挂载以上两个 Optional Scope；请求时须显式传入 `scope`。
+合成 Client 的 Optional Client Scope 精确限定为以上两个，未保留 realm 继承的常规默认 Client Scope；Default Client Scope 仅保留 Keycloak 内置且启用 service account 所必需的 `service_account`（仅写入 `client_id`、`clientAddress`、`clientHost` 声明，不授予业务权限）。请求时须显式传入 `scope`。
 
 ## 4. 合成测试 Client
 

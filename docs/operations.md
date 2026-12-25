@@ -33,6 +33,8 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-keycloak.ps1
 5. 以 `kc.bat start-dev` 后台启动，等待 `master` Realm OIDC Discovery 返回 200（默认最长 180 秒）；
 6. 输出 `Keycloak HTTP ready at http://127.0.0.1:8081` 与 Java PID。
 
+启动脚本清理陈旧 PID 记录前，会读取 PID 对应进程的命令行并核验其包含本实例安装路径 `F:\DsBit-Keycloak\app\keycloak-26.8.4`；仅当确认属于本实例时才终止。若 PID 已被系统分配给其他进程或无法确认，脚本只输出 `stale_pid_not_terminated=<PID>`，不终止该进程，并移除失效的 PID 文件。
+
 首次成功登录管理员后，已创建 `F:\DsBit-Keycloak\run\bootstrap.done`；测试与验收脚本已完成该步骤。初始 bootstrap 临时管理员已按部署说明替换为永久管理员 `dsbit_local_admin`，后续启动不再注入 bootstrap 环境变量。
 
 ## 3. 状态与健康检查
@@ -61,6 +63,8 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\scripts\stop-keycloak.ps1
 ```
 
 停止脚本先向使用 `F:\DsBit-Keycloak\app\keycloak-26.8.4` 的 Java 进程所在隐藏控制台发送 Ctrl+C，触发 Keycloak 正常关闭（约 1–2 秒）并让 H2 完成落盘，随后关闭停留的启动器 `cmd.exe`；只有超过超时时间仍未退出时才回退为强制终止。脚本不会终止其他项目 Java 进程。
+
+在关闭启动器或清理 PID 文件前，脚本会核验该 PID 当前进程的命令行是否包含本实例安装路径 `F:\DsBit-Keycloak\app\keycloak-26.8.4`。若 PID 已被复用或无法确认属于本实例，脚本只输出 `stale_pid_not_terminated=<PID>`，不终止该进程。
 
 重启：
 

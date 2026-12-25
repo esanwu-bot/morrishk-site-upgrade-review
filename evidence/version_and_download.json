@@ -1,0 +1,25 @@
+{
+  "captured_at": "2026-12-25T05:22:01.294435+00:00",
+  "work_order": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01",
+  "product": "Keycloak",
+  "pinned_version": "26.8.4",
+  "install_home": "F:\\DsBit-Keycloak\\app\\keycloak-26.8.4",
+  "version_file_path": "F:\\DsBit-Keycloak\\app\\keycloak-26.8.4\\version.txt",
+  "version_file_content": "Keycloak - Version 26.8.4",
+  "download": {
+    "source_url": "https://github.com/keycloak/keycloak/releases/download/26.8.4/keycloak-26.8.4.zip",
+    "official_sha1_file_url": "https://github.com/keycloak/keycloak/releases/download/26.8.4/keycloak-26.8.4.zip.sha1",
+    "local_zip_path": "F:\\DsBit-Keycloak\\downloads\\keycloak-26.8.4.zip",
+    "local_zip_size_bytes": 174090487,
+    "official_sha1": "38d683fb9da9b33e1d942ab3f41797f4cdca00c0",
+    "computed_sha1": "38d683fb9da9b33e1d942ab3f41797f4cdca00c0",
+    "sha1_matches_official": true,
+    "computed_sha256": "4e9aad1a4beed29335f2b4e0880cbf63409c9e87ec99ae2de89a44870e88b1d0"
+  },
+  "java": {
+    "binary": "D:\\Program Files (x86)\\java\\jdk-17.0.20.1+1\\bin\\java.exe",
+    "version": "17.0.20.1",
+    "runtime": "Temurin-17.0.20.1+1"
+  },
+  "note": "Captured from the local machine on 2026-12-25 for the review-remediation commit; SHA-256 is computed locally over the downloaded archive, not copied from documentation."
+}

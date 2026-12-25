@@ -3,7 +3,7 @@
     "status": "PASS",
     "details": {
       "http_status": 200,
-      "url_after_navigation": "http://127.0.0.1:8081/realms/master/protocol/openid-connect/auth?client_id=security-admin-console&redirect_uri=http%3A%2F%2F127.0.0.1%3A8081%2Fadmin%2Fmaster%2Fconsole%2F&state=e5a8009e-5074-4cd9-8b88-31d49864af65&response_mode=query&response_type=code&scope=openid&nonce=9100bac0-71de-4d23-b163-067d1f65d92f&code_challenge=JtBemQk53jAsPpwvfuothbOENLuRv5x2F7n1ABVw3aI&code_challenge_method=S256",
+      "url_after_navigation": "http://127.0.0.1:8081/realms/master/protocol/openid-connect/auth?client_id=security-admin-console&redirect_uri=http%3A%2F%2F127.0.0.1%3A8081%2Fadmin%2Fmaster%2Fconsole%2F&state=b4d859db-31a6-472b-8c86-1293d55afdb6&response_mode=query&response_type=code&scope=openid&nonce=2da4fb9c-6e64-4f2c-9b03-28d5b0d41604&code_challenge=jP-4QN0knjErBJQlHom2S59tG1DBYw75Ty0bQgKTybk&code_challenge_method=S256",
       "title": "Sign in to Keycloak",
       "body_has_keycloak": true,
       "screenshot": "evidence/KC-02_admin_login_page.png"

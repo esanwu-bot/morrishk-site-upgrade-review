@@ -204,6 +204,16 @@ def main() -> None:
     after_disable = get_client(tok)[0]
     enable_code, _ = set_client_enabled(True)
     after_enable = get_client(tok)[0]
+    # KC-05 client scope minimality: only built-in service_account default scope,
+    # optional set exactly SCOPES
+    def attached_client_scopes(kind: str):
+        r = requests.get(f"{BASE}/admin/realms/{REALM}/clients/{cid}/{kind}-client-scopes", headers=ah(tok), timeout=20)
+        r.raise_for_status()
+        return r.json()
+
+    default_scopes_on_client = sorted(x["name"] for x in attached_client_scopes("default"))
+    optional_scopes_on_client = sorted(x["name"] for x in attached_client_scopes("optional"))
+    scopes_exact = default_scopes_on_client == ["service_account"] and optional_scopes_on_client == sorted(SCOPES)
     kc05 = {
         "client_id": after_enable.get("clientId"), "client_uuid": cid,
         "temporary_client_created": create_tmp.status_code in (201, 204),
@@ -216,8 +226,14 @@ def main() -> None:
         "publicClient": after_enable.get("publicClient"), "disable_http": disable_code,
         "enabled_after_disable": after_disable.get("enabled"), "enable_http": enable_code,
         "enabled_after_reenable": after_enable.get("enabled"),
+        "default_client_scopes_on_client": default_scopes_on_client,
+        "expected_default_scopes": ["service_account"],
+        "optional_client_scopes_on_client": optional_scopes_on_client,
+        "expected_optional_scopes": sorted(SCOPES),
+        "client_scope_set_exact": scopes_exact,
+        "note": "service_account is Keycloak's built-in default scope required for service-account-enabled clients; it emits client_id/clientAddress/clientHost claims only and adds no business permissions.",
     }
-    results["KC-05"] = {"status": "PASS" if kc05["temporary_client_created"] and kc05["temporary_client_found"] and tmp_deleted in (204, 200) and kc05["temporary_client_absent_after_delete"] and client.get("enabled") and after_disable.get("enabled") is False and after_enable.get("enabled") is True and after_enable.get("serviceAccountsEnabled") else "FAIL", "details": kc05}
+    results["KC-05"] = {"status": "PASS" if kc05["temporary_client_created"] and kc05["temporary_client_found"] and tmp_deleted in (204, 200) and kc05["temporary_client_absent_after_delete"] and client.get("enabled") and after_disable.get("enabled") is False and after_enable.get("enabled") is True and after_enable.get("serviceAccountsEnabled") and scopes_exact else "FAIL", "details": kc05}
     save_json("KC-05_client_management.json", results["KC-05"])
 
     # KC-06 client credentials
@@ -232,7 +248,7 @@ def main() -> None:
     results["KC-06"] = {"status": "PASS" if r_tok.status_code == 200 and kc06["has_access_token"] and kc06["token_is_jwt_3_segments"] else "FAIL", "details": kc06}
     save_json("KC-06_client_credentials_token.json", results["KC-06"])
 
-    # KC-07 JWT claims
+    # KC-07 JWT claims (scope independence result is merged into KC-07 below)
     header = jwt.get_unverified_header(access_token)
     payload = jwt.decode(access_token, options={"verify_signature": False, "verify_aud": False})
     scope_tokens = payload.get("scope", "").split()
@@ -250,8 +266,6 @@ def main() -> None:
         "exp_minus_iat": int(payload.get("exp", 0)) - int(payload.get("iat", 0)),
         "iat_exp_ttl_270": int(payload.get("exp", 0)) - int(payload.get("iat", 0)) == 270,
     }
-    results["KC-07"] = {"status": "PASS" if kc07["alg_rs256"] and kc07["kid_present"] and kc07["iss_exact"] and kc07["aud_exact_string"] and kc07["scope_exact_product_read"] and kc07["iat_exp_ttl_270"] else "FAIL", "details": kc07}
-    save_json("KC-07_jwt_claims.json", results["KC-07"])
 
     # KC-08 discovery + JWKS + signature verification
     disc = requests.get(f"{ISSUER}/.well-known/openid-configuration", timeout=20)
@@ -298,6 +312,11 @@ def main() -> None:
     }
     scope_check["ok"] = scope_check["evidence_only_status"] == 200 and scope_check["evidence_only_scope"] == "evidence.read" and not scope_check["evidence_only_has_product"] and scope_check["both_status"] == 200 and scope_check["both_has_product"] and scope_check["both_has_evidence"]
     save_json("KC-07_scope_independence.json", scope_check)
+    kc07["scope_independence_ok"] = scope_check["ok"]
+    kc07["scope_independence"] = scope_check
+    kc07_all_ok = all([kc07["alg_rs256"], kc07["kid_present"], kc07["iss_exact"], kc07["aud_exact_string"], kc07["scope_exact_product_read"], kc07["iat_exp_ttl_270"], scope_check["ok"]])
+    results["KC-07"] = {"status": "PASS" if kc07_all_ok else "FAIL", "details": kc07}
+    save_json("KC-07_jwt_claims.json", results["KC-07"])
 
     # KC-09 credential lifecycle: rotate, old fails, new works, disable fails, re-enable works
     old_secret = current_secret
@@ -340,15 +359,21 @@ def main() -> None:
     clients2 = get_client(tok2)
     scopes2 = requests.get(f"{BASE}/admin/realms/{REALM}/client-scopes", headers=ah(tok2), timeout=20).json()
     r_after_restart = token_req(new_secret, "product.read")
+    cid2 = clients2[0]["id"] if clients2 else cid
+    default_after_restart = sorted(x["name"] for x in requests.get(f"{BASE}/admin/realms/{REALM}/clients/{cid2}/default-client-scopes", headers=ah(tok2), timeout=20).json())
+    optional_after_restart = sorted(x["name"] for x in requests.get(f"{BASE}/admin/realms/{REALM}/clients/{cid2}/optional-client-scopes", headers=ah(tok2), timeout=20).json())
     kc10 = {
         "stop_exit": stop.returncode, "start_exit": start.returncode, "health_ready_after_restart": ready,
         "realm_persisted": realm2.get("realm") == REALM and realm2.get("enabled") is True,
         "client_persisted": len(clients2) == 1 and clients2[0].get("clientId") == CLIENT_ID and clients2[0].get("enabled") is True,
         "scopes_persisted": sorted([s["name"] for s in scopes2 if s["name"] in SCOPES]) == sorted(SCOPES),
+        "default_client_scopes_after_restart": default_after_restart,
+        "optional_client_scopes_after_restart": optional_after_restart,
+        "client_scope_set_exact_after_restart": default_after_restart == ["service_account"] and optional_after_restart == sorted(SCOPES),
         "token_after_restart_status": r_after_restart.status_code,
         "start_output": start.stdout.strip()[-800:], "start_error": start.stderr.strip()[-500:],
     }
-    results["KC-10"] = {"status": "PASS" if kc10["realm_persisted"] and kc10["client_persisted"] and kc10["scopes_persisted"] and kc10["token_after_restart_status"] == 200 and kc10["health_ready_after_restart"] else "FAIL", "details": kc10}
+    results["KC-10"] = {"status": "PASS" if kc10["realm_persisted"] and kc10["client_persisted"] and kc10["scopes_persisted"] and kc10["client_scope_set_exact_after_restart"] and kc10["token_after_restart_status"] == 200 and kc10["health_ready_after_restart"] else "FAIL", "details": kc10}
     save_json("KC-10_persistence.json", results["KC-10"])
 
     # KC-11 network boundary
@@ -441,58 +466,84 @@ def main() -> None:
     save_json("KC-14_operations_backup_restore.json", results["KC-14"])
 
     # KC-12 sensitive scan (after all operations so logs are included)
-    repo_files = [p for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts]
-    log_files = [p for p in LOGS.rglob("*") if p.is_file()]
-    scan_files = repo_files + log_files
+    import hashlib
+    import re
+    pat = re.compile(rb"(?m)^(?:KC_BOOTSTRAP_ADMIN_PASSWORD|TEST_CLIENT_SECRET)=[^\s$][^\s]*\s*$")
+    pem_markers = (b"-----BEGIN " + b"PRIVATE KEY-----", b"-----BEGIN RSA " + b"PRIVATE KEY-----")
     needles = {
         "admin_password": admin_password,
         "old_client_secret": old_secret,
         "new_client_secret": new_secret,
     }
-    hits = []
-    regex_hits = []
-    import re
-    pat = re.compile(rb"(?m)^(?:KC_BOOTSTRAP_ADMIN_PASSWORD|TEST_CLIENT_SECRET)=[^\s$][^\s]*\s*$")
-    for p in scan_files:
-        try:
-            data = p.read_bytes()
-        except Exception:
-            continue
-        for name, val in needles.items():
-            if val.encode("utf-8") in data:
-                hits.append({"file": str(p), "needle": name})
-        for m in pat.finditer(data):
-            regex_hits.append({"file": str(p), "pattern": m.group(0)[:40].decode("utf-8", "replace")})
-    pem_hits = []
-    for p in scan_files:
-        data = p.read_bytes()
-        pem_markers = (b"-----BEGIN " + b"PRIVATE KEY-----", b"-----BEGIN RSA " + b"PRIVATE KEY-----")
-        if any(m in data for m in pem_markers):
-            pem_hits.append(str(p))
-    acl_run = subprocess.run(["icacls", str(SECRET_FILE)], capture_output=True, text=True, timeout=20)
-    acl_stdout = acl_run.stdout
-    acl_entries = [m.strip() for m in re.findall(r"([\w\\ .-]+):\([^)]*\)", acl_stdout)]
-    acl_ok = len(acl_entries) == 2 and any("SYSTEM" in x for x in acl_entries) and any("Administrator" in x for x in acl_entries) and "BUILTIN\\Users" not in acl_stdout and "Everyone" not in acl_stdout
-    kc12 = {
-        "files_scanned": len(scan_files), "repo_files": len(repo_files), "log_files": len(log_files),
-        "secret_value_hits": hits, "assignment_pattern_hits": regex_hits, "private_key_pem_hits": pem_hits,
-        "secrets_file_location": str(SECRET_FILE), "secrets_file_outside_repo": not str(SECRET_FILE).lower().startswith(str(ROOT).lower()),
-        "secrets_file_acl_restricted": acl_ok, "secrets_file_acl_entries": acl_entries,
-        "ok": not hits and not regex_hits and not pem_hits and acl_ok,
-    }
-    results["KC-12"] = {"status": "PASS" if kc12["ok"] else "FAIL", "details": kc12}
-    save_json("KC-12_sensitive_scan.json", results["KC-12"])
 
-    summary = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "work_order": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01",
-        "realm": REALM, "issuer": ISSUER, "client_id": CLIENT_ID,
-        "results": results,
-        "pass_count": sum(1 for v in results.values() if v["status"] == "PASS"),
-        "fail_count": sum(1 for v in results.values() if v["status"] == "FAIL"),
-        "total": len(results),
-    }
-    save_json("acceptance_results.json", summary)
+    def run_sensitive_scan() -> dict:
+        repo_files = sorted(p for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts)
+        log_files = sorted(p for p in LOGS.rglob("*") if p.is_file())
+        scan_files = repo_files + log_files
+        hits = []
+        regex_hits = []
+        pem_hits = []
+        for p in scan_files:
+            try:
+                data = p.read_bytes()
+            except Exception:
+                continue
+            for name, val in needles.items():
+                if val.encode("utf-8") in data:
+                    hits.append({"file": str(p), "needle": name})
+            for m in pat.finditer(data):
+                regex_hits.append({"file": str(p), "pattern": m.group(0)[:40].decode("utf-8", "replace")})
+            if any(m in data for m in pem_markers):
+                pem_hits.append(str(p))
+        acl_run = subprocess.run(["icacls", str(SECRET_FILE)], capture_output=True, text=True, timeout=20)
+        acl_stdout = acl_run.stdout
+        acl_entries = [m.strip() for m in re.findall(r"([\w\\ .-]+):\([^)]*\)", acl_stdout)]
+        acl_ok = len(acl_entries) == 2 and any("SYSTEM" in x for x in acl_entries) and any("Administrator" in x for x in acl_entries) and "BUILTIN\\Users" not in acl_stdout and "Everyone" not in acl_stdout
+        return {
+            "files_scanned": len(scan_files), "repo_files": len(repo_files), "log_files": len(log_files),
+            "sha256sums_present": (ROOT / "SHA256SUMS.txt").is_file(),
+            "secret_value_hits": hits, "assignment_pattern_hits": regex_hits, "private_key_pem_hits": pem_hits,
+            "secrets_file_location": str(SECRET_FILE), "secrets_file_outside_repo": not str(SECRET_FILE).lower().startswith(str(ROOT).lower()),
+            "secrets_file_acl_restricted": acl_ok, "secrets_file_acl_entries": acl_entries,
+            "ok": not hits and not regex_hits and not pem_hits and acl_ok,
+        }
+
+    def write_package_manifest() -> None:
+        files = [p for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts and p != (ROOT / "SHA256SUMS.txt")]
+        files.sort(key=lambda p: p.relative_to(ROOT).as_posix())
+        lines = []
+        for p in files:
+            digest = hashlib.sha256(p.read_bytes()).hexdigest()
+            lines.append(f"{digest}  {p.relative_to(ROOT).as_posix()}")
+        (ROOT / "SHA256SUMS.txt").write_text("\n".join(lines) + "\n", encoding="ascii", newline="\n")
+
+    generated_at = datetime.now(timezone.utc).isoformat()
+    summary = {}
+    kc12 = run_sensitive_scan()
+    # Iterate scan -> write evidence -> regenerate SHA256SUMS -> rescan until the
+    # scan result (including the manifest's presence in repo_files) is stable.
+    # This guarantees KC-12 covers every file in the final Git tree, including
+    # SHA256SUMS.txt itself, while the manifest hashes every file except itself.
+    for _ in range(8):
+        results["KC-12"] = {"status": "PASS" if kc12["ok"] else "FAIL", "details": kc12}
+        save_json("KC-12_sensitive_scan.json", results["KC-12"])
+        summary = {
+            "generated_at": generated_at,
+            "work_order": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01",
+            "realm": REALM, "issuer": ISSUER, "client_id": CLIENT_ID,
+            "results": results,
+            "pass_count": sum(1 for v in results.values() if v["status"] == "PASS"),
+            "fail_count": sum(1 for v in results.values() if v["status"] == "FAIL"),
+            "total": len(results),
+        }
+        save_json("acceptance_results.json", summary)
+        write_package_manifest()
+        rescan = run_sensitive_scan()
+        if rescan == kc12:
+            break
+        kc12 = rescan
+    else:
+        raise RuntimeError("KC-12 final scan did not stabilize against final tree")
     print(json.dumps({"total": summary["total"], "pass": summary["pass_count"], "fail": summary["fail_count"], "statuses": {k: v["status"] for k, v in results.items()}}, ensure_ascii=False))
     if summary["fail_count"]:
         sys.exit(1)

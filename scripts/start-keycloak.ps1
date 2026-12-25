@@ -50,10 +50,11 @@ $stderrLog = Join-Path $logDir 'keycloak.stderr.log'
 if (Test-Path -LiteralPath $script:KeycloakPid) {
     $stale = (Get-Content -LiteralPath $script:KeycloakPid -Raw).Trim()
     if ($stale -match '^\d+$') {
-        $sp = Get-Process -Id ([int]$stale) -ErrorAction SilentlyContinue
-        if ($sp -and $sp.ProcessName -in @('cmd', 'java')) {
-            try { Stop-Process -Id ([int]$stale) -Force -ErrorAction Stop } catch { }
-            Start-Sleep -Milliseconds 300
+        $sp = Get-KeycloakInstanceProcess -ProcessId ([int]$stale)
+        if ($sp) {
+            try { Stop-Process -Id ([int]$stale) -Force -ErrorAction Stop; Start-Sleep -Milliseconds 300 } catch { }
+        } else {
+            Write-Output "stale_pid_not_terminated=$stale"
         }
     }
     Remove-Item -LiteralPath $script:KeycloakPid -Force -ErrorAction SilentlyContinue

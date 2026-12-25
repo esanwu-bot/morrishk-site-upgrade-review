@@ -12,9 +12,9 @@
       "sub": "1b65c395-0e94-4d26-916e-a97b3341080f",
       "azp": "dsbit-local-synthetic-client",
       "scope": "product.read",
-      "iat": 1798175483,
-      "exp": 1798175753,
-      "jti": "trrtcc:0e9153c3-87f2-3191-8b88-248327df091e",
+      "iat": 1798177232,
+      "exp": 1798177502,
+      "jti": "trrtcc:9cecf9ab-cf69-7f19-1210-6f8206605eb1",
       "typ": "Bearer"
     },
     "claim_keys": [
@@ -39,6 +39,17 @@
     "scope_exact_product_read": true,
     "scope_does_not_include_evidence": true,
     "exp_minus_iat": 270,
-    "iat_exp_ttl_270": true
+    "iat_exp_ttl_270": true,
+    "scope_independence_ok": true,
+    "scope_independence": {
+      "evidence_only_status": 200,
+      "evidence_only_scope": "evidence.read",
+      "evidence_only_has_product": false,
+      "both_status": 200,
+      "both_scope": "evidence.read product.read",
+      "both_has_product": true,
+      "both_has_evidence": true,
+      "ok": true
+    }
   }
 }

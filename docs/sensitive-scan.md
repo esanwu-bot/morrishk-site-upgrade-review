@@ -17,6 +17,8 @@
 最终状态：**PASS**（详见 `evidence/KC-12_sensitive_scan.json` 的 `details.secret_value_hits`、`assignment_pattern_hits`、`private_key_pem_hits` 与 `ok` 字段）。
 
 > 注：交付包最终形成后若新增或修改文档，应在提交前重新执行一次敏感扫描，确保扫描覆盖最终文件集合。
+>
+> 第一轮复核整改（KCF-04）：`acceptance-test.py` 现在会循环执行敏感扫描、写入 KC-12/汇总证据、重建 `SHA256SUMS.txt` 并再次扫描，直到扫描结果稳定。最终一次扫描的 `repo_files` 包含 `SHA256SUMS.txt` 本身，应与固定提交的 Git tree 文件总数一致；`SHA256SUMS.txt` 覆盖除自身外全部交付文件。最终数值以 `evidence/KC-12_sensitive_scan.json` 和固定提交树为准。
 
 ## 2. 敏感文件位置与权限
 

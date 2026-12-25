@@ -1,0 +1,25 @@
+{
+  "tested_at": "2026-12-25T05:28:44.322190+00:00",
+  "test": "KCF-03 stale PID guard (stop-keycloak.ps1 no-Keycloak branch and start-keycloak.ps1 stale cleanup)",
+  "normal_stop_exit": 0,
+  "normal_stop_output": "Keycloak is not running.\nstale_pid_not_terminated=95904",
+  "normal_stop_error": "",
+  "java_pids_after_normal_stop": [],
+  "dummy_process": {
+    "ProcessId": 96200,
+    "Name": "cmd.exe",
+    "CommandLine": "cmd.exe /c \"ping -n 180 127.0.0.1 >nul\""
+  },
+  "stop_with_stale_pid_exit": 0,
+  "stop_with_stale_pid_output": "Keycloak is not running.\nstale_pid_not_terminated=96200",
+  "dummy_alive_after_stop": true,
+  "start_with_stale_pid_exit": 0,
+  "start_with_stale_pid_output": "stale_pid_not_terminated=96200\nKeycloak HTTP ready at http://127.0.0.1:8081\nHealth ready endpoint: http://127.0.0.1:8081/health/ready\njava_pid=97684\nlauncher_pid=98504",
+  "dummy_alive_after_start": true,
+  "health_ready_after_start": 200,
+  "stale_pid_reported_by_stop": true,
+  "stale_pid_reported_by_start": true,
+  "dummy_was_not_terminated": true,
+  "ok": true,
+  "note": "A non-Keycloak cmd.exe process was deliberately recorded in run\\keycloak.pid. Both scripts verified the command line lacked the Keycloak home path and reported stale_pid_not_terminated without terminating the dummy process."
+}

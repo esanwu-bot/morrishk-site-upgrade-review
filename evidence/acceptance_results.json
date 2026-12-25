@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T05:13:03.856053+00:00",
+  "generated_at": "2026-12-25T05:42:34.771914+00:00",
   "work_order": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01",
   "realm": "dsbit-business-api",
   "issuer": "http://127.0.0.1:8081/realms/dsbit-business-api",
@@ -36,7 +36,7 @@
       "status": "PASS",
       "details": {
         "http_status": 200,
-        "url_after_navigation": "http://127.0.0.1:8081/realms/master/protocol/openid-connect/auth?client_id=security-admin-console&redirect_uri=http%3A%2F%2F127.0.0.1%3A8081%2Fadmin%2Fmaster%2Fconsole%2F&state=e5a8009e-5074-4cd9-8b88-31d49864af65&response_mode=query&response_type=code&scope=openid&nonce=9100bac0-71de-4d23-b163-067d1f65d92f&code_challenge=JtBemQk53jAsPpwvfuothbOENLuRv5x2F7n1ABVw3aI&code_challenge_method=S256",
+        "url_after_navigation": "http://127.0.0.1:8081/realms/master/protocol/openid-connect/auth?client_id=security-admin-console&redirect_uri=http%3A%2F%2F127.0.0.1%3A8081%2Fadmin%2Fmaster%2Fconsole%2F&state=b4d859db-31a6-472b-8c86-1293d55afdb6&response_mode=query&response_type=code&scope=openid&nonce=2da4fb9c-6e64-4f2c-9b03-28d5b0d41604&code_challenge=jP-4QN0knjErBJQlHom2S59tG1DBYw75Ty0bQgKTybk&code_challenge_method=S256",
         "title": "Sign in to Keycloak",
         "body_has_keycloak": true,
         "screenshot": "evidence/KC-02_admin_login_page.png"
@@ -72,7 +72,7 @@
         "client_uuid": "6af62f09-dfbf-4e66-8381-a9ffce140196",
         "temporary_client_created": true,
         "temporary_client_create_http": 201,
-        "temporary_client_id": "dsbit-local-create-check-1798175482",
+        "temporary_client_id": "dsbit-local-create-check-1798177231",
         "temporary_client_found": true,
         "temporary_client_deleted_http": 204,
         "temporary_client_absent_after_delete": true,
@@ -82,7 +82,23 @@
         "disable_http": 204,
         "enabled_after_disable": false,
         "enable_http": 204,
-        "enabled_after_reenable": true
+        "enabled_after_reenable": true,
+        "default_client_scopes_on_client": [
+          "service_account"
+        ],
+        "expected_default_scopes": [
+          "service_account"
+        ],
+        "optional_client_scopes_on_client": [
+          "evidence.read",
+          "product.read"
+        ],
+        "expected_optional_scopes": [
+          "evidence.read",
+          "product.read"
+        ],
+        "client_scope_set_exact": true,
+        "note": "service_account is Keycloak's built-in default scope required for service-account-enabled clients; it emits client_id/clientAddress/clientHost claims only and adds no business permissions."
       }
     },
     "KC-06": {
@@ -94,6 +110,24 @@
         "scope_echo": "product.read",
         "has_access_token": true,
         "token_is_jwt_3_segments": true
+      }
+    },
+    "KC-08": {
+      "status": "PASS",
+      "details": {
+        "discovery_status": 200,
+        "issuer": "http://127.0.0.1:8081/realms/dsbit-business-api",
+        "token_endpoint": "http://127.0.0.1:8081/realms/dsbit-business-api/protocol/openid-connect/token",
+        "jwks_uri": "http://127.0.0.1:8081/realms/dsbit-business-api/protocol/openid-connect/certs",
+        "jwks_status": 200,
+        "key_count": 2,
+        "kid_from_token": "SUSQVzz8A2LJZw8PCxoPhB8N7nlP1ZpovuWGt11EVlA",
+        "matching_kid": "SUSQVzz8A2LJZw8PCxoPhB8N7nlP1ZpovuWGt11EVlA",
+        "matching_key_type": "RSA",
+        "matching_alg": "RS256",
+        "private_fields_present": [],
+        "signature_valid": true,
+        "signature_error": null
       }
     },
     "KC-07": {
@@ -110,9 +144,9 @@
           "sub": "1b65c395-0e94-4d26-916e-a97b3341080f",
           "azp": "dsbit-local-synthetic-client",
           "scope": "product.read",
-          "iat": 1798175483,
-          "exp": 1798175753,
-          "jti": "trrtcc:0e9153c3-87f2-3191-8b88-248327df091e",
+          "iat": 1798177232,
+          "exp": 1798177502,
+          "jti": "trrtcc:9cecf9ab-cf69-7f19-1210-6f8206605eb1",
           "typ": "Bearer"
         },
         "claim_keys": [
@@ -137,25 +171,18 @@
         "scope_exact_product_read": true,
         "scope_does_not_include_evidence": true,
         "exp_minus_iat": 270,
-        "iat_exp_ttl_270": true
-      }
-    },
-    "KC-08": {
-      "status": "PASS",
-      "details": {
-        "discovery_status": 200,
-        "issuer": "http://127.0.0.1:8081/realms/dsbit-business-api",
-        "token_endpoint": "http://127.0.0.1:8081/realms/dsbit-business-api/protocol/openid-connect/token",
-        "jwks_uri": "http://127.0.0.1:8081/realms/dsbit-business-api/protocol/openid-connect/certs",
-        "jwks_status": 200,
-        "key_count": 2,
-        "kid_from_token": "SUSQVzz8A2LJZw8PCxoPhB8N7nlP1ZpovuWGt11EVlA",
-        "matching_kid": "SUSQVzz8A2LJZw8PCxoPhB8N7nlP1ZpovuWGt11EVlA",
-        "matching_key_type": "RSA",
-        "matching_alg": "RS256",
-        "private_fields_present": [],
-        "signature_valid": true,
-        "signature_error": null
+        "iat_exp_ttl_270": true,
+        "scope_independence_ok": true,
+        "scope_independence": {
+          "evidence_only_status": 200,
+          "evidence_only_scope": "evidence.read",
+          "evidence_only_has_product": false,
+          "both_status": 200,
+          "both_scope": "evidence.read product.read",
+          "both_has_product": true,
+          "both_has_evidence": true,
+          "ok": true
+        }
       }
     },
     "KC-09": {
@@ -185,8 +212,16 @@
         "realm_persisted": true,
         "client_persisted": true,
         "scopes_persisted": true,
+        "default_client_scopes_after_restart": [
+          "service_account"
+        ],
+        "optional_client_scopes_after_restart": [
+          "evidence.read",
+          "product.read"
+        ],
+        "client_scope_set_exact_after_restart": true,
         "token_after_restart_status": 200,
-        "start_output": "Keycloak HTTP ready at http://127.0.0.1:8081\nHealth ready endpoint: http://127.0.0.1:8081/health/ready\njava_pid=95196\nlauncher_pid=95204",
+        "start_output": "Keycloak HTTP ready at http://127.0.0.1:8081\nHealth ready endpoint: http://127.0.0.1:8081/health/ready\njava_pid=103352\nlauncher_pid=103008",
         "start_error": ""
       }
     },
@@ -194,79 +229,75 @@
       "status": "PASS",
       "details": {
         "listen_lines_8081": [
-          "TCP    127.0.0.1:8081         0.0.0.0:0              LISTENING       95196",
-          "TCP    127.0.0.1:8081         127.0.0.1:59110        TIME_WAIT       0",
-          "TCP    127.0.0.1:8081         127.0.0.1:59290        FIN_WAIT_2      87580",
-          "TCP    127.0.0.1:8081         127.0.0.1:59291        FIN_WAIT_2      87580",
-          "TCP    127.0.0.1:8081         127.0.0.1:59323        FIN_WAIT_2      87580",
-          "TCP    127.0.0.1:8081         127.0.0.1:59333        FIN_WAIT_2      87580",
-          "TCP    127.0.0.1:8081         127.0.0.1:59334        FIN_WAIT_2      87580",
-          "TCP    127.0.0.1:8081         127.0.0.1:59335        FIN_WAIT_2      87580",
-          "TCP    127.0.0.1:8081         127.0.0.1:59336        FIN_WAIT_2      87580",
-          "TCP    127.0.0.1:8081         127.0.0.1:59337        FIN_WAIT_2      87580",
-          "TCP    127.0.0.1:8081         127.0.0.1:59338        FIN_WAIT_2      87580",
-          "TCP    127.0.0.1:8081         127.0.0.1:59339        FIN_WAIT_2      87580",
-          "TCP    127.0.0.1:8081         127.0.0.1:59340        FIN_WAIT_2      87580",
-          "TCP    127.0.0.1:8081         127.0.0.1:59341        FIN_WAIT_2      87580",
-          "TCP    127.0.0.1:8081         127.0.0.1:59344        FIN_WAIT_2      87580",
-          "TCP    127.0.0.1:8081         127.0.0.1:59347        FIN_WAIT_2      87580",
-          "TCP    127.0.0.1:8081         127.0.0.1:59388        ESTABLISHED     95196",
-          "TCP    127.0.0.1:59205        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59249        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59250        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59251        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59252        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59253        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59254        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59290        127.0.0.1:8081         CLOSE_WAIT      93572",
-          "TCP    127.0.0.1:59291        127.0.0.1:8081         CLOSE_WAIT      93572",
-          "TCP    127.0.0.1:59311        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59314        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59315        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59316        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59318        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59319        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59320        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59321        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59322        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59323        127.0.0.1:8081         CLOSE_WAIT      93572",
-          "TCP    127.0.0.1:59324        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59325        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59326        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59327        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59328        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59329        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59330        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59331        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59332        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59333        127.0.0.1:8081         CLOSE_WAIT      93572",
-          "TCP    127.0.0.1:59334        127.0.0.1:8081         CLOSE_WAIT      93572",
-          "TCP    127.0.0.1:59335        127.0.0.1:8081         CLOSE_WAIT      93572",
-          "TCP    127.0.0.1:59336        127.0.0.1:8081         CLOSE_WAIT      93572",
-          "TCP    127.0.0.1:59337        127.0.0.1:8081         CLOSE_WAIT      93572",
-          "TCP    127.0.0.1:59338        127.0.0.1:8081         CLOSE_WAIT      93572",
-          "TCP    127.0.0.1:59339        127.0.0.1:8081         CLOSE_WAIT      93572",
-          "TCP    127.0.0.1:59340        127.0.0.1:8081         CLOSE_WAIT      93572",
-          "TCP    127.0.0.1:59341        127.0.0.1:8081         CLOSE_WAIT      93572",
-          "TCP    127.0.0.1:59342        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59343        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59344        127.0.0.1:8081         CLOSE_WAIT      93572",
-          "TCP    127.0.0.1:59345        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59346        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59347        127.0.0.1:8081         CLOSE_WAIT      93572",
-          "TCP    127.0.0.1:59380        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59383        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59384        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59385        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59386        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59387        127.0.0.1:8081         TIME_WAIT       0",
-          "TCP    127.0.0.1:59388        127.0.0.1:8081         ESTABLISHED     93572"
+          "TCP    127.0.0.1:8081         0.0.0.0:0              LISTENING       103352",
+          "TCP    127.0.0.1:8081         127.0.0.1:55866        FIN_WAIT_2      101264",
+          "TCP    127.0.0.1:8081         127.0.0.1:55878        FIN_WAIT_2      101264",
+          "TCP    127.0.0.1:8081         127.0.0.1:55879        FIN_WAIT_2      101264",
+          "TCP    127.0.0.1:8081         127.0.0.1:55880        FIN_WAIT_2      101264",
+          "TCP    127.0.0.1:8081         127.0.0.1:55881        FIN_WAIT_2      101264",
+          "TCP    127.0.0.1:8081         127.0.0.1:55882        FIN_WAIT_2      101264",
+          "TCP    127.0.0.1:8081         127.0.0.1:55883        FIN_WAIT_2      101264",
+          "TCP    127.0.0.1:8081         127.0.0.1:55884        FIN_WAIT_2      101264",
+          "TCP    127.0.0.1:8081         127.0.0.1:55885        FIN_WAIT_2      101264",
+          "TCP    127.0.0.1:8081         127.0.0.1:55886        FIN_WAIT_2      101264",
+          "TCP    127.0.0.1:8081         127.0.0.1:55889        FIN_WAIT_2      101264",
+          "TCP    127.0.0.1:8081         127.0.0.1:55892        FIN_WAIT_2      101264",
+          "TCP    127.0.0.1:8081         127.0.0.1:55963        ESTABLISHED     103352",
+          "TCP    127.0.0.1:8081         127.0.0.1:59205        FIN_WAIT_2      101264",
+          "TCP    127.0.0.1:8081         127.0.0.1:59206        FIN_WAIT_2      101264",
+          "TCP    127.0.0.1:52572        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:52573        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:52574        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:52575        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:52590        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:52591        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55863        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55864        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55865        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55866        127.0.0.1:8081         CLOSE_WAIT      101436",
+          "TCP    127.0.0.1:55867        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55868        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55869        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55870        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55871        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55872        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55873        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55874        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55875        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55876        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55877        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55878        127.0.0.1:8081         CLOSE_WAIT      101436",
+          "TCP    127.0.0.1:55879        127.0.0.1:8081         CLOSE_WAIT      101436",
+          "TCP    127.0.0.1:55880        127.0.0.1:8081         CLOSE_WAIT      101436",
+          "TCP    127.0.0.1:55881        127.0.0.1:8081         CLOSE_WAIT      101436",
+          "TCP    127.0.0.1:55882        127.0.0.1:8081         CLOSE_WAIT      101436",
+          "TCP    127.0.0.1:55883        127.0.0.1:8081         CLOSE_WAIT      101436",
+          "TCP    127.0.0.1:55884        127.0.0.1:8081         CLOSE_WAIT      101436",
+          "TCP    127.0.0.1:55885        127.0.0.1:8081         CLOSE_WAIT      101436",
+          "TCP    127.0.0.1:55886        127.0.0.1:8081         CLOSE_WAIT      101436",
+          "TCP    127.0.0.1:55887        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55888        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55889        127.0.0.1:8081         CLOSE_WAIT      101436",
+          "TCP    127.0.0.1:55890        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55891        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55892        127.0.0.1:8081         CLOSE_WAIT      101436",
+          "TCP    127.0.0.1:55947        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55948        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55949        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55956        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55961        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55962        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55963        127.0.0.1:8081         ESTABLISHED     101436",
+          "TCP    127.0.0.1:55964        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:55965        127.0.0.1:8081         TIME_WAIT       0",
+          "TCP    127.0.0.1:59205        127.0.0.1:8081         CLOSE_WAIT      101436",
+          "TCP    127.0.0.1:59206        127.0.0.1:8081         CLOSE_WAIT      101436"
         ],
         "loopback_only_lines": true,
         "lan_ip": "198.18.0.1",
         "lan_ip_8081_blocked": true,
         "java_pids": [
-          95196
+          103352
         ],
         "note": "Keycloak HTTP listener is expected only on 127.0.0.1:8081; health management interface is disabled from a separate port via http-management-health-enabled=false."
       }
@@ -277,19 +308,19 @@
         "db_backend": "keycloak dev-file H2 file database",
         "db_file": "F:\\DsBit-Keycloak\\data\\keycloak\\dsbit_auth.mv.db",
         "db_exists": true,
-        "db_bytes": 2146304,
+        "db_bytes": 2191360,
         "data_files_under_isolated_root": [
           "F:\\DsBit-Keycloak\\data\\keycloak\\dsbit_auth.mv.db",
           "F:\\DsBit-Keycloak\\data\\keycloak\\dsbit_auth.trace.db"
         ],
         "java_processes_using_keycloak_home": [
-          95196
+          103352
         ],
         "keycloak_java_tcp_connections": [
           {
             "State": 2,
             "LocalAddress": "127.0.0.1",
-            "LocalPort": 59370,
+            "LocalPort": 55930,
             "RemoteAddress": "0.0.0.0",
             "RemotePort": 0
           },
@@ -298,7 +329,7 @@
             "LocalAddress": "127.0.0.1",
             "LocalPort": 8081,
             "RemoteAddress": "127.0.0.1",
-            "RemotePort": 59388
+            "RemotePort": 55963
           },
           {
             "State": 2,
@@ -318,10 +349,10 @@
       "details": {
         "backup_exit": 0,
         "backup_archive": "F:\\DsBit-Keycloak\\backups\\keycloak-backup-acceptance.zip",
-        "backup_stdout": "sent_ctrl_c_pid=95196\nclosed_launcher_pid=95204\nKeycloak stopped.\nbackup_archive=F:\\DsBit-Keycloak\\backups\\keycloak-backup-acceptance.zip\nbackup_sha256=5d19b0f0b2f2847e2dadd3338d7e8b1a23ecd3690b73c7eebb4039350baeb903\nbackup_files=2\nKeycloak HTTP ready at http://127.0.0.1:8081\nHealth ready endpoint: http://127.0.0.1:8081/health/ready\njava_pid=93776\nlauncher_pid=93940",
+        "backup_stdout": "sent_ctrl_c_pid=103352\nclosed_launcher_pid=103008\nKeycloak stopped.\nbackup_archive=F:\\DsBit-Keycloak\\backups\\keycloak-backup-acceptance.zip\nbackup_sha256=5bb906cb8482496584ba8ff6945ca971d90a42838d576d00527a005f73a650ad\nbackup_files=2\nKeycloak HTTP ready at http://127.0.0.1:8081\nHealth ready endpoint: http://127.0.0.1:8081/health/ready\njava_pid=102128\nlauncher_pid=102460",
         "backup_stderr": "",
         "restore_exit": 0,
-        "restore_stdout": "sent_ctrl_c_pid=93776\nclosed_launcher_pid=93940\nKeycloak stopped.\nrestored_data=F:\\DsBit-Keycloak\\data\\keycloak\npre_restore_copy=F:\\DsBit-Keycloak\\data\\keycloak.pre-restore-20261225-131237\nKeycloak HTTP ready at http://127.0.0.1:8081\nHealth ready endpoint: http://127.0.0.1:8081/health/ready\njava_pid=95580\nlauncher_pid=95480",
+        "restore_stdout": "sent_ctrl_c_pid=102128\nclosed_launcher_pid=102460\nKeycloak stopped.\nrestored_data=F:\\DsBit-Keycloak\\data\\keycloak\npre_restore_copy=F:\\DsBit-Keycloak\\data\\keycloak.pre-restore-20261225-134149\nKeycloak HTTP ready at http://127.0.0.1:8081\nHealth ready endpoint: http://127.0.0.1:8081/health/ready\njava_pid=85924\nlauncher_pid=102736",
         "restore_stderr": "",
         "health_ready_after_restore": true,
         "realm_after_restore": true,
@@ -333,9 +364,10 @@
     "KC-12": {
       "status": "PASS",
       "details": {
-        "files_scanned": 41,
-        "repo_files": 37,
+        "files_scanned": 44,
+        "repo_files": 40,
         "log_files": 4,
+        "sha256sums_present": true,
         "secret_value_hits": [],
         "assignment_pattern_hits": [],
         "private_key_pem_hits": [],

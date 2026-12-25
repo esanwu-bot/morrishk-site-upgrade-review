@@ -1,9 +1,10 @@
 {
   "status": "PASS",
   "details": {
-    "files_scanned": 41,
-    "repo_files": 37,
+    "files_scanned": 44,
+    "repo_files": 40,
     "log_files": 4,
+    "sha256sums_present": true,
     "secret_value_hits": [],
     "assignment_pattern_hits": [],
     "private_key_pem_hits": [],

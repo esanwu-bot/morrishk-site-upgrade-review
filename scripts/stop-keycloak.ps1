@@ -53,8 +53,12 @@ if (Test-Path -LiteralPath $script:KeycloakPid) {
 if (-not $procs) {
     Write-Output 'Keycloak is not running.'
     if ($launcherPid) {
-        $lp = Get-Process -Id $launcherPid -ErrorAction SilentlyContinue
-        if ($lp -and $lp.ProcessName -in @('cmd', 'java')) { try { Stop-Process -Id $launcherPid -Force -ErrorAction Stop } catch { } }
+        $lp = Get-KeycloakInstanceProcess -ProcessId $launcherPid
+        if ($lp) {
+            try { Stop-Process -Id $launcherPid -Force -ErrorAction Stop } catch { }
+        } else {
+            Write-Output "stale_pid_not_terminated=$launcherPid"
+        }
     }
     Remove-Item -LiteralPath $script:KeycloakPid -Force -ErrorAction SilentlyContinue
     exit 0
@@ -84,8 +88,8 @@ if ($remaining) {
     Write-Output 'graceful_shutdown_incomplete_fallback_force=true'
     $forcePids = @($remaining | ForEach-Object { [int]$_.ProcessId })
     if ($launcherPid) {
-        $lp = Get-Process -Id $launcherPid -ErrorAction SilentlyContinue
-        if ($lp -and $lp.ProcessName -in @('cmd', 'java')) { $forcePids += $launcherPid }
+        $lp = Get-KeycloakInstanceProcess -ProcessId $launcherPid
+        if ($lp) { $forcePids += $launcherPid } else { Write-Output "stale_pid_not_terminated=$launcherPid" }
     }
     foreach ($id in ($forcePids | Sort-Object -Unique)) {
         try { Stop-Process -Id $id -Force -ErrorAction Stop; Write-Output "forced_stop_pid=$id" } catch { Write-Output "stop_failed_pid=$id error=$($_.Exception.Message)" }
@@ -105,9 +109,11 @@ if ($remaining) {
 # Ctrl+C makes the wrapping cmd.exe ask whether to terminate the batch; the
 # Java process has already flushed and exited, so close the launcher too.
 if ($launcherPid) {
-    $lp = Get-Process -Id $launcherPid -ErrorAction SilentlyContinue
-    if ($lp -and $lp.ProcessName -in @('cmd', 'java')) {
+    $lp = Get-KeycloakInstanceProcess -ProcessId $launcherPid
+    if ($lp) {
         try { Stop-Process -Id $launcherPid -Force -ErrorAction Stop; Write-Output "closed_launcher_pid=$launcherPid" } catch { }
+    } else {
+        Write-Output "stale_pid_not_terminated=$launcherPid"
     }
 }
 Remove-Item -LiteralPath $script:KeycloakPid -Force -ErrorAction SilentlyContinue

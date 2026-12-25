@@ -147,22 +147,48 @@ def main() -> None:
     if ur.status_code not in (204, 200):
         raise RuntimeError(f"update client failed: HTTP {ur.status_code} {ur.text[:300]}")
 
-    # Keep only the two custom scopes as optional; remove inherited default scopes.
+    # Keep Optional scopes limited to the two custom scopes. For Default scopes,
+    # Keycloak requires its built-in service_account scope on service-account
+    # clients (it only emits client_id/clientAddress/clientHost claims); remove
+    # every other default scope and make sure service_account is attached.
+    BUILTIN_SERVICE_ACCOUNT_SCOPE = "service_account"
     def attached(kind: str):
         r = s.get(f"{BASE}/admin/realms/{REALM}/clients/{client_uuid}/{kind}-client-scopes", headers=h(tok), timeout=20)
         r.raise_for_status()
         return r.json()
 
     for sc in attached("default"):
+        if sc["name"] == BUILTIN_SERVICE_ACCOUNT_SCOPE:
+            continue
         dr = s.delete(f"{BASE}/admin/realms/{REALM}/clients/{client_uuid}/default-client-scopes/{sc['id']}", headers=h(tok), timeout=20)
         if dr.status_code not in (204, 200):
             raise RuntimeError(f"remove default scope {sc['name']} failed: HTTP {dr.status_code}")
+    realm_scopes = s.get(f"{BASE}/admin/realms/{REALM}/client-scopes", headers=h(tok), timeout=20).json()
+    sa_scope = next((x for x in realm_scopes if x["name"] == BUILTIN_SERVICE_ACCOUNT_SCOPE), None)
+    if not sa_scope:
+        raise RuntimeError(f"built-in {BUILTIN_SERVICE_ACCOUNT_SCOPE} client scope not found in realm")
+    if sa_scope["id"] not in {x["id"] for x in attached("default")}:
+        pr = s.put(f"{BASE}/admin/realms/{REALM}/clients/{client_uuid}/default-client-scopes/{sa_scope['id']}", headers=h(tok), timeout=20)
+        if pr.status_code not in (204, 200):
+            raise RuntimeError(f"attach built-in {BUILTIN_SERVICE_ACCOUNT_SCOPE} default scope failed: HTTP {pr.status_code} {pr.text[:300]}")
+    target_scope_names = set(scopes.keys())
+    for sc in attached("optional"):
+        if sc["name"] not in target_scope_names:
+            dr = s.delete(f"{BASE}/admin/realms/{REALM}/clients/{client_uuid}/optional-client-scopes/{sc['id']}", headers=h(tok), timeout=20)
+            if dr.status_code not in (204, 200):
+                raise RuntimeError(f"remove extra optional scope {sc['name']} failed: HTTP {dr.status_code}")
     current_optional = {x["id"] for x in attached("optional")}
     for name, sid in scopes.items():
         if sid not in current_optional:
             pr = s.put(f"{BASE}/admin/realms/{REALM}/clients/{client_uuid}/optional-client-scopes/{sid}", headers=h(tok), timeout=20)
             if pr.status_code not in (204, 200):
                 raise RuntimeError(f"add optional scope {name} failed: HTTP {pr.status_code} {pr.text[:300]}")
+    final_default_names = sorted(x["name"] for x in attached("default"))
+    final_optional_names = sorted(x["name"] for x in attached("optional"))
+    if final_default_names != [BUILTIN_SERVICE_ACCOUNT_SCOPE]:
+        raise RuntimeError(f"client default client scopes mismatch: expected={[BUILTIN_SERVICE_ACCOUNT_SCOPE]} actual={final_default_names}")
+    if final_optional_names != sorted(target_scope_names):
+        raise RuntimeError(f"client optional client scopes mismatch: expected={sorted(target_scope_names)} actual={final_optional_names}")
 
     # Audience mapper: hardcoded aud claim for synthetic local client only.
     mappers = s.get(f"{BASE}/admin/realms/{REALM}/clients/{client_uuid}/protocol-mappers/models", headers=h(tok), timeout=20).json()
@@ -216,8 +242,8 @@ def main() -> None:
             "secret_location": r"F:\DsBit-Keycloak\secrets\local-secrets.env (outside repository; secret not recorded here)",
         },
         "client_scopes": {name: {"id": sid, "optional": True} for name, sid in scopes.items()},
-        "default_client_scopes_on_client": [x["name"] for x in attached("default")],
-        "optional_client_scopes_on_client": [x["name"] for x in attached("optional")],
+        "default_client_scopes_on_client": final_default_names,
+        "optional_client_scopes_on_client": final_optional_names,
         "protocol_mapper": mapper,
         "service_account_user": {"id": svc_user.get("id"), "username": svc_user.get("username")} if svc_user else None,
         "issuer": f"{BASE}/realms/{REALM}",

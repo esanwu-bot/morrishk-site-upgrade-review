@@ -3,10 +3,10 @@
   "details": {
     "backup_exit": 0,
     "backup_archive": "F:\\DsBit-Keycloak\\backups\\keycloak-backup-acceptance.zip",
-    "backup_stdout": "sent_ctrl_c_pid=95196\nclosed_launcher_pid=95204\nKeycloak stopped.\nbackup_archive=F:\\DsBit-Keycloak\\backups\\keycloak-backup-acceptance.zip\nbackup_sha256=5d19b0f0b2f2847e2dadd3338d7e8b1a23ecd3690b73c7eebb4039350baeb903\nbackup_files=2\nKeycloak HTTP ready at http://127.0.0.1:8081\nHealth ready endpoint: http://127.0.0.1:8081/health/ready\njava_pid=93776\nlauncher_pid=93940",
+    "backup_stdout": "sent_ctrl_c_pid=103352\nclosed_launcher_pid=103008\nKeycloak stopped.\nbackup_archive=F:\\DsBit-Keycloak\\backups\\keycloak-backup-acceptance.zip\nbackup_sha256=5bb906cb8482496584ba8ff6945ca971d90a42838d576d00527a005f73a650ad\nbackup_files=2\nKeycloak HTTP ready at http://127.0.0.1:8081\nHealth ready endpoint: http://127.0.0.1:8081/health/ready\njava_pid=102128\nlauncher_pid=102460",
     "backup_stderr": "",
     "restore_exit": 0,
-    "restore_stdout": "sent_ctrl_c_pid=93776\nclosed_launcher_pid=93940\nKeycloak stopped.\nrestored_data=F:\\DsBit-Keycloak\\data\\keycloak\npre_restore_copy=F:\\DsBit-Keycloak\\data\\keycloak.pre-restore-20261225-131237\nKeycloak HTTP ready at http://127.0.0.1:8081\nHealth ready endpoint: http://127.0.0.1:8081/health/ready\njava_pid=95580\nlauncher_pid=95480",
+    "restore_stdout": "sent_ctrl_c_pid=102128\nclosed_launcher_pid=102460\nKeycloak stopped.\nrestored_data=F:\\DsBit-Keycloak\\data\\keycloak\npre_restore_copy=F:\\DsBit-Keycloak\\data\\keycloak.pre-restore-20261225-134149\nKeycloak HTTP ready at http://127.0.0.1:8081\nHealth ready endpoint: http://127.0.0.1:8081/health/ready\njava_pid=85924\nlauncher_pid=102736",
     "restore_stderr": "",
     "health_ready_after_restore": true,
     "realm_after_restore": true,

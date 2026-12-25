@@ -37,7 +37,7 @@
 ### 2.2 Realm、Client、Scope（KC-04、KC-05）
 
 - Realm：`dsbit-business-api`，启用，禁止自助注册，Access Token 生命周期 270 秒，开启暴力破解防护。
-- Client Scope：`product.read`、`evidence.read` 作为独立 Optional Client Scope 挂载到合成 Client；已移除 Keycloak 默认 Client Scope。
+- Client Scope：`product.read`、`evidence.read` 作为独立 Optional Client Scope 挂载到合成 Client；常规默认 Client Scope 已移除，仅保留 Keycloak 内置且启用 service account 所必需的 `service_account`（不含业务权限）。
 - 合成 Client：`dsbit-local-synthetic-client`，Confidential，仅启用 Service Account / Client Credentials，关闭标准流、隐式流与直接密码授权，`fullScopeAllowed=false`。
 - KC-05 通过 Admin API 额外创建临时合成 Client `dsbit-local-create-check-<epoch>`，确认可查询后删除；随后对合成 Client 执行禁用/重新启用验证。
 
@@ -97,7 +97,19 @@
 4. **验收脚本误报**：KC-12 初始正则误匹配脚本中的环境变量赋值语句及脚本自身包含的 PEM 标记文本；已收紧为仅匹配 env 文件风格的 `KEY=literal` 行及完整 PEM 头，复测 0 命中。
 5. **bootstrap 临时管理员**：Keycloak 26.8.4 将 bootstrap 管理员标记为 temporary admin；已创建永久管理员 `dsbit_local_admin` 并删除临时管理员，随后重新执行完整验收。
 
-## 4. 未验证事项与边界声明
+## 4. 第一轮独立复核整改记录（KCF-01～KCF-04，2026-12-25）
+
+第一轮 Reviewer 对固定提交 `6721ff73a2f15245b92777e4eb4b36766c216673` 给出 `CHANGES_REQUIRED`。本次整改保留该提交及全部历史，不覆盖旧证据，在新提交中落实以下修正并重新执行完整验收：
+
+1. **KCF-01（P1）Optional Scope 最小授权**：`scripts/configure-keycloak.py` 现删除合成 Client 上除 `product.read`、`evidence.read` 外的全部 Optional Client Scope，并删除除 Keycloak 内置 `service_account` 外的全部 Default Client Scope；`service_account` 是 service-account-enabled Client 的内置必需默认 scope，仅写入 `client_id`/`clientAddress`/`clientHost` 声明，不包含任何业务权限，Keycloak 在重启时也会自动重新挂载。脚本在结束时校验 Default 仅为 `[service_account]` 且 Optional 集合精确等于两个目标 Scope，否则报错退出。已对运行实例重新执行配置，`evidence/configuration_summary.json` 中 `default_client_scopes_on_client=[service_account]`，`optional_client_scopes_on_client=[evidence.read, product.read]`。`scripts/acceptance-test.py` 的 KC-05 与 KC-10 现均断言该精确集合（而非仅检查两个目标 Scope 存在）。
+2. **KCF-02（P2）Scope 独立性纳入总验收**：`scripts/acceptance-test.py` 将 `scope_check["ok"]` 并入 KC-07 的通过条件与 `details.scope_independence`，并继续在 `KC-07_scope_independence.json` 独立保存原始结果；KC-07 失败时 `fail_count` 增加且进程返回非零退出码。本次运行 KC-07 中该检查为 true。
+3. **KCF-03（P2）PID 复用防护**：`scripts/common.ps1` 新增 `Get-KeycloakInstanceProcess`，仅当 PID 对应进程命令行包含本实例安装路径 `F:\DsBit-Keycloak\app\keycloak-26.8.4` 时才视为本实例进程。`stop-keycloak.ps1` 与 `start-keycloak.ps1` 在终止任何 PID 文件对应进程前均调用该函数；无法确认时仅输出 `stale_pid_not_terminated=<PID>` 而不终止。实测证据见 `evidence/KCF-03_stale_pid_guard.json`：将无关 `cmd.exe` 的 PID 写入 PID 文件后，停止与启动脚本均报告 `stale_pid_not_terminated`，该进程始终存活，随后 Keycloak 正常启动且 `/health/ready` 返回 200。
+4. **KCF-04（P2）最终扫描与哈希清单一致性**：`scripts/acceptance-test.py` 在 KC-12 阶段迭代执行“敏感扫描 → 写入扫描与汇总证据 → 重建 `SHA256SUMS.txt`（覆盖除自身外全部仓库文件）→ 再次扫描”，直到扫描结果稳定；最终 `evidence/KC-12_sensitive_scan.json` 的 `repo_files` 包含 `SHA256SUMS.txt` 本身，并与固定提交的 Git tree 文件总数一致。扫描命中 0，清单与最终交付文件同步生成。
+5. **文档引用补齐**：新增 `evidence/version_and_download.json`，记录本地下载包 `keycloak-26.8.4.zip` 的路径、174,090,487 字节、官方 SHA-1 与实测 SHA-1（一致）、本地计算的 SHA-256、`version.txt` 内容及 Java 17.0.20.1 信息，消除 `docs/deployment.md` 的缺失引用。
+
+披露：以上整改与重新验收均为实施方在本机执行并形成的新证据；不构成独立 Reviewer 的复测结论。KC-07 的 Scope 独立性失败分支已通过代码检查确认已接入总判定，但本次未人为制造失败配置来演示非零退出。
+
+## 5. 未验证事项与边界声明
 
 - 本部署为 **local 本地开发环境**，使用 `start-dev`、HTTP 明文回环与文件型 H2；不代表生产或 staging 部署方案，不适用于生产。
 - 本地专用 Issuer `http://127.0.0.1:8081/realms/dsbit-business-api` 与 Q10c 已决 dev Issuer `https://auth-dev.dsbit.0668xgwl.com` 不同，仅作为本地偏差记录，不修改既定决策，待 Owner 确认/登记。

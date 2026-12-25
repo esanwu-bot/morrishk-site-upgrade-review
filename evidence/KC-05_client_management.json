@@ -5,7 +5,7 @@
     "client_uuid": "6af62f09-dfbf-4e66-8381-a9ffce140196",
     "temporary_client_created": true,
     "temporary_client_create_http": 201,
-    "temporary_client_id": "dsbit-local-create-check-1798175482",
+    "temporary_client_id": "dsbit-local-create-check-1798177231",
     "temporary_client_found": true,
     "temporary_client_deleted_http": 204,
     "temporary_client_absent_after_delete": true,
@@ -15,6 +15,22 @@
     "disable_http": 204,
     "enabled_after_disable": false,
     "enable_http": 204,
-    "enabled_after_reenable": true
+    "enabled_after_reenable": true,
+    "default_client_scopes_on_client": [
+      "service_account"
+    ],
+    "expected_default_scopes": [
+      "service_account"
+    ],
+    "optional_client_scopes_on_client": [
+      "evidence.read",
+      "product.read"
+    ],
+    "expected_optional_scopes": [
+      "evidence.read",
+      "product.read"
+    ],
+    "client_scope_set_exact": true,
+    "note": "service_account is Keycloak's built-in default scope required for service-account-enabled clients; it emits client_id/clientAddress/clientHost claims only and adds no business permissions."
   }
 }
