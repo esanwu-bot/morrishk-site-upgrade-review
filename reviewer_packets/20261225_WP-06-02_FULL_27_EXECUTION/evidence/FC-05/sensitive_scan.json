@@ -1,0 +1,11 @@
+{
+  "evidence_files_scanned": 3,
+  "exposed_canary_hits": 0,
+  "ok": true,
+  "runtime_lines_scanned": 29,
+  "scope": "all work files (SQLite DB storage hits recorded separately as expected tamper payload), all evidence files, and captured stdout/stderr",
+  "sqlite_storage_canary_hits": 1,
+  "sqlite_storage_files_scanned": 3,
+  "token_hits": 0,
+  "work_files_scanned": 46
+}

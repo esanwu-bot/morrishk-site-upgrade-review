@@ -1,0 +1,12 @@
+{
+  "combination": "db_t2 + obj_t1",
+  "db_source": "t2",
+  "missing_object_keys": [
+    "commits/00000000000000000005.json",
+    "commits/00000000000000000006.json",
+    "events/00000000000000000005-654897d7-3f20-45e7-822a-73e99c1b198c.json",
+    "events/00000000000000000006-f500b0fb-fcdd-4402-aa73-50949a07c7b5.json"
+  ],
+  "objects_file_count": 8,
+  "objects_source": "t1"
+}

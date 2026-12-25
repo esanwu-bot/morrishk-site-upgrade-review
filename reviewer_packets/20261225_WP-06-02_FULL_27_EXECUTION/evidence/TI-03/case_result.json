@@ -1,0 +1,708 @@
+{
+  "assertions": [
+    {
+      "actual": [
+        "closure_type",
+        "commit_seq",
+        "created_at",
+        "event_id",
+        "event_type",
+        "object_key",
+        "object_sha256",
+        "original_pre_seq",
+        "payload_hash",
+        "retention_until",
+        "seq",
+        "status",
+        "terminal_status"
+      ],
+      "expected": [
+        "closure_type",
+        "commit_seq",
+        "created_at",
+        "event_id",
+        "event_type",
+        "object_key",
+        "object_sha256",
+        "original_pre_seq",
+        "payload_hash",
+        "retention_until",
+        "seq",
+        "status",
+        "terminal_status"
+      ],
+      "name": "normal._record.keys_exact_13",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "normal._record.no_idempotency_key",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.status.update_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-03.status.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": [
+        "manifest"
+      ],
+      "expected": true,
+      "name": "TI-03.status.error_groups_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.status.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.status.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.status.objects_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.status.other_columns_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.commit_seq_A.update_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-03.commit_seq_A.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": [
+        "manifest"
+      ],
+      "expected": true,
+      "name": "TI-03.commit_seq_A.error_groups_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.commit_seq_A.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.commit_seq_A.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.commit_seq_A.objects_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.commit_seq_A.other_columns_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.commit_seq_B.update_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-03.commit_seq_B.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": [
+        "manifest"
+      ],
+      "expected": true,
+      "name": "TI-03.commit_seq_B.error_groups_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.commit_seq_B.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.commit_seq_B.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.commit_seq_B.objects_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.commit_seq_B.other_columns_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.created_at.update_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-03.created_at.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": [
+        "object",
+        "manifest"
+      ],
+      "expected": true,
+      "name": "TI-03.created_at.error_groups_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.created_at.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.created_at.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.created_at.objects_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.created_at.other_columns_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.retention_until.update_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-03.retention_until.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": [
+        "object"
+      ],
+      "expected": true,
+      "name": "TI-03.retention_until.error_groups_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.retention_until.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.retention_until.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.retention_until.objects_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.retention_until.other_columns_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.terminal_status.update_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-03.terminal_status.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": [
+        "object",
+        "closure"
+      ],
+      "expected": true,
+      "name": "TI-03.terminal_status.error_groups_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.terminal_status.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.terminal_status.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.terminal_status.objects_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.terminal_status.other_columns_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.closure_type.update_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-03.closure_type.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": [
+        "object",
+        "closure"
+      ],
+      "expected": true,
+      "name": "TI-03.closure_type.error_groups_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.closure_type.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.closure_type.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.closure_type.objects_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.closure_type.other_columns_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.original_pre_seq.update_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-03.original_pre_seq.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": [
+        "object"
+      ],
+      "expected": true,
+      "name": "TI-03.original_pre_seq.error_groups_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.original_pre_seq.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.original_pre_seq.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.original_pre_seq.objects_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.original_pre_seq.other_columns_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.object_key.update_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-03.object_key.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": [
+        "object",
+        "manifest"
+      ],
+      "expected": true,
+      "name": "TI-03.object_key.error_groups_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.object_key.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.object_key.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.object_key.objects_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.object_key.other_columns_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.event_type.update_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-03.event_type.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": [
+        "object",
+        "manifest",
+        "closure"
+      ],
+      "expected": true,
+      "name": "TI-03.event_type.error_groups_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.event_type.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.event_type.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.event_type.objects_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.event_type.other_columns_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.object_sha256.update_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-03.object_sha256.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": [
+        "object",
+        "manifest"
+      ],
+      "expected": true,
+      "name": "TI-03.object_sha256.error_groups_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.object_sha256.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.object_sha256.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.object_sha256.objects_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.object_sha256.other_columns_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.payload_hash.update_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-03.payload_hash.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": [
+        "object"
+      ],
+      "expected": true,
+      "name": "TI-03.payload_hash.error_groups_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.payload_hash.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.payload_hash.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.payload_hash.objects_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.payload_hash.other_columns_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.event_id.update_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-03.event_id.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": [
+        "object",
+        "manifest"
+      ],
+      "expected": true,
+      "name": "TI-03.event_id.error_groups_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.event_id.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.event_id.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.event_id.objects_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.event_id.other_columns_unchanged",
+      "passed": true
+    },
+    {
+      "actual": null,
+      "expected": null,
+      "name": "TI-03.seq.update_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-03.seq.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.seq.gaps_or_manifest_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.seq.get_event_k_new.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-03.seq.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-03.seq.get_event_k_observation_is_none",
+      "passed": true
+    },
+    {
+      "actual": 14,
+      "expected": 14,
+      "name": "TI03.matrix_row_count",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI03.matrix_all_hard_pass",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "TI-03",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T00:58:32Z",
+  "error": null,
+  "evidence": [
+    "TI03_MATRIX.csv",
+    "TI03_MATRIX_META.json",
+    "TI03_RESULTS.json",
+    "commands.log",
+    "fault_injection_hooks.json",
+    "normal_record_check.json",
+    "object_sha256_subcase_report.json",
+    "process_registry.json",
+    "sensitive_scan.json",
+    "seq_subcase.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt"
+  ],
+  "fault_injection_hook": [],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T00:58:21Z",
+  "status": "PASS",
+  "summary": "102/102 assertions passed",
+  "title": "_record 元数据列单列篡改 14 逻辑子用例与键白名单核验"
+}

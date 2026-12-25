@@ -1,0 +1,32 @@
+{
+  "event_json_sha_after": "4feb43dadb42e7421e3abe6d759beb0abb045d0c77acde84039500f86e129c11",
+  "event_json_sha_before": "9949d6c3ce769b373978d79a87ca7ca00d3b86760a2e62ba178c599345ca2457",
+  "marker_length": 19,
+  "marker_sha256": "182ee876a05ff60f3d5b2125ec4fe6b7bdbaf9c2948e52cf7a2f8f7d32abcfbe",
+  "object_file_unchanged": true,
+  "payload_hash_before": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+  "payload_hash_forged": "57336e01a8877cddeba5d1862af99681a922404ee98e3765c4870064e1eff83c",
+  "sql_operation": "UPDATE events SET event_json = ?, payload_hash = ? WHERE seq = 1 (two parameterized updates)",
+  "sql_results": [
+    {
+      "error": null,
+      "params": [
+        "{\"caller_client_id\":\"synth-caller-ti\",\"client_ip\":\"127.0.0.1\",\"correlation_id\":\"SYNTH-WP06-TI-corr1\",\"created_at\":\"2026-",
+        "1"
+      ],
+      "params_present": 2,
+      "rowcount": 1,
+      "sql": "UPDATE events SET event_json = ? WHERE seq = ?"
+    },
+    {
+      "error": null,
+      "params": [
+        "57336e01a8877cddeba5d1862af99681a922404ee98e3765c4870064e1eff83c",
+        "1"
+      ],
+      "params_present": 2,
+      "rowcount": 1,
+      "sql": "UPDATE events SET payload_hash = ? WHERE seq = ?"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "case_id": "CR-05",
+  "hooks": [
+    "worker commits baseline pairs and one PRE, then spins; supervisor sends Windows taskkill /F /T"
+  ],
+  "product_files_modified": false
+}

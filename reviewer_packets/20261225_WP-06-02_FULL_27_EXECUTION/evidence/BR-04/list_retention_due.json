@@ -1,0 +1,63 @@
+{
+  "now": 4102444800.0,
+  "retention_days_before": 180,
+  "retention_until_records_before": [
+    [
+      1,
+      "2027-06-23T01:00:04.632389Z"
+    ],
+    [
+      2,
+      "2027-06-23T01:00:05.071529Z"
+    ],
+    [
+      3,
+      "2027-06-23T01:00:05.594542Z"
+    ],
+    [
+      4,
+      "2027-06-23T01:00:06.062560Z"
+    ],
+    [
+      5,
+      "2027-06-23T01:00:06.494017Z"
+    ],
+    [
+      6,
+      "2027-06-23T01:00:06.944826Z"
+    ]
+  ],
+  "returned": [
+    {
+      "event_type": "PRE",
+      "retention_until": "2027-06-23T01:00:04.632389Z",
+      "seq": 1
+    },
+    {
+      "event_type": "TERMINAL",
+      "retention_until": "2027-06-23T01:00:05.071529Z",
+      "seq": 2
+    },
+    {
+      "event_type": "PRE",
+      "retention_until": "2027-06-23T01:00:05.594542Z",
+      "seq": 3
+    },
+    {
+      "event_type": "TERMINAL",
+      "retention_until": "2027-06-23T01:00:06.062560Z",
+      "seq": 4
+    },
+    {
+      "event_type": "PRE",
+      "retention_until": "2027-06-23T01:00:06.494017Z",
+      "seq": 5
+    },
+    {
+      "event_type": "TERMINAL",
+      "retention_until": "2027-06-23T01:00:06.944826Z",
+      "seq": 6
+    }
+  ],
+  "returned_count": 6
+}

@@ -1,0 +1,30 @@
+[PASS] FC-05.base.statuses expected=[200, 200, 200] actual=[200, 200, 200]
+[PASS] FC-05.base.read_calls expected=3 actual=3
+[PASS] FC-05.base.read_verify.ok expected=True actual=True
+[PASS] FC-05.base.events expected=6 actual=6
+[PASS] FC-05.base.closures expected=3 actual=3
+[PASS] FC-05.event_json_tamper.read_verify.before.ok expected=False actual=False
+[PASS] FC-05.event_json_tamper.integrity_errors_nonempty expected=True actual=True
+[PASS] FC-05.event_json_tamper.get_event_1.first.raises expected='AuditIntegrityError' actual='AuditIntegrityError'
+[PASS] FC-05.event_json_tamper.get_event_1.second.raises expected='AuditIntegrityError' actual='AuditIntegrityError'
+[PASS] FC-05.event_json_tamper.get_event_1.exception_text_consistent expected=True actual=True
+[PASS] FC-05.event_json_tamper.list_events.first.raises expected='AuditIntegrityError' actual='AuditIntegrityError'
+[PASS] FC-05.event_json_tamper.canary_leak_hits expected=0 actual=0
+[PASS] FC-05.event_json_tamper.read_verify.after.ok expected=False actual=False
+[PASS] FC-05.event_json_tamper.integrity_errors_after_nonempty expected=True actual=True
+[PASS] FC-05.event_json_tamper.post_tamper.get_event_1_still_raises expected=True actual={'returned': False, 'exception': 'AuditIntegrityError', 'message': 'event integrity verification failed: seq=1: event_json differs from immutable object; seq=1: payload_hash mismatch'}
+[PASS] FC-05.event_json_tamper.observed_status_is_200_or_500 expected=200 actual=200
+[PASS] FC-05.event_json_tamper.tamper_storage_canary_present expected=True actual=True
+[PASS] FC-05.object_deleted.read_verify.before.ok expected=False actual=False
+[PASS] FC-05.object_deleted.integrity_errors_nonempty expected=True actual=True
+[PASS] FC-05.object_deleted.get_event_1.first.raises expected='AuditIntegrityError' actual='AuditIntegrityError'
+[PASS] FC-05.object_deleted.get_event_1.second.raises expected='AuditIntegrityError' actual='AuditIntegrityError'
+[PASS] FC-05.object_deleted.get_event_1.exception_text_consistent expected=True actual=True
+[PASS] FC-05.object_deleted.list_events.first.raises expected='AuditIntegrityError' actual='AuditIntegrityError'
+[PASS] FC-05.object_deleted.canary_leak_hits expected=0 actual=0
+[PASS] FC-05.object_deleted.read_verify.after.ok expected=False actual=False
+[PASS] FC-05.object_deleted.integrity_errors_after_nonempty expected=True actual=True
+[PASS] FC-05.object_deleted.post_tamper.get_event_1_still_raises expected=True actual={'returned': False, 'exception': 'AuditIntegrityError', 'message': 'event integrity verification failed: seq=1: object missing (events/00000000000000000001-0ba0050e-1aa3-4ea4-9839-958a04bdbfcb.json)'}
+[PASS] FC-05.object_deleted.observed_status_is_200_or_500 expected=200 actual=200
+[PASS] FC-05.object_deleted.file_deleted expected=False actual=False
+[PASS] sensitive_scan.ok expected=True actual=True

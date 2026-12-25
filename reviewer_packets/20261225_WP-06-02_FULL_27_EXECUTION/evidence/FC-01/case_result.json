@@ -1,0 +1,1082 @@
+{
+  "assertions": [
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01a.req1.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01a.req1.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01a.req1.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01a.req1.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01a.req2.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01a.req2.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01a.req2.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01a.req2.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01a.req3.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01a.req3.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01a.req3.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01a.req3.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01a.req4.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01a.req4.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01a.req4.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01a.req4.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01a.req5.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01a.req5.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01a.req5.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01a.req5.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-01a.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 5,
+      "expected": 5,
+      "name": "FC-01a.control_abort_count",
+      "passed": true
+    },
+    {
+      "actual": 5,
+      "expected": 5,
+      "name": "FC-01a.event_count",
+      "passed": true
+    },
+    {
+      "actual": [
+        "CONTROL_ABORT",
+        "CONTROL_ABORT",
+        "CONTROL_ABORT",
+        "CONTROL_ABORT",
+        "CONTROL_ABORT"
+      ],
+      "expected": [
+        "CONTROL_ABORT",
+        "CONTROL_ABORT",
+        "CONTROL_ABORT",
+        "CONTROL_ABORT",
+        "CONTROL_ABORT"
+      ],
+      "name": "FC-01a.event_types",
+      "passed": true
+    },
+    {
+      "actual": [
+        "COMMITTED_ABORTED",
+        "COMMITTED_ABORTED",
+        "COMMITTED_ABORTED",
+        "COMMITTED_ABORTED",
+        "COMMITTED_ABORTED"
+      ],
+      "expected": [
+        "COMMITTED_ABORTED",
+        "COMMITTED_ABORTED",
+        "COMMITTED_ABORTED",
+        "COMMITTED_ABORTED",
+        "COMMITTED_ABORTED"
+      ],
+      "name": "FC-01a.statuses",
+      "passed": true
+    },
+    {
+      "actual": [
+        "object_write_failed:OSError",
+        "object_write_failed:OSError",
+        "object_write_failed:OSError",
+        "object_write_failed:OSError",
+        "object_write_failed:OSError"
+      ],
+      "expected": [
+        "object_write_failed:OSError",
+        "object_write_failed:OSError",
+        "object_write_failed:OSError",
+        "object_write_failed:OSError",
+        "object_write_failed:OSError"
+      ],
+      "name": "FC-01a.fixed_reasons",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01b.req1.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01b.req1.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01b.req1.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01b.req1.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01b.req2.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01b.req2.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01b.req2.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01b.req2.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01b.req3.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01b.req3.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01b.req3.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01b.req3.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01b.req4.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01b.req4.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01b.req4.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01b.req4.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01b.req5.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01b.req5.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01b.req5.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01b.req5.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-01b.open_intent_blocked_before_cleanup",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01b.events_before_cleanup",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": true,
+      "name": "FC-01b.recover_pending_returned_one",
+      "passed": true
+    },
+    {
+      "actual": [
+        "CONTROL_ABORT"
+      ],
+      "expected": [
+        "CONTROL_ABORT"
+      ],
+      "name": "FC-01b.after_cleanup.event_types",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-01b.after_cleanup.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01c.req1.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01c.req1.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01c.req1.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01c.req1.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01c.req2.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01c.req2.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01c.req2.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01c.req2.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01c.req3.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01c.req3.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01c.req3.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01c.req3.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01c.req4.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01c.req4.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01c.req4.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01c.req4.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01c.req5.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01c.req5.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01c.req5.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01c.req5.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01c.events_zero",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-01c.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01d.req1.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01d.req1.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01d.req1.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01d.req1.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01d.req2.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01d.req2.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01d.req2.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01d.req2.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01d.req3.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01d.req3.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01d.req3.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01d.req3.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01d.req4.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01d.req4.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01d.req4.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01d.req4.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01d.req5.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01d.req5.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01d.req5.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01d.req5.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-01d.residual_open_intent_present",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01d.events_zero_before_cleanup",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": true,
+      "name": "FC-01d.recover_pending_returned_one",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-01d.read_verify.ok_after_cleanup",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01e1_integrity_error.req1.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e1_integrity_error.req1.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e1_integrity_error.req1.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e1_integrity_error.req1.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01e1_integrity_error.req2.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e1_integrity_error.req2.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e1_integrity_error.req2.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e1_integrity_error.req2.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01e1_integrity_error.req3.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e1_integrity_error.req3.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e1_integrity_error.req3.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e1_integrity_error.req3.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01e1_integrity_error.req4.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e1_integrity_error.req4.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e1_integrity_error.req4.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e1_integrity_error.req4.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01e1_integrity_error.req5.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e1_integrity_error.req5.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e1_integrity_error.req5.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e1_integrity_error.req5.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e1_integrity_error.events_zero",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-01e1_integrity_error.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01e2_unavailable_error.req1.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e2_unavailable_error.req1.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e2_unavailable_error.req1.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e2_unavailable_error.req1.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01e2_unavailable_error.req2.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e2_unavailable_error.req2.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e2_unavailable_error.req2.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e2_unavailable_error.req2.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01e2_unavailable_error.req3.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e2_unavailable_error.req3.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e2_unavailable_error.req3.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e2_unavailable_error.req3.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01e2_unavailable_error.req4.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e2_unavailable_error.req4.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e2_unavailable_error.req4.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e2_unavailable_error.req4.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01e2_unavailable_error.req5.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e2_unavailable_error.req5.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e2_unavailable_error.req5.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e2_unavailable_error.req5.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01e2_unavailable_error.events_zero",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-01e2_unavailable_error.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01f.req1.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01f.req1.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01f.req1.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01f.req1.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01f.req2.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01f.req2.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01f.req2.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01f.req2.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01f.req3.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01f.req3.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01f.req3.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01f.req3.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01f.req4.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01f.req4.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01f.req4.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01f.req4.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-01f.req5.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01f.req5.body_len",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01f.req5.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01f.req5.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01f.events_zero",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-01f.read_verify.ok_after_restore",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "FC-01.legacy_jsonl_not_written",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01.legacy_jsonl_size",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-01.all_logs_canary_token_traceback_hits",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "FC-01",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T01:05:57Z",
+  "error": null,
+  "evidence": [
+    "commands.log",
+    "fault_injection_hooks.json",
+    "fc01_summary.json",
+    "process_registry.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt"
+  ],
+  "fault_injection_hook": [
+    "FC-01a: object store rejects events/ put_if_absent with OSError sentinel; control/ allowed",
+    "FC-01b: all object writes (events/ and control/) fail with OSError sentinel",
+    "FC-01c: second leader acquires lease; first coordinator loses leadership (NotLeaderError)",
+    "FC-01d: pre-seed residual OPEN intent (all object puts failed once); subsequent commits blocked",
+    "FC-01e: append_pre wrapper raises AuditIntegrityError with canary sentinel",
+    "FC-01e: append_pre wrapper raises AuditUnavailableError with canary sentinel",
+    "FC-01f: SQLite _connect raises sqlite3.OperationalError with canary sentinel"
+  ],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {
+    "app_debug": true,
+    "requests_per_subcase": 5
+  },
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T01:05:49Z",
+  "status": "PASS",
+  "summary": "167/167 assertions passed",
+  "title": "L1/L2 通过后 PRE 写入失败矩阵（空体 500、零仓库读取、不降级 JSONL）"
+}

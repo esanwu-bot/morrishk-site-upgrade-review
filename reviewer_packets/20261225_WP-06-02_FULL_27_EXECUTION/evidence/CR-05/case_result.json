@@ -1,0 +1,172 @@
+{
+  "assertions": [
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "kill.taskkill.returncode",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "open_intent.empty_after_kill",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "recover_pending.empty_after_kill",
+      "passed": true
+    },
+    {
+      "actual": [
+        5
+      ],
+      "expected": [
+        5
+      ],
+      "name": "dangling_pre.after_kill",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "report.ok.after_kill",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "before_expiry.count",
+      "passed": true
+    },
+    {
+      "actual": [
+        5
+      ],
+      "expected": [
+        5
+      ],
+      "name": "before_expiry.dangling_still",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "after_expiry.count",
+      "passed": true
+    },
+    {
+      "actual": "RECOVERY_CLOSURE",
+      "expected": "RECOVERY_CLOSURE",
+      "name": "recovery_closure.event_type",
+      "passed": true
+    },
+    {
+      "actual": "INTERRUPTED",
+      "expected": "INTERRUPTED",
+      "name": "recovery_closure.terminal_status",
+      "passed": true
+    },
+    {
+      "actual": "RECOVERY_CLOSURE",
+      "expected": "RECOVERY_CLOSURE",
+      "name": "recovery_closure.closure_type",
+      "passed": true
+    },
+    {
+      "actual": "pre_lease_expired",
+      "expected": "pre_lease_expired",
+      "name": "recovery_closure.reason",
+      "passed": true
+    },
+    {
+      "actual": "lease_expired",
+      "expected": "lease_expired",
+      "name": "recovery_closure.closure_source",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "after_expiry.second_call_empty",
+      "passed": true
+    },
+    {
+      "actual": "ClosureConflictError",
+      "expected": "ClosureConflictError",
+      "name": "late_terminal.conflict_exception",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "closures.for_pre.count",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "final.report.ok",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "final.sequence_gaps",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "final.dangling_pre",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "CR-05",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T00:35:46Z",
+  "error": null,
+  "evidence": [
+    "after_kill.json",
+    "closures.json",
+    "commands.log",
+    "cr05_ready.json",
+    "fault_injection_hooks.json",
+    "late_terminal_exception.json",
+    "process_registry.json",
+    "recover_stale_after_expiry.json",
+    "recover_stale_again.json",
+    "recover_stale_before_expiry.json",
+    "recovery_closure_event.json",
+    "report_after.json",
+    "report_after_kill.json",
+    "report_before.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt",
+    "worker_cr05.stderr.log",
+    "worker_cr05.stdout.log",
+    "worker_cr05_termination.json"
+  ],
+  "fault_injection_hook": [
+    "worker commits baseline pairs and one PRE, then spins; supervisor sends Windows taskkill /F /T"
+  ],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T00:35:40Z",
+  "status": "PASS",
+  "summary": "20/20 assertions passed",
+  "title": "已提交 `PRE` 后请求进程强杀，过期前后两阶段恢复闭合（绝不伪造 `SUCCESS`/`REJECTED`）"
+}

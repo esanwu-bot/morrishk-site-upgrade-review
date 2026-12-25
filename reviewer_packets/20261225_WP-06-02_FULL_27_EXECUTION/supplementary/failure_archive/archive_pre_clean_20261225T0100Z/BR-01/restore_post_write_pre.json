@@ -1,0 +1,13 @@
+{
+  "commit_seq": 8,
+  "created_at": "2026-12-25T00:52:46.279153Z",
+  "event_id": "0bf7351d-a630-4d4c-8b68-6ef97f8e4b5e",
+  "event_type": "PRE",
+  "idempotency_key": "SYNTH-WP06-BR01-restore-post-pre",
+  "object_key": "events/00000000000000000008-0bf7351d-a630-4d4c-8b68-6ef97f8e4b5e.json",
+  "object_sha256": "f33ab98a9d7e45d848fb674e800efd4eec358f7e389c006ca67d743620981607",
+  "payload_hash": "58b7bfeff5f2afcc0ad43b0ddfe8946211070df2b40b0a46495d8257fc7f9296",
+  "retention_until": "2027-06-23T00:52:46.279153Z",
+  "reused": false,
+  "seq": 8
+}

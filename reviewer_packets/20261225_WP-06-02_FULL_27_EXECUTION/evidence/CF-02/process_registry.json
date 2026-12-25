@@ -1,0 +1,38 @@
+{
+  "case_id": "CF-02",
+  "note": "Every worker is registered before launch/termination; only registered own worker PIDs may be terminated.",
+  "registered_workers": [
+    {
+      "command": "\"D:\\Program Files (x86)\\python\\python.exe\" F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_worker.py --mode cf02 --work-dir F:\\DsBit-Validation\\WP-06-02\\work\\CF-02 --leader-id SYNTH-SHARED-LEADER --lease-seconds 120 --request-lease-seconds 300 --worker-index 1 --pairs 8 --log F:\\DsBit-Validation\\WP-06-02\\evidence\\CF-02\\cf02_worker_1.jsonl --result F:\\DsBit-Validation\\WP-06-02\\evidence\\CF-02\\cf02_worker_1_result.json",
+      "executable": "D:\\Program Files (x86)\\python\\python.exe",
+      "parent_pid": 27136,
+      "pid": 28248,
+      "purpose": "CF-02 worker 1",
+      "started_at": "2026-12-25T00:39:24Z"
+    },
+    {
+      "command": "\"D:\\Program Files (x86)\\python\\python.exe\" F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_worker.py --mode cf02 --work-dir F:\\DsBit-Validation\\WP-06-02\\work\\CF-02 --leader-id SYNTH-SHARED-LEADER --lease-seconds 120 --request-lease-seconds 300 --worker-index 2 --pairs 8 --log F:\\DsBit-Validation\\WP-06-02\\evidence\\CF-02\\cf02_worker_2.jsonl --result F:\\DsBit-Validation\\WP-06-02\\evidence\\CF-02\\cf02_worker_2_result.json",
+      "executable": "D:\\Program Files (x86)\\python\\python.exe",
+      "parent_pid": 27136,
+      "pid": 29504,
+      "purpose": "CF-02 worker 2",
+      "started_at": "2026-12-25T00:39:24Z"
+    },
+    {
+      "command": "\"D:\\Program Files (x86)\\python\\python.exe\" F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_worker.py --mode cf02 --work-dir F:\\DsBit-Validation\\WP-06-02\\work\\CF-02 --leader-id SYNTH-SHARED-LEADER --lease-seconds 120 --request-lease-seconds 300 --worker-index 3 --pairs 8 --log F:\\DsBit-Validation\\WP-06-02\\evidence\\CF-02\\cf02_worker_3.jsonl --result F:\\DsBit-Validation\\WP-06-02\\evidence\\CF-02\\cf02_worker_3_result.json",
+      "executable": "D:\\Program Files (x86)\\python\\python.exe",
+      "parent_pid": 27136,
+      "pid": 28236,
+      "purpose": "CF-02 worker 3",
+      "started_at": "2026-12-25T00:39:24Z"
+    },
+    {
+      "command": "\"D:\\Program Files (x86)\\python\\python.exe\" F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_worker.py --mode cf02 --work-dir F:\\DsBit-Validation\\WP-06-02\\work\\CF-02 --leader-id SYNTH-SHARED-LEADER --lease-seconds 120 --request-lease-seconds 300 --worker-index 4 --pairs 8 --log F:\\DsBit-Validation\\WP-06-02\\evidence\\CF-02\\cf02_worker_4.jsonl --result F:\\DsBit-Validation\\WP-06-02\\evidence\\CF-02\\cf02_worker_4_result.json",
+      "executable": "D:\\Program Files (x86)\\python\\python.exe",
+      "parent_pid": 27136,
+      "pid": 28280,
+      "purpose": "CF-02 worker 4",
+      "started_at": "2026-12-25T00:39:24Z"
+    }
+  ]
+}

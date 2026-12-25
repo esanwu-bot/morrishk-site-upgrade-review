@@ -1,0 +1,16 @@
+{
+  "commit_seq": 8,
+  "created_at": "2026-12-25T01:00:07.084274Z",
+  "high_water_mark": 8,
+  "prev_commit_hash": "1fa0dd9d4c2c34486fd805b6e01c859a226e0486949940dc706917dfe3fe69da",
+  "records": [
+    {
+      "event_id": "14b71763-6e7d-45a3-8b7a-caa84acf19d4",
+      "event_type": "PRE",
+      "object_key": "events/00000000000000000008-14b71763-6e7d-45a3-8b7a-caa84acf19d4.json",
+      "object_sha256": "9a34f110f94a17465072f6caa1942106322044ffc954c64a4e5c9611d2ad408b",
+      "seq": 8,
+      "status": "COMMITTED"
+    }
+  ]
+}

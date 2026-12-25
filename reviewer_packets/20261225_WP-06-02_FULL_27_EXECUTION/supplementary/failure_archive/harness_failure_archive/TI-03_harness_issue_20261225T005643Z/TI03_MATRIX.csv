@@ -1,0 +1,15 @@
+_record_key,subcase_id,sql_column,target_seq,original_value,target_value,update_applied,constraint_errors,objects_unchanged,other_columns_unchanged,read_verify_ok,error_groups_hit,get_event_exception,list_events_exception,hard_pass
+status,status,status,1,COMMITTED,COMMITTED_ABORTED,True,[],True,True,False,manifest,AuditIntegrityError,AuditIntegrityError,True
+commit_seq,commit_seq_A,commit_seq,1,1,2,True,[],True,True,False,manifest,AuditIntegrityError,AuditIntegrityError,True
+commit_seq,commit_seq_B,commit_seq,1,1,999999,True,[],True,True,False,manifest,AuditIntegrityError,AuditIntegrityError,True
+created_at,created_at,created_at,1,2026-12-25T00:56:12.197863Z,2030-01-01T00:00:00Z,True,[],True,True,False,"object,manifest",AuditIntegrityError,AuditIntegrityError,True
+retention_until,retention_until,retention_until,1,2027-06-23T00:56:12.197863Z,2099-01-01T00:00:00Z,True,[],True,True,False,object,AuditIntegrityError,AuditIntegrityError,True
+terminal_status,terminal_status,terminal_status,2,SUCCESS,FAILED,True,[],True,True,False,"object,closure",AuditIntegrityError,AuditIntegrityError,True
+closure_type,closure_type,closure_type,2,NORMAL_TERMINAL,None,True,[],True,True,False,"object,closure",AuditIntegrityError,AuditIntegrityError,True
+original_pre_seq,original_pre_seq,original_pre_seq,1,None,3,True,[],True,True,False,object,AuditIntegrityError,AuditIntegrityError,True
+object_key,object_key,object_key,1,events/00000000000000000001-0662f505-a6af-4fd5-ad5d-4ddefa6948fd.json,events/00000000000000000003-ca94e1b6-93d8-4c0b-a6f1-61e919922769.json,True,[],True,True,False,"object,manifest",AuditIntegrityError,AuditIntegrityError,True
+event_type,event_type,event_type,1,PRE,TERMINAL,True,[],True,True,False,"object,manifest,closure",AuditIntegrityError,AuditIntegrityError,True
+object_sha256,object_sha256,object_sha256,1,9664ac240522bbe7f30746eab5a186cd8e96304cb01483edb1a5d02a2f013100,2000000000000000000000000000000000000000000000000000000000000000,True,[],True,True,False,"object,manifest",AuditIntegrityError,AuditIntegrityError,True
+payload_hash,payload_hash,payload_hash,1,7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,True,[],True,True,False,object,AuditIntegrityError,AuditIntegrityError,True
+event_id,event_id,event_id,1,0662f505-a6af-4fd5-ad5d-4ddefa6948fd,SYNTH-WP06-TI03-new-event-id,True,[],True,True,False,"object,manifest",AuditIntegrityError,AuditIntegrityError,True
+seq,seq,seq,1,1,10001,True,,True,True,False,"object,manifest,closure",AuditIntegrityError,AuditIntegrityError,True

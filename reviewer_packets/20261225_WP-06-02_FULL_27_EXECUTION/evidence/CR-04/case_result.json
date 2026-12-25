@@ -1,0 +1,178 @@
+{
+  "assertions": [
+    {
+      "actual": [
+        1,
+        2
+      ],
+      "expected": [
+        1,
+        2
+      ],
+      "name": "baseline.seq",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "kill.taskkill.returncode",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "pending_manifest.count_for_commit3",
+      "passed": true
+    },
+    {
+      "actual": "PENDING",
+      "expected": "PENDING",
+      "name": "pending_manifest.state",
+      "passed": true
+    },
+    {
+      "actual": "7c3b0a699688444f1fc02eea74ab0c849afee9df043b39b0287cb98da3e6aa1b",
+      "expected": "7c3b0a699688444f1fc02eea74ab0c849afee9df043b39b0287cb98da3e6aa1b",
+      "name": "acc_state.head_hash.old",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "manifest.object.exists_after_kill",
+      "passed": true
+    },
+    {
+      "actual": "3f6362763b594fc453417d5dc0507013f1a8f2842bf317ca956b282a7e5aa0df",
+      "expected": "3f6362763b594fc453417d5dc0507013f1a8f2842bf317ca956b282a7e5aa0df",
+      "name": "manifest.object.sha_matches_pending",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "first_recover.count",
+      "passed": true
+    },
+    {
+      "actual": "VERIFIED",
+      "expected": "VERIFIED",
+      "name": "pending_manifest.state.after_first",
+      "passed": true
+    },
+    {
+      "actual": "3f6362763b594fc453417d5dc0507013f1a8f2842bf317ca956b282a7e5aa0df",
+      "expected": "3f6362763b594fc453417d5dc0507013f1a8f2842bf317ca956b282a7e5aa0df",
+      "name": "head_hash.updated_to_manifest_sha",
+      "passed": true
+    },
+    {
+      "actual": "3f6362763b594fc453417d5dc0507013f1a8f2842bf317ca956b282a7e5aa0df",
+      "expected": "3f6362763b594fc453417d5dc0507013f1a8f2842bf317ca956b282a7e5aa0df",
+      "name": "manifest.object.hash_unchanged",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "open_intent.empty_after_first",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "second_recover.empty",
+      "passed": true
+    },
+    {
+      "actual": [
+        {
+          "commit_seq": 3,
+          "fencing_token": 1,
+          "head_hash": "3f6362763b594fc453417d5dc0507013f1a8f2842bf317ca956b282a7e5aa0df",
+          "high_water_mark": 3,
+          "leader_id": "SYNTH-WP06-CR04-LEADER",
+          "lease_expires_at": 1798158949.2664108,
+          "open_intent_id": null,
+          "singleton": 1
+        }
+      ],
+      "expected": [
+        {
+          "commit_seq": 3,
+          "fencing_token": 1,
+          "head_hash": "3f6362763b594fc453417d5dc0507013f1a8f2842bf317ca956b282a7e5aa0df",
+          "high_water_mark": 3,
+          "leader_id": "SYNTH-WP06-CR04-LEADER",
+          "lease_expires_at": 1798158949.2664108,
+          "open_intent_id": null,
+          "singleton": 1
+        }
+      ],
+      "name": "second_recover.state_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "report.ok",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "report.sequence_gaps",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "report.dangling_pre",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "CR-04",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T00:35:20Z",
+  "error": null,
+  "evidence": [
+    "after_first_recover_pending.json",
+    "after_kill.json",
+    "after_second_recover_pending.json",
+    "commands.log",
+    "cr04_ready.json",
+    "fault_injection_hooks.json",
+    "process_registry.json",
+    "recover_pending_first.json",
+    "recover_pending_second.json",
+    "report_after.json",
+    "report_before.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt",
+    "terminal_result.json",
+    "worker_cr04.stderr.log",
+    "worker_cr04.stdout.log",
+    "worker_cr04_termination.json"
+  ],
+  "fault_injection_hook": [
+    "runtime wrapper: object_store.put_if_absent for commits/ writes real manifest object, emits READY, spins before SQLite confirm"
+  ],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T00:35:16Z",
+  "status": "PASS",
+  "summary": "18/18 assertions passed",
+  "title": "Manifest 对象已写入、SQLite 确认前强制终止（同哈希对象幂等确认）"
+}

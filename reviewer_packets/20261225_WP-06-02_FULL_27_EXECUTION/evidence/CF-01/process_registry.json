@@ -1,0 +1,5 @@
+{
+  "case_id": "CF-01",
+  "note": "Every worker is registered before launch/termination; only registered own worker PIDs may be terminated.",
+  "registered_workers": []
+}

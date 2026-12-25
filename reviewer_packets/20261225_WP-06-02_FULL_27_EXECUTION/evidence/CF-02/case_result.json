@@ -1,0 +1,145 @@
+{
+  "assertions": [
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "worker_1.exit_code",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "worker_2.exit_code",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "worker_3.exit_code",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "worker_4.exit_code",
+      "passed": true
+    },
+    {
+      "actual": 31,
+      "expected": 32,
+      "name": "workers.completed_pairs_total",
+      "passed": false
+    },
+    {
+      "actual": 1,
+      "expected": 0,
+      "name": "workers.failed_pairs_total",
+      "passed": false
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "workers.all_present",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "after_workers.open_intent.count",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "report.ok",
+      "passed": true
+    },
+    {
+      "actual": 62,
+      "expected": 64,
+      "name": "report.high_water_mark",
+      "passed": false
+    },
+    {
+      "actual": 62,
+      "expected": 64,
+      "name": "report.event_count",
+      "passed": false
+    },
+    {
+      "actual": 31,
+      "expected": 32,
+      "name": "report.closure_count",
+      "passed": false
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "report.dangling_pre",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "report.sequence_gaps",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "CF-02",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T00:39:57Z",
+  "error": null,
+  "evidence": [
+    "after_workers.json",
+    "cf02_scope_note.txt",
+    "cf02_worker_1.jsonl",
+    "cf02_worker_1_result.json",
+    "cf02_worker_2.jsonl",
+    "cf02_worker_2_result.json",
+    "cf02_worker_3.jsonl",
+    "cf02_worker_3_result.json",
+    "cf02_worker_4.jsonl",
+    "cf02_worker_4_result.json",
+    "cf02_worker_results.json",
+    "commands.log",
+    "fault_injection_hooks.json",
+    "process_registry.json",
+    "recover_pending_result.json",
+    "report_after.json",
+    "report_before.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt",
+    "worker_cf02_1.stderr.log",
+    "worker_cf02_1.stdout.log",
+    "worker_cf02_2.stderr.log",
+    "worker_cf02_2.stdout.log",
+    "worker_cf02_3.stderr.log",
+    "worker_cf02_3.stdout.log",
+    "worker_cf02_4.stderr.log",
+    "worker_cf02_4.stdout.log"
+  ],
+  "fault_injection_hook": [],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {
+    "leader_id": "SYNTH-SHARED-LEADER",
+    "max_retries": 20,
+    "pairs_per_worker": 8,
+    "worker_processes": 4
+  },
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T00:39:24Z",
+  "status": "FAIL",
+  "summary": "10/15 assertions passed",
+  "title": "单机多进程共享本地 SQLite 与对象目录的跨进程并发（同 `leader_id`）"
+}

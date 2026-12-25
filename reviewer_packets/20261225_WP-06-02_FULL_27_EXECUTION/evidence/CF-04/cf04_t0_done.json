@@ -1,0 +1,6 @@
+{
+  "hook": "events/ after put before return; T0 committed",
+  "mode": "cf04",
+  "object_key": "events/00000000000000000001-e2e0f113-3553-409d-b27f-d2fe950bcac0.json",
+  "object_sha256": "f82e3097c0725f59e53f80e8f2c7cf081f07079d6759ba8c63c4e617acfc63eb"
+}

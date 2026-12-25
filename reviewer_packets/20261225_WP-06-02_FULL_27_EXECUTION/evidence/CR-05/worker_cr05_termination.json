@@ -1,0 +1,8 @@
+{
+  "command": "taskkill /PID 27668 /F /T",
+  "ended_at": "2026-12-25T00:35:44Z",
+  "output": "SUCCESS: The process with PID 27668 (child process of PID 28308) has been terminated.\n",
+  "returncode": 0,
+  "started_at": "2026-12-25T00:35:44Z",
+  "worker_exit_code": 1
+}

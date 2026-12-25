@@ -1,0 +1,10 @@
+{
+  "forced_500_empty_body_rule": "Any 500 response observed must have len(body)==0; 200 responses are additionally probed with forced PRE-block wrapper.",
+  "note": "Samples regenerate the representative tamper classes from TI-01..TI-05 in isolated clones; TI-01..05 own evidence directories remain the source for those cases.",
+  "samples_covered": [
+    "object_tamper",
+    "event_json_tamper",
+    "status_tamper",
+    "manifest_body_tamper"
+  ]
+}

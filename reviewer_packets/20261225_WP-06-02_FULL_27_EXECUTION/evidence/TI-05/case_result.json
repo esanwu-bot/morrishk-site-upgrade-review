@@ -1,0 +1,104 @@
+{
+  "assertions": [
+    {
+      "actual": null,
+      "expected": null,
+      "name": "TI-05a.update_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-05a.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": [
+        "head_hash mismatch: expected=0000000000000000000000000000000000000000000000000000000000000000; chain=50a52fc6bc62e8d523f386b82a15e8f6def790acf6a520e9a76c2a7c84db9404"
+      ],
+      "expected": true,
+      "name": "TI-05a.head_hash_error_present",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "TI-05a.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-05a.after_write.still_ok_false",
+      "passed": true
+    },
+    {
+      "actual": null,
+      "expected": null,
+      "name": "TI-05b.update_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-05b.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": {
+        "gaps": [
+          7
+        ],
+        "manifest": []
+      },
+      "expected": true,
+      "name": "TI-05b.gaps_or_manifest_nonempty",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "TI-05b.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "TI-05",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T00:58:44Z",
+  "error": null,
+  "evidence": [
+    "TI-05_SUMMARY.json",
+    "commands.log",
+    "fault_injection_hooks.json",
+    "process_registry.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt",
+    "ti05a_after_write_observation.json",
+    "ti05a_before_write.json",
+    "ti05a_state_before.json",
+    "ti05a_tamper.json",
+    "ti05b_probe.json",
+    "ti05b_state_after.json",
+    "ti05b_state_before.json",
+    "ti05b_tamper.json"
+  ],
+  "fault_injection_hook": [],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T00:58:38Z",
+  "status": "PASS",
+  "summary": "10/10 assertions passed",
+  "title": "acc_state 链头与高水位篡改"
+}

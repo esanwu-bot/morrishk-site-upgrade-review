@@ -1,0 +1,7 @@
+{
+  "case_id": "CR-03",
+  "hooks": [
+    "runtime wrapper: coordinator._materialize_and_confirm blocks at entry after T1 committed, before manifest materialization"
+  ],
+  "product_files_modified": false
+}

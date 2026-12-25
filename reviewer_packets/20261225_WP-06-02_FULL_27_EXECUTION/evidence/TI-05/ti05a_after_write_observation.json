@@ -1,0 +1,71 @@
+{
+  "append_pre_exception": null,
+  "append_pre_result": {
+    "commit_seq": 7,
+    "created_at": "2026-12-25T00:58:42.975241Z",
+    "event_id": "d1f6bd25-fe2d-474b-a509-4610c9a46c27",
+    "event_type": "PRE",
+    "idempotency_key": "SYNTH-WP06-TI05A-post-pre",
+    "object_key": "events/00000000000000000007-d1f6bd25-fe2d-474b-a509-4610c9a46c27.json",
+    "object_sha256": "a6e5fc012c4d4d66f797b77e58b8b39420fd1ab1b35f5cdd964c9117b74219a7",
+    "payload_hash": "0e39361d12f2b79ed174e4b435efb32633d22368c1bd14d4e97ad0e69fa28f74",
+    "retention_until": "2027-06-23T00:58:42.975241Z",
+    "reused": false,
+    "seq": 7
+  },
+  "head_hash_errors_after": [],
+  "report_after": {
+    "closure_count": 3,
+    "closure_integrity_errors": [],
+    "commit_seq": 7,
+    "conflict_count": 0,
+    "control_abort_count": 0,
+    "dangling_pre": [
+      7
+    ],
+    "event_count": 7,
+    "head_hash": "661558b9b4950df735a9b38676e685cf2354c5d28364d3ec8e6add80d200d9c1",
+    "high_water_mark": 7,
+    "manifest_integrity_errors": [
+      "commit_seq=7: prev_commit_hash mismatch"
+    ],
+    "object_integrity_errors": [],
+    "ok": false,
+    "pre_count": 4,
+    "recovery_closure_count": 0,
+    "retention_days": 180,
+    "retention_until_records": [
+      [
+        1,
+        "2027-06-23T00:58:38.729759Z"
+      ],
+      [
+        2,
+        "2027-06-23T00:58:39.147432Z"
+      ],
+      [
+        3,
+        "2027-06-23T00:58:39.553223Z"
+      ],
+      [
+        4,
+        "2027-06-23T00:58:40.095816Z"
+      ],
+      [
+        5,
+        "2027-06-23T00:58:40.742241Z"
+      ],
+      [
+        6,
+        "2027-06-23T00:58:41.135463Z"
+      ],
+      [
+        7,
+        "2027-06-23T00:58:42.975241Z"
+      ]
+    ],
+    "sequence_gaps": [],
+    "terminal_count": 3
+  },
+  "still_ok_false": true
+}

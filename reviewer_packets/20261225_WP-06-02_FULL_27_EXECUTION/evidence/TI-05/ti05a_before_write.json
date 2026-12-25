@@ -1,0 +1,85 @@
+{
+  "get_event_1_observation": {
+    "event_type": "PRE",
+    "is_none": false,
+    "record_keys": [
+      "closure_type",
+      "commit_seq",
+      "created_at",
+      "event_id",
+      "event_type",
+      "object_key",
+      "object_sha256",
+      "original_pre_seq",
+      "payload_hash",
+      "retention_until",
+      "seq",
+      "status",
+      "terminal_status"
+    ],
+    "returned": true,
+    "seq": 1
+  },
+  "head_hash_error_entries": [
+    "head_hash mismatch: expected=0000000000000000000000000000000000000000000000000000000000000000; chain=50a52fc6bc62e8d523f386b82a15e8f6def790acf6a520e9a76c2a7c84db9404"
+  ],
+  "list_events_observation": {
+    "count": 6,
+    "returned": true,
+    "seqs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "report": {
+    "closure_count": 3,
+    "closure_integrity_errors": [],
+    "commit_seq": 6,
+    "conflict_count": 0,
+    "control_abort_count": 0,
+    "dangling_pre": [],
+    "event_count": 6,
+    "head_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "high_water_mark": 6,
+    "manifest_integrity_errors": [
+      "head_hash mismatch: expected=0000000000000000000000000000000000000000000000000000000000000000; chain=50a52fc6bc62e8d523f386b82a15e8f6def790acf6a520e9a76c2a7c84db9404"
+    ],
+    "object_integrity_errors": [],
+    "ok": false,
+    "pre_count": 3,
+    "recovery_closure_count": 0,
+    "retention_days": 180,
+    "retention_until_records": [
+      [
+        1,
+        "2027-06-23T00:58:38.729759Z"
+      ],
+      [
+        2,
+        "2027-06-23T00:58:39.147432Z"
+      ],
+      [
+        3,
+        "2027-06-23T00:58:39.553223Z"
+      ],
+      [
+        4,
+        "2027-06-23T00:58:40.095816Z"
+      ],
+      [
+        5,
+        "2027-06-23T00:58:40.742241Z"
+      ],
+      [
+        6,
+        "2027-06-23T00:58:41.135463Z"
+      ]
+    ],
+    "sequence_gaps": [],
+    "terminal_count": 3
+  }
+}

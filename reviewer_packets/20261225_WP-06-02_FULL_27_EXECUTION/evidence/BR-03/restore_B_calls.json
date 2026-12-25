@@ -1,0 +1,9 @@
+{
+  "gate_allow": false,
+  "gate_result": "BLOCKED",
+  "get_event_exception": "AuditIntegrityError",
+  "get_event_message": "event integrity verification failed: seq=1: manifest object differs from verified manifest",
+  "get_event_seq": 1,
+  "list_events_exception": "AuditIntegrityError",
+  "list_events_message": "event integrity verification failed: seq=1: manifest object differs from verified manifest"
+}

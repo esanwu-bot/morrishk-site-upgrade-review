@@ -1,0 +1,15 @@
+{
+  "recorded_at_utc": "2026-12-25T00:04:40Z",
+  "drive_letter": "H:",
+  "disk_number": 2,
+  "bus_type": "USB",
+  "model": "WDC WD12 00BEVS-22UST0",
+  "partition_style": "MBR",
+  "filesystem": "NTFS",
+  "volume_label": "数据",
+  "capacity_bytes": 120031539200,
+  "free_bytes": 64595726336,
+  "target_root": "H:\\DsBit-Validation-Recovery\\WP-06-02",
+  "identity_match": true,
+  "existing_h_backup_untouched": "H:\\backup; H:\\morrishk_backup (not written)"
+}

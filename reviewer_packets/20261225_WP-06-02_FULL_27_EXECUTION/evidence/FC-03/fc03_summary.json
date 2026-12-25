@@ -1,0 +1,451 @@
+{
+  "after_association": [
+    {
+      "correlation_id": "3183c083-0b62-482f-878f-1cf7aacf9636",
+      "outcome": "success",
+      "pre_correlation_id": "3183c083-0b62-482f-878f-1cf7aacf9636",
+      "pre_seq": 3,
+      "request": 1,
+      "status_code": 200,
+      "terminal_correlation_id": "3183c083-0b62-482f-878f-1cf7aacf9636",
+      "terminal_seq": 4
+    },
+    {
+      "correlation_id": "623f676f-d7b7-47e9-8951-4c053f2a0af6",
+      "outcome": "success",
+      "pre_correlation_id": "623f676f-d7b7-47e9-8951-4c053f2a0af6",
+      "pre_seq": 5,
+      "request": 2,
+      "status_code": 200,
+      "terminal_correlation_id": "623f676f-d7b7-47e9-8951-4c053f2a0af6",
+      "terminal_seq": 6
+    },
+    {
+      "correlation_id": "1d184a82-94ad-4467-869c-72e76f50945e",
+      "outcome": "success",
+      "pre_correlation_id": "1d184a82-94ad-4467-869c-72e76f50945e",
+      "pre_seq": 7,
+      "request": 3,
+      "status_code": 200,
+      "terminal_correlation_id": "1d184a82-94ad-4467-869c-72e76f50945e",
+      "terminal_seq": 8
+    },
+    {
+      "correlation_id": "64cb2de4-e384-4dcc-b5f5-eab2ba94447e",
+      "outcome": "success",
+      "pre_correlation_id": "64cb2de4-e384-4dcc-b5f5-eab2ba94447e",
+      "pre_seq": 9,
+      "request": 4,
+      "status_code": 200,
+      "terminal_correlation_id": "64cb2de4-e384-4dcc-b5f5-eab2ba94447e",
+      "terminal_seq": 10
+    },
+    {
+      "correlation_id": "4e4d5c80-32d2-4941-a4f8-850aea66ad89",
+      "outcome": "success",
+      "pre_correlation_id": "4e4d5c80-32d2-4941-a4f8-850aea66ad89",
+      "pre_seq": 11,
+      "request": 5,
+      "status_code": 200,
+      "terminal_correlation_id": "4e4d5c80-32d2-4941-a4f8-850aea66ad89",
+      "terminal_seq": 12
+    }
+  ],
+  "after_closures": [
+    {
+      "closure_type": "NORMAL_TERMINAL",
+      "effective_event_seq": 2,
+      "original_pre_seq": 1,
+      "reason": "read_succeeded",
+      "terminal_status": "SUCCESS"
+    },
+    {
+      "closure_type": "NORMAL_TERMINAL",
+      "effective_event_seq": 4,
+      "original_pre_seq": 3,
+      "reason": "read_succeeded",
+      "terminal_status": "SUCCESS"
+    },
+    {
+      "closure_type": "NORMAL_TERMINAL",
+      "effective_event_seq": 6,
+      "original_pre_seq": 5,
+      "reason": "read_succeeded",
+      "terminal_status": "SUCCESS"
+    },
+    {
+      "closure_type": "NORMAL_TERMINAL",
+      "effective_event_seq": 8,
+      "original_pre_seq": 7,
+      "reason": "read_succeeded",
+      "terminal_status": "SUCCESS"
+    },
+    {
+      "closure_type": "NORMAL_TERMINAL",
+      "effective_event_seq": 10,
+      "original_pre_seq": 9,
+      "reason": "read_succeeded",
+      "terminal_status": "SUCCESS"
+    },
+    {
+      "closure_type": "NORMAL_TERMINAL",
+      "effective_event_seq": 12,
+      "original_pre_seq": 11,
+      "reason": "read_succeeded",
+      "terminal_status": "SUCCESS"
+    }
+  ],
+  "after_responses": [
+    {
+      "body": "{\"uid\":\"SYNTH-WP06-UID-0001\",\"pbk1\":\"pbk1_syntheticauditstore00000000000000000000000000000000000000000000\",\"brand\":\"SYNTH-BRAND\",\"mpn\":\"SYNTH-MPN\",\"identity_status\":{\"brand_status\":\"CONFIRMED\",\"mpn_status\":\"CONFIRMED\"},\"document_id\":\"SYNTH-WP06-FC-DOC-0001\",\"document_version\":null,\"normalizer_version\":\"synth-norm-v1\"}",
+      "body_len": 319,
+      "request": 1,
+      "status_code": 200
+    },
+    {
+      "body": "{\"uid\":\"SYNTH-WP06-UID-0001\",\"pbk1\":\"pbk1_syntheticauditstore00000000000000000000000000000000000000000000\",\"brand\":\"SYNTH-BRAND\",\"mpn\":\"SYNTH-MPN\",\"identity_status\":{\"brand_status\":\"CONFIRMED\",\"mpn_status\":\"CONFIRMED\"},\"document_id\":\"SYNTH-WP06-FC-DOC-0001\",\"document_version\":null,\"normalizer_version\":\"synth-norm-v1\"}",
+      "body_len": 319,
+      "request": 2,
+      "status_code": 200
+    },
+    {
+      "body": "{\"uid\":\"SYNTH-WP06-UID-0001\",\"pbk1\":\"pbk1_syntheticauditstore00000000000000000000000000000000000000000000\",\"brand\":\"SYNTH-BRAND\",\"mpn\":\"SYNTH-MPN\",\"identity_status\":{\"brand_status\":\"CONFIRMED\",\"mpn_status\":\"CONFIRMED\"},\"document_id\":\"SYNTH-WP06-FC-DOC-0001\",\"document_version\":null,\"normalizer_version\":\"synth-norm-v1\"}",
+      "body_len": 319,
+      "request": 3,
+      "status_code": 200
+    },
+    {
+      "body": "{\"uid\":\"SYNTH-WP06-UID-0001\",\"pbk1\":\"pbk1_syntheticauditstore00000000000000000000000000000000000000000000\",\"brand\":\"SYNTH-BRAND\",\"mpn\":\"SYNTH-MPN\",\"identity_status\":{\"brand_status\":\"CONFIRMED\",\"mpn_status\":\"CONFIRMED\"},\"document_id\":\"SYNTH-WP06-FC-DOC-0001\",\"document_version\":null,\"normalizer_version\":\"synth-norm-v1\"}",
+      "body_len": 319,
+      "request": 4,
+      "status_code": 200
+    },
+    {
+      "body": "{\"uid\":\"SYNTH-WP06-UID-0001\",\"pbk1\":\"pbk1_syntheticauditstore00000000000000000000000000000000000000000000\",\"brand\":\"SYNTH-BRAND\",\"mpn\":\"SYNTH-MPN\",\"identity_status\":{\"brand_status\":\"CONFIRMED\",\"mpn_status\":\"CONFIRMED\"},\"document_id\":\"SYNTH-WP06-FC-DOC-0001\",\"document_version\":null,\"normalizer_version\":\"synth-norm-v1\"}",
+      "body_len": 319,
+      "request": 5,
+      "status_code": 200
+    }
+  ],
+  "baseline_response": {
+    "body_json_keys": [
+      "brand",
+      "document_id",
+      "document_version",
+      "identity_status",
+      "mpn",
+      "normalizer_version",
+      "pbk1",
+      "uid"
+    ],
+    "body_len": 319,
+    "body_sha256": "f90f36f73ac1b3fc08d0cc88ac337177abe9b4253859f4024b4e42eb51ac257f",
+    "body_text": "{\"uid\":\"SYNTH-WP06-UID-0001\",\"pbk1\":\"pbk1_syntheticauditstore00000000000000000000000000000000000000000000\",\"brand\":\"SYNTH-BRAND\",\"mpn\":\"SYNTH-MPN\",\"identity_status\":{\"brand_status\":\"CONFIRMED\",\"mpn_status\":\"CONFIRMED\"},\"document_id\":\"SYNTH-WP06-FC-DOC-0001\",\"document_version\":null,\"normalizer_version\":\"synth-norm-v1\"}",
+    "contract_shape_ok": false,
+    "error_code": null,
+    "status_code": 200,
+    "www_authenticate": null
+  },
+  "events_before_recovery": [
+    {
+      "closure_type": null,
+      "commit_seq": 1,
+      "event_type": "PRE",
+      "original_pre_seq": null,
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    {
+      "closure_type": "NORMAL_TERMINAL",
+      "commit_seq": 2,
+      "event_type": "TERMINAL",
+      "original_pre_seq": 1,
+      "seq": 2,
+      "status": "COMMITTED",
+      "terminal_status": "SUCCESS"
+    }
+  ],
+  "final_read_verify": {
+    "closure_count": 6,
+    "closure_integrity_errors": [],
+    "commit_seq": 12,
+    "conflict_count": 0,
+    "control_abort_count": 0,
+    "dangling_pre": [],
+    "event_count": 12,
+    "head_hash": "7ff8db310d6bec97ce52cb0ea9b241228b737f4509f5e8d2240d702ffcd00e1e",
+    "high_water_mark": 12,
+    "manifest_integrity_errors": [],
+    "object_integrity_errors": [],
+    "ok": true,
+    "pre_count": 6,
+    "recovery_closure_count": 0,
+    "retention_days": 180,
+    "retention_until_records": [
+      [
+        1,
+        "2027-06-23T01:06:40.973171Z"
+      ],
+      [
+        2,
+        "2027-06-23T01:06:41.391905Z"
+      ],
+      [
+        3,
+        "2027-06-23T01:06:42.234105Z"
+      ],
+      [
+        4,
+        "2027-06-23T01:06:42.664776Z"
+      ],
+      [
+        5,
+        "2027-06-23T01:06:43.102852Z"
+      ],
+      [
+        6,
+        "2027-06-23T01:06:43.527984Z"
+      ],
+      [
+        7,
+        "2027-06-23T01:06:43.961669Z"
+      ],
+      [
+        8,
+        "2027-06-23T01:06:44.531345Z"
+      ],
+      [
+        9,
+        "2027-06-23T01:06:44.918917Z"
+      ],
+      [
+        10,
+        "2027-06-23T01:06:45.321179Z"
+      ],
+      [
+        11,
+        "2027-06-23T01:06:45.701979Z"
+      ],
+      [
+        12,
+        "2027-06-23T01:06:46.179752Z"
+      ]
+    ],
+    "sequence_gaps": [],
+    "terminal_count": 6
+  },
+  "legacy_jsonl_exists_final": false,
+  "legacy_jsonl_exists_mid": false,
+  "legacy_jsonl_size_final": 0,
+  "maintenance": {
+    "acquire_leadership_fencing_token": 1,
+    "events_after": [
+      {
+        "closure_type": null,
+        "commit_seq": 1,
+        "event_type": "PRE",
+        "original_pre_seq": null,
+        "seq": 1,
+        "status": "COMMITTED",
+        "terminal_status": null
+      },
+      {
+        "closure_type": "NORMAL_TERMINAL",
+        "commit_seq": 2,
+        "event_type": "TERMINAL",
+        "original_pre_seq": 1,
+        "seq": 2,
+        "status": "COMMITTED",
+        "terminal_status": "SUCCESS"
+      }
+    ],
+    "read_verify": {
+      "closure_count": 1,
+      "closure_integrity_errors": [],
+      "commit_seq": 2,
+      "conflict_count": 0,
+      "control_abort_count": 0,
+      "dangling_pre": [],
+      "event_count": 2,
+      "head_hash": "07d83ca9ccfccb7694954b90a983644d731d5e420ebd180a2e0cf44868300c80",
+      "high_water_mark": 2,
+      "manifest_integrity_errors": [],
+      "object_integrity_errors": [],
+      "ok": true,
+      "pre_count": 1,
+      "recovery_closure_count": 0,
+      "retention_days": 180,
+      "retention_until_records": [
+        [
+          1,
+          "2027-06-23T01:06:40.973171Z"
+        ],
+        [
+          2,
+          "2027-06-23T01:06:41.391905Z"
+        ]
+      ],
+      "sequence_gaps": [],
+      "terminal_count": 1
+    },
+    "recover_pending": [],
+    "recover_stale_pres": []
+  },
+  "unavailable_marker_meta": {
+    "marker_length": 26,
+    "marker_sha256": "111a9812e98af449725f94dcbb0d9a322c75109ac7742db715bb7bbc7816a7f6"
+  },
+  "unavailable_read_calls_delta": 0,
+  "unavailable_read_verify": {
+    "closure_count": 1,
+    "closure_integrity_errors": [],
+    "commit_seq": 2,
+    "conflict_count": 0,
+    "control_abort_count": 0,
+    "dangling_pre": [],
+    "event_count": 2,
+    "head_hash": "07d83ca9ccfccb7694954b90a983644d731d5e420ebd180a2e0cf44868300c80",
+    "high_water_mark": 2,
+    "manifest_integrity_errors": [],
+    "object_integrity_errors": [],
+    "ok": true,
+    "pre_count": 1,
+    "recovery_closure_count": 0,
+    "retention_days": 180,
+    "retention_until_records": [
+      [
+        1,
+        "2027-06-23T01:06:40.973171Z"
+      ],
+      [
+        2,
+        "2027-06-23T01:06:41.391905Z"
+      ]
+    ],
+    "sequence_gaps": [],
+    "terminal_count": 1
+  },
+  "unavailable_requests": [
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 1,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 2,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 3,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 4,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 5,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 6,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 7,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 8,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 9,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 10,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 11,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 12,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 13,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 14,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 15,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 16,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 17,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 18,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 19,
+      "status_code": 500
+    },
+    {
+      "body_len": 0,
+      "leak_hits": 0,
+      "request": 20,
+      "status_code": 500
+    }
+  ]
+}

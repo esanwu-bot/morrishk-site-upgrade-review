@@ -1,0 +1,53 @@
+{
+  "TI-05a": {
+    "get_event_1_observation": {
+      "event_type": "PRE",
+      "is_none": false,
+      "record_keys": [
+        "closure_type",
+        "commit_seq",
+        "created_at",
+        "event_id",
+        "event_type",
+        "object_key",
+        "object_sha256",
+        "original_pre_seq",
+        "payload_hash",
+        "retention_until",
+        "seq",
+        "status",
+        "terminal_status"
+      ],
+      "returned": true,
+      "seq": 1
+    },
+    "head_hash_errors": [
+      "head_hash mismatch: expected=0000000000000000000000000000000000000000000000000000000000000000; chain=50a52fc6bc62e8d523f386b82a15e8f6def790acf6a520e9a76c2a7c84db9404"
+    ],
+    "list_events_observation": {
+      "count": 6,
+      "returned": true,
+      "seqs": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "ok": false,
+    "post_write_observation": {
+      "append_pre_exception": null,
+      "head_hash_errors_after": [],
+      "report_after_ok": false
+    }
+  },
+  "TI-05b": {
+    "manifest_errors": [],
+    "ok": false,
+    "sequence_gaps": [
+      7
+    ]
+  }
+}

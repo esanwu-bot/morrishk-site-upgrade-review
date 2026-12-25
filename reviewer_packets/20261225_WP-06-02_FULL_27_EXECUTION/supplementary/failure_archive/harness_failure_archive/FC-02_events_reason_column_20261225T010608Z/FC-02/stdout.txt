@@ -1,0 +1,6 @@
+[PASS] FC-02.unavailable.status expected=500 actual=500
+[PASS] FC-02.unavailable.body_len expected=0 actual=0
+[PASS] FC-02.unavailable.read_calls expected=1 actual=1
+[PASS] FC-02.unavailable.product_leak_hits expected=0 actual=0
+[PASS] FC-02.unavailable.dangling_pre_contains_pre expected=True actual=[1]
+[PASS] FC-02.unavailable.read_verify.before.ok expected=False actual=False

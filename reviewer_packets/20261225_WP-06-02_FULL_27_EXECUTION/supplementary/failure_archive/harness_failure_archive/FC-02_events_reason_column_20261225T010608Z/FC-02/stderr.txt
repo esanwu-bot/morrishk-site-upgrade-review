@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "F:\DsBit-Validation\WP-06-02\harness\wp06_fc.py", line 1303, in main
+    fn(rec)
+    ~~^^^^^
+  File "F:\DsBit-Validation\WP-06-02\harness\wp06_fc.py", line 562, in run_fc02
+    one_terminal_failure("unavailable", wrapper_store(AuditUnavailableError))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\DsBit-Validation\WP-06-02\harness\wp06_fc.py", line 534, in one_terminal_failure
+    closure_rows = sqlite_rows(d / "acc.sqlite3",
+                               "SELECT seq, original_pre_seq, terminal_status, closure_type, reason "
+                               "FROM events WHERE event_type='RECOVERY_CLOSURE'")
+  File "F:\DsBit-Validation\WP-06-02\harness\wp06_common.py", line 55, in sqlite_rows
+    return [dict(row) for row in conn.execute(sql, params).fetchall()]
+                                 ~~~~~~~~~~~~^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: reason
+

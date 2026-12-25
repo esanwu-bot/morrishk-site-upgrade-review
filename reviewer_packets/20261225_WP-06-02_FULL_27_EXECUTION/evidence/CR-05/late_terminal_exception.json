@@ -1,0 +1,5 @@
+{
+  "conflict_seq": 7,
+  "message": "original_pre_seq already has a different effective closure",
+  "type": "ClosureConflictError"
+}

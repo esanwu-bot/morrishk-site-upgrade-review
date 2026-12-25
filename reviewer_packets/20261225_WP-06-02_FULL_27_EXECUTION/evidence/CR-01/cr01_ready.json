@@ -1,0 +1,5 @@
+{
+  "hook": "events/ before put",
+  "mode": "cr01",
+  "object_key": "events/00000000000000000003-635af473-8361-4ac2-a6e9-52b1b25dfe24.json"
+}

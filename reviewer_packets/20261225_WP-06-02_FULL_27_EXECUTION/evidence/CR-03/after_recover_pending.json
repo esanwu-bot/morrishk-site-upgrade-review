@@ -1,0 +1,42 @@
+{
+  "acc_state": [
+    {
+      "commit_seq": 1,
+      "fencing_token": 1,
+      "head_hash": "712b2f92bc5dab8d7d720b84ad947878c406b8786688f1736aa15a3773c09ede",
+      "high_water_mark": 1,
+      "leader_id": "SYNTH-WP06-CR03-LEADER",
+      "lease_expires_at": 1798158925.1609724,
+      "open_intent_id": null,
+      "singleton": 1
+    }
+  ],
+  "closures": [],
+  "events": [
+    {
+      "commit_seq": 1,
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-CR03-pre",
+      "object_key": "events/00000000000000000001-2ddd29ad-19dc-4451-860c-9171f00ba6dd.json",
+      "object_sha256": "fb607fed6c3624db8263f0bbefe9af2f07e0187905fcb1d17090ce665ad22e56",
+      "seq": 1,
+      "status": "COMMITTED"
+    }
+  ],
+  "integrity_check": [
+    {
+      "integrity_check": "ok"
+    }
+  ],
+  "open_intent": [],
+  "pending_manifest": [
+    {
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:34:54.481150Z",
+      "manifest_sha256": "712b2f92bc5dab8d7d720b84ad947878c406b8786688f1736aa15a3773c09ede",
+      "object_key": "commits/00000000000000000001.json",
+      "state": "VERIFIED",
+      "verified_at": "2026-12-25T00:34:55.160972Z"
+    }
+  ]
+}

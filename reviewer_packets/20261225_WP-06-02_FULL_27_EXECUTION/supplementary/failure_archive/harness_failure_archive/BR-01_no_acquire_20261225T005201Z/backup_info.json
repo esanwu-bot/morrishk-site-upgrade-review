@@ -1,0 +1,86 @@
+{
+  "backup_dir": "F:\\DsBit-Validation\\WP-06-02\\work\\BR-01\\backup",
+  "file_count": 15,
+  "integrity_check": [
+    "ok"
+  ],
+  "method": "python sqlite3.Connection.backup (SQLite online backup API)",
+  "objects_inventory": [
+    {
+      "relative": "closures/00000000000000000007-8478b863-f767-4a7e-b32d-f5c3d485c696.json",
+      "sha256": "df580213f1f2660616002de099efd7f0fc9d84514d0bb45b6e03258584c2accb",
+      "size": 524
+    },
+    {
+      "relative": "commits/00000000000000000001.json",
+      "sha256": "3e3dd73ae571c3c2f9d4e710f1cb0c97db01f2e80b06911d9629e6631d28c7f9",
+      "size": 445
+    },
+    {
+      "relative": "commits/00000000000000000002.json",
+      "sha256": "7944114a8b067b339a2978c90e22621195c26903684294008f73fd11242016c5",
+      "size": 450
+    },
+    {
+      "relative": "commits/00000000000000000003.json",
+      "sha256": "5875b94ba02d2c44d1134866ba9b51e9045f6b7e368a1a16f5edf35f0101fd25",
+      "size": 445
+    },
+    {
+      "relative": "commits/00000000000000000004.json",
+      "sha256": "d114205e0e6590cc1efa512f43dcb3a09280afe6d52a06e7c9ad973113c6b9c3",
+      "size": 450
+    },
+    {
+      "relative": "commits/00000000000000000005.json",
+      "sha256": "61f364eb8c1a9e7cb781920341c33dc9683476f82fe63fd514da79b23414adcc",
+      "size": 450
+    },
+    {
+      "relative": "commits/00000000000000000006.json",
+      "sha256": "f82d1c350982cb08fa0f46a47863dea561e7a03dbbfc989f77b838fb9552f319",
+      "size": 445
+    },
+    {
+      "relative": "commits/00000000000000000007.json",
+      "sha256": "db1ac54fb4047b93f853abd008671687e249fbea202d3ee3dc9a50ec487caf38",
+      "size": 460
+    },
+    {
+      "relative": "events/00000000000000000001-d6c50682-fb86-4189-8317-9d01e206c18e.json",
+      "sha256": "8c4d30257cf91e298e1964791625e71a3a26569c14ba534b4bd8d39c786a06be",
+      "size": 621
+    },
+    {
+      "relative": "events/00000000000000000002-a13417f5-5735-4f92-97cc-c83ec7785cd7.json",
+      "sha256": "1c82aa98dab5fd7212ebf37bbef23064b4820013e2af22f6e890fe21308c5ec0",
+      "size": 641
+    },
+    {
+      "relative": "events/00000000000000000003-eba09117-7ffe-475f-b6b8-11fda6670f38.json",
+      "sha256": "100ff67983f071708d5f1b003e3fc974c651ce22c09fb007c585a24e71633e4c",
+      "size": 621
+    },
+    {
+      "relative": "events/00000000000000000004-539b3cec-9de7-4c16-8d82-e3a01e9ddc40.json",
+      "sha256": "a4e33fcc630a64c5efc5dca7f3db992fccb3c4c78dbba57fac390f2f9df47537",
+      "size": 656
+    },
+    {
+      "relative": "events/00000000000000000005-43f20f15-8229-4e54-8e44-8d53b89b1148.json",
+      "sha256": "22c58c507693d4b2062e1169065b4c9646d914860b0cc33b84f108ad7e842100",
+      "size": 563
+    },
+    {
+      "relative": "events/00000000000000000006-cb770da2-b30a-43b4-a617-aa99fccd8c67.json",
+      "sha256": "6ddfd49c808333192c4bd2a6a22ba76612d372d318cdb04665328302a0b5ecde",
+      "size": 629
+    }
+  ],
+  "source_db": "F:\\DsBit-Validation\\WP-06-02\\work\\BR-01\\source\\acc.sqlite3",
+  "sqlite_version": "3.50.4",
+  "sums_sha256": "0ec5fa1b4f7876f09e6dac934e890f1883912489629fc83d55895bcb4ec7278d",
+  "target_db": "F:\\DsBit-Validation\\WP-06-02\\work\\BR-01\\backup\\acc.sqlite3",
+  "target_sha256": "01171be4508483521816b5bec50030d2ad16b5d211f917c7914786aa2706e83b",
+  "target_size": 73728
+}

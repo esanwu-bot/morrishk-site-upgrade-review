@@ -1,0 +1,37 @@
+{
+  "manifest_body_sha_after": "f5c4774bc2dab5cf80da5d51d7e9c691787f93dfb803e5374d9d9745ccad823c",
+  "manifest_body_sha_before": "78cbdbe3d81ecf929550eb1adba6b1f11d78c840db52bc7cf8b81933583f36d6",
+  "manifest_file_sha_on_disk": "78cbdbe3d81ecf929550eb1adba6b1f11d78c840db52bc7cf8b81933583f36d6",
+  "manifest_file_unchanged": true,
+  "manifest_sha_column_before": "78cbdbe3d81ecf929550eb1adba6b1f11d78c840db52bc7cf8b81933583f36d6",
+  "manifest_sha_column_forged": "f5c4774bc2dab5cf80da5d51d7e9c691787f93dfb803e5374d9d9745ccad823c",
+  "record_seq_changed": 2,
+  "results": [
+    {
+      "error": null,
+      "params": [
+        "{\"commit_seq\":2,\"created_at\":\"2026-12-25T00:58:33.547143Z\",\"high_water_mark\":2,\"prev_commit_hash\":\"6d94cede80008d61cf7f8",
+        "2"
+      ],
+      "params_present": 2,
+      "rowcount": 1,
+      "sql": "UPDATE pending_manifest SET manifest_body = ? WHERE commit_seq = ?"
+    },
+    {
+      "error": null,
+      "params": [
+        "f5c4774bc2dab5cf80da5d51d7e9c691787f93dfb803e5374d9d9745ccad823c",
+        "2"
+      ],
+      "params_present": 2,
+      "rowcount": 1,
+      "sql": "UPDATE pending_manifest SET manifest_sha256 = ? WHERE commit_seq = ?"
+    }
+  ],
+  "sql": [
+    "UPDATE pending_manifest SET manifest_body = ? WHERE commit_seq = 2",
+    "UPDATE pending_manifest SET manifest_sha256 = ? WHERE commit_seq = 2"
+  ],
+  "status_after": "COMMITTED_ABORTED",
+  "status_before": "COMMITTED"
+}

@@ -1,0 +1,9 @@
+{
+  "combination": "db_t1 + obj_t1 with commits/00000000000000000001.json replaced by another independent instance's manifest",
+  "db_source": "t1",
+  "manifest_path": "commits/00000000000000000001.json",
+  "manifest_sha_after": "dfcb7c647bab276f930e42d775257f331f3d9e9adeb63c8badd3658a475b9167",
+  "manifest_sha_before": "7e79e3c7e2f19db239059f5f492268022bbede12d96fbe08ed0958a9dab21dc6",
+  "objects_source": "t1 + cross-instance manifest1",
+  "other_instance_manifest_sha": "dfcb7c647bab276f930e42d775257f331f3d9e9adeb63c8badd3658a475b9167"
+}

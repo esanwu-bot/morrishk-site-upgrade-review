@@ -1,0 +1,424 @@
+{
+  "assertions": [
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-02.unavailable.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-02.unavailable.body_len",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-02.unavailable.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-02.unavailable.product_leak_hits",
+      "passed": true
+    },
+    {
+      "actual": [
+        1
+      ],
+      "expected": true,
+      "name": "FC-02.unavailable.dangling_pre_contains_pre",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "FC-02.unavailable.read_verify.before.ok",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-02.unavailable.recovery_closure_count",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-02.unavailable.final.ok",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "FC-02.unavailable.final.dangling_pre",
+      "passed": true
+    },
+    {
+      "actual": "INTERRUPTED",
+      "expected": "INTERRUPTED",
+      "name": "FC-02.unavailable.closure.terminal_status",
+      "passed": true
+    },
+    {
+      "actual": "RECOVERY_CLOSURE",
+      "expected": "RECOVERY_CLOSURE",
+      "name": "FC-02.unavailable.closure.closure_type",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-02.integrity.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-02.integrity.body_len",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-02.integrity.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-02.integrity.product_leak_hits",
+      "passed": true
+    },
+    {
+      "actual": [
+        1
+      ],
+      "expected": true,
+      "name": "FC-02.integrity.dangling_pre_contains_pre",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "FC-02.integrity.read_verify.before.ok",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-02.integrity.recovery_closure_count",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-02.integrity.final.ok",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "FC-02.integrity.final.dangling_pre",
+      "passed": true
+    },
+    {
+      "actual": "INTERRUPTED",
+      "expected": "INTERRUPTED",
+      "name": "FC-02.integrity.closure.terminal_status",
+      "passed": true
+    },
+    {
+      "actual": "RECOVERY_CLOSURE",
+      "expected": "RECOVERY_CLOSURE",
+      "name": "FC-02.integrity.closure.closure_type",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-02.oserror.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-02.oserror.body_len",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-02.oserror.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-02.oserror.product_leak_hits",
+      "passed": true
+    },
+    {
+      "actual": [
+        1
+      ],
+      "expected": true,
+      "name": "FC-02.oserror.dangling_pre_contains_pre",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "FC-02.oserror.read_verify.before.ok",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-02.oserror.recovery_closure_count",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-02.oserror.final.ok",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "FC-02.oserror.final.dangling_pre",
+      "passed": true
+    },
+    {
+      "actual": "INTERRUPTED",
+      "expected": "INTERRUPTED",
+      "name": "FC-02.oserror.closure.terminal_status",
+      "passed": true
+    },
+    {
+      "actual": "RECOVERY_CLOSURE",
+      "expected": "RECOVERY_CLOSURE",
+      "name": "FC-02.oserror.closure.closure_type",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-02.object_abort_ok.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-02.object_abort_ok.body_len",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-02.object_abort_ok.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-02.object_abort_ok.product_leak_hits",
+      "passed": true
+    },
+    {
+      "actual": [
+        1
+      ],
+      "expected": true,
+      "name": "FC-02.object_abort_ok.dangling_pre_contains_pre",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-02.object_abort_ok.open_intent_count_before_cleanup",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-02.object_abort_ok.recovery_closure_count",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-02.object_abort_ok.final.ok",
+      "passed": true
+    },
+    {
+      "actual": "INTERRUPTED",
+      "expected": "INTERRUPTED",
+      "name": "FC-02.object_abort_ok.closure.terminal_status",
+      "passed": true
+    },
+    {
+      "actual": "RECOVERY_CLOSURE",
+      "expected": "RECOVERY_CLOSURE",
+      "name": "FC-02.object_abort_ok.closure.closure_type",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-02.object_abort_fail.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-02.object_abort_fail.body_len",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-02.object_abort_fail.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-02.object_abort_fail.product_leak_hits",
+      "passed": true
+    },
+    {
+      "actual": [
+        1
+      ],
+      "expected": true,
+      "name": "FC-02.object_abort_fail.dangling_pre_contains_pre",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-02.object_abort_fail.open_intent_count_before_cleanup",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-02.object_abort_fail.recovery_closure_count",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-02.object_abort_fail.final.ok",
+      "passed": true
+    },
+    {
+      "actual": "INTERRUPTED",
+      "expected": "INTERRUPTED",
+      "name": "FC-02.object_abort_fail.closure.terminal_status",
+      "passed": true
+    },
+    {
+      "actual": "RECOVERY_CLOSURE",
+      "expected": "RECOVERY_CLOSURE",
+      "name": "FC-02.object_abort_fail.closure.closure_type",
+      "passed": true
+    },
+    {
+      "actual": 200,
+      "expected": 200,
+      "name": "FC-02b.status",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-02b.read_calls",
+      "passed": true
+    },
+    {
+      "actual": [
+        [
+          1,
+          "PRE",
+          1
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          "PRE",
+          1
+        ]
+      ],
+      "name": "FC-02b.events_at_repo_call",
+      "passed": true
+    },
+    {
+      "actual": [
+        [
+          1,
+          "VERIFIED"
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          "VERIFIED"
+        ]
+      ],
+      "name": "FC-02b.pending_manifest_state_at_repo_call",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-02b.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "FC-02",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T01:06:30Z",
+  "error": null,
+  "evidence": [
+    "commands.log",
+    "fault_injection_hooks.json",
+    "fc02_summary.json",
+    "process_registry.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt"
+  ],
+  "fault_injection_hook": [
+    "FC-02/unavailable: terminal write failure injected",
+    "FC-02/integrity: terminal write failure injected",
+    "FC-02/oserror: terminal write failure injected",
+    "FC-02/object_abort_ok: terminal event object put fails; control abort succeeds",
+    "FC-02/object_abort_fail: terminal event object put fails; control abort also fails"
+  ],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {
+    "app_debug": true,
+    "request_lease_seconds": 3.0
+  },
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T01:06:20Z",
+  "status": "PASS",
+  "summary": "59/59 assertions passed",
+  "title": "仓库成功读取后 TERMINAL 写失败与遗留 PRE 恢复闭合（含 FC-02b 顺序断言）"
+}

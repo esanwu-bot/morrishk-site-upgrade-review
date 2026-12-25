@@ -1,0 +1,665 @@
+{
+  "order_fc02b": {
+    "captured_logs": "",
+    "closures_after": [
+      {
+        "closure_type": "NORMAL_TERMINAL",
+        "effective_event_seq": 2,
+        "original_pre_seq": 1,
+        "reason": "read_succeeded",
+        "terminal_status": "SUCCESS"
+      }
+    ],
+    "events_after": [
+      {
+        "closure_type": null,
+        "commit_seq": 1,
+        "event_type": "PRE",
+        "original_pre_seq": null,
+        "seq": 1,
+        "status": "COMMITTED",
+        "terminal_status": null
+      },
+      {
+        "closure_type": "NORMAL_TERMINAL",
+        "commit_seq": 2,
+        "event_type": "TERMINAL",
+        "original_pre_seq": 1,
+        "seq": 2,
+        "status": "COMMITTED",
+        "terminal_status": "SUCCESS"
+      }
+    ],
+    "observed_during_repo_call": {
+      "events_at_repo_call": [
+        [
+          1,
+          "PRE",
+          1
+        ]
+      ],
+      "pending_manifest_at_repo_call": [
+        [
+          1,
+          "VERIFIED"
+        ]
+      ]
+    },
+    "read_calls": 1,
+    "read_verify": {
+      "closure_count": 1,
+      "closure_integrity_errors": [],
+      "commit_seq": 2,
+      "conflict_count": 0,
+      "control_abort_count": 0,
+      "dangling_pre": [],
+      "event_count": 2,
+      "head_hash": "c6b073ddad8a0a4f26dc201d5732224f93fff0298b870c324d75baae3a0caca1",
+      "high_water_mark": 2,
+      "manifest_integrity_errors": [],
+      "object_integrity_errors": [],
+      "ok": true,
+      "pre_count": 1,
+      "recovery_closure_count": 0,
+      "retention_days": 180,
+      "retention_until_records": [
+        [
+          1,
+          "2027-06-23T01:06:29.917625Z"
+        ],
+        [
+          2,
+          "2027-06-23T01:06:30.304631Z"
+        ]
+      ],
+      "sequence_gaps": [],
+      "terminal_count": 1
+    },
+    "response": {
+      "body_json_keys": [
+        "brand",
+        "document_id",
+        "document_version",
+        "identity_status",
+        "mpn",
+        "normalizer_version",
+        "pbk1",
+        "uid"
+      ],
+      "body_len": 319,
+      "body_sha256": "f90f36f73ac1b3fc08d0cc88ac337177abe9b4253859f4024b4e42eb51ac257f",
+      "body_text": "{\"uid\":\"SYNTH-WP06-UID-0001\",\"pbk1\":\"pbk1_syntheticauditstore00000000000000000000000000000000000000000000\",\"brand\":\"SYNTH-BRAND\",\"mpn\":\"SYNTH-MPN\",\"identity_status\":{\"brand_status\":\"CONFIRMED\",\"mpn_status\":\"CONFIRMED\"},\"document_id\":\"SYNTH-WP06-FC-DOC-0001\",\"document_version\":null,\"normalizer_version\":\"synth-norm-v1\"}",
+      "contract_shape_ok": false,
+      "error_code": null,
+      "status_code": 200,
+      "www_authenticate": null
+    }
+  },
+  "terminal_failure_subcases": {
+    "integrity": {
+      "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=3e244260-d227-481b-971b-1db20503862f attempted_outcome=success attempted_reason=read_succeeded attempted_status_code=200",
+      "fault_hook": "FC-02/integrity: terminal write failure injected",
+      "marker_meta": {
+        "marker_length": 23,
+        "marker_sha256": "dd2949a5a71faa171dcefaad1f681786a33047f9a3d4343a03313e44a4d2daad"
+      },
+      "pre_seq": 1,
+      "read_calls": 1,
+      "read_verify_after": {
+        "closure_count": 1,
+        "closure_integrity_errors": [],
+        "commit_seq": 2,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 2,
+        "head_hash": "ff41f89c42f574f96117976c28496226130bd90629461659bc6e5fc420bcba4f",
+        "high_water_mark": 2,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 1,
+        "recovery_closure_count": 1,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:06:22.882442Z"
+          ],
+          [
+            2,
+            "2027-06-23T01:07:23.322303Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "read_verify_before_recovery": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 1,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [
+          1
+        ],
+        "event_count": 1,
+        "head_hash": "43f3efd71ee0b54a998500411650b5a0fbd8e87f3309a1112a218d1c257021fa",
+        "high_water_mark": 1,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": false,
+        "pre_count": 1,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:06:22.882442Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "recover_pending": [],
+      "recover_stale_pres": [
+        {
+          "commit_seq": 2,
+          "created_at": "2026-12-25T01:07:23.322303Z",
+          "event_id": "35fb8f60-b93f-4a70-b433-be30349347e2",
+          "event_type": "RECOVERY_CLOSURE",
+          "idempotency_key": "recovery:1:lease_expired",
+          "object_key": "closures/00000000000000000002-35fb8f60-b93f-4a70-b433-be30349347e2.json",
+          "object_sha256": "1ffc3ef75ac79d1d666f8e95ac9f58a23a66074c84aadb9df9a015143d9867d6",
+          "payload_hash": "8e243ca7757ac9a41499e4625fb92865edf333405219427eaa068f17b801d4c3",
+          "retention_until": "2027-06-23T01:07:23.322303Z",
+          "reused": false,
+          "seq": 2
+        }
+      ],
+      "recovery_closure_event": {
+        "caller_client_id": null,
+        "caller_client_id_present": false,
+        "closure_type": "RECOVERY_CLOSURE",
+        "correlation_id": null,
+        "event_type": "RECOVERY_CLOSURE",
+        "original_pre_seq_column": 1,
+        "original_pre_seq_json": 1,
+        "outcome": null,
+        "reason": "pre_lease_expired",
+        "seq": 2,
+        "status_code": null,
+        "terminal_status": "INTERRUPTED"
+      },
+      "response": {
+        "body_json_keys": [],
+        "body_len": 0,
+        "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "body_text": "",
+        "contract_shape_ok": false,
+        "error_code": null,
+        "status_code": 500,
+        "www_authenticate": null
+      }
+    },
+    "object_abort_fail": {
+      "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=a873059e-0908-4bb3-bd27-7295c526d598 attempted_outcome=success attempted_reason=read_succeeded attempted_status_code=200",
+      "fault_hook": "FC-02/object_abort_fail: terminal event object put fails; control abort also fails",
+      "marker_meta": {
+        "marker_length": 27,
+        "marker_sha256": "12b17b19e73327d89095e6eb5f484de66959fe02b44b622899ed0cacffaceea5"
+      },
+      "open_intent_before_cleanup": [
+        {
+          "event_type": "TERMINAL",
+          "seq": 2,
+          "slot": 1,
+          "state": "OPEN"
+        }
+      ],
+      "pre_seq": 1,
+      "read_calls": 1,
+      "read_verify_after": {
+        "closure_count": 1,
+        "closure_integrity_errors": [],
+        "commit_seq": 3,
+        "conflict_count": 0,
+        "control_abort_count": 1,
+        "dangling_pre": [],
+        "event_count": 3,
+        "head_hash": "f32007208cae56d77e9fef032570e408233d580cf9c8f45f5855dda7334e4133",
+        "high_water_mark": 3,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 1,
+        "recovery_closure_count": 1,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:06:27.526493Z"
+          ],
+          [
+            2,
+            "2027-06-23T01:06:28.253932Z"
+          ],
+          [
+            3,
+            "2027-06-23T01:07:28.886387Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "read_verify_before_recovery": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 1,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [
+          1
+        ],
+        "event_count": 1,
+        "head_hash": "2b32ba7fa18b124e12761415a881edc324742efb85f239a9c385e3ee9e374d57",
+        "high_water_mark": 1,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": false,
+        "pre_count": 1,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:06:27.526493Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "recover_pending": [
+        {
+          "commit_seq": 2,
+          "created_at": "2026-12-25T01:06:28.253932Z",
+          "event_id": "b5723900-e131-45ad-ad30-4490e8201d10",
+          "event_type": "CONTROL_ABORT",
+          "idempotency_key": "control_abort:2c645b91-094c-43a2-9d22-c951242e8227",
+          "object_key": "control/00000000000000000002-b5723900-e131-45ad-ad30-4490e8201d10.json",
+          "object_sha256": "ec4b97bf34c1ec95ed0ba2c9652e873f2d4b1213f98d29ca822f619872727541",
+          "payload_hash": "8dd61f16068e5d43348fb7ce8d526fc21837935b37c7132311115342f818439a",
+          "retention_until": "2027-06-23T01:06:28.253932Z",
+          "reused": false,
+          "seq": 2
+        }
+      ],
+      "recover_stale_pres": [
+        {
+          "commit_seq": 3,
+          "created_at": "2026-12-25T01:07:28.886387Z",
+          "event_id": "9f4ef5e3-71b1-437e-878f-a1c137e6f382",
+          "event_type": "RECOVERY_CLOSURE",
+          "idempotency_key": "recovery:1:lease_expired",
+          "object_key": "closures/00000000000000000003-9f4ef5e3-71b1-437e-878f-a1c137e6f382.json",
+          "object_sha256": "39cdac922b28ffbec3a37e737616855075dfbad94fc73fe8730e4a155cfdcb0b",
+          "payload_hash": "6ecd73fac2da25b32df7e7418b0df23ffb2f7859bc140ecf79bb91a290e5b679",
+          "retention_until": "2027-06-23T01:07:28.886387Z",
+          "reused": false,
+          "seq": 3
+        }
+      ],
+      "recovery_closure_event": {
+        "caller_client_id": null,
+        "caller_client_id_present": false,
+        "closure_type": "RECOVERY_CLOSURE",
+        "correlation_id": null,
+        "event_type": "RECOVERY_CLOSURE",
+        "original_pre_seq_column": 1,
+        "original_pre_seq_json": 1,
+        "outcome": null,
+        "reason": "pre_lease_expired",
+        "seq": 3,
+        "status_code": null,
+        "terminal_status": "INTERRUPTED"
+      },
+      "response": {
+        "body_json_keys": [],
+        "body_len": 0,
+        "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "body_text": "",
+        "contract_shape_ok": false,
+        "error_code": null,
+        "status_code": 500,
+        "www_authenticate": null
+      }
+    },
+    "object_abort_ok": {
+      "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=778e2dbf-0af2-4da6-b1a9-14e5bde60b1d attempted_outcome=success attempted_reason=read_succeeded attempted_status_code=200",
+      "fault_hook": "FC-02/object_abort_ok: terminal event object put fails; control abort succeeds",
+      "marker_meta": {
+        "marker_length": 27,
+        "marker_sha256": "12b17b19e73327d89095e6eb5f484de66959fe02b44b622899ed0cacffaceea5"
+      },
+      "open_intent_before_cleanup": [],
+      "pre_seq": 1,
+      "read_calls": 1,
+      "read_verify_after": {
+        "closure_count": 1,
+        "closure_integrity_errors": [],
+        "commit_seq": 3,
+        "conflict_count": 0,
+        "control_abort_count": 1,
+        "dangling_pre": [],
+        "event_count": 3,
+        "head_hash": "3afb4e8fe5d50f5e39125cca9a748c671efb4f00d9fa32e014ae4caae121af64",
+        "high_water_mark": 3,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 1,
+        "recovery_closure_count": 1,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:06:25.803777Z"
+          ],
+          [
+            2,
+            "2027-06-23T01:06:26.161541Z"
+          ],
+          [
+            3,
+            "2027-06-23T01:07:26.632716Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "read_verify_before_recovery": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 2,
+        "conflict_count": 0,
+        "control_abort_count": 1,
+        "dangling_pre": [
+          1
+        ],
+        "event_count": 2,
+        "head_hash": "64695cd697a2b8585916a5bec3d49e7f2007dbcf3229d31eea7c208ebd506dbd",
+        "high_water_mark": 2,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": false,
+        "pre_count": 1,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:06:25.803777Z"
+          ],
+          [
+            2,
+            "2027-06-23T01:06:26.161541Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "recover_pending": [],
+      "recover_stale_pres": [
+        {
+          "commit_seq": 3,
+          "created_at": "2026-12-25T01:07:26.632716Z",
+          "event_id": "b4854d88-4f69-44b2-9827-8285be041a0d",
+          "event_type": "RECOVERY_CLOSURE",
+          "idempotency_key": "recovery:1:lease_expired",
+          "object_key": "closures/00000000000000000003-b4854d88-4f69-44b2-9827-8285be041a0d.json",
+          "object_sha256": "58fc984b7176e18f2b945f83d897d8ae9e128fb606e2beab34fb002679d481f4",
+          "payload_hash": "8e20f638f7fb85801238c49074a7e28f1198a933fa2af48fa48745b4086027af",
+          "retention_until": "2027-06-23T01:07:26.632716Z",
+          "reused": false,
+          "seq": 3
+        }
+      ],
+      "recovery_closure_event": {
+        "caller_client_id": null,
+        "caller_client_id_present": false,
+        "closure_type": "RECOVERY_CLOSURE",
+        "correlation_id": null,
+        "event_type": "RECOVERY_CLOSURE",
+        "original_pre_seq_column": 1,
+        "original_pre_seq_json": 1,
+        "outcome": null,
+        "reason": "pre_lease_expired",
+        "seq": 3,
+        "status_code": null,
+        "terminal_status": "INTERRUPTED"
+      },
+      "response": {
+        "body_json_keys": [],
+        "body_len": 0,
+        "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "body_text": "",
+        "contract_shape_ok": false,
+        "error_code": null,
+        "status_code": 500,
+        "www_authenticate": null
+      }
+    },
+    "oserror": {
+      "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=8ff2b5fd-84c6-415e-b3f2-ae91d82ce7e9 attempted_outcome=success attempted_reason=read_succeeded attempted_status_code=200",
+      "fault_hook": "FC-02/oserror: terminal write failure injected",
+      "marker_meta": {
+        "marker_length": 23,
+        "marker_sha256": "dd2949a5a71faa171dcefaad1f681786a33047f9a3d4343a03313e44a4d2daad"
+      },
+      "pre_seq": 1,
+      "read_calls": 1,
+      "read_verify_after": {
+        "closure_count": 1,
+        "closure_integrity_errors": [],
+        "commit_seq": 2,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 2,
+        "head_hash": "66a0b37436940a56b340918251bed8f46f408d6f6f32e344371e452023aca86c",
+        "high_water_mark": 2,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 1,
+        "recovery_closure_count": 1,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:06:24.196774Z"
+          ],
+          [
+            2,
+            "2027-06-23T01:07:24.890977Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "read_verify_before_recovery": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 1,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [
+          1
+        ],
+        "event_count": 1,
+        "head_hash": "4d4acda94b8e291608b6de0c40827812304d6d458eacb164710ad29d14898af9",
+        "high_water_mark": 1,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": false,
+        "pre_count": 1,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:06:24.196774Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "recover_pending": [],
+      "recover_stale_pres": [
+        {
+          "commit_seq": 2,
+          "created_at": "2026-12-25T01:07:24.890977Z",
+          "event_id": "bf471634-4e64-4b2b-ba0c-38497e86ab82",
+          "event_type": "RECOVERY_CLOSURE",
+          "idempotency_key": "recovery:1:lease_expired",
+          "object_key": "closures/00000000000000000002-bf471634-4e64-4b2b-ba0c-38497e86ab82.json",
+          "object_sha256": "c362d3082dafc86c69bec38277ddf59106be15b71ec4fff647dfc620e07e0e64",
+          "payload_hash": "a40c9d8842cbf348731913f4a1f8a9a1859fefb81acb774a11b60cdea4171502",
+          "retention_until": "2027-06-23T01:07:24.890977Z",
+          "reused": false,
+          "seq": 2
+        }
+      ],
+      "recovery_closure_event": {
+        "caller_client_id": null,
+        "caller_client_id_present": false,
+        "closure_type": "RECOVERY_CLOSURE",
+        "correlation_id": null,
+        "event_type": "RECOVERY_CLOSURE",
+        "original_pre_seq_column": 1,
+        "original_pre_seq_json": 1,
+        "outcome": null,
+        "reason": "pre_lease_expired",
+        "seq": 2,
+        "status_code": null,
+        "terminal_status": "INTERRUPTED"
+      },
+      "response": {
+        "body_json_keys": [],
+        "body_len": 0,
+        "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "body_text": "",
+        "contract_shape_ok": false,
+        "error_code": null,
+        "status_code": 500,
+        "www_authenticate": null
+      }
+    },
+    "unavailable": {
+      "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=484b6b01-429f-4928-8646-6c7a2648539a attempted_outcome=success attempted_reason=read_succeeded attempted_status_code=200",
+      "fault_hook": "FC-02/unavailable: terminal write failure injected",
+      "marker_meta": {
+        "marker_length": 23,
+        "marker_sha256": "dd2949a5a71faa171dcefaad1f681786a33047f9a3d4343a03313e44a4d2daad"
+      },
+      "pre_seq": 1,
+      "read_calls": 1,
+      "read_verify_after": {
+        "closure_count": 1,
+        "closure_integrity_errors": [],
+        "commit_seq": 2,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 2,
+        "head_hash": "1d5101fc20e6217d0641a15e4d6d04606fbeefe35ec4be30ac5f3654f626aa0e",
+        "high_water_mark": 2,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 1,
+        "recovery_closure_count": 1,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:06:21.387697Z"
+          ],
+          [
+            2,
+            "2027-06-23T01:07:21.886089Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "read_verify_before_recovery": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 1,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [
+          1
+        ],
+        "event_count": 1,
+        "head_hash": "18fd013cc7c39d3ebbaef348634854ce423ff8cacad671a1fe33cf07a2ea6538",
+        "high_water_mark": 1,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": false,
+        "pre_count": 1,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:06:21.387697Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "recover_pending": [],
+      "recover_stale_pres": [
+        {
+          "commit_seq": 2,
+          "created_at": "2026-12-25T01:07:21.886089Z",
+          "event_id": "551cfc42-ee98-4d33-b3e9-8467d59eeaa5",
+          "event_type": "RECOVERY_CLOSURE",
+          "idempotency_key": "recovery:1:lease_expired",
+          "object_key": "closures/00000000000000000002-551cfc42-ee98-4d33-b3e9-8467d59eeaa5.json",
+          "object_sha256": "8748cc5d2170f583a8c043028dfe71af2c741153c09ade46183791e501da59a3",
+          "payload_hash": "556b46115ec4bca9198655d533dca7d56cb760875c1c671c3354e812a066229a",
+          "retention_until": "2027-06-23T01:07:21.886089Z",
+          "reused": false,
+          "seq": 2
+        }
+      ],
+      "recovery_closure_event": {
+        "caller_client_id": null,
+        "caller_client_id_present": false,
+        "closure_type": "RECOVERY_CLOSURE",
+        "correlation_id": null,
+        "event_type": "RECOVERY_CLOSURE",
+        "original_pre_seq_column": 1,
+        "original_pre_seq_json": 1,
+        "outcome": null,
+        "reason": "pre_lease_expired",
+        "seq": 2,
+        "status_code": null,
+        "terminal_status": "INTERRUPTED"
+      },
+      "response": {
+        "body_json_keys": [],
+        "body_len": 0,
+        "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "body_text": "",
+        "contract_shape_ok": false,
+        "error_code": null,
+        "status_code": 500,
+        "www_authenticate": null
+      }
+    }
+  }
+}

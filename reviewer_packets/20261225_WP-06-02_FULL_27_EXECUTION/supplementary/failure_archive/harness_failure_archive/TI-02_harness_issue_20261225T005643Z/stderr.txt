@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "F:\DsBit-Validation\WP-06-02\harness\wp06_ti.py", line 1050, in main
+    fn(rec)
+    ~~^^^^^
+  File "F:\DsBit-Validation\WP-06-02\harness\wp06_ti.py", line 397, in run_ti02
+    "events_count_before": before_c["events_count"],
+                           ~~~~~~~~^^^^^^^^^^^^^^^^
+KeyError: 'events_count'
+

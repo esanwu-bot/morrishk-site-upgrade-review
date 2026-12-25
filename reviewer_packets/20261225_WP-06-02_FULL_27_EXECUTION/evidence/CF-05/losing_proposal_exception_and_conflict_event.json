@@ -1,0 +1,44 @@
+{
+  "conflict_event": {
+    "_record": {
+      "closure_type": null,
+      "commit_seq": 3,
+      "created_at": "2026-12-25T00:41:16.806725Z",
+      "event_id": "c8fcfa48-b773-4e98-87aa-e9bb6f490857",
+      "event_type": "CONFLICT",
+      "object_key": "conflicts/00000000000000000003-c8fcfa48-b773-4e98-87aa-e9bb6f490857.json",
+      "object_sha256": "7f953cdf4a0265d6a7da07cdb6a9978b63d0a1adb14bc63bfcdb1e03ea62e922",
+      "original_pre_seq": null,
+      "payload_hash": "515674014882ebebd63fece41dce0ea70ecc721eaafb92580574dee1c4d690cc",
+      "retention_until": "2027-06-23T00:41:16.806725Z",
+      "seq": 3,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "created_at": "2026-12-25T00:41:16.806725Z",
+    "event_id": "c8fcfa48-b773-4e98-87aa-e9bb6f490857",
+    "event_type": "CONFLICT",
+    "existing_closure": {
+      "closure_type": "NORMAL_TERMINAL",
+      "content_hash": "6a8cf62f07ceeabd741bf5545621d98eedb1c0c9cae58c28b047d9ab9db3606d",
+      "effective_event_seq": 2,
+      "idempotency_key": "SYNTH-WP06-CF05-win",
+      "terminal_status": "SUCCESS"
+    },
+    "object_key": "conflicts/00000000000000000003-c8fcfa48-b773-4e98-87aa-e9bb6f490857.json",
+    "original_pre_seq": 1,
+    "reason": "closure_conflict",
+    "rejected_content_hash": "ce7a50d5e6484b0003d2a9d9e2d450200226aff442a8424d1e8b0dff85996310",
+    "rejected_event_type": "TERMINAL",
+    "rejected_idempotency_key": "SYNTH-WP06-CF05-losing-proposal",
+    "retention_days": 180,
+    "retention_until": "2027-06-23T00:41:16.806725Z",
+    "seq": 3,
+    "timestamp": "2026-12-25T00:41:16.806725Z"
+  },
+  "exception": {
+    "conflict_seq": 3,
+    "message": "original_pre_seq already has a different effective closure",
+    "type": "ClosureConflictError"
+  }
+}

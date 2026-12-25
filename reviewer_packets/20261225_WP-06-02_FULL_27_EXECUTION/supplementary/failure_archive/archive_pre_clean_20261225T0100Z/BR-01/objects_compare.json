@@ -1,0 +1,151 @@
+{
+  "equal": true,
+  "restore_count": 14,
+  "restore_inventory": [
+    {
+      "relative": "closures/00000000000000000007-7e1bd99a-3a51-40bd-add9-d669e2cfb099.json",
+      "sha256": "3d6610e98e2c2093bcf9549aae5c00406bd47e7647461d1c7558adf35101c989",
+      "size": 524
+    },
+    {
+      "relative": "commits/00000000000000000001.json",
+      "sha256": "51d281e1758931a899eec7cfa2727a230d5826448d5f1ed6337583d5ccd1e061",
+      "size": 445
+    },
+    {
+      "relative": "commits/00000000000000000002.json",
+      "sha256": "7d1bab8a3a33cce1b58cfe5a3a1245a711154bf2eab041a595f96b3b3a363501",
+      "size": 450
+    },
+    {
+      "relative": "commits/00000000000000000003.json",
+      "sha256": "9bb1213121c11b634cdfca7662380125bf29ed0e01a556bdf14df963ebce8bf5",
+      "size": 445
+    },
+    {
+      "relative": "commits/00000000000000000004.json",
+      "sha256": "ce708864668a79704718645290fa331dc58efacb39c482a1bafe29fa514cc63d",
+      "size": 450
+    },
+    {
+      "relative": "commits/00000000000000000005.json",
+      "sha256": "475e76ff8947a1f0df2f3691bbd9048097a89be381afa4a179af1aad49dc4189",
+      "size": 450
+    },
+    {
+      "relative": "commits/00000000000000000006.json",
+      "sha256": "d48fb8c5786b57abe325ddb0c90119a1d1bce512cf52bce1d637403e8c2ced6b",
+      "size": 445
+    },
+    {
+      "relative": "commits/00000000000000000007.json",
+      "sha256": "d4eba403795bdf508e2db37ddab4e9b594d259d30d603198163d0f09e124caae",
+      "size": 460
+    },
+    {
+      "relative": "events/00000000000000000001-3cbf4586-c234-4ae1-8f97-925e6a4881e1.json",
+      "sha256": "692498a2501346ddaded08653724a2e15eff5c53913e04595a3b056856817245",
+      "size": 621
+    },
+    {
+      "relative": "events/00000000000000000002-8b33ee14-9f45-4d7a-9972-236d6be6bf38.json",
+      "sha256": "efcb907206689d865cc5f3a35de35f7b4495f82a702270fe376fa244ce29a1a8",
+      "size": 641
+    },
+    {
+      "relative": "events/00000000000000000003-e7f760b2-6639-49d8-b49b-1eab4f8b2723.json",
+      "sha256": "f33a87512e9d1f1eb1ba958cc9d9df7610ea78fc30f18e4d07bc8205fcf41893",
+      "size": 621
+    },
+    {
+      "relative": "events/00000000000000000004-696e0020-7467-4f0a-8f0d-da709303b83b.json",
+      "sha256": "64b3f746221defe40c26abd4fd683db7820eee48085f298ada1ab92b0e0064d7",
+      "size": 656
+    },
+    {
+      "relative": "events/00000000000000000005-8f89e509-7481-44da-8d55-3db6aa04fe3d.json",
+      "sha256": "74a2dad3cc722fba26feb943f95fa6d6f481eaf46989d933bdaae3e4be92e18b",
+      "size": 563
+    },
+    {
+      "relative": "events/00000000000000000006-0df1baf6-eb86-4150-8f3d-f09e86964441.json",
+      "sha256": "747e8ea68c0fcd7005258aad3e877f68d2931b8a944fa165b6e35d2ade46b81f",
+      "size": 629
+    }
+  ],
+  "restore_only": [],
+  "source_count": 14,
+  "source_inventory": [
+    {
+      "relative": "closures/00000000000000000007-7e1bd99a-3a51-40bd-add9-d669e2cfb099.json",
+      "sha256": "3d6610e98e2c2093bcf9549aae5c00406bd47e7647461d1c7558adf35101c989",
+      "size": 524
+    },
+    {
+      "relative": "commits/00000000000000000001.json",
+      "sha256": "51d281e1758931a899eec7cfa2727a230d5826448d5f1ed6337583d5ccd1e061",
+      "size": 445
+    },
+    {
+      "relative": "commits/00000000000000000002.json",
+      "sha256": "7d1bab8a3a33cce1b58cfe5a3a1245a711154bf2eab041a595f96b3b3a363501",
+      "size": 450
+    },
+    {
+      "relative": "commits/00000000000000000003.json",
+      "sha256": "9bb1213121c11b634cdfca7662380125bf29ed0e01a556bdf14df963ebce8bf5",
+      "size": 445
+    },
+    {
+      "relative": "commits/00000000000000000004.json",
+      "sha256": "ce708864668a79704718645290fa331dc58efacb39c482a1bafe29fa514cc63d",
+      "size": 450
+    },
+    {
+      "relative": "commits/00000000000000000005.json",
+      "sha256": "475e76ff8947a1f0df2f3691bbd9048097a89be381afa4a179af1aad49dc4189",
+      "size": 450
+    },
+    {
+      "relative": "commits/00000000000000000006.json",
+      "sha256": "d48fb8c5786b57abe325ddb0c90119a1d1bce512cf52bce1d637403e8c2ced6b",
+      "size": 445
+    },
+    {
+      "relative": "commits/00000000000000000007.json",
+      "sha256": "d4eba403795bdf508e2db37ddab4e9b594d259d30d603198163d0f09e124caae",
+      "size": 460
+    },
+    {
+      "relative": "events/00000000000000000001-3cbf4586-c234-4ae1-8f97-925e6a4881e1.json",
+      "sha256": "692498a2501346ddaded08653724a2e15eff5c53913e04595a3b056856817245",
+      "size": 621
+    },
+    {
+      "relative": "events/00000000000000000002-8b33ee14-9f45-4d7a-9972-236d6be6bf38.json",
+      "sha256": "efcb907206689d865cc5f3a35de35f7b4495f82a702270fe376fa244ce29a1a8",
+      "size": 641
+    },
+    {
+      "relative": "events/00000000000000000003-e7f760b2-6639-49d8-b49b-1eab4f8b2723.json",
+      "sha256": "f33a87512e9d1f1eb1ba958cc9d9df7610ea78fc30f18e4d07bc8205fcf41893",
+      "size": 621
+    },
+    {
+      "relative": "events/00000000000000000004-696e0020-7467-4f0a-8f0d-da709303b83b.json",
+      "sha256": "64b3f746221defe40c26abd4fd683db7820eee48085f298ada1ab92b0e0064d7",
+      "size": 656
+    },
+    {
+      "relative": "events/00000000000000000005-8f89e509-7481-44da-8d55-3db6aa04fe3d.json",
+      "sha256": "74a2dad3cc722fba26feb943f95fa6d6f481eaf46989d933bdaae3e4be92e18b",
+      "size": 563
+    },
+    {
+      "relative": "events/00000000000000000006-0df1baf6-eb86-4150-8f3d-f09e86964441.json",
+      "sha256": "747e8ea68c0fcd7005258aad3e877f68d2931b8a944fa165b6e35d2ade46b81f",
+      "size": 629
+    }
+  ],
+  "source_only": []
+}

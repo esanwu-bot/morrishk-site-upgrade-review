@@ -1,0 +1,15 @@
+{
+  "different_from_original": true,
+  "head_hash_after": "0000000000000000000000000000000000000000000000000000000000000000",
+  "head_hash_before": "50a52fc6bc62e8d523f386b82a15e8f6def790acf6a520e9a76c2a7c84db9404",
+  "result": {
+    "error": null,
+    "params": [
+      "0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    "params_present": 1,
+    "rowcount": 1,
+    "sql": "UPDATE acc_state SET head_hash = ? WHERE singleton = 1"
+  },
+  "sql": "UPDATE acc_state SET head_hash = ? WHERE singleton = 1"
+}

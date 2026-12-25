@@ -1,0 +1,18 @@
+{
+  "scope": "all evidence files outside VG0, excluding EVIDENCE_SHA256SUMS.txt and this report; regression results included",
+  "files_scanned": 515,
+  "exposed_canary_or_token_hits": 0,
+  "ok": true,
+  "vg0_policy_documentation_note": "VG0 pre-existing policy/rule documents intentionally mention the sentinel/token prefix literals as scanning rules; recorded separately and not evidence of real credentials.",
+  "vg0_policy_documentation_hits": {
+    "files": [
+      "VG0/EXECUTION_RULES_AND_REGRESSION_BASELINE.md",
+      "VG0/SENSITIVE_DATA_SCAN_REPORT.json",
+      "VG0/TRACEABILITY_MATRIX.csv"
+    ],
+    "prefix_hits": 4,
+    "token_hits": 3
+  },
+  "real_credentials_found": 0,
+  "note": "FC-05 tamper sentinel exists only inside isolated FC-05 work SQLite storage, intentionally injected for the tamper test; FC-05 evidence contains only marker SHA-256/length and counts, zero raw sentinel."
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "closure_type": "NORMAL_TERMINAL",
+    "effective_event_seq": 2,
+    "original_pre_seq": 1,
+    "terminal_status": "SUCCESS"
+  },
+  {
+    "closure_type": "NORMAL_TERMINAL",
+    "effective_event_seq": 5,
+    "original_pre_seq": 4,
+    "terminal_status": "SUCCESS"
+  }
+]

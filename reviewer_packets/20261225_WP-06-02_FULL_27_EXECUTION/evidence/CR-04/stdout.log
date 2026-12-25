@@ -1,0 +1,18 @@
+[PASS] baseline.seq expected=[1, 2] actual=[1, 2]
+[PASS] kill.taskkill.returncode expected=0 actual=0
+[PASS] pending_manifest.count_for_commit3 expected=1 actual=1
+[PASS] pending_manifest.state expected='PENDING' actual='PENDING'
+[PASS] acc_state.head_hash.old expected='7c3b0a699688444f1fc02eea74ab0c849afee9df043b39b0287cb98da3e6aa1b' actual='7c3b0a699688444f1fc02eea74ab0c849afee9df043b39b0287cb98da3e6aa1b'
+[PASS] manifest.object.exists_after_kill expected=True actual=True
+[PASS] manifest.object.sha_matches_pending expected='3f6362763b594fc453417d5dc0507013f1a8f2842bf317ca956b282a7e5aa0df' actual='3f6362763b594fc453417d5dc0507013f1a8f2842bf317ca956b282a7e5aa0df'
+[PASS] first_recover.count expected=1 actual=1
+[PASS] pending_manifest.state.after_first expected='VERIFIED' actual='VERIFIED'
+[PASS] head_hash.updated_to_manifest_sha expected='3f6362763b594fc453417d5dc0507013f1a8f2842bf317ca956b282a7e5aa0df' actual='3f6362763b594fc453417d5dc0507013f1a8f2842bf317ca956b282a7e5aa0df'
+[PASS] manifest.object.hash_unchanged expected='3f6362763b594fc453417d5dc0507013f1a8f2842bf317ca956b282a7e5aa0df' actual='3f6362763b594fc453417d5dc0507013f1a8f2842bf317ca956b282a7e5aa0df'
+[PASS] open_intent.empty_after_first expected=0 actual=0
+[PASS] second_recover.empty expected=[] actual=[]
+[PASS] second_recover.state_unchanged expected=[{'singleton': 1, 'high_water_mark': 3, 'commit_seq': 3, 'head_hash': '3f6362763b594fc453417d5dc0507013f1a8f2842bf317ca956b282a7e5aa0df', 'fencing_token': 1, 'leader_id': 'SYNTH-WP06-CR04-LEADER', 'lease_expires_at': 1798158949.2664108, 'open_intent_id': None}] actual=[{'singleton': 1, 'high_water_mark': 3, 'commit_seq': 3, 'head_hash': '3f6362763b594fc453417d5dc0507013f1a8f2842bf317ca956b282a7e5aa0df', 'fencing_token': 1, 'leader_id': 'SYNTH-WP06-CR04-LEADER', 'lease_expires_at': 1798158949.2664108, 'open_intent_id': None}]
+[PASS] report.ok expected=True actual=True
+[PASS] report.sequence_gaps expected=[] actual=[]
+[PASS] report.dangling_pre expected=[] actual=[]
+[PASS] sensitive_scan.ok expected=True actual=True

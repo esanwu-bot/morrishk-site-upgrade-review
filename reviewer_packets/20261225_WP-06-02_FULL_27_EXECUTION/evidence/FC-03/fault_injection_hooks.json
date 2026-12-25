@@ -1,0 +1,7 @@
+{
+  "case_id": "FC-03",
+  "hooks": [
+    "FC-03: append_pre persistently raises AuditUnavailableError with canary sentinel for 20 requests"
+  ],
+  "product_files_modified": false
+}

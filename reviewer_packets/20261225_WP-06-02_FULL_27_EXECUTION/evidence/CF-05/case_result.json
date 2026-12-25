@@ -1,0 +1,180 @@
+{
+  "assertions": [
+    {
+      "actual": true,
+      "expected": true,
+      "name": "same_key.reused",
+      "passed": true
+    },
+    {
+      "actual": 2,
+      "expected": 2,
+      "name": "same_key.seq",
+      "passed": true
+    },
+    {
+      "actual": 2,
+      "expected": 2,
+      "name": "same_key.no_new_events",
+      "passed": true
+    },
+    {
+      "actual": "ClosureConflictError",
+      "expected": "ClosureConflictError",
+      "name": "losing_proposal.exception",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "losing_proposal.conflict_seq_present",
+      "passed": true
+    },
+    {
+      "actual": "CONFLICT",
+      "expected": "CONFLICT",
+      "name": "conflict_event.event_type",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "conflict_event.original_pre_seq",
+      "passed": true
+    },
+    {
+      "actual": "TERMINAL",
+      "expected": "TERMINAL",
+      "name": "conflict_event.rejected_event_type",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "conflict_event.existing_closure.present",
+      "passed": true
+    },
+    {
+      "actual": null,
+      "expected": null,
+      "name": "conflict_event._record.original_pre_seq",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "competition.has_success",
+      "passed": true
+    },
+    {
+      "actual": 2,
+      "expected": 2,
+      "name": "competition.winners_count",
+      "passed": true
+    },
+    {
+      "actual": 2,
+      "expected": 2,
+      "name": "competition.losers_count",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "competition.winner_new_write_count",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "competition.winner_replay_count",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "competition.winner_seq_consistent",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "competition.losers_closure_conflict",
+      "passed": true
+    },
+    {
+      "actual": 2,
+      "expected": 2,
+      "name": "competition.loser_path_sum",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "closures.pre1.count",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "closures.pre2.count",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "report.ok",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "report.sequence_gaps",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "report.dangling_pre",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "CF-05",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T00:41:18Z",
+  "error": null,
+  "evidence": [
+    "cf05_competition.jsonl",
+    "cf05_competition_loser_breakdown.json",
+    "closures.json",
+    "commands.log",
+    "fault_injection_hooks.json",
+    "losing_proposal_exception_and_conflict_event.json",
+    "process_registry.json",
+    "report_after.json",
+    "report_before.json",
+    "same_key_replay.json",
+    "sensitive_scan.json",
+    "seq_pre_terminal_win.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt"
+  ],
+  "fault_injection_hook": [],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T00:41:15Z",
+  "status": "PASS",
+  "summary": "24/24 assertions passed",
+  "title": "闭合竞争中的幂等重放、`CONFLICT` 记录与异常分支精确核验"
+}

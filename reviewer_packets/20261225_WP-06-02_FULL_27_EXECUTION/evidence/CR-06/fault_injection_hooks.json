@@ -1,0 +1,7 @@
+{
+  "case_id": "CR-06",
+  "hooks": [
+    "worker commits PRE with fixed idempotency key, writes result, spins; supervisor sends taskkill /F /T"
+  ],
+  "product_files_modified": false
+}

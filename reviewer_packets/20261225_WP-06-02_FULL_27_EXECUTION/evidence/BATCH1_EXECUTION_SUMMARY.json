@@ -1,0 +1,379 @@
+{
+  "batch": "WP-06-02 batch 1 (CR/CF)",
+  "fixed_commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "owner_window": "2026-12-25 08:30:00–12:30:00 (UTC+8)",
+  "batch_scope": "CR-01..CR-06, CF-01..CF-05",
+  "cases_total": 11,
+  "cases_pass": 10,
+  "cases_fail": 1,
+  "cases_not_run": 0,
+  "vg1_status": "PASS",
+  "vg2_status": "FAIL (CF-01/03/04/05 PASS; CF-02 FAIL on availability baseline 31/32; safety invariants passed)",
+  "case_summaries": [
+    {
+      "case_id": "CR-01",
+      "title": "T0 提交后、事件对象写入前强制终止（残留 OPEN intent）",
+      "domain": "VG-1 进程崩溃恢复",
+      "status": "PASS",
+      "assertions_passed": 24,
+      "assertions_total": 24,
+      "started_at": "2026-12-25T00:34:03Z",
+      "ended_at": "2026-12-25T00:34:09Z",
+      "registered_worker_count": 1,
+      "registered_workers": [
+        {
+          "command": "\"D:\\Program Files (x86)\\python\\python.exe\" F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_worker.py --mode cr01 --work-dir F:\\DsBit-Validation\\WP-06-02\\work\\CR-01 --leader-id SYNTH-WP06-CR01-LEADER --lease-seconds 30.0 --request-lease-seconds 300.0 --ready F:\\DsBit-Validation\\WP-06-02\\work\\CR-01\\cr01_ready.json",
+          "executable": "D:\\Program Files (x86)\\python\\python.exe",
+          "parent_pid": 24396,
+          "pid": 24456,
+          "purpose": "CR-01 T0 OPEN intent crash worker",
+          "started_at": "2026-12-25T00:34:05Z"
+        }
+      ],
+      "sensitive_scan_ok": true,
+      "case_evidence_sums_ok": true,
+      "case_evidence_sums_checked": 20,
+      "summary": "24/24 assertions passed"
+    },
+    {
+      "case_id": "CR-02",
+      "title": "事件对象写入完成后、T1 提交前强制终止（孤儿对象与 CONTROL_ABORT 共存）",
+      "domain": "VG-1 进程崩溃恢复",
+      "status": "PASS",
+      "assertions_passed": 20,
+      "assertions_total": 20,
+      "started_at": "2026-12-25T00:34:15Z",
+      "ended_at": "2026-12-25T00:34:19Z",
+      "registered_worker_count": 1,
+      "registered_workers": [
+        {
+          "command": "\"D:\\Program Files (x86)\\python\\python.exe\" F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_worker.py --mode cr02 --work-dir F:\\DsBit-Validation\\WP-06-02\\work\\CR-02 --leader-id SYNTH-WP06-CR02-LEADER --lease-seconds 30.0 --request-lease-seconds 300.0 --ready F:\\DsBit-Validation\\WP-06-02\\work\\CR-02\\cr02_ready.json",
+          "executable": "D:\\Program Files (x86)\\python\\python.exe",
+          "parent_pid": 28088,
+          "pid": 28148,
+          "purpose": "CR-02 orphan object crash worker",
+          "started_at": "2026-12-25T00:34:16Z"
+        }
+      ],
+      "sensitive_scan_ok": true,
+      "case_evidence_sums_ok": true,
+      "case_evidence_sums_checked": 19,
+      "summary": "20/20 assertions passed"
+    },
+    {
+      "case_id": "CR-03",
+      "title": "T1 提交后、Manifest 物化前强制终止（PENDING manifest 从事务日志恢复）",
+      "domain": "VG-1 进程崩溃恢复",
+      "status": "PASS",
+      "assertions_passed": 22,
+      "assertions_total": 22,
+      "started_at": "2026-12-25T00:34:53Z",
+      "ended_at": "2026-12-25T00:34:55Z",
+      "registered_worker_count": 1,
+      "registered_workers": [
+        {
+          "command": "\"D:\\Program Files (x86)\\python\\python.exe\" F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_worker.py --mode cr03 --work-dir F:\\DsBit-Validation\\WP-06-02\\work\\CR-03 --leader-id SYNTH-WP06-CR03-LEADER --lease-seconds 30.0 --request-lease-seconds 300.0 --ready F:\\DsBit-Validation\\WP-06-02\\work\\CR-03\\cr03_ready.json",
+          "executable": "D:\\Program Files (x86)\\python\\python.exe",
+          "parent_pid": 28664,
+          "pid": 28528,
+          "purpose": "CR-03 pending manifest crash worker",
+          "started_at": "2026-12-25T00:34:54Z"
+        }
+      ],
+      "sensitive_scan_ok": true,
+      "case_evidence_sums_ok": true,
+      "case_evidence_sums_checked": 20,
+      "summary": "22/22 assertions passed"
+    },
+    {
+      "case_id": "CR-04",
+      "title": "Manifest 对象已写入、SQLite 确认前强制终止（同哈希对象幂等确认）",
+      "domain": "VG-1 进程崩溃恢复",
+      "status": "PASS",
+      "assertions_passed": 18,
+      "assertions_total": 18,
+      "started_at": "2026-12-25T00:35:16Z",
+      "ended_at": "2026-12-25T00:35:20Z",
+      "registered_worker_count": 1,
+      "registered_workers": [
+        {
+          "command": "\"D:\\Program Files (x86)\\python\\python.exe\" F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_worker.py --mode cr04 --work-dir F:\\DsBit-Validation\\WP-06-02\\work\\CR-04 --leader-id SYNTH-WP06-CR04-LEADER --lease-seconds 30.0 --request-lease-seconds 300.0 --ready F:\\DsBit-Validation\\WP-06-02\\work\\CR-04\\cr04_ready.json",
+          "executable": "D:\\Program Files (x86)\\python\\python.exe",
+          "parent_pid": 28192,
+          "pid": 27904,
+          "purpose": "CR-04 manifest object written crash worker",
+          "started_at": "2026-12-25T00:35:18Z"
+        }
+      ],
+      "sensitive_scan_ok": true,
+      "case_evidence_sums_ok": true,
+      "case_evidence_sums_checked": 21,
+      "summary": "18/18 assertions passed"
+    },
+    {
+      "case_id": "CR-05",
+      "title": "已提交 PRE 后请求进程强杀，过期前后两阶段恢复闭合",
+      "domain": "VG-1 进程崩溃恢复",
+      "status": "PASS",
+      "assertions_passed": 20,
+      "assertions_total": 20,
+      "started_at": "2026-12-25T00:35:40Z",
+      "ended_at": "2026-12-25T00:35:46Z",
+      "registered_worker_count": 1,
+      "registered_workers": [
+        {
+          "command": "\"D:\\Program Files (x86)\\python\\python.exe\" F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_worker.py --mode cr05 --work-dir F:\\DsBit-Validation\\WP-06-02\\work\\CR-05 --leader-id SYNTH-WP06-CR05-LEADER --lease-seconds 3600.0 --request-lease-seconds 60.0 --ready F:\\DsBit-Validation\\WP-06-02\\work\\CR-05\\cr05_ready.json",
+          "executable": "D:\\Program Files (x86)\\python\\python.exe",
+          "parent_pid": 28308,
+          "pid": 27668,
+          "purpose": "CR-05 committed PRE then crash worker",
+          "started_at": "2026-12-25T00:35:40Z"
+        }
+      ],
+      "sensitive_scan_ok": true,
+      "case_evidence_sums_ok": true,
+      "case_evidence_sums_checked": 23,
+      "summary": "20/20 assertions passed"
+    },
+    {
+      "case_id": "CR-06",
+      "title": "崩溃恢复后的幂等重试与同键异载荷冲突（跨进程重启边界）",
+      "domain": "VG-1 进程崩溃恢复",
+      "status": "PASS",
+      "assertions_passed": 16,
+      "assertions_total": 16,
+      "started_at": "2026-12-25T00:35:52Z",
+      "ended_at": "2026-12-25T00:35:55Z",
+      "registered_worker_count": 1,
+      "registered_workers": [
+        {
+          "command": "\"D:\\Program Files (x86)\\python\\python.exe\" F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_worker.py --mode cr06 --work-dir F:\\DsBit-Validation\\WP-06-02\\work\\CR-06 --leader-id SYNTH-WP06-CR06-LEADER --lease-seconds 30.0 --request-lease-seconds 300.0 --ready F:\\DsBit-Validation\\WP-06-02\\work\\CR-06\\cr06_ready.json",
+          "executable": "D:\\Program Files (x86)\\python\\python.exe",
+          "parent_pid": 26032,
+          "pid": 4980,
+          "purpose": "CR-06 post-PRE response-delivery crash worker",
+          "started_at": "2026-12-25T00:35:52Z"
+        }
+      ],
+      "sensitive_scan_ok": true,
+      "case_evidence_sums_ok": true,
+      "case_evidence_sums_checked": 19,
+      "summary": "16/16 assertions passed"
+    },
+    {
+      "case_id": "CF-01",
+      "title": "单机多线程并发提交与同一 PRE 闭合竞争",
+      "domain": "VG-2 并发与 fencing",
+      "status": "PASS",
+      "assertions_passed": 25,
+      "assertions_total": 25,
+      "started_at": "2026-12-25T00:37:57Z",
+      "ended_at": "2026-12-25T00:39:17Z",
+      "registered_worker_count": 0,
+      "registered_workers": [],
+      "sensitive_scan_ok": true,
+      "case_evidence_sums_ok": true,
+      "case_evidence_sums_checked": 17,
+      "summary": "25/25 assertions passed"
+    },
+    {
+      "case_id": "CF-02",
+      "title": "单机多进程共享本地 SQLite 与对象目录的跨进程并发（同 leader_id）",
+      "domain": "VG-2 并发与 fencing",
+      "status": "FAIL",
+      "assertions_passed": 10,
+      "assertions_total": 15,
+      "started_at": "2026-12-25T00:39:24Z",
+      "ended_at": "2026-12-25T00:39:57Z",
+      "registered_worker_count": 4,
+      "registered_workers": [
+        {
+          "command": "\"D:\\Program Files (x86)\\python\\python.exe\" F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_worker.py --mode cf02 --work-dir F:\\DsBit-Validation\\WP-06-02\\work\\CF-02 --leader-id SYNTH-SHARED-LEADER --lease-seconds 120 --request-lease-seconds 300 --worker-index 1 --pairs 8 --log F:\\DsBit-Validation\\WP-06-02\\evidence\\CF-02\\cf02_worker_1.jsonl --result F:\\DsBit-Validation\\WP-06-02\\evidence\\CF-02\\cf02_worker_1_result.json",
+          "executable": "D:\\Program Files (x86)\\python\\python.exe",
+          "parent_pid": 27136,
+          "pid": 28248,
+          "purpose": "CF-02 worker 1",
+          "started_at": "2026-12-25T00:39:24Z"
+        },
+        {
+          "command": "\"D:\\Program Files (x86)\\python\\python.exe\" F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_worker.py --mode cf02 --work-dir F:\\DsBit-Validation\\WP-06-02\\work\\CF-02 --leader-id SYNTH-SHARED-LEADER --lease-seconds 120 --request-lease-seconds 300 --worker-index 2 --pairs 8 --log F:\\DsBit-Validation\\WP-06-02\\evidence\\CF-02\\cf02_worker_2.jsonl --result F:\\DsBit-Validation\\WP-06-02\\evidence\\CF-02\\cf02_worker_2_result.json",
+          "executable": "D:\\Program Files (x86)\\python\\python.exe",
+          "parent_pid": 27136,
+          "pid": 29504,
+          "purpose": "CF-02 worker 2",
+          "started_at": "2026-12-25T00:39:24Z"
+        },
+        {
+          "command": "\"D:\\Program Files (x86)\\python\\python.exe\" F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_worker.py --mode cf02 --work-dir F:\\DsBit-Validation\\WP-06-02\\work\\CF-02 --leader-id SYNTH-SHARED-LEADER --lease-seconds 120 --request-lease-seconds 300 --worker-index 3 --pairs 8 --log F:\\DsBit-Validation\\WP-06-02\\evidence\\CF-02\\cf02_worker_3.jsonl --result F:\\DsBit-Validation\\WP-06-02\\evidence\\CF-02\\cf02_worker_3_result.json",
+          "executable": "D:\\Program Files (x86)\\python\\python.exe",
+          "parent_pid": 27136,
+          "pid": 28236,
+          "purpose": "CF-02 worker 3",
+          "started_at": "2026-12-25T00:39:24Z"
+        },
+        {
+          "command": "\"D:\\Program Files (x86)\\python\\python.exe\" F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_worker.py --mode cf02 --work-dir F:\\DsBit-Validation\\WP-06-02\\work\\CF-02 --leader-id SYNTH-SHARED-LEADER --lease-seconds 120 --request-lease-seconds 300 --worker-index 4 --pairs 8 --log F:\\DsBit-Validation\\WP-06-02\\evidence\\CF-02\\cf02_worker_4.jsonl --result F:\\DsBit-Validation\\WP-06-02\\evidence\\CF-02\\cf02_worker_4_result.json",
+          "executable": "D:\\Program Files (x86)\\python\\python.exe",
+          "parent_pid": 27136,
+          "pid": 28280,
+          "purpose": "CF-02 worker 4",
+          "started_at": "2026-12-25T00:39:24Z"
+        }
+      ],
+      "sensitive_scan_ok": true,
+      "case_evidence_sums_ok": true,
+      "case_evidence_sums_checked": 32,
+      "summary": "10/15 assertions passed"
+    },
+    {
+      "case_id": "CF-03",
+      "title": "不同 leader_id 租约互斥、到期接管与旧 leader fencing",
+      "domain": "VG-2 并发与 fencing",
+      "status": "PASS",
+      "assertions_passed": 27,
+      "assertions_total": 27,
+      "started_at": "2026-12-25T00:40:26Z",
+      "ended_at": "2026-12-25T00:40:29Z",
+      "registered_worker_count": 0,
+      "registered_workers": [],
+      "sensitive_scan_ok": true,
+      "case_evidence_sums_ok": true,
+      "case_evidence_sums_checked": 21,
+      "summary": "27/27 assertions passed"
+    },
+    {
+      "case_id": "CF-04",
+      "title": "同 leader_id 跨 fencing epoch 接续旧 intent 的 T1 拒绝（FIX1 防护环境级复验）",
+      "domain": "VG-2 并发与 fencing",
+      "status": "PASS",
+      "assertions_passed": 23,
+      "assertions_total": 23,
+      "started_at": "2026-12-25T00:40:35Z",
+      "ended_at": "2026-12-25T00:40:43Z",
+      "registered_worker_count": 1,
+      "registered_workers": [
+        {
+          "command": "\"D:\\Program Files (x86)\\python\\python.exe\" F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_worker.py --mode cf04 --work-dir F:\\DsBit-Validation\\WP-06-02\\work\\CF-04 --leader-id SYNTH-SAME-LEADER --lease-seconds 5.0 --request-lease-seconds 300.0 --ready F:\\DsBit-Validation\\WP-06-02\\work\\CF-04\\cf04_ready.json --release F:\\DsBit-Validation\\WP-06-02\\work\\CF-04\\cf04_release.flag --result F:\\DsBit-Validation\\WP-06-02\\evidence\\CF-04\\cf04_worker_result.json",
+          "executable": "D:\\Program Files (x86)\\python\\python.exe",
+          "parent_pid": 28252,
+          "pid": 25416,
+          "purpose": "CF-04 stale fencing epoch worker",
+          "started_at": "2026-12-25T00:40:35Z"
+        }
+      ],
+      "sensitive_scan_ok": true,
+      "case_evidence_sums_ok": true,
+      "case_evidence_sums_checked": 22,
+      "summary": "23/23 assertions passed"
+    },
+    {
+      "case_id": "CF-05",
+      "title": "闭合竞争中的幂等重放、CONFLICT 记录与异常分支精确核验",
+      "domain": "VG-2 并发与 fencing",
+      "status": "PASS",
+      "assertions_passed": 24,
+      "assertions_total": 24,
+      "started_at": "2026-12-25T00:41:15Z",
+      "ended_at": "2026-12-25T00:41:18Z",
+      "registered_worker_count": 0,
+      "registered_workers": [],
+      "sensitive_scan_ok": true,
+      "case_evidence_sums_ok": true,
+      "case_evidence_sums_checked": 17,
+      "summary": "24/24 assertions passed"
+    }
+  ],
+  "all_case_evidence_sums_ok": true,
+  "all_sensitive_scans_ok": true,
+  "cf02_retry_summary_file": "CF-02/cf02_retry_summary.json",
+  "cf02_retry_summary_sha256": "ba67a1eceb78c50874375d99f0056e1bbdc20311ef76cec8c14bfcc38a5ad50e",
+  "cf02_retry_summary": {
+    "total_log_entries": 249,
+    "total_recovery_required_retries": 186,
+    "total_exhausted_entries": 1,
+    "total_error_entries": 0,
+    "workers": [
+      {
+        "worker_index": 1,
+        "log_entries": 73,
+        "ok_entries": 16,
+        "recovery_required_retries": 57,
+        "exhausted_entries": 0,
+        "error_entries": 0,
+        "max_consecutive_retries": 19,
+        "retry_entries_with_partial_seq_or_commit": 0,
+        "exhausted_request_ids": []
+      },
+      {
+        "worker_index": 2,
+        "log_entries": 59,
+        "ok_entries": 14,
+        "recovery_required_retries": 44,
+        "exhausted_entries": 1,
+        "error_entries": 0,
+        "max_consecutive_retries": 20,
+        "retry_entries_with_partial_seq_or_commit": 0,
+        "exhausted_request_ids": [
+          "SYNTH-WP06-CF02-w2-r06"
+        ]
+      },
+      {
+        "worker_index": 3,
+        "log_entries": 62,
+        "ok_entries": 16,
+        "recovery_required_retries": 46,
+        "exhausted_entries": 0,
+        "error_entries": 0,
+        "max_consecutive_retries": 17,
+        "retry_entries_with_partial_seq_or_commit": 0,
+        "exhausted_request_ids": []
+      },
+      {
+        "worker_index": 4,
+        "log_entries": 55,
+        "ok_entries": 16,
+        "recovery_required_retries": 39,
+        "exhausted_entries": 0,
+        "error_entries": 0,
+        "max_consecutive_retries": 16,
+        "retry_entries_with_partial_seq_or_commit": 0,
+        "exhausted_request_ids": []
+      }
+    ],
+    "db_snapshot_after_run": {
+      "event_count": 62,
+      "high_water_mark": 62,
+      "closure_count": 31,
+      "open_intent_count": 0,
+      "pending_manifest_not_verified": 0,
+      "sequence_continuous_1_to_event_count": true,
+      "dangling_pre": [],
+      "sequence_gaps": [],
+      "read_verify_ok": true
+    },
+    "conclusion": "安全不变量通过（序列无洞无重、无残留 open_intent/manifest、31 个闭合完整）；可用性基准未达（31/32 对完成，1 个 PRE 在 20 次重试后耗尽）。按规划工单 CF-02 验收标准第 301 行，总判定为 FAIL（可用性指标未达规划基准），不得改写为整体 PASS。"
+  },
+  "git_proof": {
+    "fixed_commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+    "observed_head": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+    "worktree_status_porcelain": "",
+    "worktree_clean": true,
+    "head_matches_fixed_commit": true,
+    "non_git_worktree_files": 844,
+    "worktree_tree_digest_sha256": "418103317f86e4dd67d4b7b4537f4b52ccc3396a9243284dd92217aa91eb1784",
+    "note": "树摘要按相对路径 ASCII 排序后对 路径+\\0+文件SHA256+\\n 聚合，仅用于说明验证结束时工作树状态；不等于 Git commit 对象。"
+  },
+  "harness_hashes": {
+    "wp06_common.py": "c3d773dfdf462c54e6ad160cbb659a9c78650abcf4ae895c2e19a34e53c6f0b9",
+    "wp06_worker.py": "8a125167ce974f236213ee0ff5f46c80356a4b89ca345f79bdad4e4d08c406cd",
+    "wp06_batch1.py": "90964d601c52b2403a8b7f1641568008d139905899e583fbfc137b11dc8039d1",
+    "rescan_evidence.py": "59ab9ebbad49478c86a288fc7452b6d0df7004e6fe30a9d2e709425c6faba283",
+    "make_batch1_summary.py": "4292b8a59d67f38df2526ed2f491ba24760445cccba04bbd944b6b9c167ca760"
+  },
+  "boundaries": [
+    "本批次未启动 BR-01..BR-04、TI-01..TI-06、FC-01..FC-06；这些用例仍为 NOT_RUN。",
+    "本批次仅覆盖单机 Windows 本机进程和本地 SQLite/对象目录，不代表多主机分布式 ACC、云端 WORM、真实主机断电或物理介质损坏。",
+    "各用例敏感扫描覆盖该用例工作目录对象、SQLite events.event_json、证据目录报告/日志/异常文件以及运行输出行；不构成全盘或未来用例的替代。",
+    "未修改产品源码；被测源码树 HEAD 与工作树清洁状态见 GIT_INTEGRITY_PROOF_BATCH1.json。"
+  ]
+}

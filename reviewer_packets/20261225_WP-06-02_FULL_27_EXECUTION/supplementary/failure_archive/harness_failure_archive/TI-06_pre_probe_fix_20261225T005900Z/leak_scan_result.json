@@ -1,0 +1,324 @@
+{
+  "all_texts_checked": 34,
+  "http": {},
+  "ok": true,
+  "regex_counts": {
+    "canary": 0,
+    "token": 0,
+    "traceback": 0
+  },
+  "samples": {
+    "event_json_tamper": {
+      "error_entries_all_short_labels": true,
+      "error_tuple_sizes": {
+        "closure_integrity_errors": 0,
+        "manifest_integrity_errors": 0,
+        "object_integrity_errors": 2
+      },
+      "exceptions": [
+        {
+          "exception": "AuditIntegrityError",
+          "repr": "AuditIntegrityError('event integrity verification failed: seq=1: event_json differs from immutable object; seq=1: payload_hash mismatch')",
+          "returned": false,
+          "seq": 1,
+          "str": "event integrity verification failed: seq=1: event_json differs from immutable object; seq=1: payload_hash mismatch"
+        },
+        {
+          "is_none": false,
+          "returned": true,
+          "seq": 2
+        }
+      ],
+      "http": {
+        "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=23c7a790-4618-4cb9-9500-b06e4b527e63 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+        "extra_get_event": {
+          "exception": "AuditIntegrityError",
+          "repr": "AuditIntegrityError('event integrity verification failed: seq=1: event_json differs from immutable object; seq=1: payload_hash mismatch')",
+          "returned": false,
+          "str": "event integrity verification failed: seq=1: event_json differs from immutable object; seq=1: payload_hash mismatch"
+        },
+        "first_body_len": 316,
+        "first_body_text": "{\"uid\":\"SYNTH-WP06-UID-0001\",\"pbk1\":\"pbk1_syntheticauditstore00000000000000000000000000000000000000000000\",\"brand\":\"SYNTH-BRAND\",\"mpn\":\"SYNTH-MPN\",\"identity_status\":{\"brand_status\":\"CONFIRMED\",\"mpn_status\":\"CONFIRMED\"},\"document_id\":\"SYNTH-WP06-TI06-DOC\",\"document_version\":null,\"normalizer_version\":\"synth-norm-v1\"}",
+        "first_status": 200,
+        "pre_blocked": {
+          "body_len": 0,
+          "body_text": "",
+          "marker_meta": {
+            "marker_length": 28,
+            "marker_sha256": "7c683c4686428ef814c1029b164b3f38506675ad2a021ca5b651376f24db2b25"
+          },
+          "status": 500
+        },
+        "repo_call_count": 2,
+        "request": {
+          "debug": true,
+          "path": "/product/read/SYNTH-WP06-TI06-DOC"
+        }
+      },
+      "list_events": {
+        "exception": "AuditIntegrityError",
+        "repr": "AuditIntegrityError('event integrity verification failed: seq=1: event_json differs from immutable object; seq=1: payload_hash mismatch')",
+        "returned": false,
+        "str": "event integrity verification failed: seq=1: event_json differs from immutable object; seq=1: payload_hash mismatch"
+      },
+      "read_verify_ok": false,
+      "regex_counts": {
+        "canary": 0,
+        "token": 0,
+        "traceback": 0
+      },
+      "report_sha256": "3fff74877faa6083d1f7da0ea67d98c41e925cc01bb02225146185d0bc347c02",
+      "tamper": {
+        "event_json_sha_after": "f7aafdb044543a7c676c3ec1b9e3f16c8482b8798c469051bffce7fb6a99d5a1",
+        "marker_length": 28,
+        "marker_sha256": "e9c8fa8310680a1e760080417f16c68eaba90a2e6a8751ee1bfedb4e53d7c03a",
+        "sample": "event_json_tamper",
+        "sql_result": {
+          "error": null,
+          "params": [
+            "{\"caller_client_id\":\"synth-caller-ti\",\"client_ip\":\"127.0.0.1\",\"correlation_id\":\"SYNTH-WP06-TI-corr1\",\"created_at\":\"2026-",
+            "1"
+          ],
+          "params_present": 2,
+          "rowcount": 1,
+          "sql": "UPDATE events SET event_json = ? WHERE seq = ?"
+        },
+        "tampered_seq": 1
+      }
+    },
+    "manifest_body_tamper": {
+      "error_entries_all_short_labels": true,
+      "error_tuple_sizes": {
+        "closure_integrity_errors": 0,
+        "manifest_integrity_errors": 5,
+        "object_integrity_errors": 0
+      },
+      "exceptions": [
+        {
+          "is_none": false,
+          "returned": true,
+          "seq": 1
+        },
+        {
+          "exception": "AuditIntegrityError",
+          "repr": "AuditIntegrityError('event integrity verification failed: seq=2: manifest object differs from verified manifest; seq=2: status differs from manifest')",
+          "returned": false,
+          "seq": 2,
+          "str": "event integrity verification failed: seq=2: manifest object differs from verified manifest; seq=2: status differs from manifest"
+        }
+      ],
+      "http": {
+        "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=f35f695f-ad9d-45ba-8c1d-9824ad885c43 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+        "extra_get_event": {
+          "returned": true
+        },
+        "first_body_len": 316,
+        "first_body_text": "{\"uid\":\"SYNTH-WP06-UID-0001\",\"pbk1\":\"pbk1_syntheticauditstore00000000000000000000000000000000000000000000\",\"brand\":\"SYNTH-BRAND\",\"mpn\":\"SYNTH-MPN\",\"identity_status\":{\"brand_status\":\"CONFIRMED\",\"mpn_status\":\"CONFIRMED\"},\"document_id\":\"SYNTH-WP06-TI06-DOC\",\"document_version\":null,\"normalizer_version\":\"synth-norm-v1\"}",
+        "first_status": 200,
+        "pre_blocked": {
+          "body_len": 0,
+          "body_text": "",
+          "marker_meta": {
+            "marker_length": 28,
+            "marker_sha256": "7c683c4686428ef814c1029b164b3f38506675ad2a021ca5b651376f24db2b25"
+          },
+          "status": 500
+        },
+        "repo_call_count": 4,
+        "request": {
+          "debug": true,
+          "path": "/product/read/SYNTH-WP06-TI06-DOC"
+        }
+      },
+      "list_events": {
+        "exception": "AuditIntegrityError",
+        "repr": "AuditIntegrityError('event integrity verification failed: seq=2: manifest object differs from verified manifest; seq=2: status differs from manifest')",
+        "returned": false,
+        "str": "event integrity verification failed: seq=2: manifest object differs from verified manifest; seq=2: status differs from manifest"
+      },
+      "read_verify_ok": false,
+      "regex_counts": {
+        "canary": 0,
+        "token": 0,
+        "traceback": 0
+      },
+      "report_sha256": "50704ee3d23a17d97d25295d9ec5c54b52a083f763cb02924b4665512912abbb",
+      "tamper": {
+        "commit_seq": 2,
+        "manifest_file_unchanged": true,
+        "sample": "manifest_body_tamper",
+        "sql_results": [
+          {
+            "error": null,
+            "params": [
+              "{\"commit_seq\":2,\"created_at\":\"2026-12-25T00:58:46.161581Z\",\"high_water_mark\":2,\"prev_commit_hash\":\"f920525cca4c4fe24fabd"
+            ],
+            "params_present": 1,
+            "rowcount": 1,
+            "sql": "UPDATE pending_manifest SET manifest_body = ? WHERE commit_seq = 2"
+          },
+          {
+            "error": null,
+            "params": [
+              "b5d2630229398474f2d6f2d19f436cd26105f2f436394891232175a3f73e5f34"
+            ],
+            "params_present": 1,
+            "rowcount": 1,
+            "sql": "UPDATE pending_manifest SET manifest_sha256 = ? WHERE commit_seq = 2"
+          }
+        ],
+        "tampered_seq": 1
+      }
+    },
+    "object_tamper": {
+      "error_entries_all_short_labels": true,
+      "error_tuple_sizes": {
+        "closure_integrity_errors": 0,
+        "manifest_integrity_errors": 0,
+        "object_integrity_errors": 2
+      },
+      "exceptions": [
+        {
+          "exception": "AuditIntegrityError",
+          "repr": "AuditIntegrityError('event integrity verification failed: seq=1: object SHA-256 mismatch (events/00000000000000000001-fd14dbf7-6dfb-4588-9b1c-8a3333b03795.json); seq=1: event_json differs from immutable object')",
+          "returned": false,
+          "seq": 1,
+          "str": "event integrity verification failed: seq=1: object SHA-256 mismatch (events/00000000000000000001-fd14dbf7-6dfb-4588-9b1c-8a3333b03795.json); seq=1: event_json differs from immutable object"
+        },
+        {
+          "is_none": false,
+          "returned": true,
+          "seq": 2
+        }
+      ],
+      "http": {
+        "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=24dd6322-ccd4-4efa-9042-5ddd86be61bc attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+        "extra_get_event": {
+          "exception": "AuditIntegrityError",
+          "repr": "AuditIntegrityError('event integrity verification failed: seq=1: object SHA-256 mismatch (events/00000000000000000001-fd14dbf7-6dfb-4588-9b1c-8a3333b03795.json); seq=1: event_json differs from immutable object')",
+          "returned": false,
+          "str": "event integrity verification failed: seq=1: object SHA-256 mismatch (events/00000000000000000001-fd14dbf7-6dfb-4588-9b1c-8a3333b03795.json); seq=1: event_json differs from immutable object"
+        },
+        "first_body_len": 316,
+        "first_body_text": "{\"uid\":\"SYNTH-WP06-UID-0001\",\"pbk1\":\"pbk1_syntheticauditstore00000000000000000000000000000000000000000000\",\"brand\":\"SYNTH-BRAND\",\"mpn\":\"SYNTH-MPN\",\"identity_status\":{\"brand_status\":\"CONFIRMED\",\"mpn_status\":\"CONFIRMED\"},\"document_id\":\"SYNTH-WP06-TI06-DOC\",\"document_version\":null,\"normalizer_version\":\"synth-norm-v1\"}",
+        "first_status": 200,
+        "pre_blocked": {
+          "body_len": 0,
+          "body_text": "",
+          "marker_meta": {
+            "marker_length": 28,
+            "marker_sha256": "7c683c4686428ef814c1029b164b3f38506675ad2a021ca5b651376f24db2b25"
+          },
+          "status": 500
+        },
+        "repo_call_count": 1,
+        "request": {
+          "debug": true,
+          "path": "/product/read/SYNTH-WP06-TI06-DOC"
+        }
+      },
+      "list_events": {
+        "exception": "AuditIntegrityError",
+        "repr": "AuditIntegrityError('event integrity verification failed: seq=1: object SHA-256 mismatch (events/00000000000000000001-fd14dbf7-6dfb-4588-9b1c-8a3333b03795.json); seq=1: event_json differs from immutable object')",
+        "returned": false,
+        "str": "event integrity verification failed: seq=1: object SHA-256 mismatch (events/00000000000000000001-fd14dbf7-6dfb-4588-9b1c-8a3333b03795.json); seq=1: event_json differs from immutable object"
+      },
+      "read_verify_ok": false,
+      "regex_counts": {
+        "canary": 0,
+        "token": 0,
+        "traceback": 0
+      },
+      "report_sha256": "467f20a4e747161a3044a1860b2dd3731046e392ddab0b0c987cb8c798adb54b",
+      "tamper": {
+        "after_len": 627,
+        "after_sha256": "3e3ba8e55fad56ccc8fec1f69ca493e0657e7b220c9e59dedab3f745b7e1312b",
+        "before_len": 617,
+        "before_sha256": "fc2a2e51c65a0d636f929e9e7a300a9db8e01babeaf72a0afc2319a849bc6ae1",
+        "marker_length": 25,
+        "marker_sha256": "47dea18e448116b363b0739319b966c4079294e979dbb0b1bf8e0ff73c2a5b09",
+        "object_key": "events/00000000000000000001-fd14dbf7-6dfb-4588-9b1c-8a3333b03795.json",
+        "path": "F:/DsBit-Validation/WP-06-02/work/TI-06/object_tamper/objects/events/00000000000000000001-fd14dbf7-6dfb-4588-9b1c-8a3333b03795.json",
+        "sample": "object_tamper",
+        "tampered_seq": 1
+      }
+    },
+    "status_tamper": {
+      "error_entries_all_short_labels": true,
+      "error_tuple_sizes": {
+        "closure_integrity_errors": 0,
+        "manifest_integrity_errors": 1,
+        "object_integrity_errors": 0
+      },
+      "exceptions": [
+        {
+          "exception": "AuditIntegrityError",
+          "repr": "AuditIntegrityError('event integrity verification failed: seq=1: status differs from manifest')",
+          "returned": false,
+          "seq": 1,
+          "str": "event integrity verification failed: seq=1: status differs from manifest"
+        },
+        {
+          "is_none": false,
+          "returned": true,
+          "seq": 2
+        }
+      ],
+      "http": {
+        "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=3e196259-a433-4db4-bf1e-91ca013202f7 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+        "extra_get_event": {
+          "exception": "AuditIntegrityError",
+          "repr": "AuditIntegrityError('event integrity verification failed: seq=1: status differs from manifest')",
+          "returned": false,
+          "str": "event integrity verification failed: seq=1: status differs from manifest"
+        },
+        "first_body_len": 316,
+        "first_body_text": "{\"uid\":\"SYNTH-WP06-UID-0001\",\"pbk1\":\"pbk1_syntheticauditstore00000000000000000000000000000000000000000000\",\"brand\":\"SYNTH-BRAND\",\"mpn\":\"SYNTH-MPN\",\"identity_status\":{\"brand_status\":\"CONFIRMED\",\"mpn_status\":\"CONFIRMED\"},\"document_id\":\"SYNTH-WP06-TI06-DOC\",\"document_version\":null,\"normalizer_version\":\"synth-norm-v1\"}",
+        "first_status": 200,
+        "pre_blocked": {
+          "body_len": 0,
+          "body_text": "",
+          "marker_meta": {
+            "marker_length": 28,
+            "marker_sha256": "7c683c4686428ef814c1029b164b3f38506675ad2a021ca5b651376f24db2b25"
+          },
+          "status": 500
+        },
+        "repo_call_count": 3,
+        "request": {
+          "debug": true,
+          "path": "/product/read/SYNTH-WP06-TI06-DOC"
+        }
+      },
+      "list_events": {
+        "exception": "AuditIntegrityError",
+        "repr": "AuditIntegrityError('event integrity verification failed: seq=1: status differs from manifest')",
+        "returned": false,
+        "str": "event integrity verification failed: seq=1: status differs from manifest"
+      },
+      "read_verify_ok": false,
+      "regex_counts": {
+        "canary": 0,
+        "token": 0,
+        "traceback": 0
+      },
+      "report_sha256": "8ec43ad4946bb27dd3092972e055b34b70956f660e724b034d6e00f762b817c5",
+      "tamper": {
+        "column": "status",
+        "sample": "status_tamper",
+        "sql_result": {
+          "error": null,
+          "params": [
+            "COMMITTED_ABORTED",
+            "1"
+          ],
+          "params_present": 2,
+          "rowcount": 1,
+          "sql": "UPDATE events SET status = ? WHERE seq = ?"
+        },
+        "tampered_seq": 1,
+        "target_value": "COMMITTED_ABORTED"
+      }
+    }
+  }
+}

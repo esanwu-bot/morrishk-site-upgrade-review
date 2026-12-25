@@ -1,0 +1,14 @@
+{
+  "high_water_mark_after": 7,
+  "high_water_mark_before": 6,
+  "result": {
+    "error": null,
+    "params": [
+      "7"
+    ],
+    "params_present": 1,
+    "rowcount": 1,
+    "sql": "UPDATE acc_state SET high_water_mark = ? WHERE singleton = 1"
+  },
+  "sql": "UPDATE acc_state SET high_water_mark = ? WHERE singleton = 1"
+}

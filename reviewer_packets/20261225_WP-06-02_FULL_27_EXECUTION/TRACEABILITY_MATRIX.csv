@@ -1,0 +1,28 @@
+case_id,domain_gate,title,harness,result,evidence_path
+CR-01,进程崩溃恢复 / VG-1,T0 提交后、事件对象写入前强制终止（残留 OPEN intent）,harness/wp06_batch1.py; wp06_worker.py,PASS,evidence/CR-01/case_result.json
+CR-02,进程崩溃恢复 / VG-1,事件对象写入完成后、T1 提交前强制终止（孤儿对象与 CONTROL_ABORT 共存）,harness/wp06_batch1.py; wp06_worker.py,PASS,evidence/CR-02/case_result.json
+CR-03,进程崩溃恢复 / VG-1,T1 提交后、Manifest 物化前强制终止（PENDING manifest 从事务日志恢复）,harness/wp06_batch1.py; wp06_worker.py,PASS,evidence/CR-03/case_result.json
+CR-04,进程崩溃恢复 / VG-1,Manifest 对象已写入、SQLite 确认前强制终止（同哈希对象幂等确认）,harness/wp06_batch1.py; wp06_worker.py,PASS,evidence/CR-04/case_result.json
+CR-05,进程崩溃恢复 / VG-1,已提交 PRE 后请求进程强杀，过期前后两阶段恢复闭合,harness/wp06_batch1.py; wp06_worker.py,PASS,evidence/CR-05/case_result.json
+CR-06,进程崩溃恢复 / VG-1,崩溃恢复后的幂等重试与同键异载荷冲突（跨进程重启边界）,harness/wp06_batch1.py; wp06_worker.py,PASS,evidence/CR-06/case_result.json
+CF-01,并发与 fencing / VG-2,单机多线程并发提交与同一 PRE 闭合竞争,harness/wp06_batch1.py; wp06_worker.py,PASS,evidence/CF-01/case_result.json
+CF-02,并发与 fencing / VG-2,单机多进程共享本地 SQLite 与对象目录的跨进程并发（同 leader_id）,harness/wp06_batch1.py; wp06_worker.py,FAIL,evidence/CF-02/case_result.json
+CF-03,并发与 fencing / VG-2,不同 leader_id 租约互斥、到期接管与旧 leader fencing,harness/wp06_batch1.py; wp06_worker.py,PASS,evidence/CF-03/case_result.json
+CF-04,并发与 fencing / VG-2,同 leader_id 跨 fencing epoch 接续旧 intent 的 T1 拒绝（FIX1 防护环境级复验）,harness/wp06_batch1.py; wp06_worker.py,PASS,evidence/CF-04/case_result.json
+CF-05,并发与 fencing / VG-2,闭合竞争中的幂等重放、CONFLICT 记录与异常分支精确核验,harness/wp06_batch1.py; wp06_worker.py,PASS,evidence/CF-05/case_result.json
+BR-01,备份恢复 / VG-3,在线备份恢复完整性与恢复后可继续写入,harness/wp06_br.py; wp06_common.py,PASS,evidence/BR-01/case_result.json
+BR-02,备份恢复 / VG-3,含未闭合 PRE 的备份恢复与租约到期后恢复闭合,harness/wp06_br.py; wp06_common.py,PASS,evidence/BR-02/case_result.json
+BR-03,备份恢复 / VG-3,对象缺失与摘要错配恢复的 fail-closed 与读取拒绝,harness/wp06_br.py; wp06_common.py,PASS,evidence/BR-03/case_result.json
+BR-04,备份恢复 / VG-3,不可变对象存储 put_if_absent 幂等/冲突与保留元数据只读,harness/wp06_br.py; wp06_common.py,PASS,evidence/BR-04/case_result.json
+TI-01,完整性篡改注入 / VG-3,不可变对象文件篡改（事件对象改写/删除、Manifest 对象改写）,harness/wp06_ti.py; wp06_common.py,PASS,evidence/TI-01/case_result.json
+TI-02,完整性篡改注入 / VG-3,SQLite event_json / payload_hash 篡改与整行删除,harness/wp06_ti.py; wp06_common.py,PASS,evidence/TI-02/case_result.json
+TI-03,完整性篡改注入 / VG-3,_record 元数据列单列篡改 14 逻辑子用例与键白名单核验,harness/wp06_ti.py; wp06_common.py,PASS,evidence/TI-03/case_result.json
+TI-04,完整性篡改注入 / VG-3,closures 表与 pending_manifest manifest_body 篡改,harness/wp06_ti.py; wp06_common.py,PASS,evidence/TI-04/case_result.json
+TI-05,完整性篡改注入 / VG-3,acc_state 链头与高水位篡改,harness/wp06_ti.py; wp06_common.py,PASS,evidence/TI-05/case_result.json
+TI-06,完整性篡改注入 / VG-3,篡改失败输出脱敏与 CANARY 零泄露横切验证,harness/wp06_ti.py; wp06_common.py,PASS,evidence/TI-06/case_result.json
+FC-01,fail-closed 验证 / VG-4,L1/L2 通过后 PRE 写入失败矩阵（空体 500、零仓库读取、不降级 JSONL）,harness/wp06_fc.py; wp06_common.py,PASS,evidence/FC-01/case_result.json
+FC-02,fail-closed 验证 / VG-4,仓库成功读取后 TERMINAL 写失败与遗留 PRE 恢复闭合（含 FC-02b 顺序断言）,harness/wp06_fc.py; wp06_common.py,PASS,evidence/FC-02/case_result.json
+FC-03,fail-closed 验证 / VG-4,审计存储持续不可用期间不降级执行，维护恢复后业务闭环恢复,harness/wp06_fc.py; wp06_common.py,PASS,evidence/FC-03/case_result.json
+FC-04,fail-closed 验证 / VG-4,非强制配对路径未配对/配对终态与契约保留响应一致性核对,harness/wp06_fc.py; wp06_common.py,PASS,evidence/FC-04/case_result.json
+FC-05,fail-closed 验证 / VG-4,历史审计完整性受损下的读取阻断与在线新写入行为测量,harness/wp06_fc.py; wp06_common.py,PASS,evidence/FC-05/case_result.json
+FC-06,fail-closed 验证 / VG-4,仓库内部异常与输出边界失败的配对失败终态及脱敏保护,harness/wp06_fc.py; wp06_common.py,PASS,evidence/FC-06/case_result.json

@@ -1,0 +1,62 @@
+{
+  "get_event": {
+    "1": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: event_json differs from immutable object",
+      "returned": false
+    }
+  },
+  "get_event_extra": {},
+  "list_events": {
+    "exception": "AuditIntegrityError",
+    "message": "event integrity verification failed: seq=1: event_json differs from immutable object",
+    "returned": false
+  },
+  "report": {
+    "closure_count": 3,
+    "closure_integrity_errors": [],
+    "commit_seq": 6,
+    "conflict_count": 0,
+    "control_abort_count": 0,
+    "dangling_pre": [],
+    "event_count": 6,
+    "head_hash": "4f911b0e6543d173fcb709290212e7bba1bd373ef31465ba59043f93c6a96c9a",
+    "high_water_mark": 6,
+    "manifest_integrity_errors": [],
+    "object_integrity_errors": [
+      "seq=1: event_json differs from immutable object"
+    ],
+    "ok": false,
+    "pre_count": 3,
+    "recovery_closure_count": 0,
+    "retention_days": 180,
+    "retention_until_records": [
+      [
+        1,
+        "2027-06-23T00:58:17.166110Z"
+      ],
+      [
+        2,
+        "2027-06-23T00:58:17.537809Z"
+      ],
+      [
+        3,
+        "2027-06-23T00:58:17.910476Z"
+      ],
+      [
+        4,
+        "2027-06-23T00:58:18.295192Z"
+      ],
+      [
+        5,
+        "2027-06-23T00:58:18.942691Z"
+      ],
+      [
+        6,
+        "2027-06-23T00:58:19.319287Z"
+      ]
+    ],
+    "sequence_gaps": [],
+    "terminal_count": 3
+  }
+}

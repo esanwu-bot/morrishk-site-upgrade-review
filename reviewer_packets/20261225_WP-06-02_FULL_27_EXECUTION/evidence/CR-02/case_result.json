@@ -1,0 +1,160 @@
+{
+  "assertions": [
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "baseline.seq.pre",
+      "passed": true
+    },
+    {
+      "actual": 2,
+      "expected": 2,
+      "name": "baseline.seq.terminal",
+      "passed": true
+    },
+    {
+      "actual": "3f09883e39ab91dd21dc3da277854cf0e5f53651a6e87b4511eedaab845758fb",
+      "expected": "3f09883e39ab91dd21dc3da277854cf0e5f53651a6e87b4511eedaab845758fb",
+      "name": "orphan.sha_ready_vs_disk",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "kill.taskkill.returncode",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "orphan_object.exists",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "events.seq3.absent_after_kill",
+      "passed": true
+    },
+    {
+      "actual": "OPEN",
+      "expected": "OPEN",
+      "name": "open_intent.state",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "orphan.hash_unchanged_after_kill",
+      "passed": true
+    },
+    {
+      "actual": "RecoveryRequiredError",
+      "expected": "RecoveryRequiredError",
+      "name": "new_commit.blocked_exception",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "recover_pending.count",
+      "passed": true
+    },
+    {
+      "actual": "recovered_open_intent",
+      "expected": "recovered_open_intent",
+      "name": "control_abort.reason",
+      "passed": true
+    },
+    {
+      "actual": "events/00000000000000000003-a4fc4cc6-f839-4f15-a1f7-e65e0d0c71cd.json",
+      "expected": "events/00000000000000000003-a4fc4cc6-f839-4f15-a1f7-e65e0d0c71cd.json",
+      "name": "control_abort.original_object_key",
+      "passed": true
+    },
+    {
+      "actual": "3f09883e39ab91dd21dc3da277854cf0e5f53651a6e87b4511eedaab845758fb",
+      "expected": "3f09883e39ab91dd21dc3da277854cf0e5f53651a6e87b4511eedaab845758fb",
+      "name": "orphan.hash_unchanged_after_recovery",
+      "passed": true
+    },
+    {
+      "actual": 4,
+      "expected": 4,
+      "name": "post_recovery.pre.seq",
+      "passed": true
+    },
+    {
+      "actual": 5,
+      "expected": 5,
+      "name": "post_recovery.terminal.seq",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "report.ok",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "report.sequence_gaps",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "report.control_abort_count",
+      "passed": true
+    },
+    {
+      "actual": "3f09883e39ab91dd21dc3da277854cf0e5f53651a6e87b4511eedaab845758fb",
+      "expected": "3f09883e39ab91dd21dc3da277854cf0e5f53651a6e87b4511eedaab845758fb",
+      "name": "orphan.hash_still_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "CR-02",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T00:34:19Z",
+  "error": null,
+  "evidence": [
+    "after_kill.json",
+    "commands.log",
+    "control_abort_event.json",
+    "cr02_ready.json",
+    "fault_injection_hooks.json",
+    "object_inventory_after_recovery.json",
+    "process_registry.json",
+    "recover_pending_result.json",
+    "report_after.json",
+    "report_before.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt",
+    "worker_cr02.stderr.log",
+    "worker_cr02.stdout.log",
+    "worker_cr02_termination.json"
+  ],
+  "fault_injection_hook": [
+    "runtime wrapper: object_store.put_if_absent writes events/ object, emits READY, spins before return/T1"
+  ],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T00:34:15Z",
+  "status": "PASS",
+  "summary": "20/20 assertions passed",
+  "title": "事件对象写入完成后、T1 提交前强制终止（孤儿对象与 `CONTROL_ABORT` 共存）"
+}

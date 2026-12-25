@@ -1,0 +1,10 @@
+{
+  "case_id": "FC-04",
+  "hooks": [
+    "FC-04/inject_400_malformed: append_terminal fails with AuditUnavailableError canary sentinel",
+    "FC-04/inject_401_missing: append_terminal fails with AuditUnavailableError canary sentinel",
+    "FC-04/inject_403a_scope: append_terminal fails with AuditUnavailableError canary sentinel",
+    "FC-04/inject_403b_notfound: append_terminal fails with AuditUnavailableError canary sentinel"
+  ],
+  "product_files_modified": false
+}

@@ -1,0 +1,290 @@
+{
+  "assertions": [
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-06.repo_internal_error.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-06.repo_internal_error.body_len",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-06.repo_internal_error.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-06.repo_internal_error.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 2,
+      "expected": 2,
+      "name": "FC-06.repo_internal_error.events_count",
+      "passed": true
+    },
+    {
+      "actual": [
+        "PRE",
+        "started",
+        "request_started",
+        0,
+        null,
+        null,
+        1,
+        true
+      ],
+      "expected": [
+        "PRE",
+        "started",
+        "request_started",
+        0,
+        null,
+        null,
+        1,
+        true
+      ],
+      "name": "FC-06.repo_internal_error.pre_fields",
+      "passed": true
+    },
+    {
+      "actual": [
+        "TERMINAL",
+        "server_error",
+        "internal_error",
+        500,
+        "FAILED",
+        "NORMAL_TERMINAL",
+        1,
+        1,
+        true
+      ],
+      "expected": [
+        "TERMINAL",
+        "server_error",
+        "internal_error",
+        500,
+        "FAILED",
+        "NORMAL_TERMINAL",
+        1,
+        1,
+        true
+      ],
+      "name": "FC-06.repo_internal_error.terminal_fields",
+      "passed": true
+    },
+    {
+      "actual": [
+        [
+          1,
+          2,
+          "FAILED",
+          "NORMAL_TERMINAL",
+          "internal_error"
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          2,
+          "FAILED",
+          "NORMAL_TERMINAL",
+          "internal_error"
+        ]
+      ],
+      "name": "FC-06.repo_internal_error.closure_row",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "FC-06.repo_internal_error.dangling_pre",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-06.repo_internal_error.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-06.repo_internal_error.object_files_canary_hits",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-06.repo_internal_error.event_json_canary_hits",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-06.output_boundary_failure.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-06.output_boundary_failure.body_len",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-06.output_boundary_failure.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-06.output_boundary_failure.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 2,
+      "expected": 2,
+      "name": "FC-06.output_boundary_failure.events_count",
+      "passed": true
+    },
+    {
+      "actual": [
+        "PRE",
+        "started",
+        "request_started",
+        0,
+        null,
+        null,
+        1,
+        true
+      ],
+      "expected": [
+        "PRE",
+        "started",
+        "request_started",
+        0,
+        null,
+        null,
+        1,
+        true
+      ],
+      "name": "FC-06.output_boundary_failure.pre_fields",
+      "passed": true
+    },
+    {
+      "actual": [
+        "TERMINAL",
+        "server_error",
+        "output_boundary_failure",
+        500,
+        "FAILED",
+        "NORMAL_TERMINAL",
+        1,
+        1,
+        true
+      ],
+      "expected": [
+        "TERMINAL",
+        "server_error",
+        "output_boundary_failure",
+        500,
+        "FAILED",
+        "NORMAL_TERMINAL",
+        1,
+        1,
+        true
+      ],
+      "name": "FC-06.output_boundary_failure.terminal_fields",
+      "passed": true
+    },
+    {
+      "actual": [
+        [
+          1,
+          2,
+          "FAILED",
+          "NORMAL_TERMINAL",
+          "output_boundary_failure"
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          2,
+          "FAILED",
+          "NORMAL_TERMINAL",
+          "output_boundary_failure"
+        ]
+      ],
+      "name": "FC-06.output_boundary_failure.closure_row",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "FC-06.output_boundary_failure.dangling_pre",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-06.output_boundary_failure.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-06.output_boundary_failure.object_files_canary_hits",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-06.output_boundary_failure.event_json_canary_hits",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "FC-06",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T01:07:30Z",
+  "error": null,
+  "evidence": [
+    "commands.log",
+    "fault_injection_hooks.json",
+    "fc06_summary.json",
+    "process_registry.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt"
+  ],
+  "fault_injection_hook": [
+    "FC-06/repo_internal_error: repository raises RuntimeError with canary sentinel",
+    "FC-06/output_boundary_failure: repository returns schema-invalid dict"
+  ],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T01:07:27Z",
+  "status": "PASS",
+  "summary": "25/25 assertions passed",
+  "title": "仓库内部异常与输出边界失败的配对失败终态及脱敏保护"
+}

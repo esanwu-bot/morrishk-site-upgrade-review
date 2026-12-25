@@ -1,0 +1,20 @@
+[
+  {
+    "closure_type": "NORMAL_TERMINAL",
+    "effective_event_seq": 2,
+    "original_pre_seq": 1,
+    "terminal_status": "SUCCESS"
+  },
+  {
+    "closure_type": "NORMAL_TERMINAL",
+    "effective_event_seq": 4,
+    "original_pre_seq": 3,
+    "terminal_status": "SUCCESS"
+  },
+  {
+    "closure_type": "RECOVERY_CLOSURE",
+    "effective_event_seq": 6,
+    "original_pre_seq": 5,
+    "terminal_status": "INTERRUPTED"
+  }
+]

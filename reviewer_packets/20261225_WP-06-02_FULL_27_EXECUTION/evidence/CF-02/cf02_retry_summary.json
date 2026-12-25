@@ -1,0 +1,66 @@
+{
+  "total_log_entries": 249,
+  "total_recovery_required_retries": 186,
+  "total_exhausted_entries": 1,
+  "total_error_entries": 0,
+  "workers": [
+    {
+      "worker_index": 1,
+      "log_entries": 73,
+      "ok_entries": 16,
+      "recovery_required_retries": 57,
+      "exhausted_entries": 0,
+      "error_entries": 0,
+      "max_consecutive_retries": 19,
+      "retry_entries_with_partial_seq_or_commit": 0,
+      "exhausted_request_ids": []
+    },
+    {
+      "worker_index": 2,
+      "log_entries": 59,
+      "ok_entries": 14,
+      "recovery_required_retries": 44,
+      "exhausted_entries": 1,
+      "error_entries": 0,
+      "max_consecutive_retries": 20,
+      "retry_entries_with_partial_seq_or_commit": 0,
+      "exhausted_request_ids": [
+        "SYNTH-WP06-CF02-w2-r06"
+      ]
+    },
+    {
+      "worker_index": 3,
+      "log_entries": 62,
+      "ok_entries": 16,
+      "recovery_required_retries": 46,
+      "exhausted_entries": 0,
+      "error_entries": 0,
+      "max_consecutive_retries": 17,
+      "retry_entries_with_partial_seq_or_commit": 0,
+      "exhausted_request_ids": []
+    },
+    {
+      "worker_index": 4,
+      "log_entries": 55,
+      "ok_entries": 16,
+      "recovery_required_retries": 39,
+      "exhausted_entries": 0,
+      "error_entries": 0,
+      "max_consecutive_retries": 16,
+      "retry_entries_with_partial_seq_or_commit": 0,
+      "exhausted_request_ids": []
+    }
+  ],
+  "db_snapshot_after_run": {
+    "event_count": 62,
+    "high_water_mark": 62,
+    "closure_count": 31,
+    "open_intent_count": 0,
+    "pending_manifest_not_verified": 0,
+    "sequence_continuous_1_to_event_count": true,
+    "dangling_pre": [],
+    "sequence_gaps": [],
+    "read_verify_ok": true
+  },
+  "conclusion": "安全不变量通过（序列无洞无重、无残留 open_intent/manifest、31 个闭合完整）；可用性基准未达（31/32 对完成，1 个 PRE 在 20 次重试后耗尽）。按规划工单 CF-02 验收标准第 301 行，总判定为 FAIL（可用性指标未达规划基准），不得改写为整体 PASS。"
+}

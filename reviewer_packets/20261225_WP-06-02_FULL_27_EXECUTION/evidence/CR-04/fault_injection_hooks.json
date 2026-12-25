@@ -1,0 +1,7 @@
+{
+  "case_id": "CR-04",
+  "hooks": [
+    "runtime wrapper: object_store.put_if_absent for commits/ writes real manifest object, emits READY, spins before SQLite confirm"
+  ],
+  "product_files_modified": false
+}

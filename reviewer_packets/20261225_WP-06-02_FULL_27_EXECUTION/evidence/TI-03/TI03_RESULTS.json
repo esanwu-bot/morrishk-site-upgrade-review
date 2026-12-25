@@ -1,0 +1,1850 @@
+{
+  "closure_type": {
+    "after_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 2,
+      "created_at": "2026-12-25T00:58:22.693385Z",
+      "event_id": "a7ff50e1-2ff4-402a-8e50-a14870a461a7",
+      "event_json": "len=637;sha256=e1d20de26dedb67594dd12bc6e03f3d5aac755831c177c74a1a2a18bbffd634f",
+      "event_type": "TERMINAL",
+      "idempotency_key": "SYNTH-WP06-TI-term1",
+      "lease_expires_at": null,
+      "object_key": "events/00000000000000000002-a7ff50e1-2ff4-402a-8e50-a14870a461a7.json",
+      "object_sha256": "e1d20de26dedb67594dd12bc6e03f3d5aac755831c177c74a1a2a18bbffd634f",
+      "original_pre_seq": 1,
+      "payload_hash": "e58981f16e4e90b04848dee0522aef4f27e7ef89347063f92799f6ad703cecd7",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.693385Z",
+      "seq": 2,
+      "status": "COMMITTED",
+      "terminal_status": "SUCCESS"
+    },
+    "before_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": "NORMAL_TERMINAL",
+      "commit_seq": 2,
+      "created_at": "2026-12-25T00:58:22.693385Z",
+      "event_id": "a7ff50e1-2ff4-402a-8e50-a14870a461a7",
+      "event_json": "len=637;sha256=e1d20de26dedb67594dd12bc6e03f3d5aac755831c177c74a1a2a18bbffd634f",
+      "event_type": "TERMINAL",
+      "idempotency_key": "SYNTH-WP06-TI-term1",
+      "lease_expires_at": null,
+      "object_key": "events/00000000000000000002-a7ff50e1-2ff4-402a-8e50-a14870a461a7.json",
+      "object_sha256": "e1d20de26dedb67594dd12bc6e03f3d5aac755831c177c74a1a2a18bbffd634f",
+      "original_pre_seq": 1,
+      "payload_hash": "e58981f16e4e90b04848dee0522aef4f27e7ef89347063f92799f6ad703cecd7",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.693385Z",
+      "seq": 2,
+      "status": "COMMITTED",
+      "terminal_status": "SUCCESS"
+    },
+    "get_event": {
+      "2": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=2: closure_type differs from event payload; seq=2: closure metadata column mismatch",
+        "returned": false
+      }
+    },
+    "hard_pass": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=2: closure_type differs from event payload; seq=2: closure metadata column mismatch",
+      "returned": false
+    },
+    "object_sha_after_inventory": true,
+    "object_sha_before": "e1d20de26dedb67594dd12bc6e03f3d5aac755831c177c74a1a2a18bbffd634f",
+    "objects_unchanged": true,
+    "other_columns_unchanged": true,
+    "record_key": "closure_type",
+    "report": {
+      "closure_count": 3,
+      "closure_integrity_errors": [
+        "seq=2: closure metadata column mismatch"
+      ],
+      "commit_seq": 6,
+      "conflict_count": 0,
+      "control_abort_count": 0,
+      "dangling_pre": [],
+      "event_count": 6,
+      "head_hash": "f83d39063dcfbb3d24df0410d32ace575612d57390a66f54f908d52e2de48e63",
+      "high_water_mark": 6,
+      "manifest_integrity_errors": [],
+      "object_integrity_errors": [
+        "seq=2: closure_type differs from event payload"
+      ],
+      "ok": false,
+      "pre_count": 3,
+      "recovery_closure_count": 0,
+      "retention_days": 180,
+      "retention_until_records": [
+        [
+          1,
+          "2027-06-23T00:58:22.302723Z"
+        ],
+        [
+          2,
+          "2027-06-23T00:58:22.693385Z"
+        ],
+        [
+          3,
+          "2027-06-23T00:58:23.357227Z"
+        ],
+        [
+          4,
+          "2027-06-23T00:58:24.016773Z"
+        ],
+        [
+          5,
+          "2027-06-23T00:58:24.428340Z"
+        ],
+        [
+          6,
+          "2027-06-23T00:58:24.809286Z"
+        ]
+      ],
+      "sequence_gaps": [],
+      "terminal_count": 3
+    },
+    "sql_column": "closure_type",
+    "target_seq": 2,
+    "update": {
+      "attempts": [
+        {
+          "candidate": "null",
+          "error": null,
+          "params": [
+            null,
+            "2"
+          ],
+          "params_present": 2,
+          "rowcount": 1,
+          "sql": "UPDATE events SET closure_type = ? WHERE seq = ?"
+        }
+      ],
+      "candidate": "null",
+      "error": null,
+      "params": [
+        null,
+        "2"
+      ],
+      "params_present": 2,
+      "rowcount": 1,
+      "sql": "UPDATE events SET closure_type = ? WHERE seq = ?"
+    }
+  },
+  "commit_seq_A": {
+    "after_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 2,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "before_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "get_event": {
+      "1": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: created_at differs from manifest; seq=1: manifest record not unique for seq",
+        "returned": false
+      }
+    },
+    "hard_pass": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: created_at differs from manifest; seq=1: manifest record not unique for seq",
+      "returned": false
+    },
+    "object_sha_after_inventory": true,
+    "object_sha_before": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+    "objects_unchanged": true,
+    "other_columns_unchanged": true,
+    "record_key": "commit_seq",
+    "report": {
+      "closure_count": 3,
+      "closure_integrity_errors": [],
+      "commit_seq": 6,
+      "conflict_count": 0,
+      "control_abort_count": 0,
+      "dangling_pre": [],
+      "event_count": 6,
+      "head_hash": "f83d39063dcfbb3d24df0410d32ace575612d57390a66f54f908d52e2de48e63",
+      "high_water_mark": 6,
+      "manifest_integrity_errors": [
+        "seq=1: created_at differs from manifest",
+        "seq=1: manifest record not unique for seq"
+      ],
+      "object_integrity_errors": [],
+      "ok": false,
+      "pre_count": 3,
+      "recovery_closure_count": 0,
+      "retention_days": 180,
+      "retention_until_records": [
+        [
+          1,
+          "2027-06-23T00:58:22.302723Z"
+        ],
+        [
+          2,
+          "2027-06-23T00:58:22.693385Z"
+        ],
+        [
+          3,
+          "2027-06-23T00:58:23.357227Z"
+        ],
+        [
+          4,
+          "2027-06-23T00:58:24.016773Z"
+        ],
+        [
+          5,
+          "2027-06-23T00:58:24.428340Z"
+        ],
+        [
+          6,
+          "2027-06-23T00:58:24.809286Z"
+        ]
+      ],
+      "sequence_gaps": [],
+      "terminal_count": 3
+    },
+    "sql_column": "commit_seq",
+    "target_seq": 1,
+    "update": {
+      "attempts": [
+        {
+          "candidate": "to_existing_verified_2",
+          "error": null,
+          "params": [
+            "2",
+            "1"
+          ],
+          "params_present": 2,
+          "rowcount": 1,
+          "sql": "UPDATE events SET commit_seq = ? WHERE seq = ?"
+        }
+      ],
+      "candidate": "to_existing_verified_2",
+      "error": null,
+      "params": [
+        "2",
+        "1"
+      ],
+      "params_present": 2,
+      "rowcount": 1,
+      "sql": "UPDATE events SET commit_seq = ? WHERE seq = ?"
+    }
+  },
+  "commit_seq_B": {
+    "after_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 999999,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "before_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "get_event": {
+      "1": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: manifest row missing for commit_seq=999999",
+        "returned": false
+      }
+    },
+    "hard_pass": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: manifest row missing for commit_seq=999999",
+      "returned": false
+    },
+    "object_sha_after_inventory": true,
+    "object_sha_before": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+    "objects_unchanged": true,
+    "other_columns_unchanged": true,
+    "record_key": "commit_seq",
+    "report": {
+      "closure_count": 3,
+      "closure_integrity_errors": [],
+      "commit_seq": 6,
+      "conflict_count": 0,
+      "control_abort_count": 0,
+      "dangling_pre": [],
+      "event_count": 6,
+      "head_hash": "f83d39063dcfbb3d24df0410d32ace575612d57390a66f54f908d52e2de48e63",
+      "high_water_mark": 6,
+      "manifest_integrity_errors": [
+        "seq=1: manifest row missing for commit_seq=999999"
+      ],
+      "object_integrity_errors": [],
+      "ok": false,
+      "pre_count": 3,
+      "recovery_closure_count": 0,
+      "retention_days": 180,
+      "retention_until_records": [
+        [
+          1,
+          "2027-06-23T00:58:22.302723Z"
+        ],
+        [
+          2,
+          "2027-06-23T00:58:22.693385Z"
+        ],
+        [
+          3,
+          "2027-06-23T00:58:23.357227Z"
+        ],
+        [
+          4,
+          "2027-06-23T00:58:24.016773Z"
+        ],
+        [
+          5,
+          "2027-06-23T00:58:24.428340Z"
+        ],
+        [
+          6,
+          "2027-06-23T00:58:24.809286Z"
+        ]
+      ],
+      "sequence_gaps": [],
+      "terminal_count": 3
+    },
+    "sql_column": "commit_seq",
+    "target_seq": 1,
+    "update": {
+      "attempts": [
+        {
+          "candidate": "to_nonexistent_999999",
+          "error": null,
+          "params": [
+            "999999",
+            "1"
+          ],
+          "params_present": 2,
+          "rowcount": 1,
+          "sql": "UPDATE events SET commit_seq = ? WHERE seq = ?"
+        }
+      ],
+      "candidate": "to_nonexistent_999999",
+      "error": null,
+      "params": [
+        "999999",
+        "1"
+      ],
+      "params_present": 2,
+      "rowcount": 1,
+      "sql": "UPDATE events SET commit_seq = ? WHERE seq = ?"
+    }
+  },
+  "created_at": {
+    "after_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2030-01-01T00:00:00Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "before_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "get_event": {
+      "1": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: created_at differs from event payload; seq=1: created_at differs from manifest",
+        "returned": false
+      }
+    },
+    "hard_pass": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: created_at differs from event payload; seq=1: created_at differs from manifest",
+      "returned": false
+    },
+    "object_sha_after_inventory": true,
+    "object_sha_before": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+    "objects_unchanged": true,
+    "other_columns_unchanged": true,
+    "record_key": "created_at",
+    "report": {
+      "closure_count": 3,
+      "closure_integrity_errors": [],
+      "commit_seq": 6,
+      "conflict_count": 0,
+      "control_abort_count": 0,
+      "dangling_pre": [],
+      "event_count": 6,
+      "head_hash": "f83d39063dcfbb3d24df0410d32ace575612d57390a66f54f908d52e2de48e63",
+      "high_water_mark": 6,
+      "manifest_integrity_errors": [
+        "seq=1: created_at differs from manifest"
+      ],
+      "object_integrity_errors": [
+        "seq=1: created_at differs from event payload"
+      ],
+      "ok": false,
+      "pre_count": 3,
+      "recovery_closure_count": 0,
+      "retention_days": 180,
+      "retention_until_records": [
+        [
+          1,
+          "2027-06-23T00:58:22.302723Z"
+        ],
+        [
+          2,
+          "2027-06-23T00:58:22.693385Z"
+        ],
+        [
+          3,
+          "2027-06-23T00:58:23.357227Z"
+        ],
+        [
+          4,
+          "2027-06-23T00:58:24.016773Z"
+        ],
+        [
+          5,
+          "2027-06-23T00:58:24.428340Z"
+        ],
+        [
+          6,
+          "2027-06-23T00:58:24.809286Z"
+        ]
+      ],
+      "sequence_gaps": [],
+      "terminal_count": 3
+    },
+    "sql_column": "created_at",
+    "target_seq": 1,
+    "update": {
+      "attempts": [
+        {
+          "candidate": "future_2030",
+          "error": null,
+          "params": [
+            "2030-01-01T00:00:00Z",
+            "1"
+          ],
+          "params_present": 2,
+          "rowcount": 1,
+          "sql": "UPDATE events SET created_at = ? WHERE seq = ?"
+        }
+      ],
+      "candidate": "future_2030",
+      "error": null,
+      "params": [
+        "2030-01-01T00:00:00Z",
+        "1"
+      ],
+      "params_present": 2,
+      "rowcount": 1,
+      "sql": "UPDATE events SET created_at = ? WHERE seq = ?"
+    }
+  },
+  "event_id": {
+    "after_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "SYNTH-WP06-TI03-new-event-id",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "before_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "get_event": {
+      "1": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: event metadata column mismatch; seq=1: event_id differs from manifest",
+        "returned": false
+      }
+    },
+    "hard_pass": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: event metadata column mismatch; seq=1: event_id differs from manifest",
+      "returned": false
+    },
+    "object_sha_after_inventory": true,
+    "object_sha_before": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+    "objects_unchanged": true,
+    "other_columns_unchanged": true,
+    "record_key": "event_id",
+    "report": {
+      "closure_count": 3,
+      "closure_integrity_errors": [],
+      "commit_seq": 6,
+      "conflict_count": 0,
+      "control_abort_count": 0,
+      "dangling_pre": [],
+      "event_count": 6,
+      "head_hash": "f83d39063dcfbb3d24df0410d32ace575612d57390a66f54f908d52e2de48e63",
+      "high_water_mark": 6,
+      "manifest_integrity_errors": [
+        "seq=1: event_id differs from manifest"
+      ],
+      "object_integrity_errors": [
+        "seq=1: event metadata column mismatch"
+      ],
+      "ok": false,
+      "pre_count": 3,
+      "recovery_closure_count": 0,
+      "retention_days": 180,
+      "retention_until_records": [
+        [
+          1,
+          "2027-06-23T00:58:22.302723Z"
+        ],
+        [
+          2,
+          "2027-06-23T00:58:22.693385Z"
+        ],
+        [
+          3,
+          "2027-06-23T00:58:23.357227Z"
+        ],
+        [
+          4,
+          "2027-06-23T00:58:24.016773Z"
+        ],
+        [
+          5,
+          "2027-06-23T00:58:24.428340Z"
+        ],
+        [
+          6,
+          "2027-06-23T00:58:24.809286Z"
+        ]
+      ],
+      "sequence_gaps": [],
+      "terminal_count": 3
+    },
+    "sql_column": "event_id",
+    "target_seq": 1,
+    "update": {
+      "attempts": [
+        {
+          "candidate": "new_unique_id",
+          "error": null,
+          "params": [
+            "SYNTH-WP06-TI03-new-event-id",
+            "1"
+          ],
+          "params_present": 2,
+          "rowcount": 1,
+          "sql": "UPDATE events SET event_id = ? WHERE seq = ?"
+        }
+      ],
+      "candidate": "new_unique_id",
+      "error": null,
+      "params": [
+        "SYNTH-WP06-TI03-new-event-id",
+        "1"
+      ],
+      "params_present": 2,
+      "rowcount": 1,
+      "sql": "UPDATE events SET event_id = ? WHERE seq = ?"
+    }
+  },
+  "event_type": {
+    "after_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "TERMINAL",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "before_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "get_event": {
+      "1": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: event metadata column mismatch; seq=1: event_type differs from manifest",
+        "returned": false
+      }
+    },
+    "hard_pass": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: event metadata column mismatch; seq=1: event_type differs from manifest",
+      "returned": false
+    },
+    "object_sha_after_inventory": true,
+    "object_sha_before": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+    "objects_unchanged": true,
+    "other_columns_unchanged": true,
+    "record_key": "event_type",
+    "report": {
+      "closure_count": 3,
+      "closure_integrity_errors": [
+        "closure pre_seq=1: PRE event missing"
+      ],
+      "commit_seq": 6,
+      "conflict_count": 0,
+      "control_abort_count": 0,
+      "dangling_pre": [],
+      "event_count": 6,
+      "head_hash": "f83d39063dcfbb3d24df0410d32ace575612d57390a66f54f908d52e2de48e63",
+      "high_water_mark": 6,
+      "manifest_integrity_errors": [
+        "seq=1: event_type differs from manifest"
+      ],
+      "object_integrity_errors": [
+        "seq=1: event metadata column mismatch"
+      ],
+      "ok": false,
+      "pre_count": 2,
+      "recovery_closure_count": 0,
+      "retention_days": 180,
+      "retention_until_records": [
+        [
+          1,
+          "2027-06-23T00:58:22.302723Z"
+        ],
+        [
+          2,
+          "2027-06-23T00:58:22.693385Z"
+        ],
+        [
+          3,
+          "2027-06-23T00:58:23.357227Z"
+        ],
+        [
+          4,
+          "2027-06-23T00:58:24.016773Z"
+        ],
+        [
+          5,
+          "2027-06-23T00:58:24.428340Z"
+        ],
+        [
+          6,
+          "2027-06-23T00:58:24.809286Z"
+        ]
+      ],
+      "sequence_gaps": [],
+      "terminal_count": 4
+    },
+    "sql_column": "event_type",
+    "target_seq": 1,
+    "update": {
+      "attempts": [
+        {
+          "candidate": "pre_to_terminal",
+          "error": null,
+          "params": [
+            "TERMINAL",
+            "1"
+          ],
+          "params_present": 2,
+          "rowcount": 1,
+          "sql": "UPDATE events SET event_type = ? WHERE seq = ?"
+        }
+      ],
+      "candidate": "pre_to_terminal",
+      "error": null,
+      "params": [
+        "TERMINAL",
+        "1"
+      ],
+      "params_present": 2,
+      "rowcount": 1,
+      "sql": "UPDATE events SET event_type = ? WHERE seq = ?"
+    }
+  },
+  "object_key": {
+    "after_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000003-5f72f3ad-43f2-4105-bd60-0effa662ecaa.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "before_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "get_event": {
+      "1": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: object SHA-256 mismatch (events/00000000000000000003-5f72f3ad-43f2-4105-bd60-0effa662ecaa.json); seq=1: event_json differs from immutable object; seq=1: event metadata column mismatch; seq=1: object_key differs from manifest",
+        "returned": false
+      }
+    },
+    "hard_pass": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: object SHA-256 mismatch (events/00000000000000000003-5f72f3ad-43f2-4105-bd60-0effa662ecaa.json); seq=1: event_json differs from immutable object; seq=1: event metadata column mismatch; seq=1: object_key differs from manifest",
+      "returned": false
+    },
+    "object_sha_after_inventory": true,
+    "object_sha_before": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+    "objects_unchanged": true,
+    "other_columns_unchanged": true,
+    "record_key": "object_key",
+    "report": {
+      "closure_count": 3,
+      "closure_integrity_errors": [],
+      "commit_seq": 6,
+      "conflict_count": 0,
+      "control_abort_count": 0,
+      "dangling_pre": [],
+      "event_count": 6,
+      "head_hash": "f83d39063dcfbb3d24df0410d32ace575612d57390a66f54f908d52e2de48e63",
+      "high_water_mark": 6,
+      "manifest_integrity_errors": [
+        "seq=1: object_key differs from manifest"
+      ],
+      "object_integrity_errors": [
+        "seq=1: object SHA-256 mismatch (events/00000000000000000003-5f72f3ad-43f2-4105-bd60-0effa662ecaa.json)",
+        "seq=1: event_json differs from immutable object",
+        "seq=1: event metadata column mismatch"
+      ],
+      "ok": false,
+      "pre_count": 3,
+      "recovery_closure_count": 0,
+      "retention_days": 180,
+      "retention_until_records": [
+        [
+          1,
+          "2027-06-23T00:58:22.302723Z"
+        ],
+        [
+          2,
+          "2027-06-23T00:58:22.693385Z"
+        ],
+        [
+          3,
+          "2027-06-23T00:58:23.357227Z"
+        ],
+        [
+          4,
+          "2027-06-23T00:58:24.016773Z"
+        ],
+        [
+          5,
+          "2027-06-23T00:58:24.428340Z"
+        ],
+        [
+          6,
+          "2027-06-23T00:58:24.809286Z"
+        ]
+      ],
+      "sequence_gaps": [],
+      "terminal_count": 3
+    },
+    "sql_column": "object_key",
+    "target_seq": 1,
+    "update": {
+      "attempts": [
+        {
+          "candidate": "point_to_seq3_object",
+          "error": null,
+          "params": [
+            "events/00000000000000000003-5f72f3ad-43f2-4105-bd60-0effa662ecaa.json",
+            "1"
+          ],
+          "params_present": 2,
+          "rowcount": 1,
+          "sql": "UPDATE events SET object_key = ? WHERE seq = ?"
+        }
+      ],
+      "candidate": "point_to_seq3_object",
+      "error": null,
+      "params": [
+        "events/00000000000000000003-5f72f3ad-43f2-4105-bd60-0effa662ecaa.json",
+        "1"
+      ],
+      "params_present": 2,
+      "rowcount": 1,
+      "sql": "UPDATE events SET object_key = ? WHERE seq = ?"
+    }
+  },
+  "object_sha256": {
+    "after_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "2000000000000000000000000000000000000000000000000000000000000000",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "before_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "get_event": {
+      "1": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: object SHA-256 mismatch (events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json); seq=1: object_sha256 differs from manifest",
+        "returned": false
+      }
+    },
+    "hard_pass": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: object SHA-256 mismatch (events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json); seq=1: object_sha256 differs from manifest",
+      "returned": false
+    },
+    "object_sha_after_inventory": true,
+    "object_sha_before": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+    "objects_unchanged": true,
+    "other_columns_unchanged": true,
+    "record_key": "object_sha256",
+    "report": {
+      "closure_count": 3,
+      "closure_integrity_errors": [],
+      "commit_seq": 6,
+      "conflict_count": 0,
+      "control_abort_count": 0,
+      "dangling_pre": [],
+      "event_count": 6,
+      "head_hash": "f83d39063dcfbb3d24df0410d32ace575612d57390a66f54f908d52e2de48e63",
+      "high_water_mark": 6,
+      "manifest_integrity_errors": [
+        "seq=1: object_sha256 differs from manifest"
+      ],
+      "object_integrity_errors": [
+        "seq=1: object SHA-256 mismatch (events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json)"
+      ],
+      "ok": false,
+      "pre_count": 3,
+      "recovery_closure_count": 0,
+      "retention_days": 180,
+      "retention_until_records": [
+        [
+          1,
+          "2027-06-23T00:58:22.302723Z"
+        ],
+        [
+          2,
+          "2027-06-23T00:58:22.693385Z"
+        ],
+        [
+          3,
+          "2027-06-23T00:58:23.357227Z"
+        ],
+        [
+          4,
+          "2027-06-23T00:58:24.016773Z"
+        ],
+        [
+          5,
+          "2027-06-23T00:58:24.428340Z"
+        ],
+        [
+          6,
+          "2027-06-23T00:58:24.809286Z"
+        ]
+      ],
+      "sequence_gaps": [],
+      "terminal_count": 3
+    },
+    "sql_column": "object_sha256",
+    "target_seq": 1,
+    "update": {
+      "attempts": [
+        {
+          "candidate": "independent_64hex",
+          "error": null,
+          "params": [
+            "2000000000000000000000000000000000000000000000000000000000000000",
+            "1"
+          ],
+          "params_present": 2,
+          "rowcount": 1,
+          "sql": "UPDATE events SET object_sha256 = ? WHERE seq = ?"
+        }
+      ],
+      "candidate": "independent_64hex",
+      "error": null,
+      "params": [
+        "2000000000000000000000000000000000000000000000000000000000000000",
+        "1"
+      ],
+      "params_present": 2,
+      "rowcount": 1,
+      "sql": "UPDATE events SET object_sha256 = ? WHERE seq = ?"
+    }
+  },
+  "original_pre_seq": {
+    "after_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": 3,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "before_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "get_event": {
+      "1": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: unexpected original_pre_seq column value",
+        "returned": false
+      }
+    },
+    "hard_pass": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: unexpected original_pre_seq column value",
+      "returned": false
+    },
+    "object_sha_after_inventory": true,
+    "object_sha_before": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+    "objects_unchanged": true,
+    "other_columns_unchanged": true,
+    "record_key": "original_pre_seq",
+    "report": {
+      "closure_count": 3,
+      "closure_integrity_errors": [],
+      "commit_seq": 6,
+      "conflict_count": 0,
+      "control_abort_count": 0,
+      "dangling_pre": [],
+      "event_count": 6,
+      "head_hash": "f83d39063dcfbb3d24df0410d32ace575612d57390a66f54f908d52e2de48e63",
+      "high_water_mark": 6,
+      "manifest_integrity_errors": [],
+      "object_integrity_errors": [
+        "seq=1: unexpected original_pre_seq column value"
+      ],
+      "ok": false,
+      "pre_count": 3,
+      "recovery_closure_count": 0,
+      "retention_days": 180,
+      "retention_until_records": [
+        [
+          1,
+          "2027-06-23T00:58:22.302723Z"
+        ],
+        [
+          2,
+          "2027-06-23T00:58:22.693385Z"
+        ],
+        [
+          3,
+          "2027-06-23T00:58:23.357227Z"
+        ],
+        [
+          4,
+          "2027-06-23T00:58:24.016773Z"
+        ],
+        [
+          5,
+          "2027-06-23T00:58:24.428340Z"
+        ],
+        [
+          6,
+          "2027-06-23T00:58:24.809286Z"
+        ]
+      ],
+      "sequence_gaps": [],
+      "terminal_count": 3
+    },
+    "sql_column": "original_pre_seq",
+    "target_seq": 1,
+    "update": {
+      "attempts": [
+        {
+          "candidate": "pre_seq_to_3",
+          "error": null,
+          "params": [
+            "3",
+            "1"
+          ],
+          "params_present": 2,
+          "rowcount": 1,
+          "sql": "UPDATE events SET original_pre_seq = ? WHERE seq = ?"
+        }
+      ],
+      "candidate": "pre_seq_to_3",
+      "error": null,
+      "params": [
+        "3",
+        "1"
+      ],
+      "params_present": 2,
+      "rowcount": 1,
+      "sql": "UPDATE events SET original_pre_seq = ? WHERE seq = ?"
+    }
+  },
+  "payload_hash": {
+    "after_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "before_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "get_event": {
+      "1": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: payload_hash mismatch",
+        "returned": false
+      }
+    },
+    "hard_pass": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: payload_hash mismatch",
+      "returned": false
+    },
+    "object_sha_after_inventory": true,
+    "object_sha_before": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+    "objects_unchanged": true,
+    "other_columns_unchanged": true,
+    "record_key": "payload_hash",
+    "report": {
+      "closure_count": 3,
+      "closure_integrity_errors": [],
+      "commit_seq": 6,
+      "conflict_count": 0,
+      "control_abort_count": 0,
+      "dangling_pre": [],
+      "event_count": 6,
+      "head_hash": "f83d39063dcfbb3d24df0410d32ace575612d57390a66f54f908d52e2de48e63",
+      "high_water_mark": 6,
+      "manifest_integrity_errors": [],
+      "object_integrity_errors": [
+        "seq=1: payload_hash mismatch"
+      ],
+      "ok": false,
+      "pre_count": 3,
+      "recovery_closure_count": 0,
+      "retention_days": 180,
+      "retention_until_records": [
+        [
+          1,
+          "2027-06-23T00:58:22.302723Z"
+        ],
+        [
+          2,
+          "2027-06-23T00:58:22.693385Z"
+        ],
+        [
+          3,
+          "2027-06-23T00:58:23.357227Z"
+        ],
+        [
+          4,
+          "2027-06-23T00:58:24.016773Z"
+        ],
+        [
+          5,
+          "2027-06-23T00:58:24.428340Z"
+        ],
+        [
+          6,
+          "2027-06-23T00:58:24.809286Z"
+        ]
+      ],
+      "sequence_gaps": [],
+      "terminal_count": 3
+    },
+    "sql_column": "payload_hash",
+    "target_seq": 1,
+    "update": {
+      "attempts": [
+        {
+          "candidate": "independent_64hex",
+          "error": null,
+          "params": [
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "1"
+          ],
+          "params_present": 2,
+          "rowcount": 1,
+          "sql": "UPDATE events SET payload_hash = ? WHERE seq = ?"
+        }
+      ],
+      "candidate": "independent_64hex",
+      "error": null,
+      "params": [
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "1"
+      ],
+      "params_present": 2,
+      "rowcount": 1,
+      "sql": "UPDATE events SET payload_hash = ? WHERE seq = ?"
+    }
+  },
+  "retention_until": {
+    "after_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2099-01-01T00:00:00Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "before_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "get_event": {
+      "1": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: retention_until differs from event payload",
+        "returned": false
+      }
+    },
+    "hard_pass": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: retention_until differs from event payload",
+      "returned": false
+    },
+    "object_sha_after_inventory": true,
+    "object_sha_before": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+    "objects_unchanged": true,
+    "other_columns_unchanged": true,
+    "record_key": "retention_until",
+    "report": {
+      "closure_count": 3,
+      "closure_integrity_errors": [],
+      "commit_seq": 6,
+      "conflict_count": 0,
+      "control_abort_count": 0,
+      "dangling_pre": [],
+      "event_count": 6,
+      "head_hash": "f83d39063dcfbb3d24df0410d32ace575612d57390a66f54f908d52e2de48e63",
+      "high_water_mark": 6,
+      "manifest_integrity_errors": [],
+      "object_integrity_errors": [
+        "seq=1: retention_until differs from event payload"
+      ],
+      "ok": false,
+      "pre_count": 3,
+      "recovery_closure_count": 0,
+      "retention_days": 180,
+      "retention_until_records": [
+        [
+          1,
+          "2099-01-01T00:00:00Z"
+        ],
+        [
+          2,
+          "2027-06-23T00:58:22.693385Z"
+        ],
+        [
+          3,
+          "2027-06-23T00:58:23.357227Z"
+        ],
+        [
+          4,
+          "2027-06-23T00:58:24.016773Z"
+        ],
+        [
+          5,
+          "2027-06-23T00:58:24.428340Z"
+        ],
+        [
+          6,
+          "2027-06-23T00:58:24.809286Z"
+        ]
+      ],
+      "sequence_gaps": [],
+      "terminal_count": 3
+    },
+    "sql_column": "retention_until",
+    "target_seq": 1,
+    "update": {
+      "attempts": [
+        {
+          "candidate": "future_2099",
+          "error": null,
+          "params": [
+            "2099-01-01T00:00:00Z",
+            "1"
+          ],
+          "params_present": 2,
+          "rowcount": 1,
+          "sql": "UPDATE events SET retention_until = ? WHERE seq = ?"
+        }
+      ],
+      "candidate": "future_2099",
+      "error": null,
+      "params": [
+        "2099-01-01T00:00:00Z",
+        "1"
+      ],
+      "params_present": 2,
+      "rowcount": 1,
+      "sql": "UPDATE events SET retention_until = ? WHERE seq = ?"
+    }
+  },
+  "seq": {
+    "get_event_k": {
+      "is_none": true,
+      "returned": true,
+      "value": null
+    },
+    "get_event_k_new": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=10001: event metadata column mismatch; seq=10001: manifest record not unique for seq",
+      "returned": false
+    },
+    "hard_pass": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=10001: event metadata column mismatch; seq=10001: manifest record not unique for seq",
+      "returned": false
+    },
+    "report": {
+      "closure_count": 3,
+      "closure_integrity_errors": [
+        "closure pre_seq=1: PRE event missing"
+      ],
+      "commit_seq": 6,
+      "conflict_count": 0,
+      "control_abort_count": 0,
+      "dangling_pre": [
+        10001
+      ],
+      "event_count": 6,
+      "head_hash": "f83d39063dcfbb3d24df0410d32ace575612d57390a66f54f908d52e2de48e63",
+      "high_water_mark": 6,
+      "manifest_integrity_errors": [
+        "seq=10001: manifest record not unique for seq",
+        "seq=1: manifest record has no events row"
+      ],
+      "object_integrity_errors": [
+        "seq=10001: event metadata column mismatch"
+      ],
+      "ok": false,
+      "pre_count": 3,
+      "recovery_closure_count": 0,
+      "retention_days": 180,
+      "retention_until_records": [
+        [
+          2,
+          "2027-06-23T00:58:22.693385Z"
+        ],
+        [
+          3,
+          "2027-06-23T00:58:23.357227Z"
+        ],
+        [
+          4,
+          "2027-06-23T00:58:24.016773Z"
+        ],
+        [
+          5,
+          "2027-06-23T00:58:24.428340Z"
+        ],
+        [
+          6,
+          "2027-06-23T00:58:24.809286Z"
+        ],
+        [
+          10001,
+          "2027-06-23T00:58:22.302723Z"
+        ]
+      ],
+      "sequence_gaps": [
+        1
+      ],
+      "terminal_count": 3
+    }
+  },
+  "status": {
+    "after_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED_ABORTED",
+      "terminal_status": null
+    },
+    "before_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": null,
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:58:22.302723Z",
+      "event_id": "77705826-0269-4732-9a01-10122067593a",
+      "event_json": "len=616;sha256=d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-TI-pre1",
+      "lease_expires_at": 1798160602.302723,
+      "object_key": "events/00000000000000000001-77705826-0269-4732-9a01-10122067593a.json",
+      "object_sha256": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+      "original_pre_seq": null,
+      "payload_hash": "7c90b034f11a674f4a56130061488809ce05272e6c82513c4c646b45e98718af",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.302723Z",
+      "seq": 1,
+      "status": "COMMITTED",
+      "terminal_status": null
+    },
+    "get_event": {
+      "1": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: status differs from manifest",
+        "returned": false
+      }
+    },
+    "hard_pass": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: status differs from manifest",
+      "returned": false
+    },
+    "object_sha_after_inventory": true,
+    "object_sha_before": "d3769b9cfd628a8eca371d8a755508f24f0e453af7e486bbac754e1482699638",
+    "objects_unchanged": true,
+    "other_columns_unchanged": true,
+    "record_key": "status",
+    "report": {
+      "closure_count": 3,
+      "closure_integrity_errors": [],
+      "commit_seq": 6,
+      "conflict_count": 0,
+      "control_abort_count": 0,
+      "dangling_pre": [],
+      "event_count": 6,
+      "head_hash": "f83d39063dcfbb3d24df0410d32ace575612d57390a66f54f908d52e2de48e63",
+      "high_water_mark": 6,
+      "manifest_integrity_errors": [
+        "seq=1: status differs from manifest"
+      ],
+      "object_integrity_errors": [],
+      "ok": false,
+      "pre_count": 3,
+      "recovery_closure_count": 0,
+      "retention_days": 180,
+      "retention_until_records": [
+        [
+          1,
+          "2027-06-23T00:58:22.302723Z"
+        ],
+        [
+          2,
+          "2027-06-23T00:58:22.693385Z"
+        ],
+        [
+          3,
+          "2027-06-23T00:58:23.357227Z"
+        ],
+        [
+          4,
+          "2027-06-23T00:58:24.016773Z"
+        ],
+        [
+          5,
+          "2027-06-23T00:58:24.428340Z"
+        ],
+        [
+          6,
+          "2027-06-23T00:58:24.809286Z"
+        ]
+      ],
+      "sequence_gaps": [],
+      "terminal_count": 3
+    },
+    "sql_column": "status",
+    "target_seq": 1,
+    "update": {
+      "attempts": [
+        {
+          "candidate": "status_committed_aborted",
+          "error": null,
+          "params": [
+            "COMMITTED_ABORTED",
+            "1"
+          ],
+          "params_present": 2,
+          "rowcount": 1,
+          "sql": "UPDATE events SET status = ? WHERE seq = ?"
+        }
+      ],
+      "candidate": "status_committed_aborted",
+      "error": null,
+      "params": [
+        "COMMITTED_ABORTED",
+        "1"
+      ],
+      "params_present": 2,
+      "rowcount": 1,
+      "sql": "UPDATE events SET status = ? WHERE seq = ?"
+    }
+  },
+  "terminal_status": {
+    "after_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": "NORMAL_TERMINAL",
+      "commit_seq": 2,
+      "created_at": "2026-12-25T00:58:22.693385Z",
+      "event_id": "a7ff50e1-2ff4-402a-8e50-a14870a461a7",
+      "event_json": "len=637;sha256=e1d20de26dedb67594dd12bc6e03f3d5aac755831c177c74a1a2a18bbffd634f",
+      "event_type": "TERMINAL",
+      "idempotency_key": "SYNTH-WP06-TI-term1",
+      "lease_expires_at": null,
+      "object_key": "events/00000000000000000002-a7ff50e1-2ff4-402a-8e50-a14870a461a7.json",
+      "object_sha256": "e1d20de26dedb67594dd12bc6e03f3d5aac755831c177c74a1a2a18bbffd634f",
+      "original_pre_seq": 1,
+      "payload_hash": "e58981f16e4e90b04848dee0522aef4f27e7ef89347063f92799f6ad703cecd7",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.693385Z",
+      "seq": 2,
+      "status": "COMMITTED",
+      "terminal_status": "FAILED"
+    },
+    "before_row": {
+      "closure_actor": null,
+      "closure_source": null,
+      "closure_type": "NORMAL_TERMINAL",
+      "commit_seq": 2,
+      "created_at": "2026-12-25T00:58:22.693385Z",
+      "event_id": "a7ff50e1-2ff4-402a-8e50-a14870a461a7",
+      "event_json": "len=637;sha256=e1d20de26dedb67594dd12bc6e03f3d5aac755831c177c74a1a2a18bbffd634f",
+      "event_type": "TERMINAL",
+      "idempotency_key": "SYNTH-WP06-TI-term1",
+      "lease_expires_at": null,
+      "object_key": "events/00000000000000000002-a7ff50e1-2ff4-402a-8e50-a14870a461a7.json",
+      "object_sha256": "e1d20de26dedb67594dd12bc6e03f3d5aac755831c177c74a1a2a18bbffd634f",
+      "original_pre_seq": 1,
+      "payload_hash": "e58981f16e4e90b04848dee0522aef4f27e7ef89347063f92799f6ad703cecd7",
+      "recovery_event_id": null,
+      "retention_until": "2027-06-23T00:58:22.693385Z",
+      "seq": 2,
+      "status": "COMMITTED",
+      "terminal_status": "SUCCESS"
+    },
+    "get_event": {
+      "2": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=2: terminal_status differs from event payload; seq=2: closure metadata column mismatch",
+        "returned": false
+      }
+    },
+    "hard_pass": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=2: terminal_status differs from event payload; seq=2: closure metadata column mismatch",
+      "returned": false
+    },
+    "object_sha_after_inventory": true,
+    "object_sha_before": "e1d20de26dedb67594dd12bc6e03f3d5aac755831c177c74a1a2a18bbffd634f",
+    "objects_unchanged": true,
+    "other_columns_unchanged": true,
+    "record_key": "terminal_status",
+    "report": {
+      "closure_count": 3,
+      "closure_integrity_errors": [
+        "seq=2: closure metadata column mismatch"
+      ],
+      "commit_seq": 6,
+      "conflict_count": 0,
+      "control_abort_count": 0,
+      "dangling_pre": [],
+      "event_count": 6,
+      "head_hash": "f83d39063dcfbb3d24df0410d32ace575612d57390a66f54f908d52e2de48e63",
+      "high_water_mark": 6,
+      "manifest_integrity_errors": [],
+      "object_integrity_errors": [
+        "seq=2: terminal_status differs from event payload"
+      ],
+      "ok": false,
+      "pre_count": 3,
+      "recovery_closure_count": 0,
+      "retention_days": 180,
+      "retention_until_records": [
+        [
+          1,
+          "2027-06-23T00:58:22.302723Z"
+        ],
+        [
+          2,
+          "2027-06-23T00:58:22.693385Z"
+        ],
+        [
+          3,
+          "2027-06-23T00:58:23.357227Z"
+        ],
+        [
+          4,
+          "2027-06-23T00:58:24.016773Z"
+        ],
+        [
+          5,
+          "2027-06-23T00:58:24.428340Z"
+        ],
+        [
+          6,
+          "2027-06-23T00:58:24.809286Z"
+        ]
+      ],
+      "sequence_gaps": [],
+      "terminal_count": 3
+    },
+    "sql_column": "terminal_status",
+    "target_seq": 2,
+    "update": {
+      "attempts": [
+        {
+          "candidate": "failed",
+          "error": null,
+          "params": [
+            "FAILED",
+            "2"
+          ],
+          "params_present": 2,
+          "rowcount": 1,
+          "sql": "UPDATE events SET terminal_status = ? WHERE seq = ?"
+        }
+      ],
+      "candidate": "failed",
+      "error": null,
+      "params": [
+        "FAILED",
+        "2"
+      ],
+      "params_present": 2,
+      "rowcount": 1,
+      "sql": "UPDATE events SET terminal_status = ? WHERE seq = ?"
+    }
+  }
+}

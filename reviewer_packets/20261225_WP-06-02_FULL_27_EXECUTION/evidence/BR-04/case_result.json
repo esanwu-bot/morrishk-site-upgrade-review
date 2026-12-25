@@ -1,0 +1,418 @@
+{
+  "assertions": [
+    {
+      "actual": true,
+      "expected": true,
+      "name": "restore.before.ok",
+      "passed": true
+    },
+    {
+      "actual": 4,
+      "expected": 4,
+      "name": "selected.keys_count",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "all.same_bytes.idempotent",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "all.different_bytes.object_conflict",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "all.different_bytes.audit_integrity_error_subclass",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "all.disk_unchanged",
+      "passed": true
+    },
+    {
+      "actual": [
+        {
+          "relative": "commits/00000000000000000001.json",
+          "sha256": "9679823e4034eedfcd73d0d88d292b9807e5a3dfc24a3e11c39ea00541f5aeb0",
+          "size": 445
+        },
+        {
+          "relative": "commits/00000000000000000002.json",
+          "sha256": "fdad180f15379becc0cbdd233e3ed8afad2ecbcfa3bc259cc1ee3e0a090f28bd",
+          "size": 450
+        },
+        {
+          "relative": "commits/00000000000000000003.json",
+          "sha256": "130b0ef16932a24d391ca411e6626c69e263f57c70b660bebb43b19fc5e2b982",
+          "size": 445
+        },
+        {
+          "relative": "commits/00000000000000000004.json",
+          "sha256": "a8da3c28b72bd4f8781c20325a002259100ee90041ec39a395453c52a321765f",
+          "size": 450
+        },
+        {
+          "relative": "commits/00000000000000000005.json",
+          "sha256": "9caa25870b408d11872507d4d8af84ffa2464b9b76d680f513b4fc513e84ae58",
+          "size": 445
+        },
+        {
+          "relative": "commits/00000000000000000006.json",
+          "sha256": "bbc2837dc2714c8102ee3c7b9507377d3c93147de6572add6dfc005e42c62da3",
+          "size": 450
+        },
+        {
+          "relative": "events/00000000000000000001-0264997a-a95a-4086-a312-3997610311ff.json",
+          "sha256": "ec64a3eb879946da36ca2577bab797752fd59aa086e05645efdcbab0da66c552",
+          "size": 621
+        },
+        {
+          "relative": "events/00000000000000000002-61a9d5be-bf27-41e4-a4bf-456e6902e538.json",
+          "sha256": "16a6767b10567ff0f07482d6f5cdb2f286538d2591e6a905f84d6df6393792b0",
+          "size": 641
+        },
+        {
+          "relative": "events/00000000000000000003-91a21ea4-7a93-4421-b259-7835da342d49.json",
+          "sha256": "34cc159068f505e4d26a64359f6beb5fd734d921812aa5b4d1bc42cfc92e50f7",
+          "size": 621
+        },
+        {
+          "relative": "events/00000000000000000004-09197037-89b7-4bdd-a33b-1bcca5cd10a9.json",
+          "sha256": "e868effb07c89f7a71e06e2d7d5b734a3a3070722925498d13b74dc19279cdb2",
+          "size": 641
+        },
+        {
+          "relative": "events/00000000000000000005-4c371116-36da-433e-8e93-db95a2e39af3.json",
+          "sha256": "7f01c7a8c53abe822880484dd21690739adf6c5b979a89a8422abc81ef1d44c9",
+          "size": 621
+        },
+        {
+          "relative": "events/00000000000000000006-23bc801e-0b26-4084-8a94-da8e015766be.json",
+          "sha256": "870e12122d44886f7a35a9209665977465eea6dc84bc7c7f4a4aa9712cf061fb",
+          "size": 641
+        }
+      ],
+      "expected": [
+        {
+          "relative": "commits/00000000000000000001.json",
+          "sha256": "9679823e4034eedfcd73d0d88d292b9807e5a3dfc24a3e11c39ea00541f5aeb0",
+          "size": 445
+        },
+        {
+          "relative": "commits/00000000000000000002.json",
+          "sha256": "fdad180f15379becc0cbdd233e3ed8afad2ecbcfa3bc259cc1ee3e0a090f28bd",
+          "size": 450
+        },
+        {
+          "relative": "commits/00000000000000000003.json",
+          "sha256": "130b0ef16932a24d391ca411e6626c69e263f57c70b660bebb43b19fc5e2b982",
+          "size": 445
+        },
+        {
+          "relative": "commits/00000000000000000004.json",
+          "sha256": "a8da3c28b72bd4f8781c20325a002259100ee90041ec39a395453c52a321765f",
+          "size": 450
+        },
+        {
+          "relative": "commits/00000000000000000005.json",
+          "sha256": "9caa25870b408d11872507d4d8af84ffa2464b9b76d680f513b4fc513e84ae58",
+          "size": 445
+        },
+        {
+          "relative": "commits/00000000000000000006.json",
+          "sha256": "bbc2837dc2714c8102ee3c7b9507377d3c93147de6572add6dfc005e42c62da3",
+          "size": 450
+        },
+        {
+          "relative": "events/00000000000000000001-0264997a-a95a-4086-a312-3997610311ff.json",
+          "sha256": "ec64a3eb879946da36ca2577bab797752fd59aa086e05645efdcbab0da66c552",
+          "size": 621
+        },
+        {
+          "relative": "events/00000000000000000002-61a9d5be-bf27-41e4-a4bf-456e6902e538.json",
+          "sha256": "16a6767b10567ff0f07482d6f5cdb2f286538d2591e6a905f84d6df6393792b0",
+          "size": 641
+        },
+        {
+          "relative": "events/00000000000000000003-91a21ea4-7a93-4421-b259-7835da342d49.json",
+          "sha256": "34cc159068f505e4d26a64359f6beb5fd734d921812aa5b4d1bc42cfc92e50f7",
+          "size": 621
+        },
+        {
+          "relative": "events/00000000000000000004-09197037-89b7-4bdd-a33b-1bcca5cd10a9.json",
+          "sha256": "e868effb07c89f7a71e06e2d7d5b734a3a3070722925498d13b74dc19279cdb2",
+          "size": 641
+        },
+        {
+          "relative": "events/00000000000000000005-4c371116-36da-433e-8e93-db95a2e39af3.json",
+          "sha256": "7f01c7a8c53abe822880484dd21690739adf6c5b979a89a8422abc81ef1d44c9",
+          "size": 621
+        },
+        {
+          "relative": "events/00000000000000000006-23bc801e-0b26-4084-8a94-da8e015766be.json",
+          "sha256": "870e12122d44886f7a35a9209665977465eea6dc84bc7c7f4a4aa9712cf061fb",
+          "size": 641
+        }
+      ],
+      "name": "objects.inventory_unchanged",
+      "passed": true
+    },
+    {
+      "actual": 6,
+      "expected": 6,
+      "name": "events.count_unchanged_after_put",
+      "passed": true
+    },
+    {
+      "actual": 6,
+      "expected": 6,
+      "name": "retention.returned_count_equals_event_count",
+      "passed": true
+    },
+    {
+      "actual": 6,
+      "expected": 6,
+      "name": "retention.events_after_count_equals_before",
+      "passed": true
+    },
+    {
+      "actual": [
+        {
+          "relative": "commits/00000000000000000001.json",
+          "sha256": "9679823e4034eedfcd73d0d88d292b9807e5a3dfc24a3e11c39ea00541f5aeb0",
+          "size": 445
+        },
+        {
+          "relative": "commits/00000000000000000002.json",
+          "sha256": "fdad180f15379becc0cbdd233e3ed8afad2ecbcfa3bc259cc1ee3e0a090f28bd",
+          "size": 450
+        },
+        {
+          "relative": "commits/00000000000000000003.json",
+          "sha256": "130b0ef16932a24d391ca411e6626c69e263f57c70b660bebb43b19fc5e2b982",
+          "size": 445
+        },
+        {
+          "relative": "commits/00000000000000000004.json",
+          "sha256": "a8da3c28b72bd4f8781c20325a002259100ee90041ec39a395453c52a321765f",
+          "size": 450
+        },
+        {
+          "relative": "commits/00000000000000000005.json",
+          "sha256": "9caa25870b408d11872507d4d8af84ffa2464b9b76d680f513b4fc513e84ae58",
+          "size": 445
+        },
+        {
+          "relative": "commits/00000000000000000006.json",
+          "sha256": "bbc2837dc2714c8102ee3c7b9507377d3c93147de6572add6dfc005e42c62da3",
+          "size": 450
+        },
+        {
+          "relative": "events/00000000000000000001-0264997a-a95a-4086-a312-3997610311ff.json",
+          "sha256": "ec64a3eb879946da36ca2577bab797752fd59aa086e05645efdcbab0da66c552",
+          "size": 621
+        },
+        {
+          "relative": "events/00000000000000000002-61a9d5be-bf27-41e4-a4bf-456e6902e538.json",
+          "sha256": "16a6767b10567ff0f07482d6f5cdb2f286538d2591e6a905f84d6df6393792b0",
+          "size": 641
+        },
+        {
+          "relative": "events/00000000000000000003-91a21ea4-7a93-4421-b259-7835da342d49.json",
+          "sha256": "34cc159068f505e4d26a64359f6beb5fd734d921812aa5b4d1bc42cfc92e50f7",
+          "size": 621
+        },
+        {
+          "relative": "events/00000000000000000004-09197037-89b7-4bdd-a33b-1bcca5cd10a9.json",
+          "sha256": "e868effb07c89f7a71e06e2d7d5b734a3a3070722925498d13b74dc19279cdb2",
+          "size": 641
+        },
+        {
+          "relative": "events/00000000000000000005-4c371116-36da-433e-8e93-db95a2e39af3.json",
+          "sha256": "7f01c7a8c53abe822880484dd21690739adf6c5b979a89a8422abc81ef1d44c9",
+          "size": 621
+        },
+        {
+          "relative": "events/00000000000000000006-23bc801e-0b26-4084-8a94-da8e015766be.json",
+          "sha256": "870e12122d44886f7a35a9209665977465eea6dc84bc7c7f4a4aa9712cf061fb",
+          "size": 641
+        }
+      ],
+      "expected": [
+        {
+          "relative": "commits/00000000000000000001.json",
+          "sha256": "9679823e4034eedfcd73d0d88d292b9807e5a3dfc24a3e11c39ea00541f5aeb0",
+          "size": 445
+        },
+        {
+          "relative": "commits/00000000000000000002.json",
+          "sha256": "fdad180f15379becc0cbdd233e3ed8afad2ecbcfa3bc259cc1ee3e0a090f28bd",
+          "size": 450
+        },
+        {
+          "relative": "commits/00000000000000000003.json",
+          "sha256": "130b0ef16932a24d391ca411e6626c69e263f57c70b660bebb43b19fc5e2b982",
+          "size": 445
+        },
+        {
+          "relative": "commits/00000000000000000004.json",
+          "sha256": "a8da3c28b72bd4f8781c20325a002259100ee90041ec39a395453c52a321765f",
+          "size": 450
+        },
+        {
+          "relative": "commits/00000000000000000005.json",
+          "sha256": "9caa25870b408d11872507d4d8af84ffa2464b9b76d680f513b4fc513e84ae58",
+          "size": 445
+        },
+        {
+          "relative": "commits/00000000000000000006.json",
+          "sha256": "bbc2837dc2714c8102ee3c7b9507377d3c93147de6572add6dfc005e42c62da3",
+          "size": 450
+        },
+        {
+          "relative": "events/00000000000000000001-0264997a-a95a-4086-a312-3997610311ff.json",
+          "sha256": "ec64a3eb879946da36ca2577bab797752fd59aa086e05645efdcbab0da66c552",
+          "size": 621
+        },
+        {
+          "relative": "events/00000000000000000002-61a9d5be-bf27-41e4-a4bf-456e6902e538.json",
+          "sha256": "16a6767b10567ff0f07482d6f5cdb2f286538d2591e6a905f84d6df6393792b0",
+          "size": 641
+        },
+        {
+          "relative": "events/00000000000000000003-91a21ea4-7a93-4421-b259-7835da342d49.json",
+          "sha256": "34cc159068f505e4d26a64359f6beb5fd734d921812aa5b4d1bc42cfc92e50f7",
+          "size": 621
+        },
+        {
+          "relative": "events/00000000000000000004-09197037-89b7-4bdd-a33b-1bcca5cd10a9.json",
+          "sha256": "e868effb07c89f7a71e06e2d7d5b734a3a3070722925498d13b74dc19279cdb2",
+          "size": 641
+        },
+        {
+          "relative": "events/00000000000000000005-4c371116-36da-433e-8e93-db95a2e39af3.json",
+          "sha256": "7f01c7a8c53abe822880484dd21690739adf6c5b979a89a8422abc81ef1d44c9",
+          "size": 621
+        },
+        {
+          "relative": "events/00000000000000000006-23bc801e-0b26-4084-8a94-da8e015766be.json",
+          "sha256": "870e12122d44886f7a35a9209665977465eea6dc84bc7c7f4a4aa9712cf061fb",
+          "size": 641
+        }
+      ],
+      "name": "retention.objects_after_equals_before",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "retention.report.ok",
+      "passed": true
+    },
+    {
+      "actual": 180,
+      "expected": 180,
+      "name": "retention.days_unchanged",
+      "passed": true
+    },
+    {
+      "actual": [
+        [
+          1,
+          "2027-06-23T01:00:04.632389Z"
+        ],
+        [
+          2,
+          "2027-06-23T01:00:05.071529Z"
+        ],
+        [
+          3,
+          "2027-06-23T01:00:05.594542Z"
+        ],
+        [
+          4,
+          "2027-06-23T01:00:06.062560Z"
+        ],
+        [
+          5,
+          "2027-06-23T01:00:06.494017Z"
+        ],
+        [
+          6,
+          "2027-06-23T01:00:06.944826Z"
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          "2027-06-23T01:00:04.632389Z"
+        ],
+        [
+          2,
+          "2027-06-23T01:00:05.071529Z"
+        ],
+        [
+          3,
+          "2027-06-23T01:00:05.594542Z"
+        ],
+        [
+          4,
+          "2027-06-23T01:00:06.062560Z"
+        ],
+        [
+          5,
+          "2027-06-23T01:00:06.494017Z"
+        ],
+        [
+          6,
+          "2027-06-23T01:00:06.944826Z"
+        ]
+      ],
+      "name": "retention.metadata_unchanged",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "BR-04",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T01:00:08Z",
+  "error": null,
+  "evidence": [
+    "commands.log",
+    "fault_injection_hooks.json",
+    "inventory_after.json",
+    "inventory_before.json",
+    "list_retention_due.json",
+    "process_registry.json",
+    "put_if_absent_results.json",
+    "report_after.json",
+    "report_before.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt"
+  ],
+  "fault_injection_hook": [],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T01:00:04Z",
+  "status": "PASS",
+  "summary": "15/15 assertions passed",
+  "title": "恢复后的 write-once 不可覆盖语义与保留元数据只读性"
+}

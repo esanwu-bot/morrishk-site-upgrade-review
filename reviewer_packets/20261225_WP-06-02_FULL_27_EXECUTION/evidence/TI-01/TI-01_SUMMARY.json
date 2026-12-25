@@ -1,0 +1,59 @@
+{
+  "TI-01a": {
+    "get_event": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: object SHA-256 mismatch (events/00000000000000000001-f13f313c-a87b-4aac-be9c-9da529bc7892.json); seq=1: event_json differs from immutable object",
+      "returned": false
+    },
+    "leak_ok": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: object SHA-256 mismatch (events/00000000000000000001-f13f313c-a87b-4aac-be9c-9da529bc7892.json); seq=1: event_json differs from immutable object",
+      "returned": false
+    },
+    "object_error_entries": [
+      "seq=1: object SHA-256 mismatch (events/00000000000000000001-f13f313c-a87b-4aac-be9c-9da529bc7892.json)",
+      "seq=1: event_json differs from immutable object"
+    ],
+    "object_errors": 2,
+    "ok": false
+  },
+  "TI-01b": {
+    "get_event": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=3: object missing (events/00000000000000000003-ace226e3-88b9-4841-8112-49e05ae58fc9.json)",
+      "returned": false
+    },
+    "leak_ok": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=3: object missing (events/00000000000000000003-ace226e3-88b9-4841-8112-49e05ae58fc9.json)",
+      "returned": false
+    },
+    "object_error_entries": [
+      "seq=3: object missing (events/00000000000000000003-ace226e3-88b9-4841-8112-49e05ae58fc9.json)"
+    ],
+    "object_errors": 1,
+    "ok": false
+  },
+  "TI-01c": {
+    "get_event": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=2: manifest object differs from verified manifest",
+      "returned": false
+    },
+    "leak_ok": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=2: manifest object differs from verified manifest",
+      "returned": false
+    },
+    "manifest_error_entries": [
+      "seq=2: manifest object differs from verified manifest",
+      "commit_seq=2: manifest object digest mismatch",
+      "commit_seq=2: manifest object bytes differ from log"
+    ],
+    "manifest_errors": 3,
+    "ok": false
+  }
+}

@@ -1,0 +1,25 @@
+[PASS] FC-06.repo_internal_error.status expected=500 actual=500
+[PASS] FC-06.repo_internal_error.body_len expected=0 actual=0
+[PASS] FC-06.repo_internal_error.read_calls expected=1 actual=1
+[PASS] FC-06.repo_internal_error.leak_hits expected=0 actual=0
+[PASS] FC-06.repo_internal_error.events_count expected=2 actual=2
+[PASS] FC-06.repo_internal_error.pre_fields expected=('PRE', 'started', 'request_started', 0, None, None, 1, True) actual=('PRE', 'started', 'request_started', 0, None, None, 1, True)
+[PASS] FC-06.repo_internal_error.terminal_fields expected=('TERMINAL', 'server_error', 'internal_error', 500, 'FAILED', 'NORMAL_TERMINAL', 1, 1, True) actual=('TERMINAL', 'server_error', 'internal_error', 500, 'FAILED', 'NORMAL_TERMINAL', 1, 1, True)
+[PASS] FC-06.repo_internal_error.closure_row expected=[(1, 2, 'FAILED', 'NORMAL_TERMINAL', 'internal_error')] actual=[(1, 2, 'FAILED', 'NORMAL_TERMINAL', 'internal_error')]
+[PASS] FC-06.repo_internal_error.dangling_pre expected=[] actual=[]
+[PASS] FC-06.repo_internal_error.read_verify.ok expected=True actual=True
+[PASS] FC-06.repo_internal_error.object_files_canary_hits expected=0 actual=0
+[PASS] FC-06.repo_internal_error.event_json_canary_hits expected=0 actual=0
+[PASS] FC-06.output_boundary_failure.status expected=500 actual=500
+[PASS] FC-06.output_boundary_failure.body_len expected=0 actual=0
+[PASS] FC-06.output_boundary_failure.read_calls expected=1 actual=1
+[PASS] FC-06.output_boundary_failure.leak_hits expected=0 actual=0
+[PASS] FC-06.output_boundary_failure.events_count expected=2 actual=2
+[PASS] FC-06.output_boundary_failure.pre_fields expected=('PRE', 'started', 'request_started', 0, None, None, 1, True) actual=('PRE', 'started', 'request_started', 0, None, None, 1, True)
+[PASS] FC-06.output_boundary_failure.terminal_fields expected=('TERMINAL', 'server_error', 'output_boundary_failure', 500, 'FAILED', 'NORMAL_TERMINAL', 1, 1, True) actual=('TERMINAL', 'server_error', 'output_boundary_failure', 500, 'FAILED', 'NORMAL_TERMINAL', 1, 1, True)
+[PASS] FC-06.output_boundary_failure.closure_row expected=[(1, 2, 'FAILED', 'NORMAL_TERMINAL', 'output_boundary_failure')] actual=[(1, 2, 'FAILED', 'NORMAL_TERMINAL', 'output_boundary_failure')]
+[PASS] FC-06.output_boundary_failure.dangling_pre expected=[] actual=[]
+[PASS] FC-06.output_boundary_failure.read_verify.ok expected=True actual=True
+[PASS] FC-06.output_boundary_failure.object_files_canary_hits expected=0 actual=0
+[PASS] FC-06.output_boundary_failure.event_json_canary_hits expected=0 actual=0
+[PASS] sensitive_scan.ok expected=True actual=True

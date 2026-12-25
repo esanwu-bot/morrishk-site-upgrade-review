@@ -1,0 +1,17 @@
+{
+  "recorded_at_utc": "2026-12-25T00:07:13Z",
+  "note": "VG-0 launched no persistent test workers. Short-lived Python setup/check scripts ran synchronously and exited normally; their OS PIDs were not persisted in this record. No process termination was performed during VG-0. For 27-case execution every worker must be registered with PID, executable path, parent PID and start time before any termination.",
+  "registered_persistent_workers": [],
+  "short_lived_commands": [
+    "python harness\\vg0_build_synthetic_baseline.py",
+    "python harness\\vg0_snapshot.py create backup\\baseline_snapshot",
+    "python harness\\vg0_snapshot.py verify backup\\baseline_snapshot",
+    "python harness\\vg0_snapshot.py copy backup\\baseline_snapshot H:\\DsBit-Validation-Recovery\\WP-06-02\\baseline_snapshot",
+    "python harness\\vg0_snapshot.py verify H:\\DsBit-Validation-Recovery\\WP-06-02\\baseline_snapshot",
+    "python harness\\vg0_probe_baseline.py",
+    "python harness\\vg0_prepare_case_skeleton.py",
+    "python harness\\vg0_restore_read_check.py",
+    "python harness\\vg0_snapshot.py verify H:\\DsBit-Validation-Recovery\\WP-06-02\\baseline_snapshot (VG0-15 double-check)"
+  ],
+  "termination_actions": []
+}

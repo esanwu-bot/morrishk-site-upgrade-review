@@ -1,0 +1,10 @@
+[PASS] TI-05a.update_applied expected=None actual=None
+[PASS] TI-05a.read_verify.ok expected=False actual=False
+[PASS] TI-05a.head_hash_error_present expected=True actual=['head_hash mismatch: expected=0000000000000000000000000000000000000000000000000000000000000000; chain=50a52fc6bc62e8d523f386b82a15e8f6def790acf6a520e9a76c2a7c84db9404']
+[PASS] TI-05a.leak_hits expected=0 actual=0
+[PASS] TI-05a.after_write.still_ok_false expected=False actual=False
+[PASS] TI-05b.update_applied expected=None actual=None
+[PASS] TI-05b.read_verify.ok expected=False actual=False
+[PASS] TI-05b.gaps_or_manifest_nonempty expected=True actual={'gaps': [7], 'manifest': []}
+[PASS] TI-05b.leak_hits expected=0 actual=0
+[PASS] sensitive_scan.ok expected=True actual=True

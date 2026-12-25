@@ -1,0 +1,158 @@
+{
+  "assertions": [
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "first.pre.seq",
+      "passed": true
+    },
+    {
+      "actual": "PRE",
+      "expected": "PRE",
+      "name": "first.pre.event_type",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "kill.taskkill.returncode",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "open_intent.empty_after_kill",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "recover_pending.empty_after_kill",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "report.ok.after_kill_false_due_dangling",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "replay.reused",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "replay.seq.same",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "replay.events_count.unchanged",
+      "passed": true
+    },
+    {
+      "actual": [
+        {
+          "relative": "commits/00000000000000000001.json",
+          "sha256": "3cd603521f0764684de919ce92bc67d0deb0c067492bd53165bc684fd51dbaff",
+          "size": 445
+        },
+        {
+          "relative": "events/00000000000000000001-48cce3fe-be15-4b3a-b352-12129190ffa1.json",
+          "sha256": "d5fe6b6c2ba1ac73837926ddd7559743e92e6f2b69386212b3408406c3a35be5",
+          "size": 620
+        }
+      ],
+      "expected": [
+        {
+          "relative": "commits/00000000000000000001.json",
+          "sha256": "3cd603521f0764684de919ce92bc67d0deb0c067492bd53165bc684fd51dbaff",
+          "size": 445
+        },
+        {
+          "relative": "events/00000000000000000001-48cce3fe-be15-4b3a-b352-12129190ffa1.json",
+          "sha256": "d5fe6b6c2ba1ac73837926ddd7559743e92e6f2b69386212b3408406c3a35be5",
+          "size": 620
+        }
+      ],
+      "name": "replay.objects.unchanged",
+      "passed": true
+    },
+    {
+      "actual": "IdempotencyConflictError",
+      "expected": "IdempotencyConflictError",
+      "name": "different_content.exception",
+      "passed": true
+    },
+    {
+      "actual": 2,
+      "expected": 2,
+      "name": "different_content.no_new_events",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "final.report.ok",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "final.sequence_gaps",
+      "passed": true
+    },
+    {
+      "actual": 2,
+      "expected": 2,
+      "name": "final.high_water_mark",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "CR-06",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T00:35:55Z",
+  "error": null,
+  "evidence": [
+    "after_kill.json",
+    "commands.log",
+    "cr06_ready.json",
+    "different_content_exception.json",
+    "fault_injection_hooks.json",
+    "process_registry.json",
+    "replay_result.json",
+    "report_after.json",
+    "report_before.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt",
+    "terminal_result.json",
+    "worker_cr06.stderr.log",
+    "worker_cr06.stdout.log",
+    "worker_cr06_termination.json"
+  ],
+  "fault_injection_hook": [
+    "worker commits PRE with fixed idempotency key, writes result, spins; supervisor sends taskkill /F /T"
+  ],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T00:35:52Z",
+  "status": "PASS",
+  "summary": "16/16 assertions passed",
+  "title": "崩溃恢复后的幂等重试与同键异载荷冲突（跨进程重启边界）"
+}

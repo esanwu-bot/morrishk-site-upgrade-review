@@ -1,0 +1,7 @@
+{
+  "case_id": "CR-01",
+  "hooks": [
+    "runtime wrapper: object_store.put_if_absent for events/ emits READY and spins before real write"
+  ],
+  "product_files_modified": false
+}

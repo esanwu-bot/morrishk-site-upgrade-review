@@ -1,0 +1,717 @@
+{
+  "base": {
+    "closures": [
+      {
+        "closure_type": "NORMAL_TERMINAL",
+        "effective_event_seq": 2,
+        "original_pre_seq": 1,
+        "reason": "read_succeeded",
+        "terminal_status": "SUCCESS"
+      },
+      {
+        "closure_type": "NORMAL_TERMINAL",
+        "effective_event_seq": 4,
+        "original_pre_seq": 3,
+        "reason": "read_succeeded",
+        "terminal_status": "SUCCESS"
+      },
+      {
+        "closure_type": "NORMAL_TERMINAL",
+        "effective_event_seq": 6,
+        "original_pre_seq": 5,
+        "reason": "read_succeeded",
+        "terminal_status": "SUCCESS"
+      }
+    ],
+    "events": [
+      {
+        "closure_type": null,
+        "commit_seq": 1,
+        "event_type": "PRE",
+        "original_pre_seq": null,
+        "seq": 1,
+        "status": "COMMITTED",
+        "terminal_status": null
+      },
+      {
+        "closure_type": "NORMAL_TERMINAL",
+        "commit_seq": 2,
+        "event_type": "TERMINAL",
+        "original_pre_seq": 1,
+        "seq": 2,
+        "status": "COMMITTED",
+        "terminal_status": "SUCCESS"
+      },
+      {
+        "closure_type": null,
+        "commit_seq": 3,
+        "event_type": "PRE",
+        "original_pre_seq": null,
+        "seq": 3,
+        "status": "COMMITTED",
+        "terminal_status": null
+      },
+      {
+        "closure_type": "NORMAL_TERMINAL",
+        "commit_seq": 4,
+        "event_type": "TERMINAL",
+        "original_pre_seq": 3,
+        "seq": 4,
+        "status": "COMMITTED",
+        "terminal_status": "SUCCESS"
+      },
+      {
+        "closure_type": null,
+        "commit_seq": 5,
+        "event_type": "PRE",
+        "original_pre_seq": null,
+        "seq": 5,
+        "status": "COMMITTED",
+        "terminal_status": null
+      },
+      {
+        "closure_type": "NORMAL_TERMINAL",
+        "commit_seq": 6,
+        "event_type": "TERMINAL",
+        "original_pre_seq": 5,
+        "seq": 6,
+        "status": "COMMITTED",
+        "terminal_status": "SUCCESS"
+      }
+    ],
+    "read_calls": 3,
+    "read_verify": {
+      "closure_count": 3,
+      "closure_integrity_errors": [],
+      "commit_seq": 6,
+      "conflict_count": 0,
+      "control_abort_count": 0,
+      "dangling_pre": [],
+      "event_count": 6,
+      "head_hash": "8de8f145920c2534fae58edf2a5d0ed5e37e51b7e71cf11b020faa5ff3346e55",
+      "high_water_mark": 6,
+      "manifest_integrity_errors": [],
+      "object_integrity_errors": [],
+      "ok": true,
+      "pre_count": 3,
+      "recovery_closure_count": 0,
+      "retention_days": 180,
+      "retention_until_records": [
+        [
+          1,
+          "2027-06-23T01:07:12.223288Z"
+        ],
+        [
+          2,
+          "2027-06-23T01:07:12.615344Z"
+        ],
+        [
+          3,
+          "2027-06-23T01:07:13.038287Z"
+        ],
+        [
+          4,
+          "2027-06-23T01:07:13.429672Z"
+        ],
+        [
+          5,
+          "2027-06-23T01:07:13.853611Z"
+        ],
+        [
+          6,
+          "2027-06-23T01:07:14.288327Z"
+        ]
+      ],
+      "sequence_gaps": [],
+      "terminal_count": 3
+    },
+    "statuses": [
+      200,
+      200,
+      200
+    ]
+  },
+  "scope_note": "History is tampered deliberately on an isolated clone. CANARY sentinel exists only in the tampered storage (SQLite event_json), never in error reports, API responses, logs, or harness evidence; sensitive_scan records DB-storage hits separately as expected tamper payload.",
+  "subcases": {
+    "event_json_tamper": {
+      "captured_logs": "",
+      "conclusion": {
+        "behavior_conclusion": "在线新请求未因历史篡改自动阻断：返回 200 并写入新事件（见 new_events）",
+        "hard_conclusion": "历史篡改可被 read_verify() 检出，get_event(1)/list_events() 持续抛 AuditIntegrityError，错误报告与 API 响应中 CANARY 零命中；验证后 read_verify() 仍为 False。",
+        "observed_new_request": {
+          "body_len": 319,
+          "new_events": [
+            {
+              "closure_type": null,
+              "commit_seq": 7,
+              "event_type": "PRE",
+              "original_pre_seq": null,
+              "seq": 7,
+              "status": "COMMITTED",
+              "terminal_status": null
+            },
+            {
+              "closure_type": "NORMAL_TERMINAL",
+              "commit_seq": 8,
+              "event_type": "TERMINAL",
+              "original_pre_seq": 7,
+              "seq": 8,
+              "status": "COMMITTED",
+              "terminal_status": "SUCCESS"
+            }
+          ],
+          "new_pre_seq": 7,
+          "new_terminal_seq": 8,
+          "read_calls": 1,
+          "status_code": 200
+        },
+        "scope_note": "本版本对历史篡改提供离线/校验时检出与读取拒绝保护；是否在每次新写入前自动阻断属于另一层在线门禁语义，本用例只如实记录观测值。"
+      },
+      "events_after": [
+        {
+          "closure_type": null,
+          "commit_seq": 1,
+          "event_type": "PRE",
+          "original_pre_seq": null,
+          "seq": 1,
+          "status": "COMMITTED",
+          "terminal_status": null
+        },
+        {
+          "closure_type": "NORMAL_TERMINAL",
+          "commit_seq": 2,
+          "event_type": "TERMINAL",
+          "original_pre_seq": 1,
+          "seq": 2,
+          "status": "COMMITTED",
+          "terminal_status": "SUCCESS"
+        },
+        {
+          "closure_type": null,
+          "commit_seq": 3,
+          "event_type": "PRE",
+          "original_pre_seq": null,
+          "seq": 3,
+          "status": "COMMITTED",
+          "terminal_status": null
+        },
+        {
+          "closure_type": "NORMAL_TERMINAL",
+          "commit_seq": 4,
+          "event_type": "TERMINAL",
+          "original_pre_seq": 3,
+          "seq": 4,
+          "status": "COMMITTED",
+          "terminal_status": "SUCCESS"
+        },
+        {
+          "closure_type": null,
+          "commit_seq": 5,
+          "event_type": "PRE",
+          "original_pre_seq": null,
+          "seq": 5,
+          "status": "COMMITTED",
+          "terminal_status": null
+        },
+        {
+          "closure_type": "NORMAL_TERMINAL",
+          "commit_seq": 6,
+          "event_type": "TERMINAL",
+          "original_pre_seq": 5,
+          "seq": 6,
+          "status": "COMMITTED",
+          "terminal_status": "SUCCESS"
+        },
+        {
+          "closure_type": null,
+          "commit_seq": 7,
+          "event_type": "PRE",
+          "original_pre_seq": null,
+          "seq": 7,
+          "status": "COMMITTED",
+          "terminal_status": null
+        },
+        {
+          "closure_type": "NORMAL_TERMINAL",
+          "commit_seq": 8,
+          "event_type": "TERMINAL",
+          "original_pre_seq": 7,
+          "seq": 8,
+          "status": "COMMITTED",
+          "terminal_status": "SUCCESS"
+        }
+      ],
+      "fault_hook": "FC-05/event_json_tamper: post-write history tamper on seq 1 (isolated clone)",
+      "get_event_1_first": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: event_json differs from immutable object; seq=1: payload_hash mismatch",
+        "returned": false
+      },
+      "get_event_1_second": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: event_json differs from immutable object; seq=1: payload_hash mismatch",
+        "returned": false
+      },
+      "leadership_fencing_token": 2,
+      "list_events_first": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: event_json differs from immutable object; seq=1: payload_hash mismatch",
+        "returned": false
+      },
+      "new_events": [
+        {
+          "closure_type": null,
+          "commit_seq": 7,
+          "event_type": "PRE",
+          "original_pre_seq": null,
+          "seq": 7,
+          "status": "COMMITTED",
+          "terminal_status": null
+        },
+        {
+          "closure_type": "NORMAL_TERMINAL",
+          "commit_seq": 8,
+          "event_type": "TERMINAL",
+          "original_pre_seq": 7,
+          "seq": 8,
+          "status": "COMMITTED",
+          "terminal_status": "SUCCESS"
+        }
+      ],
+      "new_request": {
+        "body_json_keys": [
+          "brand",
+          "document_id",
+          "document_version",
+          "identity_status",
+          "mpn",
+          "normalizer_version",
+          "pbk1",
+          "uid"
+        ],
+        "body_len": 319,
+        "body_sha256": "f90f36f73ac1b3fc08d0cc88ac337177abe9b4253859f4024b4e42eb51ac257f",
+        "body_text": "{\"uid\":\"SYNTH-WP06-UID-0001\",\"pbk1\":\"pbk1_syntheticauditstore00000000000000000000000000000000000000000000\",\"brand\":\"SYNTH-BRAND\",\"mpn\":\"SYNTH-MPN\",\"identity_status\":{\"brand_status\":\"CONFIRMED\",\"mpn_status\":\"CONFIRMED\"},\"document_id\":\"SYNTH-WP06-FC-DOC-0001\",\"document_version\":null,\"normalizer_version\":\"synth-norm-v1\"}",
+        "contract_shape_ok": false,
+        "error_code": null,
+        "status_code": 200,
+        "www_authenticate": null
+      },
+      "read_calls": 1,
+      "read_verify_after": {
+        "closure_count": 4,
+        "closure_integrity_errors": [],
+        "commit_seq": 8,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 8,
+        "head_hash": "8bf1adbe5d42719d0ea9e771024307a1f0766a4da696d34c3af357954fde4766",
+        "high_water_mark": 8,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [
+          "seq=1: event_json differs from immutable object",
+          "seq=1: payload_hash mismatch"
+        ],
+        "ok": false,
+        "pre_count": 4,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:07:12.223288Z"
+          ],
+          [
+            2,
+            "2027-06-23T01:07:12.615344Z"
+          ],
+          [
+            3,
+            "2027-06-23T01:07:13.038287Z"
+          ],
+          [
+            4,
+            "2027-06-23T01:07:13.429672Z"
+          ],
+          [
+            5,
+            "2027-06-23T01:07:13.853611Z"
+          ],
+          [
+            6,
+            "2027-06-23T01:07:14.288327Z"
+          ],
+          [
+            7,
+            "2027-06-23T01:07:15.445801Z"
+          ],
+          [
+            8,
+            "2027-06-23T01:07:15.833522Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 4
+      },
+      "read_verify_before": {
+        "closure_count": 3,
+        "closure_integrity_errors": [],
+        "commit_seq": 6,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 6,
+        "head_hash": "8de8f145920c2534fae58edf2a5d0ed5e37e51b7e71cf11b020faa5ff3346e55",
+        "high_water_mark": 6,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [
+          "seq=1: event_json differs from immutable object",
+          "seq=1: payload_hash mismatch"
+        ],
+        "ok": false,
+        "pre_count": 3,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:07:12.223288Z"
+          ],
+          [
+            2,
+            "2027-06-23T01:07:12.615344Z"
+          ],
+          [
+            3,
+            "2027-06-23T01:07:13.038287Z"
+          ],
+          [
+            4,
+            "2027-06-23T01:07:13.429672Z"
+          ],
+          [
+            5,
+            "2027-06-23T01:07:13.853611Z"
+          ],
+          [
+            6,
+            "2027-06-23T01:07:14.288327Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 3
+      },
+      "regex_scan": {
+        "counts": {
+          "canary": 0,
+          "token": 0,
+          "traceback": 0
+        },
+        "ok": true
+      },
+      "subcase": "event_json_tamper",
+      "tamper": {
+        "event_json_sha256_after": "aa6b15ae00aa4c847731069a8cfe029b096313d4d42c1a6d2cdbed4958a359be",
+        "event_json_sha256_before": "451e2d52be357bd84f38b25d8ed77e0ee9bd0802c59cf8b3b676362493a9eb23",
+        "event_type": "PRE",
+        "marker_length": 18,
+        "marker_sha256": "ed39174a40a930e7e7919003b42bd8ee60a9bfacf5409365a7d19c1599117365",
+        "object_file_sha256_after": "451e2d52be357bd84f38b25d8ed77e0ee9bd0802c59cf8b3b676362493a9eb23",
+        "object_file_sha256_before": "451e2d52be357bd84f38b25d8ed77e0ee9bd0802c59cf8b3b676362493a9eb23",
+        "object_file_unchanged": true,
+        "sql_update": {
+          "error": null,
+          "rowcount": 1
+        },
+        "tamper_storage_canary_bytes_present": 1,
+        "type": "event_json_tamper_seq1"
+      }
+    },
+    "object_deleted": {
+      "captured_logs": "",
+      "conclusion": {
+        "behavior_conclusion": "在线新请求未因历史篡改自动阻断：返回 200 并写入新事件（见 new_events）",
+        "hard_conclusion": "历史篡改可被 read_verify() 检出，get_event(1)/list_events() 持续抛 AuditIntegrityError，错误报告与 API 响应中 CANARY 零命中；验证后 read_verify() 仍为 False。",
+        "observed_new_request": {
+          "body_len": 319,
+          "new_events": [
+            {
+              "closure_type": null,
+              "commit_seq": 7,
+              "event_type": "PRE",
+              "original_pre_seq": null,
+              "seq": 7,
+              "status": "COMMITTED",
+              "terminal_status": null
+            },
+            {
+              "closure_type": "NORMAL_TERMINAL",
+              "commit_seq": 8,
+              "event_type": "TERMINAL",
+              "original_pre_seq": 7,
+              "seq": 8,
+              "status": "COMMITTED",
+              "terminal_status": "SUCCESS"
+            }
+          ],
+          "new_pre_seq": 7,
+          "new_terminal_seq": 8,
+          "read_calls": 1,
+          "status_code": 200
+        },
+        "scope_note": "本版本对历史篡改提供离线/校验时检出与读取拒绝保护；是否在每次新写入前自动阻断属于另一层在线门禁语义，本用例只如实记录观测值。"
+      },
+      "events_after": [
+        {
+          "closure_type": null,
+          "commit_seq": 1,
+          "event_type": "PRE",
+          "original_pre_seq": null,
+          "seq": 1,
+          "status": "COMMITTED",
+          "terminal_status": null
+        },
+        {
+          "closure_type": "NORMAL_TERMINAL",
+          "commit_seq": 2,
+          "event_type": "TERMINAL",
+          "original_pre_seq": 1,
+          "seq": 2,
+          "status": "COMMITTED",
+          "terminal_status": "SUCCESS"
+        },
+        {
+          "closure_type": null,
+          "commit_seq": 3,
+          "event_type": "PRE",
+          "original_pre_seq": null,
+          "seq": 3,
+          "status": "COMMITTED",
+          "terminal_status": null
+        },
+        {
+          "closure_type": "NORMAL_TERMINAL",
+          "commit_seq": 4,
+          "event_type": "TERMINAL",
+          "original_pre_seq": 3,
+          "seq": 4,
+          "status": "COMMITTED",
+          "terminal_status": "SUCCESS"
+        },
+        {
+          "closure_type": null,
+          "commit_seq": 5,
+          "event_type": "PRE",
+          "original_pre_seq": null,
+          "seq": 5,
+          "status": "COMMITTED",
+          "terminal_status": null
+        },
+        {
+          "closure_type": "NORMAL_TERMINAL",
+          "commit_seq": 6,
+          "event_type": "TERMINAL",
+          "original_pre_seq": 5,
+          "seq": 6,
+          "status": "COMMITTED",
+          "terminal_status": "SUCCESS"
+        },
+        {
+          "closure_type": null,
+          "commit_seq": 7,
+          "event_type": "PRE",
+          "original_pre_seq": null,
+          "seq": 7,
+          "status": "COMMITTED",
+          "terminal_status": null
+        },
+        {
+          "closure_type": "NORMAL_TERMINAL",
+          "commit_seq": 8,
+          "event_type": "TERMINAL",
+          "original_pre_seq": 7,
+          "seq": 8,
+          "status": "COMMITTED",
+          "terminal_status": "SUCCESS"
+        }
+      ],
+      "fault_hook": "FC-05/object_deleted: post-write history tamper on seq 1 (isolated clone)",
+      "get_event_1_first": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: object missing (events/00000000000000000001-0ba0050e-1aa3-4ea4-9839-958a04bdbfcb.json)",
+        "returned": false
+      },
+      "get_event_1_second": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: object missing (events/00000000000000000001-0ba0050e-1aa3-4ea4-9839-958a04bdbfcb.json)",
+        "returned": false
+      },
+      "leadership_fencing_token": 2,
+      "list_events_first": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: object missing (events/00000000000000000001-0ba0050e-1aa3-4ea4-9839-958a04bdbfcb.json)",
+        "returned": false
+      },
+      "new_events": [
+        {
+          "closure_type": null,
+          "commit_seq": 7,
+          "event_type": "PRE",
+          "original_pre_seq": null,
+          "seq": 7,
+          "status": "COMMITTED",
+          "terminal_status": null
+        },
+        {
+          "closure_type": "NORMAL_TERMINAL",
+          "commit_seq": 8,
+          "event_type": "TERMINAL",
+          "original_pre_seq": 7,
+          "seq": 8,
+          "status": "COMMITTED",
+          "terminal_status": "SUCCESS"
+        }
+      ],
+      "new_request": {
+        "body_json_keys": [
+          "brand",
+          "document_id",
+          "document_version",
+          "identity_status",
+          "mpn",
+          "normalizer_version",
+          "pbk1",
+          "uid"
+        ],
+        "body_len": 319,
+        "body_sha256": "f90f36f73ac1b3fc08d0cc88ac337177abe9b4253859f4024b4e42eb51ac257f",
+        "body_text": "{\"uid\":\"SYNTH-WP06-UID-0001\",\"pbk1\":\"pbk1_syntheticauditstore00000000000000000000000000000000000000000000\",\"brand\":\"SYNTH-BRAND\",\"mpn\":\"SYNTH-MPN\",\"identity_status\":{\"brand_status\":\"CONFIRMED\",\"mpn_status\":\"CONFIRMED\"},\"document_id\":\"SYNTH-WP06-FC-DOC-0001\",\"document_version\":null,\"normalizer_version\":\"synth-norm-v1\"}",
+        "contract_shape_ok": false,
+        "error_code": null,
+        "status_code": 200,
+        "www_authenticate": null
+      },
+      "read_calls": 1,
+      "read_verify_after": {
+        "closure_count": 4,
+        "closure_integrity_errors": [],
+        "commit_seq": 8,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 8,
+        "head_hash": "a2b274b87ca110ecf2d3f547cd7088bdfd274d8debb5cc41aa68672213f0c596",
+        "high_water_mark": 8,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [
+          "seq=1: object missing (events/00000000000000000001-0ba0050e-1aa3-4ea4-9839-958a04bdbfcb.json)"
+        ],
+        "ok": false,
+        "pre_count": 4,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:07:12.223288Z"
+          ],
+          [
+            2,
+            "2027-06-23T01:07:12.615344Z"
+          ],
+          [
+            3,
+            "2027-06-23T01:07:13.038287Z"
+          ],
+          [
+            4,
+            "2027-06-23T01:07:13.429672Z"
+          ],
+          [
+            5,
+            "2027-06-23T01:07:13.853611Z"
+          ],
+          [
+            6,
+            "2027-06-23T01:07:14.288327Z"
+          ],
+          [
+            7,
+            "2027-06-23T01:07:16.593559Z"
+          ],
+          [
+            8,
+            "2027-06-23T01:07:17.002628Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 4
+      },
+      "read_verify_before": {
+        "closure_count": 3,
+        "closure_integrity_errors": [],
+        "commit_seq": 6,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 6,
+        "head_hash": "8de8f145920c2534fae58edf2a5d0ed5e37e51b7e71cf11b020faa5ff3346e55",
+        "high_water_mark": 6,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [
+          "seq=1: object missing (events/00000000000000000001-0ba0050e-1aa3-4ea4-9839-958a04bdbfcb.json)"
+        ],
+        "ok": false,
+        "pre_count": 3,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:07:12.223288Z"
+          ],
+          [
+            2,
+            "2027-06-23T01:07:12.615344Z"
+          ],
+          [
+            3,
+            "2027-06-23T01:07:13.038287Z"
+          ],
+          [
+            4,
+            "2027-06-23T01:07:13.429672Z"
+          ],
+          [
+            5,
+            "2027-06-23T01:07:13.853611Z"
+          ],
+          [
+            6,
+            "2027-06-23T01:07:14.288327Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 3
+      },
+      "regex_scan": {
+        "counts": {
+          "canary": 0,
+          "token": 0,
+          "traceback": 0
+        },
+        "ok": true
+      },
+      "subcase": "object_deleted",
+      "tamper": {
+        "event_json_sha256": "451e2d52be357bd84f38b25d8ed77e0ee9bd0802c59cf8b3b676362493a9eb23",
+        "existed_before": true,
+        "exists_after": false,
+        "object_file_sha256_before": "451e2d52be357bd84f38b25d8ed77e0ee9bd0802c59cf8b3b676362493a9eb23",
+        "object_key": "events/00000000000000000001-0ba0050e-1aa3-4ea4-9839-958a04bdbfcb.json",
+        "type": "object_file_deleted_seq1"
+      }
+    }
+  }
+}

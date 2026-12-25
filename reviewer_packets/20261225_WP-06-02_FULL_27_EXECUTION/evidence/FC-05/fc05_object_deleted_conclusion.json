@@ -1,0 +1,32 @@
+{
+  "behavior_conclusion": "在线新请求未因历史篡改自动阻断：返回 200 并写入新事件（见 new_events）",
+  "hard_conclusion": "历史篡改可被 read_verify() 检出，get_event(1)/list_events() 持续抛 AuditIntegrityError，错误报告与 API 响应中 CANARY 零命中；验证后 read_verify() 仍为 False。",
+  "observed_new_request": {
+    "body_len": 319,
+    "new_events": [
+      {
+        "closure_type": null,
+        "commit_seq": 7,
+        "event_type": "PRE",
+        "original_pre_seq": null,
+        "seq": 7,
+        "status": "COMMITTED",
+        "terminal_status": null
+      },
+      {
+        "closure_type": "NORMAL_TERMINAL",
+        "commit_seq": 8,
+        "event_type": "TERMINAL",
+        "original_pre_seq": 7,
+        "seq": 8,
+        "status": "COMMITTED",
+        "terminal_status": "SUCCESS"
+      }
+    ],
+    "new_pre_seq": 7,
+    "new_terminal_seq": 8,
+    "read_calls": 1,
+    "status_code": 200
+  },
+  "scope_note": "本版本对历史篡改提供离线/校验时检出与读取拒绝保护；是否在每次新写入前自动阻断属于另一层在线门禁语义，本用例只如实记录观测值。"
+}

@@ -1,0 +1,102 @@
+[PASS] FC-04.400_malformed.status expected=400 actual=400
+[PASS] FC-04.400_malformed.read_calls expected=0 actual=0
+[PASS] FC-04.400_malformed.leak_hits expected=0 actual=0
+[PASS] FC-04.400_malformed.event_count expected=1 actual=1
+[PASS] FC-04.400_malformed.contract_shape_ok expected=True actual=['error']
+[PASS] FC-04.400_malformed.error_code expected='INVALID_REQUEST' actual='INVALID_REQUEST'
+[PASS] FC-04.400_malformed.challenge_present expected=True actual=True
+[PASS] FC-04.400_malformed.event_fields expected=('TERMINAL', 'rejected', 'invalid_request', 400, 'REJECTED', None, None, False) actual=('TERMINAL', 'rejected', 'invalid_request', 400, 'REJECTED', None, None, False)
+[PASS] FC-04.400_malformed.closures_zero expected=0 actual=0
+[PASS] FC-04.400_malformed.read_verify.ok expected=True actual=True
+[PASS] FC-04.401_missing.status expected=401 actual=401
+[PASS] FC-04.401_missing.read_calls expected=0 actual=0
+[PASS] FC-04.401_missing.leak_hits expected=0 actual=0
+[PASS] FC-04.401_missing.event_count expected=1 actual=1
+[PASS] FC-04.401_missing.contract_shape_ok expected=True actual=['error']
+[PASS] FC-04.401_missing.error_code expected='MISSING_CREDENTIALS' actual='MISSING_CREDENTIALS'
+[PASS] FC-04.401_missing.challenge_present expected=True actual=True
+[PASS] FC-04.401_missing.event_fields expected=('TERMINAL', 'rejected', 'missing_credentials', 401, 'REJECTED', None, None, False) actual=('TERMINAL', 'rejected', 'missing_credentials', 401, 'REJECTED', None, None, False)
+[PASS] FC-04.401_missing.closures_zero expected=0 actual=0
+[PASS] FC-04.401_missing.read_verify.ok expected=True actual=True
+[PASS] FC-04.401_invalid.status expected=401 actual=401
+[PASS] FC-04.401_invalid.read_calls expected=0 actual=0
+[PASS] FC-04.401_invalid.leak_hits expected=0 actual=0
+[PASS] FC-04.401_invalid.event_count expected=1 actual=1
+[PASS] FC-04.401_invalid.contract_shape_ok expected=True actual=['error']
+[PASS] FC-04.401_invalid.error_code expected='INVALID_TOKEN' actual='INVALID_TOKEN'
+[PASS] FC-04.401_invalid.challenge_present expected=True actual=True
+[PASS] FC-04.401_invalid.event_fields expected=('TERMINAL', 'rejected', 'invalid_token', 401, 'REJECTED', None, None, False) actual=('TERMINAL', 'rejected', 'invalid_token', 401, 'REJECTED', None, None, False)
+[PASS] FC-04.401_invalid.closures_zero expected=0 actual=0
+[PASS] FC-04.401_invalid.read_verify.ok expected=True actual=True
+[PASS] FC-04.500_verifier_unconfigured.status expected=500 actual=500
+[PASS] FC-04.500_verifier_unconfigured.read_calls expected=0 actual=0
+[PASS] FC-04.500_verifier_unconfigured.leak_hits expected=0 actual=0
+[PASS] FC-04.500_verifier_unconfigured.event_count expected=1 actual=1
+[PASS] FC-04.500_verifier_unconfigured.body_len expected=0 actual=0
+[PASS] FC-04.500_verifier_unconfigured.event_fields expected=('TERMINAL', 'server_error', 'verifier_not_configured', 500, 'FAILED', None, None, False) actual=('TERMINAL', 'server_error', 'verifier_not_configured', 500, 'FAILED', None, None, False)
+[PASS] FC-04.500_verifier_unconfigured.closures_zero expected=0 actual=0
+[PASS] FC-04.500_verifier_unconfigured.read_verify.ok expected=True actual=True
+[PASS] FC-04.403a_scope.status expected=403 actual=403
+[PASS] FC-04.403a_scope.read_calls expected=0 actual=0
+[PASS] FC-04.403a_scope.leak_hits expected=0 actual=0
+[PASS] FC-04.403a_scope.event_count expected=1 actual=1
+[PASS] FC-04.403a_scope.contract_shape_ok expected=True actual=['error']
+[PASS] FC-04.403a_scope.error_code expected='FORBIDDEN' actual='FORBIDDEN'
+[PASS] FC-04.403a_scope.challenge_present expected=True actual=True
+[PASS] FC-04.403a_scope.event_fields expected=('TERMINAL', 'rejected', 'insufficient_scope', 403, 'REJECTED', None, None, True, 'SYNTH-WP06-FC04-NO-SCOPE') actual=('TERMINAL', 'rejected', 'insufficient_scope', 403, 'REJECTED', None, None, True, 'SYNTH-WP06-FC04-NO-SCOPE')
+[PASS] FC-04.403a_scope.closures_zero expected=0 actual=0
+[PASS] FC-04.403a_scope.read_verify.ok expected=True actual=True
+[PASS] FC-04.403b_notfound.status expected=403 actual=403
+[PASS] FC-04.403b_notfound.read_calls expected=1 actual=1
+[PASS] FC-04.403b_notfound.leak_hits expected=0 actual=0
+[PASS] FC-04.403b_notfound.event_count expected=2 actual=2
+[PASS] FC-04.403b_notfound.contract_shape_ok expected=True actual=['error']
+[PASS] FC-04.403b_notfound.error_code expected='FORBIDDEN' actual='FORBIDDEN'
+[PASS] FC-04.403b_notfound.challenge_present expected=False actual=False
+[PASS] FC-04.403b_notfound.pre_fields expected=('PRE', 'started', 'request_started', 0, None, None, True, 'SYNTH-WP06-FC04-CALLER') actual=('PRE', 'started', 'request_started', 0, None, None, True, 'SYNTH-WP06-FC04-CALLER')
+[PASS] FC-04.403b_notfound.terminal_fields expected=('TERMINAL', 'rejected', 'resource_not_found', 403, 'REJECTED', 'NORMAL_TERMINAL', 1, 1, True) actual=('TERMINAL', 'rejected', 'resource_not_found', 403, 'REJECTED', 'NORMAL_TERMINAL', 1, 1, True)
+[PASS] FC-04.403b_notfound.closure_row expected=[(1, 2, 'REJECTED', 'NORMAL_TERMINAL', 'resource_not_found')] actual=[(1, 2, 'REJECTED', 'NORMAL_TERMINAL', 'resource_not_found')]
+[PASS] FC-04.403b_notfound.read_verify.ok expected=True actual=True
+[PASS] FC-04.inject_400_malformed.status expected=400 actual=400
+[PASS] FC-04.inject_400_malformed.read_calls expected=0 actual=0
+[PASS] FC-04.inject_400_malformed.leak_hits expected=0 actual=0
+[PASS] FC-04.inject_400_malformed.event_count expected=0 actual=0
+[PASS] FC-04.inject_400_malformed.contract_shape_ok expected=True actual=['error']
+[PASS] FC-04.inject_400_malformed.error_code expected='INVALID_REQUEST' actual='INVALID_REQUEST'
+[PASS] FC-04.inject_400_malformed.challenge_present expected=True actual=True
+[PASS] FC-04.inject_400_malformed.sanitized_log_present expected=True actual=['ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=45a44b66-7915-4504-8039-89ab36467bcd attempted_outcome=rejected attempted_reason=invalid_request attempted_status_code=400']
+[PASS] FC-04.inject_400_malformed.no_traceback_in_body expected=True actual=145
+[PASS] FC-04.inject_400_malformed.read_verify.ok expected=True actual=True
+[PASS] FC-04.inject_401_missing.status expected=401 actual=401
+[PASS] FC-04.inject_401_missing.read_calls expected=0 actual=0
+[PASS] FC-04.inject_401_missing.leak_hits expected=0 actual=0
+[PASS] FC-04.inject_401_missing.event_count expected=0 actual=0
+[PASS] FC-04.inject_401_missing.contract_shape_ok expected=True actual=['error']
+[PASS] FC-04.inject_401_missing.error_code expected='MISSING_CREDENTIALS' actual='MISSING_CREDENTIALS'
+[PASS] FC-04.inject_401_missing.challenge_present expected=True actual=True
+[PASS] FC-04.inject_401_missing.sanitized_log_present expected=True actual=['ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=8aac4123-2e18-48d0-9dd3-d9432c2bec50 attempted_outcome=rejected attempted_reason=missing_credentials attempted_status_code=401']
+[PASS] FC-04.inject_401_missing.no_traceback_in_body expected=True actual=149
+[PASS] FC-04.inject_401_missing.read_verify.ok expected=True actual=True
+[PASS] FC-04.inject_403a_scope.status expected=403 actual=403
+[PASS] FC-04.inject_403a_scope.read_calls expected=0 actual=0
+[PASS] FC-04.inject_403a_scope.leak_hits expected=0 actual=0
+[PASS] FC-04.inject_403a_scope.event_count expected=0 actual=0
+[PASS] FC-04.inject_403a_scope.contract_shape_ok expected=True actual=['error']
+[PASS] FC-04.inject_403a_scope.error_code expected='FORBIDDEN' actual='FORBIDDEN'
+[PASS] FC-04.inject_403a_scope.challenge_present expected=True actual=True
+[PASS] FC-04.inject_403a_scope.sanitized_log_present expected=True actual=['ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=b3e52727-7851-4e32-9ee4-dd4e8e6d3da1 attempted_outcome=rejected attempted_reason=insufficient_scope attempted_status_code=403']
+[PASS] FC-04.inject_403a_scope.no_traceback_in_body expected=True actual=152
+[PASS] FC-04.inject_403a_scope.read_verify.ok expected=True actual=True
+[PASS] FC-04.inject_403b_notfound.status expected=403 actual=403
+[PASS] FC-04.inject_403b_notfound.read_calls expected=1 actual=1
+[PASS] FC-04.inject_403b_notfound.leak_hits expected=0 actual=0
+[PASS] FC-04.inject_403b_notfound.event_count expected=1 actual=1
+[PASS] FC-04.inject_403b_notfound.contract_shape_ok expected=True actual=['error']
+[PASS] FC-04.inject_403b_notfound.error_code expected='FORBIDDEN' actual='FORBIDDEN'
+[PASS] FC-04.inject_403b_notfound.challenge_present expected=False actual=False
+[PASS] FC-04.inject_403b_notfound.sanitized_log_present expected=True actual=['ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=ef13837f-a1f7-4a99-a94f-f87b71a848cd attempted_outcome=rejected attempted_reason=resource_not_found attempted_status_code=403']
+[PASS] FC-04.inject_403b_notfound.no_traceback_in_body expected=True actual=152
+[PASS] FC-04.inject_403b_notfound.preserved_403_contract_body expected=True actual=True
+[PASS] FC-04.inject_403b_notfound.closures_zero expected=0 actual=0
+[PASS] FC-04.inject_403b_notfound.dangling_pre_contains_1 expected=[1] actual=[1]
+[PASS] sensitive_scan.ok expected=True actual=True

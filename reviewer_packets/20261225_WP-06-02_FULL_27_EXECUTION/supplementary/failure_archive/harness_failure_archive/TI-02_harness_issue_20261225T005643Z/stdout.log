@@ -1,0 +1,12 @@
+[PASS] TI-02a.update_applied expected=None actual=None
+[PASS] TI-02a.read_verify.ok expected=False actual=False
+[PASS] TI-02a.integrity_errors_nonempty expected=True actual=True
+[PASS] TI-02a.get_event.exception expected='AuditIntegrityError' actual='AuditIntegrityError'
+[PASS] TI-02a.list_events.exception expected='AuditIntegrityError' actual='AuditIntegrityError'
+[PASS] TI-02a.leak_hits expected=0 actual=0
+[PASS] TI-02b.updates_applied expected=[None, None] actual=[None, None]
+[PASS] TI-02b.read_verify.ok expected=False actual=False
+[PASS] TI-02b.integrity_errors_nonempty expected=True actual=True
+[PASS] TI-02b.get_event.exception expected='AuditIntegrityError' actual='AuditIntegrityError'
+[PASS] TI-02b.list_events.exception expected='AuditIntegrityError' actual='AuditIntegrityError'
+[PASS] TI-02b.leak_hits expected=0 actual=0

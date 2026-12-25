@@ -1,0 +1,70 @@
+### whoami /user
+
+USER INFORMATION
+----------------
+
+User Name                     SID                                         
+============================= ============================================
+pc-20260409skmj\administrator S-1-5-21-3772067711-557893448-1110730865-500
+
+### whoami /groups
+
+GROUP INFORMATION
+-----------------
+
+Group Name                           Type             SID          Attributes                                                     
+==================================== ================ ============ ===============================================================
+Everyone                             Well-known group S-1-1-0      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\本地帐户和管理员组成员  Well-known group S-1-5-114    Mandatory group, Enabled by default, Enabled group             
+BUILTIN\Administrators               Alias            S-1-5-32-544 Mandatory group, Enabled by default, Enabled group, Group owner
+BUILTIN\Users                        Alias            S-1-5-32-545 Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\INTERACTIVE             Well-known group S-1-5-4      Mandatory group, Enabled by default, Enabled group             
+CONSOLE LOGON                        Well-known group S-1-2-1      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\Authenticated Users     Well-known group S-1-5-11     Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\This Organization       Well-known group S-1-5-15     Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\本地帐户                Well-known group S-1-5-113    Mandatory group, Enabled by default, Enabled group             
+LOCAL                                Well-known group S-1-2-0      Mandatory group, Enabled by default, Enabled group             
+NT AUTHORITY\NTLM Authentication     Well-known group S-1-5-64-10  Mandatory group, Enabled by default, Enabled group             
+Mandatory Label\High Mandatory Level Label            S-1-16-12288                                                                
+
+### icacls F:\DsBit-Validation
+F:\DsBit-Validation BUILTIN\Administrators:(OI)(CI)(F)
+                    NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+
+Successfully processed 1 files; Failed processing 0 files
+
+### icacls F:\DsBit-Validation\WP-06-02
+F:\DsBit-Validation\WP-06-02 BUILTIN\Administrators:(OI)(CI)(F)
+                             NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+
+Successfully processed 1 files; Failed processing 0 files
+
+### icacls F:\DsBit-Validation\WP-06-02\harness
+F:\DsBit-Validation\WP-06-02\harness BUILTIN\Administrators:(I)(OI)(CI)(F)
+                                     NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+
+Successfully processed 1 files; Failed processing 0 files
+
+### icacls H:\DsBit-Validation-Recovery\WP-06-02
+H:\DsBit-Validation-Recovery\WP-06-02 BUILTIN\Administrators:(I)(F)
+                                      BUILTIN\Administrators:(I)(OI)(CI)(IO)(F)
+                                      NT AUTHORITY\SYSTEM:(I)(F)
+                                      NT AUTHORITY\SYSTEM:(I)(OI)(CI)(IO)(F)
+                                      NT AUTHORITY\Authenticated Users:(I)(M)
+                                      NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                                      BUILTIN\Users:(I)(RX)
+                                      BUILTIN\Users:(I)(OI)(CI)(IO)(GR,GE)
+
+Successfully processed 1 files; Failed processing 0 files
+
+### icacls H after restriction
+H:\DsBit-Validation-Recovery\WP-06-02 BUILTIN\Administrators:(OI)(CI)(F)
+                                      NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+
+Successfully processed 1 files; Failed processing 0 files
+
+### icacls H subdirs
+H:\DsBit-Validation-Recovery\WP-06-02\baseline_snapshot BUILTIN\Administrators:(I)(OI)(CI)(F)
+                                                        NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+
+Successfully processed 1 files; Failed processing 0 files

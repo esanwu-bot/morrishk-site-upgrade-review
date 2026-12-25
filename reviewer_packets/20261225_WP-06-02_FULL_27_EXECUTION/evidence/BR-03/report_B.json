@@ -1,0 +1,41 @@
+{
+  "closure_count": 2,
+  "closure_integrity_errors": [],
+  "commit_seq": 4,
+  "conflict_count": 0,
+  "control_abort_count": 0,
+  "dangling_pre": [],
+  "event_count": 4,
+  "head_hash": "1d0945fd4a6386a57655633a95ed892f1e70028a986871beaaa1cca4f874bf6c",
+  "high_water_mark": 4,
+  "manifest_integrity_errors": [
+    "seq=1: manifest object differs from verified manifest",
+    "commit_seq=1: manifest object digest mismatch",
+    "commit_seq=1: manifest object bytes differ from log"
+  ],
+  "object_integrity_errors": [],
+  "ok": false,
+  "pre_count": 2,
+  "recovery_closure_count": 0,
+  "retention_days": 180,
+  "retention_until_records": [
+    [
+      1,
+      "2027-06-23T00:59:58.229933Z"
+    ],
+    [
+      2,
+      "2027-06-23T00:59:58.707900Z"
+    ],
+    [
+      3,
+      "2027-06-23T00:59:59.331478Z"
+    ],
+    [
+      4,
+      "2027-06-23T00:59:59.827769Z"
+    ]
+  ],
+  "sequence_gaps": [],
+  "terminal_count": 2
+}

@@ -1,0 +1,41 @@
+{
+  "acc_5_files": {
+    "file": "REGRESSION_RESULTS/ACC_5_FILES.txt",
+    "sha256": "e753bda118cda2d4cb5f50b770f1a7a71a613694bb251e3e85164ca8bafb9b0e",
+    "exit_code": 0,
+    "summary_line": "85 passed, 1 warning in 27.65s",
+    "bytes": 695,
+    "expected": "5 files all pass; FIX2 reporter number 85 passed measured in this environment",
+    "result": "85 passed, 1 warning; exit 0"
+  },
+  "full_suite": {
+    "file": "REGRESSION_RESULTS/FULL_SUITE.txt",
+    "sha256": "20a902933cfa782f3847e1b1085a13db125e26477699059ca53ab64aa6503fad",
+    "exit_code": 1,
+    "summary_line": "1 failed, 1169 passed, 21 skipped, 2 xfailed, 9 warnings in 156.24s (0:02:36)",
+    "bytes": 3983,
+    "result": "1 failed, 1169 passed, 21 skipped, 2 xfailed; exit 1",
+    "known_baseline_failure": "tests/unit/test_assembly.py::test_a1_10_pipeline_py_is_byte_identical_to_the_authorised_snapshot",
+    "new_non_baseline_failures": 0
+  },
+  "crlf_attribution_git_archive_attempt1": {
+    "file": "REGRESSION_RESULTS/CRLF_ATTRIBUTION_ARCHIVE_ATTEMPT1.txt",
+    "sha256": "b92733e4f0221df0d004ed4cbdda498432684b1c4b7a8891f54a67b1fd8544f3",
+    "exit_code": 1,
+    "summary_line": "1 failed in 7.99s",
+    "bytes": 859,
+    "note": "git archive zip expanded on this Windows host retained CRLF pipeline.py hash 86c00549..., so the single test failed identically; this is recorded as an attribution attempt, not a new failure."
+  },
+  "crlf_attribution_lf_blob": {
+    "file": "REGRESSION_RESULTS/CRLF_ATTRIBUTION_LF_BLOB.txt",
+    "sha256": "9088b61eeef057db51550a8a82fbb56a7f80172932eb307531bb35e48e178f6f",
+    "exit_code": 0,
+    "summary_line": "1 passed in 7.43s",
+    "bytes": 113,
+    "blob_sha256": "3394bb66e94c000fd726d466cb5c56ab6a0747c9bcfdfee3f44684a11d4bef0a",
+    "worktree_crlf_sha256": "86c0054969572c17f8bc19d5bd14f332053a5926c0a2300777c79ac6ab1b2fa5",
+    "result": "1 passed; exit 0",
+    "note": "LF bytes were materialized from git cat-file blob HEAD:src/icpdf/parser/pipeline.py into the export copy; test passed, attributing the only full-suite failure to Windows CRLF checkout."
+  },
+  "vg4_regression_verdict": "5 ACC files 85/85 pass; full suite has only the pre-disclosed CRLF baseline failure and no new failures; LF blob attribution passes; source worktree clean and HEAD equals fixed commit."
+}

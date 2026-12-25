@@ -1,0 +1,12 @@
+case_id,domain_gate,title,harness,result,evidence_path
+CR-01,VG-1 进程崩溃恢复,T0 提交后、事件对象写入前强制终止（残留 OPEN intent）,harness/wp06_batch1.py::CR-01; harness/wp06_worker.py,PASS,evidence/CR-01/case_result.json
+CR-02,VG-1 进程崩溃恢复,事件对象写入完成后、T1 提交前强制终止（孤儿对象与 CONTROL_ABORT 共存）,harness/wp06_batch1.py::CR-02; harness/wp06_worker.py,PASS,evidence/CR-02/case_result.json
+CR-03,VG-1 进程崩溃恢复,T1 提交后、Manifest 物化前强制终止（PENDING manifest 从事务日志恢复）,harness/wp06_batch1.py::CR-03; harness/wp06_worker.py,PASS,evidence/CR-03/case_result.json
+CR-04,VG-1 进程崩溃恢复,Manifest 对象已写入、SQLite 确认前强制终止（同哈希对象幂等确认）,harness/wp06_batch1.py::CR-04; harness/wp06_worker.py,PASS,evidence/CR-04/case_result.json
+CR-05,VG-1 进程崩溃恢复,已提交 PRE 后请求进程强杀，过期前后两阶段恢复闭合,harness/wp06_batch1.py::CR-05; harness/wp06_worker.py,PASS,evidence/CR-05/case_result.json
+CR-06,VG-1 进程崩溃恢复,崩溃恢复后的幂等重试与同键异载荷冲突（跨进程重启边界）,harness/wp06_batch1.py::CR-06; harness/wp06_worker.py,PASS,evidence/CR-06/case_result.json
+CF-01,VG-2 并发与 fencing,单机多线程并发提交与同一 PRE 闭合竞争,harness/wp06_batch1.py::CF-01; harness/wp06_worker.py,PASS,evidence/CF-01/case_result.json
+CF-02,VG-2 并发与 fencing,单机多进程共享本地 SQLite 与对象目录的跨进程并发（同 leader_id）,harness/wp06_batch1.py::CF-02; harness/wp06_worker.py,FAIL,evidence/CF-02/case_result.json
+CF-03,VG-2 并发与 fencing,不同 leader_id 租约互斥、到期接管与旧 leader fencing,harness/wp06_batch1.py::CF-03; harness/wp06_worker.py,PASS,evidence/CF-03/case_result.json
+CF-04,VG-2 并发与 fencing,同 leader_id 跨 fencing epoch 接续旧 intent 的 T1 拒绝（FIX1 防护环境级复验）,harness/wp06_batch1.py::CF-04; harness/wp06_worker.py,PASS,evidence/CF-04/case_result.json
+CF-05,VG-2 并发与 fencing,闭合竞争中的幂等重放、CONFLICT 记录与异常分支精确核验,harness/wp06_batch1.py::CF-05; harness/wp06_worker.py,PASS,evidence/CF-05/case_result.json

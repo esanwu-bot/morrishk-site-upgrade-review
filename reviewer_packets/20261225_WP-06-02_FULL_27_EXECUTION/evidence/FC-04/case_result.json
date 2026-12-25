@@ -1,0 +1,822 @@
+{
+  "assertions": [
+    {
+      "actual": 400,
+      "expected": 400,
+      "name": "FC-04.400_malformed.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.400_malformed.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.400_malformed.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-04.400_malformed.event_count",
+      "passed": true
+    },
+    {
+      "actual": [
+        "error"
+      ],
+      "expected": true,
+      "name": "FC-04.400_malformed.contract_shape_ok",
+      "passed": true
+    },
+    {
+      "actual": "INVALID_REQUEST",
+      "expected": "INVALID_REQUEST",
+      "name": "FC-04.400_malformed.error_code",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-04.400_malformed.challenge_present",
+      "passed": true
+    },
+    {
+      "actual": [
+        "TERMINAL",
+        "rejected",
+        "invalid_request",
+        400,
+        "REJECTED",
+        null,
+        null,
+        false
+      ],
+      "expected": [
+        "TERMINAL",
+        "rejected",
+        "invalid_request",
+        400,
+        "REJECTED",
+        null,
+        null,
+        false
+      ],
+      "name": "FC-04.400_malformed.event_fields",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.400_malformed.closures_zero",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-04.400_malformed.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 401,
+      "expected": 401,
+      "name": "FC-04.401_missing.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.401_missing.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.401_missing.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-04.401_missing.event_count",
+      "passed": true
+    },
+    {
+      "actual": [
+        "error"
+      ],
+      "expected": true,
+      "name": "FC-04.401_missing.contract_shape_ok",
+      "passed": true
+    },
+    {
+      "actual": "MISSING_CREDENTIALS",
+      "expected": "MISSING_CREDENTIALS",
+      "name": "FC-04.401_missing.error_code",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-04.401_missing.challenge_present",
+      "passed": true
+    },
+    {
+      "actual": [
+        "TERMINAL",
+        "rejected",
+        "missing_credentials",
+        401,
+        "REJECTED",
+        null,
+        null,
+        false
+      ],
+      "expected": [
+        "TERMINAL",
+        "rejected",
+        "missing_credentials",
+        401,
+        "REJECTED",
+        null,
+        null,
+        false
+      ],
+      "name": "FC-04.401_missing.event_fields",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.401_missing.closures_zero",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-04.401_missing.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 401,
+      "expected": 401,
+      "name": "FC-04.401_invalid.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.401_invalid.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.401_invalid.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-04.401_invalid.event_count",
+      "passed": true
+    },
+    {
+      "actual": [
+        "error"
+      ],
+      "expected": true,
+      "name": "FC-04.401_invalid.contract_shape_ok",
+      "passed": true
+    },
+    {
+      "actual": "INVALID_TOKEN",
+      "expected": "INVALID_TOKEN",
+      "name": "FC-04.401_invalid.error_code",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-04.401_invalid.challenge_present",
+      "passed": true
+    },
+    {
+      "actual": [
+        "TERMINAL",
+        "rejected",
+        "invalid_token",
+        401,
+        "REJECTED",
+        null,
+        null,
+        false
+      ],
+      "expected": [
+        "TERMINAL",
+        "rejected",
+        "invalid_token",
+        401,
+        "REJECTED",
+        null,
+        null,
+        false
+      ],
+      "name": "FC-04.401_invalid.event_fields",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.401_invalid.closures_zero",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-04.401_invalid.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-04.500_verifier_unconfigured.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.500_verifier_unconfigured.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.500_verifier_unconfigured.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-04.500_verifier_unconfigured.event_count",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.500_verifier_unconfigured.body_len",
+      "passed": true
+    },
+    {
+      "actual": [
+        "TERMINAL",
+        "server_error",
+        "verifier_not_configured",
+        500,
+        "FAILED",
+        null,
+        null,
+        false
+      ],
+      "expected": [
+        "TERMINAL",
+        "server_error",
+        "verifier_not_configured",
+        500,
+        "FAILED",
+        null,
+        null,
+        false
+      ],
+      "name": "FC-04.500_verifier_unconfigured.event_fields",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.500_verifier_unconfigured.closures_zero",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-04.500_verifier_unconfigured.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 403,
+      "expected": 403,
+      "name": "FC-04.403a_scope.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.403a_scope.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.403a_scope.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-04.403a_scope.event_count",
+      "passed": true
+    },
+    {
+      "actual": [
+        "error"
+      ],
+      "expected": true,
+      "name": "FC-04.403a_scope.contract_shape_ok",
+      "passed": true
+    },
+    {
+      "actual": "FORBIDDEN",
+      "expected": "FORBIDDEN",
+      "name": "FC-04.403a_scope.error_code",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-04.403a_scope.challenge_present",
+      "passed": true
+    },
+    {
+      "actual": [
+        "TERMINAL",
+        "rejected",
+        "insufficient_scope",
+        403,
+        "REJECTED",
+        null,
+        null,
+        true,
+        "SYNTH-WP06-FC04-NO-SCOPE"
+      ],
+      "expected": [
+        "TERMINAL",
+        "rejected",
+        "insufficient_scope",
+        403,
+        "REJECTED",
+        null,
+        null,
+        true,
+        "SYNTH-WP06-FC04-NO-SCOPE"
+      ],
+      "name": "FC-04.403a_scope.event_fields",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.403a_scope.closures_zero",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-04.403a_scope.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 403,
+      "expected": 403,
+      "name": "FC-04.403b_notfound.status",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-04.403b_notfound.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.403b_notfound.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 2,
+      "expected": 2,
+      "name": "FC-04.403b_notfound.event_count",
+      "passed": true
+    },
+    {
+      "actual": [
+        "error"
+      ],
+      "expected": true,
+      "name": "FC-04.403b_notfound.contract_shape_ok",
+      "passed": true
+    },
+    {
+      "actual": "FORBIDDEN",
+      "expected": "FORBIDDEN",
+      "name": "FC-04.403b_notfound.error_code",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "FC-04.403b_notfound.challenge_present",
+      "passed": true
+    },
+    {
+      "actual": [
+        "PRE",
+        "started",
+        "request_started",
+        0,
+        null,
+        null,
+        true,
+        "SYNTH-WP06-FC04-CALLER"
+      ],
+      "expected": [
+        "PRE",
+        "started",
+        "request_started",
+        0,
+        null,
+        null,
+        true,
+        "SYNTH-WP06-FC04-CALLER"
+      ],
+      "name": "FC-04.403b_notfound.pre_fields",
+      "passed": true
+    },
+    {
+      "actual": [
+        "TERMINAL",
+        "rejected",
+        "resource_not_found",
+        403,
+        "REJECTED",
+        "NORMAL_TERMINAL",
+        1,
+        1,
+        true
+      ],
+      "expected": [
+        "TERMINAL",
+        "rejected",
+        "resource_not_found",
+        403,
+        "REJECTED",
+        "NORMAL_TERMINAL",
+        1,
+        1,
+        true
+      ],
+      "name": "FC-04.403b_notfound.terminal_fields",
+      "passed": true
+    },
+    {
+      "actual": [
+        [
+          1,
+          2,
+          "REJECTED",
+          "NORMAL_TERMINAL",
+          "resource_not_found"
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          2,
+          "REJECTED",
+          "NORMAL_TERMINAL",
+          "resource_not_found"
+        ]
+      ],
+      "name": "FC-04.403b_notfound.closure_row",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-04.403b_notfound.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 400,
+      "expected": 400,
+      "name": "FC-04.inject_400_malformed.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.inject_400_malformed.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.inject_400_malformed.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.inject_400_malformed.event_count",
+      "passed": true
+    },
+    {
+      "actual": [
+        "error"
+      ],
+      "expected": true,
+      "name": "FC-04.inject_400_malformed.contract_shape_ok",
+      "passed": true
+    },
+    {
+      "actual": "INVALID_REQUEST",
+      "expected": "INVALID_REQUEST",
+      "name": "FC-04.inject_400_malformed.error_code",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-04.inject_400_malformed.challenge_present",
+      "passed": true
+    },
+    {
+      "actual": [
+        "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=45a44b66-7915-4504-8039-89ab36467bcd attempted_outcome=rejected attempted_reason=invalid_request attempted_status_code=400"
+      ],
+      "expected": true,
+      "name": "FC-04.inject_400_malformed.sanitized_log_present",
+      "passed": true
+    },
+    {
+      "actual": 145,
+      "expected": true,
+      "name": "FC-04.inject_400_malformed.no_traceback_in_body",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-04.inject_400_malformed.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 401,
+      "expected": 401,
+      "name": "FC-04.inject_401_missing.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.inject_401_missing.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.inject_401_missing.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.inject_401_missing.event_count",
+      "passed": true
+    },
+    {
+      "actual": [
+        "error"
+      ],
+      "expected": true,
+      "name": "FC-04.inject_401_missing.contract_shape_ok",
+      "passed": true
+    },
+    {
+      "actual": "MISSING_CREDENTIALS",
+      "expected": "MISSING_CREDENTIALS",
+      "name": "FC-04.inject_401_missing.error_code",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-04.inject_401_missing.challenge_present",
+      "passed": true
+    },
+    {
+      "actual": [
+        "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=8aac4123-2e18-48d0-9dd3-d9432c2bec50 attempted_outcome=rejected attempted_reason=missing_credentials attempted_status_code=401"
+      ],
+      "expected": true,
+      "name": "FC-04.inject_401_missing.sanitized_log_present",
+      "passed": true
+    },
+    {
+      "actual": 149,
+      "expected": true,
+      "name": "FC-04.inject_401_missing.no_traceback_in_body",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-04.inject_401_missing.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 403,
+      "expected": 403,
+      "name": "FC-04.inject_403a_scope.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.inject_403a_scope.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.inject_403a_scope.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.inject_403a_scope.event_count",
+      "passed": true
+    },
+    {
+      "actual": [
+        "error"
+      ],
+      "expected": true,
+      "name": "FC-04.inject_403a_scope.contract_shape_ok",
+      "passed": true
+    },
+    {
+      "actual": "FORBIDDEN",
+      "expected": "FORBIDDEN",
+      "name": "FC-04.inject_403a_scope.error_code",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-04.inject_403a_scope.challenge_present",
+      "passed": true
+    },
+    {
+      "actual": [
+        "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=b3e52727-7851-4e32-9ee4-dd4e8e6d3da1 attempted_outcome=rejected attempted_reason=insufficient_scope attempted_status_code=403"
+      ],
+      "expected": true,
+      "name": "FC-04.inject_403a_scope.sanitized_log_present",
+      "passed": true
+    },
+    {
+      "actual": 152,
+      "expected": true,
+      "name": "FC-04.inject_403a_scope.no_traceback_in_body",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-04.inject_403a_scope.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 403,
+      "expected": 403,
+      "name": "FC-04.inject_403b_notfound.status",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-04.inject_403b_notfound.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.inject_403b_notfound.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-04.inject_403b_notfound.event_count",
+      "passed": true
+    },
+    {
+      "actual": [
+        "error"
+      ],
+      "expected": true,
+      "name": "FC-04.inject_403b_notfound.contract_shape_ok",
+      "passed": true
+    },
+    {
+      "actual": "FORBIDDEN",
+      "expected": "FORBIDDEN",
+      "name": "FC-04.inject_403b_notfound.error_code",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "FC-04.inject_403b_notfound.challenge_present",
+      "passed": true
+    },
+    {
+      "actual": [
+        "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=ef13837f-a1f7-4a99-a94f-f87b71a848cd attempted_outcome=rejected attempted_reason=resource_not_found attempted_status_code=403"
+      ],
+      "expected": true,
+      "name": "FC-04.inject_403b_notfound.sanitized_log_present",
+      "passed": true
+    },
+    {
+      "actual": 152,
+      "expected": true,
+      "name": "FC-04.inject_403b_notfound.no_traceback_in_body",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-04.inject_403b_notfound.preserved_403_contract_body",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-04.inject_403b_notfound.closures_zero",
+      "passed": true
+    },
+    {
+      "actual": [
+        1
+      ],
+      "expected": [
+        1
+      ],
+      "name": "FC-04.inject_403b_notfound.dangling_pre_contains_1",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "FC-04",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T01:07:04Z",
+  "error": null,
+  "evidence": [
+    "commands.log",
+    "fault_injection_hooks.json",
+    "fc04_summary.json",
+    "process_registry.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt"
+  ],
+  "fault_injection_hook": [
+    "FC-04/inject_400_malformed: append_terminal fails with AuditUnavailableError canary sentinel",
+    "FC-04/inject_401_missing: append_terminal fails with AuditUnavailableError canary sentinel",
+    "FC-04/inject_403a_scope: append_terminal fails with AuditUnavailableError canary sentinel",
+    "FC-04/inject_403b_notfound: append_terminal fails with AuditUnavailableError canary sentinel"
+  ],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T01:06:54Z",
+  "status": "PASS",
+  "summary": "102/102 assertions passed",
+  "title": "非强制配对路径未配对/配对终态与契约保留响应一致性核对"
+}

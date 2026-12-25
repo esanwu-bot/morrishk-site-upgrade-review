@@ -1,0 +1,35 @@
+{
+  "csv_sha256": "6cd3e54f18191f626016b84f741cdce9c29fc53db9242986096b881bc2695a04",
+  "expected_record_keys": [
+    "closure_type",
+    "commit_seq",
+    "created_at",
+    "event_id",
+    "event_type",
+    "object_key",
+    "object_sha256",
+    "original_pre_seq",
+    "payload_hash",
+    "retention_until",
+    "seq",
+    "status",
+    "terminal_status"
+  ],
+  "logical_subcases": 14,
+  "record_keys_covered": [
+    "closure_type",
+    "commit_seq",
+    "created_at",
+    "event_id",
+    "event_type",
+    "object_key",
+    "object_sha256",
+    "original_pre_seq",
+    "payload_hash",
+    "retention_until",
+    "seq",
+    "status",
+    "terminal_status"
+  ],
+  "row_count": 14
+}

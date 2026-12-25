@@ -1,0 +1,14 @@
+{
+  "case_id": "CR-04",
+  "note": "Every worker is registered before launch/termination; only registered own worker PIDs may be terminated.",
+  "registered_workers": [
+    {
+      "command": "\"D:\\Program Files (x86)\\python\\python.exe\" F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_worker.py --mode cr04 --work-dir F:\\DsBit-Validation\\WP-06-02\\work\\CR-04 --leader-id SYNTH-WP06-CR04-LEADER --lease-seconds 30.0 --request-lease-seconds 300.0 --ready F:\\DsBit-Validation\\WP-06-02\\work\\CR-04\\cr04_ready.json",
+      "executable": "D:\\Program Files (x86)\\python\\python.exe",
+      "parent_pid": 28192,
+      "pid": 27904,
+      "purpose": "CR-04 manifest object written crash worker",
+      "started_at": "2026-12-25T00:35:18Z"
+    }
+  ]
+}

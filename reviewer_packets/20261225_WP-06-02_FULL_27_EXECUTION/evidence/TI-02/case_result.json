@@ -1,0 +1,174 @@
+{
+  "assertions": [
+    {
+      "actual": null,
+      "expected": null,
+      "name": "TI-02a.update_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-02a.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-02a.integrity_errors_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-02a.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-02a.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "TI-02a.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": [
+        null,
+        null
+      ],
+      "expected": [
+        null,
+        null
+      ],
+      "name": "TI-02b.updates_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-02b.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-02b.integrity_errors_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-02b.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-02b.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "TI-02b.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": null,
+      "expected": null,
+      "name": "TI-02c.delete_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-02c.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": [
+        2
+      ],
+      "expected": true,
+      "name": "TI-02c.sequence_gaps_contains_2",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-02c.manifest_errors_nonempty",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-02c.manifest_no_events_row_label",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-02c.get_event_returned_none_observation",
+      "passed": true
+    },
+    {
+      "actual": 5,
+      "expected": 5,
+      "name": "TI-02c.list_events_remaining_count_observation",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "TI-02c.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "TI-02",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T00:58:21Z",
+  "error": null,
+  "evidence": [
+    "TI-02_SUMMARY.json",
+    "commands.log",
+    "fault_injection_hooks.json",
+    "process_registry.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt",
+    "ti02a_leak_scan.json",
+    "ti02a_probe.json",
+    "ti02a_tamper.json",
+    "ti02b_leak_scan.json",
+    "ti02b_probe.json",
+    "ti02b_tamper.json",
+    "ti02c_delete.json",
+    "ti02c_leak_scan.json",
+    "ti02c_probe.json",
+    "ti02c_state_after_delete.json",
+    "ti02c_state_before_delete.json"
+  ],
+  "fault_injection_hook": [],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T00:58:16Z",
+  "status": "PASS",
+  "summary": "21/21 assertions passed",
+  "title": "SQLite event_json / payload_hash 篡改与整行删除"
+}

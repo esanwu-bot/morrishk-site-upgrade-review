@@ -1,0 +1,20 @@
+{
+  "event_json_len_after": 621,
+  "event_json_len_before": 617,
+  "event_json_sha_after": "4feb43dadb42e7421e3abe6d759beb0abb045d0c77acde84039500f86e129c11",
+  "event_json_sha_before": "9949d6c3ce769b373978d79a87ca7ca00d3b86760a2e62ba178c599345ca2457",
+  "marker_length": 19,
+  "marker_sha256": "182ee876a05ff60f3d5b2125ec4fe6b7bdbaf9c2948e52cf7a2f8f7d32abcfbe",
+  "object_unchanged": true,
+  "sql_operation": "UPDATE events SET event_json = ? WHERE seq = 1 (parameterized)",
+  "sql_result": {
+    "error": null,
+    "params": [
+      "{\"caller_client_id\":\"synth-caller-ti\",\"client_ip\":\"127.0.0.1\",\"correlation_id\":\"SYNTH-WP06-TI-corr1\",\"created_at\":\"2026-",
+      "1"
+    ],
+    "params_present": 2,
+    "rowcount": 1,
+    "sql": "UPDATE events SET event_json = ? WHERE seq = ?"
+  }
+}

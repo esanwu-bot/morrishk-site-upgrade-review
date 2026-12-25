@@ -1,0 +1,20 @@
+[
+  {
+    "call": "append_pre",
+    "message": "this ACC instance does not hold the current leader lease",
+    "outcome": "exception",
+    "type": "NotLeaderError"
+  },
+  {
+    "call": "append_terminal",
+    "message": "this ACC instance does not hold the current leader lease",
+    "outcome": "exception",
+    "type": "NotLeaderError"
+  },
+  {
+    "call": "acquire_leadership",
+    "message": "ACC leader lease is held by another leader until 1798159299.2036984",
+    "outcome": "exception",
+    "type": "NotLeaderError"
+  }
+]

@@ -1,0 +1,166 @@
+{
+  "acc_state": [
+    {
+      "commit_seq": 7,
+      "fencing_token": 1,
+      "head_hash": "d4eba403795bdf508e2db37ddab4e9b594d259d30d603198163d0f09e124caae",
+      "high_water_mark": 7,
+      "leader_id": "SYNTH-WP06-BR01-SOURCE",
+      "lease_expires_at": 1798159956.6834288,
+      "open_intent_id": null,
+      "singleton": 1
+    }
+  ],
+  "closures": [
+    {
+      "closure_type": "NORMAL_TERMINAL",
+      "effective_event_seq": 2,
+      "original_pre_seq": 1,
+      "reason": "read_succeeded",
+      "terminal_status": "SUCCESS"
+    },
+    {
+      "closure_type": "NORMAL_TERMINAL",
+      "effective_event_seq": 4,
+      "original_pre_seq": 3,
+      "reason": "synthetic_business_rejected",
+      "terminal_status": "REJECTED"
+    },
+    {
+      "closure_type": "RECOVERY_CLOSURE",
+      "effective_event_seq": 7,
+      "original_pre_seq": 6,
+      "reason": "pre_lease_expired",
+      "terminal_status": "INTERRUPTED"
+    }
+  ],
+  "events": [
+    {
+      "commit_seq": 1,
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-BR01-pre1",
+      "object_key": "events/00000000000000000001-3cbf4586-c234-4ae1-8f97-925e6a4881e1.json",
+      "object_sha256": "692498a2501346ddaded08653724a2e15eff5c53913e04595a3b056856817245",
+      "seq": 1,
+      "status": "COMMITTED"
+    },
+    {
+      "commit_seq": 2,
+      "event_type": "TERMINAL",
+      "idempotency_key": "SYNTH-WP06-BR01-term1",
+      "object_key": "events/00000000000000000002-8b33ee14-9f45-4d7a-9972-236d6be6bf38.json",
+      "object_sha256": "efcb907206689d865cc5f3a35de35f7b4495f82a702270fe376fa244ce29a1a8",
+      "seq": 2,
+      "status": "COMMITTED"
+    },
+    {
+      "commit_seq": 3,
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-BR01-pre2",
+      "object_key": "events/00000000000000000003-e7f760b2-6639-49d8-b49b-1eab4f8b2723.json",
+      "object_sha256": "f33a87512e9d1f1eb1ba958cc9d9df7610ea78fc30f18e4d07bc8205fcf41893",
+      "seq": 3,
+      "status": "COMMITTED"
+    },
+    {
+      "commit_seq": 4,
+      "event_type": "TERMINAL",
+      "idempotency_key": "SYNTH-WP06-BR01-term2",
+      "object_key": "events/00000000000000000004-696e0020-7467-4f0a-8f0d-da709303b83b.json",
+      "object_sha256": "64b3f746221defe40c26abd4fd683db7820eee48085f298ada1ab92b0e0064d7",
+      "seq": 4,
+      "status": "COMMITTED"
+    },
+    {
+      "commit_seq": 5,
+      "event_type": "TERMINAL",
+      "idempotency_key": "SYNTH-WP06-BR01-unpaired-term",
+      "object_key": "events/00000000000000000005-8f89e509-7481-44da-8d55-3db6aa04fe3d.json",
+      "object_sha256": "74a2dad3cc722fba26feb943f95fa6d6f481eaf46989d933bdaae3e4be92e18b",
+      "seq": 5,
+      "status": "COMMITTED"
+    },
+    {
+      "commit_seq": 6,
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-BR01-recovery-pre",
+      "object_key": "events/00000000000000000006-0df1baf6-eb86-4150-8f3d-f09e86964441.json",
+      "object_sha256": "747e8ea68c0fcd7005258aad3e877f68d2931b8a944fa165b6e35d2ade46b81f",
+      "seq": 6,
+      "status": "COMMITTED"
+    },
+    {
+      "commit_seq": 7,
+      "event_type": "RECOVERY_CLOSURE",
+      "idempotency_key": "SYNTH-WP06-BR01-recovery-closure",
+      "object_key": "closures/00000000000000000007-7e1bd99a-3a51-40bd-add9-d669e2cfb099.json",
+      "object_sha256": "3d6610e98e2c2093bcf9549aae5c00406bd47e7647461d1c7558adf35101c989",
+      "seq": 7,
+      "status": "COMMITTED"
+    }
+  ],
+  "integrity_check": [
+    {
+      "integrity_check": "ok"
+    }
+  ],
+  "open_intent": [],
+  "pending_manifest": [
+    {
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:52:26.279153Z",
+      "manifest_sha256": "51d281e1758931a899eec7cfa2727a230d5826448d5f1ed6337583d5ccd1e061",
+      "object_key": "commits/00000000000000000001.json",
+      "state": "VERIFIED",
+      "verified_at": "2026-12-25T00:52:26.279153Z"
+    },
+    {
+      "commit_seq": 2,
+      "created_at": "2026-12-25T00:52:26.279153Z",
+      "manifest_sha256": "7d1bab8a3a33cce1b58cfe5a3a1245a711154bf2eab041a595f96b3b3a363501",
+      "object_key": "commits/00000000000000000002.json",
+      "state": "VERIFIED",
+      "verified_at": "2026-12-25T00:52:26.279153Z"
+    },
+    {
+      "commit_seq": 3,
+      "created_at": "2026-12-25T00:52:26.279153Z",
+      "manifest_sha256": "9bb1213121c11b634cdfca7662380125bf29ed0e01a556bdf14df963ebce8bf5",
+      "object_key": "commits/00000000000000000003.json",
+      "state": "VERIFIED",
+      "verified_at": "2026-12-25T00:52:26.279153Z"
+    },
+    {
+      "commit_seq": 4,
+      "created_at": "2026-12-25T00:52:26.279153Z",
+      "manifest_sha256": "ce708864668a79704718645290fa331dc58efacb39c482a1bafe29fa514cc63d",
+      "object_key": "commits/00000000000000000004.json",
+      "state": "VERIFIED",
+      "verified_at": "2026-12-25T00:52:26.279153Z"
+    },
+    {
+      "commit_seq": 5,
+      "created_at": "2026-12-25T00:52:26.279153Z",
+      "manifest_sha256": "475e76ff8947a1f0df2f3691bbd9048097a89be381afa4a179af1aad49dc4189",
+      "object_key": "commits/00000000000000000005.json",
+      "state": "VERIFIED",
+      "verified_at": "2026-12-25T00:52:26.279153Z"
+    },
+    {
+      "commit_seq": 6,
+      "created_at": "2026-12-25T00:52:26.279153Z",
+      "manifest_sha256": "d48fb8c5786b57abe325ddb0c90119a1d1bce512cf52bce1d637403e8c2ced6b",
+      "object_key": "commits/00000000000000000006.json",
+      "state": "VERIFIED",
+      "verified_at": "2026-12-25T00:52:26.279153Z"
+    },
+    {
+      "commit_seq": 7,
+      "created_at": "2026-12-25T00:52:26.279153Z",
+      "manifest_sha256": "d4eba403795bdf508e2db37ddab4e9b594d259d30d603198163d0f09e124caae",
+      "object_key": "commits/00000000000000000007.json",
+      "state": "VERIFIED",
+      "verified_at": "2026-12-25T00:52:26.279153Z"
+    }
+  ]
+}

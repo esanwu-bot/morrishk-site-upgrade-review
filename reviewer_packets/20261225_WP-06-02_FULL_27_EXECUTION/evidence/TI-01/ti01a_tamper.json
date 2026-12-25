@@ -1,0 +1,11 @@
+{
+  "after_len": 620,
+  "after_sha256": "654114cea61efd572c75c3d40202b357993fe4035a78ffc302e0d9dbcb588e02",
+  "before_len": 616,
+  "before_sha256": "9f5f4c2c66878909ebecb149b6eb176cd13f137bc615c24d9055a907af6a6c52",
+  "marker_length": 19,
+  "marker_sha256": "a94b7b902efaca211dce15f43f5223d543f952a9b6fae65e985ff2df6e0e5ce6",
+  "object_key": "events/00000000000000000001-f13f313c-a87b-4aac-be9c-9da529bc7892.json",
+  "path": "F:/DsBit-Validation/WP-06-02/work/TI-01/ti01a/objects/events/00000000000000000001-f13f313c-a87b-4aac-be9c-9da529bc7892.json",
+  "seq": 1
+}

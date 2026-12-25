@@ -1,0 +1,59 @@
+{
+  "acc_state": [
+    {
+      "commit_seq": 1,
+      "fencing_token": 1,
+      "head_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "high_water_mark": 1,
+      "leader_id": "SYNTH-WP06-CR03-LEADER",
+      "lease_expires_at": 1798158924.48115,
+      "open_intent_id": "88b0b420-5181-4e49-adfd-d24ce39aa327",
+      "singleton": 1
+    }
+  ],
+  "closures": [],
+  "events": [
+    {
+      "commit_seq": 1,
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-CR03-pre",
+      "object_key": "events/00000000000000000001-2ddd29ad-19dc-4451-860c-9171f00ba6dd.json",
+      "object_sha256": "fb607fed6c3624db8263f0bbefe9af2f07e0187905fcb1d17090ce665ad22e56",
+      "seq": 1,
+      "status": "COMMITTED"
+    }
+  ],
+  "integrity_check": [
+    {
+      "integrity_check": "ok"
+    }
+  ],
+  "open_intent": [
+    {
+      "content_hash": "659bc6c7280925615005eb655b2771de269a867033cde14bd93db6c1bfb4f45d",
+      "created_at": "2026-12-25T00:34:54.481150Z",
+      "event_id": "2ddd29ad-19dc-4451-860c-9171f00ba6dd",
+      "event_type": "PRE",
+      "fencing_token": 1,
+      "idempotency_key": "SYNTH-WP06-CR03-pre",
+      "intent_id": "88b0b420-5181-4e49-adfd-d24ce39aa327",
+      "object_key": "events/00000000000000000001-2ddd29ad-19dc-4451-860c-9171f00ba6dd.json",
+      "object_sha256": "fb607fed6c3624db8263f0bbefe9af2f07e0187905fcb1d17090ce665ad22e56",
+      "payload_json": "{\"caller_client_id\":\"synth-caller-cr03\",\"client_ip\":\"127.0.0.1\",\"correlation_id\":\"SYNTH-WP06-CR03-corr\",\"created_at\":\"2026-12-25T00:34:54.481150Z\",\"event_id\":\"2ddd29ad-19dc-4451-860c-9171f00ba6dd\",\"event_type\":\"PRE\",\"lease_expires_at\":1798159194.48115,\"object_key\":\"events/00000000000000000001-2ddd29ad-19dc-4451-860c-9171f00ba6dd.json\",\"operation\":\"product.read\",\"outcome\":\"started\",\"reason\":\"request_started\",\"request_lease_seconds\":300.0,\"request_parameter_names\":[\"document_id\"],\"retention_days\":180,\"retention_until\":\"2027-06-23T00:34:54.481150Z\",\"seq\":1,\"status_code\":0,\"timestamp\":\"2026-12-25T00:34:54.481150Z\"}",
+      "retention_until": "2027-06-23T00:34:54.481150Z",
+      "seq": 1,
+      "slot": 1,
+      "state": "COMMITTED_MANIFEST_PENDING"
+    }
+  ],
+  "pending_manifest": [
+    {
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:34:54.481150Z",
+      "manifest_sha256": "712b2f92bc5dab8d7d720b84ad947878c406b8786688f1736aa15a3773c09ede",
+      "object_key": "commits/00000000000000000001.json",
+      "state": "PENDING",
+      "verified_at": null
+    }
+  ]
+}

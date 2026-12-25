@@ -1,0 +1,7 @@
+{
+  "case_id": "FC-02",
+  "hooks": [
+    "FC-02/unavailable: terminal write failure injected"
+  ],
+  "product_files_modified": false
+}

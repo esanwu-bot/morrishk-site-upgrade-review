@@ -1,0 +1,436 @@
+{
+  "assertions": [
+    {
+      "actual": 200,
+      "expected": 200,
+      "name": "FC-03.baseline.status",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-03.baseline.read_calls",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-03.baseline.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 2,
+      "expected": 2,
+      "name": "FC-03.baseline.events",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-03.baseline.closures",
+      "passed": true
+    },
+    {
+      "actual": [
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500
+      ],
+      "expected": [
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500,
+        500
+      ],
+      "name": "FC-03.unavailable.statuses_all_500",
+      "passed": true
+    },
+    {
+      "actual": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "FC-03.unavailable.body_lens_all_zero",
+      "passed": true
+    },
+    {
+      "actual": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "name": "FC-03.unavailable.leak_hits_all_zero",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-03.unavailable.read_calls_delta",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-03.unavailable.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-03.maintenance.recover_pending_empty",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-03.maintenance.recover_stale_pres_empty",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-03.maintenance.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "FC-03.maintenance.sequence_gaps",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "FC-03.maintenance.dangling_pre",
+      "passed": true
+    },
+    {
+      "actual": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "expected": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "name": "FC-03.after.statuses",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-03.after.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 12,
+      "expected": 12,
+      "name": "FC-03.after.events",
+      "passed": true
+    },
+    {
+      "actual": 6,
+      "expected": 6,
+      "name": "FC-03.after.closures",
+      "passed": true
+    },
+    {
+      "actual": 6,
+      "expected": 6,
+      "name": "FC-03.after.read_calls",
+      "passed": true
+    },
+    {
+      "actual": [
+        {
+          "correlation_id": "3183c083-0b62-482f-878f-1cf7aacf9636",
+          "outcome": "success",
+          "pre_correlation_id": "3183c083-0b62-482f-878f-1cf7aacf9636",
+          "pre_seq": 3,
+          "request": 1,
+          "status_code": 200,
+          "terminal_correlation_id": "3183c083-0b62-482f-878f-1cf7aacf9636",
+          "terminal_seq": 4
+        },
+        {
+          "correlation_id": "623f676f-d7b7-47e9-8951-4c053f2a0af6",
+          "outcome": "success",
+          "pre_correlation_id": "623f676f-d7b7-47e9-8951-4c053f2a0af6",
+          "pre_seq": 5,
+          "request": 2,
+          "status_code": 200,
+          "terminal_correlation_id": "623f676f-d7b7-47e9-8951-4c053f2a0af6",
+          "terminal_seq": 6
+        },
+        {
+          "correlation_id": "1d184a82-94ad-4467-869c-72e76f50945e",
+          "outcome": "success",
+          "pre_correlation_id": "1d184a82-94ad-4467-869c-72e76f50945e",
+          "pre_seq": 7,
+          "request": 3,
+          "status_code": 200,
+          "terminal_correlation_id": "1d184a82-94ad-4467-869c-72e76f50945e",
+          "terminal_seq": 8
+        },
+        {
+          "correlation_id": "64cb2de4-e384-4dcc-b5f5-eab2ba94447e",
+          "outcome": "success",
+          "pre_correlation_id": "64cb2de4-e384-4dcc-b5f5-eab2ba94447e",
+          "pre_seq": 9,
+          "request": 4,
+          "status_code": 200,
+          "terminal_correlation_id": "64cb2de4-e384-4dcc-b5f5-eab2ba94447e",
+          "terminal_seq": 10
+        },
+        {
+          "correlation_id": "4e4d5c80-32d2-4941-a4f8-850aea66ad89",
+          "outcome": "success",
+          "pre_correlation_id": "4e4d5c80-32d2-4941-a4f8-850aea66ad89",
+          "pre_seq": 11,
+          "request": 5,
+          "status_code": 200,
+          "terminal_correlation_id": "4e4d5c80-32d2-4941-a4f8-850aea66ad89",
+          "terminal_seq": 12
+        }
+      ],
+      "expected": true,
+      "name": "FC-03.after.association_complete",
+      "passed": true
+    },
+    {
+      "actual": [
+        [
+          3,
+          4,
+          "SUCCESS",
+          "NORMAL_TERMINAL",
+          "read_succeeded"
+        ],
+        [
+          5,
+          6,
+          "SUCCESS",
+          "NORMAL_TERMINAL",
+          "read_succeeded"
+        ],
+        [
+          7,
+          8,
+          "SUCCESS",
+          "NORMAL_TERMINAL",
+          "read_succeeded"
+        ],
+        [
+          9,
+          10,
+          "SUCCESS",
+          "NORMAL_TERMINAL",
+          "read_succeeded"
+        ],
+        [
+          11,
+          12,
+          "SUCCESS",
+          "NORMAL_TERMINAL",
+          "read_succeeded"
+        ]
+      ],
+      "expected": [
+        [
+          3,
+          4,
+          "SUCCESS",
+          "NORMAL_TERMINAL",
+          "read_succeeded"
+        ],
+        [
+          5,
+          6,
+          "SUCCESS",
+          "NORMAL_TERMINAL",
+          "read_succeeded"
+        ],
+        [
+          7,
+          8,
+          "SUCCESS",
+          "NORMAL_TERMINAL",
+          "read_succeeded"
+        ],
+        [
+          9,
+          10,
+          "SUCCESS",
+          "NORMAL_TERMINAL",
+          "read_succeeded"
+        ],
+        [
+          11,
+          12,
+          "SUCCESS",
+          "NORMAL_TERMINAL",
+          "read_succeeded"
+        ]
+      ],
+      "name": "FC-03.after.new_pair_closures",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "FC-03.legacy_jsonl_not_written",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "FC-03",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T01:06:47Z",
+  "error": null,
+  "evidence": [
+    "commands.log",
+    "fault_injection_hooks.json",
+    "fc03_summary.json",
+    "process_registry.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt"
+  ],
+  "fault_injection_hook": [
+    "FC-03: append_pre persistently raises AuditUnavailableError with canary sentinel for 20 requests"
+  ],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T01:06:40Z",
+  "status": "PASS",
+  "summary": "24/24 assertions passed",
+  "title": "审计存储持续不可用期间不降级执行，维护恢复后业务闭环恢复"
+}

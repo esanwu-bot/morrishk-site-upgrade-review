@@ -1,0 +1,15 @@
+[
+  {
+    "commit_seq": 6,
+    "created_at": "2026-12-25T00:53:33.237342Z",
+    "event_id": "591f554f-86f6-4647-acd0-6d0ce5b996f3",
+    "event_type": "RECOVERY_CLOSURE",
+    "idempotency_key": "recovery:5:lease_expired",
+    "object_key": "closures/00000000000000000006-591f554f-86f6-4647-acd0-6d0ce5b996f3.json",
+    "object_sha256": "685dff3b1c470e96940e5058c03537835f063df402e84c4b7c2db09a47f2bbe4",
+    "payload_hash": "a7dcdce4d329568a97c96025f8bd7ac6ea56d0579e75c38d8f0b6a7c4a39d10c",
+    "retention_until": "2027-06-23T00:53:33.237342Z",
+    "reused": false,
+    "seq": 6
+  }
+]

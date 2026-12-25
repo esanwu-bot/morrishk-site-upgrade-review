@@ -1,0 +1,28 @@
+case_id,title,gate,evidence_dir,status,executed,notes
+CR-01,T0 提交后、事件对象写入前强制终止（残留 `OPEN` intent）,VG-1 process crash recovery,evidence\CR-01,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+CR-02,事件对象写入完成后、T1 提交前强制终止（孤儿对象与 `CONTROL_ABORT` 共存）,VG-1 process crash recovery,evidence\CR-02,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+CR-03,T1 提交后、Manifest 物化前强制终止（`PENDING` manifest 从事务日志恢复）,VG-1 process crash recovery,evidence\CR-03,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+CR-04,Manifest 对象已写入、SQLite 确认前强制终止（同哈希对象幂等确认）,VG-1 process crash recovery,evidence\CR-04,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+CR-05,已提交 `PRE` 后请求进程强杀，过期前后两阶段恢复闭合（绝不伪造 `SUCCESS`/`REJECTED`）,VG-1 process crash recovery,evidence\CR-05,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+CR-06,崩溃恢复后的幂等重试与同键异载荷冲突（跨进程重启边界）,VG-1 process crash recovery,evidence\CR-06,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+CF-01,单机多线程并发提交与同一 PRE 闭合竞争,VG-2 concurrency/fencing,evidence\CF-01,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+CF-02,单机多进程共享本地 SQLite 与对象目录的跨进程并发（同 `leader_id`）,VG-2 concurrency/fencing,evidence\CF-02,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+CF-03,不同 `leader_id` 租约互斥、到期接管与旧 leader fencing,VG-2 concurrency/fencing,evidence\CF-03,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+CF-04,同 `leader_id` 跨 fencing epoch 接续旧 intent 的 T1 拒绝（FIX1 防护的环境级复验）,VG-2 concurrency/fencing,evidence\CF-04,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+CF-05,闭合竞争中的幂等重放、`CONFLICT` 记录与异常分支精确核验,VG-2 concurrency/fencing,evidence\CF-05,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+BR-01,静止点成对一致性备份、哈希清单核对与恢复后持续写入,VG-3 backup/recovery,evidence\BR-01,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+BR-02,含未闭合 `PRE`（租约未到期）备份的如实恢复与后续到期闭合,VG-3 backup/recovery,evidence\BR-02,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+BR-03,跨时间点错配恢复（DB 与对象目录非同一时点配对）检测与拒绝读取,VG-3 backup/recovery,evidence\BR-03,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+BR-04,恢复后的 write-once 不可覆盖语义与保留元数据只读性,VG-3 backup/recovery,evidence\BR-04,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+TI-01,不可变对象文件篡改（事件对象改写、事件对象删除、Manifest 对象改写）,VG-3 tamper detection,evidence\TI-01,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+TI-02,SQLite `event_json`、`payload_hash` 篡改与整行删除,VG-3 tamper detection,evidence\TI-02,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+TI-03,`_record` 元数据列单列篡改参数化矩阵与键白名单核验,VG-3 tamper detection,evidence\TI-03,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+TI-04,`closures` 表与 `pending_manifest` 事务日志（`manifest_body`）篡改,VG-3 tamper detection,evidence\TI-04,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+TI-05,`acc_state` 链头与计数器篡改（`head_hash`、`high_water_mark`）,VG-3 tamper detection,evidence\TI-05,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+TI-06,篡改失败输出脱敏与 `CANARY_SECRET_` 零泄露横切验证,VG-3 tamper detection,evidence\TI-06,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+FC-01,L1/L2 通过后 PRE 写入失败矩阵（空体 500、零仓库读取、不降级 JSONL）,VG-4 fail-closed/regression,evidence\FC-01,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+FC-02,仓库成功读取后 TERMINAL 写失败（不返回 200、不泄露产品数据、遗留 PRE 可恢复闭合）,VG-4 fail-closed/regression,evidence\FC-02,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+FC-03,审计存储持续不可用期间不降级执行，维护恢复后业务闭环恢复,VG-4 fail-closed/regression,evidence\FC-03,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+FC-04,非强制配对路径的未配对/配对终态与契约保留响应一致性核对,VG-4 fail-closed/regression,evidence\FC-04,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+FC-05,历史审计完整性受损下的读取阻断与在线新写入行为测量,VG-4 fail-closed/regression,evidence\FC-05,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS
+FC-06,仓库内部异常与输出边界失败的配对失败终态及脱敏保护,VG-4 fail-closed/regression,evidence\FC-06,NOT_RUN,FALSE,VG-0 skeleton only; execution requires separate Owner confirmation after VG-0 PASS

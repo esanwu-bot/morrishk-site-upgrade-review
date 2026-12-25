@@ -1,0 +1,53 @@
+{
+  "closure_count": 3,
+  "closure_integrity_errors": [],
+  "commit_seq": 6,
+  "conflict_count": 0,
+  "control_abort_count": 0,
+  "dangling_pre": [],
+  "event_count": 6,
+  "head_hash": "313c6899e25d6409adbfa64c168bb4b9d90ad5c093a776d87dc3158c26427b4f",
+  "high_water_mark": 6,
+  "manifest_integrity_errors": [
+    "seq=5: manifest object read failed (FileNotFoundError)",
+    "seq=6: manifest object read failed (FileNotFoundError)",
+    "commit_seq=5: manifest object missing",
+    "commit_seq=6: manifest object missing"
+  ],
+  "object_integrity_errors": [
+    "seq=5: object missing (events/00000000000000000005-b2659e77-9913-45fb-908d-7a0969fd5c2e.json)",
+    "seq=6: object missing (events/00000000000000000006-2b7d713f-ebbb-4d58-8d0b-de07a8a29842.json)"
+  ],
+  "ok": false,
+  "pre_count": 3,
+  "recovery_closure_count": 0,
+  "retention_days": 180,
+  "retention_until_records": [
+    [
+      1,
+      "2027-06-23T00:51:02.119946Z"
+    ],
+    [
+      2,
+      "2027-06-23T00:51:02.628419Z"
+    ],
+    [
+      3,
+      "2027-06-23T00:51:03.035735Z"
+    ],
+    [
+      4,
+      "2027-06-23T00:51:03.444789Z"
+    ],
+    [
+      5,
+      "2027-06-23T00:51:04.194408Z"
+    ],
+    [
+      6,
+      "2027-06-23T00:51:04.851435Z"
+    ]
+  ],
+  "sequence_gaps": [],
+  "terminal_count": 3
+}

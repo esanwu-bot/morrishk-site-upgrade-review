@@ -1,0 +1,72 @@
+{
+  "get_event": {
+    "1": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: object SHA-256 mismatch (events/00000000000000000001-0662f505-a6af-4fd5-ad5d-4ddefa6948fd.json); seq=1: object_sha256 differs from manifest",
+      "returned": false
+    }
+  },
+  "is_lower_hex": true,
+  "length": 64,
+  "list_events": {
+    "exception": "AuditIntegrityError",
+    "message": "event integrity verification failed: seq=1: object SHA-256 mismatch (events/00000000000000000001-0662f505-a6af-4fd5-ad5d-4ddefa6948fd.json); seq=1: object_sha256 differs from manifest",
+    "returned": false
+  },
+  "object_file_sha_before": "9664ac240522bbe7f30746eab5a186cd8e96304cb01483edb1a5d02a2f013100",
+  "object_sha_error_entries": [
+    "seq=1: object SHA-256 mismatch (events/00000000000000000001-0662f505-a6af-4fd5-ad5d-4ddefa6948fd.json)"
+  ],
+  "objects_unchanged": true,
+  "original_sha": "9664ac240522bbe7f30746eab5a186cd8e96304cb01483edb1a5d02a2f013100",
+  "report": {
+    "closure_count": 3,
+    "closure_integrity_errors": [],
+    "commit_seq": 6,
+    "conflict_count": 0,
+    "control_abort_count": 0,
+    "dangling_pre": [],
+    "event_count": 6,
+    "head_hash": "eb2b4166f3de80f2e95c9c8097403048c36228ed8523194bbf93bfb31ab4fbb7",
+    "high_water_mark": 6,
+    "manifest_integrity_errors": [
+      "seq=1: object_sha256 differs from manifest"
+    ],
+    "object_integrity_errors": [
+      "seq=1: object SHA-256 mismatch (events/00000000000000000001-0662f505-a6af-4fd5-ad5d-4ddefa6948fd.json)"
+    ],
+    "ok": false,
+    "pre_count": 3,
+    "recovery_closure_count": 0,
+    "retention_days": 180,
+    "retention_until_records": [
+      [
+        1,
+        "2027-06-23T00:56:12.197863Z"
+      ],
+      [
+        2,
+        "2027-06-23T00:56:12.659856Z"
+      ],
+      [
+        3,
+        "2027-06-23T00:56:13.083301Z"
+      ],
+      [
+        4,
+        "2027-06-23T00:56:13.468343Z"
+      ],
+      [
+        5,
+        "2027-06-23T00:56:13.907680Z"
+      ],
+      [
+        6,
+        "2027-06-23T00:56:14.558335Z"
+      ]
+    ],
+    "sequence_gaps": [],
+    "terminal_count": 3
+  },
+  "target_sha": "2000000000000000000000000000000000000000000000000000000000000000"
+}

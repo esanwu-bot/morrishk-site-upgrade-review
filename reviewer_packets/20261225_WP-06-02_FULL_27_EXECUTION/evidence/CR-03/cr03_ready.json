@@ -1,0 +1,5 @@
+{
+  "commit_seq": 1,
+  "hook": "coordinator._materialize_and_confirm entry",
+  "mode": "cr03"
+}

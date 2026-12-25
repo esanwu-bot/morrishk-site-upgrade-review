@@ -1,0 +1,29 @@
+{
+  "closure_count": 1,
+  "closure_integrity_errors": [],
+  "commit_seq": 2,
+  "conflict_count": 0,
+  "control_abort_count": 0,
+  "dangling_pre": [],
+  "event_count": 2,
+  "head_hash": "e4176a600ebc06f1aa6245b56b30c7c32587c9427d2abd35293ab4995c865d7a",
+  "high_water_mark": 2,
+  "manifest_integrity_errors": [],
+  "object_integrity_errors": [],
+  "ok": true,
+  "pre_count": 1,
+  "recovery_closure_count": 0,
+  "retention_days": 180,
+  "retention_until_records": [
+    [
+      1,
+      "2027-06-23T00:34:04.630757Z"
+    ],
+    [
+      2,
+      "2027-06-23T00:34:05.214731Z"
+    ]
+  ],
+  "sequence_gaps": [],
+  "terminal_count": 1
+}

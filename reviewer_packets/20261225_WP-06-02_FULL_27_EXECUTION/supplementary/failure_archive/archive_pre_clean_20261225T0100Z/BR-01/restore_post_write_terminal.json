@@ -1,0 +1,13 @@
+{
+  "commit_seq": 9,
+  "created_at": "2026-12-25T00:52:47.279153Z",
+  "event_id": "55796c64-dc8d-407c-a450-3b4c88b82e5b",
+  "event_type": "TERMINAL",
+  "idempotency_key": "SYNTH-WP06-BR01-restore-post-term",
+  "object_key": "events/00000000000000000009-55796c64-dc8d-407c-a450-3b4c88b82e5b.json",
+  "object_sha256": "1d824983f4517148307eefb19e6150daf67b883a05c549450503a56e2316f7de",
+  "payload_hash": "eba88273fddab483192a6b48a617ed78a91ebe9ca3b3b21285db973f5d9fc5a1",
+  "retention_until": "2027-06-23T00:52:47.279153Z",
+  "reused": false,
+  "seq": 9
+}

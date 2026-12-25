@@ -1,0 +1,8 @@
+{
+  "case_id": "FC-06",
+  "hooks": [
+    "FC-06/repo_internal_error: repository raises RuntimeError with canary sentinel",
+    "FC-06/output_boundary_failure: repository returns schema-invalid dict"
+  ],
+  "product_files_modified": false
+}

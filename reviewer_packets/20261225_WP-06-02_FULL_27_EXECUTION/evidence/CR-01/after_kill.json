@@ -1,0 +1,89 @@
+{
+  "acc_state": [
+    {
+      "commit_seq": 2,
+      "fencing_token": 1,
+      "head_hash": "e4176a600ebc06f1aa6245b56b30c7c32587c9427d2abd35293ab4995c865d7a",
+      "high_water_mark": 2,
+      "leader_id": "SYNTH-WP06-CR01-LEADER",
+      "lease_expires_at": 1798158876.28381,
+      "open_intent_id": "060f6932-aadc-4f2c-967c-bb1bb8e6adaa",
+      "singleton": 1
+    }
+  ],
+  "closures": [
+    {
+      "closure_type": "NORMAL_TERMINAL",
+      "effective_event_seq": 2,
+      "original_pre_seq": 1,
+      "reason": "read_succeeded",
+      "terminal_status": "SUCCESS"
+    }
+  ],
+  "events": [
+    {
+      "commit_seq": 1,
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-CR01-base-pre",
+      "object_key": "events/00000000000000000001-2f674ee8-7ff0-4692-8c00-98e9f6e859e0.json",
+      "object_sha256": "a83eb47c8c2637bf717c38f4fb48ba366d341827e2e3bad2f4c961801dbc2176",
+      "seq": 1,
+      "status": "COMMITTED"
+    },
+    {
+      "commit_seq": 2,
+      "event_type": "TERMINAL",
+      "idempotency_key": "SYNTH-WP06-CR01-base-term",
+      "object_key": "events/00000000000000000002-d9c4540d-45d3-4943-992b-ec230910eef0.json",
+      "object_sha256": "977b70d0cbb321af8d2f9f7af4c7013b67e2e319ea3d0113c000341335fb9a3f",
+      "seq": 2,
+      "status": "COMMITTED"
+    }
+  ],
+  "integrity_check": [
+    {
+      "integrity_check": "ok"
+    }
+  ],
+  "open_intent": [
+    {
+      "content_hash": "50faa420c588a6b7e181d6469a74a515248abbb7a0e9b1a1c08dcea6433959df",
+      "created_at": "2026-12-25T00:34:06.283810Z",
+      "event_id": "635af473-8361-4ac2-a6e9-52b1b25dfe24",
+      "event_type": "PRE",
+      "fencing_token": 1,
+      "idempotency_key": "SYNTH-WP06-CR01-pre",
+      "intent_id": "060f6932-aadc-4f2c-967c-bb1bb8e6adaa",
+      "object_key": "events/00000000000000000003-635af473-8361-4ac2-a6e9-52b1b25dfe24.json",
+      "object_sha256": "429393f5571bebfef72c3edac11218a1d875e2f511befb3b21d89e8f888c29f7",
+      "payload_json": "{\"caller_client_id\":\"synth-caller-cr01\",\"client_ip\":\"127.0.0.1\",\"correlation_id\":\"SYNTH-WP06-CR01-corr\",\"created_at\":\"2026-12-25T00:34:06.283810Z\",\"event_id\":\"635af473-8361-4ac2-a6e9-52b1b25dfe24\",\"event_type\":\"PRE\",\"lease_expires_at\":1798159146.28381,\"object_key\":\"events/00000000000000000003-635af473-8361-4ac2-a6e9-52b1b25dfe24.json\",\"operation\":\"product.read\",\"outcome\":\"started\",\"reason\":\"request_started\",\"request_lease_seconds\":300.0,\"request_parameter_names\":[\"document_id\"],\"retention_days\":180,\"retention_until\":\"2027-06-23T00:34:06.283810Z\",\"seq\":3,\"status_code\":0,\"timestamp\":\"2026-12-25T00:34:06.283810Z\"}",
+      "retention_until": "2027-06-23T00:34:06.283810Z",
+      "seq": 3,
+      "slot": 1,
+      "state": "OPEN"
+    }
+  ],
+  "pending_manifest": [
+    {
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:34:04.630757Z",
+      "manifest_sha256": "63efff661cacbafd6f47069c6b7aee791f4c6f524ba1e74d6d134486a9b5902a",
+      "object_key": "commits/00000000000000000001.json",
+      "state": "VERIFIED",
+      "verified_at": "2026-12-25T00:34:04.630757Z"
+    },
+    {
+      "commit_seq": 2,
+      "created_at": "2026-12-25T00:34:05.214731Z",
+      "manifest_sha256": "e4176a600ebc06f1aa6245b56b30c7c32587c9427d2abd35293ab4995c865d7a",
+      "object_key": "commits/00000000000000000002.json",
+      "state": "VERIFIED",
+      "verified_at": "2026-12-25T00:34:05.214731Z"
+    }
+  ],
+  "ready": {
+    "hook": "events/ before put",
+    "mode": "cr01",
+    "object_key": "events/00000000000000000003-635af473-8361-4ac2-a6e9-52b1b25dfe24.json"
+  }
+}

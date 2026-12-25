@@ -1,0 +1,13 @@
+{
+  "commit_seq": 4,
+  "created_at": "2026-12-25T00:35:19.447484Z",
+  "event_id": "3ad13d6d-c754-4964-b431-7fd8b11c2a0e",
+  "event_type": "TERMINAL",
+  "idempotency_key": "SYNTH-WP06-CR04-term",
+  "object_key": "events/00000000000000000004-3ad13d6d-c754-4964-b431-7fd8b11c2a0e.json",
+  "object_sha256": "b2737ebb6232a2828ecdd5a2de3f341929c7508cab0dafd5e6e18070bf80aca2",
+  "payload_hash": "88dfb45ecf7c18600a084cfbe7135740c3d56ece278403769432c8bb74a058dd",
+  "retention_until": "2027-06-23T00:35:19.447484Z",
+  "reused": false,
+  "seq": 4
+}

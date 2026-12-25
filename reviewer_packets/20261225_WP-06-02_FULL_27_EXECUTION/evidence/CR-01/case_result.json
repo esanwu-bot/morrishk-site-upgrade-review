@@ -1,0 +1,197 @@
+{
+  "assertions": [
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "baseline.seq.pre",
+      "passed": true
+    },
+    {
+      "actual": 2,
+      "expected": 2,
+      "name": "baseline.seq.terminal",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "kill.taskkill.returncode",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "open_intent.count",
+      "passed": true
+    },
+    {
+      "actual": "OPEN",
+      "expected": "OPEN",
+      "name": "open_intent.state",
+      "passed": true
+    },
+    {
+      "actual": 3,
+      "expected": 3,
+      "name": "open_intent.seq",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "acc_state.open_intent_id.nonempty",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "events.seq3.absent",
+      "passed": true
+    },
+    {
+      "actual": "ok",
+      "expected": "ok",
+      "name": "sqlite.integrity_check",
+      "passed": true
+    },
+    {
+      "actual": "RecoveryRequiredError",
+      "expected": "RecoveryRequiredError",
+      "name": "new_commit.blocked_exception",
+      "passed": true
+    },
+    {
+      "actual": 2,
+      "expected": 2,
+      "name": "events.unchanged_after_block",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "recover_pending.count",
+      "passed": true
+    },
+    {
+      "actual": "CONTROL_ABORT",
+      "expected": "CONTROL_ABORT",
+      "name": "recover_pending.event_type",
+      "passed": true
+    },
+    {
+      "actual": 3,
+      "expected": 3,
+      "name": "recover_pending.seq",
+      "passed": true
+    },
+    {
+      "actual": "recovered_open_intent",
+      "expected": "recovered_open_intent",
+      "name": "control_abort.reason",
+      "passed": true
+    },
+    {
+      "actual": "COMMITTED_ABORTED",
+      "expected": "COMMITTED_ABORTED",
+      "name": "control_abort.status",
+      "passed": true
+    },
+    {
+      "actual": 4,
+      "expected": 4,
+      "name": "post_recovery.pre.seq",
+      "passed": true
+    },
+    {
+      "actual": 5,
+      "expected": 5,
+      "name": "post_recovery.terminal.seq",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "report.ok",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "report.sequence_gaps",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "report.control_abort_count",
+      "passed": true
+    },
+    {
+      "actual": 5,
+      "expected": 5,
+      "name": "report.high_water_mark",
+      "passed": true
+    },
+    {
+      "actual": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "name": "events.seq.unique",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "CR-01",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T00:34:09Z",
+  "error": null,
+  "evidence": [
+    "after_blocked_attempt.json",
+    "after_kill.json",
+    "blocked_exception.json",
+    "commands.log",
+    "control_abort_event.json",
+    "cr01_ready.json",
+    "fault_injection_hooks.json",
+    "process_registry.json",
+    "recover_pending_result.json",
+    "report_after.json",
+    "report_before.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt",
+    "worker_cr01.stderr.log",
+    "worker_cr01.stdout.log",
+    "worker_cr01_termination.json"
+  ],
+  "fault_injection_hook": [
+    "runtime wrapper: object_store.put_if_absent for events/ emits READY and spins before real write"
+  ],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T00:34:03Z",
+  "status": "PASS",
+  "summary": "24/24 assertions passed",
+  "title": "T0 提交后、事件对象写入前强制终止（残留 `OPEN` intent）"
+}

@@ -1,0 +1,187 @@
+{
+  "assertions": [
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "after_t0_done.open_intent.count",
+      "passed": true
+    },
+    {
+      "actual": "OPEN",
+      "expected": "OPEN",
+      "name": "after_t0_done.open_intent.state",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "after_t0_done.events.empty",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "worker_pid.registered",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "takeover.token_greater_than_F1",
+      "passed": true
+    },
+    {
+      "actual": 2,
+      "expected": 2,
+      "name": "takeover.token_is_F1_plus_one",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "takeover.open_intent_still_F1",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "worker.exit_code",
+      "passed": true
+    },
+    {
+      "actual": "exception",
+      "expected": "exception",
+      "name": "T1.worker.outcome",
+      "passed": true
+    },
+    {
+      "actual": "NotLeaderError",
+      "expected": "NotLeaderError",
+      "name": "T1.worker.exc_type",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "T1.worker.exc_message_contains_fencing_epoch",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "after_T1.events.empty",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "after_T1.open_intent_remains_OPEN",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "after_T1.pending_manifest.empty",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "recover_pending.count",
+      "passed": true
+    },
+    {
+      "actual": "CONTROL_ABORT",
+      "expected": "CONTROL_ABORT",
+      "name": "recover_pending.event_type",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "control_abort.seq",
+      "passed": true
+    },
+    {
+      "actual": "recovered_open_intent",
+      "expected": "recovered_open_intent",
+      "name": "control_abort.reason",
+      "passed": true
+    },
+    {
+      "actual": [
+        2,
+        3
+      ],
+      "expected": [
+        2,
+        3
+      ],
+      "name": "post_recovery.seq",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "report.ok",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "report.sequence_gaps",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "report.dangling_pre",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "CF-04",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T00:40:43Z",
+  "error": null,
+  "evidence": [
+    "after_t0_done.json",
+    "after_takeover_before_release.json",
+    "after_worker_T1_failure.json",
+    "cf04_t0_done.json",
+    "cf04_worker_result.json",
+    "cf04_worker_result_copy.json",
+    "commands.log",
+    "control_abort_event.json",
+    "fault_injection_hooks.json",
+    "fencing_epochs.json",
+    "process_registry.json",
+    "recover_pending_result.json",
+    "report_after.json",
+    "report_before.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt",
+    "worker_cf04.stderr.log",
+    "worker_cf04.stdout.log"
+  ],
+  "fault_injection_hook": [
+    "runtime wrapper: object_store.put_if_absent writes real event object after T0, emits T0_DONE, waits for release; same leader takeover bumps fencing epoch before T1"
+  ],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T00:40:35Z",
+  "status": "PASS",
+  "summary": "23/23 assertions passed",
+  "title": "同 `leader_id` 跨 fencing epoch 接续旧 intent 的 T1 拒绝（FIX1 防护的环境级复验）"
+}

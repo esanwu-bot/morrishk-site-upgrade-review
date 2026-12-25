@@ -1,0 +1,9 @@
+{
+  "gate_allow": false,
+  "gate_result": "BLOCKED",
+  "get_event_exception": "AuditIntegrityError",
+  "get_event_message": "event integrity verification failed: seq=5: object missing (events/00000000000000000005-654897d7-3f20-45e7-822a-73e99c1b198c.json); seq=5: manifest object read failed (FileNotFoundError)",
+  "get_event_seq": 5,
+  "list_events_exception": "AuditIntegrityError",
+  "list_events_message": "event integrity verification failed: seq=5: object missing (events/00000000000000000005-654897d7-3f20-45e7-822a-73e99c1b198c.json); seq=5: manifest object read failed (FileNotFoundError)"
+}

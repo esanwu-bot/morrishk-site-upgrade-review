@@ -1,0 +1,85 @@
+{
+  "before_row": null,
+  "get_event_k_new": {
+    "exception": "AuditIntegrityError",
+    "message": "event integrity verification failed: seq=10001: event metadata column mismatch; seq=10001: manifest record not unique for seq",
+    "returned": false
+  },
+  "get_event_k_observation": {
+    "is_none": true,
+    "returned": true,
+    "value": null
+  },
+  "hard_pass": true,
+  "list_events": {
+    "exception": "AuditIntegrityError",
+    "message": "event integrity verification failed: seq=10001: event metadata column mismatch; seq=10001: manifest record not unique for seq",
+    "returned": false
+  },
+  "report": {
+    "closure_count": 3,
+    "closure_integrity_errors": [
+      "closure pre_seq=1: PRE event missing"
+    ],
+    "commit_seq": 6,
+    "conflict_count": 0,
+    "control_abort_count": 0,
+    "dangling_pre": [
+      10001
+    ],
+    "event_count": 6,
+    "head_hash": "f83d39063dcfbb3d24df0410d32ace575612d57390a66f54f908d52e2de48e63",
+    "high_water_mark": 6,
+    "manifest_integrity_errors": [
+      "seq=10001: manifest record not unique for seq",
+      "seq=1: manifest record has no events row"
+    ],
+    "object_integrity_errors": [
+      "seq=10001: event metadata column mismatch"
+    ],
+    "ok": false,
+    "pre_count": 3,
+    "recovery_closure_count": 0,
+    "retention_days": 180,
+    "retention_until_records": [
+      [
+        2,
+        "2027-06-23T00:58:22.693385Z"
+      ],
+      [
+        3,
+        "2027-06-23T00:58:23.357227Z"
+      ],
+      [
+        4,
+        "2027-06-23T00:58:24.016773Z"
+      ],
+      [
+        5,
+        "2027-06-23T00:58:24.428340Z"
+      ],
+      [
+        6,
+        "2027-06-23T00:58:24.809286Z"
+      ],
+      [
+        10001,
+        "2027-06-23T00:58:22.302723Z"
+      ]
+    ],
+    "sequence_gaps": [
+      1
+    ],
+    "terminal_count": 3
+  },
+  "update": {
+    "error": null,
+    "params": [
+      "10001",
+      "1"
+    ],
+    "params_present": 2,
+    "rowcount": 1,
+    "sql": "UPDATE events SET seq = ? WHERE seq = ?"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "case_id": "FC-01",
+  "hooks": [
+    "FC-01a: object store rejects events/ put_if_absent with OSError sentinel; control/ allowed",
+    "FC-01b: all object writes (events/ and control/) fail with OSError sentinel",
+    "FC-01c: second leader acquires lease; first coordinator loses leadership (NotLeaderError)",
+    "FC-01d: pre-seed residual OPEN intent (all object puts failed once); subsequent commits blocked",
+    "FC-01e: append_pre wrapper raises AuditIntegrityError with canary sentinel",
+    "FC-01e: append_pre wrapper raises AuditUnavailableError with canary sentinel",
+    "FC-01f: SQLite _connect raises sqlite3.OperationalError with canary sentinel"
+  ],
+  "product_files_modified": false
+}

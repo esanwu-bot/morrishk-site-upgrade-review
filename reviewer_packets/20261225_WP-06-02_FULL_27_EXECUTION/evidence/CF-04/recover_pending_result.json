@@ -1,0 +1,15 @@
+[
+  {
+    "commit_seq": 1,
+    "created_at": "2026-12-25T00:40:41.891277Z",
+    "event_id": "7185fca1-1f79-463a-8fcc-a8b14b84b656",
+    "event_type": "CONTROL_ABORT",
+    "idempotency_key": "control_abort:dc158f90-dc1a-40d4-88df-8adc6e26b3de",
+    "object_key": "control/00000000000000000001-7185fca1-1f79-463a-8fcc-a8b14b84b656.json",
+    "object_sha256": "b74b10e43a5be3881d23195c4e7b71efeff44ccb0cf4b5b409efbd0e7b2f73d0",
+    "payload_hash": "73394a0b495798f497c656d2e3249e6ab520ec5a3340fcbda9840c2d26e2975e",
+    "retention_until": "2027-06-23T00:40:41.891277Z",
+    "reused": false,
+    "seq": 1
+  }
+]

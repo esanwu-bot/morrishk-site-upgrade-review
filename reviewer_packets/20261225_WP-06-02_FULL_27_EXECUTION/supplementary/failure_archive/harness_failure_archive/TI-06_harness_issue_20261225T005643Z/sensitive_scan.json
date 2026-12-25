@@ -1,0 +1,10 @@
+{
+  "canary_hits": 1,
+  "ok": false,
+  "scanned_db_event_rows": 0,
+  "scanned_evidence_files": 8,
+  "scanned_object_files": 0,
+  "scanned_runtime_log_lines": 27,
+  "scope": "case work directory objects, SQLite events.event_json, case evidence reports/logs/exceptions, and captured stdout/stderr",
+  "token_hits": 0
+}

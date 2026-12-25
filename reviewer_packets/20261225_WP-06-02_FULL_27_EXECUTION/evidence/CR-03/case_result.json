@@ -1,0 +1,177 @@
+{
+  "assertions": [
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "kill.taskkill.returncode",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "pending_manifest.count",
+      "passed": true
+    },
+    {
+      "actual": "PENDING",
+      "expected": "PENDING",
+      "name": "pending_manifest.state",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "pending_manifest.commit_seq",
+      "passed": true
+    },
+    {
+      "actual": "COMMITTED_MANIFEST_PENDING",
+      "expected": "COMMITTED_MANIFEST_PENDING",
+      "name": "open_intent.state",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "events.seq1.exists",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "manifest.object.absent_after_kill",
+      "passed": true
+    },
+    {
+      "actual": "RecoveryRequiredError",
+      "expected": "RecoveryRequiredError",
+      "name": "new_commit.blocked_exception",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "recover_pending.count",
+      "passed": true
+    },
+    {
+      "actual": "VERIFIED",
+      "expected": "VERIFIED",
+      "name": "pending_manifest.state.after_recovery",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "manifest.object.exists_after_recovery",
+      "passed": true
+    },
+    {
+      "actual": "712b2f92bc5dab8d7d720b84ad947878c406b8786688f1736aa15a3773c09ede",
+      "expected": "712b2f92bc5dab8d7d720b84ad947878c406b8786688f1736aa15a3773c09ede",
+      "name": "manifest.bytes_match_db_body",
+      "passed": true
+    },
+    {
+      "actual": "b'{\"commit_seq\":1,\"created_at\":\"2026-12-25T00:34:54.481150Z\",\"high_water_mark\":1,\"prev_commit_hash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"records\":[{\"event_id\":\"2ddd29ad-19dc-4451-860c-9171f00ba6dd\",\"event_type\":\"PRE\",\"object_key\":\"events/00000000000000000001-2ddd29ad-19dc-4451-860c-9171f00ba6dd.json\",\"object_sha256\":\"fb607fed6c3624db8263f0bbefe9af2f07e0187905fcb1d17090ce665ad22e56\",\"seq\":1,\"status\":\"COMMITTED\"}]}'",
+      "expected": "b'{\"commit_seq\":1,\"created_at\":\"2026-12-25T00:34:54.481150Z\",\"high_water_mark\":1,\"prev_commit_hash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"records\":[{\"event_id\":\"2ddd29ad-19dc-4451-860c-9171f00ba6dd\",\"event_type\":\"PRE\",\"object_key\":\"events/00000000000000000001-2ddd29ad-19dc-4451-860c-9171f00ba6dd.json\",\"object_sha256\":\"fb607fed6c3624db8263f0bbefe9af2f07e0187905fcb1d17090ce665ad22e56\",\"seq\":1,\"status\":\"COMMITTED\"}]}'",
+      "name": "manifest.bytes_equal_db_body",
+      "passed": true
+    },
+    {
+      "actual": [
+        1
+      ],
+      "expected": [
+        1
+      ],
+      "name": "phase1.dangling_pre",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "phase1.ok",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "phase1.object_integrity_errors",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "phase1.manifest_integrity_errors",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "phase1.closure_integrity_errors",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "phase2.report.ok",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "phase2.dangling_pre",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "phase2.sequence_gaps",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "CR-03",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T00:34:55Z",
+  "error": null,
+  "evidence": [
+    "after_kill.json",
+    "after_recover_pending.json",
+    "commands.log",
+    "cr03_ready.json",
+    "fault_injection_hooks.json",
+    "process_registry.json",
+    "recover_pending_result.json",
+    "report_after.json",
+    "report_before.json",
+    "report_phase1_after_recover_pending.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt",
+    "terminal_result.json",
+    "worker_cr03.stderr.log",
+    "worker_cr03.stdout.log",
+    "worker_cr03_termination.json"
+  ],
+  "fault_injection_hook": [
+    "runtime wrapper: coordinator._materialize_and_confirm blocks at entry after T1 committed, before manifest materialization"
+  ],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T00:34:53Z",
+  "status": "PASS",
+  "summary": "22/22 assertions passed",
+  "title": "T1 提交后、Manifest 物化前强制终止（`PENDING` manifest 从事务日志恢复）"
+}

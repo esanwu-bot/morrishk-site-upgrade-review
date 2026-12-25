@@ -1,0 +1,13 @@
+{
+  "commit_seq": 3,
+  "created_at": "2026-12-25T00:40:39.203698Z",
+  "event_id": "95608c6e-ffa7-455e-a936-39be7be24c44",
+  "event_type": "PRE",
+  "idempotency_key": "SYNTH-WP06-CF03-L2-pre",
+  "object_key": "events/00000000000000000003-95608c6e-ffa7-455e-a936-39be7be24c44.json",
+  "object_sha256": "f4fc43d3d13d9728649923fffbe1345ef82f726c080c16367570117b87ba48c1",
+  "payload_hash": "9bc5be2806fa4810f8dd5319056d5bf82461fd7c8678932ad3cb2f5a5bb8d7f9",
+  "retention_until": "2027-06-23T00:40:39.203698Z",
+  "reused": false,
+  "seq": 3
+}

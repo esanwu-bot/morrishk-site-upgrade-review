@@ -1,0 +1,115 @@
+{
+  "assertions": [
+    {
+      "actual": null,
+      "expected": null,
+      "name": "TI-02a.update_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-02a.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-02a.integrity_errors_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-02a.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-02a.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "TI-02a.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": [
+        null,
+        null
+      ],
+      "expected": [
+        null,
+        null
+      ],
+      "name": "TI-02b.updates_applied",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-02b.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-02b.integrity_errors_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-02b.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-02b.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "TI-02b.leak_hits",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "TI-02",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T00:56:11Z",
+  "error": "Traceback (most recent call last):\n  File \"F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_ti.py\", line 1050, in main\n    fn(rec)\n    ~~^^^^^\n  File \"F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_ti.py\", line 397, in run_ti02\n    \"events_count_before\": before_c[\"events_count\"],\n                           ~~~~~~~~^^^^^^^^^^^^^^^^\nKeyError: 'events_count'\n",
+  "evidence": [
+    "commands.log",
+    "fault_injection_hooks.json",
+    "process_registry.json",
+    "report_after.json",
+    "report_before.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt",
+    "ti02a_leak_scan.json",
+    "ti02a_probe.json",
+    "ti02a_tamper.json",
+    "ti02b_leak_scan.json",
+    "ti02b_probe.json",
+    "ti02b_tamper.json",
+    "ti02c_state_after_delete.json",
+    "ti02c_state_before_delete.json"
+  ],
+  "fault_injection_hook": [],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T00:56:06Z",
+  "status": "FAIL",
+  "summary": "12/12 assertions passed",
+  "title": "SQLite event_json / payload_hash 篡改与整行删除"
+}

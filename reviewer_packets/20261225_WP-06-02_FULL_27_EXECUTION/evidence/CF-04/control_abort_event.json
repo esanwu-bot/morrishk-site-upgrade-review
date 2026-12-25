@@ -1,0 +1,30 @@
+{
+  "_record": {
+    "closure_type": null,
+    "commit_seq": 1,
+    "created_at": "2026-12-25T00:40:41.891277Z",
+    "event_id": "7185fca1-1f79-463a-8fcc-a8b14b84b656",
+    "event_type": "CONTROL_ABORT",
+    "object_key": "control/00000000000000000001-7185fca1-1f79-463a-8fcc-a8b14b84b656.json",
+    "object_sha256": "b74b10e43a5be3881d23195c4e7b71efeff44ccb0cf4b5b409efbd0e7b2f73d0",
+    "original_pre_seq": null,
+    "payload_hash": "73394a0b495798f497c656d2e3249e6ab520ec5a3340fcbda9840c2d26e2975e",
+    "retention_until": "2027-06-23T00:40:41.891277Z",
+    "seq": 1,
+    "status": "COMMITTED_ABORTED",
+    "terminal_status": null
+  },
+  "created_at": "2026-12-25T00:40:41.891277Z",
+  "event_id": "7185fca1-1f79-463a-8fcc-a8b14b84b656",
+  "event_type": "CONTROL_ABORT",
+  "object_key": "control/00000000000000000001-7185fca1-1f79-463a-8fcc-a8b14b84b656.json",
+  "original_event_id": "e2e0f113-3553-409d-b27f-d2fe950bcac0",
+  "original_event_type": "PRE",
+  "original_intent_id": "dc158f90-dc1a-40d4-88df-8adc6e26b3de",
+  "original_object_key": "events/00000000000000000001-e2e0f113-3553-409d-b27f-d2fe950bcac0.json",
+  "reason": "recovered_open_intent",
+  "retention_days": 180,
+  "retention_until": "2027-06-23T00:40:41.891277Z",
+  "seq": 1,
+  "timestamp": "2026-12-25T00:40:41.891277Z"
+}

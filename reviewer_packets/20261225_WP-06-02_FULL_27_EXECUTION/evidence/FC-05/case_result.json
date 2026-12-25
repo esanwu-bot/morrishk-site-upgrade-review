@@ -1,0 +1,230 @@
+{
+  "assertions": [
+    {
+      "actual": [
+        200,
+        200,
+        200
+      ],
+      "expected": [
+        200,
+        200,
+        200
+      ],
+      "name": "FC-05.base.statuses",
+      "passed": true
+    },
+    {
+      "actual": 3,
+      "expected": 3,
+      "name": "FC-05.base.read_calls",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-05.base.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": 6,
+      "expected": 6,
+      "name": "FC-05.base.events",
+      "passed": true
+    },
+    {
+      "actual": 3,
+      "expected": 3,
+      "name": "FC-05.base.closures",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "FC-05.event_json_tamper.read_verify.before.ok",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-05.event_json_tamper.integrity_errors_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "FC-05.event_json_tamper.get_event_1.first.raises",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "FC-05.event_json_tamper.get_event_1.second.raises",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-05.event_json_tamper.get_event_1.exception_text_consistent",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "FC-05.event_json_tamper.list_events.first.raises",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-05.event_json_tamper.canary_leak_hits",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "FC-05.event_json_tamper.read_verify.after.ok",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-05.event_json_tamper.integrity_errors_after_nonempty",
+      "passed": true
+    },
+    {
+      "actual": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: event_json differs from immutable object; seq=1: payload_hash mismatch",
+        "returned": false
+      },
+      "expected": true,
+      "name": "FC-05.event_json_tamper.post_tamper.get_event_1_still_raises",
+      "passed": true
+    },
+    {
+      "actual": 200,
+      "expected": 200,
+      "name": "FC-05.event_json_tamper.observed_status_is_200_or_500",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-05.event_json_tamper.tamper_storage_canary_present",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "FC-05.object_deleted.read_verify.before.ok",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-05.object_deleted.integrity_errors_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "FC-05.object_deleted.get_event_1.first.raises",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "FC-05.object_deleted.get_event_1.second.raises",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-05.object_deleted.get_event_1.exception_text_consistent",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "FC-05.object_deleted.list_events.first.raises",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-05.object_deleted.canary_leak_hits",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "FC-05.object_deleted.read_verify.after.ok",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "FC-05.object_deleted.integrity_errors_after_nonempty",
+      "passed": true
+    },
+    {
+      "actual": {
+        "exception": "AuditIntegrityError",
+        "message": "event integrity verification failed: seq=1: object missing (events/00000000000000000001-0ba0050e-1aa3-4ea4-9839-958a04bdbfcb.json)",
+        "returned": false
+      },
+      "expected": true,
+      "name": "FC-05.object_deleted.post_tamper.get_event_1_still_raises",
+      "passed": true
+    },
+    {
+      "actual": 200,
+      "expected": 200,
+      "name": "FC-05.object_deleted.observed_status_is_200_or_500",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "FC-05.object_deleted.file_deleted",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "FC-05",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T01:07:17Z",
+  "error": null,
+  "evidence": [
+    "commands.log",
+    "fault_injection_hooks.json",
+    "fc05_event_json_tamper_conclusion.json",
+    "fc05_object_deleted_conclusion.json",
+    "fc05_summary.json",
+    "process_registry.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt"
+  ],
+  "fault_injection_hook": [
+    "FC-05/event_json_tamper: post-write history tamper on seq 1 (isolated clone)",
+    "FC-05/object_deleted: post-write history tamper on seq 1 (isolated clone)"
+  ],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T01:07:11Z",
+  "status": "PASS",
+  "summary": "30/30 assertions passed",
+  "title": "历史审计完整性受损下的读取阻断与在线新写入行为测量"
+}

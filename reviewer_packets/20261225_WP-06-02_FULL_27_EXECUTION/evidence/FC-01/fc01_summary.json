@@ -1,0 +1,1089 @@
+{
+  "legacy_jsonl": {
+    "env_var_during_run": "ICPDF_PRODUCT_READ_AUDIT_LOG",
+    "exists": false,
+    "note": "create_app(audit_store=...) does not create or use JsonLineAuditSink; env path was never created.",
+    "path": "F:\\DsBit-Validation\\WP-06-02\\work\\FC-01\\legacy_jsonl_must_not_be_written.jsonl",
+    "size": 0
+  },
+  "legacy_jsonl_path": "F:\\DsBit-Validation\\WP-06-02\\work\\FC-01\\legacy_jsonl_must_not_be_written.jsonl",
+  "subcases": {
+    "FC-01a": {
+      "event_reasons": [
+        "object_write_failed:OSError",
+        "object_write_failed:OSError",
+        "object_write_failed:OSError",
+        "object_write_failed:OSError",
+        "object_write_failed:OSError"
+      ],
+      "events_after": [
+        {
+          "closure_type": null,
+          "commit_seq": 1,
+          "event_type": "CONTROL_ABORT",
+          "original_pre_seq": null,
+          "seq": 1,
+          "status": "COMMITTED_ABORTED",
+          "terminal_status": null
+        },
+        {
+          "closure_type": null,
+          "commit_seq": 2,
+          "event_type": "CONTROL_ABORT",
+          "original_pre_seq": null,
+          "seq": 2,
+          "status": "COMMITTED_ABORTED",
+          "terminal_status": null
+        },
+        {
+          "closure_type": null,
+          "commit_seq": 3,
+          "event_type": "CONTROL_ABORT",
+          "original_pre_seq": null,
+          "seq": 3,
+          "status": "COMMITTED_ABORTED",
+          "terminal_status": null
+        },
+        {
+          "closure_type": null,
+          "commit_seq": 4,
+          "event_type": "CONTROL_ABORT",
+          "original_pre_seq": null,
+          "seq": 4,
+          "status": "COMMITTED_ABORTED",
+          "terminal_status": null
+        },
+        {
+          "closure_type": null,
+          "commit_seq": 5,
+          "event_type": "CONTROL_ABORT",
+          "original_pre_seq": null,
+          "seq": 5,
+          "status": "COMMITTED_ABORTED",
+          "terminal_status": null
+        }
+      ],
+      "fault_hook": "FC-01a: object store rejects events/ put_if_absent with OSError sentinel; control/ allowed",
+      "marker_meta": {
+        "marker_length": 22,
+        "marker_sha256": "de68ad7da90d20d001303355c26381bc6c55bcc963d991821cc14149d2283f60"
+      },
+      "read_verify": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 5,
+        "conflict_count": 0,
+        "control_abort_count": 5,
+        "dangling_pre": [],
+        "event_count": 5,
+        "head_hash": "ab3d57c8cb485327629de7f86f23273b84df06ac73a3bc4b6f8f90e71a7ee868",
+        "high_water_mark": 5,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 0,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:05:50.062867Z"
+          ],
+          [
+            2,
+            "2027-06-23T01:05:50.715444Z"
+          ],
+          [
+            3,
+            "2027-06-23T01:05:51.115492Z"
+          ],
+          [
+            4,
+            "2027-06-23T01:05:51.556986Z"
+          ],
+          [
+            5,
+            "2027-06-23T01:05:51.981217Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "responses": [
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=e73d9e23-7714-4af8-8cac-43c1ac04d8be attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=66339b31-9e13-4054-bf6f-b0970547e914 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=739e7c2b-2c0a-4ba1-a249-fcefff3970b7 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=aa4f6140-285f-42d9-b879-b8aca0c6fb62 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=460cfaec-845a-4535-979e-b97a5ad3c8df attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        }
+      ]
+    },
+    "FC-01b": {
+      "events_after_cleanup": [
+        {
+          "closure_type": null,
+          "commit_seq": 1,
+          "event_type": "CONTROL_ABORT",
+          "original_pre_seq": null,
+          "seq": 1,
+          "status": "COMMITTED_ABORTED",
+          "terminal_status": null
+        }
+      ],
+      "events_before_cleanup": [],
+      "fault_hook": "FC-01b: all object writes (events/ and control/) fail with OSError sentinel",
+      "marker_meta": {
+        "marker_length": 26,
+        "marker_sha256": "648ca858957d65c6453d523400a1fa32af0fa1e45ca50fccb610f82f0e96c313"
+      },
+      "open_intent_before_cleanup": [
+        {
+          "event_type": "PRE",
+          "seq": 1,
+          "slot": 1,
+          "state": "OPEN"
+        }
+      ],
+      "read_verify": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 1,
+        "conflict_count": 0,
+        "control_abort_count": 1,
+        "dangling_pre": [],
+        "event_count": 1,
+        "head_hash": "202f052b9dea331aed5a027c5b2ec1cf05f1f0877de587c490b0f450bfd09b84",
+        "high_water_mark": 1,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 0,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:05:53.564676Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "recover_pending": [
+        {
+          "commit_seq": 1,
+          "created_at": "2026-12-25T01:05:53.564676Z",
+          "event_id": "4271c119-9188-4e01-b07a-f5762256a23f",
+          "event_type": "CONTROL_ABORT",
+          "idempotency_key": "control_abort:61124ed6-332c-4436-8c6c-7cd15986a951",
+          "object_key": "control/00000000000000000001-4271c119-9188-4e01-b07a-f5762256a23f.json",
+          "object_sha256": "6563264818da2e4fb27c8fc70202789b8f2406a2be81de465ad1654ba557424e",
+          "payload_hash": "f4128ab0d88cfb8c915da6012e7fb2ce5023a2e9ed4d6724330de007ed66ff0e",
+          "retention_until": "2027-06-23T01:05:53.564676Z",
+          "reused": false,
+          "seq": 1
+        }
+      ],
+      "responses": [
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=5baf10b2-e3ef-422b-8c98-a1f3ee6fe0cf attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=d66f2e14-eb20-49dd-8047-90cded06b87b attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=0ddc286b-601d-4ac6-9a1d-d0af181810f9 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=b1f8b320-64d5-4c0e-be70-917e07548ce5 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=8732aa0c-e590-4219-80c4-3b3f1ef81907 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        }
+      ]
+    },
+    "FC-01c": {
+      "events": [],
+      "fault_hook": "FC-01c: second leader acquires lease; first coordinator loses leadership (NotLeaderError)",
+      "read_verify": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 0,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 0,
+        "head_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "high_water_mark": 0,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 0,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "responses": [
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=5bb9f813-d415-4489-a83b-b958544b65a9 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=ae702cfd-a28d-4e29-b553-abf901fe705d attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=52bc3079-7fa6-4997-9750-567fff5ca633 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=33f7ffcf-f1e4-45bf-bb13-40e15804de10 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=d3eaebd3-ccd5-4644-a9bc-9c7c569c280a attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        }
+      ],
+      "second_leader_fencing_token": 2
+    },
+    "FC-01d": {
+      "events_after_cleanup": [
+        {
+          "closure_type": null,
+          "commit_seq": 1,
+          "event_type": "CONTROL_ABORT",
+          "original_pre_seq": null,
+          "seq": 1,
+          "status": "COMMITTED_ABORTED",
+          "terminal_status": null
+        }
+      ],
+      "fault_hook": "FC-01d: pre-seed residual OPEN intent (all object puts failed once); subsequent commits blocked",
+      "open_intent_before": [
+        {
+          "event_type": "PRE",
+          "seq": 1,
+          "slot": 1,
+          "state": "OPEN"
+        }
+      ],
+      "read_verify_after": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 1,
+        "conflict_count": 0,
+        "control_abort_count": 1,
+        "dangling_pre": [],
+        "event_count": 1,
+        "head_hash": "ff80c182dc7db9b344788238a91c744e341e2bdeabb58f4e84e590129505749c",
+        "high_water_mark": 1,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 0,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:05:55.617969Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "read_verify_before_cleanup": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 0,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 0,
+        "head_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "high_water_mark": 0,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 0,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "recover_pending": [
+        {
+          "commit_seq": 1,
+          "created_at": "2026-12-25T01:05:55.617969Z",
+          "event_id": "7041f88e-9b38-4437-9c33-a37ac7e9f1fb",
+          "event_type": "CONTROL_ABORT",
+          "idempotency_key": "control_abort:37dcd0bc-2ae2-45fc-8ef6-bb11dfe0d9e1",
+          "object_key": "control/00000000000000000001-7041f88e-9b38-4437-9c33-a37ac7e9f1fb.json",
+          "object_sha256": "cd63e3b5ff4b1c1e22abae17c6ee132a752e4004f17f75b64c87bf6bb2bfaaec",
+          "payload_hash": "18723cc4f79fdb60d843d0c917ce87e8c4eae2e3c7b9ac22ca4f5ff3621a5dd2",
+          "retention_until": "2027-06-23T01:05:55.617969Z",
+          "reused": false,
+          "seq": 1
+        }
+      ],
+      "responses": [
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=273d84b8-b84d-4353-8673-cbbcc4d1101f attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=1077d605-eef3-4c0a-a1f9-65fac2530d0f attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=6dc0d52a-8bf3-433e-93e0-4c355c02e7bc attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=b9d154c4-1ec2-4837-b898-7e567e719b56 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=fdc98903-124f-48c7-b5c2-71dce2f68305 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        }
+      ],
+      "seed_exception_type": "AuditUnavailableError"
+    },
+    "FC-01e1_integrity_error": {
+      "events": [],
+      "exception_type": "AuditIntegrityError",
+      "fault_hook": "FC-01e: append_pre wrapper raises AuditIntegrityError with canary sentinel",
+      "marker_meta": {
+        "marker_length": 19,
+        "marker_sha256": "2dc919b7242facab54b34efbe66912f05b66b2ca43c90df3bf3e5d591aea113d"
+      },
+      "read_verify": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 0,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 0,
+        "head_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "high_water_mark": 0,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 0,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "responses": [
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=dbc77eb1-eb3f-4bf5-a102-99a1e9283811 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=94e5ca1f-4bf1-4046-9697-155d6a2775c3 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=714e0503-e1df-4822-9499-9d10b3577d5f attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=29a49783-17a5-4a02-9455-0eddbbe47775 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=91fd3c16-76ab-44a1-9ee6-b50e26a1dd58 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        }
+      ]
+    },
+    "FC-01e2_unavailable_error": {
+      "events": [],
+      "exception_type": "AuditUnavailableError",
+      "fault_hook": "FC-01e: append_pre wrapper raises AuditUnavailableError with canary sentinel",
+      "marker_meta": {
+        "marker_length": 21,
+        "marker_sha256": "c30bbf24e96d730b5c7a1e1db0cd4d0196ffe233ba24a9d60ca132e8e15c86da"
+      },
+      "read_verify": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 0,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 0,
+        "head_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "high_water_mark": 0,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 0,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "responses": [
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=c6dceb46-1425-484c-a3b7-6a811449d42c attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=1d6fc116-2fd9-44d0-83df-36c2be99760a attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=4eff78a8-ce44-4520-b090-8a587d422a19 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=a223605a-2e19-42f2-bd24-02693ecf15fd attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=3684ab9d-e7d0-4fa3-8e8e-308ec293831c attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        }
+      ]
+    },
+    "FC-01f": {
+      "events": [],
+      "fault_hook": "FC-01f: SQLite _connect raises sqlite3.OperationalError with canary sentinel",
+      "marker_meta": {
+        "marker_length": 21,
+        "marker_sha256": "c646da241244e3c654dd54bc1915e5da79e65eaa5d31e1fe3590de1d44ddacba"
+      },
+      "read_verify": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 0,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 0,
+        "head_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "high_water_mark": 0,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 0,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "responses": [
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=1f090736-cafd-4b64-9353-d69ede4ed21e attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=2270c750-950c-41cb-b5a9-066070d5dc7a attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=722690c4-f31c-417e-b663-8d1358ea399a attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=63d862c6-9c57-41eb-ab88-ca12b7774fe4 attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        },
+        {
+          "body_json_keys": [],
+          "body_len": 0,
+          "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "body_text": "",
+          "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=5d04e8fc-ac34-43fc-b2a0-a6d60750c50d attempted_outcome=started attempted_reason=request_started attempted_status_code=0",
+          "contract_shape_ok": false,
+          "error_code": null,
+          "leak": {
+            "product_field_hits": 0,
+            "regex_counts": {
+              "canary": 0,
+              "token": 0,
+              "traceback": 0
+            },
+            "total_hits": 0
+          },
+          "status_code": 500,
+          "www_authenticate": null
+        }
+      ]
+    }
+  }
+}

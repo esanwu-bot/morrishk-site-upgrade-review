@@ -1,0 +1,10 @@
+{
+  "fixed_commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "observed_head": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "worktree_status_porcelain": "",
+  "worktree_clean": true,
+  "head_matches_fixed_commit": true,
+  "non_git_worktree_files": 844,
+  "worktree_tree_digest_sha256": "418103317f86e4dd67d4b7b4537f4b52ccc3396a9243284dd92217aa91eb1784",
+  "note": "树摘要按相对路径 ASCII 排序后对 路径+\\0+文件SHA256+\\n 聚合，仅用于说明验证结束时工作树状态；不等于 Git commit 对象。"
+}

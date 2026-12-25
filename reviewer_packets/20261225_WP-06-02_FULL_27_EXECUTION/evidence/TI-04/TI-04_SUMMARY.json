@@ -1,0 +1,106 @@
+{
+  "TI-04a": {
+    "closure_errors": [
+      "seq=2: closure metadata column mismatch"
+    ],
+    "get_event_effective_2": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=2: closure metadata column mismatch",
+      "returned": false
+    },
+    "get_event_pre_1_observation": {
+      "event_type": "PRE",
+      "is_none": false,
+      "record_keys": [
+        "closure_type",
+        "commit_seq",
+        "created_at",
+        "event_id",
+        "event_type",
+        "object_key",
+        "object_sha256",
+        "original_pre_seq",
+        "payload_hash",
+        "retention_until",
+        "seq",
+        "status",
+        "terminal_status"
+      ],
+      "returned": true,
+      "seq": 1
+    },
+    "leak_ok": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=2: closure metadata column mismatch",
+      "returned": false
+    },
+    "ok": false
+  },
+  "TI-04b": {
+    "closure_errors": [
+      "seq=2: closure row missing for effective event",
+      "seq=3: non-closure event referenced by closures",
+      "closure effective_seq=3: terminal/recovery event missing"
+    ],
+    "get_event_pre_1_observation": {
+      "event_type": "PRE",
+      "is_none": false,
+      "record_keys": [
+        "closure_type",
+        "commit_seq",
+        "created_at",
+        "event_id",
+        "event_type",
+        "object_key",
+        "object_sha256",
+        "original_pre_seq",
+        "payload_hash",
+        "retention_until",
+        "seq",
+        "status",
+        "terminal_status"
+      ],
+      "returned": true,
+      "seq": 1
+    },
+    "get_event_seq2": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=2: closure row missing for effective event",
+      "returned": false
+    },
+    "get_event_seq3": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=3: non-closure event referenced by closures",
+      "returned": false
+    },
+    "leak_ok": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=2: closure row missing for effective event",
+      "returned": false
+    },
+    "ok": false
+  },
+  "TI-04c": {
+    "get_event_2": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=2: manifest object differs from verified manifest; seq=2: status differs from manifest",
+      "returned": false
+    },
+    "leak_ok": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=2: manifest object differs from verified manifest; seq=2: status differs from manifest",
+      "returned": false
+    },
+    "manifest_errors": [
+      "seq=2: manifest object differs from verified manifest",
+      "seq=2: status differs from manifest",
+      "commit_seq=2: manifest object digest mismatch",
+      "commit_seq=2: manifest object bytes differ from log",
+      "commit_seq=3: prev_commit_hash mismatch"
+    ],
+    "ok": false
+  }
+}

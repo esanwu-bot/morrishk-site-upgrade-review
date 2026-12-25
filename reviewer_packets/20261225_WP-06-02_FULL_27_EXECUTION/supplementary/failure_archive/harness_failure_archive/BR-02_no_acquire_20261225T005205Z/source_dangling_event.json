@@ -1,0 +1,37 @@
+{
+  "_record": {
+    "closure_type": null,
+    "commit_seq": 5,
+    "created_at": "2026-12-25T00:52:01.889040Z",
+    "event_id": "108ca2a9-7daa-4382-b4bc-12155289e92e",
+    "event_type": "PRE",
+    "object_key": "events/00000000000000000005-108ca2a9-7daa-4382-b4bc-12155289e92e.json",
+    "object_sha256": "7ce4bbe20265112ea519fd516dd8e6725a2260c6c4952a19737a2f8ab286098e",
+    "original_pre_seq": null,
+    "payload_hash": "15e718372959a8c18cdba181e2e10e6551b0e177b25b2568ee633e2ae3a20d7d",
+    "retention_until": "2027-06-23T00:52:01.889040Z",
+    "seq": 5,
+    "status": "COMMITTED",
+    "terminal_status": null
+  },
+  "caller_client_id": "synth-caller-br02",
+  "client_ip": "127.0.0.1",
+  "correlation_id": "SYNTH-WP06-BR02-dangling-corr",
+  "created_at": "2026-12-25T00:52:01.889040Z",
+  "event_id": "108ca2a9-7daa-4382-b4bc-12155289e92e",
+  "event_type": "PRE",
+  "lease_expires_at": 1798159981.8890405,
+  "object_key": "events/00000000000000000005-108ca2a9-7daa-4382-b4bc-12155289e92e.json",
+  "operation": "product.read",
+  "outcome": "started",
+  "reason": "request_started",
+  "request_lease_seconds": 60.0,
+  "request_parameter_names": [
+    "document_id"
+  ],
+  "retention_days": 180,
+  "retention_until": "2027-06-23T00:52:01.889040Z",
+  "seq": 5,
+  "status_code": 0,
+  "timestamp": "2026-12-25T00:52:01.889040Z"
+}

@@ -1,0 +1,14 @@
+{
+  "case_id": "CR-05",
+  "note": "Every worker is registered before launch/termination; only registered own worker PIDs may be terminated.",
+  "registered_workers": [
+    {
+      "command": "\"D:\\Program Files (x86)\\python\\python.exe\" F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_worker.py --mode cr05 --work-dir F:\\DsBit-Validation\\WP-06-02\\work\\CR-05 --leader-id SYNTH-WP06-CR05-LEADER --lease-seconds 3600.0 --request-lease-seconds 60.0 --ready F:\\DsBit-Validation\\WP-06-02\\work\\CR-05\\cr05_ready.json",
+      "executable": "D:\\Program Files (x86)\\python\\python.exe",
+      "parent_pid": 28308,
+      "pid": 27668,
+      "purpose": "CR-05 committed PRE then crash worker",
+      "started_at": "2026-12-25T00:35:40Z"
+    }
+  ]
+}

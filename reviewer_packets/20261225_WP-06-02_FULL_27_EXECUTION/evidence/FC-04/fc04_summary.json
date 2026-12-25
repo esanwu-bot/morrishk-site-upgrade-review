@@ -1,0 +1,1104 @@
+{
+  "d15_note": "D-15 pending items remain unchanged by this verification; see IMPLEMENTATION_NOTES section 3.",
+  "injection": {
+    "400_malformed": {
+      "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=45a44b66-7915-4504-8039-89ab36467bcd attempted_outcome=rejected attempted_reason=invalid_request attempted_status_code=400",
+      "closures": [],
+      "event_details": [],
+      "events": [],
+      "fault": "terminal_audit_unavailable",
+      "headers_description": "see scenario",
+      "leak": {
+        "product_field_hits": 0,
+        "regex_counts": {
+          "canary": 0,
+          "token": 0,
+          "traceback": 0
+        },
+        "total_hits": 0
+      },
+      "marker_meta": {
+        "marker_length": 39,
+        "marker_sha256": "e2d2fa241e29293e97514b38e7e35b9d2a8c6b2c212ec2acd630771892340a89"
+      },
+      "read_calls": 0,
+      "read_verify": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 0,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 0,
+        "head_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "high_water_mark": 0,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 0,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "response": {
+        "body_json_keys": [
+          "error"
+        ],
+        "body_len": 145,
+        "body_sha256": "7e79084df0ed8222730f5a5f316b6b56a0387ebfbaa429f6ab583a35601eb1f3",
+        "body_text": "{\"error\":{\"code\":\"INVALID_REQUEST\",\"message\":\"The authentication request is malformed.\",\"correlation_id\":\"45a44b66-7915-4504-8039-89ab36467bcd\"}}",
+        "contract_shape_ok": true,
+        "error_code": "INVALID_REQUEST",
+        "status_code": 400,
+        "www_authenticate": "Bearer realm=\"dsbit-business-api\", error=\"invalid_request\", error_description=\"The authentication request is malformed.\""
+      },
+      "scenario": "inject_400_malformed"
+    },
+    "401_missing": {
+      "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=8aac4123-2e18-48d0-9dd3-d9432c2bec50 attempted_outcome=rejected attempted_reason=missing_credentials attempted_status_code=401",
+      "closures": [],
+      "event_details": [],
+      "events": [],
+      "fault": "terminal_audit_unavailable",
+      "headers_description": "see scenario",
+      "leak": {
+        "product_field_hits": 0,
+        "regex_counts": {
+          "canary": 0,
+          "token": 0,
+          "traceback": 0
+        },
+        "total_hits": 0
+      },
+      "marker_meta": {
+        "marker_length": 37,
+        "marker_sha256": "7c7e7677fa45a9c256cddb4ac6596e1987df76adedd54abd7a1883d63678bf99"
+      },
+      "read_calls": 0,
+      "read_verify": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 0,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 0,
+        "head_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "high_water_mark": 0,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 0,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "response": {
+        "body_json_keys": [
+          "error"
+        ],
+        "body_len": 149,
+        "body_sha256": "172bd5cb79992efd5f6aa28f74e01b0d489ef07c07618b9efc06980c8970c70a",
+        "body_text": "{\"error\":{\"code\":\"MISSING_CREDENTIALS\",\"message\":\"Authentication credentials are required.\",\"correlation_id\":\"8aac4123-2e18-48d0-9dd3-d9432c2bec50\"}}",
+        "contract_shape_ok": true,
+        "error_code": "MISSING_CREDENTIALS",
+        "status_code": 401,
+        "www_authenticate": "Bearer realm=\"dsbit-business-api\""
+      },
+      "scenario": "inject_401_missing"
+    },
+    "403a_scope": {
+      "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=b3e52727-7851-4e32-9ee4-dd4e8e6d3da1 attempted_outcome=rejected attempted_reason=insufficient_scope attempted_status_code=403",
+      "closures": [],
+      "event_details": [],
+      "events": [],
+      "fault": "terminal_audit_unavailable",
+      "headers_description": "see scenario",
+      "leak": {
+        "product_field_hits": 0,
+        "regex_counts": {
+          "canary": 0,
+          "token": 0,
+          "traceback": 0
+        },
+        "total_hits": 0
+      },
+      "marker_meta": {
+        "marker_length": 36,
+        "marker_sha256": "d6093cd29b3ec6b20e6b9019f64889e9dd027ed763e255be90494a7b03ca31ae"
+      },
+      "read_calls": 0,
+      "read_verify": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 0,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 0,
+        "head_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "high_water_mark": 0,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 0,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "response": {
+        "body_json_keys": [
+          "error"
+        ],
+        "body_len": 152,
+        "body_sha256": "895e02bceeed8c39ba9a6b6379ef68600e0b475a5f8df57ec2448d650e581efd",
+        "body_text": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"The caller is not authorized to access this resource.\",\"correlation_id\":\"b3e52727-7851-4e32-9ee4-dd4e8e6d3da1\"}}",
+        "contract_shape_ok": true,
+        "error_code": "FORBIDDEN",
+        "status_code": 403,
+        "www_authenticate": "Bearer realm=\"dsbit-business-api\", error=\"insufficient_scope\", error_description=\"The access token lacks the required scope.\", scope=\"product.read\""
+      },
+      "scenario": "inject_403a_scope"
+    },
+    "403b_notfound": {
+      "captured_logs": "ERROR:icpdf.api.audit:product.read audit_write_failed correlation_id=ef13837f-a1f7-4a99-a94f-f87b71a848cd attempted_outcome=rejected attempted_reason=resource_not_found attempted_status_code=403",
+      "closures": [],
+      "event_details": [
+        {
+          "event_type": "PRE",
+          "raw": {
+            "_record": {
+              "closure_type": null,
+              "commit_seq": 1,
+              "created_at": "2026-12-25T01:07:03.530871Z",
+              "event_id": "b3e399ac-3c97-48cd-8477-88a1420dc42a",
+              "event_type": "PRE",
+              "object_key": "events/00000000000000000001-b3e399ac-3c97-48cd-8477-88a1420dc42a.json",
+              "object_sha256": "12233336e6dde778a86f9aef60b5dfcc11e76fa195bc0c783c9d79da71d3f302",
+              "original_pre_seq": null,
+              "payload_hash": "a5273dc96c35209e17be31d5042f3053cdc5e67e08ed89bcd84d19b7517ea1fc",
+              "retention_until": "2027-06-23T01:07:03.530871Z",
+              "seq": 1,
+              "status": "COMMITTED",
+              "terminal_status": null
+            },
+            "caller_client_id": "SYNTH-WP06-FC04-CALLER",
+            "client_ip": "testclient",
+            "correlation_id": "ef13837f-a1f7-4a99-a94f-f87b71a848cd",
+            "created_at": "2026-12-25T01:07:03.530871Z",
+            "event_id": "b3e399ac-3c97-48cd-8477-88a1420dc42a",
+            "event_type": "PRE",
+            "lease_expires_at": 1798161123.5308714,
+            "object_key": "events/00000000000000000001-b3e399ac-3c97-48cd-8477-88a1420dc42a.json",
+            "operation": "product.read",
+            "outcome": "started",
+            "reason": "request_started",
+            "request_lease_seconds": 300.0,
+            "request_parameter_names": [
+              "document_id"
+            ],
+            "retention_days": 180,
+            "retention_until": "2027-06-23T01:07:03.530871Z",
+            "seq": 1,
+            "status_code": 0,
+            "timestamp": "2026-12-25T01:07:03.530871Z"
+          },
+          "seq": 1,
+          "summary": {
+            "caller_client_id": "SYNTH-WP06-FC04-CALLER",
+            "caller_client_id_present": true,
+            "closure_type": null,
+            "correlation_id": "ef13837f-a1f7-4a99-a94f-f87b71a848cd",
+            "event_type": "PRE",
+            "original_pre_seq_column": null,
+            "original_pre_seq_json": null,
+            "outcome": "started",
+            "reason": "request_started",
+            "seq": 1,
+            "status_code": 0,
+            "terminal_status": null
+          }
+        }
+      ],
+      "events": [
+        {
+          "closure_type": null,
+          "commit_seq": 1,
+          "event_type": "PRE",
+          "original_pre_seq": null,
+          "seq": 1,
+          "status": "COMMITTED",
+          "terminal_status": null
+        }
+      ],
+      "fault": "terminal_audit_unavailable",
+      "headers_description": "see scenario",
+      "leak": {
+        "product_field_hits": 0,
+        "regex_counts": {
+          "canary": 0,
+          "token": 0,
+          "traceback": 0
+        },
+        "total_hits": 0
+      },
+      "marker_meta": {
+        "marker_length": 39,
+        "marker_sha256": "1d3e2f3d71d499af2ecf0662050163a2131aed577da89efda84607703be63a9b"
+      },
+      "read_calls": 1,
+      "read_verify": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 1,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [
+          1
+        ],
+        "event_count": 1,
+        "head_hash": "18f71ec6391b593a9f14229dae85b20654b5329caf0b951e74290f7a35673c0b",
+        "high_water_mark": 1,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": false,
+        "pre_count": 1,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:07:03.530871Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 0
+      },
+      "response": {
+        "body_json_keys": [
+          "error"
+        ],
+        "body_len": 152,
+        "body_sha256": "79699a0e851e5bb7bc2bda6e2f8bc1b9fcba6b58c2d6743e324e3e60ed914962",
+        "body_text": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"The caller is not authorized to access this resource.\",\"correlation_id\":\"ef13837f-a1f7-4a99-a94f-f87b71a848cd\"}}",
+        "contract_shape_ok": true,
+        "error_code": "FORBIDDEN",
+        "status_code": 403,
+        "www_authenticate": null
+      },
+      "scenario": "inject_403b_notfound"
+    }
+  },
+  "normal": {
+    "400_malformed": {
+      "captured_logs": "",
+      "closures": [],
+      "event_details": [
+        {
+          "event_type": "TERMINAL",
+          "raw": {
+            "_record": {
+              "closure_type": null,
+              "commit_seq": 1,
+              "created_at": "2026-12-25T01:06:55.445770Z",
+              "event_id": "a9e7b129-24bf-4010-9094-728b82edf7d6",
+              "event_type": "TERMINAL",
+              "object_key": "events/00000000000000000001-a9e7b129-24bf-4010-9094-728b82edf7d6.json",
+              "object_sha256": "0d8e29e573740e8a472457c1bd1e1d0596369b2c63c78c4cc253d04244434a59",
+              "original_pre_seq": null,
+              "payload_hash": "534b38c0c015402aea02ebf76f40fa5a5bda6bacce114bb4e3b19a499db04d2c",
+              "retention_until": "2027-06-23T01:06:55.445770Z",
+              "seq": 1,
+              "status": "COMMITTED",
+              "terminal_status": "REJECTED"
+            },
+            "client_ip": "testclient",
+            "correlation_id": "d3ae5d2e-5b2f-4b8a-9bac-6144dfea507f",
+            "created_at": "2026-12-25T01:06:55.445770Z",
+            "event_id": "a9e7b129-24bf-4010-9094-728b82edf7d6",
+            "event_type": "TERMINAL",
+            "object_key": "events/00000000000000000001-a9e7b129-24bf-4010-9094-728b82edf7d6.json",
+            "operation": "product.read",
+            "outcome": "rejected",
+            "reason": "invalid_request",
+            "request_parameter_names": [
+              "document_id"
+            ],
+            "retention_days": 180,
+            "retention_until": "2027-06-23T01:06:55.445770Z",
+            "seq": 1,
+            "status_code": 400,
+            "terminal_status": "REJECTED",
+            "timestamp": "2026-12-25T01:06:55.445770Z"
+          },
+          "seq": 1,
+          "summary": {
+            "caller_client_id": null,
+            "caller_client_id_present": false,
+            "closure_type": null,
+            "correlation_id": "d3ae5d2e-5b2f-4b8a-9bac-6144dfea507f",
+            "event_type": "TERMINAL",
+            "original_pre_seq_column": null,
+            "original_pre_seq_json": null,
+            "outcome": "rejected",
+            "reason": "invalid_request",
+            "seq": 1,
+            "status_code": 400,
+            "terminal_status": "REJECTED"
+          }
+        }
+      ],
+      "events": [
+        {
+          "closure_type": null,
+          "commit_seq": 1,
+          "event_type": "TERMINAL",
+          "original_pre_seq": null,
+          "seq": 1,
+          "status": "COMMITTED",
+          "terminal_status": "REJECTED"
+        }
+      ],
+      "fault": null,
+      "headers_description": "see scenario",
+      "leak": {
+        "product_field_hits": 0,
+        "regex_counts": {
+          "canary": 0,
+          "token": 0,
+          "traceback": 0
+        },
+        "total_hits": 0
+      },
+      "marker_meta": null,
+      "read_calls": 0,
+      "read_verify": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 1,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 1,
+        "head_hash": "9b95dee2e85958fe70769ee944b1f080d9a23c898ae769eece569918c799ce71",
+        "high_water_mark": 1,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 0,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:06:55.445770Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 1
+      },
+      "response": {
+        "body_json_keys": [
+          "error"
+        ],
+        "body_len": 145,
+        "body_sha256": "cf72e60ac2b1e0f208209f82c054dd98d92aa0cef5472b2ba69793d50a68d77b",
+        "body_text": "{\"error\":{\"code\":\"INVALID_REQUEST\",\"message\":\"The authentication request is malformed.\",\"correlation_id\":\"d3ae5d2e-5b2f-4b8a-9bac-6144dfea507f\"}}",
+        "contract_shape_ok": true,
+        "error_code": "INVALID_REQUEST",
+        "status_code": 400,
+        "www_authenticate": "Bearer realm=\"dsbit-business-api\", error=\"invalid_request\", error_description=\"The authentication request is malformed.\""
+      },
+      "scenario": "400_malformed"
+    },
+    "401_invalid": {
+      "captured_logs": "",
+      "closures": [],
+      "event_details": [
+        {
+          "event_type": "TERMINAL",
+          "raw": {
+            "_record": {
+              "closure_type": null,
+              "commit_seq": 1,
+              "created_at": "2026-12-25T01:06:57.460059Z",
+              "event_id": "9bf4cc74-f003-4ff0-8ab6-dc2d58d56904",
+              "event_type": "TERMINAL",
+              "object_key": "events/00000000000000000001-9bf4cc74-f003-4ff0-8ab6-dc2d58d56904.json",
+              "object_sha256": "4049738bb2366c385b25a4281ed2b336c3a22b6eaf1b6dd3a2e59206cc223bb2",
+              "original_pre_seq": null,
+              "payload_hash": "12a5e67e631e8b3bd5f1bd95642c3a180f06997cf3eeaa8f064bab26c423dda5",
+              "retention_until": "2027-06-23T01:06:57.460059Z",
+              "seq": 1,
+              "status": "COMMITTED",
+              "terminal_status": "REJECTED"
+            },
+            "client_ip": "testclient",
+            "correlation_id": "24d657cf-e978-46bf-b428-64927cb46252",
+            "created_at": "2026-12-25T01:06:57.460059Z",
+            "event_id": "9bf4cc74-f003-4ff0-8ab6-dc2d58d56904",
+            "event_type": "TERMINAL",
+            "object_key": "events/00000000000000000001-9bf4cc74-f003-4ff0-8ab6-dc2d58d56904.json",
+            "operation": "product.read",
+            "outcome": "rejected",
+            "reason": "invalid_token",
+            "request_parameter_names": [
+              "document_id"
+            ],
+            "retention_days": 180,
+            "retention_until": "2027-06-23T01:06:57.460059Z",
+            "seq": 1,
+            "status_code": 401,
+            "terminal_status": "REJECTED",
+            "timestamp": "2026-12-25T01:06:57.460059Z"
+          },
+          "seq": 1,
+          "summary": {
+            "caller_client_id": null,
+            "caller_client_id_present": false,
+            "closure_type": null,
+            "correlation_id": "24d657cf-e978-46bf-b428-64927cb46252",
+            "event_type": "TERMINAL",
+            "original_pre_seq_column": null,
+            "original_pre_seq_json": null,
+            "outcome": "rejected",
+            "reason": "invalid_token",
+            "seq": 1,
+            "status_code": 401,
+            "terminal_status": "REJECTED"
+          }
+        }
+      ],
+      "events": [
+        {
+          "closure_type": null,
+          "commit_seq": 1,
+          "event_type": "TERMINAL",
+          "original_pre_seq": null,
+          "seq": 1,
+          "status": "COMMITTED",
+          "terminal_status": "REJECTED"
+        }
+      ],
+      "fault": null,
+      "headers_description": "see scenario",
+      "leak": {
+        "product_field_hits": 0,
+        "regex_counts": {
+          "canary": 0,
+          "token": 0,
+          "traceback": 0
+        },
+        "total_hits": 0
+      },
+      "marker_meta": null,
+      "read_calls": 0,
+      "read_verify": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 1,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 1,
+        "head_hash": "f6305f0dc2cf33c9452fb2abd7f84a4155fe17a85a385e92c5ccaf603ef63ed6",
+        "high_water_mark": 1,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 0,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:06:57.460059Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 1
+      },
+      "response": {
+        "body_json_keys": [
+          "error"
+        ],
+        "body_len": 131,
+        "body_sha256": "11ea9c8fb3f344cd1b84e11e1ac8eb0b5339343726ae46d301477d64d35a6c96",
+        "body_text": "{\"error\":{\"code\":\"INVALID_TOKEN\",\"message\":\"The access token is invalid.\",\"correlation_id\":\"24d657cf-e978-46bf-b428-64927cb46252\"}}",
+        "contract_shape_ok": true,
+        "error_code": "INVALID_TOKEN",
+        "status_code": 401,
+        "www_authenticate": "Bearer realm=\"dsbit-business-api\", error=\"invalid_token\", error_description=\"The access token is invalid.\""
+      },
+      "scenario": "401_invalid"
+    },
+    "401_missing": {
+      "captured_logs": "",
+      "closures": [],
+      "event_details": [
+        {
+          "event_type": "TERMINAL",
+          "raw": {
+            "_record": {
+              "closure_type": null,
+              "commit_seq": 1,
+              "created_at": "2026-12-25T01:06:56.477302Z",
+              "event_id": "93ae5996-5e44-4bd8-80c4-147223f9256f",
+              "event_type": "TERMINAL",
+              "object_key": "events/00000000000000000001-93ae5996-5e44-4bd8-80c4-147223f9256f.json",
+              "object_sha256": "fa00ea57e77f14034d6190379d63776f2d8add6efdeae533dac1fefd464666d4",
+              "original_pre_seq": null,
+              "payload_hash": "b13c3b6d925c95eaa2015eb5a79b3dfa542bb647f2c9e2a4760c899134794145",
+              "retention_until": "2027-06-23T01:06:56.477302Z",
+              "seq": 1,
+              "status": "COMMITTED",
+              "terminal_status": "REJECTED"
+            },
+            "client_ip": "testclient",
+            "correlation_id": "f226b6e7-1702-4306-ba11-b084185b4a2a",
+            "created_at": "2026-12-25T01:06:56.477302Z",
+            "event_id": "93ae5996-5e44-4bd8-80c4-147223f9256f",
+            "event_type": "TERMINAL",
+            "object_key": "events/00000000000000000001-93ae5996-5e44-4bd8-80c4-147223f9256f.json",
+            "operation": "product.read",
+            "outcome": "rejected",
+            "reason": "missing_credentials",
+            "request_parameter_names": [
+              "document_id"
+            ],
+            "retention_days": 180,
+            "retention_until": "2027-06-23T01:06:56.477302Z",
+            "seq": 1,
+            "status_code": 401,
+            "terminal_status": "REJECTED",
+            "timestamp": "2026-12-25T01:06:56.477302Z"
+          },
+          "seq": 1,
+          "summary": {
+            "caller_client_id": null,
+            "caller_client_id_present": false,
+            "closure_type": null,
+            "correlation_id": "f226b6e7-1702-4306-ba11-b084185b4a2a",
+            "event_type": "TERMINAL",
+            "original_pre_seq_column": null,
+            "original_pre_seq_json": null,
+            "outcome": "rejected",
+            "reason": "missing_credentials",
+            "seq": 1,
+            "status_code": 401,
+            "terminal_status": "REJECTED"
+          }
+        }
+      ],
+      "events": [
+        {
+          "closure_type": null,
+          "commit_seq": 1,
+          "event_type": "TERMINAL",
+          "original_pre_seq": null,
+          "seq": 1,
+          "status": "COMMITTED",
+          "terminal_status": "REJECTED"
+        }
+      ],
+      "fault": null,
+      "headers_description": "see scenario",
+      "leak": {
+        "product_field_hits": 0,
+        "regex_counts": {
+          "canary": 0,
+          "token": 0,
+          "traceback": 0
+        },
+        "total_hits": 0
+      },
+      "marker_meta": null,
+      "read_calls": 0,
+      "read_verify": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 1,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 1,
+        "head_hash": "ae45ee9704176f5a5fb56df54c2c56569c4da358dd26d330ac93258253c8086c",
+        "high_water_mark": 1,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 0,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:06:56.477302Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 1
+      },
+      "response": {
+        "body_json_keys": [
+          "error"
+        ],
+        "body_len": 149,
+        "body_sha256": "c1da8e1baf7e9ad87708059dd782a71a31cee8b98fa2ba60cb4945174bacf52b",
+        "body_text": "{\"error\":{\"code\":\"MISSING_CREDENTIALS\",\"message\":\"Authentication credentials are required.\",\"correlation_id\":\"f226b6e7-1702-4306-ba11-b084185b4a2a\"}}",
+        "contract_shape_ok": true,
+        "error_code": "MISSING_CREDENTIALS",
+        "status_code": 401,
+        "www_authenticate": "Bearer realm=\"dsbit-business-api\""
+      },
+      "scenario": "401_missing"
+    },
+    "403a_scope": {
+      "captured_logs": "",
+      "closures": [],
+      "event_details": [
+        {
+          "event_type": "TERMINAL",
+          "raw": {
+            "_record": {
+              "closure_type": null,
+              "commit_seq": 1,
+              "created_at": "2026-12-25T01:06:59.492951Z",
+              "event_id": "e1affb42-05c0-4429-9fd7-a321caba8f78",
+              "event_type": "TERMINAL",
+              "object_key": "events/00000000000000000001-e1affb42-05c0-4429-9fd7-a321caba8f78.json",
+              "object_sha256": "563bdbc7c9edc4a2f4ea02d534e8c88fea7c8821dca1b6eb0aaf4b0062605fe7",
+              "original_pre_seq": null,
+              "payload_hash": "d1f8e8d718e06b4e3b009e8da6c49c88d5e85e5f0acef337856b54a3ddd01fde",
+              "retention_until": "2027-06-23T01:06:59.492951Z",
+              "seq": 1,
+              "status": "COMMITTED",
+              "terminal_status": "REJECTED"
+            },
+            "caller_client_id": "SYNTH-WP06-FC04-NO-SCOPE",
+            "client_ip": "testclient",
+            "correlation_id": "d6fb66b6-8d00-442e-82a7-f62f9f5bb6a8",
+            "created_at": "2026-12-25T01:06:59.492951Z",
+            "event_id": "e1affb42-05c0-4429-9fd7-a321caba8f78",
+            "event_type": "TERMINAL",
+            "object_key": "events/00000000000000000001-e1affb42-05c0-4429-9fd7-a321caba8f78.json",
+            "operation": "product.read",
+            "outcome": "rejected",
+            "reason": "insufficient_scope",
+            "request_parameter_names": [
+              "document_id"
+            ],
+            "retention_days": 180,
+            "retention_until": "2027-06-23T01:06:59.492951Z",
+            "seq": 1,
+            "status_code": 403,
+            "terminal_status": "REJECTED",
+            "timestamp": "2026-12-25T01:06:59.492951Z"
+          },
+          "seq": 1,
+          "summary": {
+            "caller_client_id": "SYNTH-WP06-FC04-NO-SCOPE",
+            "caller_client_id_present": true,
+            "closure_type": null,
+            "correlation_id": "d6fb66b6-8d00-442e-82a7-f62f9f5bb6a8",
+            "event_type": "TERMINAL",
+            "original_pre_seq_column": null,
+            "original_pre_seq_json": null,
+            "outcome": "rejected",
+            "reason": "insufficient_scope",
+            "seq": 1,
+            "status_code": 403,
+            "terminal_status": "REJECTED"
+          }
+        }
+      ],
+      "events": [
+        {
+          "closure_type": null,
+          "commit_seq": 1,
+          "event_type": "TERMINAL",
+          "original_pre_seq": null,
+          "seq": 1,
+          "status": "COMMITTED",
+          "terminal_status": "REJECTED"
+        }
+      ],
+      "fault": null,
+      "headers_description": "see scenario",
+      "leak": {
+        "product_field_hits": 0,
+        "regex_counts": {
+          "canary": 0,
+          "token": 0,
+          "traceback": 0
+        },
+        "total_hits": 0
+      },
+      "marker_meta": null,
+      "read_calls": 0,
+      "read_verify": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 1,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 1,
+        "head_hash": "8e00d634b4e264f88dc0508f08422bc6a7fdcc87e9a527d852ab774cff862260",
+        "high_water_mark": 1,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 0,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:06:59.492951Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 1
+      },
+      "response": {
+        "body_json_keys": [
+          "error"
+        ],
+        "body_len": 152,
+        "body_sha256": "e0167d827d092b2571f87d9105e17effe9358b31c71350c63bd222b0d5c9d191",
+        "body_text": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"The caller is not authorized to access this resource.\",\"correlation_id\":\"d6fb66b6-8d00-442e-82a7-f62f9f5bb6a8\"}}",
+        "contract_shape_ok": true,
+        "error_code": "FORBIDDEN",
+        "status_code": 403,
+        "www_authenticate": "Bearer realm=\"dsbit-business-api\", error=\"insufficient_scope\", error_description=\"The access token lacks the required scope.\", scope=\"product.read\""
+      },
+      "scenario": "403a_scope"
+    },
+    "403b_notfound": {
+      "captured_logs": "",
+      "closures": [
+        {
+          "closure_type": "NORMAL_TERMINAL",
+          "effective_event_seq": 2,
+          "original_pre_seq": 1,
+          "reason": "resource_not_found",
+          "terminal_status": "REJECTED"
+        }
+      ],
+      "event_details": [
+        {
+          "event_type": "PRE",
+          "raw": {
+            "_record": {
+              "closure_type": null,
+              "commit_seq": 1,
+              "created_at": "2026-12-25T01:07:00.294833Z",
+              "event_id": "84273e9c-27ca-4f9d-a4de-98951010a9cb",
+              "event_type": "PRE",
+              "object_key": "events/00000000000000000001-84273e9c-27ca-4f9d-a4de-98951010a9cb.json",
+              "object_sha256": "c6f768d47fbdb6626445e45d115942e45636dc087898594133b74d44826475e8",
+              "original_pre_seq": null,
+              "payload_hash": "34240e50aac1f3e14b5b1f8aa862fa09baf963b7cd5b13abb688573dd1cc95fe",
+              "retention_until": "2027-06-23T01:07:00.294833Z",
+              "seq": 1,
+              "status": "COMMITTED",
+              "terminal_status": null
+            },
+            "caller_client_id": "SYNTH-WP06-FC04-CALLER",
+            "client_ip": "testclient",
+            "correlation_id": "39872a46-a84a-4337-8431-5fe6c21b2bcd",
+            "created_at": "2026-12-25T01:07:00.294833Z",
+            "event_id": "84273e9c-27ca-4f9d-a4de-98951010a9cb",
+            "event_type": "PRE",
+            "lease_expires_at": 1798161120.2948334,
+            "object_key": "events/00000000000000000001-84273e9c-27ca-4f9d-a4de-98951010a9cb.json",
+            "operation": "product.read",
+            "outcome": "started",
+            "reason": "request_started",
+            "request_lease_seconds": 300.0,
+            "request_parameter_names": [
+              "document_id"
+            ],
+            "retention_days": 180,
+            "retention_until": "2027-06-23T01:07:00.294833Z",
+            "seq": 1,
+            "status_code": 0,
+            "timestamp": "2026-12-25T01:07:00.294833Z"
+          },
+          "seq": 1,
+          "summary": {
+            "caller_client_id": "SYNTH-WP06-FC04-CALLER",
+            "caller_client_id_present": true,
+            "closure_type": null,
+            "correlation_id": "39872a46-a84a-4337-8431-5fe6c21b2bcd",
+            "event_type": "PRE",
+            "original_pre_seq_column": null,
+            "original_pre_seq_json": null,
+            "outcome": "started",
+            "reason": "request_started",
+            "seq": 1,
+            "status_code": 0,
+            "terminal_status": null
+          }
+        },
+        {
+          "event_type": "TERMINAL",
+          "raw": {
+            "_record": {
+              "closure_type": "NORMAL_TERMINAL",
+              "commit_seq": 2,
+              "created_at": "2026-12-25T01:07:00.681353Z",
+              "event_id": "7c703583-3836-43f0-864a-48be2dca0352",
+              "event_type": "TERMINAL",
+              "object_key": "events/00000000000000000002-7c703583-3836-43f0-864a-48be2dca0352.json",
+              "object_sha256": "8a37d99b468a9dceaa0cd8a2a8394de9f4ffc224b6c51df0134facfcd17df7aa",
+              "original_pre_seq": 1,
+              "payload_hash": "d325097533a0c1bd6571ba1101f2ddfc378cfd196ff118dea7ecb04420484339",
+              "retention_until": "2027-06-23T01:07:00.681353Z",
+              "seq": 2,
+              "status": "COMMITTED",
+              "terminal_status": "REJECTED"
+            },
+            "caller_client_id": "SYNTH-WP06-FC04-CALLER",
+            "client_ip": "testclient",
+            "closure_type": "NORMAL_TERMINAL",
+            "correlation_id": "39872a46-a84a-4337-8431-5fe6c21b2bcd",
+            "created_at": "2026-12-25T01:07:00.681353Z",
+            "event_id": "7c703583-3836-43f0-864a-48be2dca0352",
+            "event_type": "TERMINAL",
+            "object_key": "events/00000000000000000002-7c703583-3836-43f0-864a-48be2dca0352.json",
+            "operation": "product.read",
+            "original_pre_seq": 1,
+            "outcome": "rejected",
+            "reason": "resource_not_found",
+            "request_parameter_names": [
+              "document_id"
+            ],
+            "retention_days": 180,
+            "retention_until": "2027-06-23T01:07:00.681353Z",
+            "seq": 2,
+            "status_code": 403,
+            "terminal_status": "REJECTED",
+            "timestamp": "2026-12-25T01:07:00.681353Z"
+          },
+          "seq": 2,
+          "summary": {
+            "caller_client_id": "SYNTH-WP06-FC04-CALLER",
+            "caller_client_id_present": true,
+            "closure_type": "NORMAL_TERMINAL",
+            "correlation_id": "39872a46-a84a-4337-8431-5fe6c21b2bcd",
+            "event_type": "TERMINAL",
+            "original_pre_seq_column": 1,
+            "original_pre_seq_json": 1,
+            "outcome": "rejected",
+            "reason": "resource_not_found",
+            "seq": 2,
+            "status_code": 403,
+            "terminal_status": "REJECTED"
+          }
+        }
+      ],
+      "events": [
+        {
+          "closure_type": null,
+          "commit_seq": 1,
+          "event_type": "PRE",
+          "original_pre_seq": null,
+          "seq": 1,
+          "status": "COMMITTED",
+          "terminal_status": null
+        },
+        {
+          "closure_type": "NORMAL_TERMINAL",
+          "commit_seq": 2,
+          "event_type": "TERMINAL",
+          "original_pre_seq": 1,
+          "seq": 2,
+          "status": "COMMITTED",
+          "terminal_status": "REJECTED"
+        }
+      ],
+      "fault": null,
+      "headers_description": "see scenario",
+      "leak": {
+        "product_field_hits": 0,
+        "regex_counts": {
+          "canary": 0,
+          "token": 0,
+          "traceback": 0
+        },
+        "total_hits": 0
+      },
+      "marker_meta": null,
+      "read_calls": 1,
+      "read_verify": {
+        "closure_count": 1,
+        "closure_integrity_errors": [],
+        "commit_seq": 2,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 2,
+        "head_hash": "aee0c1f9af75c31b3e3fe4f27674c4fe80c51de6c2b6546a1e0751f21b2d4f0c",
+        "high_water_mark": 2,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 1,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:07:00.294833Z"
+          ],
+          [
+            2,
+            "2027-06-23T01:07:00.681353Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 1
+      },
+      "response": {
+        "body_json_keys": [
+          "error"
+        ],
+        "body_len": 152,
+        "body_sha256": "282e63760712c56d7c0c05f7af36719a4ba3ca7a84e44cabf6aadaee05432e2d",
+        "body_text": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"The caller is not authorized to access this resource.\",\"correlation_id\":\"39872a46-a84a-4337-8431-5fe6c21b2bcd\"}}",
+        "contract_shape_ok": true,
+        "error_code": "FORBIDDEN",
+        "status_code": 403,
+        "www_authenticate": null
+      },
+      "scenario": "403b_notfound"
+    },
+    "500_verifier_unconfigured": {
+      "captured_logs": "",
+      "closures": [],
+      "event_details": [
+        {
+          "event_type": "TERMINAL",
+          "raw": {
+            "_record": {
+              "closure_type": null,
+              "commit_seq": 1,
+              "created_at": "2026-12-25T01:06:58.592237Z",
+              "event_id": "e60e940b-57f7-45c0-bf4f-ff074faf733e",
+              "event_type": "TERMINAL",
+              "object_key": "events/00000000000000000001-e60e940b-57f7-45c0-bf4f-ff074faf733e.json",
+              "object_sha256": "82d35a2002affb764cf12b4358de68687d93a1d9dead5c78ee22e9e5b4477d7a",
+              "original_pre_seq": null,
+              "payload_hash": "f9e232e309205f208876adc18e64f07b9c12b06ac47ac68459774454c3da1e50",
+              "retention_until": "2027-06-23T01:06:58.592237Z",
+              "seq": 1,
+              "status": "COMMITTED",
+              "terminal_status": "FAILED"
+            },
+            "client_ip": "testclient",
+            "correlation_id": "6b2815e0-82c8-4e9b-9546-0aba185a73e8",
+            "created_at": "2026-12-25T01:06:58.592237Z",
+            "event_id": "e60e940b-57f7-45c0-bf4f-ff074faf733e",
+            "event_type": "TERMINAL",
+            "object_key": "events/00000000000000000001-e60e940b-57f7-45c0-bf4f-ff074faf733e.json",
+            "operation": "product.read",
+            "outcome": "server_error",
+            "reason": "verifier_not_configured",
+            "request_parameter_names": [
+              "document_id"
+            ],
+            "retention_days": 180,
+            "retention_until": "2027-06-23T01:06:58.592237Z",
+            "seq": 1,
+            "status_code": 500,
+            "terminal_status": "FAILED",
+            "timestamp": "2026-12-25T01:06:58.592237Z"
+          },
+          "seq": 1,
+          "summary": {
+            "caller_client_id": null,
+            "caller_client_id_present": false,
+            "closure_type": null,
+            "correlation_id": "6b2815e0-82c8-4e9b-9546-0aba185a73e8",
+            "event_type": "TERMINAL",
+            "original_pre_seq_column": null,
+            "original_pre_seq_json": null,
+            "outcome": "server_error",
+            "reason": "verifier_not_configured",
+            "seq": 1,
+            "status_code": 500,
+            "terminal_status": "FAILED"
+          }
+        }
+      ],
+      "events": [
+        {
+          "closure_type": null,
+          "commit_seq": 1,
+          "event_type": "TERMINAL",
+          "original_pre_seq": null,
+          "seq": 1,
+          "status": "COMMITTED",
+          "terminal_status": "FAILED"
+        }
+      ],
+      "fault": null,
+      "headers_description": "see scenario",
+      "leak": {
+        "product_field_hits": 0,
+        "regex_counts": {
+          "canary": 0,
+          "token": 0,
+          "traceback": 0
+        },
+        "total_hits": 0
+      },
+      "marker_meta": null,
+      "read_calls": 0,
+      "read_verify": {
+        "closure_count": 0,
+        "closure_integrity_errors": [],
+        "commit_seq": 1,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 1,
+        "head_hash": "2d05ffbc453c905276101d556d4cb7b2f006eafea94eea070962d27b10d147ca",
+        "high_water_mark": 1,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 0,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:06:58.592237Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 1
+      },
+      "response": {
+        "body_json_keys": [],
+        "body_len": 0,
+        "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "body_text": "",
+        "contract_shape_ok": false,
+        "error_code": null,
+        "status_code": 500,
+        "www_authenticate": null
+      },
+      "scenario": "500_verifier_unconfigured"
+    }
+  }
+}

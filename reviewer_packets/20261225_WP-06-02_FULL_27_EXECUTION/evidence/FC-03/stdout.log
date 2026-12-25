@@ -1,0 +1,24 @@
+[PASS] FC-03.baseline.status expected=200 actual=200
+[PASS] FC-03.baseline.read_calls expected=1 actual=1
+[PASS] FC-03.baseline.read_verify.ok expected=True actual=True
+[PASS] FC-03.baseline.events expected=2 actual=2
+[PASS] FC-03.baseline.closures expected=1 actual=1
+[PASS] FC-03.unavailable.statuses_all_500 expected=[500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500] actual=[500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500]
+[PASS] FC-03.unavailable.body_lens_all_zero expected=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] actual=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+[PASS] FC-03.unavailable.leak_hits_all_zero expected=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] actual=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+[PASS] FC-03.unavailable.read_calls_delta expected=0 actual=0
+[PASS] FC-03.unavailable.read_verify.ok expected=True actual=True
+[PASS] FC-03.maintenance.recover_pending_empty expected=0 actual=0
+[PASS] FC-03.maintenance.recover_stale_pres_empty expected=0 actual=0
+[PASS] FC-03.maintenance.read_verify.ok expected=True actual=True
+[PASS] FC-03.maintenance.sequence_gaps expected=[] actual=[]
+[PASS] FC-03.maintenance.dangling_pre expected=[] actual=[]
+[PASS] FC-03.after.statuses expected=[200, 200, 200, 200, 200] actual=[200, 200, 200, 200, 200]
+[PASS] FC-03.after.read_verify.ok expected=True actual=True
+[PASS] FC-03.after.events expected=12 actual=12
+[PASS] FC-03.after.closures expected=6 actual=6
+[PASS] FC-03.after.read_calls expected=6 actual=6
+[PASS] FC-03.after.association_complete expected=True actual=[{'request': 1, 'pre_seq': 3, 'terminal_seq': 4, 'correlation_id': '3183c083-0b62-482f-878f-1cf7aacf9636', 'pre_correlation_id': '3183c083-0b62-482f-878f-1cf7aacf9636', 'terminal_correlation_id': '3183c083-0b62-482f-878f-1cf7aacf9636', 'outcome': 'success', 'status_code': 200}, {'request': 2, 'pre_seq': 5, 'terminal_seq': 6, 'correlation_id': '623f676f-d7b7-47e9-8951-4c053f2a0af6', 'pre_correlation_id': '623f676f-d7b7-47e9-8951-4c053f2a0af6', 'terminal_correlation_id': '623f676f-d7b7-47e9-8951-4c053f2a0af6', 'outcome': 'success', 'status_code': 200}, {'request': 3, 'pre_seq': 7, 'terminal_seq': 8, 'correlation_id': '1d184a82-94ad-4467-869c-72e76f50945e', 'pre_correlation_id': '1d184a82-94ad-4467-869c-72e76f50945e', 'terminal_correlation_id': '1d184a82-94ad-4467-869c-72e76f50945e', 'outcome': 'success', 'status_code': 200}, {'request': 4, 'pre_seq': 9, 'terminal_seq': 10, 'correlation_id': '64cb2de4-e384-4dcc-b5f5-eab2ba94447e', 'pre_correlation_id': '64cb2de4-e384-4dcc-b5f5-eab2ba94447e', 'terminal_correlation_id': '64cb2de4-e384-4dcc-b5f5-eab2ba94447e', 'outcome': 'success', 'status_code': 200}, {'request': 5, 'pre_seq': 11, 'terminal_seq': 12, 'correlation_id': '4e4d5c80-32d2-4941-a4f8-850aea66ad89', 'pre_correlation_id': '4e4d5c80-32d2-4941-a4f8-850aea66ad89', 'terminal_correlation_id': '4e4d5c80-32d2-4941-a4f8-850aea66ad89', 'outcome': 'success', 'status_code': 200}]
+[PASS] FC-03.after.new_pair_closures expected=[(3, 4, 'SUCCESS', 'NORMAL_TERMINAL', 'read_succeeded'), (5, 6, 'SUCCESS', 'NORMAL_TERMINAL', 'read_succeeded'), (7, 8, 'SUCCESS', 'NORMAL_TERMINAL', 'read_succeeded'), (9, 10, 'SUCCESS', 'NORMAL_TERMINAL', 'read_succeeded'), (11, 12, 'SUCCESS', 'NORMAL_TERMINAL', 'read_succeeded')] actual=[(3, 4, 'SUCCESS', 'NORMAL_TERMINAL', 'read_succeeded'), (5, 6, 'SUCCESS', 'NORMAL_TERMINAL', 'read_succeeded'), (7, 8, 'SUCCESS', 'NORMAL_TERMINAL', 'read_succeeded'), (9, 10, 'SUCCESS', 'NORMAL_TERMINAL', 'read_succeeded'), (11, 12, 'SUCCESS', 'NORMAL_TERMINAL', 'read_succeeded')]
+[PASS] FC-03.legacy_jsonl_not_written expected=False actual=False
+[PASS] sensitive_scan.ok expected=True actual=True

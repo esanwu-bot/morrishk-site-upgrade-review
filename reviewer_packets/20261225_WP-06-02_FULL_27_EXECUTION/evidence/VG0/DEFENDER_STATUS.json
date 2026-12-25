@@ -1,0 +1,39 @@
+{
+  "recorded_at_utc": "2026-12-25T00:03:52Z",
+  "antivirus_enabled": true,
+  "realtime_protection_enabled": true,
+  "antispyware_enabled": true,
+  "behavior_monitor_enabled": true,
+  "ioav_protection_enabled": true,
+  "on_access_protection_enabled": true,
+  "tamper_protected": true,
+  "am_service_enabled": true,
+  "signature_last_updated": "2026-12-25T01:20:40.0000000+08:00",
+  "exclusion_path": [],
+  "exclusion_process": [],
+  "exclusion_extension": [],
+  "controlled_folder_access": 0,
+  "pua_protection": 0,
+  "services": [
+    {
+      "name": "mpssvc",
+      "status": "Running",
+      "start_type": "Automatic"
+    },
+    {
+      "name": "SecurityHealthService",
+      "status": "Running",
+      "start_type": "Manual"
+    },
+    {
+      "name": "WinDefend",
+      "status": "Running",
+      "start_type": "Automatic"
+    },
+    {
+      "name": "wscsvc",
+      "status": "Running",
+      "start_type": "Automatic"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+[
+  {
+    "different_bytes_exception": "ObjectConflictError",
+    "different_bytes_is_audit_integrity_error": true,
+    "different_bytes_is_object_conflict": true,
+    "disk_sha_after": "ec64a3eb879946da36ca2577bab797752fd59aa086e05645efdcbab0da66c552",
+    "disk_unchanged": true,
+    "key": "events/00000000000000000001-0264997a-a95a-4086-a312-3997610311ff.json",
+    "original_sha256": "ec64a3eb879946da36ca2577bab797752fd59aa086e05645efdcbab0da66c552",
+    "same_bytes_idempotent_ok": true,
+    "same_bytes_ref_sha256": "ec64a3eb879946da36ca2577bab797752fd59aa086e05645efdcbab0da66c552"
+  },
+  {
+    "different_bytes_exception": "ObjectConflictError",
+    "different_bytes_is_audit_integrity_error": true,
+    "different_bytes_is_object_conflict": true,
+    "disk_sha_after": "34cc159068f505e4d26a64359f6beb5fd734d921812aa5b4d1bc42cfc92e50f7",
+    "disk_unchanged": true,
+    "key": "events/00000000000000000003-91a21ea4-7a93-4421-b259-7835da342d49.json",
+    "original_sha256": "34cc159068f505e4d26a64359f6beb5fd734d921812aa5b4d1bc42cfc92e50f7",
+    "same_bytes_idempotent_ok": true,
+    "same_bytes_ref_sha256": "34cc159068f505e4d26a64359f6beb5fd734d921812aa5b4d1bc42cfc92e50f7"
+  },
+  {
+    "different_bytes_exception": "ObjectConflictError",
+    "different_bytes_is_audit_integrity_error": true,
+    "different_bytes_is_object_conflict": true,
+    "disk_sha_after": "7f01c7a8c53abe822880484dd21690739adf6c5b979a89a8422abc81ef1d44c9",
+    "disk_unchanged": true,
+    "key": "events/00000000000000000005-4c371116-36da-433e-8e93-db95a2e39af3.json",
+    "original_sha256": "7f01c7a8c53abe822880484dd21690739adf6c5b979a89a8422abc81ef1d44c9",
+    "same_bytes_idempotent_ok": true,
+    "same_bytes_ref_sha256": "7f01c7a8c53abe822880484dd21690739adf6c5b979a89a8422abc81ef1d44c9"
+  },
+  {
+    "different_bytes_exception": "ObjectConflictError",
+    "different_bytes_is_audit_integrity_error": true,
+    "different_bytes_is_object_conflict": true,
+    "disk_sha_after": "9679823e4034eedfcd73d0d88d292b9807e5a3dfc24a3e11c39ea00541f5aeb0",
+    "disk_unchanged": true,
+    "key": "commits/00000000000000000001.json",
+    "original_sha256": "9679823e4034eedfcd73d0d88d292b9807e5a3dfc24a3e11c39ea00541f5aeb0",
+    "same_bytes_idempotent_ok": true,
+    "same_bytes_ref_sha256": "9679823e4034eedfcd73d0d88d292b9807e5a3dfc24a3e11c39ea00541f5aeb0"
+  }
+]

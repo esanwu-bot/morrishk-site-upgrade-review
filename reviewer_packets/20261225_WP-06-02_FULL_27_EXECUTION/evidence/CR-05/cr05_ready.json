@@ -1,0 +1,8 @@
+{
+  "created_at": "2026-12-25T00:35:43.957633Z",
+  "hook": "after committed PRE before SIGKILL",
+  "leader_id": "SYNTH-WP06-CR05-LEADER",
+  "lease_expires_at": 1798159003.9576325,
+  "mode": "cr05",
+  "pre_seq": 5
+}

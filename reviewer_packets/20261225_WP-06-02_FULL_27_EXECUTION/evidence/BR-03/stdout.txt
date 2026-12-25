@@ -1,0 +1,13 @@
+[PASS] t2.new_pair expected=[5, 6] actual=[5, 6]
+[PASS] A.read_verify.ok_false expected=False actual=False
+[PASS] A.object_errors_nonempty expected=True actual=True
+[PASS] A.manifest_errors_nonempty expected=True actual=True
+[PASS] A.get_event.raises expected='AuditIntegrityError' actual='AuditIntegrityError'
+[PASS] A.list_events.raises expected='AuditIntegrityError' actual='AuditIntegrityError'
+[PASS] A.gate_allow expected=False actual=False
+[PASS] B.read_verify.ok_false expected=False actual=False
+[PASS] B.manifest_errors_nonempty expected=True actual=True
+[PASS] B.get_event.raises expected='AuditIntegrityError' actual='AuditIntegrityError'
+[PASS] B.list_events.raises expected='AuditIntegrityError' actual='AuditIntegrityError'
+[PASS] B.gate_allow expected=False actual=False
+[PASS] sensitive_scan.ok expected=True actual=True

@@ -1,0 +1,17 @@
+{
+  "events_count_after": 5,
+  "events_count_before": 6,
+  "params": [
+    2
+  ],
+  "sql": "DELETE FROM events WHERE seq = ?",
+  "sql_result": {
+    "error": null,
+    "params": [
+      "2"
+    ],
+    "params_present": 1,
+    "rowcount": 1,
+    "sql": "DELETE FROM events WHERE seq = ?"
+  }
+}

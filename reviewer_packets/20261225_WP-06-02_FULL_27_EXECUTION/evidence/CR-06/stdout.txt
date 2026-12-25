@@ -1,0 +1,16 @@
+[PASS] first.pre.seq expected=1 actual=1
+[PASS] first.pre.event_type expected='PRE' actual='PRE'
+[PASS] kill.taskkill.returncode expected=0 actual=0
+[PASS] open_intent.empty_after_kill expected=0 actual=0
+[PASS] recover_pending.empty_after_kill expected=[] actual=[]
+[PASS] report.ok.after_kill_false_due_dangling expected=False actual=False
+[PASS] replay.reused expected=True actual=True
+[PASS] replay.seq.same expected=1 actual=1
+[PASS] replay.events_count.unchanged expected=1 actual=1
+[PASS] replay.objects.unchanged expected=[{'relative': 'commits/00000000000000000001.json', 'size': 445, 'sha256': '3cd603521f0764684de919ce92bc67d0deb0c067492bd53165bc684fd51dbaff'}, {'relative': 'events/00000000000000000001-48cce3fe-be15-4b3a-b352-12129190ffa1.json', 'size': 620, 'sha256': 'd5fe6b6c2ba1ac73837926ddd7559743e92e6f2b69386212b3408406c3a35be5'}] actual=[{'relative': 'commits/00000000000000000001.json', 'size': 445, 'sha256': '3cd603521f0764684de919ce92bc67d0deb0c067492bd53165bc684fd51dbaff'}, {'relative': 'events/00000000000000000001-48cce3fe-be15-4b3a-b352-12129190ffa1.json', 'size': 620, 'sha256': 'd5fe6b6c2ba1ac73837926ddd7559743e92e6f2b69386212b3408406c3a35be5'}]
+[PASS] different_content.exception expected='IdempotencyConflictError' actual='IdempotencyConflictError'
+[PASS] different_content.no_new_events expected=2 actual=2
+[PASS] final.report.ok expected=True actual=True
+[PASS] final.sequence_gaps expected=[] actual=[]
+[PASS] final.high_water_mark expected=2 actual=2
+[PASS] sensitive_scan.ok expected=True actual=True

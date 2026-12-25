@@ -1,0 +1,147 @@
+{
+  "assertions": [
+    {
+      "actual": true,
+      "expected": true,
+      "name": "baseline.ok",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-01a.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-01a.object_errors_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-01a.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-01a.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "TI-01a.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-01b.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-01b.object_errors_nonempty",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-01b.object_missing_label",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-01b.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-01b.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "TI-01b.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "TI-01c.read_verify.ok",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "TI-01c.manifest_errors_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-01c.get_event.exception",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "TI-01c.list_events.exception",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "TI-01c.leak_hits",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "TI-01",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T00:58:16Z",
+  "error": null,
+  "evidence": [
+    "TI-01_SUMMARY.json",
+    "commands.log",
+    "fault_injection_hooks.json",
+    "process_registry.json",
+    "report_baseline.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt",
+    "ti01a_leak_scan.json",
+    "ti01a_probe.json",
+    "ti01a_tamper.json",
+    "ti01b_leak_scan.json",
+    "ti01b_probe.json",
+    "ti01b_tamper.json",
+    "ti01c_leak_scan.json",
+    "ti01c_probe.json",
+    "ti01c_tamper.json"
+  ],
+  "fault_injection_hook": [],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T00:58:11Z",
+  "status": "PASS",
+  "summary": "18/18 assertions passed",
+  "title": "不可变对象文件篡改（事件对象改写/删除、Manifest 对象改写）"
+}

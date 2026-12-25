@@ -1,0 +1,120 @@
+{
+  "assertions": [
+    {
+      "actual": [
+        5,
+        6
+      ],
+      "expected": [
+        5,
+        6
+      ],
+      "name": "t2.new_pair",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "A.read_verify.ok_false",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "A.object_errors_nonempty",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "A.manifest_errors_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "A.get_event.raises",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "A.list_events.raises",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "A.gate_allow",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "B.read_verify.ok_false",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "B.manifest_errors_nonempty",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "B.get_event.raises",
+      "passed": true
+    },
+    {
+      "actual": "AuditIntegrityError",
+      "expected": "AuditIntegrityError",
+      "name": "B.list_events.raises",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "B.gate_allow",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "BR-03",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T00:51:07Z",
+  "error": null,
+  "evidence": [
+    "commands.log",
+    "fault_injection_hooks.json",
+    "process_registry.json",
+    "report_A.json",
+    "report_B.json",
+    "report_after.json",
+    "report_before.json",
+    "restore_A_calls.json",
+    "restore_A_combination.json",
+    "restore_B_calls.json",
+    "restore_B_combination.json",
+    "sensitive_scan.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt"
+  ],
+  "fault_injection_hook": [],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T00:51:01Z",
+  "status": "PASS",
+  "summary": "13/13 assertions passed",
+  "title": "跨时间点错配恢复（DB 与对象目录非同一时点配对）检测与拒绝读取"
+}

@@ -1,0 +1,10 @@
+{
+  "F1_acc_state_before": 1,
+  "F1_open_intent": 1,
+  "F2_acc_state_after": 2,
+  "old_lease_expires_at": 1798159241.1408265,
+  "open_intent_fencing_token_after": 1,
+  "real_time_when_released": 1798159241.7688057,
+  "t_expire": 1798159242.1408265,
+  "token_acquired_return": 2
+}

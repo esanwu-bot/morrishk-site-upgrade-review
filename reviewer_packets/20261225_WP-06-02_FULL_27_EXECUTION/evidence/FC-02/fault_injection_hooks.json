@@ -1,0 +1,11 @@
+{
+  "case_id": "FC-02",
+  "hooks": [
+    "FC-02/unavailable: terminal write failure injected",
+    "FC-02/integrity: terminal write failure injected",
+    "FC-02/oserror: terminal write failure injected",
+    "FC-02/object_abort_ok: terminal event object put fails; control abort succeeds",
+    "FC-02/object_abort_fail: terminal event object put fails; control abort also fails"
+  ],
+  "product_files_modified": false
+}

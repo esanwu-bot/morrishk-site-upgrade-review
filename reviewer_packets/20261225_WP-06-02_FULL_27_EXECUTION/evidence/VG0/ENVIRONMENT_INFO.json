@@ -1,0 +1,110 @@
+{
+  "recorded_at_utc": "2026-12-25T00:03:33Z",
+  "environment_id": "ENV-WP-06-02-LOCAL-01",
+  "host": "PC-20260409SKMJ",
+  "execution_account": "pc-20260409skmj\\administrator",
+  "os": {
+    "caption": "Microsoft Windows 10 专业版",
+    "version": "10.0.19045",
+    "build_number": "19045",
+    "architecture": "64 位"
+  },
+  "computer": {
+    "manufacturer": "Intel",
+    "model": "Thurley",
+    "total_physical_memory_bytes": 17170677760
+  },
+  "cpu": {
+    "name": "Intel(R) Xeon(R) CPU           E5645  @ 2.40GHz",
+    "cores": 6,
+    "logical_processors": 12
+  },
+  "python": {
+    "executable": "D:\\Program Files (x86)\\python\\python.exe",
+    "version": "3.13.15",
+    "version_full": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+    "sqlite_version": "3.50.4"
+  },
+  "git": {
+    "version": "git version 2.55.0.windows.5",
+    "source_autocrlf": "true"
+  },
+  "physical_disks": [
+    {
+      "number": 0,
+      "model": "BR 120G",
+      "bus": "SATA",
+      "size_bytes": 120034123776,
+      "partition_style": "MBR",
+      "operational_status": "Online",
+      "is_boot": true,
+      "is_system": true
+    },
+    {
+      "number": 1,
+      "model": "ST3500418AS",
+      "bus": "SATA",
+      "size_bytes": 500107862016,
+      "partition_style": "MBR",
+      "operational_status": "Online",
+      "is_boot": false,
+      "is_system": false
+    },
+    {
+      "number": 2,
+      "model": "WDC WD12 00BEVS-22UST0",
+      "bus": "USB",
+      "size_bytes": 120034123776,
+      "partition_style": "MBR",
+      "operational_status": "Online",
+      "is_boot": false,
+      "is_system": false
+    }
+  ],
+  "logical_volumes": [
+    {
+      "device_id": "C:",
+      "drive_type": 3,
+      "file_system": "NTFS",
+      "volume_name": "Win10",
+      "size_bytes": 120032587776,
+      "free_bytes": 16260194304
+    },
+    {
+      "device_id": "D:",
+      "drive_type": 3,
+      "file_system": "NTFS",
+      "volume_name": "系统",
+      "size_bytes": 107375226880,
+      "free_bytes": 25221316608
+    },
+    {
+      "device_id": "E:",
+      "drive_type": 3,
+      "file_system": "NTFS",
+      "volume_name": "软件",
+      "size_bytes": 196495798272,
+      "free_bytes": 53554343936
+    },
+    {
+      "device_id": "F:",
+      "drive_type": 3,
+      "file_system": "NTFS",
+      "volume_name": "文档",
+      "size_bytes": 196233654272,
+      "free_bytes": 167645360128
+    },
+    {
+      "device_id": "H:",
+      "drive_type": 3,
+      "file_system": "NTFS",
+      "volume_name": "数据",
+      "size_bytes": 120031539200,
+      "free_bytes": 64595726336
+    }
+  ],
+  "verify_root": "F:\\DsBit-Validation\\WP-06-02",
+  "recovery_copy_root": "H:\\DsBit-Validation-Recovery\\WP-06-02",
+  "network_policy": "in-process; external outbound prohibited; loopback-only if socket required; NO_PROXY=127.0.0.1,localhost",
+  "external_database_policy": "PostgreSQL 16 (5432) and MySQL 8.4.13 (3307) prohibited; no connections/reads/termination"
+}

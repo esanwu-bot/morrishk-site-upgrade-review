@@ -1,0 +1,238 @@
+{
+  "assertions": [
+    {
+      "actual": [
+        5
+      ],
+      "expected": [
+        5
+      ],
+      "name": "source.dangling_pre",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "source.ok_false",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "source.integrity_errors_empty",
+      "passed": true
+    },
+    {
+      "actual": [
+        "ok"
+      ],
+      "expected": [
+        "ok"
+      ],
+      "name": "backup.integrity_check",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "restore.recover_pending.empty",
+      "passed": true
+    },
+    {
+      "actual": [
+        5
+      ],
+      "expected": [
+        5
+      ],
+      "name": "restore.dangling_pre_equals_source",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "restore.ok_false",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "restore.integrity_errors_empty",
+      "passed": true
+    },
+    {
+      "actual": {
+        "_record": {
+          "closure_type": null,
+          "commit_seq": 5,
+          "created_at": "2026-12-25T00:59:53.253524Z",
+          "event_id": "6ac2732c-6741-4684-ad92-763b4a874b36",
+          "event_type": "PRE",
+          "object_key": "events/00000000000000000005-6ac2732c-6741-4684-ad92-763b4a874b36.json",
+          "object_sha256": "14aa720a9e9c59bb5a4b4ca9539496128d05eef060fea148276664c0bedf8317",
+          "original_pre_seq": null,
+          "payload_hash": "15e718372959a8c18cdba181e2e10e6551b0e177b25b2568ee633e2ae3a20d7d",
+          "retention_until": "2027-06-23T00:59:53.253524Z",
+          "seq": 5,
+          "status": "COMMITTED",
+          "terminal_status": null
+        },
+        "caller_client_id": "synth-caller-br02",
+        "client_ip": "127.0.0.1",
+        "correlation_id": "SYNTH-WP06-BR02-dangling-corr",
+        "created_at": "2026-12-25T00:59:53.253524Z",
+        "event_id": "6ac2732c-6741-4684-ad92-763b4a874b36",
+        "event_type": "PRE",
+        "lease_expires_at": 1798160453.2535238,
+        "object_key": "events/00000000000000000005-6ac2732c-6741-4684-ad92-763b4a874b36.json",
+        "operation": "product.read",
+        "outcome": "started",
+        "reason": "request_started",
+        "request_lease_seconds": 60.0,
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "retention_days": 180,
+        "retention_until": "2027-06-23T00:59:53.253524Z",
+        "seq": 5,
+        "status_code": 0,
+        "timestamp": "2026-12-25T00:59:53.253524Z"
+      },
+      "expected": {
+        "_record": {
+          "closure_type": null,
+          "commit_seq": 5,
+          "created_at": "2026-12-25T00:59:53.253524Z",
+          "event_id": "6ac2732c-6741-4684-ad92-763b4a874b36",
+          "event_type": "PRE",
+          "object_key": "events/00000000000000000005-6ac2732c-6741-4684-ad92-763b4a874b36.json",
+          "object_sha256": "14aa720a9e9c59bb5a4b4ca9539496128d05eef060fea148276664c0bedf8317",
+          "original_pre_seq": null,
+          "payload_hash": "15e718372959a8c18cdba181e2e10e6551b0e177b25b2568ee633e2ae3a20d7d",
+          "retention_until": "2027-06-23T00:59:53.253524Z",
+          "seq": 5,
+          "status": "COMMITTED",
+          "terminal_status": null
+        },
+        "caller_client_id": "synth-caller-br02",
+        "client_ip": "127.0.0.1",
+        "correlation_id": "SYNTH-WP06-BR02-dangling-corr",
+        "created_at": "2026-12-25T00:59:53.253524Z",
+        "event_id": "6ac2732c-6741-4684-ad92-763b4a874b36",
+        "event_type": "PRE",
+        "lease_expires_at": 1798160453.2535238,
+        "object_key": "events/00000000000000000005-6ac2732c-6741-4684-ad92-763b4a874b36.json",
+        "operation": "product.read",
+        "outcome": "started",
+        "reason": "request_started",
+        "request_lease_seconds": 60.0,
+        "request_parameter_names": [
+          "document_id"
+        ],
+        "retention_days": 180,
+        "retention_until": "2027-06-23T00:59:53.253524Z",
+        "seq": 5,
+        "status_code": 0,
+        "timestamp": "2026-12-25T00:59:53.253524Z"
+      },
+      "name": "restore.dangling_event_equal_source",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "restore.before_expiry.empty",
+      "passed": true
+    },
+    {
+      "actual": 2,
+      "expected": 2,
+      "name": "restore.fencing_token_incremented",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "restore.after_expiry.count",
+      "passed": true
+    },
+    {
+      "actual": "INTERRUPTED",
+      "expected": "INTERRUPTED",
+      "name": "restore.recovery_closure.terminal_status",
+      "passed": true
+    },
+    {
+      "actual": "RECOVERY_CLOSURE",
+      "expected": "RECOVERY_CLOSURE",
+      "name": "restore.recovery_closure.closure_type",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "restore.final.ok",
+      "passed": true
+    },
+    {
+      "actual": [],
+      "expected": [],
+      "name": "restore.final.dangling_pre",
+      "passed": true
+    },
+    {
+      "actual": 3,
+      "expected": 3,
+      "name": "restore.final.closure_count",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "restore.final.recovery_closure_count",
+      "passed": true
+    },
+    {
+      "actual": true,
+      "expected": true,
+      "name": "sensitive_scan.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "BR-02",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T00:59:57Z",
+  "error": null,
+  "evidence": [
+    "backup_info.json",
+    "commands.log",
+    "expiry_params.json",
+    "fault_injection_hooks.json",
+    "process_registry.json",
+    "recover_pending_on_restore.json",
+    "recover_stale_after_expiry.json",
+    "recover_stale_before_expiry.json",
+    "recovery_closure_event.json",
+    "report_restore_after_expiry.json",
+    "report_restore_before_expiry.json",
+    "report_source_before.json",
+    "restore_dangling_event.json",
+    "restore_leader_acquisition.json",
+    "sensitive_scan.json",
+    "source_dangling_event.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt"
+  ],
+  "fault_injection_hook": [],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {},
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T00:59:53Z",
+  "status": "PASS",
+  "summary": "19/19 assertions passed",
+  "title": "含未闭合 PRE（租约未到期）备份的如实恢复与后续到期闭合"
+}

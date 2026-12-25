@@ -1,0 +1,10 @@
+{
+  "acquire_leadership": {
+    "message": "ACC leader lease is held by another leader until 1798159237.7036984",
+    "type": "NotLeaderError"
+  },
+  "append_pre": {
+    "message": "this ACC instance does not hold the current leader lease",
+    "type": "NotLeaderError"
+  }
+}

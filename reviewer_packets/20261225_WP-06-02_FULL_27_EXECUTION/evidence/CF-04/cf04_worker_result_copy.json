@@ -1,0 +1,6 @@
+{
+  "exc_message": "open intent belongs to a different fencing epoch than the current leader token; run recover_pending() instead",
+  "exc_repr": "NotLeaderError('open intent belongs to a different fencing epoch than the current leader token; run recover_pending() instead')",
+  "exc_type": "NotLeaderError",
+  "outcome": "exception"
+}

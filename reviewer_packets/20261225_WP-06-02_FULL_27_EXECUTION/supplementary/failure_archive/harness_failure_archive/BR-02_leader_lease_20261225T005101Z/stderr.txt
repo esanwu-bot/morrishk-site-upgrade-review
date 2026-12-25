@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "F:\DsBit-Validation\WP-06-02\harness\wp06_br.py", line 521, in main
+    fn(rec)
+    ~~^^^^^
+  File "F:\DsBit-Validation\WP-06-02\harness\wp06_br.py", line 299, in run_br02
+    r1 = r_acc.recover_stale_pres(now=t_expire - 1.0)
+  File "F:\DsBit-Validation\WP-06-02\src-a250c59\src\icpdf\api\audit_store\acc.py", line 1239, in recover_stale_pres
+    self.create_recovery_closure(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        original_pre_seq=pre_seq,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        now=now_ts,
+        ^^^^^^^^^^^
+    )
+    ^
+  File "F:\DsBit-Validation\WP-06-02\src-a250c59\src\icpdf\api\audit_store\acc.py", line 541, in create_recovery_closure
+    return self._commit_record(spec, idempotency_key=idempotency_key, event_id=event_id, now=now)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\DsBit-Validation\WP-06-02\src-a250c59\src\icpdf\api\audit_store\acc.py", line 651, in _commit_record
+    token = self._ensure_leader(conn, now_ts)
+  File "F:\DsBit-Validation\WP-06-02\src-a250c59\src\icpdf\api\audit_store\acc.py", line 265, in _ensure_leader
+    raise NotLeaderError(
+        "this ACC instance does not hold the current leader lease"
+    )
+icpdf.api.audit_store.models.NotLeaderError: this ACC instance does not hold the current leader lease
+

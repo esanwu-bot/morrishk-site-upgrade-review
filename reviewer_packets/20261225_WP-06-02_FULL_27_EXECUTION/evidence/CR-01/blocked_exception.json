@@ -1,0 +1,4 @@
+{
+  "message": "ACC has an existing open intent/pending manifest; run recover_pending() before new commits",
+  "type": "RecoveryRequiredError"
+}

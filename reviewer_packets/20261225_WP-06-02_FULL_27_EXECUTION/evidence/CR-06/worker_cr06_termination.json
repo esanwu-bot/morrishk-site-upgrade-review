@@ -1,0 +1,8 @@
+{
+  "command": "taskkill /PID 4980 /F /T",
+  "ended_at": "2026-12-25T00:35:54Z",
+  "output": "SUCCESS: The process with PID 4980 (child process of PID 26032) has been terminated.\n",
+  "returncode": 0,
+  "started_at": "2026-12-25T00:35:54Z",
+  "worker_exit_code": 1
+}

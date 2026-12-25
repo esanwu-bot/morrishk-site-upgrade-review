@@ -1,0 +1,67 @@
+{
+  "acc_state": [
+    {
+      "commit_seq": 2,
+      "fencing_token": 1,
+      "head_hash": "6aac4fcf89a587c9498d2beeafda3a93336a50e3dd3550741be94836818fafa3",
+      "high_water_mark": 2,
+      "leader_id": "SYNTH-L1",
+      "lease_expires_at": 1798159237.7036984,
+      "open_intent_id": null,
+      "singleton": 1
+    }
+  ],
+  "closures": [
+    {
+      "closure_type": "NORMAL_TERMINAL",
+      "effective_event_seq": 2,
+      "original_pre_seq": 1,
+      "reason": "read_succeeded",
+      "terminal_status": "SUCCESS"
+    }
+  ],
+  "events": [
+    {
+      "commit_seq": 1,
+      "event_type": "PRE",
+      "idempotency_key": "SYNTH-WP06-CF03-base-pre",
+      "object_key": "events/00000000000000000001-0927b6b2-4f04-46b3-b548-870d0f23668f.json",
+      "object_sha256": "8522981d0016cb9a55d2eac634a54ec01e1fc5c23048c030e41bde77877f94f2",
+      "seq": 1,
+      "status": "COMMITTED"
+    },
+    {
+      "commit_seq": 2,
+      "event_type": "TERMINAL",
+      "idempotency_key": "SYNTH-WP06-CF03-base-term",
+      "object_key": "events/00000000000000000002-0e945b94-a6c2-4036-98bf-a608ce6eed1d.json",
+      "object_sha256": "0f844cc1baa0ac0d39f90bc03237291b424b75456b86228548450d4bc5101923",
+      "seq": 2,
+      "status": "COMMITTED"
+    }
+  ],
+  "integrity_check": [
+    {
+      "integrity_check": "ok"
+    }
+  ],
+  "open_intent": [],
+  "pending_manifest": [
+    {
+      "commit_seq": 1,
+      "created_at": "2026-12-25T00:40:27.305983Z",
+      "manifest_sha256": "a9e994d7c768a11c17610a3e4e72a7ee8bcf9a63302245ff1cae311efa26eba6",
+      "object_key": "commits/00000000000000000001.json",
+      "state": "VERIFIED",
+      "verified_at": "2026-12-25T00:40:27.305983Z"
+    },
+    {
+      "commit_seq": 2,
+      "created_at": "2026-12-25T00:40:27.703698Z",
+      "manifest_sha256": "6aac4fcf89a587c9498d2beeafda3a93336a50e3dd3550741be94836818fafa3",
+      "object_key": "commits/00000000000000000002.json",
+      "state": "VERIFIED",
+      "verified_at": "2026-12-25T00:40:27.703698Z"
+    }
+  ]
+}

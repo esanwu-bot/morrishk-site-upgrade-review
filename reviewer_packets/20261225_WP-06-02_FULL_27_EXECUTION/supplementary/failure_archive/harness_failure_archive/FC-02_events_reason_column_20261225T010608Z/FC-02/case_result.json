@@ -1,0 +1,70 @@
+{
+  "assertions": [
+    {
+      "actual": 500,
+      "expected": 500,
+      "name": "FC-02.unavailable.status",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-02.unavailable.body_len",
+      "passed": true
+    },
+    {
+      "actual": 1,
+      "expected": 1,
+      "name": "FC-02.unavailable.read_calls",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "expected": 0,
+      "name": "FC-02.unavailable.product_leak_hits",
+      "passed": true
+    },
+    {
+      "actual": [
+        1
+      ],
+      "expected": true,
+      "name": "FC-02.unavailable.dangling_pre_contains_pre",
+      "passed": true
+    },
+    {
+      "actual": false,
+      "expected": false,
+      "name": "FC-02.unavailable.read_verify.before.ok",
+      "passed": true
+    }
+  ],
+  "base_commit": "96ec641547880910ec3989c3f797d666291e0067",
+  "case_id": "FC-02",
+  "commit": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+  "ended_at": "2026-12-25T01:06:07Z",
+  "error": "Traceback (most recent call last):\n  File \"F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_fc.py\", line 1303, in main\n    fn(rec)\n    ~~^^^^^\n  File \"F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_fc.py\", line 562, in run_fc02\n    one_terminal_failure(\"unavailable\", wrapper_store(AuditUnavailableError))\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_fc.py\", line 534, in one_terminal_failure\n    closure_rows = sqlite_rows(d / \"acc.sqlite3\",\n                               \"SELECT seq, original_pre_seq, terminal_status, closure_type, reason \"\n                               \"FROM events WHERE event_type='RECOVERY_CLOSURE'\")\n  File \"F:\\DsBit-Validation\\WP-06-02\\harness\\wp06_common.py\", line 55, in sqlite_rows\n    return [dict(row) for row in conn.execute(sql, params).fetchall()]\n                                 ~~~~~~~~~~~~^^^^^^^^^^^^^\nsqlite3.OperationalError: no such column: reason\n",
+  "evidence": [
+    "commands.log",
+    "fault_injection_hooks.json",
+    "process_registry.json",
+    "stderr.log",
+    "stderr.txt",
+    "stdout.log",
+    "stdout.txt"
+  ],
+  "fault_injection_hook": [
+    "FC-02/unavailable: terminal write failure injected"
+  ],
+  "os_version": "Windows-10-10.0.19045-SP0",
+  "parameters": {
+    "app_debug": true,
+    "request_lease_seconds": 3.0
+  },
+  "python_version": "3.13.15",
+  "sqlite_version": "3.50.4",
+  "started_at": "2026-12-25T01:06:06Z",
+  "status": "FAIL",
+  "summary": "6/6 assertions passed",
+  "title": "仓库成功读取后 TERMINAL 写失败与遗留 PRE 恢复闭合（含 FC-02b 顺序断言）"
+}

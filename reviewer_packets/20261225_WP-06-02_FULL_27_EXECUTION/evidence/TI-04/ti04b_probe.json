@@ -1,0 +1,91 @@
+{
+  "get_event": {
+    "3": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=3: non-closure event referenced by closures",
+      "returned": false
+    }
+  },
+  "get_event_extra": {
+    "1": {
+      "event_type": "PRE",
+      "is_none": false,
+      "record_keys": [
+        "closure_type",
+        "commit_seq",
+        "created_at",
+        "event_id",
+        "event_type",
+        "object_key",
+        "object_sha256",
+        "original_pre_seq",
+        "payload_hash",
+        "retention_until",
+        "seq",
+        "status",
+        "terminal_status"
+      ],
+      "returned": true,
+      "seq": 1
+    },
+    "2": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=2: closure row missing for effective event",
+      "returned": false
+    }
+  },
+  "list_events": {
+    "exception": "AuditIntegrityError",
+    "message": "event integrity verification failed: seq=2: closure row missing for effective event",
+    "returned": false
+  },
+  "report": {
+    "closure_count": 3,
+    "closure_integrity_errors": [
+      "seq=2: closure row missing for effective event",
+      "seq=3: non-closure event referenced by closures",
+      "closure effective_seq=3: terminal/recovery event missing"
+    ],
+    "commit_seq": 6,
+    "conflict_count": 0,
+    "control_abort_count": 0,
+    "dangling_pre": [],
+    "event_count": 6,
+    "head_hash": "e6c2a12e4a8fb756b888a966c74f7b5ee9d11e59564b09751c1edaffa549d256",
+    "high_water_mark": 6,
+    "manifest_integrity_errors": [],
+    "object_integrity_errors": [],
+    "ok": false,
+    "pre_count": 3,
+    "recovery_closure_count": 0,
+    "retention_days": 180,
+    "retention_until_records": [
+      [
+        1,
+        "2027-06-23T00:58:32.994946Z"
+      ],
+      [
+        2,
+        "2027-06-23T00:58:33.547143Z"
+      ],
+      [
+        3,
+        "2027-06-23T00:58:34.011594Z"
+      ],
+      [
+        4,
+        "2027-06-23T00:58:34.454942Z"
+      ],
+      [
+        5,
+        "2027-06-23T00:58:35.002403Z"
+      ],
+      [
+        6,
+        "2027-06-23T00:58:35.420557Z"
+      ]
+    ],
+    "sequence_gaps": [],
+    "terminal_count": 3
+  }
+}

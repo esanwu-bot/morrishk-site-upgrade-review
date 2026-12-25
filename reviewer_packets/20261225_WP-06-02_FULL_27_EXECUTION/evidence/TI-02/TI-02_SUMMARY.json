@@ -1,0 +1,69 @@
+{
+  "TI-02a": {
+    "error_groups": {
+      "closure": 0,
+      "manifest": 0,
+      "object": 2
+    },
+    "get_event": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: event_json differs from immutable object; seq=1: payload_hash mismatch",
+      "returned": false
+    },
+    "leak_ok": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: event_json differs from immutable object; seq=1: payload_hash mismatch",
+      "returned": false
+    },
+    "ok": false
+  },
+  "TI-02b": {
+    "error_groups": {
+      "closure": 0,
+      "manifest": 0,
+      "object": 1
+    },
+    "get_event": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: event_json differs from immutable object",
+      "returned": false
+    },
+    "leak_ok": true,
+    "list_events": {
+      "exception": "AuditIntegrityError",
+      "message": "event integrity verification failed: seq=1: event_json differs from immutable object",
+      "returned": false
+    },
+    "ok": false
+  },
+  "TI-02c": {
+    "closure_errors": [
+      "closure effective_seq=2: terminal/recovery event missing"
+    ],
+    "get_event_2": {
+      "is_none": true,
+      "returned": true,
+      "value": null
+    },
+    "leak_ok": true,
+    "list_events_observation": {
+      "count": 5,
+      "returned": true,
+      "seqs": [
+        1,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "manifest_errors": [
+      "seq=2: manifest record has no events row"
+    ],
+    "ok": false,
+    "sequence_gaps": [
+      2
+    ]
+  }
+}

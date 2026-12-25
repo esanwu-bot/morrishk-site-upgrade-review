@@ -1,0 +1,47 @@
+{
+  "after": {
+    "closure_actor": null,
+    "closure_source": null,
+    "closure_type": "NORMAL_TERMINAL",
+    "commit_seq": 2,
+    "content_hash": "e58981f16e4e90b04848dee0522aef4f27e7ef89347063f92799f6ad703cecd7",
+    "created_at": "2026-12-25T00:58:33.547143Z",
+    "effective_event_seq": 3,
+    "idempotency_key": "SYNTH-WP06-TI-term1",
+    "original_pre_seq": 1,
+    "reason": "read_succeeded",
+    "recovery_event_id": null,
+    "terminal_event_id": "5bcc7555-394f-4450-81e7-80cc37695757",
+    "terminal_status": "SUCCESS"
+  },
+  "before": {
+    "closure_actor": null,
+    "closure_source": null,
+    "closure_type": "NORMAL_TERMINAL",
+    "commit_seq": 2,
+    "content_hash": "e58981f16e4e90b04848dee0522aef4f27e7ef89347063f92799f6ad703cecd7",
+    "created_at": "2026-12-25T00:58:33.547143Z",
+    "effective_event_seq": 2,
+    "idempotency_key": "SYNTH-WP06-TI-term1",
+    "original_pre_seq": 1,
+    "reason": "read_succeeded",
+    "recovery_event_id": null,
+    "terminal_event_id": "5bcc7555-394f-4450-81e7-80cc37695757",
+    "terminal_status": "SUCCESS"
+  },
+  "params": [
+    3,
+    1
+  ],
+  "result": {
+    "error": null,
+    "params": [
+      "3",
+      "1"
+    ],
+    "params_present": 2,
+    "rowcount": 1,
+    "sql": "UPDATE closures SET effective_event_seq = ? WHERE original_pre_seq = ?"
+  },
+  "sql": "UPDATE closures SET effective_event_seq = ? WHERE original_pre_seq = ?"
+}

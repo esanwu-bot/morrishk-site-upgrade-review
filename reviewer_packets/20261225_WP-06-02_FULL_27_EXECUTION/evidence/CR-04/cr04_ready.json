@@ -1,0 +1,7 @@
+{
+  "hook": "commits/ after put before SQLite confirm",
+  "mode": "cr04",
+  "object_key": "commits/00000000000000000003.json",
+  "object_sha256": "3f6362763b594fc453417d5dc0507013f1a8f2842bf317ca956b282a7e5aa0df",
+  "object_size": 445
+}

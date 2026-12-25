@@ -1,0 +1,7 @@
+{
+  "case_id": "CF-04",
+  "hooks": [
+    "runtime wrapper: object_store.put_if_absent writes real event object after T0, emits T0_DONE, waits for release; same leader takeover bumps fencing epoch before T1"
+  ],
+  "product_files_modified": false
+}

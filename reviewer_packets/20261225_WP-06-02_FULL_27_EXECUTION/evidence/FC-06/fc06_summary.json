@@ -1,0 +1,234 @@
+{
+  "subcases": {
+    "output_boundary_failure": {
+      "captured_logs": "",
+      "closures": [
+        {
+          "closure_type": "NORMAL_TERMINAL",
+          "effective_event_seq": 2,
+          "original_pre_seq": 1,
+          "reason": "output_boundary_failure",
+          "terminal_status": "FAILED"
+        }
+      ],
+      "event_json_canary_hits": 0,
+      "events": [
+        {
+          "closure_type": null,
+          "commit_seq": 1,
+          "event_type": "PRE",
+          "original_pre_seq": null,
+          "seq": 1,
+          "status": "COMMITTED",
+          "terminal_status": null
+        },
+        {
+          "closure_type": "NORMAL_TERMINAL",
+          "commit_seq": 2,
+          "event_type": "TERMINAL",
+          "original_pre_seq": 1,
+          "seq": 2,
+          "status": "COMMITTED",
+          "terminal_status": "FAILED"
+        }
+      ],
+      "expected_reason": "output_boundary_failure",
+      "fault_hook": "FC-06/output_boundary_failure: repository returns schema-invalid dict",
+      "leak": {
+        "product_field_hits": 0,
+        "regex_counts": {
+          "canary": 0,
+          "token": 0,
+          "traceback": 0
+        },
+        "total_hits": 0
+      },
+      "object_files_canary_hits": 0,
+      "object_files_scanned": 4,
+      "pre_event": {
+        "caller_client_id": "SYNTH-WP06-FC04-CALLER",
+        "caller_client_id_present": true,
+        "closure_type": null,
+        "correlation_id": "a5858de8-874d-43af-bce4-287f9fe92300",
+        "event_type": "PRE",
+        "original_pre_seq_column": null,
+        "original_pre_seq_json": null,
+        "outcome": "started",
+        "reason": "request_started",
+        "seq": 1,
+        "status_code": 0,
+        "terminal_status": null
+      },
+      "read_calls": 1,
+      "read_verify": {
+        "closure_count": 1,
+        "closure_integrity_errors": [],
+        "commit_seq": 2,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 2,
+        "head_hash": "c5177131f78aced5d707a57882955e91e2255bf59ae84dc7915e4d93817ff213",
+        "high_water_mark": 2,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 1,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:07:29.698152Z"
+          ],
+          [
+            2,
+            "2027-06-23T01:07:30.167897Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 1
+      },
+      "repo_mode": "badschema",
+      "response": {
+        "body_json_keys": [],
+        "body_len": 0,
+        "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "body_text": "",
+        "contract_shape_ok": false,
+        "error_code": null,
+        "status_code": 500,
+        "www_authenticate": null
+      },
+      "terminal_event": {
+        "caller_client_id": "SYNTH-WP06-FC04-CALLER",
+        "caller_client_id_present": true,
+        "closure_type": "NORMAL_TERMINAL",
+        "correlation_id": "a5858de8-874d-43af-bce4-287f9fe92300",
+        "event_type": "TERMINAL",
+        "original_pre_seq_column": 1,
+        "original_pre_seq_json": 1,
+        "outcome": "server_error",
+        "reason": "output_boundary_failure",
+        "seq": 2,
+        "status_code": 500,
+        "terminal_status": "FAILED"
+      }
+    },
+    "repo_internal_error": {
+      "captured_logs": "",
+      "closures": [
+        {
+          "closure_type": "NORMAL_TERMINAL",
+          "effective_event_seq": 2,
+          "original_pre_seq": 1,
+          "reason": "internal_error",
+          "terminal_status": "FAILED"
+        }
+      ],
+      "event_json_canary_hits": 0,
+      "events": [
+        {
+          "closure_type": null,
+          "commit_seq": 1,
+          "event_type": "PRE",
+          "original_pre_seq": null,
+          "seq": 1,
+          "status": "COMMITTED",
+          "terminal_status": null
+        },
+        {
+          "closure_type": "NORMAL_TERMINAL",
+          "commit_seq": 2,
+          "event_type": "TERMINAL",
+          "original_pre_seq": 1,
+          "seq": 2,
+          "status": "COMMITTED",
+          "terminal_status": "FAILED"
+        }
+      ],
+      "expected_reason": "internal_error",
+      "fault_hook": "FC-06/repo_internal_error: repository raises RuntimeError with canary sentinel",
+      "leak": {
+        "product_field_hits": 0,
+        "regex_counts": {
+          "canary": 0,
+          "token": 0,
+          "traceback": 0
+        },
+        "total_hits": 0
+      },
+      "object_files_canary_hits": 0,
+      "object_files_scanned": 4,
+      "pre_event": {
+        "caller_client_id": "SYNTH-WP06-FC04-CALLER",
+        "caller_client_id_present": true,
+        "closure_type": null,
+        "correlation_id": "1f173196-bdce-4a2d-8a43-3c897a1b8aa5",
+        "event_type": "PRE",
+        "original_pre_seq_column": null,
+        "original_pre_seq_json": null,
+        "outcome": "started",
+        "reason": "request_started",
+        "seq": 1,
+        "status_code": 0,
+        "terminal_status": null
+      },
+      "read_calls": 1,
+      "read_verify": {
+        "closure_count": 1,
+        "closure_integrity_errors": [],
+        "commit_seq": 2,
+        "conflict_count": 0,
+        "control_abort_count": 0,
+        "dangling_pre": [],
+        "event_count": 2,
+        "head_hash": "3ae851fee3c55a2383b00ff6f8278f7440738001c9756ade8cc4c10f421dec6e",
+        "high_water_mark": 2,
+        "manifest_integrity_errors": [],
+        "object_integrity_errors": [],
+        "ok": true,
+        "pre_count": 1,
+        "recovery_closure_count": 0,
+        "retention_days": 180,
+        "retention_until_records": [
+          [
+            1,
+            "2027-06-23T01:07:28.313957Z"
+          ],
+          [
+            2,
+            "2027-06-23T01:07:28.723175Z"
+          ]
+        ],
+        "sequence_gaps": [],
+        "terminal_count": 1
+      },
+      "repo_mode": "runtime",
+      "response": {
+        "body_json_keys": [],
+        "body_len": 0,
+        "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "body_text": "",
+        "contract_shape_ok": false,
+        "error_code": null,
+        "status_code": 500,
+        "www_authenticate": null
+      },
+      "terminal_event": {
+        "caller_client_id": "SYNTH-WP06-FC04-CALLER",
+        "caller_client_id_present": true,
+        "closure_type": "NORMAL_TERMINAL",
+        "correlation_id": "1f173196-bdce-4a2d-8a43-3c897a1b8aa5",
+        "event_type": "TERMINAL",
+        "original_pre_seq_column": 1,
+        "original_pre_seq_json": 1,
+        "outcome": "server_error",
+        "reason": "internal_error",
+        "seq": 2,
+        "status_code": 500,
+        "terminal_status": "FAILED"
+      }
+    }
+  }
+}

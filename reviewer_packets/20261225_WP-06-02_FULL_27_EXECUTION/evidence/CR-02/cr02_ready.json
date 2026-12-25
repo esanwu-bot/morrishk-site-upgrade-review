@@ -1,0 +1,7 @@
+{
+  "hook": "events/ after put before return",
+  "mode": "cr02",
+  "object_key": "events/00000000000000000003-a4fc4cc6-f839-4f15-a1f7-e65e0d0c71cd.json",
+  "object_sha256": "3f09883e39ab91dd21dc3da277854cf0e5f53651a6e87b4511eedaab845758fb",
+  "object_size": 620
+}

@@ -1,0 +1,112 @@
+{
+  "CF-01": {
+    "canary_hits": 0,
+    "ok": true,
+    "scanned_db_event_rows": 137,
+    "scanned_evidence_files": 16,
+    "scanned_object_files": 274,
+    "scanned_runtime_lines": 51,
+    "scope": "case work directory objects, SQLite events.event_json, case evidence reports/logs/exceptions, and captured stdout/stderr",
+    "token_hits": 0
+  },
+  "CF-02": {
+    "canary_hits": 0,
+    "ok": true,
+    "scanned_db_event_rows": 62,
+    "scanned_evidence_files": 30,
+    "scanned_object_files": 124,
+    "scanned_runtime_lines": 38,
+    "scope": "case work directory objects, SQLite events.event_json, case evidence reports/logs/exceptions, and captured stdout/stderr",
+    "token_hits": 0
+  },
+  "CF-03": {
+    "canary_hits": 0,
+    "ok": true,
+    "scanned_db_event_rows": 4,
+    "scanned_evidence_files": 20,
+    "scanned_object_files": 8,
+    "scanned_runtime_lines": 55,
+    "scope": "case work directory objects, SQLite events.event_json, case evidence reports/logs/exceptions, and captured stdout/stderr",
+    "token_hits": 0
+  },
+  "CF-04": {
+    "canary_hits": 0,
+    "ok": true,
+    "scanned_db_event_rows": 3,
+    "scanned_evidence_files": 21,
+    "scanned_object_files": 7,
+    "scanned_runtime_lines": 48,
+    "scope": "case work directory objects, SQLite events.event_json, case evidence reports/logs/exceptions, and captured stdout/stderr",
+    "token_hits": 0
+  },
+  "CF-05": {
+    "canary_hits": 0,
+    "ok": true,
+    "scanned_db_event_rows": 5,
+    "scanned_evidence_files": 16,
+    "scanned_object_files": 10,
+    "scanned_runtime_lines": 49,
+    "scope": "case work directory objects, SQLite events.event_json, case evidence reports/logs/exceptions, and captured stdout/stderr",
+    "token_hits": 0
+  },
+  "CR-01": {
+    "canary_hits": 0,
+    "ok": true,
+    "scanned_db_event_rows": 5,
+    "scanned_evidence_files": 19,
+    "scanned_object_files": 10,
+    "scanned_runtime_lines": 50,
+    "scope": "case work directory objects, SQLite events.event_json, case evidence reports/logs/exceptions, and captured stdout/stderr",
+    "token_hits": 0
+  },
+  "CR-02": {
+    "canary_hits": 0,
+    "ok": true,
+    "scanned_db_event_rows": 5,
+    "scanned_evidence_files": 18,
+    "scanned_object_files": 11,
+    "scanned_runtime_lines": 42,
+    "scope": "case work directory objects, SQLite events.event_json, case evidence reports/logs/exceptions, and captured stdout/stderr",
+    "token_hits": 0
+  },
+  "CR-03": {
+    "canary_hits": 0,
+    "ok": true,
+    "scanned_db_event_rows": 2,
+    "scanned_evidence_files": 19,
+    "scanned_object_files": 4,
+    "scanned_runtime_lines": 46,
+    "scope": "case work directory objects, SQLite events.event_json, case evidence reports/logs/exceptions, and captured stdout/stderr",
+    "token_hits": 0
+  },
+  "CR-04": {
+    "canary_hits": 0,
+    "ok": true,
+    "scanned_db_event_rows": 4,
+    "scanned_evidence_files": 20,
+    "scanned_object_files": 8,
+    "scanned_runtime_lines": 38,
+    "scope": "case work directory objects, SQLite events.event_json, case evidence reports/logs/exceptions, and captured stdout/stderr",
+    "token_hits": 0
+  },
+  "CR-05": {
+    "canary_hits": 0,
+    "ok": true,
+    "scanned_db_event_rows": 7,
+    "scanned_evidence_files": 22,
+    "scanned_object_files": 14,
+    "scanned_runtime_lines": 42,
+    "scope": "case work directory objects, SQLite events.event_json, case evidence reports/logs/exceptions, and captured stdout/stderr",
+    "token_hits": 0
+  },
+  "CR-06": {
+    "canary_hits": 0,
+    "ok": true,
+    "scanned_db_event_rows": 2,
+    "scanned_evidence_files": 18,
+    "scanned_object_files": 4,
+    "scanned_runtime_lines": 34,
+    "scope": "case work directory objects, SQLite events.event_json, case evidence reports/logs/exceptions, and captured stdout/stderr",
+    "token_hits": 0
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "_record": {
+    "closure_type": "RECOVERY_CLOSURE",
+    "commit_seq": 6,
+    "created_at": "2026-12-25T00:53:33.237342Z",
+    "event_id": "591f554f-86f6-4647-acd0-6d0ce5b996f3",
+    "event_type": "RECOVERY_CLOSURE",
+    "object_key": "closures/00000000000000000006-591f554f-86f6-4647-acd0-6d0ce5b996f3.json",
+    "object_sha256": "685dff3b1c470e96940e5058c03537835f063df402e84c4b7c2db09a47f2bbe4",
+    "original_pre_seq": 5,
+    "payload_hash": "a7dcdce4d329568a97c96025f8bd7ac6ea56d0579e75c38d8f0b6a7c4a39d10c",
+    "retention_until": "2027-06-23T00:53:33.237342Z",
+    "seq": 6,
+    "status": "COMMITTED",
+    "terminal_status": "INTERRUPTED"
+  },
+  "closure_actor": "SYNTH-WP06-BR02-RESTORE",
+  "closure_source": "lease_expired",
+  "closure_type": "RECOVERY_CLOSURE",
+  "created_at": "2026-12-25T00:53:33.237342Z",
+  "event_id": "591f554f-86f6-4647-acd0-6d0ce5b996f3",
+  "event_type": "RECOVERY_CLOSURE",
+  "object_key": "closures/00000000000000000006-591f554f-86f6-4647-acd0-6d0ce5b996f3.json",
+  "original_pre_seq": 5,
+  "reason": "pre_lease_expired",
+  "retention_days": 180,
+  "retention_until": "2027-06-23T00:53:33.237342Z",
+  "seq": 6,
+  "terminal_status": "INTERRUPTED",
+  "timestamp": "2026-12-25T00:53:33.237342Z"
+}
