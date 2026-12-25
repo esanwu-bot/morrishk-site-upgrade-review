@@ -3,8 +3,9 @@
 | 项 | 值 |
 |---|---|
 | 文档编号 | `REVIEW_NOTES` |
-| 版本 / 日期 | v0.1-draft / 2026-12-25 |
+| 版本 / 日期 | v0.2-r1-draft / 2026-12-25 |
 | 关联任务 | `WO-MORRISHK-SITE-PLANNING-01` |
+| R1 修订依据 | 独立 Reviewer 对 `0435cd34ec41caa72143cd602055a67bbbd8e1bf` 的 F-01～F-05；与工单 R1 边界对齐 |
 | 状态 | `DRAFT_PENDING_OWNER_ACCEPTANCE` |
 | 开发/联调/部署授权 | 均 `NOT_GRANTED` |
 
@@ -14,10 +15,10 @@
 
 1. Morrishk 应用仓库为 `E:\workspace\独立站\morrishk-site`，当前分支 `phase2/runtime-api-readiness-20261125`，HEAD `ca9a5615fe24c5882eae6e8286b0073e8afe4524`，核查前后工作树干净。
 2. 仓库已有 Next.js 前台页面、五语种、Mock API 适配、OpenAPI 和测试基础；首期应复用，不应重复开发页面。
-3. Yii2 前台 v1 API、服务端 request_id、通用 Repository/Provider、发布过滤、Ds Bit Client 与 Client Credentials 尚未实现。
+3. Yii2 前台 v1 API、服务端 request_id、通用 Repository/Provider、发布过滤、Ds Bit 生产 HTTP Client 与 Token Provider/Client Credentials 尚未实现。
 4. Ds Bit 侧已有本地 `product.read` 实现，但限 loopback、合成数据和隔离测试；不代表 Morrishk 已可实际调用。
 5. 现行契约为 v4。单文档 `product.read` 不能直接支撑列表/搜索，真实投影填充和同步需另行设计授权。
-6. 当前最适合的第一阶段是 **Mock-first 双闭环**：前端 Mock 独立运行 + Yii2 Mock Provider 前后端运行；真实 Ds Bit 仅保留禁用接口和 fake-server 测试。
+6. 当前最适合的第一阶段是 **Mock-first 双闭环**：前端 Mock 独立运行 + `Browser → Next.js → Yii2 /api/v1`（Yii2 使用 Mock Provider）前后端运行；Ds Bit 侧本轮只做 Provider 抽象、`DisabledDsBitProductProvider` 禁用保护和测试目录内的内存 fake，不实现真实 HTTP Client、TokenProvider/Client Credentials 或 fake HTTP/token server。
 
 ## 2. 需要 Owner 决定的事项
 
@@ -28,10 +29,10 @@
 | OD-MSF-03 | description/image/category/stock/price/params/documents/BrandRef 的权威来源 | 与 Ds Bit 身份数据分离，指定 Morrishk Display Data 责任方 | 真实详情不完整，不得猜测来源 |
 | OD-MSF-04 | 同一 MPN 多 document_id 的选择与版本展示 | 歧义 fail-closed，不随机选记录 | 保持不可公开 |
 | OD-MSF-05 | 列表/搜索的投影存储、首次填充和增量同步 | 不循环调用 product.read 冒充批量同步 | 首期仅 Mock/Projection，真实目录不可用 |
-| OD-MSF-06 | AS/token endpoint/issuer/JWKS、client 注册、凭证保管和轮换 | 仅规划接口；本地示例不作生产值 | Client Credentials 适配器保持禁用 |
-| OD-MSF-07 | TTL、stale-if-error、重试与刷新预算 | 初始 TTL 60s、无 stale、瞬时故障最多一次有界重试 | 不缓存异常/未批准记录 |
-| OD-MSF-08 | OpenAPI 增量、503 错误和版本策略 | 只做向后兼容的可选字段/响应增量；破坏性变更升版评审 | 不修改现有 v1 字段语义 |
-| OD-MSF-09 | 直接 HTTP/测试依赖变更 | 优先现有依赖；Guzzle 直接声明、Testing Library、Playwright 等另批 | 不改 lockfile |
+| OD-MSF-06 | AS/token endpoint/issuer/JWKS、client 注册、凭证保管和轮换 | 仅记录后续真实工作包约束；本地示例不作生产值 | 本轮不实现 TokenProvider/ClientCredentialsTokenProvider 或真实 Token 逻辑 |
+| OD-MSF-07 | TTL、stale-if-error、重试与刷新预算 | 本轮 Mock 数据固定；真实 TTL 60s、无 stale、Token 与业务读取共享总预算的初始建议留待真实工作包 | 不缓存异常/未批准记录；fake 预算按工单 §8.4 测试 |
+| OD-MSF-08 | OpenAPI 增量、503 错误和版本策略 | 只做向后兼容的可选字段/响应增量；统一 `/api/v1` 前缀；破坏性变更升版评审 | 不修改现有 v1 字段语义 |
+| OD-MSF-09 | 直接 HTTP/测试依赖变更 | 优先现有依赖；Guzzle 直接声明与新用法、Testing Library、Playwright 等均另批 | 本轮不改 lockfile、不新增 Guzzle 调用 |
 | OD-MSF-10 | 文档入库仓库、目录和分支 | 本轮放独立 Handler 目录，未写应用仓库、未 commit/push | 不擅自创建 phase3 或审核分支 |
 | OD-MSF-11 | Ds Bit 当前未提交测试修改的归属与固定基线 | 由 Ds Bit 侧 Owner/执行方处理；本任务不清理 | 不把该修改当冻结契约 |
 | OD-MSF-12 | 生产相关 OD-01～OD-11 及发布授权 | 继续独立决策，不与本工单捆绑 | 首期不触碰生产 |
@@ -45,11 +46,31 @@
 - 未知状态、额外 lifecycle 字段、非法组合：不得公开。
 - 多文档无法唯一定位：不得公开。
 - 通过上述条件仍不代表满足 D-21 ACTIVE；生产发布还需 Owner 批准的生命周期依据。
-- 所有公开入口必须共享同一个 `PublicationPolicy`，不能只在前端过滤。
+- 本轮只实现 `IdentityAdmissibilityPolicy` 与 `SyntheticPublicationPolicy`：所有公开入口必须在 Repository/Service 边界共享这两道 synthetic 闸门，不能只在前端过滤；`ProductView.status=active` 不是 Ds Bit ACTIVE，本轮不实现真实产品发布策略、生命周期映射或真实产品公开权限。
+
+### 2.2 R1 修订记录与复核历史（F-01～F-05）
+
+针对送审 commit `0435cd34ec41caa72143cd602055a67bbbd8e1bf` 的复核过程与处置如下：
+
+1. 早期曾出现 `PASS_WITH_DISCLOSURE` 及 Owner 对该提交的接受记录，随后同一 Reviewer 给出更完整复核并作出 **`CHANGES_REQUIRED`** 结论（F-01～F-05）。后一结论取代前者成为对 `0435cd3…` 的有效复核结论；此前的接受记录仅作历史保留，**不构成当前修订版或任何实施的授权依据**。
+2. 原 commit `0435cd34ec41caa72143cd602055a67bbbd8e1bf` 与 tag `morrishk-site-foundation-v0.1-review` 均保留，不移动、不覆盖、不改写历史。R1 在同一分支 `review/20261225-morrishk-site-foundation-plan` 上以新增 commit 方式提交，并使用新 tag。
+3. R1 修订映射：
+
+| 发现 | 级别 | R1 处置 | 主要落点 |
+|---|---|---|---|
+| F-01 | 高 | WP-06 收缩为 Provider 抽象、`DisabledDsBitProductProvider` 禁用保护、测试目录内内存 fake；明确不创建 `DsBitProductApiClient`、`TokenProvider`、`ClientCredentialsTokenProvider`、真实 HTTP Client 或 fake HTTP/token server；真实 Client/Token/刷新/缓存/连接测试全部另立工作包 | 工单 §1、§6.1、§8、WP-06、AC-12/14、§12.1、§13～15；对接缺口 §4.4、§6、§7 |
+| F-02 | 中 | 唯一首期拓扑固定为 `Browser → Next.js（RSC / Server Actions）→ Yii2 /api/v1`；`client.ts` 仅服务端导入，`API_BASE_URL` 仅服务端可见，不开放 CORS，禁止浏览器直连 Yii2/Ds Bit | 工单 §6.2、§9、WP-01、WP-04、AC-02/13、§12；对接缺口 §1、§6 |
+| F-03 | 中 | 本轮仅实现 `IdentityAdmissibilityPolicy` + `SyntheticPublicationPolicy`；`active` 明确仅为 synthetic Display Data 字段而非 Ds Bit ACTIVE；不实现真实发布策略、生命周期映射或真实公开权限 | 工单 §5.2～5.3、§6.1、WP-00、WP-02、§14；对接缺口 §4.3、§6；本节 §2.1 |
+| F-04 | 低 | 全部首期端点统一在 `/api/v1` 下；明确 OpenAPI `servers` 含 `/api/v1`，列出完整路径与 OpenAPI 相对路径对照，测试和运行手册一致 | 工单 §6.2、§6.4、WP-01、AC-02、§12.1 |
+| F-05 | 低 | fake Token 步骤仅在测试代码模拟（500ms/1 次、不独立重试），fake 业务读取 2000ms/次，共享 5000ms deadline（最坏 4900ms）；并写明未来真实 Token 请求同样受单一外层 deadline 约束 | 工单 §8.3～8.4、WP-06、AC-15、§12.1 |
+
+4. 修订范围控制：未重新调查应用仓库或 Ds Bit 工作树，`MORRISHK_SITE_CURRENT_STATE.md` 保持 v0.1 字节不变；仅定点修订工单、`MORRISHK_DS_BIT_INTEGRATION_GAP.md`、`REVIEW_NOTES.md` 与 `REVIEW_REQUEST.md` 并重新生成 `SHA256SUMS.txt`。
+5. 修订位置：R1 在独立审核工作树 `E:\workspace\.scratch\morrishk-site-foundation-plan-review` 中进行并提交到审核仓库送审分支；`E:\workspace\zcode-handler\WO-MORRISHK-SITE-PLANNING-01\` 下的 v0.1 原始交付保持原样未动。本文 §6、§8 描述的是原 Planning Only 阶段的本地编制操作边界，不表示本次 R1 文档修订包未按审核流程 commit/push 到独立审核仓库。
+6. R1 提交后状态回到：Reviewer 结论 `PENDING`（待针对性复核）、Owner 接受 `PENDING`（需 Owner 针对新固定 commit 重新确认）、实施授权 `NOT_GRANTED`、真实 Ds Bit 联调 `NOT_AUTHORIZED`、生产部署 `NOT_AUTHORIZED`。
 
 ## 3. 技术 Reviewer 重点复核项
 
-1. **范围是否最小**：首期是否真正做到无 DB、无网络、无真实凭证；是否借“预留”实现了真实连接。
+1. **范围是否最小**：首期是否真正做到无 DB、无外部网络、无真实凭证；是否借“骨架/预留/fake server”名义实现了生产 HTTP Client、`TokenProvider`/`ClientCredentialsTokenProvider` 或真实 Token 逻辑（F-01）。
 2. **双开关是否清晰**：`API_MODE` 与 `PRODUCT_DATA_PROVIDER` 是否不会让“真实 Yii2”误等同于“真实 Ds Bit”。
 3. **失败是否安全**：401/403/超时/非法 JSON 是否 fail-closed，是否可能静默回退到 Mock。
 4. **发布过滤是否覆盖全部出口**：list/detail/search/sitemap/JSON-LD/cache/日志与响应元数据。
@@ -84,7 +105,7 @@ Ds Bit 的 WP-02～WP-04 文档和代码证明本地实现存在，但明确限�
 
 - 当前前端测试以纯函数为主；页面/组件测试需在不引入新依赖的前提下实现，若 Reviewer 要求 Testing Library/Playwright，应明确批准和锁定版本。
 - 现有 PHP DatabaseTest/MigrationTest 依赖真实隔离 MySQL，不应成为 Mock-only 默认验收的一部分。
-- Guzzle 在 lock 中是传递依赖，直接使用前应决定是否声明直接依赖；本轮未安装或修改任何包。
+- Guzzle 在 lock 中是传递依赖；本轮不新增任何 Guzzle 调用、不声明直接依赖、未安装或修改任何包，依赖审查留待后续真实 HTTP Client 授权工作包。
 - 生产 PHP/MySQL 升级、迁移和发布仍是 Phase 2 OD 事项，本工单不替代那些决策。
 - 自动测试和构建命令均为**实施后建议**，本轮没有执行，不能提前填写 PASS。
 

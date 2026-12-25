@@ -3,8 +3,9 @@
 | 项 | 值 |
 |---|---|
 | 文档编号 | `MORRISHK_DS_BIT_INTEGRATION_GAP` |
-| 版本 / 日期 | v0.1-draft / 2026-12-25 |
+| 版本 / 日期 | v0.2-r1-draft / 2026-12-25 |
 | 关联任务 | `WO-MORRISHK-SITE-PLANNING-01` |
+| R1 修订依据 | 独立 Reviewer 对 `0435cd34ec41caa72143cd602055a67bbbd8e1bf` 的 F-01～F-05；与工单 R1 边界对齐 |
 | 状态 | `DRAFT_PENDING_OWNER_ACCEPTANCE` |
 | 本轮实际连接 | 无；未调用任何 Ds Bit、Keycloak、数据库或生产服务 |
 | 真实联调授权 | `NOT_GRANTED` |
@@ -19,7 +20,7 @@
 | WP-04 交付证据包 | review 仓库 commit `ee99e8158d970add5884306ab1ae9b1ca26429d4`，对应代码 `96ec641…` | D01 自述“实施完成，待独立 Reviewer 复核”；不是 Owner/Reviewer 已接受证明 |
 | 现行读取契约 | product.read v4，`CONTRACT_FROZEN` | 文件内容 SHA-256 `ac0750604f3efec51c7f4f8f9b908c3a3ad297f76a4809e0aa2ab9cf08199171`；提交 `7d237049b9772f134e90417574fc825e89ecbc0b` |
 | v3 保留基线 | `cd120ef` / 冻结 `f1626dc` | 200 字段与身份约束继续沿用；不把 v4 误写成另一套产品模型 |
-| 本任务允许的目标形态 | Morrishk 后端直连、单调用方、OAuth2 Client Credentials、Ds Bit 签发凭证、Morrishk 安全保存、不经 API Gateway | 架构决策，不是已完成实现 |
+| 后续真实联调的目标形态（非本轮实现） | Yii2 服务端到 Ds Bit 服务端直连、单调用方、OAuth2 Client Credentials、Ds Bit 签发凭证、Morrishk 安全保存、不经 API Gateway | 上游对接架构决策，不是本轮实现或授权；用户侧唯一首期拓扑为 `Browser → Next.js → Yii2 /api/v1` |
 | 首期 API 范围 | 仅 `product.read` | 不含 `evidence.read`、批量、列表、写入或原始证据/截图 |
 
 ## 2. 决策、契约与实现的区别
@@ -27,7 +28,7 @@
 | 事项 | 已确定决策/契约 | 已有代码实现 | 尚未实现/未授权 |
 |---|---|---|---|
 | product.read 响应与错误 | v4 已冻结 | Ds Bit 本地 FastAPI 路由与模型 | Morrishk Client 尚未实现 |
-| 调用路径 | Morrishk 后端直连，不经网关 | 无 Morrishk 侧实现 | 网络策略、隔离环境、真实联调未授权 |
+| 调用路径 | 上游侧：Yii2 服务端直连 Ds Bit，不经网关（后续真实工作包）；用户侧首期固定 `Browser → Next.js → Yii2 /api/v1` | 无 Morrishk 侧实现 | 本轮只实现 Next.js 服务端到 Yii2 `/api/v1` 的 Mock 闭环；真实网络策略、隔离环境、联调未授权 |
 | 认证 | OAuth2 Client Credentials；仅 `product.read` scope；audience/realm=`dsbit-business-api` | Ds Bit 有 RS256/JWKS 验证器及本地合成 JWT 测试 | Morrishk token 获取、缓存、刷新、吊销处理未实现 |
 | 凭证 | 由 Ds Bit 侧生成并分发，Morrishk 保管 | 无真实凭证 | 签发、client 注册、保管平台、轮换均未授权 |
 | 本地 Ds Bit 服务 | 仅 loopback、合成 PostgreSQL/审计材料 | `python -m icpdf.api.server` 绑定 `127.0.0.1` | 生产/预发、Keycloak 部署、公网暴露未授权 |
@@ -79,7 +80,9 @@
 
 **D-28 边界：**资源不存在、无权限和越权访问统一 403 是阶段性简化，不适用于 401 认证失败。Morrishk 不得为了页面可诊断性把 403 改写成“确定不存在”或“确定无权限”对外文案。
 
-**Correlation ID 边界：**v4 规定 Ds Bit 为每个 400/401/403 响应生成 `correlation_id`，没有定义 Morrishk 可向 Ds Bit 传入任意关联 ID 的请求头语义。首期应保存并关联“Morrishk `request_id` + Ds Bit `correlation_id`”；不得自行宣称上游支持入站 propagation。
+**表内适用阶段说明：**上表“Morrishk 侧预定处理”描述 synthetic fixtures 在本轮模拟的错误语义，以及后续独立授权工作包中真实 Client 的预定处理；本轮不发起任何真实上游 HTTP 请求。
+
+**Correlation ID 边界：**v4 规定 Ds Bit 为每个 400/401/403 响应生成 `correlation_id`，没有定义 Morrishk 可向 Ds Bit 传入任意关联 ID 的请求头语义。本轮仅在 synthetic fixtures 中模拟 `correlation_id` 以验证“Morrishk `request_id` + correlation_id”日志关联；真实联调获批接入后再关联真实上游 `correlation_id`，不得自行宣称上游支持入站 propagation。
 
 ## 3. 字段映射与所有权
 
@@ -143,23 +146,27 @@
 
 ### 4.3 发布规则缺少 ACTIVE 依据
 
-product.read 只给两个身份维度，没有 D-21 所需的完整 ACTIVE 生命周期证明。首期建议采用双层规则：
+product.read 只给两个身份维度，没有 D-21 所需的完整 ACTIVE 生命周期证明。首期只实现双层 synthetic 策略（`IdentityAdmissibilityPolicy` + `SyntheticPublicationPolicy`）：
 
-- **技术前置条件：**`brand_status=CONFIRMED && mpn_status=CONFIRMED && uid!=null && pbk1!=null`；任一不满足即不得公开为正式产品。
-- **业务发布前置条件：**必须通过 `publication_policy_version` 对应的 Owner 批准规则。
+- **技术前置条件（`IdentityAdmissibilityPolicy`）：**`brand_status=CONFIRMED && mpn_status=CONFIRMED && uid!=null && pbk1!=null`；任一不满足即不得公开为正式产品。
+- **synthetic 发布前置条件（`SyntheticPublicationPolicy`）：**通过技术前置的 synthetic 数据还须通过本轮 synthetic 发布规则，`publication_policy_version` 本期仅指该 synthetic 策略版本。
 - `PENDING_BRAND`、`PENDING`、空身份标识、非法状态组合、未知状态、多文档歧义：一律不进入公开列表/详情/搜索/sitemap/JSON-LD。
-- 真实生产发布在 ACTIVE 来源未裁定前保持 `DISABLED`。
-- 合成开发验收可使用“双 CONFIRMED 且非空 uid/pbk1”的 synthetic 产品，但必须显著标记 Mock；该规则被本工单接受后才生效，不能外推为真实生产规则。
+- `ProductView.status=active` 只是 Morrishk synthetic Display Data 字段，**不是 Ds Bit ACTIVE**；`Stock.lifecycle` 同样只来自 Morrishk Display Data。
+- 本轮不实现真实产品发布策略、生命周期映射或真实产品公开权限；真实生产发布在 ACTIVE 来源未裁定前保持 `DISABLED`。
+- synthetic 规则经 Owner 接受后仅用于 Mock-first 开发验收，必须显著标记 synthetic，不能外推为真实生产规则。
 
-### 4.4 Token 获取与保管未落地
+### 4.4 Token 获取与保管未落地（本轮不实现 TokenProvider）
 
-Morrishk 需要预留 `TokenProvider` 和 `ClientCredentialsTokenProvider`，但以下均不能自行填值：
+**本轮边界（F-01）：**Morrishk 首期只实现 `DsBitProductProvider` 抽象、`DisabledDsBitProductProvider` 禁用保护和仅测试目录使用的内存 `FakeDsBitProductProvider`。**本轮不创建 `TokenProvider` 接口/实现、不创建 `ClientCredentialsTokenProvider` 或 `DsBitProductApiClient`、不实现 Token 获取/刷新/缓存，也不搭建 fake HTTP/token server**；超时预算中的 fake Token 步骤只在测试代码内以内存回调模拟。
+
+以下事项仅作为**后续独立授权工作包**的前置决策清单，未决定前均不得自行填值或提前实现：
 
 - AS 选型与 token endpoint；
 - issuer 与非回环 JWKS 地址；
 - client 注册、client_id/client_secret 签发；
 - secret manager/文件权限/环境注入方式；
 - token TTL、刷新提前量、401 后刷新次数与吊销策略；
+- Token 请求超时、重试与业务请求总预算的共享关系（任何嵌套 Token 请求不得突破外层单一 deadline）；
 - PHP-FPM 跨进程 token 缓存/单飞存储（不得假定静态变量跨请求持久）；
 - 出站代理、TLS、DNS、网络白名单。
 
@@ -180,45 +187,53 @@ WP-04 交付包的 D01 仍写“实施完成，待独立 Reviewer 复核”；D0
 
 未提交的 `tests/integration/test_product_read_request_validation.py` 修改涉及“缺少 document_id 路径段返回 404”。该行为不在 v4 冻结契约中，且工作树改动未固定；实施不得把它当作已冻结上游契约，需先取得固定 commit 或明确客户端防错行为。
 
-## 6. 建议的 Morrishk 数据访问边界
+## 6. 建议的 Morrishk 数据访问边界（R1）
+
+首期唯一调用拓扑：`Browser → Next.js（RSC / Server Actions）→ Yii2 /api/v1`。浏览器不直接访问 Yii2 或 Ds Bit，不开放 CORS，`API_BASE_URL` 仅服务端可见。
 
 ```text
-Next.js pages / RSC / Server Actions
-        │ 仅依赖 Morrishk OpenAPI 与 ProductView
+Browser
+   │ 同源请求（禁止直连 Yii2 / Ds Bit）
+   ▼
+Next.js pages / RSC / Server Actions（client.ts 仅服务端导入）
+        │ 仅依赖 Morrishk OpenAPI 与 ProductView；服务端 API_BASE_URL
         ▼
-Yii2 /api/v1 Controllers
+Yii2 /api/v1 Controllers（/api/v1/health、/api/v1/home、/api/v1/search、/api/v1/models/{mpn}、/api/v1/inquiries）
         ▼
-ProductViewService ── PublicationPolicy ── ProductMapper
-        │                                      │
-        ▼                                      ▼
-ProductViewRepository                DsBitIdentitySnapshot
-   ├── MockProductViewRepository             │
-   └── ProjectionBackedRepository     DsBitProductApiClient
-              │                              │
-       ProductProjectionStore         ClientCredentialsTokenProvider
-              │                              │
-       MorrishkDisplayData             TokenProvider / Http_Client
+ProductViewService ── IdentityAdmissibilityPolicy ── ProductMapper
+        │            └ SyntheticPublicationPolicy（仅 synthetic）
+        ▼
+ProductViewRepository
+   ├── MockProductViewRepository（首期）
+   ├── ProjectionBackedRepository（首期仅 synthetic in-memory，不接真实数据）
+   └── DsBitProductProvider 抽象
+          ├── DisabledDsBitProductProvider（本轮选择 dsbit 时 fail-closed，零 I/O）
+          └── [虚线·后续独立授权工作包，本轮不实现]
+                真实 HTTP Client（DsBitProductApiClient）
+                TokenProvider / ClientCredentialsTokenProvider
+                Token 获取/刷新/缓存与连接测试
 ```
 
 硬性规则：
 
-1. React 组件不得 import Ds Bit Client、上游 schema 或 `DsBitIdentitySnapshot` 原始类型。
+1. React 组件不得 import Ds Bit Client、上游 schema、`DsBitIdentitySnapshot` 原始类型或 `client.ts`（`"use client"` 组件只经 RSC/Server Action 获取数据）。
 2. 页面只接收 Morrishk `ModelSummary/ModelDetail/ProductView`。
-3. `API_MODE` 只控制“前端 mock 还是请求 Yii2”；`PRODUCT_DATA_PROVIDER` 只控制“Yii2 产品数据来自 Mock 还是 Ds Bit”。
-4. `API_MODE=real` 不代表连接真实 Ds Bit；真实 Ds Bit 配置缺失时不得静默改为 Mock。
-5. Mock 与真实实现执行同一套契约测试和发布过滤测试；真实实现只允许在隔离联调准入后启用。
+3. `API_MODE` 只控制“Next.js 服务端使用内置 Mock 还是请求 Yii2 `/api/v1`”；`PRODUCT_DATA_PROVIDER` 只控制“Yii2 产品数据来自 Mock 还是 Ds Bit Provider”。
+4. `API_MODE=real` 不代表浏览器直连 Yii2，也不代表连接真实 Ds Bit；`PRODUCT_DATA_PROVIDER=dsbit` 在本轮返回配置不可用，不静默改为 Mock。
+5. 所有公开 API 路径统一挂载在 `/api/v1` 下；OpenAPI `servers`、OpenAPI 相对路径、测试与运行手册保持一致。
+6. 本轮只有 Mock 与仅测试目录的内存 Fake Provider 运行同一套 `ProductViewRepository` 契约测试和 synthetic 发布过滤测试；真实 Client/Token 实现及其 fake-server/联调测试只允许在后续独立授权工作包中开发和验收。
 
 ## 7. 后续真实 API 联调准入清单
 
-以下全部满足前，`PRODUCT_DATA_PROVIDER=dsbit` 必须保持禁用：
+**适用阶段：本节全部属于后续独立授权的真实 Client/联调工作包，不属于本工单首期的交付或授权。**在此之前及本节全部满足前，`PRODUCT_DATA_PROVIDER=dsbit` 必须保持禁用，且本轮不实现清单中的真实 Client 或 Client Credentials：
 
-- [ ] Owner 对首期开发工单及真实联调分别作出明确授权，固定环境、窗口、路径、数据和停止条件。
+- [ ] Owner 已另行签发真实 Client/Token 实现的开发授权（与联调授权区分）及真实联调授权，固定环境、窗口、路径、数据和停止条件。
 - [ ] Ds Bit 侧固定 commit 与 v4 契约无歧义；未提交测试改动已处置；任何契约增量已冻结。
 - [ ] AS/token endpoint/issuer/JWKS、client 注册、scope、凭证签发与保管方式已决定。
 - [ ] 仅非生产隔离环境、合成数据、最小网络白名单；无生产库、真实客户数据、真实 PDF 或真实证据。
 - [ ] Morrishk 投影填充/更新机制、多文档 MPN 选择、展示字段来源、ACTIVE 发布依据已决定。
 - [ ] 凭证只出现在后端 secret 配置；浏览器、Git、日志、错误响应、测试快照均不包含 secret/token。
-- [ ] Client Credentials、token 缓存/刷新/吊销、超时、有限重试、缓存失效和 request/correlation 日志关联通过 fake server 测试。
+- [ ] （后续工作包范围）Client Credentials、token 缓存/刷新/吊销、Token 与业务读取共享外层总预算的超时/有限重试、缓存失效和 request/correlation 日志关联通过 fake server 测试。
 - [ ] 400/401/403、404/422/500、超时、非法 JSON、资源不存在、scope 不足及防枚举测试通过。
 - [ ] 不含 API Gateway、`evidence.read`、批量/列表/写入、原始证据或截图。
 - [ ] Reviewer 完成独立复核；Owner 接受联调结果后，才可讨论生产部署。
