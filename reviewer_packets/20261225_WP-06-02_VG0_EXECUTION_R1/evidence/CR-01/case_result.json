@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "CR-01",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "T0 提交后、事件对象写入前强制终止（残留 `OPEN` intent）"
+}

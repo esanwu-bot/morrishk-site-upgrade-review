@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "CR-03",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "T1 提交后、Manifest 物化前强制终止（`PENDING` manifest 从事务日志恢复）"
+}

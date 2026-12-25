@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "CR-06",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "崩溃恢复后的幂等重试与同键异载荷冲突（跨进程重启边界）"
+}

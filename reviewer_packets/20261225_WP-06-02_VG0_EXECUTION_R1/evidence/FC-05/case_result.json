@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "FC-05",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "历史审计完整性受损下的读取阻断与在线新写入行为测量"
+}

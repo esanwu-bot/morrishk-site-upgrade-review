@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "TI-03",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "`_record` 元数据列单列篡改参数化矩阵与键白名单核验"
+}

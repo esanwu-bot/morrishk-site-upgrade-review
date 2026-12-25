@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "BR-02",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "含未闭合 `PRE`（租约未到期）备份的如实恢复与后续到期闭合"
+}

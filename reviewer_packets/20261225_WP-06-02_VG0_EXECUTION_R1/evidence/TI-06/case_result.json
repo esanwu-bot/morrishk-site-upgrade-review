@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "TI-06",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "篡改失败输出脱敏与 `CANARY_SECRET_` 零泄露横切验证"
+}

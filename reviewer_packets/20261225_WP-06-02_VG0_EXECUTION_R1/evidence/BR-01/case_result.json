@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "BR-01",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "静止点成对一致性备份、哈希清单核对与恢复后持续写入"
+}

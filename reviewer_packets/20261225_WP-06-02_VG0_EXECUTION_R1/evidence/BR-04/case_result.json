@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "BR-04",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "恢复后的 write-once 不可覆盖语义与保留元数据只读性"
+}

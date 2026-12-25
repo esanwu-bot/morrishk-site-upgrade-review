@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "TI-04",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "`closures` 表与 `pending_manifest` 事务日志（`manifest_body`）篡改"
+}

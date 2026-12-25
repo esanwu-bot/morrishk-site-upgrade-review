@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "TI-05",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "`acc_state` 链头与计数器篡改（`head_hash`、`high_water_mark`）"
+}

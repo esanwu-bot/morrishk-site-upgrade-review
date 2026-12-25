@@ -1,0 +1,10 @@
+{
+  "assertions": [],
+  "case_id": "FC-04",
+  "ended_at": null,
+  "evidence": [],
+  "started_at": null,
+  "status": "NOT_RUN",
+  "summary": null,
+  "title": "非强制配对路径的未配对/配对终态与契约保留响应一致性核对"
+}
