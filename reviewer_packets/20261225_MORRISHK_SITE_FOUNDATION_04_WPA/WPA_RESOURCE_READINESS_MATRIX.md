@@ -4,7 +4,7 @@
 |---|---|
 | 所属工单 | `WO-MORRISHK-SITE-FOUNDATION-04`（WP-A） |
 | 固定输入基线 | WO-03 提交 `c672dbe002a1a215cc0c7c1e12a4b75c47fc6ef2` 中的 `REAL_PROVIDER_RESOURCE_CHECKLIST.md`（SHA-256 `552e2da1f88b066741f87d9b6a90db04664c3f7c91dbf802965ade4ac9f8f47d`）与 `NEXT_PHASE_READINESS_SUMMARY.md` |
-| **核心口径说明（防误读）** | WP-A 本轮是**纯文档/决策简报/确认函起草**工作，未申请凭证、未部署服务、未外发确认函、未配置 DNS/TLS/防火墙、未建库。因此，**WO-03 原 70 项外部物理与业务授权资源的实际可用性相对 WO-03 没有发生实质提升**；变化的只是部分资源的“需求规格、确认问题与关闭模板”被整理清楚了。WO-03 原 70 项统计（`AVAILABLE` 12 / `MISSING` 23 / `NEEDS_CONFIRMATION` 30 / `NOT_AUTHORIZED` 5）**继续有效，本矩阵不将其改写为更多 `AVAILABLE`**。唯一与 WP-A 自身文档流转有关的变化是：WP-A 初始批准为“本地提交，暂不 push”，形成初始提交后 Owner 又明确指示“直接push 送审”，故 WP-A 审核分支送审推送授权已实际授予并执行（详见 `WPR-16` / `WPR-55` 的两时点完整记录，该授权仅限本审核分支送审，不改变任何外部服务、凭证或生产授权）。 |
+| **核心口径说明（防误读）** | WP-A 本轮是**纯文档/决策简报/确认函起草**工作，未申请凭证、未部署服务、未外发确认函、未配置 DNS/TLS/防火墙、未建库。因此，**WO-03 原 70 项外部物理与业务授权资源的实际可用性相对 WO-03 没有发生实质提升**；变化的只是部分资源的“需求规格、确认问题与关闭模板”被整理清楚了。WO-03 原 70 项统计（`AVAILABLE` 12 / `MISSING` 23 / `NEEDS_CONFIRMATION` 30 / `NOT_AUTHORIZED` 5）**继续有效，本矩阵不将其改写为更多 `AVAILABLE`**。与 WP-A 自身文档流转有关的变化是：WP-A 初始批准为“本地提交，暂不 push”，形成初始提交后 Owner 又明确指示“直接push 送审”，故 WP-A 审核分支送审推送授权已实际授予并执行（详见 `WPR-16` / `WPR-55` 的两时点完整记录，该授权仅限本审核分支送审，不改变任何外部服务、凭证或生产授权）；另随 2026-12-25 Owner 对 `OD-WPA-01`/`OD-WPA-02`/`OD-WPA-03` 的裁定记录，`WPR-03` 与 `WPR-04` 已由 `MISSING` 更新为 `AVAILABLE`（仅指“已签署的 Owner 决策记录”这一纸面资源就绪，见 §2.1 与 §3 解读说明；WO-03 原 70 项物理资源统计仍不变）。 |
 | 状态标签规则 | “状态”列严格为四个单一标签之一：`AVAILABLE` / `MISSING` / `NEEDS_CONFIRMATION` / `NOT_AUTHORIZED`（定义与 WO-03 WP-06 完全一致）。本矩阵行编号用 `WPR-*` 与 WO-03 的 `R-*` 区分。 |
 
 ---
@@ -27,9 +27,9 @@
 | 编号 | 资源项 | 当前事实与依据 | 状态 | 补齐动作 / 关联项 | 责任方 |
 |---|---|---|---|---|---|
 | `WPR-01` | v4 `product.read` 冻结契约文本 | `CONTRACT_FROZEN`（SHA-256 `ac075060…`），8 字段与错误/挑战头精确规范可用 | `AVAILABLE` | 若选用 v4 则直接引用；不含搜索/展示字段 | Ds Bit / Owner |
-| `WPR-02` | WP-A 目标系统与上游契约决策简报模板 | 本包 `OD-WPA-01`～`04` 含选项、权衡与签署块 | `AVAILABLE` | 模板已就绪（仅指模板本身），待 Owner 实际签署对应 OD | 本工单交付（后续 Owner 签署） |
-| `WPR-03` | 已签署的“目标系统与宿主”Owner 决策记录（CQ-21 关闭证据） | 目前仅有 IQ-13 文本且与 `fd25ab5` Yii2 宿主存在解释歧义；`OD-WPA-01` 未签 | `MISSING` | Owner 签署 `OD-WPA-01`（含对 IQ-13 边界澄清） | Owner |
-| `WPR-04` | 已签署的“上游接口契约范围”Owner 决策记录（CQ-01 关闭证据） | `OD-WPA-03` 未签，候选 v1 仍 `CANDIDATE_NOT_FROZEN` | `MISSING` | Owner 签署 `OD-WPA-03` 选定 U1/U2/U3 及端点范围 | Owner |
+| `WPR-02` | WP-A 目标系统与上游契约决策简报模板 | 本包 `OD-WPA-01`～`04` 含选项、权衡与签署块；其中 `OD-WPA-01`（Option A + 接受 IQ-13 澄清）、`OD-WPA-02`（Mode R + 六项边界）、`OD-WPA-03`（Option U2）、`OD-WPA-04`（方案 B：首版整体下线分类维度）已由 Owner 于 2026-12-25 裁定并记录为 `OWNER_SIGNED` | `AVAILABLE` | 模板已就绪；剩余 `OD-WPA-05`～`15` 待 Owner 实际签署对应 OD | 本工单交付（后续 Owner 签署） |
+| `WPR-03` | 已签署的“目标系统与宿主”Owner 决策记录（CQ-21 关闭证据） | **已具备**：Owner 于 2026-12-25 明确裁定 `OD-WPA-01` = Option A（当前 Yii2 `/api/v1` 作为过渡期产品读取 BFF/API，不接入旧站 MySQL）并接受 IQ-13 边界澄清；`OD-WPA-02` = Mode R，二者自洽，`CQ-21` 记 `CLOSED_MET`（`MET_O_ONLY`，待 Reviewer 核验）；记录见 `WPA_TARGET_SYSTEM_DECISION.md` §3/§4 签署块 | `AVAILABLE` | 无需补齐；待 Reviewer 核验签署块引用 | Owner |
+| `WPR-04` | 已签署的“上游接口契约范围”Owner 决策记录（CQ-01 关闭证据） | **已具备 O 部分**：Owner 于 2026-12-25 裁定 `OD-WPA-03` = Option U2（目标契约体系 Business API v1；首版核心端点 `GET /products/search`、`GET /products/{product_business_key}`；分类端点留给 `OD-WPA-04`；候选 v1 须先补齐 5 项并经 Ds Bit 正式书面确认冻结）；候选 v1 仍 `CANDIDATE_NOT_FROZEN`，`CQ-01` 仍 `UNMET`（缺 `EC-DSB-01`/`EC-DSB-02` 与 `OD-WPA-04` 联动） | `AVAILABLE` | 决策记录已备；仍须 Ds Bit 书面确认接口范围与排期（`EC-DSB-01`）并完成候选冻结（`EC-DSB-02`） | Owner + Ds Bit 负责人 |
 | `WPR-05` | 已冻结并附哈希的 Business API 契约（若选用候选端点） | 候选 v1 未冻结，IQ-05/09/15 仍 `OPEN`，OpenAPI 为候选版 | `MISSING` | Ds Bit/Reviewer/Owner 完成 Phase 0 与冻结并给 SHA-256（`EC-DSB-02`） | Ds Bit 负责人 + Reviewer + Owner |
 | `WPR-06` | `product_business_key` 正式编码规范与四键关系说明 | `pbk1_<sha256>` 仍为待定设计项；`uid/pbk1` 与业务键关系未书面确认 | `MISSING` | Ds Bit 提供编码规范（`EC-DSB-05`），Owner 定 URL（`OD-WPA-05`） | Ds Bit 负责人 |
 | `WPR-07` | `MpnNormalizer` 正式规范与测试向量 | `MPN-NORM-v1` 细节与向量未发布；站点仍是 `strtoupper(trim())` | `MISSING` | `EC-DSB-06` 提供规范+向量，Owner 签 `OD-WPA-06` | Ds Bit 负责人 |
@@ -41,10 +41,10 @@
 
 | 编号 | 资源项 | 当前事实与依据 | 状态 | 补齐动作 / 关联项 | 责任方 |
 |---|---|---|---|---|---|
-| `WPR-11` | 新平台后端代码库位置、语言栈与负责人信息 | 现有资料只见 `morrishk-site` 仓库内 Next.js 前端 `frontend/` 与 IQ-13 的 `pd_*` 文字；新平台后端仓库路径/框架未见证据 | `MISSING` | 若 `OD-WPA-01` 选 Option B/C，Owner 必须提供新平台后端仓库与负责人信息 | Owner / Morrishk 技术负责人 |
+| `WPR-11` | 新平台后端代码库位置、语言栈与负责人信息 | 现有资料只见 `morrishk-site` 仓库内 Next.js 前端 `frontend/` 与 IQ-13 的 `pd_*` 文字；新平台后端仓库路径/框架未见证据。**`OD-WPA-01` 已选 Option A（2026-12-25），本项在当前裁定下不构成本阶段前置**（仅若未来改选 Option B/C 才需要） | `MISSING` | 当前无需补齐；仅 Option B/C 时需要 Owner 提供 | Owner / Morrishk 技术负责人 |
 | `WPR-12` | 新平台业务数据库 `pd_*` schema 与迁移工具现状 | 未在已读资料中见到 `pd_*` 建表/迁移文件或连接说明（本工单禁止连 DB） | `MISSING` | Owner 提供 `pd_*` 库 schema 文档与归属团队说明 | Morrishk 技术负责人 |
-| `WPR-13` | 若采用本地同步库/混合模式：IQ-14（同步调度位置）与 IQ-15（新表引擎/字符集）裁定 | IQ-15 在 `DECISION_REGISTER` 中裁定栏空 `OPEN`；IQ-14 在 WO-03 资源 `R-09-05` 标注 `OPEN` | `NEEDS_CONFIRMATION` | 仅在 `OD-WPA-02` 选 Mode S/H 时需要闭合；Owner 签 `OD-WPA-02` 并裁定 IQ-14/15 | Owner + 运维 + Morrishk 技术负责人 |
-| `WPR-14` | 数据库连接与迁移执行授权 | WO-04 §4 第 6 条禁止连接或修改任何数据库；`fd25ab5` `/api/v1` 当前无 `db` | `NOT_AUTHORIZED` | 后续若需建表/迁移，须另行提交数据库与迁移专项授权工单 | Owner |
+| `WPR-13` | 若采用本地同步库/混合模式：IQ-14（同步调度位置）与 IQ-15（新表引擎/字符集）裁定 | IQ-15 在 `DECISION_REGISTER` 中裁定栏空 `OPEN`；IQ-14 在 WO-03 资源 `R-09-05` 标注 `OPEN`。**`OD-WPA-02` 已选 Mode R（2026-12-25），本项在当前裁定下不触发**；若未来改选 Mode S/H 则须先闭合 | `NEEDS_CONFIRMATION` | 当前无需补齐（Mode R 不引入本地库）；仅未来改选 Mode S/H 时需 Owner 裁定 IQ-14/15 | Owner + 运维 + Morrishk 技术负责人 |
+| `WPR-14` | 数据库连接与迁移执行授权 | WO-04 §4 第 6 条禁止连接或修改任何数据库；`fd25ab5` `/api/v1` 当前无 `db`；`OD-WPA-02` Mode R（2026-12-25）明确不授权数据库接入、迁移或后台同步任务 | `NOT_AUTHORIZED` | 后续若需建表/迁移，须另行提交数据库与迁移专项授权工单 | Owner |
 | `WPR-15` | 已验收 Mock 安全外壳（`fd25ab5`）干净可追溯基线 | HEAD `fd25ab5811f9111c24cfd9f7309bcb171f68dbf9`，0 未提交变更，Codeception 57/1323 等证据见 `ACCEPTANCE_REPORT` | `AVAILABLE` | 后续实施另建新分支，不污染 `fd25ab5` 固定基线 | Morrishk 实施方 |
 | `WPR-16` | WP-A 独立审核分支与目录环境 | 本工单独立 worktree 与分支 `review/20261225-morrishk-site-foundation-04-wpa`（基于 `acab0473`）已建立。**时点 1**：初始批准为本地提交、暂不 push，生成原始快照提交 `075c17f8622d6dee384fa7fa775ea3487e289462`；**时点 2**：Owner 后续明确指示“直接push 送审”，该分支已非强制推送至审核仓库远端，经 `git ls-remote` 核验远端分支 HEAD 为 `075c17f`、远端 `main` 仍为 `acab0473`；Reviewer 已对 `075c17f` 复核给出 `CHANGES_REQUIRED`。本修订在其上追加新提交（不改写 `075c17f`） | `AVAILABLE` | 分支已存在并用于远端送审与复审；后续仅非强制推送本审核分支供 Reviewer 复核，修订后精确 HEAD SHA 与远端核验由执行方在推送后汇报给出 | 本工单执行 Agent（推送动作依 Owner 送审指令） |
 
@@ -121,7 +121,7 @@
 | `WPR-53` | 本工单阶段连接 Ds Bit API / Keycloak / 数据库的权限 | WO-04 §4 第 4、6 条禁止 | `NOT_AUTHORIZED` | 持续禁止直至对应联调/环境工单获批 | 全体执行 Agent |
 | `WPR-54` | 本工单阶段部署服务、改 DNS/TLS/防火墙、合并 main、生产发布的权限 | WO-04 §4 第 7、9 条禁止 | `NOT_AUTHORIZED` | 持续禁止；后续各阶段单独授权 | Owner |
 | `WPR-55` | 本地分支推送到远端送审的授权（WP-A 本轮，仅限审核分支非强制送审） | **同时保留两个时间点**：① Owner 初始批准原文为“批准 WO-04（WP-A）按默认安排执行，本地提交，暂不 push”；② 初始提交 `075c17f` 形成后，Owner 又明确指示“直接push 送审”，后续授权改变了①中“暂不 push”的执行约束，且推送已实际完成（`ls-remote` 曾核验远端该分支 = `075c17f`）。Reviewer 对 `075c17f` 提出修订后要求“在新提交中修订、对新提交进行复核”，在同一送审流程下本修订提交按该送审授权非强制推送 | `AVAILABLE` | 授权边界严格限定：仅限 `review/20261225-morrishk-site-foundation-04-wpa` 审核分支的非强制送审/复审推送；严禁 force push 改写 `075c17f` 历史、严禁推送或合并 `main`、不含应用实施仓库代码推送授权 | Owner |
-| `WPR-56` | WP-A 材料本身交付给 Owner 验收的条件（文件与哈希完整性） | 12 份独立 MD + `SHA256SUMS.txt` + `.gitattributes` 已形成；原始快照 `075c17f` 经 Reviewer 复核指出 F-01/F-02/F-03，本修订提交已完成对应修订并重新生成 `SHA256SUMS.txt` | `AVAILABLE` | 具备再次提交 Reviewer 材料复核的条件；但材料复核结论与**真实实施准入（仍 `BLOCKED`）分别判定** | 本工单执行 Agent |
+| `WPR-56` | WP-A 材料本身交付给 Owner 验收的条件（文件与哈希完整性） | 12 份独立 MD + `SHA256SUMS.txt` + `.gitattributes` 已形成；固定交付提交 `6602de003ab739ef100e1eb20b6016478d859ab1` 已获 Reviewer `PASS_WITH_DISCLOSURE` 与 Owner `OWNER_ACCEPTED`（材料交付验收，2026-12-25）；本新提交在其上记录 `OD-WPA-01`/`OD-WPA-02`/`OD-WPA-03`/`OD-WPA-04` 裁定并重新生成 `SHA256SUMS.txt` | `AVAILABLE` | 已交付验收；后续签署回填继续以新提交送 Reviewer 核验，**真实实施准入（仍 `BLOCKED`）另行判定** | 本工单执行 Agent |
 
 ---
 
@@ -133,7 +133,7 @@
 
 | 资源类别 | 总行数 | `AVAILABLE` | `MISSING` | `NEEDS_CONFIRMATION` | `NOT_AUTHORIZED` |
 |---|---:|---:|---:|---:|---:|
-| 2.1 契约与决策材料（10 项） | 10 | 2 | 5 | 3 | 0 |
+| 2.1 契约与决策材料（10 项） | 10 | 4 | 3 | 3 | 0 |
 | 2.2 目标系统与数据存储资源（6 项） | 6 | 2 | 2 | 1 | 1 |
 | 2.3 Ds Bit 服务与代码基线（6 项） | 6 | 0 | 3 | 3 | 0 |
 | 2.4 Keycloak 与认证配置资源（7 项） | 7 | 1 | 3 | 3 | 0 |
@@ -142,11 +142,11 @@
 | 2.7 测试数据与联调支撑（5 项） | 5 | 2 | 3 | 0 | 0 |
 | 2.8 人员与治理流程（5 项） | 5 | 2 | 1 | 2 | 0 |
 | 2.9 授权与环境边界（5 项） | 5 | 2 | 0 | 0 | 3 |
-| **合计** | **56** | **12** | **21** | **16** | **7** |
+| **合计** | **56** | **14** | **19** | **16** | **7** |
 
 <!--WPR_STATS_END-->
 
 ### 解读说明
-- 本修订仅将 `WPR-55`（WP-A 审核分支送审推送授权）由 `NOT_AUTHORIZED` 更正为 `AVAILABLE`（因后续已获 Owner 明确推送指令且已执行推送），因此 `AVAILABLE` 由 11 变为 **12**、`NOT_AUTHORIZED` 由 8 变为 **7**（`2.9` 类由 `1/0/0/4` 变为 `2/0/0/3`）；其余 55 行状态均未变。WO-03 原 70 项物理资源状态完全不变。
+- 历史修订曾将 `WPR-55`（WP-A 审核分支送审推送授权）由 `NOT_AUTHORIZED` 更正为 `AVAILABLE`；本轮（2026-12-25 `OD-WPA-01`/`OD-WPA-02`/`OD-WPA-03` 裁定记录提交）将 `WPR-03`（已签署的“目标系统与宿主”Owner 决策记录）与 `WPR-04`（已签署的“上游接口契约范围”Owner 决策记录）由 `MISSING` 更正为 `AVAILABLE`，因此 `AVAILABLE` 由 12 变为 **14**、`MISSING` 由 21 变为 **19**（`2.1` 类由 `2/5/3/0` 变为 `4/3/3/0`）；其余 52 行状态均未变。WO-03 原 70 项物理资源状态完全不变。
 - `WPR` 表中的 `AVAILABLE` 大部分代表“已有冻结文本/已签署决策/本地模板或 Mock 基线/工作区/送审通道授权”就绪；**绝不能**被引用为“外部确认已完成”或“真实链路可上线”。
 - 真正决定能否进入真实实施审批的 P0 缺口集中在 `MISSING`（如已签署的目标系统/契约范围决策、编码规范、撤回机制、IQ-10/22 书面确认）与 `NOT_AUTHORIZED`（凭证与真实连接/实施授权）。这些缺口的关闭条件与责任方已在 `WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` 与 `WPA_DECISION_AND_BLOCKER_REGISTER.md` 逐一挂钩。

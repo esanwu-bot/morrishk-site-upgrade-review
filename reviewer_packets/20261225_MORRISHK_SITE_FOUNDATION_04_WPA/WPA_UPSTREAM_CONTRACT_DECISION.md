@@ -7,6 +7,7 @@
 | 本文件主责决策项 | `OD-WPA-03`、`OD-WPA-04`、`OD-WPA-15`（完整签署块仅在本文件出现一次） |
 | 重点 CQ 覆盖 | **CQ-01、CQ-02、CQ-03、CQ-04、CQ-13**；**CQ-09 身份枚举模型对照主表在本文件**，其公开准入联动见 `OD-WPA-09`（`WPA_PRODUCT_IDENTITY_DECISIONS.md`）；**CQ-22 治理闭环见 `OD-WPA-15`** |
 | 契约纪律 | 严格区分 `CONTRACT_FROZEN`（v4）、`CANDIDATE_NOT_FROZEN`（Business API v1）、`A-code`（Ds Bit 分支代码现状）与已签署 Owner 决策。**本工单绝不将候选 v1 标记为已冻结契约。** |
+| 决策状态（2026-12-25 更新） | `OD-WPA-03` 已由 Owner 在会话中明确裁定为 **Option U2**（采用 Business API v1 作为目标上游合同体系；首版核心接口限定为 `GET /products/search`、`GET /products/{product_business_key}`；候选 v1 须先补齐 5 项并经 Ds Bit 正式书面确认冻结）；`OD-WPA-04` 已由 Owner 明确裁定为 **方案 B：首版整体下线分类维度**（并确定 MPN exact only、单选 Brand、下线 Package/Stock/Price 筛选与排序、上游默认排序、不要求 facets、对外 limit 最大 50、不透明 cursor 安全透传）。两项均按 `WPA_DECISION_AND_BLOCKER_REGISTER.md` §1 规则 2 在本新提交中记录为 `OWNER_SIGNED`；`OD-WPA-15` 仍为 `PROPOSED_PENDING_OWNER_SIGNATURE`。候选 v1 仍为 `CANDIDATE_NOT_FROZEN`，冻结前不得视为已生效接口。 |
 
 ---
 
@@ -24,7 +25,7 @@
 
 - **决策编号**：`OD-WPA-03`
 - **关联 CQ**：CQ-01（`P0`）、关联 CQ-02（条件 P0）、CQ-09（枚举模型）
-- **当前状态**：`PROPOSED_PENDING_OWNER_SIGNATURE`
+- **当前状态**：`OWNER_SIGNED`（2026-12-25，Option U2；见下方签署块记录）
 - **需配套外部确认**：`EC-DSB-01`（接口提供范围与计划，P0）、`EC-DSB-02`（若选候选 v1，IQ-09/05/15 状态与冻结证据）、`EC-DSB-04`（RS 代码基线）、`EC-DSB-07`（响应 Schema 与枚举收敛）
 
 ### 备选方案对照
@@ -43,18 +44,20 @@
 
 ```text
 Decision ID: OD-WPA-03
-Decision: [ ] Option U1（仅 v4，须注明本地库/数据来源）   [ ] Option U2（候选子集推进冻结，勾选下方端点）
+Decision: [ ] Option U1（仅 v4，须注明本地库/数据来源）   [x] Option U2（候选子集推进冻结，勾选下方端点）
           [ ] Option U3（组合，须附映射规则）   [ ] 其他
-若选 Option U2，纳入范围勾选（METHOD /path，全部待 Owner 勾选，未预置已选值）：
-  [ ] GET /products/search        [ ] GET /products/{product_business_key}   （建议核心候选）
+若选 Option U2，纳入范围勾选（METHOD /path）：
+  [x] GET /products/search        [x] GET /products/{product_business_key}   （首版核心接口范围）
   [ ] GET /taxonomies             [ ] GET /taxonomies/{taxonomy_id}
   [ ] GET /taxonomies/{taxonomy_id}/categories   [ ] GET /categories/{category_id}
-  [ ] 其他指定路径：________________________________________
+  [ ] 其他指定路径：分类接口留给 OD-WPA-04 决定，本次不预先纳入或排除
 上游契约冻结交付形式要求（冻结哈希 / OpenAPI 文件版本）：
-____________________________________________________________
-Owner Signature / 明确指令引用：____________________________
-Date: ____________________
+候选 v1 必须先补齐并经 Ds Bit 正式书面确认：① product_business_key 与 MPN、Brand 的映射和唯一性规则；② 列表摘要字段及详情 Schema；③ 身份状态模型；④ 搜索分页与游标语义；⑤ 与既有 Keycloak、JWT、Scope 决策一致的认证合同。正式书面确认并冻结前，候选 v1 不得视为已生效接口，也不得据此宣称上游已具备实现能力。
+Owner Signature / 明确指令引用：Owner 2026-12-25 会话指令原文：“确认”（对“记录为 OD-WPA-03：Owner 选择 Option U2”及上述 5 项决策内容的确认）
+Date: 2026-12-25
 ```
+
+> 记录方式：按 `WPA_DECISION_AND_BLOCKER_REGISTER.md` §1 规则 2，由执行方在 Owner 通过会话明确指令后记录于新提交（父提交 `6602de003ab739ef100e1eb20b6016478d859ab1` 不改写）；本记录为 Owner 会话指令引用，不是 Owner 手写签名。该裁定仅确定目标契约体系与首版核心端点范围：候选 v1 仍为 `CANDIDATE_NOT_FROZEN`，**不是**已生效接口，也不是真实 Provider 实施授权；`CQ-01` 仍 `UNMET`（缺 `EC-DSB-01`/`EC-DSB-02` 外部确认、候选冻结及与 `OD-WPA-04` 的组合自洽确认），`CQ-02` 因选 U2 依赖候选 v1 而条件已触发、仍 `UNMET`。
 
 ---
 
@@ -62,7 +65,7 @@ Date: ____________________
 
 - **决策编号**：`OD-WPA-04`
 - **关联 CQ**：CQ-13（`P0`）、关联 CQ-17（分类保留与否决定 CQ-17 是否升为 P0）、IQ-20（`OPEN`/`BLOCKER_PHASE1`）
-- **当前状态**：`PROPOSED_PENDING_OWNER_SIGNATURE`
+- **当前状态**：`OWNER_SIGNED`（2026-12-25，方案 B：首版整体下线分类维度；见下方签署块记录）
 - **需配套外部确认**：`EC-DSB-01`（上游搜索参数与游标能力）、`EC-PM-02`（IQ-20 客户业务裁定）、`EC-DSB-13`（分类接口）
 
 ### 站点现有契约 vs 上游候选能力差距（精确对照）
@@ -82,16 +85,32 @@ Date: ____________________
 ```text
 Decision ID: OD-WPA-04
 Decision（逐项勾选处置）：
-1. q 参数定位：[ ] 仅映射为 MPN 搜索（mpn + mpn_match）   [ ] 由本地库支持泛关键词   [ ] 其他：______
-2. MPN 模糊/前缀搜索（IQ-20）：[ ] 支持（待 EC-PM-02 裁定与上游 loose 定义）   [ ] 仅 exact
+1. q 参数定位：[x] 仅映射为 MPN 搜索（mpn + mpn_match，exact only）   [ ] 由本地库支持泛关键词   [ ] 其他：______
+2. MPN 模糊/前缀搜索（IQ-20）：[ ] 支持（待 EC-PM-02 裁定与上游 loose 定义）   [x] 仅 exact
 3. 本阶段分类维度（category 筛选 / 首页分类区 / CQ-17 是否升 P0）：
    [ ] 保留（则 CQ-17 按 P0 阻断处理，需映射表与 EC-PM-01/EC-DSB-13）
-   [ ] 本阶段下线/隐藏（CQ-17 降为 P1 非本阶段阻断，附风险接受：____）
-4. package / stock / price_min_max / price·stock sort： [ ] 保留（依赖本地库或上游扩展）  [ ] 本阶段下线/隐藏
-5. limit 上限：______（建议 ≤50）；上游游标：废除 synth: 白名单，按不透明字符串安全透传 [ ] 同意 [ ] 调整：____
-Owner Signature / 明确指令引用：____________________________
-Date: ____________________
+   [x] 本阶段下线/隐藏（方案 B：首版整体下线分类维度 → CQ-17 按 X 记 MOVED_OUT_OF_P0_BY_SCOPE，移出 P0 分母并转 P1 后续待办；附风险接受：首版接受分类导航和分类检索缺失造成的产品发现能力下降，以及相应 SEO 和用户体验影响；分类能力保留为后续阶段事项，不以隐藏前端控件的方式掩盖尚未实现的接口能力）
+4. package / stock / price_min_max / price·stock sort： [ ] 保留（依赖本地库或上游扩展）  [x] 本阶段下线/隐藏
+5. limit 上限：50（对外最大 50）；上游游标：废除 synth: 白名单，按不透明字符串安全透传 [x] 同意 [ ] 调整：____
+6. 排序与分面： [x] 上游默认排序，不要求 facets； [x] Brand 单选查询
+Owner Signature / 明确指令引用：Owner 2026-12-25 会话指令原文：“Owner 已明确选择方案 B”“OD-WPA-04 的分类维度决策确定为：首版整体下线分类维度”及下列范围与风险接受
+Date: 2026-12-25
 ```
+
+**Owner 裁定范围（2026-12-25，方案 B：首版整体下线分类维度）**：
+
+1. **首页**：隐藏分类导航、分类入口及分类展示区。
+2. **搜索页**：隐藏 Category 筛选，不调用 taxonomy/category 接口。
+3. **列表页**：不展示分类筛选项或分类分面。
+4. **详情页**：不展示分类字段及分类导航。
+5. **数据与接口**：首版不维护 Morrishk slug 与 Ds Bit taxonomy/category ID 映射，不纳入分类接口。
+6. **替代查询方式**：首版通过 MPN exact 搜索和单选 Brand 查询产品。
+
+**风险接受范围**：首版接受分类导航和分类检索缺失造成的产品发现能力下降，以及相应 SEO 和用户体验影响；分类能力保留为后续阶段事项，不以隐藏前端控件的方式掩盖尚未实现的接口能力。
+
+**其余同批裁定的建议项**：MPN exact only（`q` 仅映射为 MPN 搜索）；Brand 单选；下线 Package/Stock/Price 筛选与排序；采用上游默认排序；不要求 facets；对外 `limit` 最大 50；不透明 `cursor` 安全透传（废除 `/^synth:\d+$/` 限制）。价格/库存**字段本身**的展示与权威来源仍由 `OD-WPA-08` 决定。
+
+> 记录方式：按 `WPA_DECISION_AND_BLOCKER_REGISTER.md` §1 规则 2，由执行方在 Owner 通过会话明确指令后记录于新提交（父提交 `6602de003ab739ef100e1eb20b6016478d859ab1` 不改写）；本记录为 Owner 会话指令引用，不是 Owner 手写签名。该裁定仅确定首版搜索/分类功能范围：不授权真实 Provider 编码、数据库接入、部署或生产连接；`CQ-13` 仍 `UNMET`（缺 `EC-DSB-01` 对保留的 MPN exact 搜索/单选 Brand/游标/limit 的上游参数与游标语义书面确认）；`CQ-17` 按 X 记 `MOVED_OUT_OF_P0_BY_SCOPE`（P0 分母 16→15，转 P1 后续待办，不计入 `MET` 分子）。
 
 ---
 
