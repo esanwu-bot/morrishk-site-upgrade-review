@@ -3,6 +3,7 @@
 - 工单：`WO-DSB-ADMIN-03`（`OWNER_AUTHORIZED`，2026-12-26，优先级 P0）
 - 交付日期：2026-12-26
 - 修订记录（R1，2026-12-26）：仅更正测试分布计数笔误——§4.1 与 §5 阶段 B 中 `test_w2_auth_permissions.py` 由“5 项”更正为实际的 **6 项**（各文件实际为 `6/6/6/4/5/6/4/25`，合计 62 项）。本次仅改 `DELIVERY_REPORT.md` 并重算 `SHA256SUMS.txt`；代码提交 `144b9a0`、测试提交 `f278b5e`、增量 `dsbit-admin-wo03.bundle` 与 `pytest_actual_output.txt` **均未改动**（回应 Reviewer 第一轮材料核验反馈）。
+- 修订记录（R2，2026-12-26）：为消除 Reviewer 本机未克隆 `icpdf-extractor`（缺前置基线 `96ec641`）导致增量 bundle 无法直接恢复的障碍，提供零前置依赖的完整历史 bundle（49176077 字节，约 47 MB，`SHA-256` = `c3cd9f219f8a7b426bbe35e66df437232e5b98699e52e6c57b982aa2c1f592c8`）。因当前上行链路单 pack 超过约 5 MiB 即被远端断连，该完整 bundle 以 **24 个 2 MiB 分片**（`full_bundle_parts/part-00.part` ～ `part-23.part`）存放，附一键合并与哈希校验脚本 `reassemble_full_bundle.py`。合并后得到的原始完整 bundle 含 `HEAD` 指向 `f278b5e`，已实测裸 `git clone` 直接检出该 SHA 并 `62 passed`。原增量 `dsbit-admin-wo03.bundle` 与代码/测试提交保持完全不变。
 - 交付性质：**本地可运行、可重复测试的开发版本**（合成数据、内存存储、模拟 OIDC），**不是生产上线交付，不代表 WP-A 准入通过**。
 - 代码分支：`feat/dsbit-admin-local-dev-wo03`（基于 Ds Bit 代码仓库 `icpdf-extractor` 的 `96ec641547880910ec3989c3f797d666291e0067`）
 - 独立开发工作区：`E:\workspace\.scratch\dsbit-admin-03-dev`（独立 `.venv`，包全部位于新增 `admin/` 目录）
@@ -34,15 +35,38 @@
 ### 2.2 Codeup 推送状态披露与增量 Bundle
 
 - 已尝试对 `origin`（`https://codeup.aliyun.com/5f0af04d5fd102f22f6b747c/icpdf-extractor`）执行**非强制推送** `feat/dsbit-admin-local-dev-wo03`，远端重定向到阿里云账号登录页（`account.aliyun.com/login`），当前环境无 codeup 写凭据，推送失败。**未尝试绕过认证或使用任何外部凭据。**
-- 代码同时保留在独立本地分支（路径见文首）并打包为本目录内的**增量 git bundle**：`dsbit-admin-wo03.bundle`（约 91 KB，仅含上述 2 个新增提交，前置依赖为仓库既有 `96ec641`，`SHA256` 见 `SHA256SUMS.txt`）。
+- 代码同时保留在独立本地分支（路径见文首），并打包为 bundle 在本目录提供（`SHA256SUMS.txt` 记录所有分片与轻量增量 bundle 的 SHA-256）：
 
-审核方在任意已包含 `96ec641` 的 `icpdf-extractor` 克隆上还原并验证：
+1. **完整历史 bundle 分片（推荐，零前置依赖，可直接恢复成原始完整 bundle）**：`full_bundle_parts/part-00.part` ～ `part-23.part`（每片 2 MiB，共 24 片；合计 49176077 字节）。合并后为完整 bundle（SHA-256 = `c3cd9f219f8a7b426bbe35e66df437232e5b98699e52e6c57b982aa2c1f592c8`），含完整提交历史与 `HEAD` 引用，**不要求本地预先存在 `96ec641`，也不需要 Codeup 访问权限**。
+2. **轻量增量 bundle**：`dsbit-admin-wo03.bundle`（约 91 KB，SHA-256 `658de3427cf098a1a835b433a8e928f53602bfa0d21849dc3ac2b5c18b78b42d`），仅含上述 2 个新增提交，前置依赖 `96ec641`。
+
+> 分片原因（如实披露）：本环境到 GitHub 的 SSH 上行带宽约 80–160 KiB/s 且单 pack 在约 5 MiB 处被对端断开，47 MB 单 blob 无法一次 push 成功（未对远端做任何强推或历史改写；远端分支从 `0094615` 起逐提交快推）。分片后每次 push 仅传输 2 MiB，稳定送达，Reviewer 合并后字节与原始完整 bundle 完全一致。
+
+**方式 A（完整 bundle，无需任何既有克隆）——在本目录执行：**
+
+```bash
+# 方法 A1：用随附脚本一键合并 + 自动核对 SHA-256
+python reassemble_full_bundle.py
+
+# 方法 A2（或手工拼接）：Git Bash / Linux 用 cat；Windows CMD 用 copy /b
+# cat full_bundle_parts/part-*.part > dsbit-admin-wo03-full-history.bundle
+
+# 然后直接克隆（无需任何远端或基线仓库），自动检出 f278b5ea1908ed403b5b38ae9c1e6d868310b4f7
+git clone dsbit-admin-wo03-full-history.bundle dsbit-admin-wo03-src
+cd dsbit-admin-wo03-src
+git rev-parse HEAD
+git cat-file -t 144b9a0a45312bb3964443f16b29e9c0da3a95bc
+```
+
+**方式 B（增量 bundle，已有含 `96ec641` 的克隆）**：
 
 ```bash
 git bundle verify dsbit-admin-wo03.bundle
 git fetch dsbit-admin-wo03.bundle feat/dsbit-admin-local-dev-wo03:refs/remotes/bundle/dsbit-admin-wo03
 git checkout -B verify-dsbit-admin-03 f278b5ea1908ed403b5b38ae9c1e6d868310b4f7
 ```
+
+---
 
 ## 3. 一条可重复的本地启动与测试流程
 
@@ -135,6 +159,8 @@ cd admin
 
 - `DELIVERY_REPORT.md`：本报告（不含自哈希）
 - `pytest_actual_output.txt`：交付前最后一次全量 pytest 原始输出（62 passed）
-- `dsbit-admin-wo03.bundle`：增量 git bundle（含提交 `144b9a0`、`f278b5e`，分支 `feat/dsbit-admin-local-dev-wo03`）
-- `SHA256SUMS.txt`：上述文件（含 `.gitattributes`，不含 `SHA256SUMS.txt` 自身）的 SHA-256 清单
-- `.gitattributes`：`* -text`（确保跨平台换行与 bundle 二进制字节完全一致）
+- `dsbit-admin-wo03.bundle`：轻量增量 git bundle（SHA-256 `658de342…`，未变；前置依赖 `96ec641`）
+- `full_bundle_parts/part-00.part` ～ `part-23.part`：完整历史独立 bundle 的 2 MiB 分片（合并后 SHA-256 = `c3cd9f219f8a7b426bbe35e66df437232e5b98699e52e6c57b982aa2c1f592c8`）
+- `reassemble_full_bundle.py`：一键合并分片并强制校验上述完整 SHA-256 的脚本（纯标准库）
+- `SHA256SUMS.txt`：目录内上述所有文件（含 `.gitattributes` 与各分片，不含 `SHA256SUMS.txt` 自身）的 SHA-256 清单
+- `.gitattributes`：`* -text`（确保跨平台分片与哈希文件字节完全一致）
