@@ -2,6 +2,7 @@
 
 - 工单：`WO-DSB-ADMIN-03`（`OWNER_AUTHORIZED`，2026-12-26，优先级 P0）
 - 交付日期：2026-12-26
+- 修订记录（R1，2026-12-26）：仅更正测试分布计数笔误——§4.1 与 §5 阶段 B 中 `test_w2_auth_permissions.py` 由“5 项”更正为实际的 **6 项**（各文件实际为 `6/6/6/4/5/6/4/25`，合计 62 项）。本次仅改 `DELIVERY_REPORT.md` 并重算 `SHA256SUMS.txt`；代码提交 `144b9a0`、测试提交 `f278b5e`、增量 `dsbit-admin-wo03.bundle` 与 `pytest_actual_output.txt` **均未改动**（回应 Reviewer 第一轮材料核验反馈）。
 - 交付性质：**本地可运行、可重复测试的开发版本**（合成数据、内存存储、模拟 OIDC），**不是生产上线交付，不代表 WP-A 准入通过**。
 - 代码分支：`feat/dsbit-admin-local-dev-wo03`（基于 Ds Bit 代码仓库 `icpdf-extractor` 的 `96ec641547880910ec3989c3f797d666291e0067`）
 - 独立开发工作区：`E:\workspace\.scratch\dsbit-admin-03-dev`（独立 `.venv`，包全部位于新增 `admin/` 目录）
@@ -84,7 +85,7 @@ cd admin
 测试分布（8 个测试文件，共 62 项）：
 
 - `test_w1_skeleton_and_static.py`（6 项）：健康检查/元信息/安全响应头、回环绑定强校验（拒绝 `0.0.0.0` 与内网非回环 IP）、静态页与脚本样式可访问、无外部 CDN、无分类/价格/库存筛选控件、统一异常信封、422 不回显敏感原始输入、未捕获异常 500 不泄露堆栈/密码/内网地址且 `category="system"`。
-- `test_w2_auth_permissions.py`（5 项）：R1～R5 权限矩阵逐模块验证（含 `R4` 无身份读权限 `D06 M03`、`R1` 无产品写/审核/发布）、越权 403 响应不区分对象存在性、`R3`+`R4` 同账号合并拒绝（409 `R3_R4_SEPARATION_CONFLICT`）、防自我改角色/自我停用、OIDC `state` 与一次性授权码防重放、角色变更/停用立即撤销全部会话、令牌自带 `scope`/`roles` 声明被忽略、`mfa_verified=false` 与非 `admin` Client 令牌拒绝、并发会话上限 2 撤销最旧、空闲 900s/绝对 3600s 超时（注入时钟测试）、连续 5 次失败锁定 300s、登出撤销会话。
+- `test_w2_auth_permissions.py`（6 项）：R1～R5 权限矩阵逐模块验证（含 `R4` 无身份读权限 `D06 M03`、`R1` 无产品写/审核/发布）、越权 403 响应不区分对象存在性、`R3`+`R4` 同账号合并拒绝（409 `R3_R4_SEPARATION_CONFLICT`）、防自我改角色/自我停用、OIDC `state` 与一次性授权码防重放、角色变更/停用立即撤销全部会话、令牌自带 `scope`/`roles` 声明被忽略、`mfa_verified=false` 与非 `admin` Client 令牌拒绝、并发会话上限 2 撤销最旧、空闲 900s/绝对 3600s 超时（注入时钟测试）、连续 5 次失败锁定 300s、登出撤销会话。
 - `test_w3_products.py`（6 项）：`mpn_raw` 逐字保留（含首尾空格原样保存）、控制字符/空白/额外字段 422、重复 MPN 409 提示与显式覆盖及归档后不再提示、精确 MPN 查询与分页边界、分类/价格/库存/包装/sort/facets 参数 400 `UNSUPPORTED_FILTER` 与多值 Brand/MPN 拒绝、`L1/L3` 外禁止直接改基础字段与 `expected_version` 乐观锁、幂等键重放不新增记录。
 - `test_w4_identity.py`（4 项）：提交规范化绑定 `normalizer_version` 且**绝不自动 CONFIRMED**（进入内部 `PENDING_REVIEW`）、`PENDING_BRAND` 补 Brand 流程与非法 MPN 判 `INVALID`、OD-DSB-ADMIN-03 唯一性仅作用于 `CONFIRMED` 且 `active=true`（非确认身份撞键不自动判冲突也不自动合并；确认撞键返回 409 `IDENTITY_UNIQUENESS_CONFLICT` 且原记录不被改动；非 active 的已确认记录释放键位）、冲突标记与 `INVALIDATE` 裁决、CONFIRMED 身份禁止直接驳回。
 - `test_w5_documents.py`（5 项）：文档元数据与指纹（不含任何证据内容字段）、跨文档相同 SHA-256 指纹提示、文档版本状态转换矩阵与原因必填（含 `R2/R4` 撤回标记权限）、绝不自动设 `PRIMARY`（默认 `SUPPORTING`；手动 `PRIMARY` 必须填依据原因）、多文档关联/解绑与重复关联拒绝、文档撤回后停止本地公开投影并标记 `MISMATCH` 且**不静默改生命周期阶段**。
@@ -109,7 +110,7 @@ cd admin
 | 阶段 | 对应 W 范围与变更说明 | 自动化测试（实跑结果） | 对应 Commit SHA | 未完成项 / 真实阻塞 |
 | --- | --- | --- | --- | --- |
 | **A 骨架** | W1：`admin/pyproject.toml`（独立包与 pytest `pythonpath`）、`config.py`（回环强校验、OIDC 独立 Client 配置）、`errors.py`（统一 `business/system/auth` 错误信封）、`app.py` 中间件与安全响应头、`static/index.html`+`styles.css`（登录页、主框架、按权限导航、统一异常提示条/弹窗）、`run_local.py`（一条命令启动） | W1 测试 6 项全过；干净 worktree 单独检出 `144b9a0` 启动冒烟通过 | `144b9a0a45312bb3964443f16b29e9c0da3a95bc`（代码）<br>`f278b5ea1908ed403b5b38ae9c1e6d868310b4f7`（测试） | 无本地阻塞；最终生产部署形态不在本工单决定 |
-| **B 登录权限** | W2：`auth.py`（OIDC 本地模拟器、一次性授权码、`.invalid` issuer、MFA 与 `client_kind` 断言、会话超时/并发/锁定/撤销、`HTTPBearer` 集成）、`permissions.py`（D06 矩阵、R3/R4 禁合并）、用户/角色/启停接口 | W2 测试 5 项全过（权限、越权一致性、会话策略、防自我提权全覆盖） | 同上两个 SHA | 真实 Keycloak 部署、Client 注册与凭据属未授权真实环境操作，本地用受控模拟替代 |
+| **B 登录权限** | W2：`auth.py`（OIDC 本地模拟器、一次性授权码、`.invalid` issuer、MFA 与 `client_kind` 断言、会话超时/并发/锁定/撤销、`HTTPBearer` 集成）、`permissions.py`（D06 矩阵、R3/R4 禁合并）、用户/角色/启停接口 | W2 测试 6 项全过（权限、越权一致性、会话策略、防自我提权全覆盖） | 同上两个 SHA | 真实 Keycloak 部署、Client 注册与凭据属未授权真实环境操作，本地用受控模拟替代 |
 | **C 产品主档与身份** | W3：`service.py` 产品创建/编辑/查重/分页/乐观锁/禁用筛选守卫；W4：Brand 单选、MPN 原文保留与 `normalizer.py` 版本化规范化接口（本地替身 `LOCAL-STUB-NORM-v1`）、人工复核/补 Brand/冲突裁决、`CONFIRMED`+`active` 唯一性、`pbk1` 不伪造；前端产品主档、详情、身份队列页 | W3 测试 6 项 + W4 测试 4 项全过 | 同上两个 SHA | 正式 MPN 规范化规范（EC-DSB-06 系列）与 `pbk1` 编码规则未冻结，本地显式使用标注替身且不生成伪 `pbk1` |
 | **D 文档与生命周期** | W5：文档元数据与版本状态机、SHA-256 指纹重复提示、关联/解绑（默认 `SUPPORTING`、手动 `PRIMARY` 需依据、绝不自动主文档）、文档撤回/失效公开投影重评估；W6：`WF_SPECS` 12 动作 `L1`～`L9` 状态机、精确归档矩阵、三重门控发布、撤回类型与恢复规则、发布对账任务与 `MISMATCH`；前端文档、操作弹窗、对账页 | W5 测试 5 项 + W6 测试 6 项（含 45 格归档矩阵）全过 | 同上两个 SHA | 正式资料完整性清单与撤回分类官方枚举未冻结（本地规则与 `WithdrawalKind` 已明确标为本地/内部口径） |
 | **E 审计与 Business API 边界** | W7：`audit.py` 追加写接口、`frozen` 事件、键名脱敏、前后值 diff、角色查询范围、保留期/IP 不自行设定；W8：`business_api.py`（复用 `ProductReadResponse` 与 `ProductReadRepository` 的适配器、校验后短缓存与重新校验、fail-closed、`OD-WPA-04` 查询参数守卫、公开投影端口）；前端审计查询与 Business API 边界验证页 | W7 测试 4 项 + W8 适配/守卫测试全过 | 同上两个 SHA | 上游 `product.read` 未真实联通（未授权真实环境）；搜索契约 v1 未冻结；`AUD-ADM-008` 为预留事件枚举 |
