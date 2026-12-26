@@ -150,4 +150,8 @@
 
 - 三份函件正文边界哈希与整文件哈希均用 Python `hashlib.sha256`（并以系统 GNU `sha256sum` 交叉核对一致）基于真实文件字节计算，非 JS 自实现或网页推算。
 - `cd reviewer_packets/20261226_WPA_EC_DISPATCH && sha256sum -c SHA256SUMS.txt`：14/14 `OK`。
-- 工单 §8 全清单断言及 `git diff --check` 均通过；提交后将再从 Git HEAD（`git show HEAD:<path>`）独立重读复核并在交付回报中给出复核结果。
+- 工单 §8 全清单断言及 `git diff --check` 均已通过。
+- 提交后从 Git HEAD 独立重读复核：**已完成**。复核方式：提交 `23ff05ebbf710318c672e3c011612c20181f66dc` 后，通过 `git show HEAD:<path>` 独立读取提交对象内三份函件、`SHA256SUMS.txt`、`PREPARATION.md` 及本报告等文件原始字节，重新执行工单 §8 全清单断言与正文边界/整文件哈希重算，并用 shell `git show HEAD:<path> | sha256sum` 独立交叉核对（另以系统 GNU `sha256sum` 核对工作区文件）。复核结果：全部断言通过，`sha256sum -c SHA256SUMS.txt` 14/14 `OK`，三份函件与相关文件均零 CR（`CR=0`）。职责区分说明：以下双 SHA-256、字节数、`sha256sum -c` 14/14 与零 CR 均为**执行方本地字节复算结果**；Reviewer 已在 `23ff05ebbf710318c672e3c011612c20181f66dc` 上独立复核通过提交存在性、变更文件范围（6 个允许文件）、三份函件远端结构、`致：` 邮箱、与基线 5 行差异控制并给出 `PASS_WITH_DISCLOSURE`，但 Reviewer **尚未独立复算**本地双 SHA-256、14/14 清单与 CR 检查。具体哈希结果如下：
+  - `EC-DSB-06`：正文 1824 字节，`BODY_SHA256` = `5ac3dda2f6e409bf4973d94b8d7cd28fcbb484af81238380097f89f8d2ba9c00`，`FILE_SHA256` = `3c283fe1624d0606e9abc67654d223645dfad9af64b7f4da4a2b7105128014f7`；
+  - `EC-DSB-05`：正文 2612 字节，`BODY_SHA256` = `fd224c8a2c1db31ac54e9b5dc719c0fea513bb8e2d725974b90ebdf36f9fb76a`，`FILE_SHA256` = `70c5bbfd925003db161e441c0df95c3c534fadf3f3abb3168bd133cfdfba3e4b`；
+  - `EC-DSB-01`：正文 3248 字节，`BODY_SHA256` = `782eeae34c5225434b199345102fbf7964e11f798c5f0894b448bed37be90792`，`FILE_SHA256` = `684efcbbe42acf70edd0981f683e3c8e56894ea109e3bab579802ef59d563f22`。
