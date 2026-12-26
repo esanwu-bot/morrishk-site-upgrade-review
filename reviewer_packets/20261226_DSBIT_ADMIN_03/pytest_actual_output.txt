@@ -1,0 +1,23 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: E:\workspace\.scratch\dsbit-admin-03-dev\admin
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collected 62 items
+
+tests\test_w1_skeleton_and_static.py ......                              [  9%]
+tests\test_w2_auth_permissions.py ......                                 [ 19%]
+tests\test_w3_products.py ......                                         [ 29%]
+tests\test_w4_identity.py ....                                           [ 35%]
+tests\test_w5_documents.py .....                                         [ 43%]
+tests\test_w6_lifecycle.py ......                                        [ 53%]
+tests\test_w7_audit.py ....                                              [ 59%]
+tests\test_w8_business_api_and_integration.py .........................  [100%]
+
+============================== warnings summary ===============================
+..\.venv\Lib\site-packages\fastapi\testclient.py:1
+  E:\workspace\.scratch\dsbit-admin-03-dev\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 62 passed, 1 warning in 21.77s ========================
