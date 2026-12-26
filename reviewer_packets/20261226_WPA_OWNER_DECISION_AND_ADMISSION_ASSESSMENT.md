@@ -343,9 +343,39 @@ G-04 已满足（OD-DSB-ADMIN-01～04 已决策）；G-07 仍 BLOCKED；G-08 仍
 
 ---
 
+### 4.5 Priority-3 EC 内部闭环状态同步（2026-12-26 Owner 最新规则）
+
+> **规则来源（Owner 2026-12-26 会话裁定）**：自 Owner 最新指令起，**所有 EC / issue 采用「内部 Review → Owner 确认 → PASS」闭环**：不要求发送外部确认函、不等待外部答复、不把发送或答复作为 issue 关闭的前置条件；仅确实影响功能、安全、授权或交付质量的问题保留为待解决事项，且该规则适用于后续同类 issue。本节同步**内部 issue 闭环结论与实现约束**；**WP-A 原始 packet、`CloseRule`（`O∧E`）、P0 统计、外发事实字段及实施授权边界均未修改**。本节针对这三份 Priority-3 EC 的内部闭环优先级高于上文 §0/§3/§4.4/§5 中旧有的“先外发报批、等回复后才能推进”表述。
+
+#### 4.5.1 三项闭环结论（0 外发、0 外部答复，不虚报 `SENT` 或外部 `E`）
+
+| Issue | 定稿文件（提交 `345b87c`） | 内部 Review | Owner 最终状态 | 闭环方式 | 正文字节数 / `BODY_SHA256` | `FILE_SHA256` | 外部发送/答复事实 |
+|---|---|---|---|---:|---|---|---|
+| `EC-DSB-06` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-06.md` | `PASS` | **`PASS`** | 内部 Review → Owner 确认 | 1824 / `5ac3dda2f6e409bf4973d94b8d7cd28fcbb484af81238380097f89f8d2ba9c00` | `3c283fe1624d0606e9abc67654d223645dfad9af64b7f4da4a2b7105128014f7` | `PREPARED_NOT_SENT`（0 发送 / 0 回复） |
+| `EC-DSB-05` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-05.md` | `PASS` | **`PASS`** | 内部技术 Review → Owner 确认 | 2612 / `fd224c8a2c1db31ac54e9b5dc719c0fea513bb8e2d725974b90ebdf36f9fb76a` | `70c5bbfd925003db161e441c0df95c3c534fadf3f3abb3168bd133cfdfba3e4b` | `PREPARED_NOT_SENT`（0 发送 / 0 回复） |
+| `EC-DSB-01` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-01.md` | `PASS` | **`PASS`** | 内部技术 Review → Owner 确认 | 3248 / `782eeae34c5225434b199345102fbf7964e11f798c5f0894b448bed37be90792` | `684efcbbe42acf70edd0981f683e3c8e56894ea109e3bab579802ef59d563f22` | `PREPARED_NOT_SENT`（0 发送 / 0 回复） |
+
+#### 4.5.2 保留的实现约束（进入后续实现任务与测试验收，不因 `PASS` 取消）
+
+1. **业务键与身份键（`EC-DSB-05` 确认约束）**：`product_business_key` 只作为上游返回值的 **opaque string 原样透传**，站点**禁止本地生成、重算或自行推导**（集成测试可用合成 `pbk1_<64位hex>`，但不得把测试约定当作正式契约）；四键职责严格区分——`document_id`（来源文档处理标识）、`uid`（v4 响应字段，对应内部代理键 `product_uid`）、`pbk1`（v4 业务哈希字段）、`product_business_key`（候选 v1 业务键），**禁止把内部代理键 `uid` 当作跨系统业务键**；`uid`/`pbk1` 仅在 Brand 与 MPN 均 `CONFIRMED` 时非空，`pending` 记录不得当作已确认业务身份。
+2. **定位、品牌候选数据来源与参数映射（`EC-DSB-01`/`05` 确认约束，含冲突 A 修正）**：详情定位按 `OD-WPA-05` D1 采用 `mpn + brand`；上游搜索传 `mpn`（**Raw MPN，客户端不预归一**）+ `mpn_match=exact` + 映射后的品牌字符串（前端 `brand` slug → 真实品牌字符串，**不盲传 slug**）；**MPN exact 查询必须携带有效 `brand`**（候选契约规定缺 `brand` 返回 `422 PRODUCT_IDENTITY_INCOMPLETE`）；**无品牌输入时不调用要求 `brand` 的 exact 搜索接口；只有具备可靠品牌候选数据来源时才展示真实品牌候选列表；没有候选数据来源时明确提示用户补充品牌，不得伪造候选列表；不得随机选择品牌**；未来上游正式支持跨品牌 exact 查询时再由 Provider 层接入；旧 `/models/{mpn}` 链接兼容的具体形态在 WP-C 实施工单确定。
+3. **分页、字段裁剪与最小 Scope（`OD-WPA-04` + 候选 OpenAPI 核对）**：站点对外及请求上游的 `limit` 均限制在 `≤50`（候选上游 `1..200` 默认 `50`）；`cursor` 废除 `/^synth:\d+$/` 限制，按安全白名单不透明透传（限长、禁控制字符/CRLF），响应分页读取 `meta.next_cursor`/`meta.has_more`，**不依赖 `total`**；列表读取 **`data.items`**（非顶层 `items`）；首版不启用 `loose`/前缀模糊、多 Brand 过滤、分类（`taxonomy_id`/`category_id`）、package/stock/price 筛选与排序、自定义 sort 与 facets；**最小 scope 仅 `product.read`**（不申请 `product.publish.read`）。
+4. **多文档与身份歧义处理（`OD-WPA-07` + `EC-DSB-05` 审查）**：同 `(mpn_norm, brand_norm)` 同业务键的多个 `document_id` **不再按现有 `ProductLocator` 的 `>1 document_id` 规则整组误杀为 404**（修订 `SYN-012`/`ProductLocator` 预期仅在后续获批实施工单中进行）；**无可靠主文档标记和排序依据时，不自动选定主文档，也不按 `document_id` 字典序兜底**（已核实 v4 DTO 无 `updated_at`、`document_version` 可空且表示无可靠版本依据），保留多文档关联；具备显式主文档标识或可靠权威排序依据时才按优先级选主并保留其余文档关联；同 `(mpn_norm, brand_norm)` 对应不同业务键/不同 `uid` 判为真身份歧义，搜索与详情均 fail-closed 不公开并告警。
+5. **认证与错误映射（`BL-10` + `OD-WPA-10` E1 + `OD-WPA-11` 方向）**：认证直连 Keycloak OIDC 标准 token 端点、`client_secret_basic`、RS256 JWT、TTL 300s（**禁用候选旧 opaque Token / TTL 900s / skew 60s 描述**）；上游未发布/撤回/不存在（含候选 `403 40302`/`410 41001`/`404`）对外统一映射 **`404`/`40401`**（防枚举）；`403(a)`、401 重试后仍失败、空体 500/5xx、超时、上游 429 对外 **`503`/`50301`**（**`403(a)` 绝不映射 404 掩盖配置事故、500/5xx 绝不刷 Token、绝不回退 Mock**）；跨表冲突上游 500 按上游故障处理，不伪装成产品不存在也不公开冲突记录；上游错误解析采用 **HTTP 状态码优先 + 已知错误码白名单辅助 + 未知错误 fail-closed**（容忍 `IQ-09` 错误包络未冻结）；不透传上游 `WWW-Authenticate`、内部 `correlation_id`/异常堆栈等信息。
+6. **MPN Normalizer（`EC-DSB-06` / `OD-WPA-06` N1）**：采用站点**单一版本化 `MpnNormalizer`** 并保留 `mpn_raw`；上游 `MPN-NORM-v1` 精确规则与标准测试向量未获外部交付，本地实现与缓存键须隔离/纳入 `normalizer_version` 版本命名空间，**不得宣称已通过上游官方测试向量 100% 一致性验证**。
+
+#### 4.5.3 不随内部 `PASS` 解除的实质交付待办与门禁事实
+
+- **上游候选端点零实现、契约未冻结**：本地代码库 `src/` 实测仅实现 v4 `GET /product/read/{document_id}` 一条业务路由；候选 `GET /products/search`、`GET /products/{product_business_key}` 在本地代码中零实现，候选 OpenAPI（SHA-256 `fdeec48ecf44439776e61245ca7b98fc94f7ce0d481a7c9aea639900f1e71023`）仍为 `CANDIDATE_NOT_FROZEN`，`servers` 为占位地址（`127.0.0.1:8787/api/v1`、`dsbit.invalid`），Base URL/前缀未确认。真实 Provider 联调/上线须在将来上游实际实现并交付冻结契约后另行授权进行；此前只能做基于候选契约的本地合成/Stub 验证，不得把 Stub 测试称为真实上游联调。`OD-WPA-03` 签署块“候选正式确认并冻结前不得视为已生效接口”的 Owner 限制继续有效。
+- **候选冻结阻断项**：`IQ-09`（错误包络）、`MPN-NORM-v1`（Normalizer/key 编码 `PROPOSED`）、`IQ-15`（表引擎/字符集）及 **B6**（查询参数 `release_state` 枚举 `RELEASED/REVOKED/PENDING` 与展示态 `visible_state` 枚举 `DRAFT/IN_REVIEW/RELEASED/WITHDRAWN` 不一致，候选文档明文禁止执行方自行改名或合并）仍未闭合；`IQ-05`（分类 410 窗口）因首版方案 B 下线分类，不阻塞首版两个核心接口。
+- **WP-A 准入与授权不变**：WP-A 仍 `BLOCKED` / `NOT_READY_FOR_IMPLEMENTATION_APPROVAL`，按原 `CloseRule` 的 P0 满足数仍为 **1/15**（`CQ-01`/`CQ-05`/`CQ-07`/`CQ-13` 等外部 `E` 仍未取得；内部 issue `PASS` 不等同外部 `E`），`G-07` 外部约束未豁免；真实 Provider 实施授权、真实环境/DB/Keycloak/凭据授权均为 `NOT_GRANTED`。
+
+---
+
 ## 5. 建议的最小推进顺序（均为文档/授权动作，不启动实施）
 
 前置状态：关闭 12/15 所需的最小 OD 集合（`OD-WPA-05`～`10`、`12`、`15`）及其余 `OD-WPA-05`～`15` 均已完成 `OWNER_SIGNED` 签署（`OD-WPA-01`～`04` 亦已签），原“Owner 裁定/签署 OD”步骤已完成并从下列顺序中移除。当前外部 `E` 仍未取得。
+> 2026-12-26 Owner 最新规则补充：EC / issue 内部闭环不再要求外发或等待外部答复（见 §4.5）；下文第 1、2 步属于**旧有的外部函件外发与回复审查路径记录**，不再作为 EC issue 内部闭环的前置步骤。
 
 1. **Owner 逐份核验并审批外发定稿与实际发送**（§3.2）：第一批 11 份目前仅为**准备与逐份审批范围**，21 份仍全部 `PREPARED_NOT_SENT`；须先指定具名接收人（`EC-OPS-05` 另须删至仅保留实际选定环境域名）并重算正文/整文件双 SHA-256，再逐份报 Owner 批准实际发送。建议授权外发 10 份（9 份主 P0 + 1 份条件 P0 `EC-DSB-02`；可加 `EC-DSB-14` 随批）；对 `EC-DSB-04`（逐项申请）、`EC-OPS-01`（必要但须先裁剪后报批）、`EC-OPS-05`（仅 Q10c/公网/共享拓扑时必要，须先裁剪后报批）明确决定。`EC-OPS-01`/`EC-OPS-05` 须先按 §3.5 完成最小化裁剪与接收方/脱敏限定，裁剪前不建议批准外发。执行方在未获逐份发送授权前不外发、不改变 `PREPARED_NOT_SENT`。
 2. **回复到达后**：归档回复原件（回复人/日期/版本/哈希）→ 按 `WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` §2.2 做 `E` 充分性审查 → 由 WP-A 自身流程更新准入矩阵并经 Reviewer 复核；`G-07` 不因本材料改变。
@@ -357,7 +387,7 @@ G-04 已满足（OD-DSB-ADMIN-01～04 已决策）；G-07 仍 BLOCKED；G-08 仍
 ## 6. 效力边界与本次未做事项
 
 1. 本材料为评估与建议，**不代签任何 OD、不填写签署块、不外发任何 EC、不改变任何 `OD-*`/`EC-*`/`CQ-*` 状态**。
-2. 当前状态：`OD-WPA-05`～`15` 11 项已全部 `OWNER_SIGNED`（连同 `OD-WPA-01`～`04` 共 15/15 项 `OWNER_SIGNED`）；外部 `E` 仍未取得，21 份 `EC-*` 仍全部 `PREPARED_NOT_SENT`（0 回复；第一批 11 份仅为准备与逐份审批范围），**实际发送授权仍须逐份单独取得**；候选 Business API v1 仍 `CANDIDATE_NOT_FROZEN`；WP-A 准入仍 `BLOCKED` / `NOT_READY_FOR_IMPLEMENTATION_APPROVAL`（P0 1/15）；`G-04` 按 `R05` 口径可视为已满足；`G-03`/`G-05`/`G-06`/`G-07`/`G-08` 未满足；后台实施授权 `NOT_GRANTED`；真实环境授权 `NOT_GRANTED`；`EC-*` 外发 `NOT_GRANTED`；阶段 B～F 未授权。
+2. 当前状态：`OD-WPA-05`～`15` 11 项已全部 `OWNER_SIGNED`（连同 `OD-WPA-01`～`04` 共 15/15 项 `OWNER_SIGNED`）；外部 `E` 仍未取得，21 份 `EC-*` 仍全部 `PREPARED_NOT_SENT`（0 回复；第一批 11 份仅为准备与逐份审批范围），**实际发送授权仍须逐份单独取得**；候选 Business API v1 仍 `CANDIDATE_NOT_FROZEN`；Priority-3 中 `EC-DSB-06`/`05`/`01` 三项 issue 已按内部 Review → Owner 确认闭环记为 `PASS`（见 §4.5，外发事实仍 `PREPARED_NOT_SENT`、0 回复）；WP-A 准入仍 `BLOCKED` / `NOT_READY_FOR_IMPLEMENTATION_APPROVAL`（P0 1/15）；`G-04` 按 `R05` 口径可视为已满足；`G-03`/`G-05`/`G-06`/`G-07`/`G-08` 未满足；后台实施授权 `NOT_GRANTED`；真实环境授权 `NOT_GRANTED`；`EC-*` 外发 `NOT_GRANTED`；阶段 B～F 未授权。
 3. 未进行数据库、环境、凭据、真实接口操作；未修改已验收 packet（`WO-02` packet `a0daa31`、`01` packet `cc9fd93`、WP-A packet `2c59ddb` 零变更）；未改写既有固定提交。
 4. 本材料按 Owner 2026-12-26 指示直接 commit + push 送审；复核通过前不代表任何批准。本次 R1 修订仅涉及本文件，不改写 `bd81545`；随后本次**状态同步修订**亦仅涉及本文件首页、§0、§4.1、§5、§6 的 OD 签署与外发审批状态表述，保留 R1 四项实质修订不变，不改写 `bd81545`/`838de14` 既有提交；未修改 WP-A 原始 packet、已验收 packet、权威登记册、`OD-*`/`EC-*`/`CQ-*` 状态与任何授权边界，未外发任何函件。
 
@@ -367,5 +397,6 @@ G-04 已满足（OD-DSB-ADMIN-01～04 已决策）；G-07 仍 BLOCKED；G-08 仍
 
 | 版本 | 日期 | 说明 |
 |---|---|---|
+| Priority-3 内部闭环状态同步 | 2026-12-26 | 按 Owner 最新规则新增 §4.5 并同步 §5/§6 指针：`EC-DSB-06`/`05`/`01` 记为内部 Review → Owner 确认 `PASS`（0 外发、0 回复），列出实现约束与保留交付待办；不改三份 EC 定稿文件、`SHA256SUMS.txt`、WP-A packet/`CloseRule` 或 P0 `1/15` 判定 |
 | R1 | 2026-12-26 | 首次编制：`OD-WPA-05`～`15` 决策材料、P0 剩余阻断逐项关闭条件、`EC-*` 逐份外发筛选与审批表、`G-03`/`G-05`/`G-06` 缺口与依赖、建议推进顺序 |
 | R1 修订（按 Reviewer 对 `bd81545` 的 `RETURN_FOR_REVISION`） | 2026-12-26 | 最小修订四项：**P1-01** 修正 `CQ-20` 对 `EC-OPS-05` 的条件依赖（§2.2 新增必要/条件性对照表；`EC-OPS-05` 仅在 Q10c/公网/共享拓扑时必要，本地隔离回环可裁剪推迟；`EC-OPS-01` 为 `CQ-03`/`CQ-20` 共同必要）；**P1-02** 收缩 `EC-OPS-01`/`EC-OPS-05` 外发信息范围（新增 §3.5：删除 `EC-OPS-05` 中与 `CQ-20` 无关的 C-07 生产 MySQL 版本确认、不无差别打包 RQ/C 条目、明确接收方/允许披露范围/脱敏要求、不把“书面确认”等同于“无敏感信息”，裁剪前不建议批准外发）；**P2-01** 澄清 12/15 所需 OD 为对应 CQ 的最小决策集合（`OD-WPA-05`～`10`、`12`、`15`），非全部 11 项，并把 10 份 EC 精确为 9 份主 P0 + 1 份条件 P0（`EC-DSB-02`）；**P2-02** `OD-WPA-07` 字典序兜底改为“无上游主文档标识、可靠版本语义或可信更新时间时不自动选定主文档”。未修改已验收 packet、权威登记册、OD/EC/CQ 状态与授权边界 |

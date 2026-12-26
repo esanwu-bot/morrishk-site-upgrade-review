@@ -1,5 +1,7 @@
 # WP-A EC 外发准备与逐份核验登记（2026-12-26 Owner 裁定回填 · 仅供复核与报批，未授权发送）
 
+> **最新状态同步（2026-12-26 Owner 内部闭环规则）**：按 Owner 最新裁定，EC / issue 改为「内部 Review → Owner 确认 → PASS」内部闭环，不再以发送外部确认函或收到外部答复作为关闭前置。Priority-3 的 `EC-DSB-06`、`EC-DSB-05`、`EC-DSB-01` 三份已定稿文件已按此闭环记录为 **`PASS`**（结论、实现约束与保留交付待办见 `20261226_WPA_OWNER_DECISION_AND_ADMISSION_ASSESSMENT.md` §4.5）。**外发事实仍为 `PREPARED_NOT_SENT`（0 发送、0 回复），不虚报外部 `E`**；本目录 14 份函件文件与 `SHA256SUMS.txt` 未作任何改动。其余 18 份 EC 如后续按内部 Review 推进闭环，同样适用该规则。
+
 | 项 | 值 |
 |---|---|
 | 所属工单 | `WO-MORRISHK-SITE-FOUNDATION-04`（WP-A） |
