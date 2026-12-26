@@ -8,7 +8,7 @@
 | 工单 WP-A6 原文原则（逐字引用） | “每个 P0 必须满足以下任一条件：① 已有有效 Owner 决策；② 已有 Ds Bit 或相关责任方书面确认；③ 经 Owner 明确决定不纳入本阶段，并有替代方案和风险接受记录。”工单同时规定：**“不得将‘暂时没有资料’标记为已解决。”** |
 | **本评估对①②③的执行解释（F-02 修订核心）** | ①②③界定的是**单项证据是否具备有效准入资格**，**不允许被后续执行者当作“任一证据即可单独关闭整个 CQ”的通用 OR 公式**。一个 CQ 能否判为 `MET`，取决于该 CQ 语义所需的**证据组合公式（`CloseRule`）**：同时包含“站点业务/策略取舍”与“外部客观能力/事实”的 CQ 必须 **Owner 有效决策（`O`）与外部有效书面确认（`E`）同时具备（`O ∧ E`）**；仅纯内部目标系统决策可凭 `O`；范围裁剪（对应③，记作 `X`）只在 §2.3 明确允许的子集/条件上适用，且**任何情况都不能豁免 §2.4 的安全与架构底线（`BL-*`）**。 |
 | **本轮总准入结论** | **`BLOCKED`（当前不具备提交真实 Provider 编码实施与真实环境联调审批的条件）**。Reviewer 已确认当前 `BLOCKED` 结论成立；F-02 规则收紧后 `BLOCKED` 结论不变。 |
-| 判定原因一句话 | 15 份 Owner 决策简报中 4 份已 `OWNER_SIGNED`（`OD-WPA-01` = Option A + 接受 IQ-13 澄清；`OD-WPA-02` = Mode R + 六项边界；`OD-WPA-03` = Option U2，Business API v1 核心端点子集；`OD-WPA-04` = 方案 B 首版整体下线分类维度 + MPN exact only/单选 Brand/下线 Package·Stock·Price/上游默认排序/不要求 facets/limit≤50/不透明 cursor；均为 2026-12-25 会话指令记录）、11 份仍为 `PROPOSED_PENDING_OWNER_SIGNATURE`；21 份外部确认函仍为 `PREPARED_NOT_SENT`（未外发、0 份外部书面回复）。按逐 CQ `CloseRule` 组合判定，计入 P0 门禁的 **15 项**（`CQ-17` 已按 `OD-WPA-04` 的 X 裁剪移出 P0 分母，原分母 16 → 调整后 15）满足数为 **1/15**（仅 `CQ-21` 以 `O_ONLY` 记 `MET_O_ONLY`，待 Reviewer 核验；其余 14 项 `UNMET`，`PARTIAL` 同样计入未满足；`CQ-17` 记 `MOVED_OUT_OF_P0_BY_SCOPE`，不计入 `MET` 分子）。 |
+| 判定原因一句话 | 15 份 Owner 决策简报中 4 份已 `OWNER_SIGNED`（`OD-WPA-01` = Option A + 接受 IQ-13 澄清；`OD-WPA-02` = Mode R + 六项边界；`OD-WPA-03` = Option U2，Business API v1 核心端点子集；`OD-WPA-04` = 方案 B 首版整体下线分类维度 + 七项搜索契约参数（Owner 同会话明确指令逐项列名：MPN exact only、单选 Brand、下线 Package·Stock·Price、上游默认排序、不要求 facets、limit≤50、不透明 cursor；依据对照见 `WPA_UPSTREAM_CONTRACT_DECISION.md` §3）；均为 2026-12-25 会话指令记录）、11 份仍为 `PROPOSED_PENDING_OWNER_SIGNATURE`；21 份外部确认函仍为 `PREPARED_NOT_SENT`（未外发、0 份外部书面回复）。按逐 CQ `CloseRule` 组合判定，计入 P0 门禁的 **15 项**（`CQ-17` 已按 `OD-WPA-04` 的 X 裁剪移出 P0 分母，原分母 16 → 调整后 15）满足数为 **1/15**（仅 `CQ-21` 以 `O_ONLY` 记 `MET_O_ONLY`，待 Reviewer 核验；其余 14 项 `UNMET`，`PARTIAL` 同样计入未满足；`CQ-17` 记 `MOVED_OUT_OF_P0_BY_SCOPE`，不计入 `MET` 分子）。 |
 
 ---
 
@@ -129,7 +129,7 @@
 | CQ-10 | `OD-WPA-09` 未签（真实公开三重门未冻结，`SyntheticPublicationPolicy` 仅适用 Mock） | `EC-DSB-07` 未发送（发布状态字段语义与命名空间收敛未确认） | 公开闸门不可 X 豁免 | `UNMET` |
 | CQ-11 | `OD-WPA-10` 未签（站点 404/503 等映射策略未裁定） | `EC-DSB-08` 未发送（上游最终错误体系、挑战头与 body 未确认） | 未签署（核心防混淆映射不可豁免） | `UNMET` |
 | CQ-12 | `OD-WPA-11` 未签（重试/熔断/解析参数未定） | `EC-DSB-09` 未发送（JWKS/DB/审计故障正式响应未确认） | 未签署（且不改变 P1 未满足计数） | `OPEN`（P1，最晚 T2/T4 前闭合） |
-| CQ-13 | `OD-WPA-04` 已签（2026-12-25）：保留的最小查询路径为 MPN exact 搜索（`q` 仅映射为 MPN）+ 单选 Brand + 上游默认排序 + 不要求 facets + 对外 `limit` 最大 50 + 不透明 `cursor` 安全透传（废除 `/^synth:\d+$/` 限制）；`package`/`stock`/`price_min/max`/价格库存排序与分类维度本阶段下线/隐藏 | `EC-DSB-01`、`EC-PM-02` 均未发送（保留的 MPN exact 搜索/单选 Brand/游标/limit 尚无上游参数名、取值范围与游标语义的书面依据；IQ-20 因仅 exact 不触发 loose 语义） | 已签署范围裁剪 X（分类维度、package/stock/price 筛选与排序等下线、前端隐藏） | `UNMET`（`PARTIAL`：O 已具备，缺 E） |
+| CQ-13 | `OD-WPA-04` 已签（2026-12-25，含七项搜索契约参数，依据对照见 `WPA_UPSTREAM_CONTRACT_DECISION.md` §3）：保留的最小查询路径为 MPN exact 搜索（`q` 仅映射为 MPN）+ 单选 Brand + 上游默认排序 + 不要求 facets + 对外 `limit` 最大 50 + 不透明 `cursor` 安全透传（废除 `/^synth:\d+$/` 限制）；`package`/`stock`/`price_min/max`/价格库存排序与分类维度本阶段下线/隐藏 | `EC-DSB-01`、`EC-PM-02` 均未发送（保留的 MPN exact 搜索/单选 Brand/游标/limit 尚无上游参数名、取值范围与游标语义的书面依据；IQ-20 因仅 exact 不触发 loose 语义） | 已签署范围裁剪 X（分类维度、package/stock/price 筛选与排序等下线、前端隐藏） | `UNMET`（`PARTIAL`：O 已具备，缺 E） |
 | CQ-14 | Q2a/Q2c 部分已签，但退避/熔断/并发参数 `OD-WPA-11` 未签（O 部分具备） | `EC-OPS-02`、`EC-DSB-09` 未发送（限流配额与 `Retry-After` 未确认） | 配额遵守不可豁免 | `OPEN`（P1，最晚 T4/上线前闭合） |
 | CQ-15 | `OD-WPA-12` 未签（站点承诺 SLA 数值与缓存失效模式未定） | `EC-DSB-12` 未发送（上游撤回机制、索引延迟与可承诺时效未确认） | 未签署；且 SLA 数值不得脱离 E 单独放宽 | `UNMET` |
 | CQ-16 | 站点 9 字段日志已存在，但跨系统出站关联头传递规则未签 | v4 响应含 `correlation_id` 已知；但 `EC-DSB-08`/`EC-OPS-03` 未发送（自定义头接收与网关对账未确认） | 未签署简化关联裁定 | `OPEN`（P2，非阻断） |
@@ -158,7 +158,8 @@
 - **条件 P0 单列 = 1（CQ-02）**：当前 `UNMET`（`OD-WPA-03` 选 Option U2 后条件已触发，候选 v1 的 Phase 0 IQ-05/09/15 与冻结证明均未闭合）；不再适用“纯 v4 无候选依赖”排除路径。
 - **5 项 P1（CQ-12、CQ-14、CQ-19、CQ-22 + 由 P0 移入的 CQ-17）全部未闭合**：CQ-12、CQ-14、CQ-19 为 `OPEN`，分别是联调 T2/T4 前、上线前与 TokenProvider 编码前的强制门禁；CQ-22 为 `OPEN`，建议随契约冻结前同步闭环；CQ-17 为 `MOVED_OUT_OF_P0_BY_SCOPE`（分类维度首版整体下线，分类能力保留为后续阶段事项，待后续阶段重新评估 `OD-WPA-04` 分类保留/`EC-DSB-13`/`EC-PM-01`）。
 - **1 项 P2（CQ-16）为 `OPEN`**：不阻断 WP-A 方案纸面冻结。
-- **15 个 `OD-WPA-*` 决策简报**：`4/15` 为 `OWNER_SIGNED`（`OD-WPA-01` Option A + 接受 IQ-13 澄清；`OD-WPA-02` Mode R + 六项边界；`OD-WPA-03` Option U2；`OD-WPA-04` 方案 B 首版整体下线分类维度；均为 2026-12-25 会话指令记录，待 Reviewer 核验），其余 `11/15` 仍为 `PROPOSED_PENDING_OWNER_SIGNATURE`。
+- **15 个 `OD-WPA-*` 决策简报**：`4/15` 为 `OWNER_SIGNED`（`OD-WPA-01` Option A + 接受 IQ-13 澄清；`OD-WPA-02` Mode R + 六项边界；`OD-WPA-03` Option U2；`OD-WPA-04` 方案 B 首版整体下线分类维度 + 七项搜索契约参数（Owner 同会话指令逐项列名）；均为 2026-12-25 会话指令记录，待 Reviewer 核验），其余 `11/15` 仍为 `PROPOSED_PENDING_OWNER_SIGNATURE`。
+- **`OD-WPA-04` 签署依据说明（回应 Reviewer 复核关注）**：该 OD 含两段 Owner 2026-12-25 会话指令——① “Owner 已明确选择方案 B”及 6 项分类下线范围/风险接受（对应第 3 项与 CQ-17 裁剪）；② “其余 OD-WPA-04 建议项仍按上一轮方案：MPN exact only、Brand 单选、下线 Package/Stock/Price、上游默认排序、不要求 facets、对外 limit 最大 50、不透明 cursor 安全透传。”（对应第 1、2、4、5、6 项）。七项契约参数均由②逐项列名采纳，不是从“方案 B”推导；逐项对照见 `WPA_UPSTREAM_CONTRACT_DECISION.md` §3。
 - **21 个 `EC-*` 外部确认函**：`21/21` 均为 `PREPARED_NOT_SENT`（已外发数 = **0**，收到书面回复数 = **0**，经 `E` 充分性审查通过数 = **0**）。
 - 任何未来把 P0 改为 `MET` 的回填，都必须同时满足表 A 的 `CloseRule` 并在表 B 写明可核验的 `O`/`E`/`X` 证据文件哈希或 Owner 指令原文引用；Reviewer 有权对 `E` 的内容充分性（§2.2 第 2 条）与底线合规（§2.4）独立否决。
 
