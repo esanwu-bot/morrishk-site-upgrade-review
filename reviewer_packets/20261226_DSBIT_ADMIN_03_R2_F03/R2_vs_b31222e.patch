@@ -1,0 +1,309 @@
+diff --git a/admin/README.md b/admin/README.md
+index 319959c30d4a3558237da3347aea8caffce988cf..e3277343b248c6def6b2e95c5bed52a44e81d41c 100644
+--- a/admin/README.md
++++ b/admin/README.md
+@@ -67,7 +67,7 @@ cd admin
+ - **W3**：产品 CRUD、MPN 原始值逐字保留、重复 MPN 提示（409 `SIMILAR_PRODUCT_EXISTS` 附相似记录，可显式 `allow_similar_duplicate` 覆盖；归档产品不再触发）、乐观锁 `row_version` / `expected_version`（`STALE_VERSION`）、MPN 精确查询 + Brand 单值 + 阶段筛选 + 分页、明确空态/异常态。**无分类树/分类筛选、无价格/库存/Package 筛选**（查询带这些键返回 400 `UNSUPPORTED_FILTER`）。
+ - **W4**：Brand 单值展示；`mpn_raw` 永不被覆盖，`mpn_norm`/`brand_norm` 绑定 `normalizer_version`；状态含内部 `PENDING_REVIEW`（明确标注为内部工作流状态，不冒充对外冻结枚举）；绝不自动确认或合并；人工确认/驳回/裁决须原因 + `confirm=true`；唯一性仅约束 `CONFIRMED` 且 `active=True` 的 `(mpn_norm, brand_norm)`（冲突 409 `IDENTITY_UNIQUENESS_CONFLICT`）；`product_business_key` 因编码未冻结始终为 `None`。**产品接口同样执行身份读取隔离**（R1 修订）：无 `identity.read` 权限的角色（R4）在产品列表/详情中不返回 `identity` 对象、`mpn_*`/`brand_*`/`identity_state` 字段及身份流转明细，也不能用 MPN/Brand 查询参数探测（403 统一响应），前端同步隐藏对应列与输入。
+ - **W5**：文档元数据 + SHA-256 指纹（同指纹跨文档提示）、版本状态转换矩阵（`REGISTERED/VALID/SUPERSEDED/INVALIDATED/WITHDRAWN/ARCHIVED`，失效/撤回须原因）；多对多关联默认 `SUPPORTING`，无权威排序不自动设 `PRIMARY`（手动指定 `PRIMARY` 须填依据原因）；文档撤回/失效触发公开投影重评估（本地投影撤下 + `MISMATCH` + `REEVALUATE_DOC` 任务，不静默改生命周期阶段）；**无 `/evidence`**，文档模型不含任何证据内容字段。
+-- **W6**：完整实现 D03 `L1`～`L9` 与 12 个生命周期动作（`WF_SPECS`）的角色/来源阶段/原因/二次确认守卫；归档严格按角色×阶段矩阵；审核通过要求身份 `CONFIRMED`+`active` 且无未裁决冲突，文档完整性只看各关联文档 `current_version_id` 指向的当前版本是否为 `VALID`（历史版本 `VALID` 不计）；发布/恢复须过三重门控（可在配置中标注本地规则调整）；变更重审 `request_change_review`（`L6→L4`）的公开投影移除与发布/暂停/撤回共用同一副作用与对账机制（`CHANGE_REVIEW_EFFECT`），失败保留内部阶段、置 `MISMATCH`、任务 `FAILED` 并尝试 fail-safe 兜底移除；撤回须 `confirm_impact=true`，区分 `OPERATOR_HOLD`（可申请 `L8→L4` 重审）与 `PERMANENT_RECALL`（禁止恢复申请），绝不直接 `L8→L6`；公开生效失败保留内部阶段、置 `last_publication_sync="MISMATCH"`、任务 `FAILED`，绝不显示“已生效”；对账支持 `retry` / `manual_resolved`（仅 R4，原因+二次确认+审计，重试后核验本地投影可见性与期望一致才置回 `SYNCED`）。
++- **W6**：完整实现 D03 `L1`～`L9` 与 12 个生命周期动作（`WF_SPECS`）的角色/来源阶段/原因/二次确认守卫；归档严格按角色×阶段矩阵；审核通过要求身份 `CONFIRMED`+`active` 且无未裁决冲突，文档完整性只看各关联文档 `current_version_id` 指向的当前版本是否为 `VALID`（历史版本 `VALID` 不计）；发布/恢复须过三重门控（可在配置中标注本地规则调整）；变更重审 `request_change_review`（`L6→L4`）的公开投影移除与发布/暂停/撤回共用同一副作用与对账机制（`CHANGE_REVIEW_EFFECT`），失败保留内部阶段、置 `MISMATCH`、任务 `FAILED` 并尝试 fail-safe 兜底移除；撤回须 `confirm_impact=true`，区分 `OPERATOR_HOLD`（可申请 `L8→L4` 重审）与 `PERMANENT_RECALL`（禁止恢复申请），绝不直接 `L8→L6`；公开生效失败保留内部阶段、置 `last_publication_sync="MISMATCH"`、任务 `FAILED`，绝不显示“已生效”；对账支持 `retry` / `manual_resolved`（仅 R4，原因+二次确认+审计，重试后核验本地投影可见性与期望一致才置回 `SYNCED`）。**公开读取路径二次防护（R2 修订）**：公开搜索（`/api/business-api/search-preview`、`projection.search_public`）与公开详情读取（`projection.get_public`）在读取时实时校验当前产品必须处于 `L6` 且 `last_publication_sync == "SYNCED"` 且通过三重门控，任一不满足即不返回（即使底层投影因双重故障残留未删成功）；`contains_public` 与详情 `present_in_local_public_projection` 保留底层物理残留事实（不伪称撤下成功），并另给 `publicly_readable` 字段标明公开查询实际是否可读；`manual_resolved` 不自动清除 `MISMATCH`，恢复公开可读须重试成功并核验一致。
+ - **W7**：追加写审计接口仅暴露 `append`/`query`，事件模型 `frozen=True`；敏感键（password/token/secret/authorization/cookie/evidence 等）自动替换为 `<redacted>`；前后值仅记录变化字段 diff；覆盖 `AUD-ADM-001`～`010`（其中 `008` 为 API Client 预留枚举，`009` 审计查询自身留痕，`010` 配置变更）；`R1`/`R5` 查全部，`R2`/`R3`/`R4` 仅查本人操作；`audit_retention_days=None`、`record_source_ip=False` 均不提供配置入口。
+ - **W8**：`ProductReadAdapter` 仅缓存通过严格校验的响应、每次命中重新校验；上游超时/异常/契约不符一律 fail-closed 抛 503 `UPSTREAM_UNAVAILABLE`（`category="system"`），上游明确不存在抛 404，**不回退 Mock、不伪造空结果、不返回过期缓存**；未注入 transport 时默认 `_UnconfiguredTransport` 同样 fail-closed。查询参数守卫按 OD-WPA-04 拒绝分类/包装/库存/价格/排序/facets（400）与未知参数（400），`q` 仅精确 MPN（禁通配），`brand` 单值，`limit` 1..50，`cursor` 不透明可打印 ASCII（不限制 `synth:` 前缀）；`q`/`brand`/`limit`/`cursor` 重复传参一律拒绝（422 `VALIDATION_ERROR`），不静默取最后一个值。
+ 
+diff --git a/admin/src/dsbit_admin/app.py b/admin/src/dsbit_admin/app.py
+index 1ff887523e9d25248a446a95b7913b1ad92675f2..f6826a7bb249039c9376b09c34b33b7d939d683d 100644
+--- a/admin/src/dsbit_admin/app.py
++++ b/admin/src/dsbit_admin/app.py
+@@ -455,6 +455,7 @@ def create_admin_app(
+                 "cursor": validated.cursor,
+             },
+             "local_public_projection_items": clean_items,
++            "public_read_guard": "L6_AND_LAST_PUBLICATION_SYNCED_AND_TRIPLE_GATE",
+             "local_only_notice": "本地投影预览；候选 v1 搜索契约未冻结，不代表真实 Business API 已联通",
+         }
+ 
+diff --git a/admin/src/dsbit_admin/business_api.py b/admin/src/dsbit_admin/business_api.py
+index 4ee589f3176da40de2d8226b0cccf39deecf601b..2e16bdf8a7a3d5ed1382fe29c9496657fba03816 100644
+--- a/admin/src/dsbit_admin/business_api.py
++++ b/admin/src/dsbit_admin/business_api.py
+@@ -324,6 +324,14 @@ class PublishEffectPort(ABC):
+     @abstractmethod
+     def get_public(self, product_id: str) -> dict[str, Any] | None: ...
+ 
++    def set_read_guard(self, read_guard: Callable[[str], bool] | None) -> None:
++        """Register a live visibility guard for public search/get reads.
++
++        Physical presence (`contains_public`) stays unguarded so diagnostics never
++        pretend an unconfirmed removal succeeded.
++        """
++        self._read_guard = read_guard
++
+ 
+ def passes_triple_gate(stage: LifecycleStage, identity: ProductIdentity | None) -> bool:
+     """P1 triple gate: L6 published whitelist + CONFIRMED identity + active/non-withdrawn."""
+@@ -342,10 +350,11 @@ class LocalPublicProjection(PublishEffectPort):
+     Injected failures simulate API effect failure for reconciliation testing.
+     """
+ 
+-    def __init__(self) -> None:
++    def __init__(self, read_guard: Callable[[str], bool] | None = None) -> None:
+         self._items: dict[str, dict[str, Any]] = {}
+         self._lock = threading.RLock()
+         self.fail_actions: set[str] = set()  # test-only fault injection by action name
++        self._read_guard = read_guard
+ 
+     def apply_effect(self, action: str, product: Product, public_item: dict[str, Any] | None, correlation_id: str) -> None:
+         if action in self.fail_actions:
+@@ -366,11 +375,26 @@ class LocalPublicProjection(PublishEffectPort):
+         with self._lock:
+             return product_id in self._items
+ 
++    def _is_publicly_readable(self, product_id: str) -> bool:
++        """F-03 read-path guard: non-L6 or non-SYNCED items are never served publicly."""
++        guard = self._read_guard
++        if guard is None:
++            return False
++        try:
++            return bool(guard(product_id))
++        except Exception:
++            # Fail-closed: never serve public reads when current eligibility cannot be confirmed.
++            return False
++
+     def search_public(self, mpn_norm: str | None, brand_norm: str | None) -> list[dict[str, Any]]:
+         with self._lock:
+             rows = list(self._items.values())
+-        # Depth-2 filter: never return anything lacking public gate markers
+-        rows = [r for r in rows if r.get("public_gate") == "CONFIRMED_PUBLISHED"]
++        # Filter outside lock: public gate marker + live stage/sync/identity guard.
++        rows = [
++            r for r in rows
++            if r.get("public_gate") == "CONFIRMED_PUBLISHED"
++            and self._is_publicly_readable(str(r.get("product_id", "")))
++        ]
+         if mpn_norm is not None:
+             rows = [r for r in rows if r.get("mpn_norm") == mpn_norm]
+         if brand_norm is not None:
+@@ -382,4 +406,6 @@ class LocalPublicProjection(PublishEffectPort):
+             item = self._items.get(product_id)
+         if item is None or item.get("public_gate") != "CONFIRMED_PUBLISHED":
+             return None
++        if not self._is_publicly_readable(product_id):
++            return None
+         return dict(item)
+diff --git a/admin/src/dsbit_admin/service.py b/admin/src/dsbit_admin/service.py
+index 9d788666c7b5a6eac2cd3d4ae0f7e52e654231ac..4968a2161c1b1563983dc9c49e108003598995d2 100644
+--- a/admin/src/dsbit_admin/service.py
++++ b/admin/src/dsbit_admin/service.py
+@@ -149,6 +149,9 @@ class AdminService:
+ 
+         self.normalizer: MpnNormalizer = normalizer or LocalStubMpnNormalizer()
+         self.projection: PublishEffectPort = public_projection or LocalPublicProjection()
++        # F-03: bind live public read-path guard so residual projection items from failed
++        # removals (L4/L7/L8 or MISMATCH) are never served by public search/detail reads.
++        self.projection.set_read_guard(self._is_publicly_readable)
+         self._idem_lock = threading.RLock()
+ 
+     # ------------------------------------------------------------------
+@@ -537,6 +540,7 @@ class AdminService:
+                 "internal_stage_is_L6": vis_full["internal_stage_is_L6"],
+                 "last_publication_sync": vis_full["last_publication_sync"],
+                 "present_in_local_public_projection": vis_full["present_in_local_public_projection"],
++                "publicly_readable": vis_full["publicly_readable"],
+                 "note": vis_full["note"],
+             }
+         return {
+@@ -1325,15 +1329,34 @@ class AdminService:
+     # Public visibility summary & audit queries
+     # ------------------------------------------------------------------
+ 
++    def _is_publicly_readable(self, product_id: str) -> bool:
++        """F-03 public read eligibility: must be L6, last publication SYNCED and pass triple gate.
++
++        Evaluated live against current product/identity state on every public read so
++        unremoved projection entries are blocked when internal stage/sync disagrees.
++        """
++        try:
++            p = self.store.get_product(product_id)
++            if p is None or p.lifecycle_stage != LifecycleStage.L6:
++                return False
++            if p.last_publication_sync != "SYNCED":
++                return False
++            ident = self._current_identity(p)
++            return passes_triple_gate(p.lifecycle_stage, ident)
++        except Exception:
++            return False
++
+     def public_visibility_summary(self, p: Product, ident: ProductIdentity) -> dict[str, Any]:
+         gate_ok = passes_triple_gate(p.lifecycle_stage, ident)
++        publicly_readable = self._is_publicly_readable(p.product_id)
+         return {
+             "triple_gate_passed": gate_ok,
+             "internal_stage_is_L6": p.lifecycle_stage == LifecycleStage.L6,
+             "identity_confirmed_active": ident.identity_state == IdentityState.CONFIRMED and ident.active,
+             "last_publication_sync": p.last_publication_sync,
+             "present_in_local_public_projection": self.projection.contains_public(p.product_id),
+-            "note": "本地投影结果，仅用于功能验证；不代表真实 Business API 已生效或 WP-A 准入通过",
++            "publicly_readable": publicly_readable,
++            "note": "本地投影结果（present_in_local_public_projection 仅表示底层残留，publicly_readable 才表示公开读取可见），仅用于功能验证；不代表真实 Business API 已生效或 WP-A 准入通过",
+         }
+ 
+     def query_audit(
+diff --git a/admin/src/dsbit_admin/static/app.js b/admin/src/dsbit_admin/static/app.js
+index 3af2caaf70db79b1d6d16e71024c0c614d9b3080..4bcde0baf611e387dd7ffcca8b2d6f64b2185314 100644
+--- a/admin/src/dsbit_admin/static/app.js
++++ b/admin/src/dsbit_admin/static/app.js
+@@ -479,7 +479,8 @@ async function loadProductDetail(productId) {
+             <dl class="kv">
+               ${"triple_gate_passed" in d.public_visibility ? `<dt>三重门控通过</dt><dd>${d.public_visibility.triple_gate_passed}</dd>` : ""}
+               ${"identity_confirmed_active" in d.public_visibility ? `<dt>身份 CONFIRMED+active</dt><dd>${d.public_visibility.identity_confirmed_active}</dd>` : ""}
+-              <dt>本地公开投影中</dt><dd>${d.public_visibility.present_in_local_public_projection}</dd>
++              <dt>本地投影底层残留</dt><dd>${d.public_visibility.present_in_local_public_projection}</dd>
++              <dt>公开查询实际可读</dt><dd>${d.public_visibility.publicly_readable}</dd>
+               <dt>最近同步状态</dt><dd>${esc(d.public_visibility.last_publication_sync)}</dd>
+             </dl>
+             <p class="muted small">${esc(d.public_visibility.note)}</p>
+diff --git a/admin/tests/test_r1_review_fixes.py b/admin/tests/test_r1_review_fixes.py
+index 5ba711e0466b05b8eadbe6388db533128354fff2..25c22fd866d167f42aee9d61306bab8fade8f9a3 100644
+--- a/admin/tests/test_r1_review_fixes.py
++++ b/admin/tests/test_r1_review_fixes.py
+@@ -177,20 +177,27 @@ def test_f03_change_review_projection_failure_mismatch_and_retry_success(make_ha
+     assert proj.contains_public(pid) is False
+ 
+ 
+-def test_f03_change_review_total_outage_keeps_mismatch_and_exposes_unconfirmed_visibility(make_harness):
++def test_f03_change_review_total_outage_keeps_mismatch_and_blocks_public_reads(make_harness):
+     proj = LocalPublicProjection()
+     h = make_harness(projection=proj)
+     pid = create_product(h, mpn="CR-MPN-2", brand="TI")
+     advance_to_stage(h, pid, "L6", doc_id="DOC-CR-2")
++    assert proj.get_public(pid) is not None
+ 
+-    # Both request_change_review and fallback pause fail -> local projection still has item, but explicitly MISMATCH
++    # Both request_change_review and fallback pause fail -> physical residual remains, but public reads are blocked
+     proj.fail_actions.update({"request_change_review", "pause"})
+     r = act(h, "R2", pid, "request_change_review", reason="双重故障测试")
+     assert r.status_code == 200
+     d = r.json()
+     assert d["product"]["lifecycle_stage"] == "L4"
+     assert d["product"]["last_publication_sync"] == "MISMATCH"  # never falsely SYNCED
+-    assert d["public_visibility"]["present_in_local_public_projection"] is True  # truthfully reported
++    assert d["public_visibility"]["present_in_local_public_projection"] is True  # physical residual truthfully reported
++    assert d["public_visibility"]["publicly_readable"] is False
++    # Public search & public detail reads must NOT serve the residual item
++    assert proj.get_public(pid) is None
++    assert proj.search_public(None, None) == []
++    sp = h.client.get("/api/business-api/search-preview", params={"q": "CR-MPN-2"}, headers=h.h("R5"))
++    assert sp.status_code == 200 and sp.json()["local_public_projection_items"] == []
+     assert h.api("R4", "GET", "/api/reconciliation").json()["mismatches"]  # visible as actionable mismatch
+ 
+     # Only non-R4 roles cannot resolve
+@@ -210,6 +217,108 @@ def test_f03_change_review_total_outage_keeps_mismatch_and_exposes_unconfirmed_v
+     assert proj2.contains_public(pid2) is False
+ 
+ 
++@pytest.mark.parametrize(
++    "action,role,extra_kwargs,target_stage",
++    [
++        ("request_change_review", "R2", {}, "L4"),
++        ("pause", "R4", {}, "L7"),
++        ("revoke", "R4", {"withdrawal_kind": "OPERATOR_HOLD"}, "L8"),
++    ],
++)
++def test_f03_double_fault_blocks_public_search_and_detail_for_nonpublic_stages(
++    make_harness, action, role, extra_kwargs, target_stage
++):
++    proj = LocalPublicProjection()
++    h = make_harness(projection=proj)
++    mpn = f"DF-{target_stage}-MPN"
++    pid = create_product(h, mpn=mpn, brand="TI")
++    advance_to_stage(h, pid, "L6", doc_id=f"DOC-{target_stage}")
++    # A second unaffected published product proves we block only ineligible rows, not public search itself.
++    pid_ok = create_product(h, mpn="KEEP-PUB-OK", brand="TI")
++    advance_to_stage(h, pid_ok, "L6", doc_id=f"DOC-OK-{target_stage}")
++    assert proj.get_public(pid) is not None and proj.get_public(pid_ok) is not None
++
++    # Double fault: both primary removal action and fallback pause fail.
++    proj.fail_actions.update({action, "pause"})
++    r = act(h, role, pid, action, reason="双故障公开读取拦截验证", **extra_kwargs)
++    assert r.status_code == 200
++    assert r.json()["product"]["lifecycle_stage"] == target_stage
++    assert r.json()["product"]["last_publication_sync"] == "MISMATCH"
++
++    # Physical residual truthfully reported (never pretend removal succeeded)...
++    assert proj.contains_public(pid) is True
++    detail = h.api("R5", "GET", f"/api/products/{pid}").json()
++    assert detail["public_visibility"]["present_in_local_public_projection"] is True
++    assert detail["public_visibility"]["publicly_readable"] is False
++    # R4 detail also carries truthful flags without identity fields
++    vis4 = h.api("R4", "GET", f"/api/products/{pid}").json()["public_visibility"]
++    assert vis4["present_in_local_public_projection"] is True and vis4["publicly_readable"] is False
++
++    # ...while public search AND public detail queries never return the residual item.
++    assert proj.get_public(pid) is None
++    assert [r_["product_id"] for r_ in proj.search_public(None, None)] == [pid_ok]
++    for params in ({"q": mpn}, {"q": mpn, "brand": "TI"}):
++        sp = h.client.get("/api/business-api/search-preview", params=params, headers=h.h("R5"))
++        assert sp.status_code == 200 and sp.json()["local_public_projection_items"] == []
++        assert sp.json()["public_read_guard"] == "L6_AND_LAST_PUBLICATION_SYNCED_AND_TRIPLE_GATE"
++    sp_ok = h.client.get("/api/business-api/search-preview", params={"q": "KEEP-PUB-OK"}, headers=h.h("R5"))
++    assert [i["product_id"] for i in sp_ok.json()["local_public_projection_items"]] == [pid_ok]
++
++    # Reconciliation task exists and stays FAILED on retry while outage persists.
++    tasks = h.api("R4", "GET", "/api/reconciliation").json()
++    assert any(t["product_id"] == pid and t["status"] == "FAILED" for t in tasks["mismatches"])
++    tid = next(t["task_id"] for t in tasks["items"] if t["product_id"] == pid and t["status"] == "FAILED")
++    r_rt = h.api("R4", "POST", f"/api/reconciliation/{tid}/resolve", {"resolution": "retry", "reason": "故障持续重试", "confirm": True})
++    assert r_rt.status_code == 200 and r_rt.json()["status"] == "FAILED"
++    assert proj.get_public(pid) is None
++
++    # manual_resolved alone must NOT clear MISMATCH or make product publicly readable again.
++    r_mr = h.api("R4", "POST", f"/api/reconciliation/{tid}/resolve", {"resolution": "manual_resolved", "reason": "线下核查中未确认上游撤下", "confirm": True})
++    assert r_mr.status_code == 200 and r_mr.json()["status"] == "MANUAL_RESOLVED"
++    d_mr = h.api("R5", "GET", f"/api/products/{pid}").json()["product"]
++    assert d_mr["last_publication_sync"] == "MISMATCH"
++    assert proj.get_public(pid) is None
++    sp_mr = h.client.get("/api/business-api/search-preview", params={"q": mpn}, headers=h.h("R5"))
++    assert sp_mr.json()["local_public_projection_items"] == []
++
++    # Outage resolved: retry succeeds and sync returns to SYNCED, yet non-L6 stage still blocks public reads.
++    proj.fail_actions.clear()
++    r_ok = h.api("R4", "POST", f"/api/reconciliation/{tid}/resolve", {"resolution": "retry", "reason": "上游恢复重试", "confirm": True})
++    assert r_ok.status_code == 200 and r_ok.json()["status"] == "SUCCESS"
++    d_fin = h.api("R5", "GET", f"/api/products/{pid}").json()
++    assert d_fin["product"]["last_publication_sync"] == "SYNCED"
++    assert proj.contains_public(pid) is False
++    assert d_fin["public_visibility"]["publicly_readable"] is False
++    assert proj.get_public(pid) is None
++
++
++def test_f03_l6_mismatch_without_stage_change_is_not_publicly_readable(make_harness):
++    proj = LocalPublicProjection()
++    h = make_harness(projection=proj)
++    pid = create_product(h, mpn="L6-MISMATCH-MPN", brand="TI")
++    advance_to_stage(h, pid, "L6", doc_id="DOC-L6MM")
++    assert proj.get_public(pid) is not None
++
++    # Simulate document withdrawal re-evaluation failing so stage stays L6, sync becomes MISMATCH, item stays in raw projection.
++    proj.fail_actions.add("doc_visibility_reevaluation")
++    doc = h.api("R2", "GET", "/api/documents").json()["items"]
++    target = next(d for d in doc if d["document_id"] == "DOC-L6MM")
++    vid = target["versions"][0]["version_id"]
++    r = h.api("R2", "POST", f"/api/documents/DOC-L6MM/versions/{vid}/state", {"target_state": "WITHDRAWN", "reason": "文档撤回模拟投影同步失败"})
++    assert r.status_code == 200 and pid in r.json()["re_evaluated_product_ids"]
++
++    detail = h.api("R5", "GET", f"/api/products/{pid}").json()
++    assert detail["product"]["lifecycle_stage"] == "L6"
++    assert detail["product"]["last_publication_sync"] == "MISMATCH"
++    assert detail["public_visibility"]["present_in_local_public_projection"] is True
++    assert detail["public_visibility"]["publicly_readable"] is False
++
++    assert proj.get_public(pid) is None
++    assert proj.search_public(None, None) == []
++    sp = h.client.get("/api/business-api/search-preview", params={"q": "L6-MISMATCH-MPN"}, headers=h.h("R5"))
++    assert sp.json()["local_public_projection_items"] == []
++
++
+ # ---------------- F-04: document validity follows current_version_id ----------------
+ 
+ 
