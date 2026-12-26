@@ -1,0 +1,33 @@
+Evidence 05: Additional PowerShell 5.1 exact command verification & corrections (2026-12-26)
+
+1) PowerShell 5.1 native quoting pitfall for `php -r` (discovered during manual audit):
+   - Single-quoted PHP code with inner double quotes, e.g. -r 'echo realpath("vendor/autoload.php"), PHP_EOL;'
+     was mangled by PowerShell 5.1 (quotes stripped -> PHP warnings "Use of undefined constant vendor ... Division by zero").
+   - Backslash-escaped double quotes inside double-quoted string (-r "echo realpath(\"vendor/autoload.php\"), PHP_EOL;") also produced PHP parse error in PowerShell 5.1.
+   - Fix applied in LOCAL_TROUBLESHOOTING.md §2 and §3: replaced `php -r` inline code with pure PowerShell checks:
+     - `Resolve-Path '.\vendor\autoload.php' | Select-Object -ExpandProperty Path` -> `E:\workspace\独立站\morrishk-site-foundation-wt\vendor\autoload.php`
+     - `Test-Path '.\vendor\autoload.php'`, `Test-Path '.\vendor\yiisoft\yii2\Yii.php'`, `Test-Path '.\vendor\yiisoft\yii2\BaseYii.php'` -> all True (re-verified in PowerShell).
+
+2) Exact PowerShell commands run against briefly restarted Ds Bit (8090) + Yii2 (8080):
+   - `Invoke-RestMethod -Uri 'http://127.0.0.1:8090/api/health' -TimeoutSec 5` -> `{"status":"ok","environment":"local-synthetic","service":"dsbit-admin-local"}` (VERIFIED in PowerShell)
+   - M-11 pagination block:
+     `curl.exe -s "http://127.0.0.1:8080/api/v1/search?limit=2"` -> items ['SYNTH-LM358-001','SYNTH-OPTO-005'], meta.cursor {"next":"synth:2","has_more":true}
+     `$cur = [uri]::EscapeDataString('synth:2')` -> `synth%3A2`
+     `curl.exe -s "http://127.0.0.1:8080/api/v1/search?limit=2&cursor=$cur"` -> items ['SYNTH-SPECIAL+1/2'], meta.cursor {"next":null,"has_more":false}
+   - Joint check command:
+     `curl.exe -s -D - "http://127.0.0.1:8080/api/v1/search?q=SYNTH" -o $env:TEMP\morrishk_search_sample.json` printed headers:
+       HTTP/1.1 200 OK
+       X-Request-Id: req_de069398394a229d
+       Cache-Control: no-store
+       X-Content-Type-Options: nosniff
+     and `Get-Content "$env:TEMP\morrishk_search_sample.json" | Select-Object -First 1` returned body `{"code":0,"message":"ok",...}`.
+     (Temporary sample JSON in $env:TEMP removed afterwards.)
+   - Audit log tail check: `Get-Content '...\runtime\api\logs\api-audit.jsonl' -Tail 2` returned whitelisted JSONL audit rows (route, status 503, error_category timeout/config, request_id, no secrets/stack traces).
+
+3) Correction in LOCAL_STARTUP_GUIDE.md §5.1 (custom `local_test_auth_enabled=False` instance one-liner):
+   - First draft only inserted `'admin/src'` in sys.path -> `ModuleNotFoundError: No module named 'icpdf'` when running from PowerShell (because `business_api.py` imports `icpdf.api.models` from repo root `src/`).
+   - Fixed by adding `sys.path.insert(0, 'src');` exactly like `admin/run_local.py` lines 20-21 do.
+   - Verified in PowerShell up to app creation (same command prefix, with uvicorn.run call replaced by print of created app title):
+     `APP_FACTORY_OK Ds Bit 管理后台（本地开发版）`
+
+4) After these additional checks, both temporary servers (tasks lVH3GH and Dwl9h3) were stopped via TaskStop; see final cleanup note in VALIDATION_EVIDENCE.md.

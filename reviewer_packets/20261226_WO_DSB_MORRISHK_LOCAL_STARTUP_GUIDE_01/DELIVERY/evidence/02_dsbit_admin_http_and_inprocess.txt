@@ -1,0 +1,38 @@
+WO-DSB-MORRISHK-LOCAL-STARTUP-GUIDE-01 - Evidence 02: Ds Bit Admin startup, HTTP smoke, in-process checks
+
+[Launch 1] cwd=E:\workspace\.scratch\dsbit-admin-03-dev, command:
+./.venv/Scripts/python.exe admin/run_local.py   (env default DS_ADMIN_PORT unset -> port 8090)
+Background task tp2Dm3 started and served HTTP.
+
+HTTP checks on 127.0.0.1:8090:
+GET  /api/health -> 200 {'status': 'ok', 'environment': 'local-synthetic', 'service': 'dsbit-admin-local'}
+GET  / -> 200, HTML contains login-view: True
+GET  /api/auth/local/test-users -> 200 ['admin_sys', 'prod_mgr', 'prod_rev', 'pub_mgr', 'viewer']
+POST /api/auth/local-login {"username":"prod_mgr","test_password":"fail"} -> 401 code UNAUTHENTICATED
+POST /api/auth/local-login {"username":"prod_mgr","test_password":null} -> 200 keys ['access_token','token_type','session_id']
+GET  /api/auth/me (Bearer token) -> 200 prod_mgr ['R2']
+GET  /api/products -> 200 total=0 items=0 (initial store is EMPTY of products; only 5 users seeded)
+POST /api/products {"mpn_raw":"SYN-STARTUP-CHECK-02","brand_raw":"SYNBRAND-T","product_label":"Startup Guide Verification 2"} -> 201, product.lifecycle_stage='L1', keys ['product_id','lifecycle_stage','product_label','description','current_identity_id','row_version',...]
+PATCH /api/products/<product_id> {"product_label":"Startup Guide Verified Label 2","expected_version":<row_version>} -> 200, label updated, lifecycle_stage='L1'
+PATCH same endpoint reusing OLD row_version -> 409 code STALE_VERSION
+POST /api/auth/logout -> 200 {'logged_out': True}
+
+[Launch 2 - second Ds Bit Admin instance]
+cwd=E:\workspace\.scratch\dsbit-admin-03-dev, DS_ADMIN_PORT=8091 ./.venv/Scripts/python.exe admin/run_local.py (task uDEGba)
+GET http://127.0.0.1:8091/api/health -> 200 {'status':'ok','environment':'local-synthetic','service':'dsbit-admin-local'}
+POST http://127.0.0.1:8091/api/auth/local-login -> access_token
+GET  http://127.0.0.1:8091/api/products (Bearer) -> 200 total=0 items=0 (ISOLATED from 8090 in-memory store which held 2 test products)
+
+[In-process settings checks] (no sockets, no subprocess; script evidence/admin_inprocess_checks.py)
+Run: cd E:\workspace\.scratch\dsbit-admin-03-dev && ./.venv/Scripts/python.exe evidence/admin_inprocess_checks.py
+Output:
+non-loopback bind_host=0.0.0.0: REJECTED (ValidationError)
+local_test_auth_enabled=False health: 200
+local_test_auth_enabled=False test-users: 403
+local_test_auth_enabled=False local-login: 403
+local_test_auth_enabled=False simulate-oidc-code: 403
+(Note: stderr contained a StarletteDeprecationWarning about httpx/testclient deprecation only.)
+
+[Prior double-instance smoke record for reference]
+reviewer_packets/20261226_DSBIT_ADMIN_03_R1/smoke_r1_output.txt and R1_REVISION_REPORT.md §4.2:
+- Instance 1 default via run_local.py on port 8098 + Instance 2 local_test_auth_enabled=False on port 8099, both started/verified/stopped cleanly; R2 smoke script later superseded check numbers, F-03 double-fault public guard covered in R2 smoke_r2_f03_output.txt.

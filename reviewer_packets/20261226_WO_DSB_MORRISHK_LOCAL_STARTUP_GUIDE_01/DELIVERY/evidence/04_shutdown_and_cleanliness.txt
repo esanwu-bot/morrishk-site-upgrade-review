@@ -1,0 +1,43 @@
+WO-DSB-MORRISHK-LOCAL-STARTUP-GUIDE-01 - Evidence 04: Shutdown order, port release and Git cleanliness
+
+[Shutdown sequence executed via tool-managed task stop] (downstream consumer first):
+1. Task c2x5Fl (Next.js 3000 `next start`) stopped -> Status: killed, Cleanup completed.
+2. Task ozjNp3 (Yii2 BFF 8080 `php -S`) stopped -> Status: killed, Cleanup completed.
+3. Task uDEGba (Ds Bit Admin 8091) stopped -> Status: killed, Cleanup completed.
+4. Task tp2Dm3 (Ds Bit Admin 8090) stopped -> Status: killed, Cleanup completed.
+
+Post-stop PowerShell checks:
+Get-NetTCPConnection -LocalPort <p> -State Listen -ErrorAction SilentlyContinue for p in 3000,8080,8090,8091,8092,18086:
+  FREE port=3000
+  FREE port=8080
+  FREE port=8090
+  FREE port=8091
+  FREE port=8092
+  FREE port=18086
+Win32_Process query for php.exe and run_local.py/uvicorn: NO matching leftover server processes returned.
+
+Post-stop Git checks (identical to pre-start):
+E:\workspace\.scratch\dsbit-admin-03-dev          HEAD=2b4ae719bfc96aedb02633b51cf39a9570971331  status --porcelain: empty
+E:\workspace\独立站\morrishk-site-foundation-wt    HEAD=fd25ab5811f9111c24cfd9f7309bcb171f68dbf9  status --porcelain: empty
+E:\workspace\.scratch\morrishk-site-wo-product-query HEAD=3283f66fb3658906805e063758fecf248f0cf98b status --porcelain: empty
+
+Notes:
+- Normal runtime writes to gitignored paths occurred during app execution (Yii2 runtime/api/cache + runtime/api/logs/api-audit.jsonl; Next .next cache fetch-cache entries; Python __pycache__). They do not dirty `git status --porcelain` and were NOT deleted or cleaned by us (per WO §8).
+- Local synthetic inquiries created by tools/e2e-verify.php during our verification live only in local file cache runtime/api/cache/api-product (not a DB, not emailed, not remote); no real customer data touched.
+- Zero git commits, zero merges, zero branch switches, zero `git push` (Codeup / GitHub / review repo all untouched).
+
+[Final handover re-check, 2026-12-26 19:35 (+08:00), after the previous run was interrupted and work was taken over]
+Ports (PowerShell Get-NetTCPConnection -LocalPort <p> -State Listen -ErrorAction SilentlyContinue):
+  FREE port=3000
+  FREE port=8080
+  FREE port=8090
+  FREE port=8091
+  FREE port=8092
+  FREE port=8099
+  FREE port=18086
+Process scan (Win32_Process CommandLine matching run_local.py|uvicorn|php.exe -S 127.0.0.1|next start|next-server): none.
+Git (git -C <dir> rev-parse HEAD / branch --show-current / status --porcelain):
+  E:\workspace\.scratch\dsbit-admin-03-dev           branch=feat/dsbit-admin-local-dev-wo03            HEAD=2b4ae719bfc96aedb02633b51cf39a9570971331  porcelain_lines=0
+  E:\workspace\独立站\morrishk-site-foundation-wt     branch=feat/20261225-morrishk-site-foundation-01  HEAD=fd25ab5811f9111c24cfd9f7309bcb171f68dbf9  porcelain_lines=0
+  E:\workspace\.scratch\morrishk-site-wo-product-query branch=feat/wo-web-product-query-local-01         HEAD=3283f66fb3658906805e063758fecf248f0cf98b  porcelain_lines=0
+Result: identical to the pre-start baseline recorded in Evidence 01. No service process, port listener, file edit, commit, merge or push was introduced by this takeover.

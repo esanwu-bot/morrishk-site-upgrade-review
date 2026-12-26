@@ -1,0 +1,48 @@
+WO-DSB-MORRISHK-LOCAL-STARTUP-GUIDE-01 - Evidence 01: Git / ports / runtimes / PowerShell env passing
+Collected: 2026-12-26 (local machine, read-only except temporary runtime env vars)
+
+[Git state before verification]
+=== E:/workspace/.scratch/dsbit-admin-03-dev ===
+branch: feat/dsbit-admin-local-dev-wo03
+HEAD:   2b4ae719bfc96aedb02633b51cf39a9570971331
+status --porcelain: (empty, clean)
+
+=== E:/workspace/独立站/morrishk-site-foundation-wt ===
+branch: feat/20261225-morrishk-site-foundation-01
+HEAD:   fd25ab5811f9111c24cfd9f7309bcb171f68dbf9
+status --porcelain: (empty, clean)
+
+=== E:/workspace/.scratch/morrishk-site-wo-product-query ===
+branch: feat/wo-web-product-query-local-01
+HEAD:   3283f66fb3658906805e063758fecf248f0cf98b
+status --porcelain: (empty, clean)
+
+[Port occupancy before start] (PowerShell Get-NetTCPConnection -State Listen)
+FREE port=3000 / 8080 / 8010 / 8011 / 8020 / 8021 / 9000 / 13001 / 18080..18085 (also 8090, 8091, 8092, 18086 free)
+
+[PHP / Composer / Python / Node / pnpm versions]
+default `php -v`: PHP 8.0.2 (cli) (NTS Visual C++ 2019 x64)  -> NOT the acceptance runtime
+explicit D:\phpstudy_pro\Extensions\php\php7.4.3nts\php.exe -v: PHP 7.4.3 (cli) (NTS Visual C++ 2017 x64)
+composer.phar: D:\phpstudy_pro\Extensions\composer2.5.8\composer.phar -> Composer version 2.5.8 2023-06-09 17:13:21
+composer.lock platform: {"php":">=5.6.0"}; composer.json yiisoft/yii2: ~2.0.14
+Ds Bit venv: E:\workspace\.scratch\dsbit-admin-03-dev\.venv\Scripts\python.exe -> Python 3.13.14
+Python packages import check: fastapi 0.168.5, uvicorn 0.58.0, pydantic 2.14.4 (+ PyJWT, httpx, pytest importable)
+Node 22: C:\Users\Administrator\.workbuddy-ai\binaries\node\versions\22.23.4-6\node.exe -> v22.23.4
+pnpm via Node 22 corepack: node "D:\Program Files (x86)\nodejs\node_modules\corepack\dist\pnpm.js" --version -> 9.12.0
+.node-version / .nvmrc contents: 22.22.2 (package.json engines node >=22.0.0 <23.0.0, pnpm >=9.0.0 <10.0.0, packageManager pnpm@9.12.0)
+frontend/.npmrc contains: engine-strict=true
+
+[Dependency & autoload resolution]
+vendor realpath('vendor/autoload.php'): E:\workspace\独立站\morrishk-site\vendor\autoload.php (symlink target), yii\BaseYii class_exists = yes
+foundation-wt vendor -> symlink /e/workspace/独立站/morrishk-site/vendor
+foundation-wt frontend/node_modules/next -> symlink into E:\workspace\独立站\morrishk-site\frontend\node_modules\.pnpm\next@16.4.6_... (note: cross-directory symlinks mean Turbopack fails; next start uses prebuilt .next BUILD_ID=IvKI0rvAVLC5jPHIFph68; build uses next build --webpack)
+
+[Env files presence] (names only, values never printed)
+ABSENT .env, .env.local, frontend/.env, frontend/.env.local, frontend/.env.production
+Sensitive env names in WorkBuddy shell session matching DSBIT/MORRISHK/KEYCLOAK/TOKEN/SECRET/PASSWORD (names only): CODEBUDDY_DOCUMENT_TOKEN, CODEBUDDY_REMOTE_AGENTS_TOKEN, EDITOR_SDK_TOKEN, WECOM_CLI_ACCESS_TOKEN, WORKBUDDY_PAC_RPC_TOKEN, WORKBUDDY_VLM_AUTH_TOKEN (no MORRISHK_* / KEYCLOAK_* / Ds Bit upstream credentials set).
+
+[PowerShell env passing verification] (exact PS $env: + & syntax used in guide)
+PY_SEES_DS_ADMIN_PORT=8095
+PHP_SEES=mock/normal/false   (via evidence/ps_env_check.php)
+NODE_SEES=real/http://127.0.0.1:8080/api/v1 node=v22.23.4
+curl.exe --version: curl 8.13.0 (Windows) libcurl/8.13.0 Schannel

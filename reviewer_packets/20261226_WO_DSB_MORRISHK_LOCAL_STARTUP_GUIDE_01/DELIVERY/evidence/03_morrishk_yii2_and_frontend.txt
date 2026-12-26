@@ -1,0 +1,72 @@
+WO-DSB-MORRISHK-LOCAL-STARTUP-GUIDE-01 - Evidence 03: Morrishk Yii2 BFF + Next.js frontend live checks
+
+[Yii2 BFF launch]
+cwd=E:\workspace\独立站\morrishk-site-foundation-wt
+env: PRODUCT_DATA_PROVIDER=mock MOCK_SCENARIO=normal DSBIT_PRODUCT_READ_ENABLED=false
+cmd: "D:/phpstudy_pro/Extensions/php/php7.4.3nts/php.exe" -S 127.0.0.1:8080 -t web/api web/api/router.php (task ozjNp3)
+
+Yii2 HTTP results:
+GET /api/v1/health -> 200
+{"code":0,"message":"ok","data":{"status":"ok","db":"down","migration":"not_applicable","version":"1.0.0-phase1","db_configured":false,"provider":"mock"},"request_id":"req_...","data_source":{"provider":"mock","synthetic":true,"fetched_at":"2026-12-25T00:00:00Z"...}}
+GET /api/v1/search?q=SYNTH -> 200 code=0 items=3 has_more=False next=None
+GET /api/v1/models/SYNTH-LM358-001 -> 200 code=0
+GET /api/v1/search?q=SYNTH-PEND -> 200 code=0 items=0 (empty state, not error)
+GET /api/v1/search?limit=2 -> 200 items=['SYNTH-LM358-001','SYNTH-OPTO-005'] meta.cursor={"next":"synth:2","has_more":true}
+GET /api/v1/search?limit=2&cursor=synth%3A2 -> 200 items=['SYNTH-SPECIAL+1/2'] meta.cursor={"next":null,"has_more":false}
+GET /api/v1/search?q=SYNTH&MOCK_SCENARIO=timeout&scenario=timeout (query param spoof attempt) -> 200 code=0 items=3 (browser CANNOT switch scenario)
+
+[Temporary Yii2 fault scenario instances on port 18086] (mock-only, loopback, started & terminated)
+MOCK_SCENARIO=timeout, PRODUCT_DATA_PROVIDER=mock:
+  GET /api/v1/search?q=SYNTH -> 503 {"code":50301,"message":"Service temporarily unavailable","data":null,"request_id":"..."}
+  GET /api/v1/models/SYNTH-LM358-001 -> 503 code 50301 (not faked as 404 or empty list)
+MOCK_SCENARIO=bogus-unknown:
+  GET /api/v1/search?q=SYNTH -> 503 {"code":50301,...} (unknown scenario fails closed, does not fall back to normal)
+NOT executed by us per WO §8 ("禁止将 Mock 切换为真实 Provider"): PRODUCT_DATA_PROVIDER=dsbit and DSBIT_PRODUCT_READ_ENABLED=true server launches. Static code proof:
+  ProductServiceFactory.php lines 33-36: if provider !== 'mock' or dsbitFlag -> NullProductCache + blocked flag; ProductViewService::assertProviderUsable() throws ProviderConfigException before any cache read -> 503/50301. DisabledDsBitProductProvider performs zero network I/O.
+
+[Next.js frontend launch]
+cwd=E:\workspace\独立站\morrishk-site-foundation-wt\frontend
+env: PATH prefixed Node 22.23.4 dir; API_MODE=real API_BASE_URL=http://127.0.0.1:8080/api/v1 API_TIMEOUT_MS=8000
+cmd: node node_modules/next/dist/bin/next start -p 3000 -H 127.0.0.1 (task c2x5Fl)
+
+Observed raw HTTP statuses (no auto-redirect; repeated with localhost Host and Cookie: NEXT_LOCALE=en — same result):
+307 http://127.0.0.1:3000/                        loc=/                        rewrite=http://localhost:3000/en
+307 http://127.0.0.1:3000/en                      loc=/
+307 http://127.0.0.1:3000/products                loc=/products                rewrite=http://localhost:3000/en/products
+307 http://127.0.0.1:3000/products/SYNTH-LM358-001 loc=/products/SYNTH-LM358-001  rewrite=http://localhost:3000/en/products/SYNTH-LM358-001
+307 http://127.0.0.1:3000/search?q=SYNTH          loc=/search?q=SYNTH          rewrite=http://localhost:3000/en/search?q=SYNTH
+307 http://127.0.0.1:3000/rfq                     loc=/rfq                     rewrite=http://localhost:3000/en/rfq
+Same 307 on http://localhost:3000/... and with Cookie NEXT_LOCALE=en.
+
+200 (all with SYNTHETIC DATA / NOT LIVE DSBIT badge; non-default locale prefix):
+200 http://127.0.0.1:3000/de                      (home, contains SYNTH-LM358-001 from Yii2 mock; /de/ -> 308 to /de)
+200 http://127.0.0.1:3000/de/products              (contains SYNTH-LM358-001, synthetic badge)
+200 http://127.0.0.1:3000/de/products/SYNTH-LM358-001 (HTTP 200, SYNTH-LM358-001, badge)
+200 http://127.0.0.1:3000/de/products/SYNTH-PEND-BOTH-002? NO -> 404 HTTP status, 404 UI body (NEXT_HTTP_ERROR_FALLBACK;404), no model H1
+200 http://127.0.0.1:3000/de/products/SYNTH-OPTO-005 -> 200
+200 http://127.0.0.1:3000/de/search?q=SYNTH        (200, contains SYNTH-LM358-001)
+200 http://127.0.0.1:3000/de/search?q=SYNTH-PEND   (200, 0 matching public items)
+200 http://127.0.0.1:3000/de/categories/analog-ics (200, SYNTH-LM358-001)
+404 http://127.0.0.1:3000/de/categories/not-a-real-slug (404)
+200 http://127.0.0.1:3000/ja/products, http://127.0.0.1:3000/es/search?q=SYNTH, http://127.0.0.1:3000/de/rfq (all 200)
+
+[Bundled tools/e2e-verify.php --mode=real on this running pair]
+Command: "D:/phpstudy_pro/Extensions/php/php7.4.3nts/php.exe" tools/e2e-verify.php --mode=real --base=http://127.0.0.1:3000 --api=http://127.0.0.1:8080/api/v1
+Result: === RESULT: 22 passed, 28 failed === (exit 1)
+  - ALL 28 failures are on unprefixed default-locale URLs ($base/, /products..., /search..., /rfq, /categories/...): expected 200/404 got 307 from the baseline middleware loop.
+  - PASSED (22): Yii2 /health 200 & db_configured=false; 8 raw HTML leak exclusions; /de/products/SYNTH-LM358-001 200; sitemap.xml (200 & inclusion/exclusion rules); all 6 synthetic inquiry contract checks (201 first, 200 same-key replay same lead_no, 409 code 40901 same fingerprint diff key, 201 fresh fingerprint).
+
+[Pagination UI on /de/search]
+GET http://127.0.0.1:3000/de/search -> 200, nav HTML:
+  Prev <a ... class="... pointer-events-none opacity-50" aria-disabled="true" href="/de/de/search">Zurück</a>
+  Next <a ... class="... pointer-events-none opacity-50" aria-disabled="true" href="/de/de/search">Weiter</a>
+Facts from code (frontend/src/lib/search/params.ts):
+  SEARCH_PAGE_SIZE = 20 hardcoded (URL `limit` ignored); public synthetic items total = 3 -> has_more=false -> both buttons disabled.
+  href built via getPathname + Link from @/i18n/navigation double-prefixes /de -> href="/de/de/search" (baseline UI issue in fd25ab5).
+API cursor pagination itself works (see limit=2 / cursor=synth:2 above).
+
+[Price / stock fields in synthetic fixtures] (in-process ProductViewService with NullProductCache, no HTTP)
+SYNTH-LM358-001: status="active", price={"currency":"USD","from":"0.4800","tiers":[{"qty":1,"price":"0.6000"},{"qty":10,"price":"0.5200"},{"qty":100,"price":"0.4800"}]}, stock={"status":"in_stock","qty":8000,...}
+SYNTH-OPTO-005: status="active", price={"currency":"USD","from":"0.2100","tiers":[{"qty":1,"price":"0.2500"}]}, stock={"status":"in_stock","qty":1200,...}
+SYNTH-SPECIAL+1/2: status="inquiry_only" (renders priceRequestQuote badge, no price ladder, JSON-LD has no offers), price=null, stock={"status":"out_of_stock","qty":0,...}
+All numbers are hardcoded synthetic MockFixtures labels, NOT real Ds Bit prices/stock, and NOT subject to B1 pure-inquiry suppression on the Phase-1 /products and /search pages.
