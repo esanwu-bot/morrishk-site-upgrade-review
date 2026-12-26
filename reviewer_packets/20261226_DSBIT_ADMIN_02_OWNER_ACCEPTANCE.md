@@ -12,6 +12,7 @@
 ## 1. Owner 裁定
 
 - **Owner 原话**：“验收固定提交 a0daa31 的 R01～R07 文档交付”
+- **Owner 确认（2026-12-26，补充确认原话）**：“我确认接受 `WO-DSB-ADMIN-02 v1.0` 项下 R01～R07 实施准备文档交付，固定提交为 `a0daa31e7ecaeb54733a5c1048ba6cf1f81fc7bd`。本次接受仅代表该固定提交的文档交付验收（`OWNER_ACCEPTED`），不代表后台实施批准或授权，不授权真实环境操作、数据库 DDL/迁移、Keycloak 配置、真实 Business API 接入、部署、EC 外发，也不代表 OD-DSB-ADMIN-01～04 已获批准。WP-A 当前仍为 `BLOCKED`，G-07 外部准入约束继续有效。”
 - **裁定结果**：`reviewer_packets/20261226_DSBIT_ADMIN_02/` 的 `R01`～`R07` 实施准备交付物（固定提交 `a0daa31`）标记为 **`OWNER_ACCEPTED`**（实施准备文档交付验收）。
 - **依据**：Reviewer 对固定提交 `a0daa31` 的复核结论为 **`PASS_WITH_DISCLOSURE`**——`d0b690f` 的推送状态记录问题已闭合（`76f406a`、`d0b690f`、`a0daa31` 推送状态一致；`STATUS_RECORD.md`、`REVIEW_REQUEST.md` 已同步提交链与状态边界）；`d0b690f → a0daa31` 领先 1 个提交、快进、仅 3 个指定文件变更；10 个文件 SHA-256 独立复算 10/10 匹配、零 CR；`R05`、工单文件、`R01`～`R04`、`R06` 零变更；此前已闭合的 `G-07`、`G-05` 修订保持有效。
 - **保留披露（不阻断验收）**：
@@ -38,6 +39,7 @@
 | 候选 Business API v1 | 仍 `CANDIDATE_NOT_FROZEN` |
 
 - 验收**不改变** WP-A 准入结论（仍 `BLOCKED` / `NOT_READY_FOR_IMPLEMENTATION_APPROVAL`；`product.read = NOT_READY`；`WP-02 = NOT_AUTHORIZED`；P0 满足 1/15）；**尤其不能据此认为阶段 C 已具备准入条件**（`R05` `G-07` 为外部约束，本工单及后续实施工单不得自行豁免或改变 WP-A 准入状态）。
+- Owner 明确列出的不授权事项（与上表一致）：不授权真实环境操作、数据库 DDL/迁移、Keycloak 配置、真实 Business API 接入、部署、`EC-*` 外发；不代表 `OD-DSB-ADMIN-01`～`04` 已获批准；WP-A 当前仍为 `BLOCKED`，`G-07` 外部准入约束继续有效。
 - 两项保留披露（D-29 出处、D-15 审计范围）不因 Owner 验收而视为已解决或已批准，继续按待决策/待确认处理。
 
 ---
@@ -72,3 +74,4 @@
 | 版本 | 日期 | 说明 |
 |---|---|---|
 | R1 | 2026-12-26 | 首次记录 Owner 对固定提交 `a0daa31` 之 `R01`～`R07` 实施准备交付物的 `OWNER_ACCEPTED` 裁定、两项保留披露及验收边界 |
+| R2 | 2026-12-26 | 补录 Owner 2026-12-26 确认原话（明确不授权真实环境操作、数据库 DDL/迁移、Keycloak 配置、真实 Business API 接入、部署、`EC-*` 外发；不代表 `OD-DSB-ADMIN-01`～`04` 已获批准；WP-A 仍 `BLOCKED`，`G-07` 继续有效） |
