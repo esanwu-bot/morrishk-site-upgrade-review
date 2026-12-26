@@ -27,7 +27,7 @@
 - `git diff --stat f278b5e..b31222ee4920c248085c61b5984b315054f9e752`：仅 8 个文件，全部位于 `admin/`。
 - `git diff --stat 96ec641547880910ec3989c3f797d666291e0067..b31222ee4920c248085c61b5984b315054f9e752 -- pyproject.toml src/`：输出为空（根 `pyproject.toml` 与 `src/icpdf/**` 零改动）。
 - `git diff --check`：通过；`node --check admin/src/dsbit_admin/static/app.js`：通过。
-- Codeup 推送状态披露：Ds Bit 代码仓库 `origin`（Codeup）仍因当前环境无写凭据无法推送（未尝试绕过认证），代码继续通过本地分支 + git bundle 提供。本次**不改动审核分支历史**。
+- Codeup 推送状态更新（2026-12-26 13:20 后更新）：初审时通过 HTTPS 推送 Codeup 因无凭据失败（原初审报告如实保留该历史记录）；现经 Owner 提供 SSH 公钥确认，已使用本机匹配的 SSH 密钥（`~/.ssh/id_ed25519`）向 Codeup SSH 地址 **`git@codeup.aliyun.com:5f0af04d5fd102f22f6b747c/icpdf-extractor.git`** 以**非强制**方式新建并推送分支 **`feat/dsbit-admin-local-dev-wo03`**。`git ls-remote` 实测该远端分支当前指向 **`b31222ee4920c248085c61b5984b315054f9e752`**（含 `c8c67d9` 与全部初审提交）；Codeup 远端 `main` 保持 `853a80dd664c79ef90baaac53eefb9bbc2155dde` 未变。Reviewer 也可直接从 Codeup SSH 克隆/拉取该分支做独立复审（git bundle 方式继续同时保留）。本次**不改动审核分支已推送历史**。
 
 ## 2. 源码恢复方式（供 Reviewer 选择）
 
@@ -145,5 +145,5 @@ python run_local.py                     # 仅绑定 127.0.0.1:8090（可用 DS_A
 
 ## 5. 变更范围之外未做事项与真实阻塞
 
-- 未做：生产/预生产部署、真实 Keycloak/OIDC 联调、真实数据库/DDL/迁移、Codeup 代码推送（仍无写凭据）、EC 外发、`/evidence` 开发。
+- 未做：生产/预生产部署、真实 Keycloak/OIDC 联调、真实数据库/DDL/迁移、EC 外发、`/evidence` 开发。（Codeup 功能分支推送已于 2026-12-26 改用 SSH 完成，见 §1。）
 - 仍未解除的治理状态：WP-A 准入 `BLOCKED`、P0 `1/15`、`G-07` 未豁免。本次交付仅申请 Reviewer 对固定提交 `c8c67d9`（应用）与 `b31222e`（测试）复核 F-01～F-05 及完整测试回归。
