@@ -1,0 +1,19 @@
+SHA256SUMS verification
+time: 2026-12-26 23:00:57 +08:00
+manifest: SHA256SUMS.txt
+result: Verified 14/14 entries at 2026-12-26 23:00:57 +08:00
+
+OK   ARCHITECTURE_GAP_ANALYSIS.md
+OK   evidence/lake_query_demo.log
+OK   evidence/lake_s3_local.log
+OK   evidence/lake_s3_missing_credentials.log
+OK   evidence/lake_verify_lineage.log
+OK   evidence/parser_fingerprint_check.log
+OK   evidence/pytest_collected_nodes.txt
+OK   evidence/pytest_integration_stage_b.log
+OK   evidence/pytest_stage_b_relevant.log
+OK   evidence/pytest_test_assembly.log
+OK   evidence/pytest_unit_stage_b.log
+OK   IMPLEMENTATION_MATRIX.md
+OK   STAGE_B_IMPLEMENTATION_INVENTORY.md
+OK   TEST_EVIDENCE.md

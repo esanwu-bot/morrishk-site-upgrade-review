@@ -1,0 +1,23 @@
+.............F.......................................                    [100%]
+================================== FAILURES ===================================
+_____ test_a1_10_pipeline_py_is_byte_identical_to_the_authorised_snapshot _____
+
+    def test_a1_10_pipeline_py_is_byte_identical_to_the_authorised_snapshot() -> None:
+        pipeline = (
+            Path(__file__).resolve().parents[2]
+            / "src" / "icpdf" / "parser" / "pipeline.py"
+        )
+        payload = pipeline.read_bytes()
+        digest = hashlib.sha256(payload).hexdigest()
+    
+        # The current bytes must equal the A3-W1 authorised revision.
+>       assert digest == PIPELINE_A3_W1_SHA256
+E       AssertionError: assert '86c005496957...79ac6ab1b2fa5' == '3394bb66e94c...684a11d4bef0a'
+E         
+E         - 3394bb66e94c000fd726d466cb5c56ab6a0747c9bcfdfee3f44684a11d4bef0a
+E         + 86c0054969572c17f8bc19d5bd14f332053a5926c0a2300777c79ac6ab1b2fa5
+
+tests\unit\test_assembly.py:588: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_assembly.py::test_a1_10_pipeline_py_is_byte_identical_to_the_authorised_snapshot
+1 failed, 52 passed in 9.25s

@@ -1,0 +1,32 @@
+
+== run_id = V101-20261112T231416Z-ff12
+  ok   parse_layer/V101-20261112T231416Z-ff12/run_manifest.json 存在
+  ok   manifest.run_id 与目录名一致
+  ok   source_sha256 在顶层与 reproducibility 块中一致
+  ok   raw_layer/059d448c5a34… 存在（目录名 = 内容哈希）
+  ok   raw 层该哈希下恰有 1 个 PDF
+  ok   raw 文件实算 sha256 == 目录名（未被篡改）
+  ok   RAW.json 记录的哈希与目录名一致
+  ok   eval_layer/V101-20261112T231416Z-ff12/eval.json 存在
+  ok   eval.run_id 与 parse.run_id 一致（跨层主键）
+  ok   eval.source_sha256 指回 raw（跨层外键）
+  ok   Gold 版本目录 gold_v1.0.0 存在
+  ok   评估器指纹与当前 _evaluate.py 一致（评估层可复现）
+  链条：V101-20261112T231416Z-ff12 → raw 059d448c5a34… → gold_v1.0.0 → semantic 0.00%
+
+== run_id = V101-20261112T231418Z-4ff6
+  ok   parse_layer/V101-20261112T231418Z-4ff6/run_manifest.json 存在
+  ok   manifest.run_id 与目录名一致
+  ok   source_sha256 在顶层与 reproducibility 块中一致
+  ok   raw_layer/059d448c5a34… 存在（目录名 = 内容哈希）
+  ok   raw 层该哈希下恰有 1 个 PDF
+  ok   raw 文件实算 sha256 == 目录名（未被篡改）
+  ok   RAW.json 记录的哈希与目录名一致
+  ok   eval_layer/V101-20261112T231418Z-4ff6/eval.json 存在
+  ok   eval.run_id 与 parse.run_id 一致（跨层主键）
+  ok   eval.source_sha256 指回 raw（跨层外键）
+  ok   Gold 版本目录 gold_v1.0.0 存在
+  ok   评估器指纹与当前 _evaluate.py 一致（评估层可复现）
+  链条：V101-20261112T231418Z-4ff6 → raw 059d448c5a34… → gold_v1.0.0 → semantic 0.00%
+
+校验 2 个 run，失败 0 个

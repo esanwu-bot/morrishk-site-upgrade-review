@@ -1,0 +1,53 @@
+
+--- Q1  eval → parse → raw（给定 run_id 一条 SQL 追到底） ---
+SELECT  e.run_id,
+        e.source_sha256,
+        p.parser_fingerprint,
+        p.parser_commit,
+        p.config_hash,
+        r.file        AS raw_file,
+        r.bytes       AS raw_bytes,
+        e.gold_version,
+        e.semantic_hit_rate
+FROM    eval_results e
+JOIN    parse_runs  p USING (run_id)
+JOIN    raw_docs    r ON r.source_sha256 = p.source_sha256
+WHERE   e.run_id = 'V101-20261112T231416Z-ff12'
+run_id                     | source_sha256                                                    | parser_fingerprint                                               | parser_commit                            | config_hash                                                      | raw_file   | raw_bytes | gold_version | semantic_hit_rate
+---------------------------+------------------------------------------------------------------+------------------------------------------------------------------+------------------------------------------+------------------------------------------------------------------+------------+-----------+--------------+------------------
+V101-20261112T231416Z-ff12 | 059d448c5a34a4b1f45f02038f5076b82633f372372a15c395940803dc7f3a2b | 7e70c1f801004c54667b062934efdce28fb5624f461da9bd1625d62872132dca | bede1f581945331fa0f213a8be5d1171601639ae | ab9f12527767c7dffe670f4b49e516202f224902af996a73eb155aaa420d3d5c | source.pdf | 1224626   | gold_v1.0.0  | 0.0              
+
+--- Q2  同一组可复现条件下保留了多次执行（run_id 才是执行身份） ---
+SELECT  reproducibility_key,
+        count(*)              AS runs_with_same_conditions,
+        count(DISTINCT run_id) AS distinct_run_ids,
+        min(created_at)       AS first_run,
+        max(created_at)       AS last_run
+FROM    parse_runs
+GROUP BY reproducibility_key
+ORDER BY runs_with_same_conditions DESC
+reproducibility_key                                              | runs_with_same_conditions | distinct_run_ids | first_run                 | last_run                 
+-----------------------------------------------------------------+---------------------------+------------------+---------------------------+--------------------------
+8a88bf9479cfcd2f6e344e19cfa46ee0ad48a8659ba17f8dfff2733d83c07194 | 2                         | 2                | 2026-11-12T23:14:18+00:00 | 2026-11-12T23:14:18+00:00
+
+--- Q3  candidates 按 run 聚合（Parquet 直读，不经 JSON） ---
+SELECT  run_id,
+        count(*)                                             AS candidates,
+        count(DISTINCT page_number)                          AS pages_with_candidates,
+        count(DISTINCT table_id)                             AS tables,
+        sum(CASE WHEN column_role = 'value' THEN 1 ELSE 0 END) AS value_cells
+FROM    candidates
+WHERE   run_id = 'V101-20261112T231416Z-ff12'
+GROUP BY run_id
+run_id                     | candidates | pages_with_candidates | tables | value_cells
+---------------------------+------------+-----------------------+--------+------------
+V101-20261112T231416Z-ff12 | 1448       | 11                    | 14     | 1025       
+
+--- Q4  约束自证：三元组无唯一约束，run_id 有 ---
+SELECT  (SELECT count(*) FROM duckdb_constraints()
+         WHERE table_name = 'parse_runs' AND constraint_type = 'PRIMARY KEY') AS pk_count,
+        (SELECT count(*) FROM duckdb_constraints()
+         WHERE table_name = 'parse_runs' AND constraint_type = 'UNIQUE')      AS unique_count
+pk_count | unique_count
+---------+-------------
+1        | 0           

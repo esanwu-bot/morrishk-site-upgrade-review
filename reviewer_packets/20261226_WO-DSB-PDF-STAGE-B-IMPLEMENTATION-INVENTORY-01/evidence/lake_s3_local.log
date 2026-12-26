@@ -1,0 +1,9 @@
+模式      : local
+数据源    : E:/workspace/icpdf-extractor/lake/parse_layer/*/candidates.parquet
+耗时      : 63 ms
+结果      :
+  rows         = 2896
+  runs         = 2
+  tables       = 14
+  pages        = 11
+  value_cells  = 2050
