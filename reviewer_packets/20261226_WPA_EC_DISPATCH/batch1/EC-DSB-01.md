@@ -7,7 +7,7 @@
 | 确认编号 | `EC-DSB-01`（第一批外发准备与逐份审批范围） |
 | 来源与版本依据 | 原始草案：`reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/WPA_EXTERNAL_CONFIRMATION_REGISTER.md` §3（原始版本保留不改写正文）；本文件为逐份核对后的独立函件版本（按已签 OD 裁定补充范围对齐说明，未删改原问题实质） |
 | 当前状态 | **`PREPARED_NOT_SENT`**（接收对象已定稿，待 Owner 逐份批准实际发送；未外发、未收到任何回复，**未获发送授权**） |
-| 具名接收方核验 | **已按一般 EC 邮箱规则闭合**：实际接收邮箱 `esan.wu@gmail.com`（对应角色：Ds Bit 产品接口负责人）；依据 Owner 2026-12-26 §1 D 决策，一般 EC 以实际接收工作邮箱为接收对象，不强制具名个人；已写入正文 `致：` 行并计入定稿哈希 |
+| 具名接收方核验 | **已按一般 EC 邮箱规则闭合**：实际接收邮箱 `esan.wu@gmail.com`、发送渠道 `Email`（对应角色：Ds Bit 产品接口负责人）；依据 Owner 2026-12-26 §1 D 决策，一般 EC 以实际接收工作邮箱为接收对象，不强制具名个人；已写入正文 `致：` 行并计入定稿哈希 |
 | 披露范围 | 见下节“披露范围与脱敏核对”（正文中仅含书面确认问题与合成/公开契约事实，不含 Secret） |
 | 脱敏核对 | 不含 `client_secret`、Access Token、私钥、JWT、内部个人账号标识；不要求对方提供凭证或执行环境配置变更 |
 | 发送前置条件 | ① 接收对象填入正文（本份已完成）；② 核对披露范围/脱敏并重算正文与整文件双 SHA-256（本份已随定稿完成，见哈希登记）；③ 将**确切定稿正文及最终双 SHA-256** 提交 Owner 审批并获明确发送批准（**当前待办**）；④ 获批外发后仅回填发送时间/渠道与状态，回复到达后归档并做 `E` 充分性审查 |
@@ -18,7 +18,7 @@
 - **允许披露**：本项目公开/内部非秘密契约背景（v4 冻结字段名、候选 `CANDIDATE_NOT_FROZEN` 状态、已签 OD 的范围方向）、要求对方确认的问题清单与回复模板。
 - **允许对方提供（回复侧）**：接口范围、参数/Schema 说明、脱敏合成示例、规范与测试向量文件哈希。
 - **禁止披露/索取**：任何 Secret/Token/私钥；完整内网拓扑或主机 IP 资产表；未脱敏的生产业务数据；与所选环境无关的基础设施信息。
-- **接收对象（按 Owner 2026-12-26 §1 D 一般 EC 决策）**：实际接收邮箱 `esan.wu@gmail.com`（目标角色：Ds Bit 产品接口负责人（请指定具体人员）；本函为一般 EC，以实际接收邮箱为接收对象，不强制具名个人姓名）。
+- **接收对象（按 Owner 2026-12-26 §1 D 一般 EC 决策）**：实际接收邮箱 `esan.wu@gmail.com`，发送渠道 `Email`（目标角色：Ds Bit 产品接口负责人；本函为一般 EC，以实际接收邮箱为接收对象，不强制具名个人姓名）。
 
 ---
 
@@ -26,7 +26,7 @@
 
 # 确认函：EC-DSB-01：Ds Bit 正式提供的接口范围、版本与交付计划确认
 
-致：esan.wu@gmail.com（角色：Ds Bit 产品接口负责人（请指定具体人员））　**关联 CQ**：CQ-01（P0）、CQ-13（P0 部分）　**优先级**：P0
+致：esan.wu@gmail.com（角色：Ds Bit 产品接口负责人）　**关联 CQ**：CQ-01（P0）、CQ-13（P0 部分）　**优先级**：P0
 
 > **本阶段范围与已签口径（2026-12-26 核对）**：Morrishk 已签 `OD-WPA-03` = Option U2（首版核心接口 `GET /products/search`、`GET /products/{product_business_key}`）与 `OD-WPA-04` 方案 B 及七项搜索参数（MPN exact only、Brand 单选、下线 Package/Stock/Price 筛选与排序、上游默认排序、不要求 facets、对外 limit≤50、不透明 cursor）。下方问题 4 中关于 `loose`/前缀模糊、多 Brand、分类 `taxonomy_id`/`category_id`、facets 的询问**仅作上游能力边界摸底**，Morrishk 首版不使用上述已下线/未采纳能力；请重点书面确认**保留最小查询路径**（MPN exact、单选 Brand、游标/limit、列表项 `items` 字段与防 N+1）的真实参数名、取值、版本依据与交付计划。候选 v1 目前仍未正式冻结。
 - **当前已有资料与缺口**：已有 `product.read` v4 `CONTRACT_FROZEN`（单文档 8 字段）及 Business API 候选 v1（16 端点，`CANDIDATE_NOT_FROZEN`）；Ds Bit 代码只实现 `/product/read/{document_id}`，候选 16 端点零实现。缺口：Ds Bit 从未书面承诺为 Morrishk 网站提供哪些端点、按什么版本和时间交付。

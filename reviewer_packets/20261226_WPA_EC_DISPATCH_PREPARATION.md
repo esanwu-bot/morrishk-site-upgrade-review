@@ -7,7 +7,7 @@
 | 父提交 | `2abe413cd00d88f335bde74a5703d2597c3c0d1a`（本登记随新提交进入仓库，不改写 `2abe413`、`2c59ddb`、`6602de0` 等历史提交） |
 | 文件性质 | Owner 2026-12-26 EC 外发安排的**准备、脱敏核对与哈希登记**文档；同时供 Reviewer 复核与 Owner 后续逐份审批使用 |
 | 当前发送状态 | **21/21 全部 `PREPARED_NOT_SENT`**；已外发 **0** 份、收到外部书面回复 **0** 份、`E` 充分性审查通过 **0** 项 |
-| 发送授权状态 | **未获任何一份的发送授权**。本文件哈希表中 `EC-DSB-06`/`05`/`01` 三行已更新为填入接收邮箱 `esan.wu@gmail.com` 后的**定稿版本哈希**（仍 `PREPARED_NOT_SENT`、待逐份发送批准），其余各行对应“当前占位版本”（正文接收方仍为占位符），仅作为版本核对基线；自 §1 D 节 Owner 决策起，一般 EC 的接收对象可为组织/部门/项目工作邮箱（不强制具名个人），敏感 EC 仍须具体授权接收人。定稿时填入接收对象（及必要环境字段）并同步封面后，正文与整文件哈希均会改变，必须重算后将**最终确切版本 SHA-256** 再逐份提交 Owner 审批 |
+| 发送授权状态 | **未获任何一份的发送授权**。§3.1 哈希表中 `EC-DSB-06`/`EC-DSB-05`/`EC-DSB-01` 三行已更新为填入接收邮箱 `esan.wu@gmail.com`（发送渠道 `Email`）后的**定稿版本哈希**（交付状态 `REPAIRED_PENDING_OWNER_APPROVAL`，外发状态仍 `PREPARED_NOT_SENT`、待逐份发送批准）；其余 11 份准备文件各行仍对应“当前占位版本”（正文接收方仍为占位符），仅作为版本核对基线。后续任何一份定稿填入接收对象并同步封面后，正文与整文件哈希均会改变，必须重算后将**最终确切版本双 SHA-256** 再逐份提交 Owner 审批 |
 
 ## 1. Owner 裁定原文（2026-12-26，B 节与 C 节逐字引用）
 
@@ -79,17 +79,19 @@
 | `EC-PM-01` | 条件P0 | CQ-08（保留 technical 参数展示子项）、CQ-17 | 暂不外发 | B.7 | `PREPARED_NOT_SENT`；维持 `PREPARED_NOT_SENT`；如后续触发条件变化另行申请 |
 | `EC-PM-02` | P0（搜索前置，针对模糊匹配） | CQ-13（仅 loose 模糊语义） | 暂不外发 | B.7 | `PREPARED_NOT_SENT`；`OD-WPA-04` 已限定 MPN exact only、不启用 loose，IQ-20 不触发 |
 
-## 3. 14 份独立准备文件清单与精确 SHA-256（当前占位版本）
+## 3. 14 份独立准备文件清单与精确 SHA-256（3 份 Priority-3 已定稿、11 份仍为占位版本）
 
 ### 3.1 第一批外发准备与逐份审批范围（11 份，目录 `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/`）
 
+> 注：下表 `EC-DSB-01`/`05`/`06` 三行为已定稿版本（收件邮箱 `esan.wu@gmail.com`、渠道 `Email`），已删除 `EC-DSB-01` 遗留的 `（请指定具体人员）` 文字，结构与哈希按 `WO-WPA-EC-PRIORITY3-REPAIR-01` 复核。`SHA256SUMS.txt` 中标准无 `#` 行均为整文件哈希（`FILE_SHA256`），三份的正文哈希（`BODY_SHA256`）与正文字节数单列于 `# BODY_SHA256` 注释行，两者含义不同。
+
 | 编号 | 文件相对路径（仓库根目录起） | 正文字节数 | 正文 SHA-256 | 整文件 SHA-256 |
 |---|---|---:|---|---|
-| `EC-DSB-01` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-01.md` | 3275 | `0e937264ac54bf25d5b782ef450679cb0e5be5cbe3d4e0b66a1b7a6718068f0c` | `bb7293a42adf879c025c6bb92fc0b3c80f9bbd18daf74d3e536df5287b1f14e7` |
+| `EC-DSB-01` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-01.md` | 3248 | `782eeae34c5225434b199345102fbf7964e11f798c5f0894b448bed37be90792` | `684efcbbe42acf70edd0981f683e3c8e56894ea109e3bab579802ef59d563f22` |
 | `EC-DSB-02` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-02.md` | 2414 | `da5e1ed25b6f1e02f288c5df0b13440cdc268d5632510fca88496ff31750011c` | `188a88df8ea1d994afca2f817b0775822247fc415e5940ee92b1e7ca50d49064` |
 | `EC-DSB-03` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-03.md` | 2625 | `c367f3118d1b1f3c67cfb28f2d99ee0407f8816e6a8fe6cc9de64e63fe440b91` | `20539f14e4dddc6e4ecff3a49c7bb24ebc38e141cc9dcf764cb0491ac97b58e3` |
-| `EC-DSB-05` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-05.md` | 2612 | `fd224c8a2c1db31ac54e9b5dc719c0fea513bb8e2d725974b90ebdf36f9fb76a` | `b03a5ecee56cd9b4b0e8cdc4ac8345300f563e0ec9d6b9d613e2f66307b88e11` |
-| `EC-DSB-06` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-06.md` | 1824 | `5ac3dda2f6e409bf4973d94b8d7cd28fcbb484af81238380097f89f8d2ba9c00` | `e0db73cab3e1ad54d41260a42dda79593fe90996f0744f0c6b946c2c77f9cff6` |
+| `EC-DSB-05` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-05.md` | 2612 | `fd224c8a2c1db31ac54e9b5dc719c0fea513bb8e2d725974b90ebdf36f9fb76a` | `70c5bbfd925003db161e441c0df95c3c534fadf3f3abb3168bd133cfdfba3e4b` |
+| `EC-DSB-06` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-06.md` | 1824 | `5ac3dda2f6e409bf4973d94b8d7cd28fcbb484af81238380097f89f8d2ba9c00` | `3c283fe1624d0606e9abc67654d223645dfad9af64b7f4da4a2b7105128014f7` |
 | `EC-DSB-07` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-07.md` | 2996 | `7346d31f020202ec99be68f6eb05bfcc6f8f790ad8579ec02e6e3b3ff343c2a1` | `bb56a15f1d577fe90618f6f74a20d8f7316a4f8e5a9f99c72f61e7e5f6e173ae` |
 | `EC-DSB-08` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-08.md` | 2430 | `073127f2ee296bdf55f9cac1c8da62756ba8e53ca9202d2cec67718587e97a00` | `99ad80fe37991138794b9b7acd7c05ff3ee76199091ba768a2357d497803b6fa` |
 | `EC-DSB-10` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-10.md` | 1946 | `60c73cff5636acbe98468eca60ab2838b86d090adf1c9fa56d089d6c35e81bf4` | `6419542951eac7314e271584d5193de7bbf0ed070e3730a83ef39971c5fc685b` |
@@ -159,10 +161,10 @@ for p in sorted(glob.glob('reviewer_packets/20261226_WPA_EC_DISPATCH/*/*.md')):
 
 ## 6. 发送前必须闭合的事项（未闭合前一律不得发送）
 
-1. **接收方定稿信息填入进度（按 §1 D 分级处理）**：**`EC-DSB-06`、`EC-DSB-05`、`EC-DSB-01` 3 份已完成定稿**（一般 EC，接收邮箱均为 `esan.wu@gmail.com`，正文实质问题未改，封面与正文接收行已更新，双 SHA-256 已重算并同步本表、`SHA256SUMS.txt`），但仍全部 `PREPARED_NOT_SENT`、**待 Owner 逐份批准实际发送**。其余 11 份准备文件正文仍为 `<具名接收方：待 Owner 指定具体人员>` 占位版本：后续定稿时一般 EC 填入客户组织/部门/项目工作邮箱即可，敏感 EC 填入具体授权接收人；填入并同步封面后同样须**重算双 SHA-256** 并更新清单与本登记 §3 表。
+1. **接收方定稿信息填入进度（按 §1 D 分级处理）**：**`EC-DSB-06`、`EC-DSB-05`、`EC-DSB-01` 3 份已完成定稿与结构/哈希复核**（一般 EC，收件邮箱均为 `esan.wu@gmail.com`、渠道 `Email`，已清除 `请指定具体人员` 占位残留，实质问题逐字未改，封面与 `致：` 行已更新，双 SHA-256 已重算并同步 `SHA256SUMS.txt` 与本节 §3.1 表），但仍全部 `PREPARED_NOT_SENT`（交付状态 `REPAIRED_PENDING_OWNER_APPROVAL`）、**待 Owner 逐份批准实际发送**。其余 11 份准备文件正文仍为 `<具名接收方：待 Owner 指定具体人员>` 占位版本：后续定稿时一般 EC 填入客户组织/部门/项目工作邮箱即可，敏感 EC 填入具体授权接收人；填入并同步封面后同样须**重算双 SHA-256** 并更新清单与本登记 §3 表。
 2. **`EC-DSB-02` 触发条件核验**：`OD-WPA-03` 已选 Option U2（依赖候选 Business API v1 的 `GET /products/search` 与 `GET /products/{product_business_key}`），因此“选用候选 v1 端点”的**条件触发条件成立**。但按 B.2，它**仍非无条件必发**：只能在 Owner 核验本函最终版本并单独批准该份发送后，才可申请外发。
 3. **`EC-OPS-05` 拓扑触发判断**：按 B.6，须先确定最终环境拓扑。当前 `OD-WPA-13` L1 仅为本地回环环境规划：若最终采用本地回环方案、**不触发 Q10c、公网或共享拓扑条件**，则**不要求为满足形式而外发 `EC-OPS-05`**；若最终环境改为或包含公网入口、staging/prod Q10c 域名或共享拓扑，则触发其外发必要性，届时仍须先填定环境范围与具名接收方、重算 SHA-256 并获 Owner 对裁剪版的单独审批后方可发送。
-4. **逐份发送批准**：上述准备或裁剪文件的现有哈希只对应“未填具名接收方的占位版本”。任何一份实际发送前，必须向 Owner 展示填入具名接收方（及必要环境字段）后的**最终正文与最终 SHA-256**，取得 Owner 对该确切版本与具名接收方的明确发送批准（B.3/B.4/B.5）。Owner 自行复制发送，或明确授权由执行 Agent 外发后，方可在原确认登记册记录 `SENT_PENDING_RESPONSE` 及发送时间/渠道/具名接收人。
+4. **逐份发送批准**：除上述 3 份已定稿文件外，其余准备或裁剪文件的现有哈希对应“未填接收方的占位版本”；3 份已定稿文件亦须逐份获批后方可发送。任何一份实际发送前，必须向 Owner 展示填入具名接收方（及必要环境字段）后的**最终正文与最终 SHA-256**，取得 Owner 对该确切版本与具名接收方的明确发送批准（B.3/B.4/B.5）。Owner 自行复制发送，或明确授权由执行 Agent 外发后，方可在原确认登记册记录 `SENT_PENDING_RESPONSE` 及发送时间/渠道/具名接收人。
 5. **`EC-OPS-01`/`EC-OPS-05` 原始版本禁令持续有效**：即使后续批准发送，也只能发送获批的**最终裁剪确切版本**，严禁使用 `WPA_EXTERNAL_CONFIRMATION_REGISTER.md` §3 的原始未裁剪文本替代。
 
 ## 7. 取得外部事实后的 `E` 充分性审查预置标准（对应 Owner C.2）

@@ -1,8 +1,22 @@
-bb7293a42adf879c025c6bb92fc0b3c80f9bbd18daf74d3e536df5287b1f14e7 *batch1/EC-DSB-01.md
+# SHA-256 manifest for reviewer_packets/20261226_WPA_EC_DISPATCH
+# 口径说明（两类哈希严格区分，禁止混用）：
+# 1. 不带 '#' 前缀的标准行 '<64hex> *<相对路径>' 一律为【完整文件 SHA-256 / FILE_SHA256】，可用 `sha256sum -c SHA256SUMS.txt` 直接校验（以 '#' 开头的注释行会被忽略）。
+# 2. 三份 Priority-3 修复文件上方另以 '# BODY_SHA256' 注释行单独列出【外发正文 SHA-256 / BODY_SHA256】与【正文字节数 / BODY_BYTES】，正文哈希绝不出现在标准校验行中。
+#    正文哈希边界：`## 函件正文（外发内容）` 标题后空行之后至 `<!-- BODY_END -->` 之前的精确 UTF-8 字节（含正文末尾单个 LF，不含标记行本身，不含内部封面与脱敏核验段）。
+# --- Priority-3 双哈希区分（以下标准行仅校验完整文件哈希）: batch1/EC-DSB-01.md ---
+#   FILE_SHA256 (完整文件 SHA-256) = 684efcbbe42acf70edd0981f683e3c8e56894ea109e3bab579802ef59d563f22
+#   BODY_SHA256 (外发正文 SHA-256) = 782eeae34c5225434b199345102fbf7964e11f798c5f0894b448bed37be90792   BODY_BYTES (正文字节数) = 3248
+684efcbbe42acf70edd0981f683e3c8e56894ea109e3bab579802ef59d563f22 *batch1/EC-DSB-01.md
 188a88df8ea1d994afca2f817b0775822247fc415e5940ee92b1e7ca50d49064 *batch1/EC-DSB-02.md
 20539f14e4dddc6e4ecff3a49c7bb24ebc38e141cc9dcf764cb0491ac97b58e3 *batch1/EC-DSB-03.md
-b03a5ecee56cd9b4b0e8cdc4ac8345300f563e0ec9d6b9d613e2f66307b88e11 *batch1/EC-DSB-05.md
-e0db73cab3e1ad54d41260a42dda79593fe90996f0744f0c6b946c2c77f9cff6 *batch1/EC-DSB-06.md
+# --- Priority-3 双哈希区分（以下标准行仅校验完整文件哈希）: batch1/EC-DSB-05.md ---
+#   FILE_SHA256 (完整文件 SHA-256) = 70c5bbfd925003db161e441c0df95c3c534fadf3f3abb3168bd133cfdfba3e4b
+#   BODY_SHA256 (外发正文 SHA-256) = fd224c8a2c1db31ac54e9b5dc719c0fea513bb8e2d725974b90ebdf36f9fb76a   BODY_BYTES (正文字节数) = 2612
+70c5bbfd925003db161e441c0df95c3c534fadf3f3abb3168bd133cfdfba3e4b *batch1/EC-DSB-05.md
+# --- Priority-3 双哈希区分（以下标准行仅校验完整文件哈希）: batch1/EC-DSB-06.md ---
+#   FILE_SHA256 (完整文件 SHA-256) = 3c283fe1624d0606e9abc67654d223645dfad9af64b7f4da4a2b7105128014f7
+#   BODY_SHA256 (外发正文 SHA-256) = 5ac3dda2f6e409bf4973d94b8d7cd28fcbb484af81238380097f89f8d2ba9c00   BODY_BYTES (正文字节数) = 1824
+3c283fe1624d0606e9abc67654d223645dfad9af64b7f4da4a2b7105128014f7 *batch1/EC-DSB-06.md
 bb56a15f1d577fe90618f6f74a20d8f7316a4f8e5a9f99c72f61e7e5f6e173ae *batch1/EC-DSB-07.md
 99ad80fe37991138794b9b7acd7c05ff3ee76199091ba768a2357d497803b6fa *batch1/EC-DSB-08.md
 6419542951eac7314e271584d5193de7bbf0ed070e3730a83ef39971c5fc685b *batch1/EC-DSB-10.md
