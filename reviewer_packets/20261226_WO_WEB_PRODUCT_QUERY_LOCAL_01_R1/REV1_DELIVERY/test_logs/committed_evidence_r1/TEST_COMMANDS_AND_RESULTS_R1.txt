@@ -1,0 +1,57 @@
+WO-WEB-PRODUCT-QUERY-LOCAL-01 修订 R1 测试命令与结果索引（均在修订 worktree 实测）
+
+运行环境：Windows / PowerShell 7；PHP 8.0.2（D:\phpstudy_pro\Extensions\php\php8.0.2nts\php.exe）；
+Node v22.23.4（C:\Users\Administrator\.workbuddy-ai\binaries\node\versions\22.23.4-6\node.exe）；
+修订 worktree：E:\workspace\.scratch\morrishk-site-wo-product-query-rev1（分支 feat/wo-web-product-query-local-01-rev1，基线 = 原始交付 3283f66fb3658906805e063758fecf248f0cf98b）。
+
+1) 前端 TypeScript 类型检查
+   cwd: <rev1 worktree>/frontend
+   cmd: <node22> node_modules/typescript/bin/tsc --noEmit
+   exit_code: 0
+   result: 0 error（tsc_r1.txt 为 0 字节）
+
+2) 前端默认离线 vitest（jsdom + createRoot + act 交互测试包含在内）
+   cwd: <rev1 worktree>/frontend
+   cmd: <node22> node_modules/vitest/vitest.mjs run
+   exit_code: 0
+   result: Test Files 10 passed (10), Tests 69 passed (69)（原 67 + 新增翻页失败回滚回归 2 项）
+   log: vitest_r1.txt
+
+3) 后端 Codeception mockapi（离线，无 server）
+   cwd: <rev1 worktree>
+   cmd: php vendor/codeception/codeception/codecept run mockapi --no-colors
+   exit_code: 0
+   result: OK (69 tests, 1850 assertions)
+   log: codecept_mockapi_r1.txt
+
+4) 真实 HTTP 链路联调（按 LIVE_SCENARIO 门控分 4 批显式运行，不 mock fetch / 不 mock Server Action）
+   配置: tools/product-finder-live/vitest.live.config.mts
+   前置服务：4 个本机回环 PHP 内建服务（http://127.0.0.1:18081 normal / 18082 MOCK_SCENARIO=timeout /
+   18083 MOCK_SCENARIO=forbidden / 18084 MOCK_SCENARIO=malformed，php -S … -t web/api web/api/router.php）
+   + Next 生产服务（next build --webpack 后 next start -H 127.0.0.1 -p 13001，API_MODE=real，
+   API_BASE_URL=http://127.0.0.1:18081/api/v1，中间件原样保留）。
+   - normal（LIVE_API_BASE_URL=http://127.0.0.1:18081/api/v1，LIVE_SCENARIO 不设）:
+     exit_code: 0；7 passed | 3 skipped（10）→ log: live_normal_r1.txt
+   - timeout（LIVE_SCENARIO=timeout，LIVE_API_BASE_URL=http://127.0.0.1:18082/api/v1）:
+     exit_code: 0；1 passed | 9 skipped（10）→ log: live_timeout_r1.txt
+   - forbidden（LIVE_SCENARIO=forbidden，LIVE_API_BASE_URL=http://127.0.0.1:18083/api/v1）:
+     exit_code: 0；1 passed | 9 skipped（10）→ log: live_forbidden_r1.txt
+   - malformed（LIVE_SCENARIO=malformed，LIVE_API_BASE_URL=http://127.0.0.1:18084/api/v1）:
+     exit_code: 0；1 passed | 9 skipped（10）→ log: live_malformed_r1.txt
+   跨 4 批去重：LiveFlow.test.tsx 定义 10 个测试，10 个均实际执行且通过，0 失败。
+
+5) PHP 页面 SSR + §7.2 九步 HTTP 验收脚本
+   cwd: <rev1 worktree>
+   cmd: php tools/e2e-local-product-query.php --base=http://127.0.0.1:13001 --next-path=de/product-finder
+        --api=http://127.0.0.1:18081/api/v1 --api-timeout=http://127.0.0.1:18082/api/v1
+        --api-forbidden=http://127.0.0.1:18083/api/v1 --api-malformed=http://127.0.0.1:18084/api/v1
+        --json-out=runtime/r1-logs/api_samples_r1.json
+   exit_code: 0
+   result: 23 passed, 0 failed
+   log: php_e2e_r1.txt
+   结构化样本：本次重新生成后覆盖写入 ../evidence/api_samples.json（14 条样本；request_url 为实际完整请求 URL，
+   其中 E1 unpublished 为完整 64 位 hex 业务键 URL，S12 page 2 含 mpn/brand/limit/cursor 完整 query string）。
+
+6) 服务清理
+   运行结束后已停止全部 4 个 php -S 进程与 1 个 next start（node）进程；
+   复查端口 18081 / 18082 / 18083 / 18084 / 13001 均无监听。

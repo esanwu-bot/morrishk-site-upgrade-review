@@ -1,0 +1,894 @@
+diff --git a/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/IMPLEMENTATION_REPORT.md b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/IMPLEMENTATION_REPORT.md
+index cf5fc9b..77fac77 100644
+--- a/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/IMPLEMENTATION_REPORT.md
++++ b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/IMPLEMENTATION_REPORT.md
+@@ -242,3 +242,13 @@ PHP HTTP 验收脚本 `tools/e2e-local-product-query.php` 另含 **23 项 HTTP/S
+ - Ds Bit Admin 冻结 worktree：`2b4ae719bfc96aedb02633b51cf39a9570971331`，`status --porcelain` 为 0 行（未触碰）。
+ - 审核仓库 worktree：HEAD 仍为 `e796ada4342ba860ea397ab679f9d613e4f20912`，`status --porcelain` 为 0 行（未新增审核提交、未 push）。
+ - 本工单所有验证均在本机回环 `127.0.0.1` 与临时目录进行，所有后台 PHP/Next 验证服务进程在验收结束后已全部停止，无残留监听进程。
++
++## 11. 修订记录 R1（响应独立 Reviewer 反馈，2026-12-26）
++
++原始交付 commit `3283f66fb3658906805e063758fecf248f0cf98b`（父 `fd25ab5`，tree `1b965ba4…`）原样保留未改写；本修订在其之上新增单独 commit，仅处理 Reviewer 的 P2-01 / P3-01 / P3-02 三项并补充回归测试，详细对照见同目录 `REVISION_NOTES.md`。
++
++- **P2-01**：`ProductFinder.tsx` 游标栈改为仅在该次请求成功时提交（Next/Prev 失败即不提交，等效回滚）；分页 `service_unavailable` 失败时保留上次成功的列表页与分页按钮状态，新增 `finder-page-error` 受控提示（含 `request_id`，可原游标重试）。
++- **P3-01**：`LiveFlow.test.tsx` 的 `live-step8-malformed` 等待提示文案由 `step8 forbidden error box` 更正为 `step8 malformed error box`。
++- **P3-02**：`tools/e2e-local-product-query.php` 采样日志改为记录实际发出的完整请求 URL（E1 不再截断为 `pbk1_77f7...`；S-12 page 2 不再省略 `mpn`/`brand`），并重新生成 `evidence/api_samples.json`。
++- **R1 测试结果（替代 §6 中对应的旧计数）**：Codeception `mockapi` OK（69 tests, 1850 assertions，exit 0）；`tsc --noEmit` exit 0；默认 `vitest run` 10 文件 **69 passed**（原 67 + 回归 2 项）；实时 HTTP 联调跨 4 批 10/10；PHP 验收脚本 23 passed / 0 failed；新日志见 `evidence_r1/`。
++- 边界不变：未 push、未合并、未部署；未访问真实上游、无凭证/Keycloak/DB/DDL/`/evidence`；WP-A 仍 `BLOCKED`、WP-03 仍未授权未实施。
+diff --git a/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/LOCAL_START_GUIDE.md b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/LOCAL_START_GUIDE.md
+index a347295..c878c2f 100644
+--- a/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/LOCAL_START_GUIDE.md
++++ b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/LOCAL_START_GUIDE.md
+@@ -104,7 +104,7 @@ php vendor/codeception/codeception/codecept run mockapi --no-colors
+ cd <worktree 根目录>/frontend
+ <N22> node_modules/typescript/bin/tsc --noEmit
+ <N22> node_modules/vitest/vitest.mjs run
+-# 期望：10 个文件 67 项测试全部通过
++# 期望：10 个文件 69 项测试全部通过（R1 修订后：原 67 项 + 翻页失败回滚回归 2 项）
+ ```
+ 
+ ### 5.3 真实 HTTP 链路联调（需先启动第 2、3 节的服务实例）
+diff --git a/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/REVISION_NOTES.md b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/REVISION_NOTES.md
+new file mode 100644
+index 0000000..c177c75
+--- /dev/null
++++ b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/REVISION_NOTES.md
+@@ -0,0 +1,64 @@
++# WO-WEB-PRODUCT-QUERY-LOCAL-01 修订说明 R1（响应独立 Reviewer 反馈）
++
++- 修订日期：2026-12-26
++- 原始交付 commit：`3283f66fb3658906805e063758fecf248f0cf98b`（父 `fd25ab5811f9111c24cfd9f7309bcb171f68dbf9`，tree `1b965ba48a3458c752432700c40eef2d0eaf1a5c`）——**保持原样未改写**。
++- 本修订 commit：建立在 `3283f66…` 之上的纯追加 commit（父提交 = `3283f66…`），新 commit / 新 tree 以 `git log` 与交付目录记录为准。
++- 授权边界：仅本地修订、测试、本地 commit 与 bundle/patch 交付；未远程 push、未合并、未部署；未访问真实上游、无凭证/Keycloak/数据库/DDL/`/evidence`；WP-A 与 WP-03 现有授权状态未变。
++
++## 1. 三项 Reviewer 意见与修订对照
++
++### P2-01 翻页请求失败时 `cursorStack` 状态未回滚
++
++- 原问题：`frontend/src/components/product-finder/ProductFinder.tsx` 中 `handleNext` / `handlePrev` 在发起 Server Action 请求**之前**就调用 `setCursorStack(...)`；请求失败（`ok:false`，如 503/畸形 fail-closed 的 `service_unavailable`）时游标栈已被追加/弹出，与当前展示页不一致。
++- 修订（同一文件）：
++  1. `executeSearch` 增加 `commitCursorStack` / `keepPageOnFailure` 选项；**游标栈只在该次请求成功（`res.ok`）时提交**：重置类查询（提交/重新查询/点选候选品牌）成功时提交 `[null]`，Next/Prev 成功时提交预先计算的新栈；失败时不提交（等效回滚）。
++  2. 分页请求返回 `service_unavailable` 时不再用错误对象替换当前结果：保留上一次成功的列表页与分页按钮（Prev/Next 禁用状态）与游标栈一致，另以独立受控提示 `data-testid="finder-page-error"` 展示既有 `serviceUnavailable` 文案与 `request_id`，用户可再次点击 Next/Prev 以同一游标重试；下一次成功请求或“清空”后该提示清除。
++  3. 分页请求若返回字段级错误（如非法/跨查询游标 `40001`）仍走原字段错误提示路径，游标栈同样保持不变。
++  4. 重置类查询失败（如新提交查询时服务不可用）沿用原受控错误视图（`finder-service-error`），游标栈保持为上次成功页的栈、不提前重置。
++- UI 文案复用既有 `productFinder.serviceUnavailable` 键，未改动任何语言包与既有测试断言。
++
++### P3-01 malformed 用例的错误提示文案
++
++- 原问题：`frontend/tools/product-finder-live/LiveFlow.test.tsx` 的 `live-step8-malformed` 用例中，`waitFor` 超时诊断提示误写为 `"step8 forbidden error box"`（复制自 forbidden 用例）。
++- 修订：改为 `"step8 malformed error box"`；用例断言本身不变。
++
++### P3-02 E2E 采样日志记录的 URL 与实际发出的完整 query string 不一致
++
++- 原问题（`tools/e2e-local-product-query.php`）：
++  - E1 未发布样本记录的是截断 URL `…/products/detail/pbk1_77f7...`，并非实际请求的完整业务键 URL；
++  - S-12 page 2 样本记录的 URL 省略了实际已发送的 `mpn` 与 `brand`（实际请求为 `mpn=SYNQ-PAGE&brand=SYNBRAND-A&limit=2&cursor=…`）；
++  - step6 brand A/B、S-12 page 1 采样 URL 为手写字符串而非实际传给 `httpGetLocal()` 的 URL。
++- 修订：
++  - E1 三个详情 URL 先存入变量并用于实际请求，样本记录实际完整 URL（`pbk1_77f7e696…41c4d`）；
++  - S-12 page 1 / page 2 及 step6 brand A/B 均由实际传给 `httpGetLocal()` 的同一 URL 变量记录（page 2 记录 `mpn=SYNQ-PAGE&brand=SYNBRAND-A&limit=2&cursor=c_Tzl4cBXXMAb7NCOPLVg8CK0t` 完整 query string）；
++  - 用修订后的脚本对本地回环 4 个 BFF 实例 + `next start`（中间件原样保留）重新执行，重新生成 `evidence/api_samples.json`（14 条样本，`request_url` 均为实际完整请求 URL）。
++
++## 2. 回归测试（新增）
++
++`frontend/src/components/product-finder/ProductFinder.test.tsx` 增加 2 项 jsdom + `createRoot` + `act` + 原生 DOM 事件交互测试（沿用既有依赖，未加新依赖）：
++
++1. **Next 请求失败回滚**：第 1 页（`hasMore=true`、`nextCursor=cur-opaque-XYZ~1`）→ 点 Next 返回 `service_unavailable`（`request_id=req_next_page_503`）→ 断言：显示 `finder-page-error` 且含受控文案与 `request_id`；不出现 `finder-service-error` / 空结果；列表仍为第 1 页业务键；`Prev` 仍禁用、`Next` 仍可用（游标栈未被追加）；再次点 Next 仍以同一游标 `cur-opaque-XYZ~1` 发起并成功 → 提示消失、展示第 2 页、`Prev` 启用、末页 `Next` 禁用；再点 Prev 以栈底 `null` 回退且 `Prev` 再次禁用。
++2. **Prev 请求失败回滚**：第 1 页 → Next 成功到第 2 页 → 点 Prev 返回 `service_unavailable`（`request_id=req_prev_page_503`）→ 断言：显示 `finder-page-error`；仍停留在第 2 页列表；`Prev` 仍可用、`Next` 按第 2 页状态禁用（游标栈未被弹出）；再次点 Prev 成功回退第 1 页、提示消失、`Prev` 禁用。
++
++## 3. 修订后实跑测试（命令、退出码、结果）
++
++所有命令在修订 worktree（从 `3283f66…` 检出的新 worktree）实际执行，日志存于 `evidence_r1/`：
++
++| 测试项 | 命令（摘要） | 退出码 | 结果 | 日志 |
++| --- | --- | --- | --- | --- |
++| 前端类型检查 | `node(node22) node_modules/typescript/bin/tsc --noEmit`（cwd=`frontend`） | 0 | 0 error | `evidence_r1/tsc_r1.txt` |
++| 前端默认离线单测 | `node(node22) node_modules/vitest/vitest.mjs run`（cwd=`frontend`） | 0 | 10 files，**69 passed**（原 67 + 回归 2） | `evidence_r1/vitest_r1.txt` |
++| 后端 Codeception | `php vendor/codeception/codeception/codecept run mockapi --no-colors` | 0 | **OK (69 tests, 1850 assertions)** | `evidence_r1/codecept_mockapi_r1.txt` |
++| 真实 HTTP 联调（常规批） | `LIVE_API_BASE_URL=http://127.0.0.1:18081/api/v1 node(node22) node_modules/vitest/vitest.mjs run --config tools/product-finder-live/vitest.live.config.mts` | 0 | 7 passed / 3 skipped | `evidence_r1/live_normal_r1.txt` |
++| 真实 HTTP 联调（timeout） | 同上 + `LIVE_SCENARIO=timeout`、`LIVE_API_BASE_URL=…:18082/api/v1`（服务端 `MOCK_SCENARIO=timeout`） | 0 | 1 passed / 9 skipped | `evidence_r1/live_timeout_r1.txt` |
++| 真实 HTTP 联调（forbidden） | 同上 + `LIVE_SCENARIO=forbidden`、`…:18083/api/v1`（`MOCK_SCENARIO=forbidden`） | 0 | 1 passed / 9 skipped | `evidence_r1/live_forbidden_r1.txt` |
++| 真实 HTTP 联调（malformed） | 同上 + `LIVE_SCENARIO=malformed`、`…:18084/api/v1`（`MOCK_SCENARIO=malformed`） | 0 | 1 passed / 9 skipped | `evidence_r1/live_malformed_r1.txt` |
++| PHP 页面 SSR + §7.2 九步 HTTP 验收 | `php tools/e2e-local-product-query.php --base=http://127.0.0.1:13001 --next-path=de/product-finder --api=…:18081/api/v1 --api-timeout=…:18082/api/v1 --api-forbidden=…:18083/api/v1 --api-malformed=…:18084/api/v1 --json-out=runtime/r1-logs/api_samples_r1.json` | 0 | **23 passed / 0 failed**（Next `next build --webpack` + `next start` 生产模式，中间件与 `fd25ab5` 一致） | `evidence_r1/php_e2e_r1.txt`、`evidence/api_samples.json` |
++
++说明：默认离线 vitest 只在 `src/` 范围运行；`tools/product-finder-live/LiveFlow.test.tsx` 不进入默认套件，按上文 4 批显式运行，跨批去重 10/10 通过。联调与 PHP 验收所用 4 个 PHP 内建服务与 1 个 Next 生产服务均为本机回环 `127.0.0.1`，运行结束后已全部停止（端口 18081～18084、13001 无监听）。
++
++## 4. 明确未变
++
++- 未改动后端生产代码、路由、契约、Provider/Mock 夹具、既有测试断言、`middleware.ts`、`next.config.ts`、`package.json`、语言包；
++- 未改写 `3283f66…` 及其原始交付目录（bundle / patch / diff / DELIVERY.md / SHA256SUMS.txt 均原哈希不变）；
++- 未推送任何远程（Codeup / GitHub / 审核仓库）；未触碰 WP-A、WP-03 状态与其它冻结 worktree。
+\ No newline at end of file
+diff --git a/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence/api_samples.json b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence/api_samples.json
+index ea93b2f..9ea9dec 100644
+--- a/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence/api_samples.json
++++ b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence/api_samples.json
+@@ -33,7 +33,7 @@
+                     "synthetic": true,
+                     "data_origin": "MOCK / SYNTHETIC"
+                 },
+-                "request_id": "req_a454597568804837",
++                "request_id": "req_d86cd97f08f6e06a",
+                 "meta": {
+                     "limit": 20,
+                     "has_more": false,
+@@ -42,7 +42,7 @@
+                 "data_source": {
+                     "provider": "mock",
+                     "synthetic": true,
+-                    "fetched_at": "2026-12-26T10:20:56Z",
++                    "fetched_at": "2026-12-26T11:02:13Z",
+                     "mapping_version": "local-query-mock-1.0",
+                     "cache_status": "bypass"
+                 }
+@@ -79,11 +79,11 @@
+                     "synthetic": true,
+                     "data_origin": "MOCK / SYNTHETIC"
+                 },
+-                "request_id": "req_2ee7b56d1f632dfc",
++                "request_id": "req_8714ef7d7b049aa4",
+                 "data_source": {
+                     "provider": "mock",
+                     "synthetic": true,
+-                    "fetched_at": "2026-12-26T10:20:56Z",
++                    "fetched_at": "2026-12-26T11:02:13Z",
+                     "mapping_version": "local-query-mock-1.0",
+                     "cache_status": "bypass"
+                 }
+@@ -133,11 +133,11 @@
+                     "synthetic": true,
+                     "data_origin": "MOCK / SYNTHETIC"
+                 },
+-                "request_id": "req_412e3c13b921f4ab",
++                "request_id": "req_a8e35e5b0cdba86b",
+                 "data_source": {
+                     "provider": "mock",
+                     "synthetic": true,
+-                    "fetched_at": "2026-12-26T10:20:56Z",
++                    "fetched_at": "2026-12-26T11:02:13Z",
+                     "mapping_version": "local-query-mock-1.0",
+                     "cache_status": "bypass"
+                 }
+@@ -160,7 +160,7 @@
+                     "synthetic": true,
+                     "data_origin": "MOCK / SYNTHETIC"
+                 },
+-                "request_id": "req_ced1db481de930e6",
++                "request_id": "req_dfa3255ab9985beb",
+                 "meta": {
+                     "limit": 20,
+                     "has_more": false,
+@@ -169,7 +169,7 @@
+                 "data_source": {
+                     "provider": "mock",
+                     "synthetic": true,
+-                    "fetched_at": "2026-12-26T10:20:56Z",
++                    "fetched_at": "2026-12-26T11:02:13Z",
+                     "mapping_version": "local-query-mock-1.0",
+                     "cache_status": "bypass"
+                 }
+@@ -189,7 +189,7 @@
+                     "synthetic": true,
+                     "data_origin": "MOCK / SYNTHETIC"
+                 },
+-                "request_id": "req_93c1bdfac05b671f",
++                "request_id": "req_bfb284356be24e93",
+                 "meta": {
+                     "limit": 20,
+                     "has_more": false,
+@@ -198,7 +198,7 @@
+                 "data_source": {
+                     "provider": "mock",
+                     "synthetic": true,
+-                    "fetched_at": "2026-12-26T10:20:56Z",
++                    "fetched_at": "2026-12-26T11:02:13Z",
+                     "mapping_version": "local-query-mock-1.0",
+                     "cache_status": "bypass"
+                 }
+@@ -235,7 +235,7 @@
+                     "synthetic": true,
+                     "data_origin": "MOCK / SYNTHETIC"
+                 },
+-                "request_id": "req_97ab77ba38b6bd01",
++                "request_id": "req_1da57444f8ebf3f9",
+                 "meta": {
+                     "limit": 20,
+                     "has_more": false,
+@@ -244,7 +244,7 @@
+                 "data_source": {
+                     "provider": "mock",
+                     "synthetic": true,
+-                    "fetched_at": "2026-12-26T10:20:56Z",
++                    "fetched_at": "2026-12-26T11:02:13Z",
+                     "mapping_version": "local-query-mock-1.0",
+                     "cache_status": "bypass"
+                 }
+@@ -281,7 +281,7 @@
+                     "synthetic": true,
+                     "data_origin": "MOCK / SYNTHETIC"
+                 },
+-                "request_id": "req_cd63a672018d9b89",
++                "request_id": "req_670eab9e759cfe3a",
+                 "meta": {
+                     "limit": 20,
+                     "has_more": false,
+@@ -290,7 +290,7 @@
+                 "data_source": {
+                     "provider": "mock",
+                     "synthetic": true,
+-                    "fetched_at": "2026-12-26T10:20:56Z",
++                    "fetched_at": "2026-12-26T11:02:13Z",
+                     "mapping_version": "local-query-mock-1.0",
+                     "cache_status": "bypass"
+                 }
+@@ -310,7 +310,7 @@
+                     "synthetic": true,
+                     "data_origin": "MOCK / SYNTHETIC"
+                 },
+-                "request_id": "req_d97b478cf67a264b",
++                "request_id": "req_c425d23a5690427e",
+                 "meta": {
+                     "limit": 20,
+                     "has_more": false,
+@@ -319,7 +319,7 @@
+                 "data_source": {
+                     "provider": "mock",
+                     "synthetic": true,
+-                    "fetched_at": "2026-12-26T10:20:56Z",
++                    "fetched_at": "2026-12-26T11:02:13Z",
+                     "mapping_version": "local-query-mock-1.0",
+                     "cache_status": "bypass"
+                 }
+@@ -333,7 +333,7 @@
+                 "code": 50301,
+                 "message": "Service temporarily unavailable",
+                 "data": null,
+-                "request_id": "req_f49c318fdab0d2ca"
++                "request_id": "req_02f1aa0e8290ddca"
+             }
+         },
+         {
+@@ -344,7 +344,7 @@
+                 "code": 50301,
+                 "message": "Service temporarily unavailable",
+                 "data": null,
+-                "request_id": "req_055d0659776d5fc0"
++                "request_id": "req_40659998a74ec740"
+             }
+         },
+         {
+@@ -355,18 +355,18 @@
+                 "code": 50301,
+                 "message": "Service temporarily unavailable",
+                 "data": null,
+-                "request_id": "req_370355121ec3a040"
++                "request_id": "req_ddbd4c12f95e842c"
+             }
+         },
+         {
+             "label": "E1 unpublished (40401)",
+-            "request_url": "http://127.0.0.1:18081/api/v1/products/detail/pbk1_77f7...",
++            "request_url": "http://127.0.0.1:18081/api/v1/products/detail/pbk1_77f7e6960459e90c68f0d65ca4848cb8686094b67d05e58a50cb0165efd41c4d",
+             "http_status": 404,
+             "response_body": {
+                 "code": 40401,
+                 "message": "Not found",
+                 "data": null,
+-                "request_id": "req_6d33ecc9b2b34dc3"
++                "request_id": "req_cb2bf42aea00ddcd"
+             }
+         },
+         {
+@@ -412,7 +412,7 @@
+                     "synthetic": true,
+                     "data_origin": "MOCK / SYNTHETIC"
+                 },
+-                "request_id": "req_8b664407a40c0454",
++                "request_id": "req_c0e19bbe85cf70be",
+                 "meta": {
+                     "limit": 2,
+                     "has_more": true,
+@@ -421,7 +421,7 @@
+                 "data_source": {
+                     "provider": "mock",
+                     "synthetic": true,
+-                    "fetched_at": "2026-12-26T10:20:57Z",
++                    "fetched_at": "2026-12-26T11:02:14Z",
+                     "mapping_version": "local-query-mock-1.0",
+                     "cache_status": "bypass"
+                 }
+@@ -429,7 +429,7 @@
+         },
+         {
+             "label": "S12 page 2 (opaque cursor passthrough)",
+-            "request_url": "http://127.0.0.1:18081/api/v1/products/query?limit=2&cursor=c_Tzl4cBXXMAb7NCOPLVg8CK0t",
++            "request_url": "http://127.0.0.1:18081/api/v1/products/query?mpn=SYNQ-PAGE&brand=SYNBRAND-A&limit=2&cursor=c_Tzl4cBXXMAb7NCOPLVg8CK0t",
+             "http_status": 200,
+             "response_body": {
+                 "code": 0,
+@@ -470,7 +470,7 @@
+                     "synthetic": true,
+                     "data_origin": "MOCK / SYNTHETIC"
+                 },
+-                "request_id": "req_eb9d646673ca20a0",
++                "request_id": "req_a042ba6423d6a19b",
+                 "meta": {
+                     "limit": 2,
+                     "has_more": true,
+@@ -479,7 +479,7 @@
+                 "data_source": {
+                     "provider": "mock",
+                     "synthetic": true,
+-                    "fetched_at": "2026-12-26T10:20:57Z",
++                    "fetched_at": "2026-12-26T11:02:14Z",
+                     "mapping_version": "local-query-mock-1.0",
+                     "cache_status": "bypass"
+                 }
+diff --git a/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/TEST_COMMANDS_AND_RESULTS_R1.txt b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/TEST_COMMANDS_AND_RESULTS_R1.txt
+new file mode 100644
+index 0000000..eef31f7
+--- /dev/null
++++ b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/TEST_COMMANDS_AND_RESULTS_R1.txt
+@@ -0,0 +1,57 @@
++WO-WEB-PRODUCT-QUERY-LOCAL-01 修订 R1 测试命令与结果索引（均在修订 worktree 实测）
++
++运行环境：Windows / PowerShell 7；PHP 8.0.2（D:\phpstudy_pro\Extensions\php\php8.0.2nts\php.exe）；
++Node v22.23.4（C:\Users\Administrator\.workbuddy-ai\binaries\node\versions\22.23.4-6\node.exe）；
++修订 worktree：E:\workspace\.scratch\morrishk-site-wo-product-query-rev1（分支 feat/wo-web-product-query-local-01-rev1，基线 = 原始交付 3283f66fb3658906805e063758fecf248f0cf98b）。
++
++1) 前端 TypeScript 类型检查
++   cwd: <rev1 worktree>/frontend
++   cmd: <node22> node_modules/typescript/bin/tsc --noEmit
++   exit_code: 0
++   result: 0 error（tsc_r1.txt 为 0 字节）
++
++2) 前端默认离线 vitest（jsdom + createRoot + act 交互测试包含在内）
++   cwd: <rev1 worktree>/frontend
++   cmd: <node22> node_modules/vitest/vitest.mjs run
++   exit_code: 0
++   result: Test Files 10 passed (10), Tests 69 passed (69)（原 67 + 新增翻页失败回滚回归 2 项）
++   log: vitest_r1.txt
++
++3) 后端 Codeception mockapi（离线，无 server）
++   cwd: <rev1 worktree>
++   cmd: php vendor/codeception/codeception/codecept run mockapi --no-colors
++   exit_code: 0
++   result: OK (69 tests, 1850 assertions)
++   log: codecept_mockapi_r1.txt
++
++4) 真实 HTTP 链路联调（按 LIVE_SCENARIO 门控分 4 批显式运行，不 mock fetch / 不 mock Server Action）
++   配置: tools/product-finder-live/vitest.live.config.mts
++   前置服务：4 个本机回环 PHP 内建服务（http://127.0.0.1:18081 normal / 18082 MOCK_SCENARIO=timeout /
++   18083 MOCK_SCENARIO=forbidden / 18084 MOCK_SCENARIO=malformed，php -S … -t web/api web/api/router.php）
++   + Next 生产服务（next build --webpack 后 next start -H 127.0.0.1 -p 13001，API_MODE=real，
++   API_BASE_URL=http://127.0.0.1:18081/api/v1，中间件原样保留）。
++   - normal（LIVE_API_BASE_URL=http://127.0.0.1:18081/api/v1，LIVE_SCENARIO 不设）:
++     exit_code: 0；7 passed | 3 skipped（10）→ log: live_normal_r1.txt
++   - timeout（LIVE_SCENARIO=timeout，LIVE_API_BASE_URL=http://127.0.0.1:18082/api/v1）:
++     exit_code: 0；1 passed | 9 skipped（10）→ log: live_timeout_r1.txt
++   - forbidden（LIVE_SCENARIO=forbidden，LIVE_API_BASE_URL=http://127.0.0.1:18083/api/v1）:
++     exit_code: 0；1 passed | 9 skipped（10）→ log: live_forbidden_r1.txt
++   - malformed（LIVE_SCENARIO=malformed，LIVE_API_BASE_URL=http://127.0.0.1:18084/api/v1）:
++     exit_code: 0；1 passed | 9 skipped（10）→ log: live_malformed_r1.txt
++   跨 4 批去重：LiveFlow.test.tsx 定义 10 个测试，10 个均实际执行且通过，0 失败。
++
++5) PHP 页面 SSR + §7.2 九步 HTTP 验收脚本
++   cwd: <rev1 worktree>
++   cmd: php tools/e2e-local-product-query.php --base=http://127.0.0.1:13001 --next-path=de/product-finder
++        --api=http://127.0.0.1:18081/api/v1 --api-timeout=http://127.0.0.1:18082/api/v1
++        --api-forbidden=http://127.0.0.1:18083/api/v1 --api-malformed=http://127.0.0.1:18084/api/v1
++        --json-out=runtime/r1-logs/api_samples_r1.json
++   exit_code: 0
++   result: 23 passed, 0 failed
++   log: php_e2e_r1.txt
++   结构化样本：本次重新生成后覆盖写入 ../evidence/api_samples.json（14 条样本；request_url 为实际完整请求 URL，
++   其中 E1 unpublished 为完整 64 位 hex 业务键 URL，S12 page 2 含 mpn/brand/limit/cursor 完整 query string）。
++
++6) 服务清理
++   运行结束后已停止全部 4 个 php -S 进程与 1 个 next start（node）进程；
++   复查端口 18081 / 18082 / 18083 / 18084 / 13001 均无监听。
+\ No newline at end of file
+diff --git a/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/codecept_mockapi_r1.txt b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/codecept_mockapi_r1.txt
+new file mode 100644
+index 0000000..22ca3d7
+--- /dev/null
++++ b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/codecept_mockapi_r1.txt
+@@ -0,0 +1,79 @@
++Codeception PHP Testing Framework v4.1.29
++Powered by PHPUnit 8.5.23 by Sebastian Bergmann and contributors.
++
++Mockapi Tests (69) -----------------------------------------------------------------------------------------------------
+++ CacheAndLogSecurityTest: Cache ttl expiry never serves stale when refresh fails (2.15s)
+++ CacheAndLogSecurityTest: Search cache stores only filtered public results and single flight lock (0.23s)
+++ CacheAndLogSecurityTest: Error mapper hides provider details from public envelope (0.03s)
+++ CacheAndLogSecurityTest: Api logger strips non whitelisted fields in memory and file modes (0.17s)
+++ HttpApiContractTest: Test config never registers database or mailer (2.41s)
+++ HttpApiContractTest: Request id header matches body and error envelope shape (0.42s)
+++ HttpApiContractTest: Home search detail contracts and publication filtering (0.81s)
+++ HttpApiContractTest: Scenario matrix syn006 through syn010 (0.28s)
+++ HttpApiContractTest: Dsbit selection and flag fail closed over http (0.06s)
+++ HttpApiContractTest: Inquiry deterministic synthetic and validation (2.48s)
+++ HttpApiContractTest: Inquiry replay conflict and fingerprint window over http (0.03s)
+++ HttpApiContractTest: Cache header reports hit on repeated http requests with shared cache (0.02s)
+++ InquiryConcurrencyTest: Concurrent same key different payload creates once and replays all (0.44s)
+++ InquiryConcurrencyTest: Concurrent different keys same fingerprint creates one and conflicts others (0.25s)
+++ InquiryConcurrencyTest: Critical section blocks concurrent inquiry until reservation committed (0.57s)
+++ InquiryConcurrencyTest: Service performs all store reads and writes inside exclusive lock (0.05s)
+++ InquiryIdempotencyTest: Same idempotency key replays first result within24 hours regardless of payload (0.00s)
+++ InquiryIdempotencyTest: Different key same fingerprint conflicts within10 minutes (0.04s)
+++ InquiryIdempotencyTest: Same key replay takes precedence over fingerprint conflict (0.00s)
+++ InquiryIdempotencyTest: Cache inquiry store persists only hashed keys and no raw pii (0.00s)
+++ InquiryIdempotencyTest: Conflict exception maps to409 envelope category (0.00s)
+++ LocalProductQueryTest: S01 single product and synthetic marking without price stock or internal doc id (0.21s)
+++ LocalProductQueryTest: S04 missing brand returns guidance and never calls exact search (0.00s)
+++ LocalProductQueryTest: S05 unmapped brand and input validation fail with40001 before exact query (0.05s)
+++ LocalProductQueryTest: S02 same mpn different brands and business keys stay isolated (0.01s)
+++ LocalProductQueryTest: S03 same brand multiple matching products remain separate records (0.00s)
+++ LocalProductQueryTest: S06 s07 all documents preserved in original order and null version not fabricated (0.00s)
+++ LocalProductQueryTest: S08 no match returns200 empty result distinct from service error (0.00s)
+++ LocalProductQueryTest: S10 unpublished withdrawn and missing return identical40401 anti enumeration (0.01s)
+++ LocalProductQueryTest: S12 opaque cursor pagination next previous semantics and validation (0.03s)
+++ LocalProductQueryTest: S09 s11 and scenario matrix fail closed50301 never disguised as empty result or leaking stack (0.05s)
+++ LocalProductQueryTest: Malformed provider structures and identity mismatch fail closed at unit boundary (0.14s)
+++ LocalProductQueryTest: No public scenario switch and mock only fail closed and legacy routes untouched (0.05s)
+++ MappingAndPublicationTest: Confirmed identity maps and preserves document version (0.00s)
+++ MappingAndPublicationTest: Protocol rejections for missing or unknown or lifecycle fields (0.00s)
+++ MappingAndPublicationTest: Illegal uid pbk1 combination rejected before product view (0.00s)
+++ MappingAndPublicationTest: Non synthetic and draft never publishable even if identity confirmed (0.00s)
+++ MappingAndPublicationTest: Public repository filters all unapproved scenarios (0.07s)
+++ MappingAndPublicationTest: Product locator fails closed on multiple documents (0.00s)
+++ MappingAndPublicationTest: Identity and display mpn mismatch fails closed in mapper (0.00s)
+++ MappingAndPublicationTest: Mismatched mpn record rejected before public exits and multi document detection (0.00s)
+++ MappingAndPublicationTest: Product locator ambiguity uses normalized identity mpn (0.00s)
+++ ProviderSafetyAndBudgetTest: Disabled ds bit provider throws config error without side effects (0.00s)
+++ ProviderSafetyAndBudgetTest: Selecting dsbit or flag blocks before any cache read (0.00s)
+++ ProviderSafetyAndBudgetTest: Fake timeout retry budget shares single5000ms deadline (0.04s)
+++ ProviderSafetyAndBudgetTest: Retryable classification matches contract (0.00s)
+++ ProviderSafetyAndBudgetTest: Mock scenario timeout consumes at most two business attempts within budget (0.00s)
+++ RepositoryContractTest: Mock repository passes contract (0.00s)
+++ RepositoryContractTest: Fake provider backed repository passes same contract (0.08s)
+++ RepositoryContractTest: Fake provider read by document id is deterministic and offline (0.00s)
+++ SingleFlightAndLockTest: Refresh lock owner token semantics on array cache (0.00s)
+++ SingleFlightAndLockTest: Stale owner release does not delete later lock (1.23s)
+++ SingleFlightAndLockTest: Release critical section serializes with concurrent acquire across processes (0.57s)
+++ SingleFlightAndLockTest: File product cache lock lifecycle constants and no ttl takeover constant (0.00s)
+++ SingleFlightAndLockTest: Over budget refresh fails closed and does not write cache (0.14s)
+++ SingleFlightAndLockTest: Waiter returns leader cached result without calling repository (0.00s)
+++ SingleFlightAndLockTest: Detail waiter also returns leader cached result without calling repository (0.00s)
+++ SingleFlightAndLockTest: Waiter takes over refresh when leader releases without cache (0.00s)
+++ SingleFlightAndLockTest: Waiter fails closed with timeout when refresh lock never clears (0.09s)
+++ SingleFlightAndLockTest: Leader exception releases lock for next request (0.00s)
+++ SingleFlightAndLockTest: Cross process blocked leader single flight wait (0.94s)
+++ SingleFlightAndLockTest: Owner executing past lease boundary keeps mutual exclusion and result integrity (2.21s)
+++ SingleFlightAndLockTest: Waiter times out past lease boundary without taking over while owner still runs (2.39s)
+++ SingleFlightAndLockTest: Over budget leader releases sequentially and cannot overwrite next owner (0.55s)
+++ SingleFlightAndLockTest: Killed owner releases flock without waiting for lease expiry (0.17s)
+++ StaticBoundaryScanTest: New backend production php has no real client token or http calls (0.10s)
+++ StaticBoundaryScanTest: Fake provider lives only in tests and implements port (0.00s)
+++ StaticBoundaryScanTest: Frontend components only depend on morrishk types and server only adapter rule (0.75s)
+++ StaticBoundaryScanTest: Package manager and dependency manifest pinned (0.02s)
++------------------------------------------------------------------------------------------------------------------------
++
++
++Time: 39.35 seconds, Memory: 52.00 MB
++
++OK (69 tests, 1850 assertions)
+diff --git a/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/live_forbidden_r1.txt b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/live_forbidden_r1.txt
+new file mode 100644
+index 0000000..cfac943
+--- /dev/null
++++ b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/live_forbidden_r1.txt
+@@ -0,0 +1,10 @@
++
++ RUN  v5.1.0 E:/workspace/.scratch/morrishk-site-wo-product-query-rev1/frontend
++
++ ✓ tools/product-finder-live/LiveFlow.test.tsx (10 tests | 9 skipped) 342ms
++
++ Test Files  1 passed (1)
++      Tests  1 passed | 9 skipped (10)
++   Start at  19:03:15
++   Duration  4.76s (environment 78%, import 10%, tests 9%, transform 2%, worker 1%)
++
+diff --git a/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/live_malformed_r1.txt b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/live_malformed_r1.txt
+new file mode 100644
+index 0000000..ec79672
+--- /dev/null
++++ b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/live_malformed_r1.txt
+@@ -0,0 +1,12 @@
++
++ RUN  v5.1.0 E:/workspace/.scratch/morrishk-site-wo-product-query-rev1/frontend
++
++ ✓ tools/product-finder-live/LiveFlow.test.tsx (10 tests | 9 skipped) 351ms
++   ✓ 本地端到端联调（真实 HTTP BFF，无 mock fetch / 无 mock action） (10)
++     ✓ live-step8-malformed 畸形响应：受控服务错误而非假空列表 301ms
++
++ Test Files  1 passed (1)
++      Tests  1 passed | 9 skipped (10)
++   Start at  19:03:21
++   Duration  4.64s (environment 81%, tests 9%, import 8%, transform 1%, worker 1%)
++
+diff --git a/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/live_normal_r1.txt b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/live_normal_r1.txt
+new file mode 100644
+index 0000000..9b5972e
+--- /dev/null
++++ b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/live_normal_r1.txt
+@@ -0,0 +1,14 @@
++
++ RUN  v5.1.0 E:/workspace/.scratch/morrishk-site-wo-product-query-rev1/frontend
++
++ ✓ tools/product-finder-live/LiveFlow.test.tsx (10 tests | 3 skipped) 2237ms
++   ✓ 本地端到端联调（真实 HTTP BFF，无 mock fetch / 无 mock action） (10)
++     ✓ live-step1-3 输入 MPN+Brand 查询、验证列表、进入详情 495ms
++     ✓ live-step5-brand-missing 缺品牌只出品牌引导/手工补充提示，不出精确结果 356ms
++     ✓ live-step6-multi-brand 同 MPN 不同品牌业务键与属性互不串号 306ms
++
++ Test Files  1 passed (1)
++      Tests  7 passed | 3 skipped (10)
++   Start at  19:02:30
++   Duration  36.21s (environment 88%, tests 6%, import 4%, transform 1%)
++
+diff --git a/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/live_timeout_r1.txt b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/live_timeout_r1.txt
+new file mode 100644
+index 0000000..92e695b
+--- /dev/null
++++ b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/live_timeout_r1.txt
+@@ -0,0 +1,12 @@
++
++ RUN  v5.1.0 E:/workspace/.scratch/morrishk-site-wo-product-query-rev1/frontend
++
++ ✓ tools/product-finder-live/LiveFlow.test.tsx (10 tests | 9 skipped) 360ms
++   ✓ 本地端到端联调（真实 HTTP BFF，无 mock fetch / 无 mock action） (10)
++     ✓ live-step8-timeout 模拟超时：受控服务不可用提示，绝不显示空结果或伪造数据 307ms
++
++ Test Files  1 passed (1)
++      Tests  1 passed | 9 skipped (10)
++   Start at  19:03:08
++   Duration  4.99s (environment 79%, import 10%, tests 9%, transform 1%, worker 1%)
++
+diff --git a/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/php_e2e_r1.txt b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/php_e2e_r1.txt
+new file mode 100644
+index 0000000..d4a9641
+--- /dev/null
++++ b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/php_e2e_r1.txt
+@@ -0,0 +1,29 @@
++== Next.js SSR 页面验收（中间件原样保留，URL=http://127.0.0.1:13001/de/product-finder） ==
++PASS  Next page returns HTTP 200
++PASS  Persistent SYNTHETIC badge present on page
++PASS  MPN and brand query params prefilled into inputs
++PASS  MPN and single-brand inputs rendered
++PASS  Local finder route linked in site navigation
++PASS  SSR page does not contain internal document field name
++
++== §7.2 九步操作验收（BFF 真实回环 HTTP 数据层） ==
++PASS  Step 1: query MPN+Brand returns 1 synthetic product
++PASS  Step 2: list item identity, MOCK/SYNTHETIC origin, and B1 no-price/no-stock verified
++PASS  Step 3: detail fetched by stable business key matches list item
++PASS  Step 4: all 3 documents in source order, null version preserved, primary_doc_ref=null
++PASS  Step 4: internal document identifiers never exposed
++PASS  Step 5a: missing brand returns candidate guidance and zero exact items
++PASS  Step 5b: no reliable candidate source -> manual brand prompt, no fabricated candidates
++PASS  Step 6: same MPN under two brands yields two independent business keys
++PASS  Step 7: no result returns 200 empty state (not error)
++PASS  Step 8 [timeout]: fail-closed 503/50301 with no fake empty items or stack leak
++PASS  Step 8 [forbidden]: fail-closed 503/50301 with no fake empty items or stack leak
++PASS  Step 8 [malformed]: fail-closed 503/50301 with no fake empty items or stack leak
++PASS  Public scenario= query switch is rejected with 40001
++PASS  E1: unpublished / withdrawn / nonexistent responses are byte-identical (except request_id)
++PASS  Unmapped/unknown brand rejected explicitly
++PASS  Step 9: every response and item explicitly flagged synthetic / MOCK / SYNTHETIC
++PASS  S-12: opaque cursor pagination page 1 -> page 2 works over real HTTP
++
++Summary: 23 passed, 0 failed.
++Samples written to runtime/r1-logs/api_samples_r1.json
+diff --git a/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/tsc_r1.txt b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/tsc_r1.txt
+new file mode 100644
+index 0000000..e69de29
+diff --git a/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/vitest_r1.txt b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/vitest_r1.txt
+new file mode 100644
+index 0000000..442367a
+--- /dev/null
++++ b/docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/evidence_r1/vitest_r1.txt
+@@ -0,0 +1,19 @@
++
++ RUN  v5.1.0 E:/workspace/.scratch/morrishk-site-wo-product-query-rev1/frontend
++
++ ✓ src/lib/catalog/categories.test.ts (2 tests) 20ms
++ ✓ src/lib/search/params.test.ts (5 tests) 33ms
++ ✓ src/lib/routes.test.ts (6 tests) 29ms
++ ✓ src/lib/api/client-product-finder.test.ts (5 tests) 228ms
++ ✓ src/lib/api/client.test.ts (10 tests) 502ms
++ ✓ src/components/ui/SyntheticDataNotice.test.tsx (2 tests) 58ms
++ ✓ src/components/product-finder/ProductFinder.test.tsx (10 tests) 948ms
++ ✓ src/lib/inquiry/validation.test.ts (5 tests) 46ms
++ ✓ src/app/sitemap.test.ts (5 tests) 38ms
++ ✓ src/i18n/locales.test.ts (19 tests) 218ms
++
++ Test Files  10 passed (10)
++      Tests  69 passed (69)
++   Start at  18:58:03
++   Duration  15.11s (environment 86%, import 7%, transform 4%, tests 2%, worker 1%)
++
+diff --git a/frontend/src/components/product-finder/ProductFinder.test.tsx b/frontend/src/components/product-finder/ProductFinder.test.tsx
+index 9563b37..eaa5eca 100644
+--- a/frontend/src/components/product-finder/ProductFinder.test.tsx
++++ b/frontend/src/components/product-finder/ProductFinder.test.tsx
+@@ -306,4 +306,117 @@ describe("ProductFinder 客户端真实交互测试（createRoot + act + 原生
+     expect(scope.querySelectorAll('[data-testid="finder-item"]')).toHaveLength(0);
+     expect(alert?.textContent).not.toContain("Stack trace");
+   });
++
++  it("翻页 Next 请求失败时游标栈回滚：保留当前页列表与分页按钮状态，重试同一游标成功后正常入栈", async () => {
++    mockSearch
++      .mockResolvedValueOnce(
++        searchOk({ items: [ITEM_1], page: { limit: 2, hasMore: true, nextCursor: "cur-opaque-XYZ~1" } }),
++      )
++      .mockResolvedValueOnce({ ok: false, kind: "service_unavailable", requestId: "req_next_page_503" })
++      .mockResolvedValueOnce(
++        searchOk({ items: [ITEM_2], page: { limit: 2, hasMore: false, nextCursor: null } }),
++      )
++      .mockResolvedValueOnce(
++        searchOk({ items: [ITEM_1], page: { limit: 2, hasMore: true, nextCursor: "cur-opaque-XYZ~1" } }),
++      );
++
++    const scope = await renderFinder("SYNQ-PAGE", "SYNBRAND-A");
++    await submitForm(scope);
++    expect(scope.querySelectorAll('[data-testid="finder-item"]')).toHaveLength(1);
++
++    let [prevBtn, nextBtn] = Array.from(
++      scope.querySelectorAll('[data-testid="finder-pagination"] button'),
++    ) as HTMLButtonElement[];
++    await click(nextBtn); // 第 2 次请求：Next 失败
++    expect(mockSearch.mock.calls[1][0].cursor).toBe("cur-opaque-XYZ~1");
++
++    // 失败：显示翻页错误提示（含 request_id），但不显示空结果、不替换当前页列表
++    const pageError = scope.querySelector('[data-testid="finder-page-error"]');
++    expect(pageError?.textContent).toContain(en.productFinder.serviceUnavailable);
++    expect(pageError?.textContent).toContain("req_next_page_503");
++    expect(scope.querySelector('[data-testid="finder-service-error"]')).toBeNull();
++    expect(scope.querySelector('[data-testid="finder-empty"]')).toBeNull();
++    const itemsAfterFail = scope.querySelectorAll('[data-testid="finder-item"]');
++    expect(itemsAfterFail).toHaveLength(1);
++    expect(itemsAfterFail[0].textContent).toContain(K1);
++
++    // 游标栈未被追加：Prev 仍禁用（栈仍为 [null]），Next 仍可用（第 1 页 hasMore=true）
++    [prevBtn, nextBtn] = Array.from(
++      scope.querySelectorAll('[data-testid="finder-pagination"] button'),
++    ) as HTMLButtonElement[];
++    expect(prevBtn.disabled).toBe(true);
++    expect(nextBtn.disabled).toBe(false);
++
++    // 重试同一游标：成功后错误提示消失、新游标入栈（Prev 启用、末页 Next 禁用）
++    await click(nextBtn);
++    expect(mockSearch.mock.calls[2][0].cursor).toBe("cur-opaque-XYZ~1");
++    expect(scope.querySelector('[data-testid="finder-page-error"]')).toBeNull();
++    const page2 = scope.querySelectorAll('[data-testid="finder-item"]');
++    expect(page2).toHaveLength(1);
++    expect(page2[0].textContent).toContain(K2);
++    [prevBtn, nextBtn] = Array.from(
++      scope.querySelectorAll('[data-testid="finder-pagination"] button'),
++    ) as HTMLButtonElement[];
++    expect(prevBtn.disabled).toBe(false);
++    expect(nextBtn.disabled).toBe(true);
++
++    // 第 2 页回退到首页仍使用栈底 null，Prev 再次禁用
++    await click(prevBtn);
++    expect(mockSearch.mock.calls[3][0].cursor).toBeNull();
++    expect(scope.querySelectorAll('[data-testid="finder-item"]')[0].textContent).toContain(K1);
++    [prevBtn] = Array.from(
++      scope.querySelectorAll('[data-testid="finder-pagination"] button'),
++    ) as HTMLButtonElement[];
++    expect(prevBtn.disabled).toBe(true);
++  });
++
++  it("翻页 Prev 请求失败时游标栈回滚：停留在第 2 页并可重试回退到首页，不误弹栈", async () => {
++    mockSearch
++      .mockResolvedValueOnce(
++        searchOk({ items: [ITEM_1], page: { limit: 2, hasMore: true, nextCursor: "cur-opaque-XYZ~1" } }),
++      )
++      .mockResolvedValueOnce(
++        searchOk({ items: [ITEM_2], page: { limit: 2, hasMore: false, nextCursor: null } }),
++      )
++      .mockResolvedValueOnce({ ok: false, kind: "service_unavailable", requestId: "req_prev_page_503" })
++      .mockResolvedValueOnce(
++        searchOk({ items: [ITEM_1], page: { limit: 2, hasMore: true, nextCursor: "cur-opaque-XYZ~1" } }),
++      );
++
++    const scope = await renderFinder("SYNQ-PAGE", "SYNBRAND-A");
++    await submitForm(scope);
++    let buttons = Array.from(
++      scope.querySelectorAll('[data-testid="finder-pagination"] button'),
++    ) as HTMLButtonElement[];
++    await click(buttons[1]); // 到第 2 页
++    expect(mockSearch.mock.calls[1][0].cursor).toBe("cur-opaque-XYZ~1");
++
++    await click(buttons[0]); // 第 3 次请求：Prev 失败
++    expect(mockSearch.mock.calls[2][0].cursor).toBeNull();
++    const pageError = scope.querySelector('[data-testid="finder-page-error"]');
++    expect(pageError?.textContent).toContain(en.productFinder.serviceUnavailable);
++    expect(pageError?.textContent).toContain("req_prev_page_503");
++    expect(scope.querySelector('[data-testid="finder-service-error"]')).toBeNull();
++
++    // 游标栈未被弹出：仍停留在第 2 页（Prev 仍启用、Next 按第 2 页状态禁用）
++    const stillPage2 = scope.querySelectorAll('[data-testid="finder-item"]');
++    expect(stillPage2).toHaveLength(1);
++    expect(stillPage2[0].textContent).toContain(K2);
++    buttons = Array.from(
++      scope.querySelectorAll('[data-testid="finder-pagination"] button'),
++    ) as HTMLButtonElement[];
++    expect(buttons[0].disabled).toBe(false);
++    expect(buttons[1].disabled).toBe(true);
++
++    // 重试 Prev：成功后回到第 1 页，Prev 禁用，错误提示消失
++    await click(buttons[0]);
++    expect(mockSearch.mock.calls[3][0].cursor).toBeNull();
++    expect(scope.querySelector('[data-testid="finder-page-error"]')).toBeNull();
++    expect(scope.querySelectorAll('[data-testid="finder-item"]')[0].textContent).toContain(K1);
++    buttons = Array.from(
++      scope.querySelectorAll('[data-testid="finder-pagination"] button'),
++    ) as HTMLButtonElement[];
++    expect(buttons[0].disabled).toBe(true);
++    expect(buttons[1].disabled).toBe(false);
++  });
+ });
+diff --git a/frontend/src/components/product-finder/ProductFinder.tsx b/frontend/src/components/product-finder/ProductFinder.tsx
+index 9bbb370..f994452 100644
+--- a/frontend/src/components/product-finder/ProductFinder.tsx
++++ b/frontend/src/components/product-finder/ProductFinder.tsx
+@@ -35,12 +35,16 @@ export function ProductFinder({ initialMpn = "", initialBrand = "" }: { initialM
+   const [loading, setLoading] = useState(false);
+   const [detailLoading, setDetailLoading] = useState(false);
+   const [clientMpnError, setClientMpnError] = useState(false);
++  // 翻页请求失败提示：失败时不改动 cursorStack 与当前已展示的结果页，仅提示错误并允许重试
++  const [pageError, setPageError] = useState<{ requestId?: string } | null>(null);
+ 
+   async function executeSearch(opts: {
+     mpnValue?: string;
+     brandValue?: string;
+     cursor?: string | null;
+     resetCursors?: boolean;
++    commitCursorStack?: (string | null)[];
++    keepPageOnFailure?: boolean;
+   } = {}): Promise<void> {
+     const mpnVal = opts.mpnValue !== undefined ? opts.mpnValue : mpn;
+     const brandVal = opts.brandValue !== undefined ? opts.brandValue : brand;
+@@ -57,9 +61,18 @@ export function ProductFinder({ initialMpn = "", initialBrand = "" }: { initialM
+         limit,
+         cursor: opts.cursor !== undefined ? opts.cursor : null,
+       });
++      if (!res.ok && opts.keepPageOnFailure && res.kind === "service_unavailable") {
++        // 翻页请求失败：不提交新游标栈（等效回滚），保留上一次成功的列表页与分页状态
++        setPageError({ requestId: res.requestId });
++        return;
++      }
++      setPageError(null);
+       setSearchResult(res);
+-      if (res.ok) setSearchDataSource(res.dataSource);
+-      if (opts.resetCursors) setCursorStack([null]);
++      if (res.ok) {
++        setSearchDataSource(res.dataSource);
++        if (opts.resetCursors) setCursorStack([null]);
++        else if (opts.commitCursorStack) setCursorStack(opts.commitCursorStack);
++      }
+       setView("results");
+     } finally {
+       setLoading(false);
+@@ -78,6 +91,7 @@ export function ProductFinder({ initialMpn = "", initialBrand = "" }: { initialM
+     setSearchResult(null);
+     setSearchDataSource(null);
+     setDetailResult(null);
++    setPageError(null);
+     setCursorStack([null]);
+     setView("results");
+   }
+@@ -96,17 +110,17 @@ export function ProductFinder({ initialMpn = "", initialBrand = "" }: { initialM
+     if (!searchResult?.ok) return;
+     const nextCursor = searchResult.page.nextCursor;
+     if (!searchResult.page.hasMore || nextCursor === null) return;
++    // 仅当请求成功时才把新游标追加进栈；失败时不改动游标栈，保持与当前展示页一致
+     const nextStack = [...cursorStack, nextCursor];
+-    setCursorStack(nextStack);
+-    void executeSearch({ cursor: nextCursor });
++    void executeSearch({ cursor: nextCursor, commitCursorStack: nextStack, keepPageOnFailure: true });
+   }
+ 
+   function handlePrev(): void {
+     if (cursorStack.length <= 1) return;
+     const prevStack = cursorStack.slice(0, -1);
+     const prevCursor = prevStack[prevStack.length - 1] ?? null;
+-    setCursorStack(prevStack);
+-    void executeSearch({ cursor: prevCursor });
++    // 仅当请求成功时才弹出栈顶；失败时不改动游标栈，保持与当前展示页一致
++    void executeSearch({ cursor: prevCursor, commitCursorStack: prevStack, keepPageOnFailure: true });
+   }
+ 
+   async function openDetail(businessKey: string): Promise<void> {
+@@ -339,6 +353,15 @@ export function ProductFinder({ initialMpn = "", initialBrand = "" }: { initialM
+         </div>
+       ) : null}
+ 
++      {pageError ? (
++        <div role="alert" className="card border-danger px-4 py-3" data-testid="finder-page-error">
++          <p className="text-body-sm text-danger">{t("serviceUnavailable")}</p>
++          {pageError.requestId ? (
++            <p className="mt-1 font-mono text-xs text-text-muted">request_id: {pageError.requestId}</p>
++          ) : null}
++        </div>
++      ) : null}
++
+       {detailLoading ? (
+         <p role="status" className="text-label text-text-muted">
+           {t("loadingDetail")}
+diff --git a/frontend/tools/product-finder-live/LiveFlow.test.tsx b/frontend/tools/product-finder-live/LiveFlow.test.tsx
+index 81175a9..8c71edf 100644
+--- a/frontend/tools/product-finder-live/LiveFlow.test.tsx
++++ b/frontend/tools/product-finder-live/LiveFlow.test.tsx
+@@ -195,7 +195,7 @@ describe("本地端到端联调（真实 HTTP BFF，无 mock fetch / 无 mock ac
+   it.runIf(process.env.LIVE_SCENARIO === "malformed")("live-step8-malformed 畸形响应：受控服务错误而非假空列表", async () => {
+     const scope = await renderFresh("SYNQ-100", "SYNBRAND-A");
+     await submit(scope);
+-    await waitFor(() => scope.querySelector('[data-testid="finder-service-error"]') !== null, "step8 forbidden error box");
++    await waitFor(() => scope.querySelector('[data-testid="finder-service-error"]') !== null, "step8 malformed error box");
+     expect(scope.querySelector('[data-testid="finder-service-error"]')?.textContent).toContain(en.productFinder.serviceUnavailable);
+     expect(scope.querySelector('[data-testid="finder-empty"]')).toBeNull();
+   });
+diff --git a/tools/e2e-local-product-query.php b/tools/e2e-local-product-query.php
+index 12ab6a6..7fdd9dd 100644
+--- a/tools/e2e-local-product-query.php
++++ b/tools/e2e-local-product-query.php
+@@ -160,10 +160,12 @@ checkLocal(
+ );
+ 
+ // 步骤 6：测试同 MPN 不同品牌
+-$ua = httpGetLocal($api . '/products/query?' . http_build_query(['mpn' => 'SYNQ-200', 'brand' => 'SYNBRAND-A']));
+-$ub = httpGetLocal($api . '/products/query?' . http_build_query(['mpn' => 'SYNQ-200', 'brand' => 'SYNBRAND-B']));
+-recordSample('step6 brand A', $api . '/products/query?mpn=SYNQ-200&brand=SYNBRAND-A', $ua);
+-recordSample('step6 brand B', $api . '/products/query?mpn=SYNQ-200&brand=SYNBRAND-B', $ub);
++$u6a = $api . '/products/query?' . http_build_query(['mpn' => 'SYNQ-200', 'brand' => 'SYNBRAND-A']);
++$u6b = $api . '/products/query?' . http_build_query(['mpn' => 'SYNQ-200', 'brand' => 'SYNBRAND-B']);
++$ua = httpGetLocal($u6a);
++$ub = httpGetLocal($u6b);
++recordSample('step6 brand A', $u6a, $ua);
++recordSample('step6 brand B', $u6b, $ub);
+ $ka = $ua['json']['data']['items'][0]['product_business_key'] ?? '';
+ $kb = $ub['json']['data']['items'][0]['product_business_key'] ?? '';
+ checkLocal($ka !== '' && $kb !== '' && $ka !== $kb && count($ua['json']['data']['items']) === 1 && count($ub['json']['data']['items']) === 1, 'Step 6: same MPN under two brands yields two independent business keys');
+@@ -194,13 +196,16 @@ $rSwitch = httpGetLocal($uSwitch);
+ checkLocal($rSwitch['status'] === 400 && $rSwitch['json']['code'] === 40001, 'Public scenario= query switch is rejected with 40001');
+ 
+ // E1 未发布/撤回/不存在不可区分
+-$eUnpub = httpGetLocal($api . '/products/detail/pbk1_77f7e6960459e90c68f0d65ca4848cb8686094b67d05e58a50cb0165efd41c4d');
+-$eWdrn = httpGetLocal($api . '/products/detail/pbk1_ff96964012abe74202713dbde730d49bd4d80322d5b42ac5e91522331febe9e2');
+-$eMiss = httpGetLocal($api . '/products/detail/pbk1_' . str_repeat('0', 64));
++$eUnpubUrl = $api . '/products/detail/pbk1_77f7e6960459e90c68f0d65ca4848cb8686094b67d05e58a50cb0165efd41c4d';
++$eWdrnUrl = $api . '/products/detail/pbk1_ff96964012abe74202713dbde730d49bd4d80322d5b42ac5e91522331febe9e2';
++$eMissUrl = $api . '/products/detail/pbk1_' . str_repeat('0', 64);
++$eUnpub = httpGetLocal($eUnpubUrl);
++$eWdrn = httpGetLocal($eWdrnUrl);
++$eMiss = httpGetLocal($eMissUrl);
+ $stripReq = static function (string $s): string {
+     return (string) preg_replace('/"request_id":"[^"]+"/', '"request_id":"R"', $s);
+ };
+-recordSample('E1 unpublished (40401)', $api . '/products/detail/pbk1_77f7...', $eUnpub);
++recordSample('E1 unpublished (40401)', $eUnpubUrl, $eUnpub);
+ checkLocal(
+     $eUnpub['status'] === 404 && $eWdrn['status'] === 404 && $eMiss['status'] === 404
+     && $stripReq($eUnpub['raw']) === $stripReq($eWdrn['raw'])
+@@ -218,11 +223,13 @@ checkLocal(
+ );
+ 
+ // S-12 多页游标样例
+-$pg1 = httpGetLocal($api . '/products/query?' . http_build_query(['mpn' => 'SYNQ-PAGE', 'brand' => 'SYNBRAND-A', 'limit' => 2]));
++$uPg1 = $api . '/products/query?' . http_build_query(['mpn' => 'SYNQ-PAGE', 'brand' => 'SYNBRAND-A', 'limit' => 2]);
++$pg1 = httpGetLocal($uPg1);
+ $nextCur = $pg1['json']['meta']['next_cursor'] ?? '';
+-$pg2 = httpGetLocal($api . '/products/query?' . http_build_query(['mpn' => 'SYNQ-PAGE', 'brand' => 'SYNBRAND-A', 'limit' => 2, 'cursor' => $nextCur]));
+-recordSample('S12 page 1', $api . '/products/query?mpn=SYNQ-PAGE&brand=SYNBRAND-A&limit=2', $pg1);
+-recordSample('S12 page 2 (opaque cursor passthrough)', $api . '/products/query?limit=2&cursor=' . rawurlencode($nextCur), $pg2);
++$uPg2 = $api . '/products/query?' . http_build_query(['mpn' => 'SYNQ-PAGE', 'brand' => 'SYNBRAND-A', 'limit' => 2, 'cursor' => $nextCur]);
++$pg2 = httpGetLocal($uPg2);
++recordSample('S12 page 1', $uPg1, $pg1);
++recordSample('S12 page 2 (opaque cursor passthrough)', $uPg2, $pg2);
+ checkLocal(
+     array_column($pg1['json']['data']['items'], 'mpn') === ['SYNQ-PAGE-1', 'SYNQ-PAGE-2']
+     && array_column($pg2['json']['data']['items'], 'mpn') === ['SYNQ-PAGE-3', 'SYNQ-PAGE-4']

@@ -1,0 +1,41 @@
+== 0. 原始交付（只读复核） ==
+cat-file -t 3283f66fb3658906805e063758fecf248f0cf98b = commit (exit 0)
+rev-list --parents -n1 = 3283f66fb3658906805e063758fecf248f0cf98b fd25ab5811f9111c24cfd9f7309bcb171f68dbf9
+original tree = 1b965ba48a3458c752432700c40eef2d0eaf1a5c
+== 1. 新修订 commit ==
+0146cee49adb88cf6cff203b5e8629358ea079a5|3283f66fb3658906805e063758fecf248f0cf98b|473d7ec6b3afe6515571e846d93c206b35c19a10|esan|2026-12-26 19:05:49 +0800|fix(web,test): rollback finder cursor stack on page failure and align E2E sample URLs (WO-WEB-PRODUCT-QUERY-LOCAL-01 R1)
+
+== A. bundle 校验与恢复（全新空仓库，仅本地源含基线 fd25ab5） ==
+  E:/workspace/.scratch/wo-web-product-query-local-01-rev1-delivery/wo-web-product-query-local-01-r1.bundle is okay   The bundle contains these 2 refs:   3283f66fb3658906805e063758fecf248f0cf98b refs/heads/feat/wo-web-product-query-local-01   0146cee49adb88cf6cff203b5e8629358ea079a5 refs/heads/feat/wo-web-product-query-local-01-rev1   The bundle requires this ref:   fd25ab5811f9111c24cfd9f7309bcb171f68dbf9    The bundle uses this hash algorithm: sha1
+bundle verify exit: 0
+bundle fetch exit: 0
+  orig_commit orig_tree rev1_commit rev1_tree rev1_parent = 3283f66fb3658906805e063758fecf248f0cf98b 1b965ba48a3458c752432700c40eef2d0eaf1a5c 0146cee49adb88cf6cff203b5e8629358ea079a5 473d7ec6b3afe6515571e846d93c206b35c19a10 3283f66fb3658906805e063758fecf248f0cf98b
+A 断言（bundle 还原出的 orig/rev1 的 commit、tree、parent 与源完全一致）= True
+
+== B. 增量 patch（0002 format-patch，父 = 原始交付 commit）+ git am ==
+fetch 原始 commit into sim repo exit: 0
+checkout 3283f66fb3658906805e063758fecf248f0cf98b exit: 0
+git am exit: 0
+  .git/rebase-apply/patch:522: new blank line at EOF. + .git/rebase-apply/patch:540: new blank line at EOF. + .git/rebase-apply/patch:560: new blank line at EOF. + .git/rebase-apply/patch:578: new blank line at EOF. + .git/rebase-apply/patch:641: new blank line at EOF. + warning: 5 lines add whitespace errors.
+  HEAD, tree, parent = 243a569b230bff223e2b0df0d48738340c58a15c 473d7ec6b3afe6515571e846d93c206b35c19a10 3283f66fb3658906805e063758fecf248f0cf98b
+  subject = fix(web,test): rollback finder cursor stack on page failure and align E2E sample URLs (WO-WEB-PRODUCT-QUERY-LOCAL-01 R1)
+B 断言（git am 产出的 tree=473d7ec6b3afe6515571e846d93c206b35c19a10、parent=3283f66fb3658906805e063758fecf248f0cf98b、subject 一致；新 commit sha 因 committer 时间戳不同而不同，属正常）= True
+
+== C. 增量 diff（3283f66..0146cee）应用到原始交付 commit 的干净工作区 ==
+apply --check exit: 0
+apply exit: 0
+write-tree = 473d7ec6b3afe6515571e846d93c206b35c19a10 ; C 断言（write-tree == 修订 commit tree）= True
+
+== D. 累积 diff（fd25ab5..0146cee）应用到基线 fd25ab5 的干净工作区 ==
+apply --check exit: 0
+apply exit: 0
+write-tree = 473d7ec6b3afe6515571e846d93c206b35c19a10 ; D 断言（write-tree == 修订 commit tree）= True
+
+== E. 原始交付与原始 worktree 未被改动 ==
+  SHA256SUMS 校验 True 0001-wo-web-product-query-local-01.patch 29a9b152b229d6fd1f6e8308b3ff2ff0086b63e32eaed8eb503efa3723239481
+  SHA256SUMS 校验 True DELIVERY.md 2e346c3d66d90d7733e4d60731b9401371006b44916971f391b34fb00a999386
+  SHA256SUMS 校验 True wo-web-product-query-local-01.bundle c91da4d14a56828dd6fb82fcfcf1928699169a48de666ff88bca6a57c1b1af1b
+  SHA256SUMS 校验 True wo-web-product-query-local-01.diff f3389bec939f2907e6fc06fe7862ec9d5741404b735fe630487137593fc40ef1
+  原 worktree HEAD/tree = 3283f66fb3658906805e063758fecf248f0cf98b 1b965ba48a3458c752432700c40eef2d0eaf1a5c
+  原 worktree porcelain 行数 = 0
+  源仓库分支: feat/...local-01 = 3283f66fb3658906805e063758fecf248f0cf98b / tree 1b965ba48a3458c752432700c40eef2d0eaf1a5c ; feat/...local-01-rev1 = 0146cee49adb88cf6cff203b5e8629358ea079a5

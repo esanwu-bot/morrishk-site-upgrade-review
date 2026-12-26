@@ -1,0 +1,14 @@
+
+ RUN  v5.1.0 E:/workspace/.scratch/morrishk-site-wo-product-query-rev1/frontend
+
+ ✓ tools/product-finder-live/LiveFlow.test.tsx (10 tests | 3 skipped) 2237ms
+   ✓ 本地端到端联调（真实 HTTP BFF，无 mock fetch / 无 mock action） (10)
+     ✓ live-step1-3 输入 MPN+Brand 查询、验证列表、进入详情 495ms
+     ✓ live-step5-brand-missing 缺品牌只出品牌引导/手工补充提示，不出精确结果 356ms
+     ✓ live-step6-multi-brand 同 MPN 不同品牌业务键与属性互不串号 306ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed | 3 skipped (10)
+   Start at  19:02:30
+   Duration  36.21s (environment 88%, tests 6%, import 4%, transform 1%)
+

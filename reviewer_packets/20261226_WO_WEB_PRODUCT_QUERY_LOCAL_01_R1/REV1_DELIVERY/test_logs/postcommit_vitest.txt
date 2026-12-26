@@ -1,0 +1,21 @@
+
+ RUN  v5.1.0 E:/workspace/.scratch/morrishk-site-wo-product-query-rev1/frontend
+
+ ✓ src/lib/search/params.test.ts (5 tests) 35ms
+ ✓ src/lib/api/client-product-finder.test.ts (5 tests) 146ms
+ ✓ src/lib/routes.test.ts (6 tests) 27ms
+ ✓ src/lib/catalog/categories.test.ts (2 tests) 22ms
+ ✓ src/lib/api/client.test.ts (10 tests) 653ms
+ ✓ src/lib/inquiry/validation.test.ts (5 tests) 65ms
+ ✓ src/components/ui/SyntheticDataNotice.test.tsx (2 tests) 73ms
+ ✓ src/app/sitemap.test.ts (5 tests) 29ms
+ ✓ src/components/product-finder/ProductFinder.test.tsx (10 tests) 1111ms
+   ✓ ProductFinder 客户端真实交互测试（createRoot + act + 原生 DOM 事件） (10)
+     ✓ 空 MPN 前端拦截不发查询；非空提交显示加载态并支持清空 379ms
+ ✓ src/i18n/locales.test.ts (19 tests) 340ms
+
+ Test Files  10 passed (10)
+      Tests  69 passed (69)
+   Start at  19:06:23
+   Duration  11.23s (environment 82%, transform 7%, import 7%, tests 3%, worker 1%)
+

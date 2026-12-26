@@ -1,0 +1,4 @@
+29a9b152b229d6fd1f6e8308b3ff2ff0086b63e32eaed8eb503efa3723239481 *0001-wo-web-product-query-local-01.patch
+2e346c3d66d90d7733e4d60731b9401371006b44916971f391b34fb00a999386 *DELIVERY.md
+c91da4d14a56828dd6fb82fcfcf1928699169a48de666ff88bca6a57c1b1af1b *wo-web-product-query-local-01.bundle
+f3389bec939f2907e6fc06fe7862ec9d5741404b735fe630487137593fc40ef1 *wo-web-product-query-local-01.diff

@@ -1,0 +1,12 @@
+
+ RUN  v5.1.0 E:/workspace/.scratch/morrishk-site-wo-product-query-rev1/frontend
+
+ ✓ tools/product-finder-live/LiveFlow.test.tsx (10 tests | 9 skipped) 360ms
+   ✓ 本地端到端联调（真实 HTTP BFF，无 mock fetch / 无 mock action） (10)
+     ✓ live-step8-timeout 模拟超时：受控服务不可用提示，绝不显示空结果或伪造数据 307ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 9 skipped (10)
+   Start at  19:03:08
+   Duration  4.99s (environment 79%, import 10%, tests 9%, transform 1%, worker 1%)
+

@@ -1,0 +1,19 @@
+
+ RUN  v5.1.0 E:/workspace/.scratch/morrishk-site-wo-product-query-rev1/frontend
+
+ ✓ src/lib/catalog/categories.test.ts (2 tests) 20ms
+ ✓ src/lib/search/params.test.ts (5 tests) 33ms
+ ✓ src/lib/routes.test.ts (6 tests) 29ms
+ ✓ src/lib/api/client-product-finder.test.ts (5 tests) 228ms
+ ✓ src/lib/api/client.test.ts (10 tests) 502ms
+ ✓ src/components/ui/SyntheticDataNotice.test.tsx (2 tests) 58ms
+ ✓ src/components/product-finder/ProductFinder.test.tsx (10 tests) 948ms
+ ✓ src/lib/inquiry/validation.test.ts (5 tests) 46ms
+ ✓ src/app/sitemap.test.ts (5 tests) 38ms
+ ✓ src/i18n/locales.test.ts (19 tests) 218ms
+
+ Test Files  10 passed (10)
+      Tests  69 passed (69)
+   Start at  18:58:03
+   Duration  15.11s (environment 86%, import 7%, transform 4%, tests 2%, worker 1%)
+

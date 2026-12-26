@@ -1,0 +1,29 @@
+== Next.js SSR 页面验收（中间件原样保留，URL=http://127.0.0.1:13001/de/product-finder） ==
+PASS  Next page returns HTTP 200
+PASS  Persistent SYNTHETIC badge present on page
+PASS  MPN and brand query params prefilled into inputs
+PASS  MPN and single-brand inputs rendered
+PASS  Local finder route linked in site navigation
+PASS  SSR page does not contain internal document field name
+
+== §7.2 九步操作验收（BFF 真实回环 HTTP 数据层） ==
+PASS  Step 1: query MPN+Brand returns 1 synthetic product
+PASS  Step 2: list item identity, MOCK/SYNTHETIC origin, and B1 no-price/no-stock verified
+PASS  Step 3: detail fetched by stable business key matches list item
+PASS  Step 4: all 3 documents in source order, null version preserved, primary_doc_ref=null
+PASS  Step 4: internal document identifiers never exposed
+PASS  Step 5a: missing brand returns candidate guidance and zero exact items
+PASS  Step 5b: no reliable candidate source -> manual brand prompt, no fabricated candidates
+PASS  Step 6: same MPN under two brands yields two independent business keys
+PASS  Step 7: no result returns 200 empty state (not error)
+PASS  Step 8 [timeout]: fail-closed 503/50301 with no fake empty items or stack leak
+PASS  Step 8 [forbidden]: fail-closed 503/50301 with no fake empty items or stack leak
+PASS  Step 8 [malformed]: fail-closed 503/50301 with no fake empty items or stack leak
+PASS  Public scenario= query switch is rejected with 40001
+PASS  E1: unpublished / withdrawn / nonexistent responses are byte-identical (except request_id)
+PASS  Unmapped/unknown brand rejected explicitly
+PASS  Step 9: every response and item explicitly flagged synthetic / MOCK / SYNTHETIC
+PASS  S-12: opaque cursor pagination page 1 -> page 2 works over real HTTP
+
+Summary: 23 passed, 0 failed.
+Samples written to runtime/r1-logs/api_samples_r1.json
