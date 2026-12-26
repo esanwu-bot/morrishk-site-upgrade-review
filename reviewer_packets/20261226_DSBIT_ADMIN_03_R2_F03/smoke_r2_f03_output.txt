@@ -1,0 +1,8 @@
+before double fault: search-preview items = 1 | get_public present = True
+after double fault: stage = L4 | sync = MISMATCH
+raw projection residual (contains_public) = True | present_in_local_public_projection = True
+publicly_readable = False | get_public = None
+HTTP search-preview items count = 0 | public_read_guard = L6_AND_LAST_PUBLICATION_SYNCED_AND_TRIPLE_GATE
+after recovery retry: task status = SUCCESS | last_publication_sync = SYNCED
+SMOKE R2 F-03 ALL CHECKS PASSED
+server thread alive after shutdown = False
