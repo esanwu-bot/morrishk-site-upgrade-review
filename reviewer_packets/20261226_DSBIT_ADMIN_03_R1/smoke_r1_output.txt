@@ -1,0 +1,12 @@
+== Instance 1: default (local_test_auth_enabled=True) via admin/run_local.py ==
+health: 200
+F-01 R4 list identity_fields_included = False
+F-01 R4 mpn query status = 403
+F-05 duplicate q status = 422 | single q status = 200
+Instance 1 stopped (port closed): YES
+== Instance 2: local_test_auth_enabled=False via uvicorn ==
+test-users status = 403
+local-login status = 403
+simulate-oidc-code status = 403
+Instance 2 stopped.
+SMOKE R1 ALL CHECKS PASSED
