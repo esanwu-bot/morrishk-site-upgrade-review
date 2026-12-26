@@ -12,9 +12,9 @@
 
 | 函件 | 定稿版本文件路径（仓库根目录相对路径） | 接收对象（已写入正文） | 建议发送渠道（待 Owner 确认） | 正文字节数 | 正文 SHA-256 | 整文件 SHA-256 | 当前状态 |
 |---|---|---|---|---:|---|---|---|
-| `EC-DSB-06` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-06.md` | `esan.wu@gmail.com（Ds Bit 产品规范化规则负责人）` | 客户正式邮件渠道（Email 发送至 `esan.wu@gmail.com`；具体发件账号由 Owner 发送时指定） | 1824 | `5ac3dda2f6e409bf4973d94b8d7cd28fcbb484af81238380097f89f8d2ba9c00` | `f83aa6974281e24ebbf614f14a8610dec6c4e3d12d621a85b748bcfe6d32dbaf` | `PREPARED_NOT_SENT`（待批） |
-| `EC-DSB-05` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-05.md` | `esan.wu@gmail.com（Ds Bit 产品数据模型/接口负责人）` | 客户正式邮件渠道（Email 发送至 `esan.wu@gmail.com`；具体发件账号由 Owner 发送时指定） | 2612 | `fd224c8a2c1db31ac54e9b5dc719c0fea513bb8e2d725974b90ebdf36f9fb76a` | `b78b9a95ce322fda36c98420201f372e0fa974cc3cfcf41f6762140e9c8feb24` | `PREPARED_NOT_SENT`（待批） |
-| `EC-DSB-01` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-01.md` | `esan.wu@gmail.com（Ds Bit 产品接口负责人）` | 客户正式邮件渠道（Email 发送至 `esan.wu@gmail.com`；具体发件账号由 Owner 发送时指定） | 3275 | `0e937264ac54bf25d5b782ef450679cb0e5be5cbe3d4e0b66a1b7a6718068f0c` | `089df78775cd86b287da8d793d626cff1e25de2366c82aef52c0e94fa5500deb` | `PREPARED_NOT_SENT`（待批） |
+| `EC-DSB-06` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-06.md` | `esan.wu@gmail.com`（Ds Bit 产品规范化规则负责人） | 客户正式邮件渠道（Email 发送至 `esan.wu@gmail.com`；具体发件账号由 Owner 发送时指定） | 1824 | `5ac3dda2f6e409bf4973d94b8d7cd28fcbb484af81238380097f89f8d2ba9c00` | `e0db73cab3e1ad54d41260a42dda79593fe90996f0744f0c6b946c2c77f9cff6` | `PREPARED_NOT_SENT`（待批） |
+| `EC-DSB-05` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-05.md` | `esan.wu@gmail.com`（Ds Bit 产品数据模型/接口负责人） | 客户正式邮件渠道（Email 发送至 `esan.wu@gmail.com`；具体发件账号由 Owner 发送时指定） | 2612 | `fd224c8a2c1db31ac54e9b5dc719c0fea513bb8e2d725974b90ebdf36f9fb76a` | `b03a5ecee56cd9b4b0e8cdc4ac8345300f563e0ec9d6b9d613e2f66307b88e11` | `PREPARED_NOT_SENT`（待批） |
+| `EC-DSB-01` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-01.md` | `esan.wu@gmail.com`（Ds Bit 产品接口负责人） | 客户正式邮件渠道（Email 发送至 `esan.wu@gmail.com`；具体发件账号由 Owner 发送时指定） | 3275 | `0e937264ac54bf25d5b782ef450679cb0e5be5cbe3d4e0b66a1b7a6718068f0c` | `bb7293a42adf879c025c6bb92fc0b3c80f9bbd18daf74d3e536df5287b1f14e7` | `PREPARED_NOT_SENT`（待批） |
 
 > **发送操作提示**：外发时**只能发送下方“函件正文（外发内容）”段**（即从 `# 确认函：...` 起至 `<!-- BODY_END -->` 前的文本），**严禁连同文件顶部的封面与“披露范围与脱敏核对”内部段一起发出**。若邮件客户端会改写换行（LF→CRLF）或编码，建议将实际发送的纯文本另存归档并记录实际发出文本的 SHA-256。
 
@@ -25,9 +25,9 @@
 - 接收对象：`esan.wu@gmail.com`
 - 正文字节数：`1824`
 - 正文 SHA-256：`5ac3dda2f6e409bf4973d94b8d7cd28fcbb484af81238380097f89f8d2ba9c00`
-- 整文件 SHA-256：`f83aa6974281e24ebbf614f14a8610dec6c4e3d12d621a85b748bcfe6d32dbaf`
+- 整文件 SHA-256：`e0db73cab3e1ad54d41260a42dda79593fe90996f0744f0c6b946c2c77f9cff6`
 
-以下为外发正文原文（代码块内容本身以 LF 换行、末尾单个 LF）：
+以下为外发正文原文（代码块内文本以 LF 换行、末尾单个 LF）：
 
 ```text
 # 确认函：EC-DSB-06：`MpnNormalizer` 正式规范与测试向量确认
@@ -50,9 +50,9 @@
 - 接收对象：`esan.wu@gmail.com`
 - 正文字节数：`2612`
 - 正文 SHA-256：`fd224c8a2c1db31ac54e9b5dc719c0fea513bb8e2d725974b90ebdf36f9fb76a`
-- 整文件 SHA-256：`b78b9a95ce322fda36c98420201f372e0fa974cc3cfcf41f6762140e9c8feb24`
+- 整文件 SHA-256：`b03a5ecee56cd9b4b0e8cdc4ac8345300f563e0ec9d6b9d613e2f66307b88e11`
 
-以下为外发正文原文（代码块内容本身以 LF 换行、末尾单个 LF）：
+以下为外发正文原文（代码块内文本以 LF 换行、末尾单个 LF）：
 
 ```text
 # 确认函：EC-DSB-05：标识键关系、编码规范与多文档唯一性确认
@@ -76,9 +76,9 @@
 - 接收对象：`esan.wu@gmail.com`
 - 正文字节数：`3275`
 - 正文 SHA-256：`0e937264ac54bf25d5b782ef450679cb0e5be5cbe3d4e0b66a1b7a6718068f0c`
-- 整文件 SHA-256：`089df78775cd86b287da8d793d626cff1e25de2366c82aef52c0e94fa5500deb`
+- 整文件 SHA-256：`bb7293a42adf879c025c6bb92fc0b3c80f9bbd18daf74d3e536df5287b1f14e7`
 
-以下为外发正文原文（代码块内容本身以 LF 换行、末尾单个 LF）：
+以下为外发正文原文（代码块内文本以 LF 换行、末尾单个 LF）：
 
 ```text
 # 确认函：EC-DSB-01：Ds Bit 正式提供的接口范围、版本与交付计划确认

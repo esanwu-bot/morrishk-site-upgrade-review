@@ -85,11 +85,11 @@
 
 | 编号 | 文件相对路径（仓库根目录起） | 正文字节数 | 正文 SHA-256 | 整文件 SHA-256 |
 |---|---|---:|---|---|
-| `EC-DSB-01` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-01.md` | 3275 | `0e937264ac54bf25d5b782ef450679cb0e5be5cbe3d4e0b66a1b7a6718068f0c` | `089df78775cd86b287da8d793d626cff1e25de2366c82aef52c0e94fa5500deb` |
+| `EC-DSB-01` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-01.md` | 3275 | `0e937264ac54bf25d5b782ef450679cb0e5be5cbe3d4e0b66a1b7a6718068f0c` | `bb7293a42adf879c025c6bb92fc0b3c80f9bbd18daf74d3e536df5287b1f14e7` |
 | `EC-DSB-02` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-02.md` | 2414 | `da5e1ed25b6f1e02f288c5df0b13440cdc268d5632510fca88496ff31750011c` | `188a88df8ea1d994afca2f817b0775822247fc415e5940ee92b1e7ca50d49064` |
 | `EC-DSB-03` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-03.md` | 2625 | `c367f3118d1b1f3c67cfb28f2d99ee0407f8816e6a8fe6cc9de64e63fe440b91` | `20539f14e4dddc6e4ecff3a49c7bb24ebc38e141cc9dcf764cb0491ac97b58e3` |
-| `EC-DSB-05` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-05.md` | 2612 | `fd224c8a2c1db31ac54e9b5dc719c0fea513bb8e2d725974b90ebdf36f9fb76a` | `b78b9a95ce322fda36c98420201f372e0fa974cc3cfcf41f6762140e9c8feb24` |
-| `EC-DSB-06` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-06.md` | 1824 | `5ac3dda2f6e409bf4973d94b8d7cd28fcbb484af81238380097f89f8d2ba9c00` | `f83aa6974281e24ebbf614f14a8610dec6c4e3d12d621a85b748bcfe6d32dbaf` |
+| `EC-DSB-05` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-05.md` | 2612 | `fd224c8a2c1db31ac54e9b5dc719c0fea513bb8e2d725974b90ebdf36f9fb76a` | `b03a5ecee56cd9b4b0e8cdc4ac8345300f563e0ec9d6b9d613e2f66307b88e11` |
+| `EC-DSB-06` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-06.md` | 1824 | `5ac3dda2f6e409bf4973d94b8d7cd28fcbb484af81238380097f89f8d2ba9c00` | `e0db73cab3e1ad54d41260a42dda79593fe90996f0744f0c6b946c2c77f9cff6` |
 | `EC-DSB-07` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-07.md` | 2996 | `7346d31f020202ec99be68f6eb05bfcc6f8f790ad8579ec02e6e3b3ff343c2a1` | `bb56a15f1d577fe90618f6f74a20d8f7316a4f8e5a9f99c72f61e7e5f6e173ae` |
 | `EC-DSB-08` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-08.md` | 2430 | `073127f2ee296bdf55f9cac1c8da62756ba8e53ca9202d2cec67718587e97a00` | `99ad80fe37991138794b9b7acd7c05ff3ee76199091ba768a2357d497803b6fa` |
 | `EC-DSB-10` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-10.md` | 1946 | `60c73cff5636acbe98468eca60ab2838b86d090adf1c9fa56d089d6c35e81bf4` | `6419542951eac7314e271584d5193de7bbf0ed070e3730a83ef39971c5fc685b` |
