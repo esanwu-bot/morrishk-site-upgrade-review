@@ -7,7 +7,7 @@
 | 父提交 | `2abe413cd00d88f335bde74a5703d2597c3c0d1a`（本登记随新提交进入仓库，不改写 `2abe413`、`2c59ddb`、`6602de0` 等历史提交） |
 | 文件性质 | Owner 2026-12-26 EC 外发安排的**准备、脱敏核对与哈希登记**文档；同时供 Reviewer 复核与 Owner 后续逐份审批使用 |
 | 当前发送状态 | **21/21 全部 `PREPARED_NOT_SENT`**；已外发 **0** 份、收到外部书面回复 **0** 份、`E` 充分性审查通过 **0** 项 |
-| 发送授权状态 | **未获任何一份的发送授权**。本文件中的哈希对应“当前占位版本”（正文接收方仍为占位符），仅作为版本核对基线；自 §1 D 节 Owner 决策起，一般 EC 的接收对象可为组织/部门/项目工作邮箱（不强制具名个人），敏感 EC 仍须具体授权接收人。定稿时填入接收对象（及必要环境字段）并同步封面后，正文与整文件哈希均会改变，必须重算后将**最终确切版本 SHA-256** 再逐份提交 Owner 审批 |
+| 发送授权状态 | **未获任何一份的发送授权**。本文件哈希表中 `EC-DSB-06`/`05`/`01` 三行已更新为填入接收邮箱 `esan.wu@gmail.com` 后的**定稿版本哈希**（仍 `PREPARED_NOT_SENT`、待逐份发送批准），其余各行对应“当前占位版本”（正文接收方仍为占位符），仅作为版本核对基线；自 §1 D 节 Owner 决策起，一般 EC 的接收对象可为组织/部门/项目工作邮箱（不强制具名个人），敏感 EC 仍须具体授权接收人。定稿时填入接收对象（及必要环境字段）并同步封面后，正文与整文件哈希均会改变，必须重算后将**最终确切版本 SHA-256** 再逐份提交 Owner 审批 |
 
 ## 1. Owner 裁定原文（2026-12-26，B 节与 C 节逐字引用）
 
@@ -85,11 +85,11 @@
 
 | 编号 | 文件相对路径（仓库根目录起） | 正文字节数 | 正文 SHA-256 | 整文件 SHA-256 |
 |---|---|---:|---|---|
-| `EC-DSB-01` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-01.md` | 3306 | `a2be522f76e0e4e048a9836b3c58822fa4e0cea88433366ad0da5855bafbc556` | `edb64a51457f182776226859e100c64d92d763ea1170e0f5182c4cb2c55e217c` |
+| `EC-DSB-01` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-01.md` | 3275 | `0e937264ac54bf25d5b782ef450679cb0e5be5cbe3d4e0b66a1b7a6718068f0c` | `089df78775cd86b287da8d793d626cff1e25de2366c82aef52c0e94fa5500deb` |
 | `EC-DSB-02` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-02.md` | 2414 | `da5e1ed25b6f1e02f288c5df0b13440cdc268d5632510fca88496ff31750011c` | `188a88df8ea1d994afca2f817b0775822247fc415e5940ee92b1e7ca50d49064` |
 | `EC-DSB-03` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-03.md` | 2625 | `c367f3118d1b1f3c67cfb28f2d99ee0407f8816e6a8fe6cc9de64e63fe440b91` | `20539f14e4dddc6e4ecff3a49c7bb24ebc38e141cc9dcf764cb0491ac97b58e3` |
-| `EC-DSB-05` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-05.md` | 2643 | `1abd7b98a7ceef9bd7431625ffce80aa1a7dfe887b3ae7897be317419d7ce1ce` | `02b9121fbf689354ab9b43706c0c8052175f822fe25251aa5809bcc0d349db69` |
-| `EC-DSB-06` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-06.md` | 1855 | `e1a55c0df256fa659dd890066c61177ad5a75ea002e4a55f01528db78a5185fa` | `f6427b7d09ec1477ab8d60f4a7fc21e35fe4bc33ef76bf6972975c7dcbc3ad04` |
+| `EC-DSB-05` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-05.md` | 2612 | `fd224c8a2c1db31ac54e9b5dc719c0fea513bb8e2d725974b90ebdf36f9fb76a` | `b78b9a95ce322fda36c98420201f372e0fa974cc3cfcf41f6762140e9c8feb24` |
+| `EC-DSB-06` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-06.md` | 1824 | `5ac3dda2f6e409bf4973d94b8d7cd28fcbb484af81238380097f89f8d2ba9c00` | `f83aa6974281e24ebbf614f14a8610dec6c4e3d12d621a85b748bcfe6d32dbaf` |
 | `EC-DSB-07` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-07.md` | 2996 | `7346d31f020202ec99be68f6eb05bfcc6f8f790ad8579ec02e6e3b3ff343c2a1` | `bb56a15f1d577fe90618f6f74a20d8f7316a4f8e5a9f99c72f61e7e5f6e173ae` |
 | `EC-DSB-08` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-08.md` | 2430 | `073127f2ee296bdf55f9cac1c8da62756ba8e53ca9202d2cec67718587e97a00` | `99ad80fe37991138794b9b7acd7c05ff3ee76199091ba768a2357d497803b6fa` |
 | `EC-DSB-10` | `reviewer_packets/20261226_WPA_EC_DISPATCH/batch1/EC-DSB-10.md` | 1946 | `60c73cff5636acbe98468eca60ab2838b86d090adf1c9fa56d089d6c35e81bf4` | `6419542951eac7314e271584d5193de7bbf0ed070e3730a83ef39971c5fc685b` |
@@ -159,7 +159,7 @@ for p in sorted(glob.glob('reviewer_packets/20261226_WPA_EC_DISPATCH/*/*.md')):
 
 ## 6. 发送前必须闭合的事项（未闭合前一律不得发送）
 
-1. **接收方定稿信息待填入（全部 14 份，按 §1 D 分级处理）**：当前正文中统一为 `<具名接收方：待 Owner 指定具体人员>`，各封面标记为旧形式下的“未闭合”。定稿时按 §1 D：一般 EC 填入客户组织/部门/项目工作邮箱即可（不强制具名个人），敏感 EC 填入具体授权接收人；同步更新封面核验记录并写入正文 `致：` 行后，**重算正文 SHA-256 与整文件 SHA-256**（并同步更新 `SHA256SUMS.txt` 与本登记 §3 表），形成真正待批的“最终确切版本”。
+1. **接收方定稿信息填入进度（按 §1 D 分级处理）**：**`EC-DSB-06`、`EC-DSB-05`、`EC-DSB-01` 3 份已完成定稿**（一般 EC，接收邮箱均为 `esan.wu@gmail.com`，正文实质问题未改，封面与正文接收行已更新，双 SHA-256 已重算并同步本表、`SHA256SUMS.txt`），但仍全部 `PREPARED_NOT_SENT`、**待 Owner 逐份批准实际发送**。其余 11 份准备文件正文仍为 `<具名接收方：待 Owner 指定具体人员>` 占位版本：后续定稿时一般 EC 填入客户组织/部门/项目工作邮箱即可，敏感 EC 填入具体授权接收人；填入并同步封面后同样须**重算双 SHA-256** 并更新清单与本登记 §3 表。
 2. **`EC-DSB-02` 触发条件核验**：`OD-WPA-03` 已选 Option U2（依赖候选 Business API v1 的 `GET /products/search` 与 `GET /products/{product_business_key}`），因此“选用候选 v1 端点”的**条件触发条件成立**。但按 B.2，它**仍非无条件必发**：只能在 Owner 核验本函最终版本并单独批准该份发送后，才可申请外发。
 3. **`EC-OPS-05` 拓扑触发判断**：按 B.6，须先确定最终环境拓扑。当前 `OD-WPA-13` L1 仅为本地回环环境规划：若最终采用本地回环方案、**不触发 Q10c、公网或共享拓扑条件**，则**不要求为满足形式而外发 `EC-OPS-05`**；若最终环境改为或包含公网入口、staging/prod Q10c 域名或共享拓扑，则触发其外发必要性，届时仍须先填定环境范围与具名接收方、重算 SHA-256 并获 Owner 对裁剪版的单独审批后方可发送。
 4. **逐份发送批准**：上述准备或裁剪文件的现有哈希只对应“未填具名接收方的占位版本”。任何一份实际发送前，必须向 Owner 展示填入具名接收方（及必要环境字段）后的**最终正文与最终 SHA-256**，取得 Owner 对该确切版本与具名接收方的明确发送批准（B.3/B.4/B.5）。Owner 自行复制发送，或明确授权由执行 Agent 外发后，方可在原确认登记册记录 `SENT_PENDING_RESPONSE` 及发送时间/渠道/具名接收人。
