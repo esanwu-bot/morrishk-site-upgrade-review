@@ -31,7 +31,7 @@
 
 - **决策编号**：`OD-WPA-05`
 - **关联 CQ**：CQ-05（`P0`）
-- **当前状态**：`PROPOSED_PENDING_OWNER_SIGNATURE`
+- **当前状态**：`OWNER_SIGNED`（2026-12-26，Option D1：`mpn + brand` 参数定位；多 Brand 返回候选；保留旧链接兼容要求；见下方签署块记录）
 - **前置外部确认**：`EC-DSB-05`（键编码与等价关系书面确认）——外部确认回答“键是什么”，本决策回答“站点 URL 与详情定位怎么用”。
 
 ### 核心矛盾
@@ -50,12 +50,14 @@
 
 ```text
 Decision ID: OD-WPA-05
-Decision: [ ] Option D1（mpn + brand 参数）   [ ] Option D2（品牌段路径/slug）   [ ] Option D4（业务键定位）   [ ] Option D3   [ ] 其他
-无 brand 参数且命中多个 Brand 时的站点行为： [ ] 返回品牌候选列表（HTTP 码建议 200 特定 type 或 409，结合 OD-WPA-10 定） [ ] 其他：____
-旧 /models/{mpn} 链接兼容策略（重定向 / 候选页 / 404）：______________________________________
-Owner Signature / 明确指令引用：____________________________
-Date: ____________________
+Decision: [x] Option D1（mpn + brand 参数）   [ ] Option D2（品牌段路径/slug）   [ ] Option D4（业务键定位）   [ ] Option D3   [ ] 其他
+无 brand 参数且命中多个 Brand 时的站点行为： [x] 返回品牌候选列表（HTTP 码建议 200 特定 type 或 409，结合 OD-WPA-10 定） [ ] 其他：____
+旧 /models/{mpn} 链接兼容策略（重定向 / 候选页 / 404）：保留旧链接兼容要求（Owner 裁定“并保留旧链接兼容要求”；具体重定向/候选页形态由后续实施工单在满足旧链接兼容的前提下设计，本次未指定单一形态）
+Owner Signature / 明确指令引用：Owner 2026-12-26 会话裁定原文（A 节第 1 条）：“OD-WPA-05：接受 D1。详情定位采用 `mpn + brand` 参数；多 Brand 情形返回候选，并保留旧链接兼容要求。”
+Date: 2026-12-26
 ```
+
+> 记录方式：按 `WPA_DECISION_AND_BLOCKER_REGISTER.md` §1 规则 2，由执行方在 Owner 通过会话明确裁定后记录于新提交（父提交 `2abe413cd00d88f335bde74a5703d2597c3c0d1a` 不改写；WP-A packet 原固定基线 `2c59ddb` 亦不改写）；本记录为 Owner 会话指令引用，不是 Owner 手写签名。该裁定仅确定详情定位键与公开 URL 方向，不代表 `EC-DSB-05` 键关系已确认，也不授权真实 Provider 编码或路由修改；`CQ-05` 仍 `UNMET`（`O` 具备、缺 `E`）。
 
 ---
 
@@ -63,7 +65,7 @@ Date: ____________________
 
 - **决策编号**：`OD-WPA-06`
 - **关联 CQ**：CQ-06（`P0`）
-- **当前状态**：`PROPOSED_PENDING_OWNER_SIGNATURE`
+- **当前状态**：`OWNER_SIGNED`（2026-12-26，Option N1：采用 `EC-DSB-06` 规范、单一版本化实现、保留 `mpn_raw`；见下方签署块记录）
 - **前置外部确认**：`EC-DSB-06`（Ds Bit 发布 `MpnNormalizer` 正式规范文档、版本号 `MPN-NORM-v1` 或确认版本与测试向量）
 
 ### 差距与规则要求
@@ -83,11 +85,13 @@ Date: ____________________
 
 ```text
 Decision ID: OD-WPA-06
-Decision: [ ] Option N1（采用 EC-DSB-06 书面规范，统一实现并保留 mpn_raw）   [ ] Option N2   [ ] 其他
-非法/空 MPN 输入的处理边界（如不参与查询、返回 400）：______________________________________
-Owner Signature / 明确指令引用：____________________________
-Date: ____________________
+Decision: [x] Option N1（采用 EC-DSB-06 书面规范，统一实现并保留 mpn_raw）   [ ] Option N2   [ ] 其他
+非法/空 MPN 输入的处理边界（如不参与查询、返回 400）：本次裁定未单独指定，保留待 `EC-DSB-06` 书面规范与后续实施工单明确（不作为已决事项）
+Owner Signature / 明确指令引用：Owner 2026-12-26 会话裁定原文（A 节第 2 条）：“OD-WPA-06：接受 N1。采用 `EC-DSB-06` 规范，实行单一版本化实现，并保留 `mpn_raw`。”
+Date: 2026-12-26
 ```
+
+> 记录方式：按 `WPA_DECISION_AND_BLOCKER_REGISTER.md` §1 规则 2，由执行方在 Owner 通过会话明确裁定后记录于新提交（父提交 `2abe413cd00d88f335bde74a5703d2597c3c0d1a` 不改写）；本记录为 Owner 会话指令引用，不是 Owner 手写签名。`EC-DSB-06` 正式规范与测试向量尚未取得，`CQ-06` 仍 `UNMET`（`O` 具备、缺 `E`）。
 
 ---
 
@@ -95,7 +99,7 @@ Date: ____________________
 
 - **决策编号**：`OD-WPA-07`
 - **关联 CQ**：CQ-07（`P0`）
-- **当前状态**：`PROPOSED_PENDING_OWNER_SIGNATURE`
+- **当前状态**：`OWNER_SIGNED`（2026-12-26，接受情形 1～4 处理原则 + 无可靠上游权威排序依据时不自动选定主文档 + 同意后续修订 SYN-012 相关规划文档；见下方签署块记录）
 - **前置外部确认**：`EC-DSB-05`（上游对同一 `(mpn_norm, brand_norm)` 共享 `uid/pbk1` 的保证、跨表冲突行为）
 
 ### 直接冲突说明（Reviewer 重点复核项）
@@ -117,15 +121,19 @@ Date: ____________________
 ```text
 Decision ID: OD-WPA-07
 Decision（对上述情形 1～4 的规则确认）：
-情形 1（同业务键多 document_id）：[ ] 按建议优先级选主文档并保留其余文档关联   [ ] 固定取首条（上游须保证排序）   [ ] 其他：____
-情形 2（同 mpn_norm+brand_norm 不同业务键）：[ ] 整组 fail-closed 不公开并告警（详情/搜索均不公开）
-情形 3（同 MPN 不同 Brand）：[ ] 视为独立产品按 OD-WPA-05 定位
-情形 4（上游跨表冲突空体 500）：[ ] 按上游 5xx 故障 fail-closed（50301），不公开
+情形 1（同业务键多 document_id）：[x] 按建议优先级选主文档并保留其余文档关联   [ ] 固定取首条（上游须保证排序）   [ ] 其他：____
+  Owner 附加限制（2026-12-26）：无可靠上游权威排序依据时，不自动选定主文档（不采用 document_id 字典序作为自动选定主文档的兜底；保留多文档关联但暂不选定主文档，待上游补充权威排序规则或 Owner 明确接受展示风险后再决定）
+情形 2（同 mpn_norm+brand_norm 不同业务键）：[x] 整组 fail-closed 不公开并告警（详情/搜索均不公开）
+情形 3（同 MPN 不同 Brand）：[x] 视为独立产品按 OD-WPA-05 定位
+情形 4（上游跨表冲突空体 500）：[x] 按上游 5xx 故障 fail-closed（50301），不公开
 授权在后续获批实施工单中修订 ProductLocator 与 SYN-012 测试预期：
-  [ ] 批准上述修订方向   [ ] 暂不批准（保持剔除，但须接受正常产品可能 404 的后果）
-Owner Signature / 明确指令引用：____________________________
-Date: ____________________
+  [x] 批准上述修订方向   [ ] 暂不批准（保持剔除，但须接受正常产品可能 404 的后果）
+  （Owner 裁定原文：“同意后续按本决定修订 SYN-012 相关规划文档。此项不构成上游数据修改或实施授权。”）
+Owner Signature / 明确指令引用：Owner 2026-12-26 会话裁定原文（A 节第 3 条）：“OD-WPA-07：接受情形 1～4 的处理原则。无可靠上游权威排序依据时，不自动选定主文档；同意后续按本决定修订 SYN-012 相关规划文档。此项不构成上游数据修改或实施授权。”
+Date: 2026-12-26
 ```
+
+> 记录方式：按 `WPA_DECISION_AND_BLOCKER_REGISTER.md` §1 规则 2，由执行方在 Owner 通过会话明确裁定后记录于新提交（父提交 `2abe413cd00d88f335bde74a5703d2597c3c0d1a` 不改写）；本记录为 Owner 会话指令引用，不是 Owner 手写签名。该裁定仅确定多文档消歧规则方向与后续文档修订方向，不构成上游数据修改、真实 Provider 编码或实施授权；`EC-DSB-05` 未取得，`CQ-07` 仍 `UNMET`（`O` 具备、缺 `E`）。
 
 ---
 
@@ -133,7 +141,7 @@ Date: ____________________
 
 - **决策编号**：`OD-WPA-08`
 - **关联 CQ**：CQ-08（`P0`）、关联 CQ-17（分类参数种子）
-- **当前状态**：`PROPOSED_PENDING_OWNER_SIGNATURE`
+- **当前状态**：`OWNER_SIGNED`（2026-12-26，Option B1：首期纯询价制，不展示未经确认的价格和库存，不使用 Mock 或虚构数据补齐；见下方签署块记录）
 - **配套确认**：`EC-DSB-07`（上游可提供字段清单与 `technical`/`documents` schema）、`EC-PM-01`（参数/分类种子）、`EC-DSB-13`（分类治理）
 
 ### 逐字段来源现状与候选映射（完整字段级矩阵另见 `WPA_PRODUCT_DATA_AUTHORITY_MATRIX.md`）
@@ -160,12 +168,15 @@ Date: ____________________
 
 ```text
 Decision ID: OD-WPA-08
-商业模式选择：[ ] Option B1（统一询价制 inquiry_only，不展示价格，库存不伪造）   [ ] Option B2（接本地/ERP，注明来源系统与接口文档位置：______）   [ ] Option B3（要求 Ds Bit 扩展，以 EC-DSB-07 回复为准）
+商业模式选择：[x] Option B1（统一询价制 inquiry_only，不展示价格，库存不伪造）   [ ] Option B2（接本地/ERP，注明来源系统与接口文档位置：______）   [ ] Option B3（要求 Ds Bit 扩展，以 EC-DSB-07 回复为准）
 各展示字段真源确认方式：[ ] 批准采用《WPA_PRODUCT_DATA_AUTHORITY_MATRIX.md》§3 最终选定列（Owner 在该表选定后签字/指令确认）  [ ] 另附字段映射裁定文件：______
-synthetic 与 data_source 语义：[ ] 真实数据 synthetic 恒 false；data_source 明确标识真实来源（如 dsbit_product_read 或上游最终名），前端/JSON-LD 不显示“合成”标记
-Owner Signature / 明确指令引用：____________________________
-Date: ____________________
+  （本次裁定未逐项指定展示字段真源选定列，保留待 Owner 逐字段确认/以 `EC-DSB-07` 回复为依据回填；不得由 B1 推定为已选定）
+synthetic 与 data_source 语义：[x] 真实数据 synthetic 恒 false；data_source 明确标识真实来源（如 dsbit_product_read 或上游最终名），前端/JSON-LD 不显示“合成”标记（依据裁定“不使用 Mock 或虚构数据补齐”）
+Owner Signature / 明确指令引用：Owner 2026-12-26 会话裁定原文（A 节第 4 条）：“OD-WPA-08：接受 B1。首期采用纯询价制，不展示未经确认的价格和库存，不使用 Mock 或虚构数据补齐。”
+Date: 2026-12-26
 ```
+
+> 记录方式：按 `WPA_DECISION_AND_BLOCKER_REGISTER.md` §1 规则 2，由执行方在 Owner 通过会话明确裁定后记录于新提交（父提交 `2abe413cd00d88f335bde74a5703d2597c3c0d1a` 不改写）；本记录为 Owner 会话指令引用，不是 Owner 手写签名。`EC-DSB-07`/`EC-PM-01` 未取得、展示字段真源选定列未逐项确认，`CQ-08` 仍 `UNMET`（`O` 部分具备、缺 `E`）。
 
 ---
 
@@ -173,7 +184,7 @@ Date: ____________________
 
 - **决策编号**：`OD-WPA-09`
 - **关联 CQ**：CQ-10（`P0`）、关联 CQ-09（若采用单枚举模型时的准入规则）、CQ-18（Scope 最小权限）
-- **当前状态**：`PROPOSED_PENDING_OWNER_SIGNATURE`
+- **当前状态**：`OWNER_SIGNED`（2026-12-26，Option P1：三重门 + 纵深二次过滤；公开枚举仅 `CONFIRMED`；scope 按公开读取最小必要原则；见下方签署块记录）
 - **配套外部确认**：`EC-DSB-07`（发布状态枚举收敛、`release`/`gates` 定义）、`EC-DSB-10`（RS scope 全集）
 
 ### 背景
@@ -198,13 +209,15 @@ Date: ____________________
 
 ```text
 Decision ID: OD-WPA-09
-Decision: [ ] Option P1（白名单发布态 + 身份准入 + 非撤回三重门 + 站点纵深二次过滤）   [ ] Option P2   [ ] 其他
-唯一公开上游发布态取值（与 EC-DSB-07 对齐后填）：____________________
+Decision: [x] Option P1（白名单发布态 + 身份准入 + 非撤回三重门 + 站点纵深二次过滤）   [ ] Option P2   [ ] 其他
+唯一公开上游发布态取值（与 EC-DSB-07 对齐后填）：本次裁定未预填，待 `EC-DSB-07` 书面确认唯一权威发布字段与取值后对齐填写（不得臆造）
 若最终采用候选单枚举 IdentityState：允许公开的值
-  [ ] 仅 CONFIRMED（安全默认建议）   [ ] CONFIRMED + 其他（明确列出：______，须说明理由）
+  [x] 仅 CONFIRMED（安全默认建议）   [ ] CONFIRMED + 其他（明确列出：______，须说明理由）
 最小 Scope 授权原则确认：
-  [ ] 仅授公开读取必需 scope（不授 product.publish.read 等管理读 scope；精确字符串以 EC-DSB-10 为准并经 Owner/安全批准）
-synthetic 与展示规则：[ ] 真实模式 synthetic 恒 false；禁止为通过任何策略伪造 true；前端/JSON-LD 按真实数据输出
-Owner Signature / 明确指令引用：____________________________
-Date: ____________________
+  [x] 仅授公开读取必需 scope（不授 product.publish.read 等管理读 scope；精确字符串以 EC-DSB-10 为准并经 Owner/安全批准）
+synthetic 与展示规则：[x] 真实模式 synthetic 恒 false；禁止为通过任何策略伪造 true；前端/JSON-LD 按真实数据输出
+Owner Signature / 明确指令引用：Owner 2026-12-26 会话裁定原文（A 节第 5 条）：“OD-WPA-09：接受 P1。采用三重门及纵深二次过滤；公开枚举仅允许 `CONFIRMED`；scope 按公开读取的最小必要原则配置。”
+Date: 2026-12-26
 ```
+
+> 记录方式：按 `WPA_DECISION_AND_BLOCKER_REGISTER.md` §1 规则 2，由执行方在 Owner 通过会话明确裁定后记录于新提交（父提交 `2abe413cd00d88f335bde74a5703d2597c3c0d1a` 不改写）；本记录为 Owner 会话指令引用，不是 Owner 手写签名。`EC-DSB-07`/`EC-DSB-10`/`EC-OPS-04` 未取得，`CQ-09`/`CQ-10`/`CQ-18` 仍 `UNMET`（`O` 部分具备、缺 `E`）。

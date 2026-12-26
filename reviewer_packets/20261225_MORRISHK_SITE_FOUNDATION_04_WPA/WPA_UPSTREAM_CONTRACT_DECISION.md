@@ -7,7 +7,7 @@
 | 本文件主责决策项 | `OD-WPA-03`、`OD-WPA-04`、`OD-WPA-15`（完整签署块仅在本文件出现一次） |
 | 重点 CQ 覆盖 | **CQ-01、CQ-02、CQ-03、CQ-04、CQ-13**；**CQ-09 身份枚举模型对照主表在本文件**，其公开准入联动见 `OD-WPA-09`（`WPA_PRODUCT_IDENTITY_DECISIONS.md`）；**CQ-22 治理闭环见 `OD-WPA-15`** |
 | 契约纪律 | 严格区分 `CONTRACT_FROZEN`（v4）、`CANDIDATE_NOT_FROZEN`（Business API v1）、`A-code`（Ds Bit 分支代码现状）与已签署 Owner 决策。**本工单绝不将候选 v1 标记为已冻结契约。** |
-| 决策状态（2026-12-25 更新） | `OD-WPA-03` 已由 Owner 在会话中明确裁定为 **Option U2**（采用 Business API v1 作为目标上游合同体系；首版核心接口限定为 `GET /products/search`、`GET /products/{product_business_key}`；候选 v1 须先补齐 5 项并经 Ds Bit 正式书面确认冻结）；`OD-WPA-04` 已由 Owner 明确裁定为 **方案 B：首版整体下线分类维度**（6 项范围 + 风险接受 + CQ-17 处理），并由 Owner 同会话另一段明确指令“其余 OD-WPA-04 建议项仍按上一轮方案：MPN exact only、Brand 单选、下线 Package/Stock/Price、上游默认排序、不要求 facets、对外 limit 最大 50、不透明 cursor 安全透传。”逐项列名采纳其余七项搜索契约参数（逐项依据对照见 §3）。两项均按 `WPA_DECISION_AND_BLOCKER_REGISTER.md` §1 规则 2 在本新提交中记录为 `OWNER_SIGNED`；`OD-WPA-15` 仍为 `PROPOSED_PENDING_OWNER_SIGNATURE`。候选 v1 仍为 `CANDIDATE_NOT_FROZEN`，冻结前不得视为已生效接口。 |
+| 决策状态（2026-12-26 更新） | `OD-WPA-03` 已由 Owner 在会话中明确裁定为 **Option U2**（采用 Business API v1 作为目标上游合同体系；首版核心接口限定为 `GET /products/search`、`GET /products/{product_business_key}`；候选 v1 须先补齐 5 项并经 Ds Bit 正式书面确认冻结）；`OD-WPA-04` 已由 Owner 明确裁定为 **方案 B：首版整体下线分类维度**（6 项范围 + 风险接受 + CQ-17 处理），并由 Owner 同会话另一段明确指令“其余 OD-WPA-04 建议项仍按上一轮方案：MPN exact only、Brand 单选、下线 Package/Stock/Price、上游默认排序、不要求 facets、对外 limit 最大 50、不透明 cursor 安全透传。”逐项列名采纳其余七项搜索契约参数（逐项依据对照见 §3）。两项均按 `WPA_DECISION_AND_BLOCKER_REGISTER.md` §1 规则 2 在新提交中记录为 `OWNER_SIGNED`；`OD-WPA-15` 已由 Owner 于 2026-12-26 裁定为 **Option G3（混合）** 并记录为 `OWNER_SIGNED`（见 §6 签署块）。候选 v1 仍为 `CANDIDATE_NOT_FROZEN`，冻结前不得视为已生效接口。 |
 
 ---
 
@@ -177,7 +177,7 @@ Owner 在 2026-12-25 同一会话中明确指令：“其余 OD-WPA-04 建议项
 
 - **决策编号**：`OD-WPA-15`
 - **关联 CQ**：CQ-22（`P1` 治理门禁）、CQ-02（Phase 0 签署规则）
-- **当前状态**：`PROPOSED_PENDING_OWNER_SIGNATURE`
+- **当前状态**：`OWNER_SIGNED`（2026-12-26，Option G3 混合：已签署的安全决策按其有效范围作为治理依据；Phase 0 的 IQ-05、IQ-09、IQ-15 仍须补齐签署并通过 Reviewer 验收；见下方签署块记录）
 - **背景精确事实（双文件口径差异如实并列）**：
   - `14_phase0_authority_adjudication/DECISION_REGISTER.md` v1.3（`ACAB`）：§2 规则写明“在全部 7 行填写并签署前，Phase 0 未完成，契约不得冻结”；IQ-05/IQ-09/IQ-15 裁定栏空（`OPEN`）；§2.4 中 IQ-01/02/13/21“签署状态”为“待签署”、签署人/日期未指定、独立 Reviewer 验收 `PENDING`，并注明“在签署与验收完成前，上述已登记裁定仍不能作为契约冻结或生产实现的依据”。`IQ-21` 虽在 §2.4 写待签署，但又出现在 IQ-11/21 登记语境中，文件内部/跨文件表述存在差异。
   - `INTEGRATION_OPEN_QUESTIONS.md` v1.4（`ACAB`，2026-12-22）：IQ-01/02/13 历史 `DECIDED`；IQ-11（B）、IQ-21（A）`OWNER_DECIDED` + `REGISTERED`；IQ-12 仅 Q2a/Q2c 子项 `OWNER_DECIDED`+`REGISTERED`（其余 OPEN）；独立 Reviewer 验收均 `PENDING`。
@@ -195,9 +195,11 @@ Owner 在 2026-12-25 同一会话中明确指令：“其余 OD-WPA-04 建议项
 
 ```text
 Decision ID: OD-WPA-15
-Decision: [ ] Option G1   [ ] Option G2   [ ] Option G3   [ ] 其他
+Decision: [ ] Option G1   [ ] Option G2   [x] Option G3   [ ] 其他
 若选 G2/G3：请附或确认“实施依据决策文件效力顺序清单”（可另附文件并在此写文件名/哈希）：
-____________________________________________________________
-Owner Signature / 明确指令引用：____________________________
-Date: ____________________
+本次裁定明确：已签署的安全决策按其有效范围作为治理依据；Phase 0 的 IQ-05、IQ-09、IQ-15 仍须补齐签署并通过 Reviewer 验收（效力顺序清单文件与哈希未在本次裁定中另行指定，待后续按本裁定整理时提交）
+Owner Signature / 明确指令引用：Owner 2026-12-26 会话裁定原文（A 节第 11 条）：“OD-WPA-15：接受 G3 混合方案。已签署的安全决策按其有效范围作为治理依据；Phase 0 的 IQ-05、IQ-09、IQ-15 仍须补齐签署并通过 Reviewer 验收。”
+Date: 2026-12-26
 ```
+
+> 记录方式：按 `WPA_DECISION_AND_BLOCKER_REGISTER.md` §1 规则 2，由执行方在 Owner 通过会话明确裁定后记录于新提交（父提交 `2abe413cd00d88f335bde74a5703d2597c3c0d1a` 不改写）；本记录为 Owner 会话指令引用，不是 Owner 手写签名。该裁定仅确定治理路径，不代填任何 IQ 签署列或 Reviewer 验收列；IQ-05/09/15 仍 `OPEN`、`EC-DSB-02` 未取得，`CQ-22` 仍 `OPEN`（P1 治理门禁）、`CQ-02` 条件已触发仍 `UNMET`。

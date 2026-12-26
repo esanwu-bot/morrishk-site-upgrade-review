@@ -4,7 +4,7 @@
 |---|---|
 | 所属工单 | `WO-MORRISHK-SITE-FOUNDATION-04`（WP-A：真实 Ds Bit Provider 接入前置条件收敛工单） |
 | 工单状态流转背景 | WO-04 原文为 `PROPOSED_NOT_APPROVED`，Owner 于 2026-12-25 明确批准按默认安排执行（当时指示本地提交、暂不 push），并同指令确认 WO-03 本阶段交付 `OWNER_ACCEPTED`（固定提交 `c672dbe`）；随后 Owner 另行明确指示“直接push 送审”（完整时间线见下方 §0） |
-| 本包交付状态 | **`WP_A_PREPARATION_DELIVERED`**（WP-A 12 份文档 + 哈希清单已形成；原始快照 `075c17f8622d6dee384fa7fa775ea3487e289462` 经 Reviewer `CHANGES_REQUIRED` 后经 `922a8f1` → `5f1988e` → 固定交付提交 `6602de003ab739ef100e1eb20b6016478d859ab1` 修订，Reviewer 对 `6602de0` 结论 `PASS_WITH_DISCLOSURE`，Owner 于 2026-12-25 作出 `OWNER_ACCEPTED` 决策（材料交付验收）；本新提交在其上记录 Owner 对 `OD-WPA-01`（Option A + 接受 IQ-13 澄清）、`OD-WPA-02`（Mode R + 六项边界）、`OD-WPA-03`（Option U2）、`OD-WPA-04`（方案 B：首版整体下线分类维度）的裁定并重新生成 `SHA256SUMS.txt`，不改写 `6602de0` 及更早提交） |
+| 本包交付状态 | **`WP_A_PREPARATION_DELIVERED`**（WP-A 12 份文档 + 哈希清单已形成；原始快照 `075c17f8622d6dee384fa7fa775ea3487e289462` 经 Reviewer `CHANGES_REQUIRED` 后经 `922a8f1` → `5f1988e` → 固定交付提交 `6602de003ab739ef100e1eb20b6016478d859ab1` 修订，Reviewer 对 `6602de0` 结论 `PASS_WITH_DISCLOSURE`，Owner 于 2026-12-25 作出 `OWNER_ACCEPTED` 决策（材料交付验收）；其后新提交（`1630379`/`2c59ddb`）记录 `OD-WPA-01`～`04` 裁定；2026-12-26 新提交（父 `2abe413cd00d88f335bde74a5703d2597c3c0d1a`）继续记录 Owner 对 `OD-WPA-05`～`15` 的裁定并同步更新 `WPA_DECISION_AND_BLOCKER_REGISTER.md`、`WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md`、`WPA_RESOURCE_READINESS_MATRIX.md`、`WPA_EXTERNAL_CONFIRMATION_REGISTER.md` 与本文件及 `SHA256SUMS.txt`，不改写 `2c59ddb`/`6602de0` 等历史提交） |
 | 真实实施准入结论 | **`BLOCKED` / `NOT_READY_FOR_IMPLEMENTATION_APPROVAL`**——当前**不具备**提交“真实 Provider 编码实施与真实环境联调授权”的条件 |
 | 明确不代表（状态红线） | 不代表 `REAL_PROVIDER_IMPLEMENTATION_AUTHORIZED`、`REAL_AUTHENTICATION_CONFIGURED`、`REAL_SERVICE_CONNECTED`、`E2E_INTEGRATION_VERIFIED`、`PRODUCTION_RELEASE_APPROVED`；也不改变 `product.read = NOT_READY` 与 `WP-02 = NOT_AUTHORIZED` |
 
@@ -19,7 +19,8 @@
 | **时点 3**（2026-12-25，Reviewer 独立复核） | Reviewer 对固定提交 `075c17f` 给出 `CHANGES_REQUIRED` | 结论：`CHANGES_REQUIRED`（F-01 远端推送状态与文档不一致；F-02 P0 准入“三选一”规则逻辑漏洞；F-03 `client_secret_basic` 编码表述歧义）。同时确认：**真实实施准入 `BLOCKED` 结论成立、未失效**，Git 结构/CQ 覆盖/待签署待发送边界通过。 | Reviewer 明确要求：**保留 `075c17f` 原始快照、不要改写它**，在新提交中修订 F-01/F-02 并顺手修正 F-03，然后对新提交进行复核。 |
 | **时点 4**（2026-12-25，针对 `CHANGES_REQUIRED` 的修订提交） | 实施 Agent 针对 F-01/F-02/F-03 做范围受控修订并送复审 | 在 `075c17f` 之上追加新 commit（父提交链保留 `075c17f`），修改范围仅限本包目录内相关 `.md` 与重新生成的 `SHA256SUMS.txt`，不动任何应用源码或其他仓库基线；后续经 `922a8f1`、`5f1988e` 两轮复审修订，形成固定交付提交 `6602de003ab739ef100e1eb20b6016478d859ab1` | 修订**只解决材料修订项**，不签署任何 OD、不外发任何 EC、不连接外部、不碰凭证；真实实施准入继续保持 **`BLOCKED`**。 |
 | **时点 5**（2026-12-25，Reviewer 复审通过与 Owner 验收固定提交 `6602de0`） | Reviewer 对固定交付提交 `6602de003ab739ef100e1eb20b6016478d859ab1` 复审结论 `PASS_WITH_DISCLOSURE`（F-01/F-02/F-03 均通过；披露项：Git 提交为 `unsigned`、哈希复算边界，非阻断） | Reviewer 建议 Owner 对 `6602de0` 作 `OWNER_ACCEPTED` 决策；状态仍为 `WP_A_PREPARATION_DELIVERED`、真实实施准入 `BLOCKED`、`product.read = NOT_READY`、`WP-02 = NOT_AUTHORIZED` | Owner 明确指令：“对固定提交 6602de0 作出 WP-A 材料交付的 OWNER_ACCEPTED 决策”。验收边界：不签署 OD、不外发 EC、不授权真实 Provider 实施、不改变 `product.read`/`WP-02` 状态 |
-| **时点 6**（2026-12-25，Owner 裁定 `OD-WPA-01`/`OD-WPA-02`/`OD-WPA-03`，本新提交记录） | Owner 先对 `OD-WPA-01` 回复“A”（Option A）并回复“接受”IQ-13 澄清文本；审阅 `OD-WPA-02` 后回复“确认”（Mode R + 六项边界）；审阅 `OD-WPA-03` 后回复“确认”（Option U2 + 5 项冻结前补齐要求）；审阅 `OD-WPA-04` 后回复“Owner 已明确选择方案 B”“OD-WPA-04 的分类维度决策确定为：首版整体下线分类维度”并给出 6 项范围与风险接受（其余七项由 Owner 同会话明确指令“其余 OD-WPA-04 建议项仍按上一轮方案：MPN exact only、Brand 单选、下线 Package/Stock/Price、上游默认排序、不要求 facets、对外 limit 最大 50、不透明 cursor 安全透传。”逐项列名采纳）。执行方按 `WPA_DECISION_AND_BLOCKER_REGISTER.md` §1 规则 2 在本新提交中把四项记录为 `OWNER_SIGNED`，同步准入矩阵（`CQ-21` 记 `CLOSED_MET`/`MET_O_ONLY`；`CQ-17` 记 `MOVED_OUT_OF_P0_BY_SCOPE`，P0 分母 16→15，现 P0 满足 1/15，待 Reviewer 核验）与资源矩阵 | 四项裁定仍**不等于**真实 Provider 实施授权；`OD-WPA-02` 仅确定架构方向、`OD-WPA-03` 仅选定契约体系与首版核心端点且候选 v1 仍 `CANDIDATE_NOT_FROZEN`、`OD-WPA-04` 仅确定首版功能范围并下线分类维度；上游搜索能力、撤回 SLA 等仍待 `OD-WPA-12` 与 `EC-*` 闭合；其余 11 项 OD 仍待签，21 份 EC 仍 `PREPARED_NOT_SENT` |
+| **时点 6**（2026-12-25，Owner 裁定 `OD-WPA-01`～`OD-WPA-04`，记录于 `1630379`/`2c59ddb`） | Owner 裁定 `OD-WPA-01`～`OD-WPA-04` 四项规划方向；执行方按登记册 §1 规则 2 记录为 `OWNER_SIGNED` 并同步准入矩阵与资源矩阵 | Owner 先对 `OD-WPA-01` 回复“A”（Option A）并回复“接受”IQ-13 澄清文本；审阅 `OD-WPA-02` 后回复“确认”（Mode R + 六项边界）；审阅 `OD-WPA-03` 后回复“确认”（Option U2 + 5 项冻结前补齐要求）；审阅 `OD-WPA-04` 后回复“Owner 已明确选择方案 B”“OD-WPA-04 的分类维度决策确定为：首版整体下线分类维度”并给出 6 项范围与风险接受（其余七项由 Owner 同会话明确指令“其余 OD-WPA-04 建议项仍按上一轮方案：MPN exact only、Brand 单选、下线 Package/Stock/Price、上游默认排序、不要求 facets、对外 limit 最大 50、不透明 cursor 安全透传。”逐项列名采纳）。签署块见 `WPA_TARGET_SYSTEM_DECISION.md` §3/§4、`WPA_UPSTREAM_CONTRACT_DECISION.md` §2/§3；准入同步结果：`CQ-21` `CLOSED_MET`（`MET_O_ONLY`）、`CQ-17` `MOVED_OUT_OF_P0_BY_SCOPE`（P0 分母 16→15，P0 满足 1/15） | 四项裁定仍**不等于**真实 Provider 实施授权；`OD-WPA-02` 仅确定架构方向、`OD-WPA-03` 仅选定契约体系与首版核心端点且候选 v1 仍 `CANDIDATE_NOT_FROZEN`、`OD-WPA-04` 仅确定首版功能范围并下线分类维度；上游搜索能力、撤回 SLA 等仍须外部确认与准入闭合。时点 6 当时其余 11 项 OD 待签（其后已于 2026-12-26 裁定并记录，见时点 7），21 份 EC 当时及当前均 `PREPARED_NOT_SENT` |
+| **时点 7**（2026-12-26，Owner 裁定 `OD-WPA-05`～`OD-WPA-15` 与 EC 外发安排，本次新提交记录） | Owner 出具正式裁定《Owner 对 WP-A 决策建议及 EC 外发安排的裁定》（A：11 项 OD 逐项接受/原则接受；B：EC 外发安排 7 条；C：后续工作 5 条） | `OD-WPA-05` D1、`06` N1、`07` 情形 1～4（无权威排序不自动选定主文档，仅同意后续修订 SYN-012 相关规划文档，不构成上游数据修改或实施授权）、`08` B1、`09` P1、`10` E1、`11` 原则接受依赖故障方向（参数作设计约束，验证后冻结）、`12` S-B 方向（≤30s 暂作目标值，先核验 `EC-DSB-12` 再冻结正式 SLA）、`13` L1（仅本地环境规划）、`14` 凭证轮换与回滚原则（回滚不得使用 Mock）、`15` G3 混合；B 节确定第一批准备范围 11 份、条件外发与裁剪报批规则，全部 21 份 `EC` 仍 `PREPARED_NOT_SENT` | 执行方按登记册 §1 规则 2 在**新提交**中逐字引用 Owner 裁定原文记录 `OWNER_SIGNED`（非手写签名）；P0 满足仍为 **1/15**、准入仍 `BLOCKED`。Owner 明确：以上裁定不等于实施、部署、真实环境操作、凭证配置或生产发布授权；`G-07` 仍按 WP-A 自身准入规则执行不豁免；阶段 B～F 实施授权、`EC` 实际发送授权、真实环境操作及部署授权均不自动产生 |
 
 > **关于 Git 提交签名（回应 Reviewer 披露的 `unsigned` 元数据）**：`075c17f` 及本仓库历史提交在 GitHub 上显示为 `unsigned`（未使用 GPG/SSH commit signing）属客观事实。WO-04 与仓库现行规则未强制要求 GPG 签名；本包核验的是 Git 对象内容寻址哈希（commit/tree/blob SHA-1）、父提交链、远端 ref 一致性及文件 `SHA256SUMS.txt`，**任何文档与汇报均不声称这些提交已通过数字签名验证**。
 
@@ -27,7 +28,7 @@
 
 ## 1. 一句话总结
 
-WP-A 已把 WO-03 的 22 个 CQ 全部转化为 **15 份带选项对照与签署栏的 Owner 决策简报** 和 **21 份可直接转发的责任方书面确认函**（附逐字段映射模板、API 能力三层对照、错误/挑战头精确表、缓存与撤回技术要求及严格准入矩阵）；截至本提交，**Owner 已明确裁定 4/15 项（`OD-WPA-01` = Option A + 接受 IQ-13 澄清；`OD-WPA-02` = Mode R + 六项边界；`OD-WPA-03` = Option U2；`OD-WPA-04` = 方案 B 首版整体下线分类维度）**，其余 11/15 项仍待签、外部确认函尚未外发与回复（0/21）；按 WP-A6“不得将暂时没有资料标记为已解决”的铁律，计入 P0 门禁的 **15 项**（`CQ-17` 已按 `OD-WPA-04` 的 X 裁剪移出 P0 分母，原分母 16→15）当前满足数为 **1/15**（仅 `CQ-21` 以 `O_ONLY` 闭合为 `MET_O_ONLY`，待 Reviewer 核验；`CQ-17` 记 `MOVED_OUT_OF_P0_BY_SCOPE`，不计入 `MET` 分子），目标系统方向已确定但上游契约冻结、Scope/域名等核心前置条件仍未确定，故**当前真实实施准入结论仍为 `BLOCKED`**。
+WP-A 已把 WO-03 的 22 个 CQ 全部转化为 **15 份带选项对照与签署栏的 Owner 决策简报** 和 **21 份可直接转发的责任方书面确认函**（附逐字段映射模板、API 能力三层对照、错误/挑战头精确表、缓存与撤回技术要求及严格准入矩阵）；截至本提交，**Owner 已明确裁定全部 15/15 项**（`OD-WPA-01`～`04` 于 2026-12-25；`OD-WPA-05`～`15` 于 2026-12-26，选项依次为 D1/N1/情形 1～4/B1/P1/E1/原则接受依赖故障方向/S-B 方向/L1/凭证轮换与回滚原则/G3 混合，见 §6.6），但外部确认函尚未外发与回复（0/21，`PREPARED_NOT_SENT`），且多数 `O` 子项虽已具备但对应 CQ 仍需外部 `E`（`CloseRule` 合取）；按 WP-A6“不得将暂时没有资料标记为已解决”的铁律，计入 P0 门禁的 **15 项**（`CQ-17` 已按 `OD-WPA-04` 的 X 裁剪移出 P0 分母，原分母 16→15）当前满足数为 **1/15**（仅 `CQ-21` 以 `O_ONLY` 闭合为 `MET_O_ONLY`，待 Reviewer 核验；`CQ-17` 记 `MOVED_OUT_OF_P0_BY_SCOPE`，不计入 `MET` 分子），目标系统方向已确定但上游契约冻结、Scope/域名等核心前置条件仍未确定，故**当前真实实施准入结论仍为 `BLOCKED`**。
 
 ---
 
@@ -62,17 +63,28 @@ WO-04 §8 规定 WP-A 完成后 Reviewer 给出四档之一：
 | 2 | **`OD-WPA-02`**（数据获取模式） | **已签（2026-12-25，Mode R）**：实时拉取 + 短期缓存，六项边界（无 DB、不接旧站 MySQL、仅保留上游可支撑功能、fail-closed 不回退 Mock、TTL/撤回 SLA 由 `OD-WPA-12`+`EC-DSB-12` 定、不授权数据库/同步/编码/部署）。仍须与 `OD-WPA-03`/`OD-WPA-04` 联动确认上游实时查询能力 |
 | 3 | **`OD-WPA-03`**（上游契约选型） | **已签（2026-12-25，Option U2）**：采用 Business API v1 作为目标上游合同体系；首版核心接口限定为 `GET /products/search`、`GET /products/{product_business_key}`；分类接口留给 `OD-WPA-04` 决定；候选 v1 须先补齐 `product_business_key` 映射与唯一性、列表摘要字段及详情 Schema、身份状态模型、搜索分页与游标语义、与既有 Keycloak/JWT/Scope 决策一致的认证合同，并经 Ds Bit 正式书面确认冻结；冻结前不得视为已生效接口。与 `OD-WPA-01/02` 自洽（Mode R 无 DB） |
 | 4 | **`OD-WPA-04`**（搜索/分类取舍） | **已签（2026-12-25，方案 B：首版整体下线分类维度）**：首页隐藏分类导航/入口/展示区；搜索页隐藏 Category 筛选、不调用 taxonomy/category 接口；列表页不展示分类筛选项或分面；详情页不展示分类字段及分类导航；首版不维护 slug↔(taxonomy_id, category_id) 映射、不纳入分类接口；替代查询为 MPN exact 搜索 + 单选 Brand；风险接受：首版接受分类导航和分类检索缺失造成的产品发现能力下降及相应 SEO/UX 影响，分类能力保留为后续阶段事项，不以隐藏前端控件掩盖未实现接口能力。其余项：MPN exact only、Brand 单选、下线 Package/Stock/Price 筛选与排序、上游默认排序、不要求 facets、对外 limit 最大 50、不透明 cursor 安全透传。`CQ-17` 记 `MOVED_OUT_OF_P0_BY_SCOPE`（P0 分母 16→15，转 P1 后续待办，不计入 `MET`） |
-| 5 | **`OD-WPA-05` + `OD-WPA-06` + `OD-WPA-07`**（身份/MPN/多文档） | 三项共同决定详情 URL 和映射规则；`OD-WPA-07` 同时是对“后续实施工单修改 SYN-012/`ProductLocator` 已验收预期”的预先授权方向 |
-| 6 | **`OD-WPA-08` + `OD-WPA-09`**（商业模式/发布闸门） | 若价格库存无来源，推荐确认 B1 询价制（`inquiry_only`）+ 不输出 `price` + 绝不伪造库存数字；`OD-WPA-09` 确认三重门与最小 scope |
-| 7 | **`OD-WPA-10` + `OD-WPA-12`**（对外错误映射 / 撤回 SLA） | `OD-WPA-12` 的 SLA 数值最好先参考 `EC-DSB-12` 外部回复——若希望尽快签，可先签“目标窗口倾向”并在外部 SLA 回复后做一次一致性复核；注意 `WPA_DECISION_AND_BLOCKER_REGISTER.md` §5 第 6 条约束 |
-| 8 | `OD-WPA-13`（本地偏差）/ `OD-WPA-15`（IQ 治理效力） | 本地偏差决定本机三方 `iss` 逐字配置；`OD-WPA-15` 决定 IQ-01/02/13/21 等“待签署/Reviewer PENDING”的处理口径 |
-| 9 | `OD-WPA-11`（重试/熔断参数）/ `OD-WPA-14`（凭证与回滚红线原则） | 参数类与安全原则类，建议在 WP-C 编码工单起草前全部签署完毕 |
+| 5 | **`OD-WPA-05` + `OD-WPA-06` + `OD-WPA-07`**（身份/MPN/多文档） | **已签（2026-12-26）**：`05` D1（`mpn + brand` 参数、多 Brand 返回候选、保留旧链接兼容要求）；`06` N1（采用 `EC-DSB-06` 规范、单一版本化实现、保留 `mpn_raw`）；`07` 情形 1～4 处理原则（无可靠上游权威排序依据时不自动选定主文档；同意后续按本决定修订 SYN-012 相关规划文档，不构成上游数据修改或实施授权）。仍缺 `EC-DSB-05`/`06` 外部确认 |
+| 6 | **`OD-WPA-08` + `OD-WPA-09`**（商业模式/发布闸门） | **已签（2026-12-26）**：`08` B1（首期纯询价制，不展示未经确认的价格和库存，不使用 Mock 或虚构数据补齐；展示字段真源选定列未逐项指定）；`09` P1（三重门及纵深二次过滤，公开枚举仅 `CONFIRMED`，scope 按公开读取最小必要原则）。仍缺 `EC-DSB-07`/`10` 等 `E` |
+| 7 | **`OD-WPA-10` + `OD-WPA-12`**（对外错误映射 / 撤回 SLA） | **已签（2026-12-26）**：`10` E1（按建议状态码映射方向处理，确保不泄露不必要的内部资源信息）；`12` S-B 方向（≤30s 暂作目标值，先取得并核验 `EC-DSB-12` 相关事实再冻结正式 SLA，验证不足时重新提交 Owner 裁定）。正式 SLA 未冻结，`CQ-15` 仍 `UNMET` |
+| 8 | `OD-WPA-13`（本地偏差）/ `OD-WPA-15`（IQ 治理效力） | **已签（2026-12-26）**：`13` L1（本地地址/TTL 自适应/文档纠正/三方逐字一致按建议处理；仅确定本地环境规划，不代表已完成服务配置或部署）；`15` G3 混合（已签署的安全决策按其有效范围作为治理依据；Phase 0 IQ-05/09/15 仍须补齐签署并通过 Reviewer 验收） |
+| 9 | `OD-WPA-11`（重试/熔断参数）/ `OD-WPA-14`（凭证与回滚红线原则） | **已签（2026-12-26）**：`11` 原则接受依赖故障处理方向（5000ms 预算、最多一次重试及熔断参数先作设计约束，须结合端到端耗时与故障放大风险验证后冻结；过渡兼容不得成为长期不明确契约）；`14` 接受凭证轮换与回滚原则（具体步骤/恢复能力/非生产限制在环境设计中明确并验证；回滚不得使用 Mock） |
 
 > 如果 Owner 对某项**暂时不想拍板但希望 WP-A 在特定范围内继续推进**，唯一合规方式是在该 OD 签署块中明确写出“本阶段暂不纳入 X 功能/端点 + 替代方案 + 风险接受”，由本包在下一增量提交中核验是否符合 `WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` §5 的可裁剪边界。
 
-### 3.2 第二批：批准/执行外发外部确认函（21 项可合并成 3 封按责任方打包的函件发送）
+### 3.2 第二批：批准/执行外发外部确认函（Owner 已确定 2026-12-26 外发准备与审批安排；原“3 组打包”建议已取代，仅作历史依据保留）
 
-为了减轻 Owner 转发负担，21 份 `EC-*` 确认函可按责任方打包成 3 组外发（文本已按独立编号分隔，直接复制即可）：
+> **现行规则（Owner 2026-12-26 裁定 B 节，逐字口径）**：
+> 1. 纳入**第一批外发准备与逐份审批范围**：`EC-DSB-01`、`02`、`03`、`05`、`06`、`07`、`08`、`10`、`12`、`EC-OPS-04`、`EC-DSB-14`。
+> 2. `EC-DSB-02` 仍为**条件 P0**，仅在其触发条件成立时申请外发，不视为无条件必发（注：因 `OD-WPA-03` 已选 U2 依赖候选 v1，按表 A `CQ-02` `CloseRule` 条件已触发；但“触发条件成立”只意味着可以逐份核验后申请，仍须 Owner 对确切版本批准）。
+> 3. 上述函件须**逐份核对最终版本、具名接收方、披露范围及脱敏内容，并提供对应 SHA-256**。**未核验最终版本前，不得发送。**
+> 4. `EC-DSB-04` **逐项申请、单独审批**。
+> 5. `EC-OPS-01`、`EC-OPS-05` **当前不批准原始版本外发**：须先生成独立裁剪版本，明确具名接收方、披露范围和脱敏内容，计算最终版本 SHA-256，再将确切版本提交 Owner 审批；未经该项审批不得发送。
+> 6. `EC-OPS-05` 是否需要外发，先根据**最终环境拓扑**判断；如不触发 Q10c、公网或共享拓扑条件，不要求为满足形式而外发。
+> 7. `EC-DSB-09`、`11`、`13`、`EC-OPS-02`、`03`、`EC-PM-01`、`02` **暂不外发**。
+>
+> **本节（B 节）仅确定外发准备及审批安排，不构成对尚未逐份核验的函件版本的发送授权。** 逐份准备与核验记录（含各函 SHA-256 与裁剪版函件）见 `reviewer_packets/20261226_WPA_EC_DISPATCH_PREPARATION.md`。
+
+**历史原建议（已被上述 Owner 裁定取代，仅保留原始依据与版本记录，不再作为发送方案）**：原先为减轻转发负担曾建议将 21 份 `EC-*` 合并为 3 组按责任方打包外发。该打包方案与 Owner 现行逐份审批、`EC-OPS-01/05` 独立裁剪、7 份暂不外发的安排不一致，**不得按下列 3 组打包直接外发**：
 
 | 打包组 | 包含 EC 编号（共 21 项） | 收件责任方 | 建议希望回复时限（由 Owner 填写） |
 |---|---|---|---|
@@ -80,7 +92,7 @@ WO-04 §8 规定 WP-A 完成后 Reviewer 给出四档之一：
 | **Group Ops/Sec** | `EC-OPS-01`～`EC-OPS-05`（5 项；`EC-OPS-05` 内含 IQ-10/IQ-22 RQ-01～09 逐条答复要求） | 运维 + 安全（如兼任须注明补偿披露） | 建议 ____ 个工作日 |
 | **Group PM/Biz** | `EC-PM-01`～`EC-PM-02`（2 项：PM 种子与 IQ-04/05、IQ-20 裁定） | PM / 客户业务负责人 | 建议 ____ 个工作日 |
 
-**外发纪律提醒**：本 Agent **未发送任何一组**，状态均为 `PREPARED_NOT_SENT`。若 Owner 后续指示本 Agent 外发，请明确给出发送渠道/对象与授权措辞；在当前工具与合规边界下，最稳妥的方式是由 **Owner 直接通过自己的正式工作沟通渠道转发** 并将回复归档到审核仓库指定目录（不含 Secret）。
+**外发纪律提醒**：本 Agent **未发送任何一份**，全部 21 份状态均为 `PREPARED_NOT_SENT`（外发 0、回复 0）；在 Owner 对逐份核验后的确切版本明确批准发送前，一律不得外发（包括第一批范围内的函件）。若 Owner 后续指示本 Agent 外发，请明确给出发送渠道/对象与授权措辞；在当前工具与合规边界下，最稳妥的方式是由 **Owner 直接通过自己的正式工作沟通渠道转发** 并将回复归档到审核仓库指定目录（不含 Secret）。
 
 ---
 
@@ -91,7 +103,7 @@ WO-04 §8 规定 WP-A 完成后 Reviewer 给出四档之一：
 | 1. 目标系统仍无法确定 | **已闭合（2026-12-25 回填）**：Owner 已裁定 `OD-WPA-01` = Option A（过渡 BFF + 接受 IQ-13 澄清）与 `OD-WPA-02` = Mode R，`CQ-21` 记 `CLOSED_MET`（`MET_O_ONLY`，待 Reviewer 核验）；但在固定提交 `6602de0` 形成时点确未确定，且上游接口范围（`OD-WPA-03` 已选 Option U2，但候选 v1 未冻结）仍未闭合 | 原始执行阶段停止对宿主做确定性选定，产出 `OD-WPA-01`/`02` 并列 A/B/C 与 Mode R/S/H 选项；本新提交据 Owner 裁定回填 CQ-21 为 `CLOSED_MET`；真实实施准入仍 `BLOCKED` |
 | 2. 上游契约选择存在互相冲突的有效决策 | **部分闭合（2026-12-25）**：Owner 已选 `OD-WPA-03` = Option U2（Business API v1 目标契约体系），但候选 v1 仍 `CANDIDATE_NOT_FROZEN`、IQ-05/09/15 仍 `OPEN`、Phase 0 未完成，尚不能作为已生效契约；IQ-01 已登记方向与 `fd25ab5` 剔除多 `document_id` 代码冲突（IQ-01 签署状态有 CQ-22 披露）仍待 `OD-WPA-07` | 严格区分 `CONTRACT_FROZEN` / `CANDIDATE_NOT_FROZEN` / `A-code`；未把候选提升为冻结，未擅自宣布 IQ-13 或 `fd25ab5` 失效；`OD-WPA-03` 签署块已写明“正式书面确认并冻结前，候选 v1 不得视为已生效接口，也不得据此宣称上游已具备实现能力” |
 | 3. Ds Bit 无法确认必要接口能力 | **触发预防性停止（确认未获得）**：本阶段工单禁止连接外部、且未外发确认函，因此 Ds Bit 对搜索/字段/撤回/Scope 的必要能力**尚未给出书面确认**（代码侧也只实现单文档接口） | 不假定 Ds Bit 提供未确认接口/字段/能力；在 `WPA_API_CAPABILITY_MATRIX.md` 把候选能力与代码实现分开标；出具 `EC-DSB-01/07/10/12` 等书面确认函待外发，未确认项一律判 P0 `UNMET` |
-| 4. 产品身份规则存在无法消解的歧义 | **遇到潜在歧义，已给出待裁定消解规则**：同 MPN 多 Brand 在裸 `/models/{mpn}` 下原理性歧义；多文档 `document_id` 冲突 | 提供 `OD-WPA-05`/`07` 可选消解规则与 `EC-DSB-05` 键关系确认请求；在 Owner 与 Ds Bit 书面确认前**不宣称歧义已消解**，准入矩阵保持 `UNMET` |
+| 4. 产品身份规则存在无法消解的歧义 | **遇到潜在歧义，已给出待裁定消解规则**：同 MPN 多 Brand 在裸 `/models/{mpn}` 下原理性歧义；多文档 `document_id` 冲突 | 提供 `OD-WPA-05`/`07` 消解规则并已由 Owner 于 2026-12-26 签署（D1 / 情形 1～4 + 无权威排序不自动选定主文档）；`EC-DSB-05` 键关系外部确认仍未取得，在 Ds Bit 书面确认前**不宣称歧义已消解**，准入矩阵保持 `UNMET` |
 | 5. 认证参数与既有决策发生实质冲突 | **发现文档/候选层面冲突，均已按已签署决策处理**：候选 §8 opaque/900s/skew 60s、B-2 `270+30` skew 30s 表述、本地 TTL 270s/Issuer 8081、scope 命名不一致 | 一律以已签署 Q3a/Q2a/Q2c/Q10d/Q4 为认证基线（Q10c 注明前置未满足）；明确旧候选描述已被取代；本地偏差仅通过 `OD-WPA-13` 提请 Owner 裁定，未擅自更改既有决策 |
 | 6. 发现需要真实连接或凭证才能完成确认 | **部分验证类事项确实需要，但纸面收敛不需要**：真实 RS 部署可达、Keycloak 与 RS 真实 JWT 联验、Secret 轮换实测均须连接和凭证 | 本工单**零连接、零凭证**；把这些明确划入后续 WP-B / WP-D2 的执行阶段门禁（见 §5 路线），不在 WP-A 伪造验证结果，也不因此豁免 WP-A 纸面 P0 的书面确认要求 |
 | 7. 需要修改已验收实施代码才能推进 | **未来实施时确需修改 `fd25ab5` 已验收代码**：`ProductLocator` 多 `document_id` 剔除、游标 `/^synth:\d+$/` 限制、详情单 MPN 参数、`SyntheticPublicationPolicy`、缓存 key 无命名空间与 `invalidateDocument` 未接线 | 本工单**零代码修改**；把所有需改代码的点写成 `OD-WPA-05/07/09/10/12` 的决策项与缓存/安全要求文档，明确后续须在新分支实施工单中改并重新测试验收 |
@@ -104,7 +116,7 @@ WO-04 §8 规定 WP-A 完成后 Reviewer 给出四档之一：
 延续 WO-03 已确立并获 Reviewer 认可的工作包框架（WP-B → WP-C → WP-D1/D2 → WP-E → WP-F），并根据 WP-A 的实际产出补充精确入口条件：
 
 ```text
-[当前：WP-A 材料已交付验收；OD 4/15 已签（OD-WPA-01 Option A + OD-WPA-02 Mode R + OD-WPA-03 Option U2 + OD-WPA-04 方案 B），CQ-21 MET_O_ONLY、CQ-17 MOVED_OUT_OF_P0_BY_SCOPE（P0 分母 15，满足 1/15）；其余 P0 未签/外部未确认 → 准入 BLOCKED]
+[当前：WP-A 材料已交付验收；OD 15/15 已签（OD-WPA-01～04 于 2026-12-25，OD-WPA-05～15 于 2026-12-26），但 EC 0/21 外发、0 回复，CQ-21 MET_O_ONLY、CQ-17 MOVED_OUT_OF_P0_BY_SCOPE（P0 分母 15，满足 1/15）；其余 P0 缺 E → 准入 BLOCKED]
         │
         ▼
 [解锁动作（本轮 WP-A 范围内或补充修订提交）：Owner 签署 OD + 外部书面回复 EC]
@@ -233,4 +245,18 @@ WO-04 §8 规定 WP-A 完成后 Reviewer 给出四档之一：
 | `CQ-21` 状态回填 | `OD-WPA-01` 与 `OD-WPA-02` 自洽且 IQ-13 澄清已接受，满足 `O_ONLY` `CloseRule` | `WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` 表 B 记 `MET`（`MET_O_ONLY`），P0 满足 `0/16` → `1/16`（随后因 `CQ-17` 移出，分母 16→15，现为 `1/15`）；`WPA_DECISION_AND_BLOCKER_REGISTER.md` §4 记 `CLOSED_MET`；`WPA_RESOURCE_READINESS_MATRIX.md` `WPR-03`/`WPR-04` 记 `AVAILABLE`（统计 `AVAILABLE` 12→14、`MISSING` 21→19）；均待 Reviewer 核验 |
 | `CQ-17` 状态回填（X 裁剪移出 P0） | `OD-WPA-04` 方案 B 满足 CQ-17 的 `X` 三要素（下线清单 + 替代方案 + 风险接受）与 `BL-04` 底线 | `WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` 表 A 门禁级别改 `P1`（原 `P0`）、表 B 记 `MOVED_OUT_OF_P0_BY_SCOPE`、P0 分母 `16` → **`15`**（原分母与裁剪依据透明披露），P1 增列 CQ-17；`WPA_DECISION_AND_BLOCKER_REGISTER.md` §4 同步；均待 Reviewer 核验 |
 | `OD-WPA-04` 签署引用补正（回应 Reviewer 2026-12-26 初审） | Reviewer 指出回执仅以“方案 B”概括，未逐项引用七项搜索契约参数的 Owner 指令；核对原始会话指令，确有逐项列名句：“其余 OD-WPA-04 建议项仍按上一轮方案：MPN exact only、Brand 单选、下线 Package/Stock/Price、上游默认排序、不要求 facets、对外 limit 最大 50、不透明 cursor 安全透传。” | 在 `1630379` 之上以新提交补正（不改写 `1630379`/`6602de0`）：`WPA_UPSTREAM_CONTRACT_DECISION.md` §3 签署块改两段指令原文引用并新增七项依据对照表；登记册/准入矩阵/资源矩阵同步；新增 `REVIEW_REQUEST.md` 并纳入 `SHA256SUMS.txt` |
-| 未改变事项 | `OD-WPA-05`～`15` 仍待签（11 项）；21 份 `EC-*` 仍 `PREPARED_NOT_SENT`；`CQ-01` 仅达 `PARTIAL`（缺 `EC-DSB-01`/`EC-DSB-02` 外部确认与候选冻结），`CQ-13` 仅达 `PARTIAL`（缺 `EC-DSB-01`），`CQ-02` 条件已触发仍 `UNMET`；真实实施准入仍 `BLOCKED` / `NOT_READY_FOR_IMPLEMENTATION_APPROVAL`；`REAL_PROVIDER_IMPLEMENTATION_AUTHORIZED` 未授予；`product.read = NOT_READY`、`WP-02 = NOT_AUTHORIZED` | 不授权数据库接入/迁移/同步任务、真实 Provider 编码、部署或生产连接 |
+| 未改变事项（2026-12-25 时点记录；11 项 OD 已于 2026-12-26 签署，现状见 §6.6） | `OD-WPA-05`～`15` 仍待签（11 项，2026-12-25 时点状态）；21 份 `EC-*` 仍 `PREPARED_NOT_SENT`；`CQ-01` 仅达 `PARTIAL`（缺 `EC-DSB-01`/`EC-DSB-02` 外部确认与候选冻结），`CQ-13` 仅达 `PARTIAL`（缺 `EC-DSB-01`），`CQ-02` 条件已触发仍 `UNMET`；真实实施准入仍 `BLOCKED` / `NOT_READY_FOR_IMPLEMENTATION_APPROVAL`；`REAL_PROVIDER_IMPLEMENTATION_AUTHORIZED` 未授予；`product.read = NOT_READY`、`WP-02 = NOT_AUTHORIZED` | 不授权数据库接入/迁移/同步任务、真实 Provider 编码、部署或生产连接 |
+
+### 6.6 2026-12-26 Owner 裁定 `OD-WPA-05`～`15` 与 EC 外发安排的回填记录（本次新提交，不改写历史提交）
+
+| 事项 | Owner 裁定要点（原文逐字见各签署块） | 本次回填处置 |
+|---|---|---|
+| `OD-WPA-05`～`09`（5 项） | D1 / N1 / 情形 1～4（含无权威排序不自动选定主文档）/ B1 / P1 | `WPA_PRODUCT_IDENTITY_DECISIONS.md` §2～§6 签署块勾选并引用 Owner 原文，状态改 `OWNER_SIGNED`（2026-12-26） |
+| `OD-WPA-10`、`11`、`13`、`14`（4 项） | E1 / 原则接受依赖故障方向（参数作设计约束）/ L1（仅本地规划）/ 凭证轮换与回滚原则（回滚不用 Mock） | `WPA_SECURITY_AND_ERROR_CONTRACT.md` §4/§5/§7/§8 签署块同步记录为 `OWNER_SIGNED`（2026-12-26）；未明确指定子项如实保留未勾选 |
+| `OD-WPA-12` | S-B 方向（≤30s 暂作目标值，先核验 `EC-DSB-12` 再冻结正式 SLA） | `WPA_CACHE_AND_REVOCATION_REQUIREMENTS.md` §4 签署块记录 `OWNER_SIGNED`；正式 SLA 未冻结 |
+| `OD-WPA-15` | G3 混合（已签安全决策按其有效范围作治理依据；Phase 0 IQ-05/09/15 须补齐签署并通过 Reviewer 验收） | `WPA_UPSTREAM_CONTRACT_DECISION.md` §6 签署块记录 `OWNER_SIGNED`；`CQ-02` Phase 0 仍未闭合 |
+| 登记册 / 准入矩阵 / 资源矩阵 | — | 登记册 §1 改 15/15 `OWNER_SIGNED`；准入矩阵表 B 更新 `O` 状态（`PARTIAL` 增多但 `E` 全缺），P0 满足保持 **1/15**，`BLOCKED` 不变；资源矩阵仅 `WPR-25` 因裁定记录就绪改 `AVAILABLE`（`AVAILABLE` 14→15），WO-03 原 70 项物理资源统计不变 |
+| EC 外发安排 | 第一批 11 份准备核验、条件 P0 `EC-DSB-02`、`EC-DSB-04` 单独审批、`EC-OPS-01/05` 裁剪报批、`EC-OPS-05` 按拓扑判断、7 份暂不外发 | 全部 21 份保持 `PREPARED_NOT_SENT`；新增 `reviewer_packets/20261226_WPA_EC_DISPATCH_PREPARATION.md` 逐份准备与核验记录（含 SHA-256 与独立裁剪版本报批稿，未发送） |
+| 效力边界 | 规划决策与文档修订方向；不等于实施/部署/真实环境/凭据/发布授权；`G-07` 不豁免；阶段 B～F 与 `EC` 实际发送不自动授权 | 全部文档显式保留该边界，送 Reviewer 按 WP-A 自身准入规则复核 |
+
+> 记录方式：按 `WPA_DECISION_AND_BLOCKER_REGISTER.md` §1 规则 2 在新提交中完成，父提交 `2abe413cd00d88f335bde74a5703d2597c3c0d1a`、WP-A packet 原固定基线 `2c59ddb` 及更早提交均不改写；上述记录为 Owner 会话指令引用，不是 Owner 手写签名。

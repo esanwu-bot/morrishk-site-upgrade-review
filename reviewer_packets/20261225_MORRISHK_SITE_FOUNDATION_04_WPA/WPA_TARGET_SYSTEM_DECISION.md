@@ -10,7 +10,7 @@
 | 站点固定基线 | `morrishk-site` `fd25ab5811f9111c24cfd9f7309bcb171f68dbf9`（tree `7135c7b938587b04acd502377651151589339c4b`） |
 | 本文件主责决策项 | `OD-WPA-01`、`OD-WPA-02`（完整签署块仅在本文件出现一次，其他文档仅引用编号） |
 | 关联 CQ | **CQ-21（主）**；关联 CQ-01、CQ-05、CQ-08、CQ-13、CQ-17 |
-| 决策状态红线 | 本文件中 `OD-WPA-01`（Option A + 接受 IQ-13 澄清）与 `OD-WPA-02`（Mode R + 六项边界）已由 Owner 于 2026-12-25 在会话中明确裁定，按 `WPA_DECISION_AND_BLOCKER_REGISTER.md` §1 规则 2 由执行方在本新提交中记录为 **`OWNER_SIGNED`**；其余 `OD-*` 项仍为 **`PROPOSED_PENDING_OWNER_SIGNATURE`**。实施 Agent **未代 Owner 选择任何选项、未代填签名或日期**（已签两项仅逐字记录 Owner 会话指令原文与日期）。未签项对应的 P0 在 `WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` 中一律计为未满足。 |
+| 决策状态红线 | 本文件中 `OD-WPA-01`（Option A + 接受 IQ-13 澄清）与 `OD-WPA-02`（Mode R + 六项边界）已由 Owner 于 2026-12-25 在会话中明确裁定，按 `WPA_DECISION_AND_BLOCKER_REGISTER.md` §1 规则 2 由执行方在新提交中记录为 **`OWNER_SIGNED`**（2026-12-26 补充：其余 `OD-WPA-03`～`15` 亦已分别于 2026-12-25 / 2026-12-26 裁定并记录为 `OWNER_SIGNED`，WP-A 当前为 15/15 `OWNER_SIGNED`）。实施 Agent **未代 Owner 选择任何选项、未代填手写签名**（仅逐字记录 Owner 会话指令原文与日期）。`OWNER_SIGNED` 不等于对应 CQ 闭合：凡 `CloseRule` 要求 `E` 而外部确认未取得者，在 `WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` 中仍一律计为未满足（P0 满足仍为 1/15，准入仍 `BLOCKED`）。 |
 
 ---
 
@@ -138,4 +138,4 @@ Date: 2026-12-25
 - **2026-12-25 状态更新**：Owner 已在会话中明确裁定 `OD-WPA-01` = **Option A**（当前 Yii2 `/api/v1` 作为新平台过渡期产品读取 BFF/API，旧站 MySQL 不作为目标存储或权威来源）并**接受 IQ-13 澄清文本**；随后确认 `OD-WPA-02` = **Mode R**（实时拉取 + 短期缓存，附六项边界）。两项均由执行方按 `WPA_DECISION_AND_BLOCKER_REGISTER.md` §1 规则 2 在本新提交的签署块中记录为 `OWNER_SIGNED`（不改写固定提交 `6602de0`）。
 - 对照 `WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` §2.3 表 A 的 CQ-21 `CloseRule`（`O_ONLY`：`OD-WPA-01` 选定宿主 + `OD-WPA-02` 数据获取模式与之自洽 + 书面澄清与 IQ-13 的关系）：三项子项均已具备——Option A 与 Mode R（无 DB 实时拉取）架构自洽；IQ-13 边界澄清已由 Owner 接受；不适用 X；`BL-11` 治理记录引用可核验。据此 **CQ-21 记 `CLOSED_MET`（`MET_O_ONLY`）**，P0 满足数由 `0/16` 更新为 `1/16`（随后 `CQ-17` 按 `OD-WPA-04` 方案 B 裁剪移出 P0 分母，原分母 16→15，现为 `1/15`；待 Reviewer 核验）。
 - 该纸面 `MET` **仅代表目标系统/宿主与数据获取模式方向已确定**，不代表：真实 Provider 实施授权（仍 `BLOCKED`/`NOT_READY_FOR_IMPLEMENTATION_APPROVAL`）、`REAL_PROVIDER_IMPLEMENTATION_AUTHORIZED`、上游搜索/字段/撤回能力已具备、数据库接入或迁移获授权、旧站 MySQL 获得读取或写入授权。
-- 按 WO-04 §7 停止条件第 1 条（“目标系统仍无法确定”），**本工单不继续推导任何具体实施代码设计，也不编写目标系统的代码**；`OD-WPA-03`～`15` 仍待 Owner 审阅，`EC-*` 21 项仍 `PREPARED_NOT_SENT`；后续工作包准入结论详见 `WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` 与 `NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md`。
+- 按 WO-04 §7 停止条件第 1 条与 Owner 后续裁定范围边界，**本工单不继续推导任何具体实施代码设计，也不编写目标系统的代码**；截至 2026-12-26，`OD-WPA-03`～`15` 均已记录为 `OWNER_SIGNED`（仅为规划方向裁定，详见各决策文档签署块），`EC-*` 21 项仍 `PREPARED_NOT_SENT`（外发准备按 Owner 2026-12-26 B 节安排逐份报批）；后续工作包准入结论详见 `WPA_IMPLEMENTATION_ENTRY_ASSESSMENT.md` 与 `NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md`。
