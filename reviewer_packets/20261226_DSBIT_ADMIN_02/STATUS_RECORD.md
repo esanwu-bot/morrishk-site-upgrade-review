@@ -5,14 +5,14 @@
 | 文档性质 | 状态记录附件（`R07` 组成文件，不占 R 编号） |
 | 所属工单 | `WO-DSB-ADMIN-02` v1.0（审批对象固定提交 `be3763f3d7b43b93d6cc63f2b3c1aee66d20dbd1`，父提交 `1986e4d82dfe7d379c77f26fa4d0d51d6a7e7a5e`） |
 | 记录日期 | 2026-12-26 |
-| 当前版本 | 修订 R1（针对 Reviewer 对 `76f406a` 的 `RETURN_FOR_REVISION`） |
+| 当前版本 | 修订 R2（按 Reviewer 对 `d0b690f` 的 `RETURN_FOR_REVISION`，仅修正推送状态记录与哈希清单） |
 | 用途 | 明确审批对象、Reviewer 评审结论与披露、推送状态、Owner 批准范围、`R01`～`R07` 当前状态与授权边界；防止把“Owner 批准工单执行（文档编制）”误读为“实施授权/真实环境授权/外发授权”，也防止把工单 §11 审批前历史状态字段误读为当前状态 |
 
 ---
 
 ## 1. 审批对象与历史状态字段（不改写）
 
-1. **审批对象**：`WO-DSB-ADMIN-02_v1.0.md`，固定提交 `be3763f3d7b43b93d6cc63f2b3c1aee66d20dbd1`（父提交 `1986e4d`）。该文件在 `R01`～`R07` 提交及本次修订中**均未被改写**。
+1. **审批对象**：`WO-DSB-ADMIN-02_v1.0.md`，固定提交 `be3763f3d7b43b93d6cc63f2b3c1aee66d20dbd1`（父提交 `1986e4d`）。该文件在 `R01`～`R07` 提交、修订 R1 及本次修订 R2 中**均未被改写**。
 2. **原工单 §11 历史状态字段**：`WO-DSB-ADMIN-02_v1.0.md` §11 仍写有“当前状态：`PROPOSED_PENDING_OWNER_APPROVAL`”“执行状态：`NOT_STARTED`”“实施授权：`NOT_GRANTED`”“真实环境授权：`NOT_GRANTED`”。这些字段是该固定文件在**审批前起草时点**的状态记录；该文件是送审与批准的固定基线，**不直接改写其历史内容**。其含义是“审批前状态 / 实施与真实环境未授权”，**不代表当前执行状态**；当前状态以本文件为准。
 
 ---
@@ -31,36 +31,31 @@
 
 ---
 
-## 3. 首轮交付物提交 `76f406a` 的推送与 Reviewer 复核（`RETURN_FOR_REVISION`）
+## 3. 交付物提交、推送与复核记录（`76f406a` → `d0b690f` → R2）
 
-### 3.1 推送状态（已推送）
+### 3.1 首轮提交 `76f406a`（已推送，Reviewer `RETURN_FOR_REVISION`）
 
 1. 首轮交付物 `R01`～`R07` 提交为 **`76f406a84eb9129bb46b2617109c7f48a30deb0a`**（父提交 `be3763f`，快进关系，未改写 `be3763f` 及更早提交）。
-2. 按 Owner 明确“push 送审”指令，该提交**已推送**至远端 `esanwu-bot/morrishk-site-upgrade-review` 分支 `review/20261226-dsbit-admin-02-readiness`；远端分支 HEAD 为 `76f406a84eb9129bb46b2617109c7f48a30deb0a`。
-3. 远端核验：`main` 仍为 `acab0473…`；`review/20261226-dsbit-admin-planning-01` 仍为 `1986e4d…`；WP-A 分支仍为 `2c59ddb…`（本次提交未改动既有分支）。
-4. 本轮 Reviewer 已**独立重新计算** `SHA256SUMS.txt` 的 10 项并全部匹配，读取内容未发现 CR。
+2. 按 Owner 明确“push 送审”指令，该提交**已推送**至远端 `esanwu-bot/morrishk-site-upgrade-review` 分支 `review/20261226-dsbit-admin-02-readiness`；推送后远端分支 HEAD 为 `76f406a84eb9129bb46b2617109c7f48a30deb0a`。
+3. Reviewer 对 `76f406a` 复核结论为 **`RETURN_FOR_REVISION`**（暂不建议 Owner 验收）：通过项包括远端分支与固定 SHA、父提交及快进关系、10 项 SHA-256 独立复算（10/10 匹配）、CR 检查、R01 四项 OD 决策权归属、R02 `FC-01`～`FC-22` 分类、R03 `W1`～`W8`、R04 30 项任务、D10 33 项 `AC-ADM-*` 追溯、R06 依赖与风险索引；需修订三项：**P1** `R05` `G-07` 与通用豁免条款冲突；**P2** `R05` `G-05` 数量与 `R02` 不一致（3/8/10 应为 4/8/10）；**P2** `STATUS_RECORD.md` 与 `REVIEW_REQUEST.md` 推送状态记录过时（仍记为未推送状态）。
 
-### 3.2 Reviewer 复核结论
+### 3.2 修订 R1 提交 `d0b690f`（已推送；P1/P2 实质闭合，推送状态记录仍需修订）
 
-| 项 | 内容 |
-|---|---|
-| 评审对象 | 固定提交 `76f406a`（父 `be3763f`） |
-| 结论 | **`RETURN_FOR_REVISION`**；本轮暂不建议 Owner 验收 `R01`～`R07` |
-| 通过项 | 远端分支与固定 SHA、父提交及快进关系、10 项 SHA-256 独立复算、CR 检查、R01 四项 OD 决策权归属、R02 `FC-01`～`FC-22` 分类、R03 `W1`～`W8`、R04 30 项任务、D10 33 项 `AC-ADM-*` 追溯、R06 依赖与风险索引、R07 状态记录需更新 |
-| 问题 P1 | **R05 `G-07` 与通用豁免条款冲突**：`G-07` 要求阶段 C 起遵循 WP-A 准入判定（当前 `BLOCKED`），但 §3 末尾称“所有门禁均可由 Owner 书面豁免或调整”，可能被理解为 Owner 可通过管理后台实施工单直接豁免 WP-A 准入阻断；要求明确：① `G-07` 是引用 WP-A 权威准入状态的外部约束，不是本工单普通建议门禁；② 本工单及后续实施工单不能自行豁免或改变 WP-A 准入状态；③ 如需调整须经 WP-A 自身权威决策与准入流程；④ WP-A 仍为 `BLOCKED` 时不得将阶段 C 描述为已具备准入条件 |
-| 问题 P2 | **R05 `G-05` 数量与 R02 不一致**：R05 写“3 已有 / 8 待确认 / 10 缺失”，R02 §3 为 4 / 8 / 10（`FC-22` 为 Morrishk 侧可参考资产、不授权修改，计入“已有（仅参考）”） |
-| 问题 P2 | **R07 推送状态记录过时**：`STATUS_RECORD.md` 与 `REVIEW_REQUEST.md` 仍写“尚未推送 / 等待 Owner 明确 push 送审”，与远端 HEAD 已是 `76f406a` 的事实不一致；应更新为已推送、远端 HEAD `76f406a`、等待 Reviewer 复核、不代表 `OWNER_ACCEPTED` |
+1. 修订 R1 提交为 **`d0b690fcded9e1c535f31f3e33e85592980b0e04`**（父提交 `76f406a`，快进，未改写 `76f406a` 及更早提交）；变更仅 4 个文件：`IMPL_AUTHORIZATION_BOUNDARY_DRAFT.md`、`STATUS_RECORD.md`、`REVIEW_REQUEST.md`、`SHA256SUMS.txt`；`WO-DSB-ADMIN-02_v1.0.md`、`R01`～`R04`、`R06`、01 packet、WP-A packet 零变更。
+2. 按 Owner 明确“push 送审”指令，该提交**已推送**；推送后远端分支 `review/20261226-dsbit-admin-02-readiness` HEAD 为 `d0b690fcded9e1c535f31f3e33e85592980b0e04`（分支相对 `76f406a` 领先 1 个提交，非改写）。
+3. Reviewer 对 `d0b690f` 复核结论为 **`RETURN_FOR_REVISION`**：
+   - **P1 已闭合**：`R05` `G-07` 豁免歧义已消除（外部约束、不得自行豁免、须经 WP-A 权威流程、`BLOCKED` 时阶段 C 不具备准入条件、`C1`～`C4` 均受 `G-07` 约束）；
+   - **P2 已闭合**：`R05` `G-05` 已改为 4 已有 / 8 待确认 / 10 缺失，与 `R02` §3 一致（`FC-22` 仅参考不可修改）；
+   - **P2 仍需修订**：推送状态记录再次过时——远端已存在 `d0b690f`，但 `STATUS_RECORD.md` §3.3、§5 与 `REVIEW_REQUEST.md` §1 第 5 项、§5 第 2 项仍将 R1 记为未推送状态，与推送事实冲突；
+   - 技术校验：`76f406a` → `d0b690f` 领先 1 个提交、非改写；变更范围仅 4 个指定文件；SHA-256 10/10 匹配（Reviewer 根据远端读取内容独立计算）；零 CR；`WO-DSB-ADMIN-02_v1.0.md`、`R01`～`R04`、`R06`、01 packet、WP-A packet 无变更。
+   - Reviewer 最小修订要求：无需另开工单，无需改动 `R05` 的 `G-07`/`G-05` 内容，只需更新 `STATUS_RECORD.md` 与 `REVIEW_REQUEST.md` 的推送状态、重算 `SHA256SUMS.txt` 并复核零 CR 与变更边界。
 
-### 3.3 本修订 R1 的处理
+### 3.3 本次修订 R2（仅推送状态记录与哈希清单）
 
-| 问题 | 修订落点 | 修订内容 |
-|---|---|---|
-| P1 `G-07` 豁免歧义 | `IMPL_AUTHORIZATION_BOUNDARY_DRAFT.md` §2.4 注、§3 标题/引言/`G-07` 行/门禁性质说明、§8 | ① `G-07` 改为“外部约束，不可由本工单或后续实施工单豁免”；② 门禁性质说明四条（外部约束/不得自行豁免/须经 WP-A 权威流程/`BLOCKED` 时不得称阶段 C 已具备准入条件）；③ §2.4 批次注补充 `C1`～`C4` 均受 `G-07` 约束；④ §8 增补“阶段 C 不具备准入条件”声明 |
-| P2 `G-05` 数量 | `IMPL_AUTHORIZATION_BOUNDARY_DRAFT.md` §3 `G-05` 行 | 改为“`R02` §3 口径：4 已有（含 `FC-22` 仅参考不可修改）/ 8 待确认 / 10 缺失” |
-| P2 推送状态记录 | 本文件 §3/§5/§6；`REVIEW_REQUEST.md` 全文 | 记录 `76f406a` 已推送、远端 HEAD `76f406a`、Reviewer `RETURN_FOR_REVISION` 与本修订 R1；本修订提交为本地提交，**待 Owner 明确“push 送审”后推送** |
-| 保持不变 | `WO-DSB-ADMIN-02_v1.0.md`、`R01`～`R04`、`R06`、已验收 01 packet、WP-A packet | 零变更（不改写） |
-
-> 本修订 R1 为本地提交（固定提交见 `REVIEW_REQUEST.md`，父提交 `76f406a`）；**尚未推送**，推送须等待 Owner 另行明确“push 送审”指令。
+1. 本次修订 R2 仅更新：`STATUS_RECORD.md`（本文件，§3/§5/§6/§7：记录 `d0b690f` 已推送、远端分支 `review/20261226-dsbit-admin-02-readiness` 与固定提交 `d0b690f…`、状态为等待 Reviewer 复核）与 `REVIEW_REQUEST.md`（同步提交链与推送状态、删除过时的未推送表述）；`SHA256SUMS.txt` 重算为 10 项。
+2. 未改动：`IMPL_AUTHORIZATION_BOUNDARY_DRAFT.md`（`G-07`/`G-05` 内容保持）、`WO-DSB-ADMIN-02_v1.0.md`、`R01`～`R04`、`R06`、`.gitattributes`、01 packet、WP-A packet。
+3. 自 2026-12-26 起 Owner 明确指示：**审核相关改动完成 commit 后直接 push 送审，不再单独等待“push 送审”指令**。本次 R2 提交按该指示提交并直接推送；固定提交 SHA 以分支 HEAD 为准（文件无法自包含自身提交 SHA）。
+4. 本修订提交的推送后状态：远端分支 `review/20261226-dsbit-admin-02-readiness` HEAD 即 R2 固定提交；等待 Reviewer 对 R2 固定提交复核。
 
 ---
 
@@ -73,7 +68,7 @@
    - 真实环境授权：`NOT_GRANTED`；
    - `EC-*` 外发：`NOT_GRANTED`；
    - `OD-*` 签署：不由执行方代办；
-   - 后续规划交付物推送：仍需 Owner 另行明确“push 送审”。
+   - 后续规划交付物推送：原要求另行明确“push 送审”；**2026-12-26 更新为：审核相关改动直接 commit + push 送审（见 §3.3 第 3 条）**。
 
 ---
 
@@ -82,10 +77,10 @@
 | 项 | 当前状态 | 说明 |
 |---|---|---|
 | 实施准备工单 v1.0 | 已获 Owner 批准执行（固定对象 `be3763f`） | 批准范围为 `R01`～`R07` 文档编制；固定文件内容未改写 |
-| `R01`～`R07` 首轮提交 | `76f406a` **已推送**并完成 Reviewer 复核 | 远端分支 HEAD 为 `76f406a84eb9129bb46b2617109c7f48a30deb0a`；Reviewer 结论 `RETURN_FOR_REVISION`（P1 `G-07` 豁免歧义、P2 `G-05` 数量、P2 推送状态记录） |
-| 本修订 R1 | 已本地提交（固定提交见 `REVIEW_REQUEST.md`，父 `76f406a`） | 仅修订上述三项；`WO-DSB-ADMIN-02_v1.0.md`、`R01`～`R04`、`R06` 零变更 |
-| 修订 R1 推送 | **尚未推送**（等待 Owner 明确“push 送审”） | 推送须另行指令 |
-| `R01`～`R07` Reviewer 复核 | 待复核（R1） | 等待 Reviewer 对修订后固定提交出具结论 |
+| `R01`～`R07` 首轮提交 | `76f406a` **已推送**并完成 Reviewer 复核（`RETURN_FOR_REVISION`） | 远端曾为 HEAD；三项问题见 §3.1 |
+| 修订 R1 | `d0b690f` **已推送**并完成 Reviewer 复核（`RETURN_FOR_REVISION`：P1 `G-07`、P2 `G-05` 闭合；推送状态记录需修订） | 远端分支 `review/20261226-dsbit-admin-02-readiness` 在 R2 推送前 HEAD 为 `d0b690fcded9e1c535f31f3e33e85592980b0e04` |
+| 修订 R2（本次） | 已提交并**直接推送**（按 Owner 2026-12-26 指示）；固定提交见分支 HEAD | 仅更新本文件与 `REVIEW_REQUEST.md` 的推送状态记录 + 重算 `SHA256SUMS.txt`；`R05`/`R01`～`R04`/`R06`/工单文件零变更 |
+| `R01`～`R07` Reviewer 复核 | 等待 Reviewer 对 R2 固定提交复核 | — |
 | `R01`～`R07` Owner 验收 | **尚未完成（不是 `OWNER_ACCEPTED`）** | 须 Reviewer 对修订后固定提交复核通过后，再由 Owner 决定是否验收 |
 | 产品管理后台实施授权 | **`NOT_GRANTED`** | 不授权编码、建库/DDL/迁移、部署、修改 Morrishk 应用仓库 |
 | 真实环境授权 | **`NOT_GRANTED`** | 不连接真实数据库/Keycloak/OAuth Client/Business API，不读取旧站 MySQL |
@@ -102,7 +97,7 @@
 2. **实施准备交付 ≠ 实施授权**：`R01`～`R07` 仅为实施准备文档，不授予开发、数据库、凭据、真实环境、部署或上线权限；实施与真实环境授权仍为 `NOT_GRANTED`。
 3. **不构成阶段 B～F 批准**：本工单不改变 D11 阶段划分与准入条件；阶段 B 及之后须 Owner 单独批准；WP-A 准入为外部约束（`G-07`），本工单及后续实施工单不得自行豁免或改变，阶段 C 当前不具备准入条件。
 4. **不构成外发或签署**：`EC-*` 外发 `NOT_GRANTED`；`OD-*` 不由执行方代办。
-5. **推送须另行指令**：首轮 `76f406a` 已按 Owner 指令推送；修订 R1 提交的推送须 Owner 另行明确“push 送审”；本记录不构成推送授权。
+5. **推送状态**：首轮 `76f406a`、修订 R1 `d0b690f` 均已按 Owner 指令推送；自 2026-12-26 起审核相关改动按 Owner 指示直接 commit + push 送审（不再单独等待“push 送审”指令）；本记录不构成对未授权范围（实施、真实环境、外发、OD 签署、阶段 B～F）的授权。
 6. 已验收的 `WO-DSB-ADMIN-01` D01～D12 packet（`cc9fd93`）、Owner 验收记录（`1986e4d`）与 WP-A packet 均未改写。
 
 ---
@@ -112,4 +107,5 @@
 | 版本 | 日期 | 说明 |
 |---|---|---|
 | 初版 | 2026-12-26 | 随 `76f406a` 首次建立：记录 Reviewer 对 `be3763f` 的 `PASS_WITH_DISCLOSURE` 及两项披露处理、Owner 批准执行（范围仅 `R01`～`R07`）、`R01`～`R07` 状态与授权边界 |
-| R1 | 2026-12-26 | 按 Reviewer 对 `76f406a` 的 `RETURN_FOR_REVISION` 修订：新增 §3 记录 `76f406a` 已推送（远端 HEAD `76f406a`）与复核结论（P1 `G-07`、P2 `G-05`、P2 推送状态记录）；更新 §5 当前状态与 §6 效力边界；对应修订 `R05` `G-07`/`G-05` 与 `REVIEW_REQUEST.md`；`WO-DSB-ADMIN-02_v1.0.md`、`R01`～`R04`、`R06` 零变更 |
+| R1 | 2026-12-26 | 按 Reviewer 对 `76f406a` 的 `RETURN_FOR_REVISION` 修订：新增 §3 记录 `76f406a` 已推送与复核结论；更新 §5/§6；对应修订 `R05` `G-07`/`G-05` 与 `REVIEW_REQUEST.md`（随 `d0b690f` 推送） |
+| R2 | 2026-12-26 | 按 Reviewer 对 `d0b690f` 的 `RETURN_FOR_REVISION`（仅推送状态记录过时）修订：更新 §3（`d0b690f` 已推送、远端分支与固定提交、复核结论）、§5 当前状态（R2 已提交并直接推送、等待 Reviewer 复核、非 `OWNER_ACCEPTED`）、§6 效力边界（推送状态与直接推送指示）；同步更新 `REVIEW_REQUEST.md` 并重算 `SHA256SUMS.txt`；未改动 `R05`/`R01`～`R04`/`R06`/工单文件 |
