@@ -18,12 +18,25 @@
 --        dsbit_admin_app    LOGIN,   NOSUPERUSER, NOCREATEDB, NOCREATEROLE
 --        dsbit_admin_ro     LOGIN,   NOSUPERUSER, NOCREATEDB, NOCREATEROLE
 --      Passwords are set out-of-band (e.g. psql \password); never committed.
---   3. The DDL is applied in one transaction with ON_ERROR_STOP=1 by the
---      schema owner role. CREATE DATABASE / CREATE ROLE are NOT included here
---      because they are cluster-level operations and are not authorized at T1.
+--   3. The DDL is applied in one transaction with ON_ERROR_STOP=1 under an
+--      authorized local DBA LOGIN account (current local dev: `postgres`).
+--      `dsbit_admin_owner` is NOLOGIN and MUST NOT be used as a psql -U login.
+--      Before running this file, the DBA session must execute
+--      `SET ROLE dsbit_admin_owner;` and verify:
+--        session_user = <authorized DBA login>,
+--        current_user = dsbit_admin_owner.
+--      This ensures all created objects are owned by dsbit_admin_owner.
+--      The Admin application runtime always uses `dsbit_admin_app`, never the
+--      DBA login or `dsbit_admin_owner`.
+--      CREATE DATABASE / CREATE ROLE are NOT included here because they are
+--      cluster-level operations and are not authorized at T1.
 --   4. The existing databases on this shared local cluster (including
 --      icpdf_wp02_test, inquiry_agent, post163, tradeprocure, ytt, postgres)
 --      must not be altered by this migration.
+--   5. Default table privileges grant SELECT only to dsbit_admin_app/ro;
+--      INSERT/UPDATE/DELETE for ordinary future tables must be granted
+--      explicitly in each forward migration. Future audit/ledger tables must
+--      not inherit UPDATE/DELETE.
 --
 -- Scope of this draft:
 --   * Compatible persistence model for the current Ds Bit Admin local
@@ -513,20 +526,47 @@ LEFT JOIN evidence_manifests e ON e.parser_run_id = r.parser_run_id;
 
 -- ----------------------------------------------------------------------------
 -- 12. Minimum privileges (roles are pre-provisioned outside this draft)
+--     The DBA session must already run `SET ROLE dsbit_admin_owner;` before
+--     this script (see header precondition 3). `dsbit_admin_owner` is NOLOGIN.
 -- ----------------------------------------------------------------------------
 REVOKE ALL ON SCHEMA dsbit_admin FROM PUBLIC;
 GRANT USAGE ON SCHEMA dsbit_admin TO dsbit_admin_app, dsbit_admin_ro;
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA dsbit_admin TO dsbit_admin_app;
+-- Read access for app/ro on tables and views.
+GRANT SELECT ON ALL TABLES IN SCHEMA dsbit_admin TO dsbit_admin_app, dsbit_admin_ro;
+
+-- Explicit DML grants for normal business tables only (not views, audit_events
+-- or schema_migrations). This avoids granting write privileges on audit/ledger
+-- objects or making views updateable through blanket table grants.
+GRANT INSERT, UPDATE, DELETE ON
+    dsbit_admin.users,
+    dsbit_admin.documents,
+    dsbit_admin.document_versions,
+    dsbit_admin.parser_runs,
+    dsbit_admin.evidence_manifests,
+    dsbit_admin.products,
+    dsbit_admin.product_identities,
+    dsbit_admin.product_documents,
+    dsbit_admin.state_transitions,
+    dsbit_admin.reviews,
+    dsbit_admin.publications,
+    dsbit_admin.integration_tasks,
+    dsbit_admin.idempotency_keys
+TO dsbit_admin_app;
+
+-- Append-only audit sink: app may SELECT/INSERT only, never UPDATE/DELETE.
 REVOKE ALL ON dsbit_admin.audit_events FROM dsbit_admin_app;
 GRANT SELECT, INSERT ON dsbit_admin.audit_events TO dsbit_admin_app;
+
+-- Migration ledger: app may SELECT only; owner/migration runner writes it.
 REVOKE ALL ON dsbit_admin.schema_migrations FROM dsbit_admin_app;
 GRANT SELECT ON dsbit_admin.schema_migrations TO dsbit_admin_app;
 
-GRANT SELECT ON ALL TABLES IN SCHEMA dsbit_admin TO dsbit_admin_ro;
-
+-- Default privileges intentionally grant SELECT only. Future migrations must
+-- explicitly GRANT DML to dsbit_admin_app for ordinary business tables, and
+-- must keep future audit tables at SELECT/INSERT and ledger tables at SELECT.
 ALTER DEFAULT PRIVILEGES FOR ROLE dsbit_admin_owner IN SCHEMA dsbit_admin
-    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO dsbit_admin_app;
+    GRANT SELECT ON TABLES TO dsbit_admin_app;
 ALTER DEFAULT PRIVILEGES FOR ROLE dsbit_admin_owner IN SCHEMA dsbit_admin
     GRANT SELECT ON TABLES TO dsbit_admin_ro;
 

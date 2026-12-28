@@ -21,7 +21,7 @@
 |---|---|---|---|
 | M0 基线冻结 | 固定 Admin/Stage B-1 commit；确认 Admin repo clean；备份当前只读审计证据与配置摘要 | T1 已做只读核对 | 已完成只读检查 |
 | M1 角色/数据库创建 | 执行未来 bootstrap：创建 `dsbit_admin_owner/app/ro`、`dsbit_admin_local`（UTF8/C/C）并设置密码；先备份集群既有 DB 元数据/逻辑备份（见 §3） | **CREATE ROLE / CREATE DATABASE 授权** | 未授权、未执行 |
-| M2 DDL 应用 | 连接 `dsbit_admin_local`，以 `dsbit_admin_owner` 在单一事务中执行 `POSTGRESQL_16_DDL_DRAFT.sql`；记录 psql 输出、对象数量、schema 校验 | **DDL 执行授权** | 未授权、未执行 |
+| M2 DDL 应用 | 受控本地 DBA 登录账户（本地开发环境为 `postgres`）连接 `dsbit_admin_local`；执行 `SET ROLE dsbit_admin_owner;` 并核对 `current_user=dsbit_admin_owner`、`session_user=<DBA登录>` 后，在单一事务中执行 `POSTGRESQL_16_DDL_DRAFT.sql`；记录 psql 输出、对象数量、对象 owner 与权限校验 | **DDL 执行授权** | 未授权、未执行 |
 | M3 Admin 代码适配 | 实现 `PostgresAdminStore`、模型增量字段、DSN 白名单配置、事务/乐观锁/审计适配；保留内存模式与现有测试 | **Admin 代码修改授权** | 未授权、未执行 |
 | M4 Admin 集成验证 | 在独立测试库（建议 `dsbit_admin_local_test` 或经授权后使用 `dsbit_admin_local` 的隔离环境）运行迁移/约束/重启持久化测试；不得复用 `icpdf_wp02_test` | **测试库写入/创建授权** | 未授权、未执行 |
 | M5 T4 数据写入 | 在 T2/T3 完成后，通过 Admin API/适配器写入 10 份合成文档、版本、Run/Evidence 引用；同一事务写入审计 | **PDF 生成、解析、Admin 写入授权** | 未授权、未执行 |
@@ -70,17 +70,39 @@
 
 ## 4. DDL 应用与校验步骤（未来授权后）
 
-1. 确认连接目标仅 `127.0.0.1:5432/dsbit_admin_local` 且当前用户为 `dsbit_admin_owner`；用 `SELECT current_database(), current_user, current_setting('transaction_read_only');` 复核。
-2. 以 `ON_ERROR_STOP=1` 执行单一事务 DDL（草案文件已包含 `BEGIN; ... COMMIT;`）：
-   ```powershell
-   psql.exe -w -X -h 127.0.0.1 -p 5432 -U dsbit_admin_owner -d dsbit_admin_local `
-     -v ON_ERROR_STOP=1 -f database\migrations\0001_dsbit_admin_schema.sql
+1. 确认连接目标仅 `127.0.0.1:5432/dsbit_admin_local`，并使用受控本地 DBA 登录账户连接（本地开发环境当前为 `postgres`）。**不得使用 `-U dsbit_admin_owner` 直接登录**：`dsbit_admin_owner` 是 NOLOGIN 角色，只作为 schema owner 被切换使用。
+2. 在 psql 会话中先切换并核对身份（`SET ROLE` 为会话级设置，`-c` 必须位于 `-f` 之前且在同一连接会话执行）：
+   ```sql
+   SET ROLE dsbit_admin_owner;
+   SELECT current_user, session_user, current_database(), current_setting('transaction_read_only');
+   -- 期望：current_user = dsbit_admin_owner；
+   --       session_user = 受控本地 DBA 登录账户（本地开发环境为 postgres）；
+   --       current_database = dsbit_admin_local；transaction_read_only = off（仅授权 DDL 窗口）。
    ```
-3. 事务失败时 PostgreSQL 自动回滚整个 DDL 块；修复草案并经再次授权后重跑，不得手工 `DROP` 既有共享库对象。
-4. 成功后只读校验：
+3. 以 `ON_ERROR_STOP=1` 执行单一事务 DDL（草案文件已包含 `BEGIN; ... COMMIT;`）：
+   ```powershell
+   psql.exe -w -X -h 127.0.0.1 -p 5432 -U postgres -d dsbit_admin_local `
+     -v ON_ERROR_STOP=1 -c "SET ROLE dsbit_admin_owner;" `
+     -f database\migrations\0001_dsbit_admin_schema.sql
+   ```
+   > 本地开发环境的 DBA 登录账户是 `postgres`；若未来更换为其他受控登录账户，执行前须单独授权并确认其具备 `SET ROLE dsbit_admin_owner` 的事实权限（显式角色成员关系或受管超级用户），同时更新本步骤与证据。Admin 应用运行时始终使用 `dsbit_admin_app`，不使用该 DBA 登录或 `dsbit_admin_owner`。
+4. 事务失败时 PostgreSQL 自动回滚整个 DDL 块；修复草案并经再次授权后重跑，不得手工 `DROP` 既有共享库对象。
+5. 成功后只读校验：
+   - 核对所有对象 owner 为 `dsbit_admin_owner`：
+     ```sql
+     SELECT n.nspname, c.relname, c.relkind, pg_get_userbyid(c.relowner) AS owner
+     FROM pg_class c
+     JOIN pg_namespace n ON n.oid = c.relnamespace
+     WHERE n.nspname = 'dsbit_admin'
+       AND c.relkind IN ('r','v','m','S')
+     ORDER BY c.relkind, c.relname;
+     -- 期望：所有表/视图/序列 owner 均为 dsbit_admin_owner。
+     ```
    - `\dt dsbit_admin.*`、`\dv dsbit_admin.*`、`\d+ dsbit_admin.documents` 等对象数量；
    - 检查 `schema_migrations` 插入相应版本记录（迁移 runner 或手工同事务插入，需设计确认）；
-   - 检查 `has_schema_privilege('dsbit_admin_app','dsbit_admin','USAGE')`、表权限、`audit_events` 不可更新/删除；
+   - 检查 `has_schema_privilege('dsbit_admin_app','dsbit_admin','USAGE')` 为 true，且 `has_schema_privilege('dsbit_admin_app','dsbit_admin','CREATE')` 为 false；
+   - 检查 `audit_events`：`dsbit_admin_app` 的 `SELECT`/`INSERT` 为 true，`UPDATE`/`DELETE` 为 false；检查 `schema_migrations`：`dsbit_admin_app` 的 `SELECT` 为 true，`INSERT`/`UPDATE`/`DELETE` 为 false；
+   - 检查默认权限：查询 `pg_default_acl`，确认 `dsbit_admin_owner` 在 `dsbit_admin` schema 下对未来表仅默认授予 `dsbit_admin_app`/`dsbit_admin_ro` `SELECT`，默认不授予 `INSERT/UPDATE/DELETE`；后续新增普通业务表必须由迁移显式补 DML 授权，审计表/迁移账本不得继承写权限；
    - 检查 `documents`/`document_versions`/`parser_runs` 复合外键与 `v_document_version_trace` 可查询（表为空时验证视图可执行）。
 
 ## 5. Admin 代码迁移顺序与回滚策略（未来授权后）
@@ -120,7 +142,9 @@
 |---|---|---|
 | 共享本地 PG 集群误操作 | 同集群有 `icpdf_wp02_test` 等其它项目数据库；误连接/误 DDL 可能影响其他项目 | 使用独立 `dsbit_admin_local`；未来应用 DSN 白名单仅允许 loopback + 指定库；DDL 前确认 `current_database()`；操作前备份既有库 |
 | 本地认证宽松/无 TLS | `pg_hba.conf` 对 loopback 所有用户 trust，`ssl=off`；任何本机进程可尝试以 postgres 连接 | 仅限本地隔离开发；不改动现有 pg_hba（未授权）；不暴露 5432 到外部；未来生产安全不在本工单范围 |
-| 超级用户使用 | 当前只读审计使用 `postgres` 超级用户；未来应用若误用 postgres 会放大风险 | 未来应用只用 `dsbit_admin_app`；迁移仅用受限 owner；禁止在 DSN/日志中使用 postgres 超级用户 |
+| 超级用户使用 | 当前只读审计使用 `postgres` 超级用户；未来应用若误用 postgres 会放大风险 | 未来应用只用 `dsbit_admin_app`，禁止在应用 DSN/日志中使用 postgres 或 owner 账户；DDL 授权窗口仅允许受控本地 DBA 登录（本地为 postgres）连接 `dsbit_admin_local`，通过 `SET ROLE dsbit_admin_owner` 执行并校验对象 owner，执行后不保留应用连接 |
+| 默认权限/审计表权限漂移 | `ALTER DEFAULT PRIVILEGES` 对未来表生效；若默认授予 app 全 DML，未来审计表或迁移账本可能继承 UPDATE/DELETE | 默认权限仅授予 `dsbit_admin_app`/`dsbit_admin_ro` `SELECT`，不默认授予 DML；每个前向迁移必须显式授予普通业务表所需 DML；`audit_events` 仅允许 `SELECT/INSERT`、`schema_migrations` 仅允许 `SELECT`，并在每次迁移验收中查询 `pg_default_acl` 与表权限 |
+| `dsbit_admin_owner` 为 NOLOGIN | `NOLOGIN` owner 不能直接作为 `psql -U` 登录账户；若迁移说明与之矛盾会导致 DDL 无法执行或误用错误账户 | 迁移和 DDL 文件统一为：受控本地 DBA 登录连接，`SET ROLE dsbit_admin_owner`，核对 `current_user=dsbit_admin_owner` 且 `session_user=<DBA>`，验证对象 owner；禁止将 owner 作为应用或登录账户 |
 | 无持久化现状与内存数据 | 当前运行中 Admin 数据全在内存；重启即丢失；没有历史数据可迁移 | 未来适配器上线后重新登记合成文档；不把运行中内存猜测写入 PG；不伪造迁移数据 |
 | 模型/接口兼容 | 现有 Pydantic `extra="forbid"`，新增可选字段必须保持旧请求兼容；文档版本 `VALID` 与 `parse_status` 语义不同 | 采用默认值可选字段、保留旧字段名；回归全部 W1–W8 测试；新增 PG 测试；文档/版本/接口 mapping 评审 |
 | 外键/延迟约束复杂度 | `current_version_id` 与 `current_parser_run_id` 互指，需事务内先插后更新 | 使用 `DEFERRABLE INITIALLY DEFERRED` 约束；适配器以单事务写入；增加约束失败测试 |

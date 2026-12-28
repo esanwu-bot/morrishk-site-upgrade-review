@@ -1,10 +1,11 @@
-SHA256SUMS verification
-verified_at_utc=2026-12-28T01:57:42Z
-packet=C:\Users\Administrator\Doubao\chats\2026-12-22\new-chat\reviewer_packets\20261228_WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01-T1
+SHA256SUMS verification (T1-REVIEW-FIX-01)
+verified_at=2026-12-28T10:09:00+08:00
+packet=E:\workspace\.scratch\morrishk-dsbit-admin-pdf10-t1-review-fix-01\reviewer_packets\20261228_WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01-T1
+manifest=SHA256SUMS.txt
 entries=9
 mismatches=0
 mismatch_files=[]
-required_deliverables_missing=[]
-sha256sums_file_sha256=9caaa1f20222c82a64cd081fa18d7d7dc3084afcbc46fc9b543f0686f6e5448e
-ddl_executed_in_t1=false
-database_created_in_t1=false
+sha256sums_file_sha256=75394a99de88231d50115bd18c0683a356f05ab04e579cc0be3ffb6185184685
+changed_files=MIGRATION_AND_ROLLBACK_PLAN.md,POSTGRESQL_16_DDL_DRAFT.sql,POSTGRESQL_16_SCHEMA_DESIGN.md,T1_ACCEPTANCE_REPORT.md
+ddl_executed_in_t1_review_fix_01=false
+database_created_in_t1_review_fix_01=false

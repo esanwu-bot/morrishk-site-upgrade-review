@@ -27,7 +27,7 @@
 |---|---|---|
 | PostgreSQL 版本 | 16.x（当前本机 16.10，server_version_num 160010） | OWNER_DECIDED |
 | 数据库 | **`dsbit_admin_local`（新独立库，当前不存在）** | 不复用 `icpdf_wp02_test` 或其它既有库 |
-| 数据库 owner | `dsbit_admin_owner`（NOLOGIN，非超级用户） | 仅用于 DDL/迁移，应用不使用 owner 登录 |
+| 数据库 owner | `dsbit_admin_owner`（NOLOGIN，非超级用户） | schema owner；不能直接登录。未来由受控本地 DBA 登录账户连接后 `SET ROLE dsbit_admin_owner` 执行 DDL/迁移；应用不使用 DBA 或 owner 登录 |
 | Schema | `dsbit_admin` | 避免对象散落到 `public`；显式 schema 授权 |
 | 应用角色 | `dsbit_admin_app`（LOGIN，非超级用户） | 仅 DML，无 DDL；密码未来通过 `\password` 等 out-of-band 设置，不写入仓库 |
 | 只读/复核角色 | `dsbit_admin_ro`（LOGIN，仅 SELECT） | 供复核读取；不赋写权限 |
@@ -38,7 +38,8 @@
 未来 Bootstrap 草案（**当前不执行**）：
 
 ```sql
--- 仅在未来 Owner 明确授权 CREATE ROLE / CREATE DATABASE 后，由 DBA/授权执行者执行
+-- 仅在未来 Owner 明确授权 CREATE ROLE / CREATE DATABASE 后，由受控本地 DBA 登录账户执行
+-- （本地开发环境当前为 postgres；dsbit_admin_owner 为 NOLOGIN，不可作为 -U 登录）
 CREATE ROLE dsbit_admin_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
 CREATE ROLE dsbit_admin_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
 CREATE ROLE dsbit_admin_ro LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
@@ -50,6 +51,10 @@ CREATE DATABASE dsbit_admin_local
        LC_CTYPE = 'C'
        TEMPLATE = template0;
 GRANT CONNECT ON DATABASE dsbit_admin_local TO dsbit_admin_app, dsbit_admin_ro;
+
+-- 未来 DDL 连接后必须先切换角色并验证：
+-- SET ROLE dsbit_admin_owner;
+-- SELECT current_user, session_user;  -- current_user=dsbit_admin_owner; session_user=受控 DBA 登录账户
 ```
 
 说明：当前集群存在共享的 `icpdf_wp02_test`、`inquiry_agent`、`post163`、`tradeprocure`、`ytt`、`postgres` 等库；新建 `dsbit_admin_local` 不触碰任何既有数据库。未来 DDL 仅连接到 `dsbit_admin_local` 并在单一事务中执行。
@@ -173,12 +178,13 @@ schema_migrations (migration ledger; owner-managed)
 - 数据库 `dsbit_admin_local` 与角色 `dsbit_admin_owner/app/ro` 均为新建独立对象；不修改既有 `icpdf_wp02_test`、`icpdf_wp02_test_role` 等其他项目对象。
 - `dsbit_admin_app`：
   - `USAGE` on schema `dsbit_admin`；
-  - 对业务表 `SELECT/INSERT/UPDATE/DELETE`；
+  - 对初始 13 张普通业务表（`users`、`documents`、`document_versions`、`parser_runs`、`evidence_manifests`、`products`、`product_identities`、`product_documents`、`state_transitions`、`reviews`、`publications`、`integration_tasks`、`idempotency_keys`）显式授予 `SELECT/INSERT/UPDATE/DELETE`；不向视图授予写权限；
   - `audit_events` 仅 `SELECT/INSERT`（禁止 UPDATE/DELETE）；
   - `schema_migrations` 仅 `SELECT`；
   - 无 `CREATE` on schema/database，无角色管理，无超级用户。
 - `dsbit_admin_ro`：schema `USAGE` + 所有表/视图 `SELECT`；不赋写权限。
-- `PUBLIC` 从 schema 撤销全部权限；默认权限通过 `ALTER DEFAULT PRIVILEGES` 限定给 app/ro。
+- `PUBLIC` 从 schema 撤销全部权限；`ALTER DEFAULT PRIVILEGES` 对 `dsbit_admin_owner` 未来创建的表仅默认授予 `dsbit_admin_app`/`dsbit_admin_ro` `SELECT`，不默认授予 `INSERT/UPDATE/DELETE`。后续每个前向迁移必须显式给普通业务表授予 `dsbit_admin_app` 所需 DML；未来审计表保持 `SELECT/INSERT`、迁移账本保持 `SELECT`，避免 `audit_events` 或 `schema_migrations` 类对象继承写权限。
+- DDL 执行身份：`dsbit_admin_owner` 为 `NOLOGIN`，不能直接作为登录账户；未来由受控本地 DBA 登录账户（本地开发环境为 `postgres`）连接 `dsbit_admin_local`，执行 `SET ROLE dsbit_admin_owner;`，核对 `session_user` 为 DBA 登录、`current_user` 为 `dsbit_admin_owner` 后再执行 DDL，并验证所有对象 owner 为 `dsbit_admin_owner`。Admin 应用运行时始终只使用 `dsbit_admin_app`，不使用 DBA 或 owner 账户。
 - 数据库名与 host 白名单将在未来 Admin 配置层校验（仅 loopback + `dsbit_admin_local`），防止误连其他库/生产。
 - 本地集群当前 loopback `trust`、`ssl=off` 的现状在方案风险中披露；本设计不尝试修改集群认证配置（未授权）。
 

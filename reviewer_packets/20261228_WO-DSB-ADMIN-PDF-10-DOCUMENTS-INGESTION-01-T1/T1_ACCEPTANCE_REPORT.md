@@ -97,3 +97,13 @@
 ## 7. T1 结论
 
 T1 授权范围已完成：只读审计报告、PostgreSQL 16 schema 设计、DDL 草案、迁移/备份/回滚方案与验收报告齐备，所有操作未越过只读与设计边界。整体工单仍为 `PROPOSED_NOT_APPROVED`；等待 Reviewer 复核与 Owner 决定是否授权后续数据库创建、DDL 实施及 T2–T6。
+
+## 8. R9 定向修订记录（T1-REVIEW-FIX-01）
+
+针对 Reviewer 对固定提交 `797fc2a22f397457f42d7cfcefbfe825eba531cc` 提出的 R9（`dsbit_admin_owner` 为 `NOLOGIN` 但迁移步骤要求直接登录），本次仅做设计修订：
+
+- 统一 DDL 预置条件、Schema 设计及迁移步骤：`dsbit_admin_owner` 保持 `NOLOGIN`，不得作为 `psql -U` 登录账户；由受控本地 DBA 登录账户（本地开发环境为 `postgres`）连接 `dsbit_admin_local`，先执行 `SET ROLE dsbit_admin_owner;`，核对 `current_user=dsbit_admin_owner`、`session_user=<受控DBA登录>`，再在单一事务执行 DDL，并校验所有对象 owner 为 `dsbit_admin_owner`。Admin 应用运行时始终只使用 `dsbit_admin_app`。
+- 调整默认权限：`ALTER DEFAULT PRIVILEGES` 未来仅默认授予 `dsbit_admin_app`/`dsbit_admin_ro` `SELECT`，不默认授予 `INSERT/UPDATE/DELETE`；初始普通业务表由 DDL 显式授予 `dsbit_admin_app` 所需 DML，`audit_events` 保持仅 `SELECT/INSERT`，`schema_migrations` 保持仅 `SELECT`；后续前向迁移需显式授权普通业务表 DML，防止审计表或迁移账本继承写权限。
+- 更新 `POSTGRESQL_16_DDL_DRAFT.sql`、`POSTGRESQL_16_SCHEMA_DESIGN.md`、`MIGRATION_AND_ROLLBACK_PLAN.md` 及本验收报告的定向修订说明，并重新生成 `SHA256SUMS.txt` 与 `SHA256SUMS_VERIFICATION.txt`。
+
+本次修订未重跑 T1 只读审计、未创建数据库/角色、未执行 DDL 或迁移、未修改 Admin 代码、未生成或解析 PDF。整体授权边界不变，仍待 Reviewer 定向复核与 Owner 决定。
