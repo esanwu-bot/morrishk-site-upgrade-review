@@ -1,0 +1,20 @@
+worker_order=WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01-LAYER1-READONLY-ACL-FOLLOWUP
+fixed_version=v4
+fixed_commit=c2d4d83d1800363b83b3a4bc05e12eb9bdb6c27a
+sql_path=C:\Users\Administrator\Doubao\chats\2026-12-22\new-chat\admin_pdf10_validation\layer1_readonly_acl_followup_20261228\WO-DSB-ADMIN-PDF-10-LAYER1-READONLY-ACL-FOLLOWUP-v4.sql
+sql_sha256_before=a67ddf2ddb2d6ef6a323ef528e669eb02185196e3dadf515350463ee312d8c46
+sql_sha256_after=a67ddf2ddb2d6ef6a323ef528e669eb02185196e3dadf515350463ee312d8c46
+sql_hash_match=True
+psql_path=D:\Program Files (x86)\PostgreSQL\16\bin\psql.exe
+psql_version=psql (PostgreSQL) 16.10
+target=127.0.0.1:5432/dsbit_admin_local
+dba_user=postgres
+command=psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 5432 -U postgres -d dsbit_admin_local -f "C:\Users\Administrator\Doubao\chats\2026-12-22\new-chat\admin_pdf10_validation\layer1_readonly_acl_followup_20261228\WO-DSB-ADMIN-PDF-10-LAYER1-READONLY-ACL-FOLLOWUP-v4.sql"
+start_time=2026-12-28T10:47:22.5044357+08:00
+end_time=2026-12-28T10:47:22.8069961+08:00
+duration_seconds=0.296
+exit_code=3
+stdout_file=C:\Users\Administrator\Doubao\chats\2026-12-22\new-chat\admin_pdf10_validation\layer1_readonly_acl_followup_20261228\execution_20261228_v4\evidence\02_v4_psql_stdout.txt
+stderr_file=C:\Users\Administrator\Doubao\chats\2026-12-22\new-chat\admin_pdf10_validation\layer1_readonly_acl_followup_20261228\execution_20261228_v4\evidence\02_v4_psql_stderr.txt
+stdout_bytes=3927
+stderr_bytes=443

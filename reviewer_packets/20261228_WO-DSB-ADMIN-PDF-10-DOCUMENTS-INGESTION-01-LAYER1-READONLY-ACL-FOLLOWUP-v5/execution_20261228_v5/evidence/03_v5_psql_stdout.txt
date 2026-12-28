@@ -1,0 +1,405 @@
+Pager usage is off.
+Null display is "(null)".
+=== Target and transaction guard ===
+BEGIN
+DO
+   database_name   | current_user_name | session_user_name | server_version | transaction_read_only 
+-------------------+-------------------+-------------------+----------------+-----------------------
+ dsbit_admin_local | postgres          | postgres          | 16.10          | on
+(1 row)
+
+=== 1. Database identity, owner, and database ACL ===
+      datname      |  database_owner   | encoding | encoding_name | datcollate | datctype |                                                             stored_datacl                                                              | datacl_interpretation 
+-------------------+-------------------+----------+---------------+------------+----------+----------------------------------------------------------------------------------------------------------------------------------------+-----------------------
+ dsbit_admin_local | dsbit_admin_owner |        6 | UTF8          | C          | C        | {=Tc/dsbit_admin_owner,dsbit_admin_owner=CTc/dsbit_admin_owner,dsbit_admin_app=c/dsbit_admin_owner,dsbit_admin_ro=c/dsbit_admin_owner} | Explicit ACL stored
+(1 row)
+
+      datname      | acl_source | grantor | grantee_oid | is_public |   grantee_name    | privilege_type | is_grantable 
+-------------------+------------+---------+-------------+-----------+-------------------+----------------+--------------
+ dsbit_admin_local | stored_acl |   43909 |           0 | t         | PUBLIC            | CONNECT        | f
+ dsbit_admin_local | stored_acl |   43909 |           0 | t         | PUBLIC            | TEMPORARY      | f
+ dsbit_admin_local | stored_acl |   43909 |       43909 | f         | dsbit_admin_owner | CONNECT        | f
+ dsbit_admin_local | stored_acl |   43909 |       43909 | f         | dsbit_admin_owner | CREATE         | f
+ dsbit_admin_local | stored_acl |   43909 |       43909 | f         | dsbit_admin_owner | TEMPORARY      | f
+ dsbit_admin_local | stored_acl |   43909 |       43910 | f         | dsbit_admin_app   | CONNECT        | f
+ dsbit_admin_local | stored_acl |   43909 |       43911 | f         | dsbit_admin_ro    | CONNECT        | f
+(7 rows)
+
+     role_name     | can_connect | can_create_schema | can_create_temp 
+-------------------+-------------+-------------------+-----------------
+ dsbit_admin_app   | t           | f                 | t
+ dsbit_admin_owner | t           | t                 | t
+ dsbit_admin_ro    | t           | f                 | t
+(3 rows)
+
+=== 2. Relevant role attributes ===
+      rolname      | rolsuper | rolinherit | rolcreaterole | rolcreatedb | rolcanlogin | rolreplication | rolbypassrls | rolconnlimit | rolvaliduntil 
+-------------------+----------+------------+---------------+-------------+-------------+----------------+--------------+--------------+---------------
+ dsbit_admin_app   | f        | f          | f             | f           | t           | f              | f            |           -1 | (null)
+ dsbit_admin_owner | f        | f          | f             | f           | f           | f              | f            |           -1 | (null)
+ dsbit_admin_ro    | f        | f          | f             | f           | t           | f              | f            |           -1 | (null)
+(3 rows)
+
+=== 2b. Role password state (boolean only; no password material returned) ===
+      rolname      | password_is_null 
+-------------------+------------------
+ dsbit_admin_app   | t
+ dsbit_admin_owner | t
+ dsbit_admin_ro    | t
+(3 rows)
+
+=== 3a. Direct role memberships and membership options ===
+ member_role | granted_role | grantor_role | admin_option | inherit_option | set_option 
+-------------+--------------+--------------+--------------+----------------+------------
+(0 rows)
+
+=== 3b. Recursive membership paths involving the three target roles ===
+ target_role | direction | depth | membership_path 
+-------------+-----------+-------+-----------------
+(0 rows)
+
+=== 4. Schema ownership, ACL source, and ACLs ===
+    schema_name     |   schema_owner    |                                                stored_schema_acl                                                |      acl_source      | grantee_oid | is_public |   grantee_name    | privilege_type | is_grantable 
+--------------------+-------------------+-----------------------------------------------------------------------------------------------------------------+----------------------+-------------+-----------+-------------------+----------------+--------------
+ dsbit_admin        | dsbit_admin_owner | {dsbit_admin_owner=UC/dsbit_admin_owner,dsbit_admin_app=U/dsbit_admin_owner,dsbit_admin_ro=U/dsbit_admin_owner} | stored_acl           |       43910 | f         | dsbit_admin_app   | USAGE          | f
+ dsbit_admin        | dsbit_admin_owner | {dsbit_admin_owner=UC/dsbit_admin_owner,dsbit_admin_app=U/dsbit_admin_owner,dsbit_admin_ro=U/dsbit_admin_owner} | stored_acl           |       43909 | f         | dsbit_admin_owner | CREATE         | f
+ dsbit_admin        | dsbit_admin_owner | {dsbit_admin_owner=UC/dsbit_admin_owner,dsbit_admin_app=U/dsbit_admin_owner,dsbit_admin_ro=U/dsbit_admin_owner} | stored_acl           |       43909 | f         | dsbit_admin_owner | USAGE          | f
+ dsbit_admin        | dsbit_admin_owner | {dsbit_admin_owner=UC/dsbit_admin_owner,dsbit_admin_app=U/dsbit_admin_owner,dsbit_admin_ro=U/dsbit_admin_owner} | stored_acl           |       43911 | f         | dsbit_admin_ro    | USAGE          | f
+ information_schema | postgres          | {postgres=UC/postgres,=U/postgres}                                                                              | stored_acl           |           0 | t         | PUBLIC            | USAGE          | f
+ information_schema | postgres          | {postgres=UC/postgres,=U/postgres}                                                                              | stored_acl           |          10 | f         | postgres          | CREATE         | f
+ information_schema | postgres          | {postgres=UC/postgres,=U/postgres}                                                                              | stored_acl           |          10 | f         | postgres          | USAGE          | f
+ pg_catalog         | postgres          | {postgres=UC/postgres,=U/postgres}                                                                              | stored_acl           |           0 | t         | PUBLIC            | USAGE          | f
+ pg_catalog         | postgres          | {postgres=UC/postgres,=U/postgres}                                                                              | stored_acl           |          10 | f         | postgres          | CREATE         | f
+ pg_catalog         | postgres          | {postgres=UC/postgres,=U/postgres}                                                                              | stored_acl           |          10 | f         | postgres          | USAGE          | f
+ pg_toast           | postgres          | (null)                                                                                                          | implicit_default_acl |          10 | f         | postgres          | CREATE         | f
+ pg_toast           | postgres          | (null)                                                                                                          | implicit_default_acl |          10 | f         | postgres          | USAGE          | f
+ public             | pg_database_owner | {pg_database_owner=UC/pg_database_owner,=U/pg_database_owner}                                                   | stored_acl           |           0 | t         | PUBLIC            | USAGE          | f
+ public             | pg_database_owner | {pg_database_owner=UC/pg_database_owner,=U/pg_database_owner}                                                   | stored_acl           |        6171 | f         | pg_database_owner | CREATE         | f
+ public             | pg_database_owner | {pg_database_owner=UC/pg_database_owner,=U/pg_database_owner}                                                   | stored_acl           |        6171 | f         | pg_database_owner | USAGE          | f
+(15 rows)
+
+ schema_name |    role_name    | can_usage | can_create 
+-------------+-----------------+-----------+------------
+ dsbit_admin | dsbit_admin_app | t         | f
+ dsbit_admin | dsbit_admin_ro  | t         | f
+ public      | dsbit_admin_app | t         | f
+ public      | dsbit_admin_ro  | t         | f
+(4 rows)
+
+=== 5a. dsbit_admin schema object summary (including regular and partitioned indexes) ===
+ schema_name | object_type | relkind |   object_owner    | object_count | non_expected_owner_count 
+-------------+-------------+---------+-------------------+--------------+--------------------------
+ dsbit_admin | index       | i       | dsbit_admin_owner |           41 |                        0
+ dsbit_admin | table       | r       | dsbit_admin_owner |           15 |                        0
+ dsbit_admin | view        | v       | dsbit_admin_owner |            2 |                        0
+(3 rows)
+
+=== 5b. dsbit_admin schema tables, views, materialized views, foreign tables, sequences: owners and ACLs ===
+ schema_name |       object_name        | relkind | object_type |   object_owner    |                                                    stored_object_acl                                                    | acl_source | grantee_oid | is_public |   grantee_name    | privilege_type | is_grantable 
+-------------+--------------------------+---------+-------------+-------------------+-------------------------------------------------------------------------------------------------------------------------+------------+-------------+-----------+-------------------+----------------+--------------
+ dsbit_admin | audit_events             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=ar/dsbit_admin_owner}   | stored_acl |       43910 | f         | dsbit_admin_app   | INSERT         | f
+ dsbit_admin | audit_events             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=ar/dsbit_admin_owner}   | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | audit_events             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=ar/dsbit_admin_owner}   | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | audit_events             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=ar/dsbit_admin_owner}   | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | audit_events             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=ar/dsbit_admin_owner}   | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | audit_events             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=ar/dsbit_admin_owner}   | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | audit_events             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=ar/dsbit_admin_owner}   | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | audit_events             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=ar/dsbit_admin_owner}   | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | audit_events             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=ar/dsbit_admin_owner}   | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | audit_events             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=ar/dsbit_admin_owner}   | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+ dsbit_admin | document_versions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | DELETE         | f
+ dsbit_admin | document_versions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | INSERT         | f
+ dsbit_admin | document_versions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | document_versions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | UPDATE         | f
+ dsbit_admin | document_versions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | document_versions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | document_versions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | document_versions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | document_versions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | document_versions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | document_versions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | document_versions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+ dsbit_admin | documents                | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | DELETE         | f
+ dsbit_admin | documents                | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | INSERT         | f
+ dsbit_admin | documents                | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | documents                | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | UPDATE         | f
+ dsbit_admin | documents                | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | documents                | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | documents                | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | documents                | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | documents                | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | documents                | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | documents                | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | documents                | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+ dsbit_admin | evidence_manifests       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | DELETE         | f
+ dsbit_admin | evidence_manifests       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | INSERT         | f
+ dsbit_admin | evidence_manifests       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | evidence_manifests       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | UPDATE         | f
+ dsbit_admin | evidence_manifests       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | evidence_manifests       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | evidence_manifests       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | evidence_manifests       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | evidence_manifests       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | evidence_manifests       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | evidence_manifests       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | evidence_manifests       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+ dsbit_admin | idempotency_keys         | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | DELETE         | f
+ dsbit_admin | idempotency_keys         | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | INSERT         | f
+ dsbit_admin | idempotency_keys         | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | idempotency_keys         | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | UPDATE         | f
+ dsbit_admin | idempotency_keys         | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | idempotency_keys         | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | idempotency_keys         | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | idempotency_keys         | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | idempotency_keys         | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | idempotency_keys         | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | idempotency_keys         | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | idempotency_keys         | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+ dsbit_admin | integration_tasks        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | DELETE         | f
+ dsbit_admin | integration_tasks        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | INSERT         | f
+ dsbit_admin | integration_tasks        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | integration_tasks        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | UPDATE         | f
+ dsbit_admin | integration_tasks        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | integration_tasks        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | integration_tasks        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | integration_tasks        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | integration_tasks        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | integration_tasks        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | integration_tasks        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | integration_tasks        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+ dsbit_admin | parser_runs              | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | DELETE         | f
+ dsbit_admin | parser_runs              | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | INSERT         | f
+ dsbit_admin | parser_runs              | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | parser_runs              | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | UPDATE         | f
+ dsbit_admin | parser_runs              | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | parser_runs              | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | parser_runs              | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | parser_runs              | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | parser_runs              | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | parser_runs              | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | parser_runs              | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | parser_runs              | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+ dsbit_admin | product_documents        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | DELETE         | f
+ dsbit_admin | product_documents        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | INSERT         | f
+ dsbit_admin | product_documents        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | product_documents        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | UPDATE         | f
+ dsbit_admin | product_documents        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | product_documents        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | product_documents        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | product_documents        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | product_documents        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | product_documents        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | product_documents        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | product_documents        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+ dsbit_admin | product_identities       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | DELETE         | f
+ dsbit_admin | product_identities       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | INSERT         | f
+ dsbit_admin | product_identities       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | product_identities       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | UPDATE         | f
+ dsbit_admin | product_identities       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | product_identities       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | product_identities       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | product_identities       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | product_identities       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | product_identities       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | product_identities       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | product_identities       | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+ dsbit_admin | products                 | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | DELETE         | f
+ dsbit_admin | products                 | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | INSERT         | f
+ dsbit_admin | products                 | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | products                 | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | UPDATE         | f
+ dsbit_admin | products                 | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | products                 | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | products                 | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | products                 | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | products                 | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | products                 | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | products                 | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | products                 | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+ dsbit_admin | publications             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | DELETE         | f
+ dsbit_admin | publications             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | INSERT         | f
+ dsbit_admin | publications             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | publications             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | UPDATE         | f
+ dsbit_admin | publications             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | publications             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | publications             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | publications             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | publications             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | publications             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | publications             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | publications             | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+ dsbit_admin | reviews                  | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | DELETE         | f
+ dsbit_admin | reviews                  | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | INSERT         | f
+ dsbit_admin | reviews                  | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | reviews                  | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | UPDATE         | f
+ dsbit_admin | reviews                  | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | reviews                  | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | reviews                  | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | reviews                  | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | reviews                  | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | reviews                  | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | reviews                  | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | reviews                  | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+ dsbit_admin | schema_migrations        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner}    | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | schema_migrations        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | schema_migrations        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | schema_migrations        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | schema_migrations        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | schema_migrations        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | schema_migrations        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | schema_migrations        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | schema_migrations        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner}    | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+ dsbit_admin | state_transitions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | DELETE         | f
+ dsbit_admin | state_transitions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | INSERT         | f
+ dsbit_admin | state_transitions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | state_transitions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | UPDATE         | f
+ dsbit_admin | state_transitions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | state_transitions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | state_transitions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | state_transitions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | state_transitions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | state_transitions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | state_transitions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | state_transitions        | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+ dsbit_admin | users                    | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | DELETE         | f
+ dsbit_admin | users                    | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | INSERT         | f
+ dsbit_admin | users                    | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | users                    | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43910 | f         | dsbit_admin_app   | UPDATE         | f
+ dsbit_admin | users                    | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | users                    | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | users                    | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | users                    | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | users                    | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | users                    | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | users                    | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | users                    | r       | table       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=arwd/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner} | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+ dsbit_admin | v_document_version_trace | v       | view        | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}    | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | v_document_version_trace | v       | view        | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | v_document_version_trace | v       | view        | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | v_document_version_trace | v       | view        | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | v_document_version_trace | v       | view        | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | v_document_version_trace | v       | view        | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | v_document_version_trace | v       | view        | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | v_document_version_trace | v       | view        | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | v_document_version_trace | v       | view        | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}    | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+ dsbit_admin | v_parser_run_evidence    | v       | view        | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}    | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | v_parser_run_evidence    | v       | view        | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | v_parser_run_evidence    | v       | view        | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | v_parser_run_evidence    | v       | view        | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | v_parser_run_evidence    | v       | view        | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | v_parser_run_evidence    | v       | view        | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | v_parser_run_evidence    | v       | view        | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | v_parser_run_evidence    | v       | view        | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}    | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | v_parser_run_evidence    | v       | view        | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}    | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+(193 rows)
+
+=== 6. Effective table/view privileges for app and ro in dsbit_admin ===
+ schema_name |       object_name        | relkind |    role_name    | can_select | can_insert | can_update | can_delete | can_truncate | can_references | can_trigger 
+-------------+--------------------------+---------+-----------------+------------+------------+------------+------------+--------------+----------------+-------------
+ dsbit_admin | audit_events             | r       | dsbit_admin_app | t          | t          | f          | f          | f            | f              | f
+ dsbit_admin | audit_events             | r       | dsbit_admin_ro  | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | document_versions        | r       | dsbit_admin_app | t          | t          | t          | t          | f            | f              | f
+ dsbit_admin | document_versions        | r       | dsbit_admin_ro  | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | documents                | r       | dsbit_admin_app | t          | t          | t          | t          | f            | f              | f
+ dsbit_admin | documents                | r       | dsbit_admin_ro  | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | evidence_manifests       | r       | dsbit_admin_app | t          | t          | t          | t          | f            | f              | f
+ dsbit_admin | evidence_manifests       | r       | dsbit_admin_ro  | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | idempotency_keys         | r       | dsbit_admin_app | t          | t          | t          | t          | f            | f              | f
+ dsbit_admin | idempotency_keys         | r       | dsbit_admin_ro  | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | integration_tasks        | r       | dsbit_admin_app | t          | t          | t          | t          | f            | f              | f
+ dsbit_admin | integration_tasks        | r       | dsbit_admin_ro  | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | parser_runs              | r       | dsbit_admin_app | t          | t          | t          | t          | f            | f              | f
+ dsbit_admin | parser_runs              | r       | dsbit_admin_ro  | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | product_documents        | r       | dsbit_admin_app | t          | t          | t          | t          | f            | f              | f
+ dsbit_admin | product_documents        | r       | dsbit_admin_ro  | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | product_identities       | r       | dsbit_admin_app | t          | t          | t          | t          | f            | f              | f
+ dsbit_admin | product_identities       | r       | dsbit_admin_ro  | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | products                 | r       | dsbit_admin_app | t          | t          | t          | t          | f            | f              | f
+ dsbit_admin | products                 | r       | dsbit_admin_ro  | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | publications             | r       | dsbit_admin_app | t          | t          | t          | t          | f            | f              | f
+ dsbit_admin | publications             | r       | dsbit_admin_ro  | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | reviews                  | r       | dsbit_admin_app | t          | t          | t          | t          | f            | f              | f
+ dsbit_admin | reviews                  | r       | dsbit_admin_ro  | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | schema_migrations        | r       | dsbit_admin_app | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | schema_migrations        | r       | dsbit_admin_ro  | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | state_transitions        | r       | dsbit_admin_app | t          | t          | t          | t          | f            | f              | f
+ dsbit_admin | state_transitions        | r       | dsbit_admin_ro  | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | users                    | r       | dsbit_admin_app | t          | t          | t          | t          | f            | f              | f
+ dsbit_admin | users                    | r       | dsbit_admin_ro  | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | v_document_version_trace | v       | dsbit_admin_app | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | v_document_version_trace | v       | dsbit_admin_ro  | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | v_parser_run_evidence    | v       | dsbit_admin_app | t          | f          | f          | f          | f            | f              | f
+ dsbit_admin | v_parser_run_evidence    | v       | dsbit_admin_ro  | t          | f          | f          | f          | f            | f              | f
+(34 rows)
+
+=== 7. Effective sequence privileges for app and ro in dsbit_admin ===
+ schema_name | sequence_name | role_name | can_usage | can_select | can_update | sequence_owner 
+-------------+---------------+-----------+-----------+------------+------------+----------------
+(0 rows)
+
+=== 8. Default privileges for the three target roles only (not cluster-wide) ===
+   grantor_role    | schema_scope | object_type_code |   acl_source   | grantee_oid | is_public |  grantee_name   | privilege_type | is_grantable 
+-------------------+--------------+------------------+----------------+-------------+-----------+-----------------+----------------+--------------
+ dsbit_admin_owner | dsbit_admin  | r                | pg_default_acl |       43910 | f         | dsbit_admin_app | SELECT         | f
+ dsbit_admin_owner | dsbit_admin  | r                | pg_default_acl |       43911 | f         | dsbit_admin_ro  | SELECT         | f
+(2 rows)
+
+=== 9. Special permission boundaries: audit_events and schema_migrations (dsbit_admin) ===
+ schema_name |    object_name    | relkind |   object_owner    |                                                      stored_acl                                                       | acl_source 
+-------------+-------------------+---------+-------------------+-----------------------------------------------------------------------------------------------------------------------+------------
+ dsbit_admin | audit_events      | r       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=ar/dsbit_admin_owner} | stored_acl
+ dsbit_admin | schema_migrations | r       | dsbit_admin_owner | {dsbit_admin_owner=arwdDxt/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner,dsbit_admin_app=r/dsbit_admin_owner}  | stored_acl
+(2 rows)
+
+ schema_name |    object_name    | acl_source | grantee_oid | is_public |   grantee_name    | privilege_type | is_grantable 
+-------------+-------------------+------------+-------------+-----------+-------------------+----------------+--------------
+ dsbit_admin | audit_events      | stored_acl |       43910 | f         | dsbit_admin_app   | INSERT         | f
+ dsbit_admin | audit_events      | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | audit_events      | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | audit_events      | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | audit_events      | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | audit_events      | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | audit_events      | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | audit_events      | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | audit_events      | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | audit_events      | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+ dsbit_admin | schema_migrations | stored_acl |       43910 | f         | dsbit_admin_app   | SELECT         | f
+ dsbit_admin | schema_migrations | stored_acl |       43909 | f         | dsbit_admin_owner | DELETE         | f
+ dsbit_admin | schema_migrations | stored_acl |       43909 | f         | dsbit_admin_owner | INSERT         | f
+ dsbit_admin | schema_migrations | stored_acl |       43909 | f         | dsbit_admin_owner | REFERENCES     | f
+ dsbit_admin | schema_migrations | stored_acl |       43909 | f         | dsbit_admin_owner | SELECT         | f
+ dsbit_admin | schema_migrations | stored_acl |       43909 | f         | dsbit_admin_owner | TRIGGER        | f
+ dsbit_admin | schema_migrations | stored_acl |       43909 | f         | dsbit_admin_owner | TRUNCATE       | f
+ dsbit_admin | schema_migrations | stored_acl |       43909 | f         | dsbit_admin_owner | UPDATE         | f
+ dsbit_admin | schema_migrations | stored_acl |       43911 | f         | dsbit_admin_ro    | SELECT         | f
+(19 rows)
+
+ schema_name |    object_name    |    role_name    | can_select | can_insert | can_update | can_delete 
+-------------+-------------------+-----------------+------------+------------+------------+------------
+ dsbit_admin | audit_events      | dsbit_admin_app | t          | t          | f          | f
+ dsbit_admin | audit_events      | dsbit_admin_ro  | t          | f          | f          | f
+ dsbit_admin | schema_migrations | dsbit_admin_app | t          | f          | f          | f
+ dsbit_admin | schema_migrations | dsbit_admin_ro  | t          | f          | f          | f
+(4 rows)
+
+=== 10. Migration ledger discovery and row count (read-only dynamic SELECT only) ===
+ schema_name |    table_name     | ordinal_position | column_name |        data_type         | not_null 
+-------------+-------------------+------------------+-------------+--------------------------+----------
+ dsbit_admin | schema_migrations |                1 | version     | text                     | t
+ dsbit_admin | schema_migrations |                2 | description | text                     | t
+ dsbit_admin | schema_migrations |                3 | applied_at  | timestamp with time zone | t
+ dsbit_admin | schema_migrations |                4 | applied_by  | text                     | t
+(4 rows)
+
+         ledger_table          | row_count 
+-------------------------------+-----------
+ dsbit_admin.schema_migrations |         0
+(1 row)
+
+=== 11. End of read-only inspection ===
+   database_name   | transaction_read_only 
+-------------------+-----------------------
+ dsbit_admin_local | on
+(1 row)
+
+ROLLBACK
+Read-only inspection completed; transaction rolled back.

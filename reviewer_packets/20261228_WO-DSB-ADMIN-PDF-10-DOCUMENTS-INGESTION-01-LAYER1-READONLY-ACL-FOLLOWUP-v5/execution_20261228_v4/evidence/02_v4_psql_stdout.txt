@@ -1,0 +1,56 @@
+Pager usage is off.
+Null display is "(null)".
+=== Target and transaction guard ===
+BEGIN
+DO
+   database_name   | current_user_name | session_user_name | server_version | transaction_read_only 
+-------------------+-------------------+-------------------+----------------+-----------------------
+ dsbit_admin_local | postgres          | postgres          | 16.10          | on
+(1 row)
+
+=== 1. Database identity, owner, and database ACL ===
+      datname      |  database_owner   | encoding | encoding_name | datcollate | datctype |                                                             stored_datacl                                                              | datacl_interpretation 
+-------------------+-------------------+----------+---------------+------------+----------+----------------------------------------------------------------------------------------------------------------------------------------+-----------------------
+ dsbit_admin_local | dsbit_admin_owner |        6 | UTF8          | C          | C        | {=Tc/dsbit_admin_owner,dsbit_admin_owner=CTc/dsbit_admin_owner,dsbit_admin_app=c/dsbit_admin_owner,dsbit_admin_ro=c/dsbit_admin_owner} | Explicit ACL stored
+(1 row)
+
+      datname      | acl_source | grantor | grantee_oid | is_public |   grantee_name    | privilege_type | is_grantable 
+-------------------+------------+---------+-------------+-----------+-------------------+----------------+--------------
+ dsbit_admin_local | stored_acl |   43909 |           0 | t         | PUBLIC            | CONNECT        | f
+ dsbit_admin_local | stored_acl |   43909 |           0 | t         | PUBLIC            | TEMPORARY      | f
+ dsbit_admin_local | stored_acl |   43909 |       43909 | f         | dsbit_admin_owner | CONNECT        | f
+ dsbit_admin_local | stored_acl |   43909 |       43909 | f         | dsbit_admin_owner | CREATE         | f
+ dsbit_admin_local | stored_acl |   43909 |       43909 | f         | dsbit_admin_owner | TEMPORARY      | f
+ dsbit_admin_local | stored_acl |   43909 |       43910 | f         | dsbit_admin_app   | CONNECT        | f
+ dsbit_admin_local | stored_acl |   43909 |       43911 | f         | dsbit_admin_ro    | CONNECT        | f
+(7 rows)
+
+     role_name     | can_connect | can_create_schema | can_create_temp 
+-------------------+-------------+-------------------+-----------------
+ dsbit_admin_app   | t           | f                 | t
+ dsbit_admin_owner | t           | t                 | t
+ dsbit_admin_ro    | t           | f                 | t
+(3 rows)
+
+=== 2. Relevant role attributes ===
+      rolname      | rolsuper | rolinherit | rolcreaterole | rolcreatedb | rolcanlogin | rolreplication | rolbypassrls | rolconnlimit | rolvaliduntil 
+-------------------+----------+------------+---------------+-------------+-------------+----------------+--------------+--------------+---------------
+ dsbit_admin_app   | f        | f          | f             | f           | t           | f              | f            |           -1 | (null)
+ dsbit_admin_owner | f        | f          | f             | f           | f           | f              | f            |           -1 | (null)
+ dsbit_admin_ro    | f        | f          | f             | f           | t           | f              | f            |           -1 | (null)
+(3 rows)
+
+=== 2b. Role password state (boolean only; no password material returned) ===
+      rolname      | password_is_null 
+-------------------+------------------
+ dsbit_admin_app   | t
+ dsbit_admin_owner | t
+ dsbit_admin_ro    | t
+(3 rows)
+
+=== 3a. Direct role memberships and membership options ===
+ member_role | granted_role | grantor_role | admin_option | inherit_option | set_option 
+-------------+--------------+--------------+--------------+----------------+------------
+(0 rows)
+
+=== 3b. Recursive membership paths involving the three target roles ===

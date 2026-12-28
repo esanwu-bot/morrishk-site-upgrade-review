@@ -1,0 +1,4 @@
+psql:C:/Users/Administrator/Doubao/chats/2026-12-22/new-chat/admin_pdf10_validation/layer1_readonly_acl_followup_20261228/WO-DSB-ADMIN-PDF-10-LAYER1-READONLY-ACL-FOLLOWUP-v4.sql:209: ERROR:  recursive query "out_paths" column 2 has collation "default" in non-recursive term but collation "C" overall
+LINE 15:            t.role_name::text,
+                    ^
+HINT:  Use the COLLATE clause to set the collation of the non-recursive term.
