@@ -1,0 +1,106 @@
+T1 read-only evidence: PostgreSQL 16 local cluster
+captured_local_time=2026-12-28 09:53:12 +08:00
+--- service
+Name      : postgresql-x64-16
+State     : Running
+StartName : LocalSystem
+PathName  : "D:\Program Files (x86)\PostgreSQL\16\bin\pg_ctl.exe" runservice -N "postgresql-x64-16" -D "D:\Program Files (x86)\PostgreSQL\16\data" -w
+--- postgres processes
+Id Path
+  -- ----
+4996 D:\Program Files (x86)\PostgreSQL\16\bin\postgres.exe
+5228 D:\Program Files (x86)\PostgreSQL\16\bin\postgres.exe
+5244 D:\Program Files (x86)\PostgreSQL\16\bin\postgres.exe
+5364 D:\Program Files (x86)\PostgreSQL\16\bin\postgres.exe
+5372 D:\Program Files (x86)\PostgreSQL\16\bin\postgres.exe
+5392 D:\Program Files (x86)\PostgreSQL\16\bin\postgres.exe
+--- listeners
+LocalAddress LocalPort OwningProcess
+------------ --------- -------------
+::1               5432          4996
+127.0.0.1         5432          4996
+--- pg_hba.conf effective methods
+local   all             all                                     trust
+host    all             all             127.0.0.1/32            trust
+host    all             all             ::1/128                 trust
+local   replication     all                                     trust
+host    replication     all             127.0.0.1/32            trust
+host    replication     all             ::1/128                 trust
+--- postgresql.conf key lines
+max_connections = 100			# (change requires restart)
+--- pg_isready
+127.0.0.1:5432 - accepting connections
+--- psql session (PGOPTIONS=default_transaction_read_only=on)
+version                           
+-------------------------------------------------------------
+ PostgreSQL 16.10, compiled by Visual C++ build 1944, 64-bit
+(1 row)
+
+ current_user | current_database | tx_read_only | server_version_num 
+--------------+------------------+--------------+--------------------
+ postgres     | postgres         | on           | 160010
+(1 row)
+
+             name              |                          setting                          |  source  
+-------------------------------+-----------------------------------------------------------+----------
+ config_file                   | D:/Program Files (x86)/PostgreSQL/16/data/postgresql.conf | override
+ data_directory                | D:/Program Files (x86)/PostgreSQL/16/data                 | override
+ default_transaction_read_only | on                                                        | client
+ hba_file                      | D:/Program Files (x86)/PostgreSQL/16/data/pg_hba.conf     | override
+ listen_addresses              | localhost                                                 | default
+ password_encryption           | scram-sha-256                                             | default
+ port                          | 5432                                                      | default
+ server_encoding               | UTF8                                                      | default
+ ssl                           | off                                                       | default
+(9 rows)
+--- databases
+datname     |        owner         | encoding | datcollate | datctype |  size   | datistemplate 
+-----------------+----------------------+----------+------------+----------+---------+---------------
+ icpdf_wp02_test | icpdf_wp02_test_role | UTF8     | C          | C        | 8172 kB | f
+ inquiry_agent   | postgres             | UTF8     | C          | C        | 11 MB   | f
+ post163         | postgres             | UTF8     | C          | C        | 9081 kB | f
+ postgres        | postgres             | UTF8     | C          | C        | 8332 kB | f
+ template0       | postgres             | UTF8     | C          | C        | 7665 kB | t
+ template1       | postgres             | UTF8     | C          | C        | 7721 kB | t
+ tradeprocure    | postgres             | UTF8     | C          | C        | 97 MB   | f
+ ytt             | postgres             | UTF8     | C          | C        | 11 MB   | f
+(8 rows)
+--- roles
+rolname           | rolsuper | rolcreaterole | rolcreatedb | rolcanlogin | rolreplication | rolbypassrls 
+-----------------------------+----------+---------------+-------------+-------------+----------------+--------------
+ icpdf_wp02_test_role        | f        | f             | f           | t           | f              | f
+ pg_checkpoint               | f        | f             | f           | f           | f              | f
+ pg_create_subscription      | f        | f             | f           | f           | f              | f
+ pg_database_owner           | f        | f             | f           | f           | f              | f
+ pg_execute_server_program   | f        | f             | f           | f           | f              | f
+ pg_monitor                  | f        | f             | f           | f           | f              | f
+ pg_read_all_data            | f        | f             | f           | f           | f              | f
+ pg_read_all_settings        | f        | f             | f           | f           | f              | f
+ pg_read_all_stats           | f        | f             | f           | f           | f              | f
+ pg_read_server_files        | f        | f             | f           | f           | f              | f
+ pg_signal_backend           | f        | f             | f           | f           | f              | f
+ pg_stat_scan_tables         | f        | f             | f           | f           | f              | f
+ pg_use_reserved_connections | f        | f             | f           | f           | f              | f
+ pg_write_all_data           | f        | f             | f           | f           | f              | f
+ pg_write_server_files       | f        | f             | f           | f           | f              | f
+ postgres                    | t        | t             | t           | t           | t              | t
+ tradeprocure_app            | f        | f             | f           | f           | f              | f
+(17 rows)
+--- icpdf_wp02_test catalog (no row data read)
+current_database | current_user | tx_read_only 
+------------------+--------------+--------------
+ icpdf_wp02_test  | postgres     | on
+(1 row)
+
+    schema    |        owner         
+--------------+----------------------
+ product_read | icpdf_wp02_test_role
+ public       | pg_database_owner
+(2 rows)
+
+  schemaname  |        tablename        |      tableowner      
+--------------+-------------------------+----------------------
+ product_read | pending_product_records | icpdf_wp02_test_role
+ product_read | product_documents       | icpdf_wp02_test_role
+ product_read | product_identities      | icpdf_wp02_test_role
+(3 rows)

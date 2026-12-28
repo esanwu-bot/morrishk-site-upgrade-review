@@ -1,0 +1,28 @@
+T1 read-only scope compliance snapshot
+captured_local_time=2026-12-28 09:57:00 +08:00
+admin_head=2b4ae719bfc96aedb02633b51cf39a9570971331
+admin_branch=feat/dsbit-admin-local-dev-wo03
+admin_status_porcelain=
+stage_b1_head=55852f126d50971c67c42f0c2613ae585217adfd
+stage_b1_status_porcelain=
+--- pg target absence (read-only)
+tx_read_only 
+--------------
+ on
+(1 row)
+
+ datname 
+---------
+(0 rows)
+
+ rolname 
+---------
+(0 rows)
+--- T1 packet files before hashes
+evidence\01_admin_repo_baseline.txt
+evidence\02_postgresql_instance_readonly.txt
+evidence\03_stage_b1_freeze_check.txt
+MIGRATION_AND_ROLLBACK_PLAN.md
+POSTGRESQL_16_DDL_DRAFT.sql
+POSTGRESQL_16_SCHEMA_DESIGN.md
+T1_READ_ONLY_AUDIT_REPORT.md

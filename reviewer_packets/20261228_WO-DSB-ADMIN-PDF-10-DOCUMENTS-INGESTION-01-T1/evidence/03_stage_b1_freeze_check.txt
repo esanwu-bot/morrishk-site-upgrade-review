@@ -1,0 +1,22 @@
+T1 read-only evidence: Stage B-1 frozen baseline check
+captured_local_time=2026-12-28 09:53:23 +08:00
+worktree=E:\workspace\icpdf-extractor-stage-b1
+expected_commit=55852f126d50971c67c42f0c2613ae585217adfd
+git_head=55852f126d50971c67c42f0c2613ae585217adfd
+git_branch=feat/wo-stage-b1-single-pdf-e2e-20261227
+git_status_porcelain=
+--- existing accepted V101 run manifest identity fields (read-only)
+schema=stage-b1/run-manifest/v1
+run_id=b1-20261227T014629-048ccb
+implementation_commit=55852f126d50971c67c42f0c2613ae585217adfd
+run_status=COMPLETED
+qc_status=PASS_WITH_WARNINGS
+parser_version=0.1.0-phase1
+document_sha256=059d448c5a34a4b1f45f02038f5076b82633f372372a15c395940803dc7f3a2b
+parser_run_id=b1-20261227T014629-048ccb-parse
+page_count=21
+table_count=14
+candidate_count=1448
+evidence_count=1448
+quarantined_parameter_count=87
+formal_parameter_count=0
