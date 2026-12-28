@@ -1,0 +1,9 @@
+SHA256SUMS verification (Layer 1 DB infrastructure)
+verified_at=2026-12-28T10:17:36+08:00
+manifest=SHA256SUMS.txt
+entries=10
+matched=10
+mismatches=0
+mismatch_files=
+excluded_from_manifest=backup/* (sensitive local backups; not for review repo)
+scope=Layer 1 only; no Admin code, PDF, T2-T6, S3, production

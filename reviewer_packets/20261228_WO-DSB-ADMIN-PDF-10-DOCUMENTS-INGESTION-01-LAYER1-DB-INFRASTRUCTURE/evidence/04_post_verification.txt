@@ -1,0 +1,131 @@
+ tx_read_only | current_user |                           version                           
+--------------+--------------+-------------------------------------------------------------
+ on           | postgres     | PostgreSQL 16.10, compiled by Visual C++ build 1944, 64-bit
+(1 row)
+
+      rolname      | rolsuper | rolcanlogin | rolcreatedb | rolcreaterole | rolinherit 
+-------------------+----------+-------------+-------------+---------------+------------
+ dsbit_admin_app   | f        | t           | f           | f             | f
+ dsbit_admin_owner | f        | f           | f           | f             | f
+ dsbit_admin_ro    | f        | t           | f           | f             | f
+(3 rows)
+
+      rolname      | rolcanlogin | password_is_null 
+-------------------+-------------+------------------
+ dsbit_admin_app   | t           | t
+ dsbit_admin_owner | f           | t
+ dsbit_admin_ro    | t           | t
+(3 rows)
+
+      datname      |       owner       | encoding | datcollate | datctype 
+-------------------+-------------------+----------+------------+----------
+ dsbit_admin_local | dsbit_admin_owner | UTF8     | C          | C
+(1 row)
+
+      datname      |        owner         
+-------------------+----------------------
+ dsbit_admin_local | dsbit_admin_owner
+ icpdf_wp02_test   | icpdf_wp02_test_role
+ inquiry_agent     | postgres
+ post163           | postgres
+ postgres          | postgres
+ template0         | postgres
+ template1         | postgres
+ tradeprocure      | postgres
+ ytt               | postgres
+(9 rows)
+
+ schema_name |       owner       
+-------------+-------------------
+ dsbit_admin | dsbit_admin_owner
+(1 row)
+
+ user_tables 
+-------------
+          15
+(1 row)
+
+        table_name        
+--------------------------
+ audit_events
+ document_versions
+ documents
+ evidence_manifests
+ idempotency_keys
+ integration_tasks
+ parser_runs
+ product_documents
+ product_identities
+ products
+ publications
+ reviews
+ schema_migrations
+ state_transitions
+ users
+ v_document_version_trace
+ v_parser_run_evidence
+(17 rows)
+
+ user_views 
+------------
+          2
+(1 row)
+
+        table_name        
+--------------------------
+ v_document_version_trace
+ v_parser_run_evidence
+(2 rows)
+
+ relkind | object_count |     min_owner     |     max_owner     
+---------+--------------+-------------------+-------------------
+ i       |           41 | dsbit_admin_owner | dsbit_admin_owner
+ r       |           15 | dsbit_admin_owner | dsbit_admin_owner
+ v       |            2 | dsbit_admin_owner | dsbit_admin_owner
+(3 rows)
+
+ non_owner_objects 
+-------------------
+                 0
+(1 row)
+
+ app_schema_usage | app_schema_create | app_db_create | app_documents_select | app_documents_insert | app_documents_update | app_documents_delete 
+------------------+-------------------+---------------+----------------------+----------------------+----------------------+----------------------
+ t                | f                 | f             | t                    | t                    | t                    | t
+(1 row)
+
+ app_audit_select | app_audit_insert | app_audit_update | app_audit_delete 
+------------------+------------------+------------------+------------------
+ t                | t                | f                | f
+(1 row)
+
+ app_migrations_select | app_migrations_insert | app_migrations_update | app_migrations_delete 
+-----------------------+-----------------------+-----------------------+-----------------------
+ t                     | f                     | f                     | f
+(1 row)
+
+ ro_schema_usage | ro_schema_create | ro_documents_select | ro_documents_insert | ro_audit_select | ro_audit_insert 
+-----------------+------------------+---------------------+---------------------+-----------------+-----------------
+ t               | f                | t                   | f                   | t               | f
+(1 row)
+
+ default_acl_role  | schema_name | object_type |                               default_acl                                
+-------------------+-------------+-------------+--------------------------------------------------------------------------
+ dsbit_admin_owner | dsbit_admin | r           | {dsbit_admin_app=r/dsbit_admin_owner,dsbit_admin_ro=r/dsbit_admin_owner}
+(1 row)
+
+ schema_migrations_rows 
+------------------------
+                      0
+(1 row)
+
+ document_version_trace_rows 
+-----------------------------
+                           0
+(1 row)
+
+ parser_run_evidence_rows 
+--------------------------
+                        0
+(1 row)
+

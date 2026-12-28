@@ -1,0 +1,29 @@
+=== app role login/read-only SELECT
+  current_user   |  session_user   | current_database  | tx_ro 
+-----------------+-----------------+-------------------+-------
+ dsbit_admin_app | dsbit_admin_app | dsbit_admin_local | on
+(1 row)
+
+ documents_rows 
+----------------
+              0
+(1 row)
+
+ trace_rows 
+------------
+          0
+(1 row)
+
+=== ro role login/read-only SELECT
+  current_user  |  session_user  | current_database  | tx_ro 
+----------------+----------------+-------------------+-------
+ dsbit_admin_ro | dsbit_admin_ro | dsbit_admin_local | on
+(1 row)
+
+ documents_rows 
+----------------
+              0
+(1 row)
+
+app_psql_exit=0
+ro_psql_exit=0

@@ -1,0 +1,32 @@
+;
+; Archive created at 2026-12-28 10:13:14
+;     dbname: icpdf_wp02_test
+;     TOC Entries: 17
+;     Compression: gzip
+;     Dump Version: 1.15-0
+;     Format: CUSTOM
+;     Integer: 4 bytes
+;     Offset: 8 bytes
+;     Dumped from database version: 16.10
+;     Dumped by pg_dump version: 16.10
+;
+;
+; Selected TOC Entries:
+;
+6; 2615 36279 SCHEMA - product_read icpdf_wp02_test_role
+218; 1259 36313 TABLE product_read pending_product_records icpdf_wp02_test_role
+217; 1259 36296 TABLE product_read product_documents icpdf_wp02_test_role
+216; 1259 36280 TABLE product_read product_identities icpdf_wp02_test_role
+4823; 0 36313 TABLE DATA product_read pending_product_records icpdf_wp02_test_role
+4822; 0 36296 TABLE DATA product_read product_documents icpdf_wp02_test_role
+4821; 0 36280 TABLE DATA product_read product_identities icpdf_wp02_test_role
+4674; 2606 36332 CONSTRAINT product_read pending_product_records pending_product_records_pkey icpdf_wp02_test_role
+4676; 2606 36334 CONSTRAINT product_read pending_product_records pending_product_records_source_document_id_key icpdf_wp02_test_role
+4671; 2606 36306 CONSTRAINT product_read product_documents product_documents_pkey icpdf_wp02_test_role
+4669; 2606 36295 CONSTRAINT product_read product_identities product_identities_pkey icpdf_wp02_test_role
+4672; 1259 36312 INDEX product_read product_documents_product_uid_idx icpdf_wp02_test_role
+4677; 2606 36307 FK CONSTRAINT product_read product_documents product_documents_product_uid_fkey icpdf_wp02_test_role
+
+backup_sha256:
+b642d5cd7330f005dd53c3235a6dbbfab38355406b1cb17103884343bcb1b43e  pre_globals.sql  size=816
+67ae08eec73a0af78079750a0d444627593a5324014e1eb6372d028cb81daff6  pre_icpdf_wp02_test.dump  size=10069

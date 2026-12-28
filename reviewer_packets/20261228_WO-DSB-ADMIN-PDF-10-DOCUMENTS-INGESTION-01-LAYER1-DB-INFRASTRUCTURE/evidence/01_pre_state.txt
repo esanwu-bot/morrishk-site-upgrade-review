@@ -1,0 +1,24 @@
+ tx_read_only | current_user |                           version                           
+--------------+--------------+-------------------------------------------------------------
+ on           | postgres     | PostgreSQL 16.10, compiled by Visual C++ build 1944, 64-bit
+(1 row)
+
+     datname     |        owner         | encoding | datcollate | datctype 
+-----------------+----------------------+----------+------------+----------
+ icpdf_wp02_test | icpdf_wp02_test_role | UTF8     | C          | C
+ inquiry_agent   | postgres             | UTF8     | C          | C
+ post163         | postgres             | UTF8     | C          | C
+ postgres        | postgres             | UTF8     | C          | C
+ template0       | postgres             | UTF8     | C          | C
+ template1       | postgres             | UTF8     | C          | C
+ tradeprocure    | postgres             | UTF8     | C          | C
+ ytt             | postgres             | UTF8     | C          | C
+(8 rows)
+
+       rolname        | rolsuper | rolcanlogin | rolcreatedb | rolcreaterole | has_password 
+----------------------+----------+-------------+-------------+---------------+--------------
+ icpdf_wp02_test_role | f        | t           | f           | f             | t
+ postgres             | t        | t           | t           | t             | t
+ tradeprocure_app     | f        | f           | f           | f             | t
+(3 rows)
+
