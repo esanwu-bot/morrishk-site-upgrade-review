@@ -1,0 +1,17 @@
+## Stage 2-B 本地只读 API 响应时间证据
+
+- 接口基址：`http://127.0.0.1:8081/api/admin`（本机隔离测试环境，health stage=`stage2b-readonly`）
+- 认证：使用本地 Stage 1 合成管理员账号登录（仅测试环境）；请求均为 `GET` 只读产品接口
+- 计时口径：curl 单次 HTTP 请求总耗时（含本机回环、PHP 内置服务器处理与 MySQL 查询）；每场景预热 2 次、采样 20 次
+- 重要披露：测试库仅 5000 行合成数据、PHP 内置服务器单进程、本机回环，结果不代表生产网络/并发/千万级数据性能
+
+| 场景 | 请求 | HTTP 状态 | 业务 code | 返回条数/大小 | 中位耗时(ms) | p95(ms) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 默认列表（无筛选） | `GET /products?page=1&pageSize=20` | 200 | 0 | 20 条 | 85.06 | 102.98 |
+| id 精确筛选（列表） | `GET /products?id=10001` | 200 | 0 | 1 条 | 79.80 | 94.27 |
+| PartNumber 前缀筛选 | `GET /products?partNumber=SYN-00` | 200 | 0 | 20 条 | 80.85 | 93.92 |
+| PartUrl 前缀筛选 | `GET /products?partUrl=syn-` | 200 | 0 | 20 条 | 84.57 | 88.63 |
+| BigCat 筛选 | `GET /products?bigCat=12` | 200 | 0 | 20 条 | 82.03 | 101.99 |
+| SmallCat 筛选 | `GET /products?smallCat=6` | 200 | 0 | 20 条 | 79.54 | 91.99 |
+| Mid 筛选 | `GET /products?mid=2` | 200 | 0 | 20 条 | 79.83 | 95.96 |
+| 详情 id=10001 | `GET /products/10001` | 200 | 0 | 1 条详情 | 80.10 | 99.57 |

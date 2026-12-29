@@ -1,0 +1,21 @@
+## Stage 2-B 只读查询性能证据
+
+- 目标库：`morrishk_admin_test`（本机隔离测试库，应用只读账号 `morrishk_admin_test`）
+- 数据集：合成 fixture `snsii_product`=5000 行，`snsii_product_search`=5000 行，`snsii_product_category`=3 行
+- 计时口径：单次 SQL 执行耗时（PHP `hrtime(true)`），包含列表查询的 COUNT(*) + SELECT 两次执行；每场景预热 3 次、采样 30 次
+- 重要披露：该库为 5000 行合成小表，仅验证索引命中与隔离环境查询路径，不代表千万级生产性能，不构成为生产性能优化结论
+
+| 场景 | EXPLAIN type | key | 估算 rows | Extra | 命中总行数 | COUNT+SELECT 中位耗时(ms) | p95(ms) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 详情 WHERE id=? | const | PRIMARY | 1 |  | 1 | 0.442 | 0.571 |
+| PartNumber 前缀 LIKE | range | uq_snsii_product_PartNumber | 99 | Using index condition; Using filesort | 99 | 1.324 | 1.691 |
+| PartUrl 前缀 LIKE（小写匹配 utf8_general_ci） | index | PRIMARY | 20 | Using where | 5000 | 3.559 | 5.853 |
+| BigCat 精确 | ref | idx_snsii_product_BigCat | 1667 | Using index condition | 1667 | 1.785 | 2.463 |
+| SmallCat 精确 | ref | idx_snsii_product_SmallCat | 1667 | Using index condition | 1667 | 1.708 | 2.598 |
+| Mid 精确 | ref | idx_snsii_product_Mid | 1000 | Using index condition | 1000 | 1.460 | 2.134 |
+| 默认列表（无筛选） | index | PRIMARY | 20 |  | 5000 | 2.540 | 3.211 |
+
+### 补充：无筛选 COUNT(*)
+
+- COUNT(*) 结果：5000；EXPLAIN type=`index` key=`idx_snsii_product_IsPut` rows=`4872` Extra=`Using index`；单次耗时 `3.612` ms
+- 说明：列表服务固定执行 COUNT(*) + 分页 SELECT；所有查询仅 SELECT，未写入任何表或审计文件。

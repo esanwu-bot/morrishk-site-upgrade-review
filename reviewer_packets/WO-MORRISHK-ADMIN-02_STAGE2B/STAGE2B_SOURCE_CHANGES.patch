@@ -1,0 +1,2867 @@
+commit 88ca9ef2ab4295b59c7a369f80a71bea8b3b69dd
+Author:     esan <esan.wu@gmail.com>
+AuthorDate: Tue Dec 29 13:42:44 2026 +0800
+Commit:     esan <esan.wu@gmail.com>
+CommitDate: Tue Dec 29 13:42:44 2026 +0800
+
+    feat(admin): stage2b readonly product management
+    
+    WO-MORRISHK-ADMIN-02 Stage 2-B: read-only product list/detail API, isolated fixture tooling, query performance evidence scripts, read-only React pages and tests. No Stage 2-C write endpoints, no morris access, no remote push.
+---
+ admin/src/App.tsx                                |   4 +
+ admin/src/api/client.ts                          |  14 +-
+ admin/src/api/products.test.ts                   |  65 ++++
+ admin/src/api/products.ts                        |  98 ++++++
+ admin/src/layouts/AdminLayout.tsx                |  17 +-
+ admin/src/pages/DashboardPage.tsx                |  16 +-
+ admin/src/pages/ProductDetailPage.tsx            | 148 ++++++++
+ admin/src/pages/ProductListPage.tsx              | 296 ++++++++++++++++
+ admin/src/pages/ProductPages.test.tsx            | 148 ++++++++
+ admin/src/styles.css                             | 194 +++++++++++
+ admin/src/test/setup.ts                          |  15 +
+ components/admin/AdminAccess.php                 |  18 +-
+ components/admin/ProductReadService.php          | 291 ++++++++++++++++
+ components/admin/ProductRevision.php             | 165 +++++++++
+ config/admin-api.php                             |  11 +
+ controllers/admin/AdminApiController.php         |  15 +
+ controllers/admin/HealthController.php           |   2 +-
+ controllers/admin/ProductController.php          |  43 +++
+ tests/admin-api/stage1_integration.php           |   2 +-
+ tests/admin-api/stage2b_readonly_integration.php | 424 +++++++++++++++++++++++
+ tools/admin-api/setup-stage2b-fixture.php        | 199 +++++++++++
+ tools/admin-api/stage2b_api_latency.php          | 147 ++++++++
+ tools/admin-api/stage2b_query_performance.php    | 193 +++++++++++
+ 23 files changed, 2501 insertions(+), 24 deletions(-)
+
+diff --git a/admin/src/App.tsx b/admin/src/App.tsx
+index c128f7a..21b6db2 100644
+--- a/admin/src/App.tsx
++++ b/admin/src/App.tsx
+@@ -3,6 +3,8 @@ import { ProtectedRoute } from './auth/ProtectedRoute';
+ import { AdminLayout } from './layouts/AdminLayout';
+ import { DashboardPage } from './pages/DashboardPage';
+ import { LoginPage } from './pages/LoginPage';
++import { ProductDetailPage } from './pages/ProductDetailPage';
++import { ProductListPage } from './pages/ProductListPage';
+ 
+ export function App() {
+   return (
+@@ -11,6 +13,8 @@ export function App() {
+       <Route element={<ProtectedRoute />}>
+         <Route path="/" element={<AdminLayout />}>
+           <Route index element={<DashboardPage />} />
++          <Route path="products" element={<ProductListPage />} />
++          <Route path="products/:id" element={<ProductDetailPage />} />
+         </Route>
+       </Route>
+       <Route path="*" element={<Navigate to="/" replace />} />
+diff --git a/admin/src/api/client.ts b/admin/src/api/client.ts
+index 81ad602..4a2dc30 100644
+--- a/admin/src/api/client.ts
++++ b/admin/src/api/client.ts
+@@ -50,12 +50,12 @@ export function resetCsrfTokenForTests(): void {
+   csrfToken = null;
+ }
+ 
+-interface RequestOptions {
++export interface RequestOptions {
+   method?: string;
+   body?: unknown;
+ }
+ 
+-async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
++export async function adminRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+   const method = (options.method || 'GET').toUpperCase();
+   const headers = new Headers({ Accept: 'application/json' });
+ 
+@@ -103,7 +103,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
+  * F-01：匿名获取 CSRF Token，放在独立 GET 接口，不依赖登录态。
+  */
+ export async function fetchCsrfToken(): Promise<string> {
+-  const data = await request<{ csrfToken: string }>('/auth/csrf', { method: 'GET' });
++  const data = await adminRequest<{ csrfToken: string }>('/auth/csrf', { method: 'GET' });
+   setCsrfToken(data.csrfToken);
+   return data.csrfToken;
+ }
+@@ -111,7 +111,7 @@ export async function fetchCsrfToken(): Promise<string> {
+ export async function loginAdmin(username: string, password: string): Promise<AdminUser> {
+   // 每次登录前重新初始化匿名 CSRF，避免页面长时间停留后使用过期 Token。
+   await fetchCsrfToken();
+-  const data = await request<LoginResult>('/auth/login', {
++  const data = await adminRequest<LoginResult>('/auth/login', {
+     method: 'POST',
+     body: { username, password },
+   });
+@@ -124,7 +124,7 @@ export async function loginAdmin(username: string, password: string): Promise<Ad
+  */
+ export async function getCurrentAdmin(): Promise<AdminUser | null> {
+   try {
+-    const data = await request<LoginResult>('/auth/me', { method: 'GET' });
++    const data = await adminRequest<LoginResult>('/auth/me', { method: 'GET' });
+     setCsrfToken(data.csrfToken);
+     return data.admin;
+   } catch (error) {
+@@ -140,7 +140,7 @@ export async function logoutAdmin(): Promise<void> {
+     if (!csrfToken) {
+       await fetchCsrfToken();
+     }
+-    await request('/auth/logout', { method: 'POST', body: {} });
++    await adminRequest('/auth/logout', { method: 'POST', body: {} });
+   } catch (error) {
+     if (error instanceof AdminApiError && error.status === 401) {
+       // 会话已经失效，视为已登出。
+@@ -149,7 +149,7 @@ export async function logoutAdmin(): Promise<void> {
+     if (error instanceof AdminApiError && error.code === 40302) {
+       // CSRF Token 过期/丢失时，重新取一次后重试登出（只重试一次）。
+       await fetchCsrfToken();
+-      await request('/auth/logout', { method: 'POST', body: {} });
++      await adminRequest('/auth/logout', { method: 'POST', body: {} });
+       return;
+     }
+     throw error;
+diff --git a/admin/src/api/products.test.ts b/admin/src/api/products.test.ts
+new file mode 100644
+index 0000000..97b7840
+--- /dev/null
++++ b/admin/src/api/products.test.ts
+@@ -0,0 +1,65 @@
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++import { AdminApiError, resetCsrfTokenForTests } from './client';
++import { describeProductError, getProduct, listProducts } from './products';
++
++function jsonResponse(status: number, body: unknown): Response {
++  return new Response(JSON.stringify(body), {
++    status,
++    headers: { 'Content-Type': 'application/json' },
++  });
++}
++
++describe('admin products api client', () => {
++  beforeEach(() => {
++    resetCsrfTokenForTests();
++    vi.restoreAllMocks();
++  });
++
++  it('builds whitelisted query params and omits empty filters', async () => {
++    const fetchMock = vi.fn().mockResolvedValue(
++      jsonResponse(200, {
++        code: 0,
++        message: 'ok',
++        data: { items: [], pagination: { page: 2, pageSize: 10, total: 0, totalPages: 0 } },
++      }),
++    );
++    vi.stubGlobal('fetch', fetchMock);
++
++    await listProducts({
++      page: 2,
++      pageSize: 10,
++      partNumber: 'SYN-',
++      bigCat: '',
++      smallCat: '6',
++      mid: undefined,
++    });
++
++    const [url, init] = fetchMock.mock.calls[0];
++    expect(url).toBe('/api/admin/products?page=2&pageSize=10&partNumber=SYN-&smallCat=6');
++    expect(init.method).toBe('GET');
++    expect(init.credentials).toBe('include');
++    expect((init.headers as Headers).get('X-CSRF-Token')).toBeNull();
++  });
++
++  it('requests encoded product detail id', async () => {
++    const fetchMock = vi.fn().mockResolvedValue(
++      jsonResponse(200, {
++        code: 0,
++        message: 'ok',
++        data: { product: { id: 10001 } },
++      }),
++    );
++    vi.stubGlobal('fetch', fetchMock);
++
++    const result = await getProduct('10001');
++    expect(result).toEqual({ id: 10001 });
++    expect(fetchMock.mock.calls[0][0]).toBe('/api/admin/products/10001');
++  });
++
++  it('maps product errors to safe messages', () => {
++    expect(describeProductError(new AdminApiError('x', 401, 40101))).toBe('登录已过期，请重新登录');
++    expect(describeProductError(new AdminApiError('x', 403, 40301))).toBe('当前账号没有产品只读权限');
++    expect(describeProductError(new AdminApiError('x', 404, 40401))).toBe('产品不存在');
++    expect(describeProductError(new AdminApiError('x', 400, 40001))).toBe('查询条件不合法，请检查输入');
++  });
++});
+diff --git a/admin/src/api/products.ts b/admin/src/api/products.ts
+new file mode 100644
+index 0000000..9680c87
+--- /dev/null
++++ b/admin/src/api/products.ts
+@@ -0,0 +1,98 @@
++import { AdminApiError, adminRequest } from './client';
++
++export interface ProductListItem {
++  id: number;
++  partNumber: string;
++  partUrl: string;
++  bigCat: number;
++  smallCat: number;
++  mid: number;
++  description: string;
++  quantity: number;
++  inStock: number;
++  unitPrice: string;
++  isPut: number;
++  lifecycle: number;
++  rohs: number;
++  imgId: number;
++  pdfId: number;
++  hasImage: boolean;
++  hasPdf: boolean;
++}
++
++export interface ProductPagination {
++  page: number;
++  pageSize: number;
++  total: number;
++  totalPages: number;
++}
++
++export interface ProductListData {
++  items: ProductListItem[];
++  pagination: ProductPagination;
++}
++
++export interface ProductDetail extends ProductListItem {
++  dataAttr: string | null;
++  priceNew: string | null;
++  md5: string;
++  media: {
++    image: { imgId: number; hasImage: boolean; readOnly: true };
++    pdf: { pdfId: number; hasPdf: boolean; readOnly: true };
++  };
++  revision: string;
++  permissions: { canUpdate: boolean };
++}
++
++export interface ProductQuery {
++  page?: number;
++  pageSize?: number;
++  id?: string;
++  partNumber?: string;
++  partUrl?: string;
++  bigCat?: string;
++  smallCat?: string;
++  mid?: string;
++}
++
++export function listProducts(query: ProductQuery): Promise<ProductListData> {
++  const params = new URLSearchParams();
++  Object.entries(query).forEach(([key, value]) => {
++    if (value !== undefined && value !== null && String(value) !== '') {
++      params.set(key, String(value));
++    }
++  });
++  const suffix = params.toString() ? `?${params.toString()}` : '';
++  return adminRequest<ProductListData>(`/products${suffix}`, { method: 'GET' });
++}
++
++export function getProduct(id: string): Promise<ProductDetail> {
++  return adminRequest<{ product: ProductDetail }>(`/products/${encodeURIComponent(id)}`, {
++    method: 'GET',
++  }).then((data) => data.product);
++}
++
++export function describeProductError(error: unknown): string {
++  if (error instanceof AdminApiError) {
++    if (error.status === 0) {
++      return '无法连接管理 API，请确认服务已启动';
++    }
++    if (error.status === 401) {
++      return '登录已过期，请重新登录';
++    }
++    if (error.status === 403) {
++      return '当前账号没有产品只读权限';
++    }
++    if (error.status === 400) {
++      return '查询条件不合法，请检查输入';
++    }
++    if (error.status === 404 && error.code === 40401) {
++      return '产品不存在';
++    }
++    if (error.status >= 500) {
++      return '管理 API 暂不可用，请稍后重试';
++    }
++    return error.message || '查询失败，请稍后重试';
++  }
++  return '查询失败，请稍后重试';
++}
+diff --git a/admin/src/layouts/AdminLayout.tsx b/admin/src/layouts/AdminLayout.tsx
+index 37b23ff..92e5cb9 100644
+--- a/admin/src/layouts/AdminLayout.tsx
++++ b/admin/src/layouts/AdminLayout.tsx
+@@ -17,6 +17,8 @@ export function AdminLayout() {
+   const navigate = useNavigate();
+   const location = useLocation();
+   const [loggingOut, setLoggingOut] = useState(false);
++  const canReadProducts = (admin?.permissions || []).includes('product.read');
++  const selectedKey = location.pathname.startsWith('/products') ? '/products' : location.pathname;
+ 
+   const handleLogout = async () => {
+     setLoggingOut(true);
+@@ -38,7 +40,12 @@ export function AdminLayout() {
+         <Menu
+           theme="dark"
+           mode="inline"
+-          selectedKeys={[location.pathname]}
++          selectedKeys={[selectedKey]}
++          onClick={({ key }) => {
++            if (key.startsWith('/')) {
++              navigate(key);
++            }
++          }}
+           items={[
+             {
+               key: '/',
+@@ -46,10 +53,10 @@ export function AdminLayout() {
+               label: '工作台',
+             },
+             {
+-              key: 'products',
++              key: '/products',
+               icon: <ShoppingOutlined />,
+-              label: '产品管理（待授权）',
+-              disabled: true,
++              label: canReadProducts ? '产品管理（只读）' : '产品管理（无权限）',
++              disabled: !canReadProducts,
+             },
+           ]}
+         />
+@@ -59,7 +66,7 @@ export function AdminLayout() {
+           <div>
+             <Typography.Text strong>管理后台</Typography.Text>
+             <Tag color="blue" className="admin-stage-tag">
+-              Stage 1
++              Stage 2-B
+             </Tag>
+           </div>
+           <Space size="middle">
+diff --git a/admin/src/pages/DashboardPage.tsx b/admin/src/pages/DashboardPage.tsx
+index 0bb5a0a..2187ff5 100644
+--- a/admin/src/pages/DashboardPage.tsx
++++ b/admin/src/pages/DashboardPage.tsx
+@@ -12,7 +12,7 @@ export function DashboardPage() {
+           管理后台工作台
+         </Typography.Title>
+         <Typography.Paragraph type="secondary" className="page-subtitle">
+-          当前仅开放 Stage 1 登录与最小权限框架，不代表产品管理或生产部署已获授权。
++          Stage 2-B 仅开放隔离测试库的只读产品查询；新增、编辑、删除、上传及生产部署仍未授权。
+         </Typography.Paragraph>
+       </div>
+ 
+@@ -42,20 +42,20 @@ export function DashboardPage() {
+       </Card>
+ 
+       <div className="dashboard-grid">
+-        <Card title="Stage 1 已开放" bordered={false}>
++        <Card title="Stage 2-B 已开放（只读）" bordered={false}>
+           <ul className="scope-list">
+-            <li>独立管理后台 SPA 基础框架与工作台</li>
+-            <li>匿名 CSRF 初始化与登录 CSRF 校验</li>
+-            <li>Yii2 Session 登录、会话恢复与退出</li>
+-            <li>默认拒绝的管理员白名单服务端校验</li>
++            <li>独立管理后台 SPA 基础框架与登录会话</li>
++            <li>产品列表：分页、白名单筛选与只读字段展示</li>
++            <li>产品详情：只读字段、脱敏媒体标记与 revision 展示</li>
++            <li>隔离测试库 morrishk_admin_test 的合成数据</li>
+           </ul>
+         </Card>
+         <Card title="本阶段未开放" bordered={false}>
+           <ul className="scope-list scope-list-muted">
+-            <li><StopOutlined /> 产品新增、修改、删除（Stage 2 / 后续单独授权）</li>
++            <li><StopOutlined /> 产品新增、修改、删除（Stage 2-C 未授权）</li>
+             <li><StopOutlined /> 生产环境接入与正式数据库迁移</li>
+             <li><StopOutlined /> 品牌、SEO、Datasheet 等字段扩展</li>
+-            <li><StopOutlined /> 图片 / PDF 路径写入</li>
++            <li><StopOutlined /> 图片 / PDF 上传或路径写入</li>
+           </ul>
+         </Card>
+       </div>
+diff --git a/admin/src/pages/ProductDetailPage.tsx b/admin/src/pages/ProductDetailPage.tsx
+new file mode 100644
+index 0000000..ecfd9d4
+--- /dev/null
++++ b/admin/src/pages/ProductDetailPage.tsx
+@@ -0,0 +1,148 @@
++import { useEffect, useState } from 'react';
++import { Alert, Button, Card, Descriptions, Space, Spin, Tag, Typography } from 'antd';
++import { ArrowLeftOutlined } from '@ant-design/icons';
++import { useNavigate, useParams } from 'react-router-dom';
++import { AdminApiError } from '../api/client';
++import { describeProductError, getProduct, type ProductDetail } from '../api/products';
++
++function describeDetailError(error: unknown): string {
++  if (error instanceof AdminApiError && error.status === 400) {
++    return '产品 ID 不合法';
++  }
++  return describeProductError(error);
++}
++
++function renderNullableText(value: string | null) {
++  if (value === null) {
++    return <span className="product-null-value">NULL</span>;
++  }
++  if (value === '') {
++    return <span className="product-null-value">（空字符串）</span>;
++  }
++  return <pre className="product-raw-text">{value}</pre>;
++}
++
++export function ProductDetailPage() {
++  const { id } = useParams<{ id: string }>();
++  const navigate = useNavigate();
++  const [product, setProduct] = useState<ProductDetail | null>(null);
++  const [loading, setLoading] = useState(true);
++  const [error, setError] = useState<string | null>(null);
++  const [refreshTick, setRefreshTick] = useState(0);
++
++  useEffect(() => {
++    let active = true;
++    setLoading(true);
++    setError(null);
++    getProduct(id || '')
++      .then((result) => {
++        if (active) {
++          setProduct(result);
++        }
++      })
++      .catch((err) => {
++        if (active) {
++          setProduct(null);
++          setError(describeDetailError(err));
++        }
++      })
++      .finally(() => {
++        if (active) {
++          setLoading(false);
++        }
++      });
++    return () => {
++      active = false;
++    };
++  }, [id, refreshTick]);
++
++  return (
++    <Space direction="vertical" size="large" className="dashboard-stack">
++      <Space align="center" wrap>
++        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/products')}>
++          返回列表
++        </Button>
++        <Typography.Title level={2} className="page-title product-detail-title">
++          产品详情
++        </Typography.Title>
++      </Space>
++
++      <Alert
++        type="info"
++        showIcon
++        message="Stage 2-B 只读详情"
++        description="本页面仅展示隔离测试库中的只读字段；不提供编辑、删除、图片/PDF 上传或原始路径展示。"
++      />
++
++      {loading && (
++        <Card bordered={false}>
++          <Spin tip="正在加载产品详情..." />
++        </Card>
++      )}
++
++      {error && !loading && (
++        <Alert
++          type="error"
++          showIcon
++          message="加载产品失败"
++          description={error}
++          action={
++            <Button size="small" onClick={() => setRefreshTick((tick) => tick + 1)}>
++              重试
++            </Button>
++          }
++        />
++      )}
++
++      {product && !loading && !error && (
++        <>
++          <Card
++            title="基础信息"
++            bordered={false}
++            extra={
++              <Space>
++                <Tag color="blue">只读</Tag>
++                {!product.permissions.canUpdate && <Tag>当前无编辑权限</Tag>}
++              </Space>
++            }
++          >
++            <Descriptions column={2} size="small" bordered>
++              <Descriptions.Item label="ID">{product.id}</Descriptions.Item>
++              <Descriptions.Item label="PartNumber">{product.partNumber}</Descriptions.Item>
++              <Descriptions.Item label="PartUrl">{product.partUrl}</Descriptions.Item>
++              <Descriptions.Item label="Md5">{product.md5}</Descriptions.Item>
++              <Descriptions.Item label="BigCat">{product.bigCat}</Descriptions.Item>
++              <Descriptions.Item label="SmallCat">{product.smallCat}</Descriptions.Item>
++              <Descriptions.Item label="Mid">{product.mid}</Descriptions.Item>
++              <Descriptions.Item label="Description">{product.description}</Descriptions.Item>
++              <Descriptions.Item label="Quantity">{product.quantity}</Descriptions.Item>
++              <Descriptions.Item label="InStock">{product.inStock}</Descriptions.Item>
++              <Descriptions.Item label="UnitPrice">{product.unitPrice}</Descriptions.Item>
++              <Descriptions.Item label="IsPut">{product.isPut}</Descriptions.Item>
++              <Descriptions.Item label="Lifecycle">{product.lifecycle}</Descriptions.Item>
++              <Descriptions.Item label="RoHS">{product.rohs}</Descriptions.Item>
++            </Descriptions>
++          </Card>
++
++          <Card title="只读扩展字段" bordered={false}>
++            <Descriptions column={1} size="small" bordered>
++              <Descriptions.Item label="DataAttr">{renderNullableText(product.dataAttr)}</Descriptions.Item>
++              <Descriptions.Item label="PriceNew">{renderNullableText(product.priceNew)}</Descriptions.Item>
++              <Descriptions.Item label="Image（只读标记）">
++                ImgId={product.media.image.imgId}，{product.media.image.hasImage ? '存在图片资源' : '无图片资源'}，不可编辑/上传
++              </Descriptions.Item>
++              <Descriptions.Item label="Pdf（只读标记）">
++                PdfId={product.media.pdf.pdfId}，{product.media.pdf.hasPdf ? '存在 PDF 资源' : '无 PDF 资源'}，不可编辑/上传
++              </Descriptions.Item>
++              <Descriptions.Item label="Revision">
++                <Typography.Text code copyable={{ text: product.revision }} className="product-revision">
++                  {product.revision}
++                </Typography.Text>
++              </Descriptions.Item>
++            </Descriptions>
++          </Card>
++        </>
++      )}
++    </Space>
++  );
++}
+diff --git a/admin/src/pages/ProductListPage.tsx b/admin/src/pages/ProductListPage.tsx
+new file mode 100644
+index 0000000..c2c67c4
+--- /dev/null
++++ b/admin/src/pages/ProductListPage.tsx
+@@ -0,0 +1,296 @@
++import { useEffect, useState } from 'react';
++import { Alert, Button, Card, Space, Spin, Tag, Typography } from 'antd';
++import { ReloadOutlined, SearchOutlined } from '@ant-design/icons';
++import { Link } from 'react-router-dom';
++import { useAuth } from '../auth/AuthContext';
++import {
++  describeProductError,
++  listProducts,
++  type ProductListItem,
++  type ProductListData,
++  type ProductQuery,
++} from '../api/products';
++
++interface FilterFormValues {
++  id?: string;
++  partNumber?: string;
++  partUrl?: string;
++  bigCat?: string;
++  smallCat?: string;
++  mid?: string;
++}
++
++const DEFAULT_PAGE_SIZE = 20;
++
++function buildQuery(values: FilterFormValues, page: number, pageSize: number): ProductQuery {
++  const query: ProductQuery = { page, pageSize };
++  const fields: Array<keyof FilterFormValues> = [
++    'id',
++    'partNumber',
++    'partUrl',
++    'bigCat',
++    'smallCat',
++    'mid',
++  ];
++  fields.forEach((field) => {
++    const raw = values[field];
++    if (typeof raw === 'string' && raw.trim() !== '') {
++      query[field] = raw.trim();
++    }
++  });
++  return query;
++}
++
++export function ProductListPage() {
++  const { admin } = useAuth();
++  const canRead = (admin?.permissions || []).includes('product.read');
++  const [filters, setFilters] = useState<FilterFormValues>({});
++  const [query, setQuery] = useState<ProductQuery>({ page: 1, pageSize: DEFAULT_PAGE_SIZE });
++  const [data, setData] = useState<ProductListData | null>(null);
++  const [loading, setLoading] = useState(false);
++  const [error, setError] = useState<string | null>(null);
++
++  useEffect(() => {
++    if (!canRead) {
++      return;
++    }
++    let active = true;
++    setLoading(true);
++    setError(null);
++    listProducts(query)
++      .then((result) => {
++        if (active) {
++          setData(result);
++        }
++      })
++      .catch((err) => {
++        if (active) {
++          setData(null);
++          setError(describeProductError(err));
++        }
++      })
++      .finally(() => {
++        if (active) {
++          setLoading(false);
++        }
++      });
++    return () => {
++      active = false;
++    };
++  }, [canRead, query]);
++
++  const items = data?.items || [];
++
++  if (!canRead) {
++    return (
++      <Space direction="vertical" size="large" className="dashboard-stack">
++        <div>
++          <Typography.Title level={2} className="page-title">
++            产品管理
++          </Typography.Title>
++        </div>
++        <Alert
++          type="warning"
++          showIcon
++          message="当前账号没有 product.read 权限"
++          description="产品只读查询由服务端逐接口校验权限；前端菜单隐藏不能替代服务端拒绝。"
++        />
++      </Space>
++    );
++  }
++
++  return (
++    <Space direction="vertical" size="large" className="dashboard-stack">
++      <div>
++        <Typography.Title level={2} className="page-title">
++          产品管理（只读）
++        </Typography.Title>
++        <Typography.Paragraph type="secondary" className="page-subtitle">
++          Stage 2-B 仅开放隔离测试库只读查询。新增、编辑、删除、上传及生产数据访问均未授权。
++        </Typography.Paragraph>
++      </div>
++
++      <Alert
++        type="info"
++        showIcon
++        message="只读查询模式"
++        description="当前页面不提供新增或编辑入口；所有筛选条件与分页参数由服务端白名单校验。"
++      />
++
++      <Card title="筛选条件" bordered={false}>
++        <form
++          name="product-filter"
++          onSubmit={(event) => {
++            event.preventDefault();
++            setQuery(buildQuery(filters, 1, query.pageSize || DEFAULT_PAGE_SIZE));
++          }}
++        >
++          <div className="product-filter-grid">
++            {(
++              [
++                ['id', 'ID（精确）', '例如 10001'],
++                ['partNumber', 'PartNumber 前缀', '例如 SYN-'],
++                ['partUrl', 'PartUrl 前缀', '例如 syn-'],
++                ['bigCat', 'BigCat', '整数'],
++                ['smallCat', 'SmallCat', '整数'],
++                ['mid', 'Mid', '正整数'],
++              ] as Array<[keyof FilterFormValues, string, string]>
++            ).map(([field, label, placeholder]) => (
++              <label className="product-filter-field" key={field}>
++                <span>{label}</span>
++                <input
++                  value={filters[field] || ''}
++                  placeholder={placeholder}
++                  onChange={(event) =>
++                    setFilters((previous) => ({ ...previous, [field]: event.target.value }))
++                  }
++                />
++              </label>
++            ))}
++          </div>
++          <Space wrap>
++            <Button type="primary" htmlType="submit" icon={<SearchOutlined />} loading={loading}>
++              查询
++            </Button>
++            <Button
++              onClick={() => {
++                setFilters({});
++                setQuery({ page: 1, pageSize: query.pageSize || DEFAULT_PAGE_SIZE });
++              }}
++            >
++              重置
++            </Button>
++            <Button
++              icon={<ReloadOutlined />}
++              onClick={() => setQuery({ ...query })}
++              loading={loading}
++            >
++              刷新
++            </Button>
++          </Space>
++        </form>
++      </Card>
++
++      {error && (
++        <Alert
++          type="error"
++          showIcon
++          message="产品查询失败"
++          description={error}
++          action={
++            <Button size="small" onClick={() => setQuery({ ...query })}>
++              重试
++            </Button>
++          }
++        />
++      )}
++
++      {data && data.items.length === 0 && !error && (
++        <Alert type="info" showIcon message="未找到符合条件的产品" description="请调整筛选条件后重试。" />
++      )}
++
++      <Card title="产品列表" bordered={false}>
++        <Spin spinning={loading} tip="正在加载产品列表...">
++          <div className="product-table-wrap">
++            <table className="product-table" aria-label="产品列表">
++              <thead>
++                <tr>
++                  <th>ID</th>
++                  <th>PartNumber</th>
++                  <th>PartUrl</th>
++                  <th>BigCat</th>
++                  <th>SmallCat</th>
++                  <th>Mid</th>
++                  <th>描述</th>
++                  <th>Quantity</th>
++                  <th>UnitPrice</th>
++                  <th>InStock</th>
++                  <th>IsPut</th>
++                  <th>媒体（只读）</th>
++                </tr>
++              </thead>
++              <tbody>
++                {items.map((item: ProductListItem) => (
++                  <tr key={item.id}>
++                    <td>
++                      <Link to={`/products/${item.id}`}>{item.id}</Link>
++                    </td>
++                    <td>{item.partNumber}</td>
++                    <td>{item.partUrl}</td>
++                    <td>{item.bigCat}</td>
++                    <td>{item.smallCat}</td>
++                    <td>{item.mid}</td>
++                    <td className="product-description-cell" title={item.description}>
++                      {item.description}
++                    </td>
++                    <td>{item.quantity}</td>
++                    <td>{item.unitPrice}</td>
++                    <td>{item.inStock}</td>
++                    <td>{item.isPut}</td>
++                    <td>
++                      <Space size={4}>
++                        <Tag color={item.hasImage ? 'blue' : 'default'}>
++                          图 {item.hasImage ? '有' : '无'}
++                        </Tag>
++                        <Tag color={item.hasPdf ? 'blue' : 'default'}>
++                          PDF {item.hasPdf ? '有' : '无'}
++                        </Tag>
++                      </Space>
++                    </td>
++                  </tr>
++                ))}
++              </tbody>
++            </table>
++          </div>
++        </Spin>
++        {data && (
++          <div className="product-pagination">
++            <Typography.Text type="secondary">
++              共 {data.pagination.total} 条，第 {data.pagination.page} /{' '}
++              {Math.max(data.pagination.totalPages, 1)} 页
++            </Typography.Text>
++            <div className="product-pagination-controls">
++              <Button
++                size="small"
++                disabled={data.pagination.page <= 1}
++                onClick={() =>
++                  setQuery({ ...query, page: Math.max(1, data.pagination.page - 1) })
++                }
++              >
++                上一页
++              </Button>
++              <label className="product-page-size-label">
++                每页
++                <select
++                  aria-label="每页条数"
++                  value={data.pagination.pageSize}
++                  onChange={(event) => {
++                    const nextSize = Number(event.target.value);
++                    setQuery({ ...query, page: 1, pageSize: nextSize });
++                  }}
++                >
++                  <option value={20}>20</option>
++                  <option value={50}>50</option>
++                  <option value={100}>100</option>
++                </select>
++                条
++              </label>
++              <Button
++                size="small"
++                disabled={
++                  data.pagination.totalPages === 0 ||
++                  data.pagination.page >= data.pagination.totalPages
++                }
++                onClick={() =>
++                  setQuery({ ...query, page: data.pagination.page + 1 })
++                }
++              >
++                下一页
++              </Button>
++            </div>
++          </div>
++        )}
++      </Card>
++    </Space>
++  );
++}
+diff --git a/admin/src/pages/ProductPages.test.tsx b/admin/src/pages/ProductPages.test.tsx
+new file mode 100644
+index 0000000..c9ef236
+--- /dev/null
++++ b/admin/src/pages/ProductPages.test.tsx
+@@ -0,0 +1,148 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
++import { MemoryRouter, Route, Routes } from 'react-router-dom';
++import { ProductListPage } from './ProductListPage';
++import { ProductDetailPage } from './ProductDetailPage';
++import { getProduct, listProducts, type ProductDetail } from '../api/products';
++
++vi.mock('../auth/AuthContext', () => ({
++  useAuth: () => ({
++    admin: {
++      id: '1',
++      username: 'stage1_admin',
++      nickname: 'Stage1 Admin',
++      email: 'stage1_admin@example.test',
++      permissions: ['admin.login', 'product.read'],
++    },
++    loading: false,
++    error: null,
++    login: vi.fn(),
++    logout: vi.fn(),
++    refresh: vi.fn(),
++    clearError: vi.fn(),
++  }),
++}));
++
++vi.mock('../api/products', async () => {
++  const actual = await vi.importActual<typeof import('../api/products')>('../api/products');
++  return {
++    ...actual,
++    listProducts: vi.fn(),
++    getProduct: vi.fn(),
++  };
++});
++
++const mockedListProducts = vi.mocked(listProducts);
++const mockedGetProduct = vi.mocked(getProduct);
++
++const listItem = {
++  id: 10001,
++  partNumber: 'SYN-0001',
++  partUrl: 'syn-0001',
++  bigCat: 12,
++  smallCat: 6,
++  mid: 2,
++  description: '合成测试产品 Alpha 中文描述',
++  quantity: 1,
++  inStock: 1,
++  unitPrice: '1.00037',
++  isPut: 6,
++  lifecycle: 1,
++  rohs: 1,
++  imgId: 0,
++  pdfId: 0,
++  hasImage: false,
++  hasPdf: false,
++};
++
++const detail: ProductDetail = {
++  ...listItem,
++  imgId: 103,
++  hasImage: true,
++  dataAttr: '',
++  priceNew: null,
++  md5: 'c4a922d02c7d932934c621d639f35546',
++  media: {
++    image: { imgId: 103, hasImage: true, readOnly: true },
++    pdf: { pdfId: 0, hasPdf: false, readOnly: true },
++  },
++  revision: 'sha256-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
++  permissions: { canUpdate: false },
++};
++
++describe('Stage 2-B product read-only pages', () => {
++  beforeEach(() => {
++    mockedListProducts.mockReset();
++    mockedGetProduct.mockReset();
++  });
++
++  afterEach(() => {
++    cleanup();
++  });
++
++  it('renders product list, applies filters, and offers no write actions', async () => {
++    mockedListProducts.mockResolvedValue({
++      items: [listItem],
++      pagination: { page: 1, pageSize: 20, total: 1, totalPages: 1 },
++    });
++
++    const { unmount } = render(
++      <MemoryRouter>
++        <ProductListPage />
++      </MemoryRouter>,
++    );
++    expect(mockedListProducts).toHaveBeenCalledWith({ page: 1, pageSize: 20 });
++    expect(await screen.findByText('SYN-0001')).toBeInTheDocument();
++    expect(screen.getByText('合成测试产品 Alpha 中文描述')).toBeInTheDocument();
++    expect(screen.getByText('只读查询模式')).toBeInTheDocument();
++    expect(screen.getByText(/共 1 条/)).toBeInTheDocument();
++    expect(screen.getByText('PartNumber 前缀')).toBeInTheDocument();
++    expect(screen.queryByRole('button', { name: /新增/ })).toBeNull();
++    expect(screen.queryByRole('button', { name: /编辑/ })).toBeNull();
++
++    fireEvent.change(screen.getByPlaceholderText('例如 SYN-'), { target: { value: 'SYN-' } });
++    fireEvent.click(screen.getByRole('button', { name: /查询/ }));
++    await waitFor(() => {
++      expect(mockedListProducts).toHaveBeenLastCalledWith({
++        page: 1,
++        pageSize: 20,
++        partNumber: 'SYN-',
++      });
++    });
++    unmount();
++  });
++
++  it('renders read-only detail with masked media and no edit/save/delete buttons', async () => {
++    mockedGetProduct.mockResolvedValue(detail);
++
++    render(
++      <MemoryRouter initialEntries={['/products/10001']}>
++        <Routes>
++          <Route path="/products/:id" element={<ProductDetailPage />} />
++        </Routes>
++      </MemoryRouter>,
++    );
++
++    expect(await screen.findByText('合成测试产品 Alpha 中文描述')).toBeInTheDocument();
++    expect(screen.getByText('Stage 2-B 只读详情')).toBeInTheDocument();
++    expect(screen.getByText('（空字符串）')).toBeInTheDocument();
++    expect(screen.getByText(/存在图片资源/)).toBeInTheDocument();
++    expect(screen.queryByText(/\/synthetic\//)).toBeNull();
++    expect(screen.queryByRole('button', { name: /编辑|保存|删除|新增/ })).toBeNull();
++  });
++
++  it('shows product not found message on detail error', async () => {
++    mockedGetProduct.mockRejectedValue(new Error('not found'));
++
++    render(
++      <MemoryRouter initialEntries={['/products/99999999']}>
++        <Routes>
++          <Route path="/products/:id" element={<ProductDetailPage />} />
++        </Routes>
++      </MemoryRouter>,
++    );
++
++    expect(await screen.findByText('加载产品失败')).toBeInTheDocument();
++    expect(screen.getByRole('button', { name: /重\s*试/ })).toBeInTheDocument();
++  });
++});
+\ No newline at end of file
+diff --git a/admin/src/styles.css b/admin/src/styles.css
+index 2978bd6..c527efe 100644
+--- a/admin/src/styles.css
++++ b/admin/src/styles.css
+@@ -97,6 +97,77 @@ body {
+   line-height: 1.6;
+ }
+ 
++.dev-accounts-card {
++  margin-top: 16px;
++}
++
++.dev-accounts-card .ant-card-head {
++  min-height: 38px;
++  padding: 0 16px;
++  font-size: 13px;
++}
++
++.dev-accounts-card .ant-card-body {
++  padding: 12px 16px 14px;
++}
++
++.dev-accounts-hint.ant-typography {
++  margin: 0 0 10px;
++  font-size: 12px;
++}
++
++.dev-account-list {
++  display: flex;
++  flex-direction: column;
++  gap: 8px;
++}
++
++.dev-account-item {
++  width: 100%;
++  padding: 8px 10px;
++  border: 1px solid #e2e8f0;
++  border-radius: 8px;
++  background: #f8fafc;
++  text-align: left;
++  cursor: pointer;
++  color: inherit;
++  font: inherit;
++  transition: border-color 0.2s, background-color 0.2s;
++}
++
++.dev-account-item:hover {
++  border-color: #1f5eff;
++  background: #eff6ff;
++}
++
++.dev-account-row {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 8px;
++}
++
++.dev-account-row + .dev-account-row {
++  margin-top: 4px;
++}
++
++.dev-account-username {
++  font-weight: 600;
++  color: #0f172a;
++}
++
++.dev-account-password {
++  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
++  font-size: 12px;
++  color: #1f5eff;
++}
++
++.dev-account-expected {
++  font-size: 12px;
++  color: #64748b;
++  text-align: right;
++}
++
+ .admin-shell {
+   min-height: 100vh;
+ }
+@@ -189,7 +260,130 @@ body {
+   margin-right: 6px;
+ }
+ 
++.product-filter-grid {
++  display: grid;
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  gap: 12px 16px;
++  margin-bottom: 14px;
++}
++
++.product-filter-field {
++  display: flex;
++  flex-direction: column;
++  gap: 6px;
++  font-size: 13px;
++  color: #475569;
++}
++
++.product-filter-field input {
++  width: 100%;
++  height: 34px;
++  padding: 4px 10px;
++  border: 1px solid #d9d9d9;
++  border-radius: 6px;
++  font: inherit;
++  color: #0f172a;
++  background: #fff;
++}
++
++.product-filter-field input:focus {
++  outline: 2px solid rgba(31, 94, 255, 0.2);
++  border-color: #1f5eff;
++}
++
++.product-table-wrap {
++  width: 100%;
++  overflow-x: auto;
++}
++
++.product-table {
++  width: 100%;
++  min-width: 1280px;
++  border-collapse: collapse;
++  font-size: 13px;
++}
++
++.product-table th,
++.product-table td {
++  padding: 10px 12px;
++  text-align: left;
++  border-bottom: 1px solid #e5e7eb;
++  white-space: nowrap;
++}
++
++.product-table th {
++  background: #f8fafc;
++  color: #475569;
++  font-weight: 600;
++}
++
++.product-table tbody tr:hover {
++  background: #f8fafc;
++}
++
++.product-description-cell {
++  max-width: 240px;
++  overflow: hidden;
++  text-overflow: ellipsis;
++}
++
++.product-pagination {
++  margin-top: 16px;
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 12px;
++  flex-wrap: wrap;
++}
++
++.product-pagination-controls {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  flex-wrap: wrap;
++}
++
++.product-page-size-label {
++  display: inline-flex;
++  align-items: center;
++  gap: 6px;
++  font-size: 13px;
++  color: #475569;
++}
++
++.product-page-size-label select {
++  padding: 2px 6px;
++  border: 1px solid #d9d9d9;
++  border-radius: 4px;
++  background: #fff;
++}
++
++.product-detail-title.ant-typography {
++  margin: 0;
++}
++
++.product-raw-text {
++  margin: 0;
++  white-space: pre-wrap;
++  word-break: break-word;
++  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
++  font-size: 12px;
++}
++
++.product-null-value {
++  color: #94a3b8;
++  font-style: italic;
++}
++
++.product-revision {
++  word-break: break-all;
++}
++
+ @media (max-width: 900px) {
++  .product-filter-grid {
++    grid-template-columns: 1fr;
++  }
++
+   .dashboard-grid {
+     grid-template-columns: 1fr;
+   }
+diff --git a/admin/src/test/setup.ts b/admin/src/test/setup.ts
+index fc2955b..2794d47 100644
+--- a/admin/src/test/setup.ts
++++ b/admin/src/test/setup.ts
+@@ -1,5 +1,20 @@
+ import '@testing-library/jest-dom/vitest';
+ 
++// jsdom 未实现伪元素 getComputedStyle；antd Table 测量滚动条时会调用，忽略第二参数即可。
++const originalGetComputedStyle = window.getComputedStyle.bind(window);
++window.getComputedStyle = ((elt: Element) => originalGetComputedStyle(elt)) as typeof window.getComputedStyle;
++
++if (!window.ResizeObserver) {
++  Object.defineProperty(window, 'ResizeObserver', {
++    writable: true,
++    value: class ResizeObserver {
++      observe() {}
++      unobserve() {}
++      disconnect() {}
++    },
++  });
++}
++
+ if (!window.matchMedia) {
+   Object.defineProperty(window, 'matchMedia', {
+     writable: true,
+diff --git a/components/admin/AdminAccess.php b/components/admin/AdminAccess.php
+index 5faae10..ddac0a4 100644
+--- a/components/admin/AdminAccess.php
++++ b/components/admin/AdminAccess.php
+@@ -23,7 +23,8 @@ class AdminAccess
+         if (!is_object($identity) || !method_exists($identity, 'getId')) {
+             return false;
+         }
+-        if (isset($identity->Status) && (int) $identity->Status !== 1) {
++        // F-04：Status 必须明确存在且等于 1；缺失或无法读取时同样默认拒绝。
++        if (!isset($identity->Status) || (int) $identity->Status !== 1) {
+             return false;
+         }
+ 
+@@ -41,12 +42,25 @@ class AdminAccess
+     }
+ 
+     /**
++     * Stage 2-B 起：通过白名单的管理员获得基础登录权限与只读产品权限；
++     * product.create/product.update 在 Stage 2-C 未获授权前不授予。
++     *
+      * @param object $identity
+      * @return string[]
+      */
+     public static function permissions($identity)
+     {
+-        return self::isAllowed($identity) ? ['admin.login'] : [];
++        return self::isAllowed($identity) ? ['admin.login', 'product.read'] : [];
++    }
++
++    /**
++     * @param object $identity
++     * @param string $permission
++     * @return bool
++     */
++    public static function hasPermission($identity, $permission)
++    {
++        return in_array((string) $permission, self::permissions($identity), true);
+     }
+ 
+     /**
+diff --git a/components/admin/ProductReadService.php b/components/admin/ProductReadService.php
+new file mode 100644
+index 0000000..71c982e
+--- /dev/null
++++ b/components/admin/ProductReadService.php
+@@ -0,0 +1,291 @@
++<?php
++
++namespace app\components\admin;
++
++use Yii;
++
++/**
++ * WO-MORRISHK-ADMIN-02 Stage 2-B：只读产品查询服务。
++ *
++ * 仅执行 SELECT，不写入任何表、不写审计文件；产品写接口在 Stage 2-B 未实现/未授权。
++ * 所有 SQL 使用参数绑定；查询参数和排序固定白名单。
++ */
++class ProductReadService
++{
++    const DEFAULT_PAGE_SIZE = 20;
++    const MAX_PAGE_SIZE = 100;
++    const MAX_PAGE_SIZE_PRODUCT = 100000; // page * pageSize <= 100000
++
++    const PRODUCT_COLUMNS = [
++        'id', 'PartNumber', 'PartUrl', 'BigCat', 'SmallCat', 'Mid', 'Description', 'Quantity',
++        'InStock', 'UnitPrice', 'ImgId', 'PdfId', 'DataAttr', 'PriceNew', 'Md5', 'Image', 'Pdf',
++        'IsPut', 'Lifecycle', 'RoHS',
++    ];
++
++    /**
++     * GET /api/admin/products
++     *
++     * @param array $query
++     * @param string $rawQuery
++     * @return array
++     */
++    public function listProducts(array $query, $rawQuery = '')
++    {
++        $this->assertNoDuplicateQueryKeys((string) $rawQuery);
++
++        $allowed = ['page', 'pageSize', 'id', 'partNumber', 'partUrl', 'bigCat', 'smallCat', 'mid'];
++        foreach ($query as $key => $value) {
++            if (!is_string($key) || !in_array($key, $allowed, true)) {
++                $this->badRequest();
++            }
++            if (is_array($value)) {
++                $this->badRequest();
++            }
++        }
++
++        $page = array_key_exists('page', $query)
++            ? $this->parsePositiveInt($query['page'], 1, 1000000000)
++            : 1;
++        $pageSize = array_key_exists('pageSize', $query)
++            ? $this->parsePositiveInt($query['pageSize'], 1, self::MAX_PAGE_SIZE)
++            : self::DEFAULT_PAGE_SIZE;
++
++        if ($page * $pageSize > self::MAX_PAGE_SIZE_PRODUCT) {
++            $this->badRequest();
++        }
++        $offset = ($page - 1) * $pageSize;
++
++        $conditions = [];
++        $params = [];
++
++        if (array_key_exists('id', $query)) {
++            $conditions[] = '`id` = :id';
++            $params[':id'] = $this->parsePositiveInt($query['id'], 1, 2147483647);
++        }
++        if (array_key_exists('partNumber', $query)) {
++            $prefix = $this->parsePrefixString($query['partNumber']);
++            $conditions[] = "`PartNumber` LIKE :partNumberPrefix ESCAPE '!'";
++            $params[':partNumberPrefix'] = $this->escapeLikePrefix($prefix);
++        }
++        if (array_key_exists('partUrl', $query)) {
++            $prefix = $this->parsePrefixString($query['partUrl']);
++            $conditions[] = "`PartUrl` LIKE :partUrlPrefix ESCAPE '!'";
++            $params[':partUrlPrefix'] = $this->escapeLikePrefix($prefix);
++        }
++        if (array_key_exists('bigCat', $query)) {
++            $conditions[] = '`BigCat` = :bigCat';
++            $params[':bigCat'] = $this->parseSignedSmallInt($query['bigCat']);
++        }
++        if (array_key_exists('smallCat', $query)) {
++            $conditions[] = '`SmallCat` = :smallCat';
++            $params[':smallCat'] = $this->parseSignedSmallInt($query['smallCat']);
++        }
++        if (array_key_exists('mid', $query)) {
++            $conditions[] = '`Mid` = :mid';
++            $params[':mid'] = $this->parsePositiveInt($query['mid'], 1, 2147483647);
++        }
++
++        $where = $conditions ? (' WHERE ' . implode(' AND ', $conditions)) : '';
++        $db = Yii::$app->db;
++
++        $countCommand = $db->createCommand('SELECT COUNT(*) FROM {{%product}}' . $where, $params);
++        $total = (int) $countCommand->queryScalar();
++
++        $items = [];
++        if ($total > 0) {
++            $selectColumns = implode(', ', array_map(static function ($col) {
++                return '`' . $col . '`';
++            }, self::PRODUCT_COLUMNS));
++            // LIMIT/OFFSET 均为已校验的 PHP 整数，直接内联以避免不同 PDO 驱动对占位符的兼容差异。
++            $sql = 'SELECT ' . $selectColumns . ' FROM {{%product}}' . $where
++                . ' ORDER BY `id` ASC LIMIT ' . (int) $pageSize . ' OFFSET ' . (int) $offset;
++            $rows = $db->createCommand($sql, $params)->queryAll();
++            foreach ($rows as $row) {
++                $items[] = $this->toListItem($row);
++            }
++        }
++
++        $totalPages = $total === 0 ? 0 : (int) ceil($total / $pageSize);
++        return [
++            'items' => $items,
++            'pagination' => [
++                'page' => $page,
++                'pageSize' => $pageSize,
++                'total' => $total,
++                'totalPages' => $totalPages,
++            ],
++        ];
++    }
++
++    /**
++     * GET /api/admin/products/{id}
++     *
++     * @param mixed $id
++     * @param bool $canUpdate
++     * @return array
++     */
++    public function getProduct($id, $canUpdate = false)
++    {
++        $productId = $this->parsePositiveInt($id, 1, 2147483647);
++        $selectColumns = implode(', ', array_map(static function ($col) {
++            return '`' . $col . '`';
++        }, self::PRODUCT_COLUMNS));
++        $row = Yii::$app->db->createCommand(
++            'SELECT ' . $selectColumns . ' FROM {{%product}} WHERE `id` = :id LIMIT 1',
++            [':id' => $productId]
++        )->queryOne();
++
++        if (!is_array($row)) {
++            throw new AdminApiException(404, 40401, 'Product not found');
++        }
++
++        $hasImage = array_key_exists('Image', $row) && is_string($row['Image']) && $row['Image'] !== '';
++        $hasPdf = array_key_exists('Pdf', $row) && is_string($row['Pdf']) && $row['Pdf'] !== '';
++
++        $product = $this->toListItem($row);
++        $product['dataAttr'] = $row['DataAttr'];
++        $product['priceNew'] = $row['PriceNew'];
++        $product['md5'] = (string) $row['Md5'];
++        $product['media'] = [
++            'image' => [
++                'imgId' => (int) $row['ImgId'],
++                'hasImage' => $hasImage,
++                'readOnly' => true,
++            ],
++            'pdf' => [
++                'pdfId' => (int) $row['PdfId'],
++                'hasPdf' => $hasPdf,
++                'readOnly' => true,
++            ],
++        ];
++        $product['revision'] = ProductRevision::fromRow($row);
++        $product['permissions'] = [
++            'canUpdate' => (bool) $canUpdate,
++        ];
++        return $product;
++    }
++
++    /**
++     * @param array $row
++     * @return array
++     */
++    private function toListItem(array $row)
++    {
++        return [
++            'id' => (int) $row['id'],
++            'partNumber' => (string) $row['PartNumber'],
++            'partUrl' => (string) $row['PartUrl'],
++            'bigCat' => (int) $row['BigCat'],
++            'smallCat' => (int) $row['SmallCat'],
++            'mid' => (int) $row['Mid'],
++            'description' => (string) $row['Description'],
++            'quantity' => (int) $row['Quantity'],
++            'inStock' => (int) $row['InStock'],
++            'unitPrice' => ProductRevision::normalizeDecimal($row['UnitPrice']),
++            'isPut' => (int) $row['IsPut'],
++            'lifecycle' => (int) $row['Lifecycle'],
++            'rohs' => (int) $row['RoHS'],
++            'imgId' => (int) $row['ImgId'],
++            'pdfId' => (int) $row['PdfId'],
++            'hasImage' => is_string($row['Image']) && $row['Image'] !== '',
++            'hasPdf' => is_string($row['Pdf']) && $row['Pdf'] !== '',
++        ];
++    }
++
++    /**
++     * @param string $rawQuery
++     */
++    private function assertNoDuplicateQueryKeys($rawQuery)
++    {
++        if ($rawQuery === '') {
++            return;
++        }
++        $seen = [];
++        foreach (explode('&', $rawQuery) as $pair) {
++            if ($pair === '') {
++                continue;
++            }
++            $parts = explode('=', $pair, 2);
++            $name = urldecode($parts[0]);
++            if (array_key_exists($name, $seen)) {
++                $this->badRequest();
++            }
++            $seen[$name] = true;
++        }
++    }
++
++    /**
++     * @param mixed $value
++     * @param int $min
++     * @param int $max
++     * @return int
++     */
++    private function parsePositiveInt($value, $min, $max)
++    {
++        if (!is_string($value) || !preg_match('/^[1-9][0-9]{0,9}$/', $value)) {
++            $this->badRequest();
++        }
++        $intValue = (int) $value;
++        if ((string) $intValue !== $value || $intValue < $min || $intValue > $max) {
++            $this->badRequest();
++        }
++        return $intValue;
++    }
++
++    /**
++     * @param mixed $value
++     * @return int
++     */
++    private function parseSignedSmallInt($value)
++    {
++        if (!is_string($value) || !preg_match('/^-?(0|[1-9][0-9]{0,4})$/', $value)) {
++            $this->badRequest();
++        }
++        $intValue = (int) $value;
++        if ((string) $intValue !== $value || $intValue < -32768 || $intValue > 32767) {
++            $this->badRequest();
++        }
++        return $intValue;
++    }
++
++    /**
++     * @param mixed $value
++     * @return string
++     */
++    private function parsePrefixString($value)
++    {
++        if (!is_string($value) || $value === '') {
++            $this->badRequest();
++        }
++        if (preg_match('//u', $value) !== 1) {
++            $this->badRequest();
++        }
++        $length = mb_strlen($value, 'UTF-8');
++        if ($length < 1 || $length > 50) {
++            $this->badRequest();
++        }
++        if (preg_match('/[\x00-\x1F\x7F]/', $value)) {
++            $this->badRequest();
++        }
++        return $value;
++    }
++
++    /**
++     * @param string $prefix
++     * @return string
++     */
++    private function escapeLikePrefix($prefix)
++    {
++        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $prefix);
++        return $escaped . '%';
++    }
++
++    /**
++     * @return void
++     * @throws AdminApiException
++     */
++    private function badRequest()
++    {
++        throw new AdminApiException(400, 40001, 'Invalid request');
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/ProductRevision.php b/components/admin/ProductRevision.php
+new file mode 100644
+index 0000000..6503625
+--- /dev/null
++++ b/components/admin/ProductRevision.php
+@@ -0,0 +1,165 @@
++<?php
++
++namespace app\components\admin;
++
++use RuntimeException;
++
++/**
++ * WO-MORRISHK-ADMIN-02 Stage 2-B：产品 revision 规范化实现（R2 F-08 规范）。
++ *
++ * 输入为产品表全部 20 个字段；字段顺序固定，所有非 NULL 值在 canonical JSON 中
++ * 均为 JSON 字符串，NULL 保持 JSON null，UnitPrice 固定 5 位小数，整数为无前导零
++ * 十进制字符串。输出 sha256-<64位小写hex>。
++ *
++ * 本类只读计算，不写数据库；编码/类型异常一律抛出 RuntimeException（fail-closed）。
++ */
++class ProductRevision
++{
++    const FIELD_ORDER = [
++        'id',
++        'PartNumber',
++        'PartUrl',
++        'BigCat',
++        'SmallCat',
++        'Mid',
++        'Description',
++        'Quantity',
++        'InStock',
++        'UnitPrice',
++        'ImgId',
++        'PdfId',
++        'DataAttr',
++        'PriceNew',
++        'Md5',
++        'Image',
++        'Pdf',
++        'IsPut',
++        'Lifecycle',
++        'RoHS',
++    ];
++
++    const NULLABLE_STRING_FIELDS = ['DataAttr', 'PriceNew', 'Image', 'Pdf'];
++    const STRING_FIELDS = ['PartNumber', 'PartUrl', 'Description', 'Md5'];
++
++    /**
++     * @param array $row 产品行，必须包含全部 20 个字段
++     * @return string
++     */
++    public static function fromRow(array $row)
++    {
++        $canonical = [];
++        foreach (self::FIELD_ORDER as $field) {
++            if (!array_key_exists($field, $row)) {
++                throw new RuntimeException('Missing revision field: ' . $field);
++            }
++            $value = $row[$field];
++
++            if ($field === 'UnitPrice') {
++                $canonical[$field] = self::normalizeDecimal($value);
++                continue;
++            }
++
++            if (in_array($field, self::NULLABLE_STRING_FIELDS, true)) {
++                if ($value === null) {
++                    $canonical[$field] = null;
++                } elseif (is_string($value)) {
++                    $canonical[$field] = $value;
++                } else {
++                    throw new RuntimeException('Invalid nullable string revision field: ' . $field);
++                }
++                continue;
++            }
++
++            if (in_array($field, self::STRING_FIELDS, true)) {
++                if (!is_string($value)) {
++                    throw new RuntimeException('Invalid string revision field: ' . $field);
++                }
++                $canonical[$field] = $value;
++                continue;
++            }
++
++            $canonical[$field] = self::normalizeInteger($field, $value);
++        }
++
++        $json = json_encode(
++            $canonical,
++            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
++        );
++        return 'sha256-' . hash('sha256', $json);
++    }
++
++    /**
++     * 将 UnitPrice（decimal(10,5)）规范为固定 5 位小数的精确字符串。
++     * 禁止 PHP float；支持整数或字符串；不做四舍五入。
++     *
++     * @param mixed $value
++     * @return string
++     */
++    public static function normalizeDecimal($value)
++    {
++        if (is_int($value)) {
++            $raw = (string) $value;
++        } elseif (is_string($value)) {
++            $raw = $value;
++        } else {
++            throw new RuntimeException('Invalid decimal value type');
++        }
++
++        if (!preg_match('/^(-?)(0|[1-9][0-9]{0,4})(?:\.([0-9]{1,5}))?$/', $raw, $m)) {
++            throw new RuntimeException('Invalid decimal value');
++        }
++        $sign = $m[1];
++        $integerPart = $m[2];
++        $fraction = isset($m[3]) ? $m[3] : '';
++        $fraction = str_pad($fraction, 5, '0', STR_PAD_RIGHT);
++        if ($sign === '-' && $integerPart === '0' && trim($fraction, '0') === '') {
++            $sign = '';
++        }
++        return $sign . $integerPart . '.' . $fraction;
++    }
++
++    /**
++     * 按 MySQL schema 范围将整数规范为无前导零十进制字符串。
++     *
++     * @param string $field
++     * @param mixed $value
++     * @return string
++     */
++    private static function normalizeInteger($field, $value)
++    {
++        if (is_int($value)) {
++            $raw = (string) $value;
++        } elseif (is_string($value)) {
++            $raw = $value;
++        } else {
++            throw new RuntimeException('Invalid integer revision field: ' . $field);
++        }
++
++        if (!preg_match('/^-?(0|[1-9][0-9]*)$/', $raw)) {
++            throw new RuntimeException('Invalid integer revision value: ' . $field);
++        }
++        $intValue = (int) $raw;
++        if ((string) $intValue !== $raw) {
++            // 溢出或非规范前导零/负零。
++            throw new RuntimeException('Integer out of range or non-canonical: ' . $field);
++        }
++
++        if ($field === 'id') {
++            $min = 0;
++            $max = 2147483647;
++        } elseif ($field === 'BigCat' || $field === 'SmallCat') {
++            $min = -32768;
++            $max = 32767;
++        } elseif ($field === 'IsPut' || $field === 'Lifecycle' || $field === 'RoHS') {
++            $min = -128;
++            $max = 127;
++        } else {
++            $min = -2147483648;
++            $max = 2147483647;
++        }
++        if ($intValue < $min || $intValue > $max) {
++            throw new RuntimeException('Integer out of range: ' . $field);
++        }
++        return (string) $intValue;
++    }
++}
+diff --git a/config/admin-api.php b/config/admin-api.php
+index d6af649..b52fe2e 100644
+--- a/config/admin-api.php
++++ b/config/admin-api.php
+@@ -39,6 +39,15 @@ if ($cookieKey === '') {
+ }
+ 
+ $cookieSecure = $envBool('MORRISHK_ADMIN_COOKIE_SECURE', false);
++$adminEnv = strtolower(trim((string) (getenv('MORRISHK_ADMIN_ENV') ?: 'production')));
++if (!in_array($adminEnv, ['local', 'production'], true)) {
++    throw new RuntimeException('MORRISHK_ADMIN_ENV must be local or production.');
++}
++if ($adminEnv !== 'local' && !$cookieSecure) {
++    // F-01：非本地环境默认按正式环境处理，必须显式开启 Secure Cookie；
++    // 本地 HTTP 开发必须显式设置 MORRISHK_ADMIN_ENV=local 才允许关闭 Secure。
++    throw new RuntimeException('MORRISHK_ADMIN_COOKIE_SECURE must be enabled outside local development.');
++}
+ $cookieSameSite = strtolower((string) (getenv('MORRISHK_ADMIN_COOKIE_SAMESITE') ?: 'Lax'));
+ if (!in_array($cookieSameSite, ['lax', 'strict'], true)) {
+     // 阶段一为同源部署；不接受 None，避免跨站 Cookie 默认放行。
+@@ -117,6 +126,8 @@ return [
+                 'POST auth/login' => 'admin-auth/login',
+                 'GET auth/me' => 'admin-auth/me',
+                 'POST auth/logout' => 'admin-auth/logout',
++                'GET products' => 'product/index',
++                'GET products/<id>' => 'product/view',
+             ],
+         ],
+         'log' => [
+diff --git a/controllers/admin/AdminApiController.php b/controllers/admin/AdminApiController.php
+index 7355713..f2976af 100644
+--- a/controllers/admin/AdminApiController.php
++++ b/controllers/admin/AdminApiController.php
+@@ -100,6 +100,21 @@ abstract class AdminApiController extends Controller
+         return $identity;
+     }
+ 
++    /**
++     * 在管理员白名单校验基础上，进一步要求接口所需权限；缺失时返回 403/40301。
++     *
++     * @param string $permission
++     * @return object
++     */
++    protected function requirePermission($permission)
++    {
++        $identity = $this->requireAdmin();
++        if (!AdminAccess::hasPermission($identity, $permission)) {
++            throw new AdminApiException(403, 40301, 'Forbidden');
++        }
++        return $identity;
++    }
++
+     /**
+      * 仅输出管理后台所需的公开字段，不返回密码哈希、AuthKey、Session 或内部状态。
+      *
+diff --git a/controllers/admin/HealthController.php b/controllers/admin/HealthController.php
+index 92e80f8..aaf321e 100644
+--- a/controllers/admin/HealthController.php
++++ b/controllers/admin/HealthController.php
+@@ -15,7 +15,7 @@ class HealthController extends AdminApiController
+         return $this->ok([
+             'service' => 'morrishk-admin-api',
+             'status' => 'ok',
+-            'stage' => 'stage1',
++            'stage' => 'stage2b-readonly',
+         ]);
+     }
+ }
+\ No newline at end of file
+diff --git a/controllers/admin/ProductController.php b/controllers/admin/ProductController.php
+new file mode 100644
+index 0000000..c889a3b
+--- /dev/null
++++ b/controllers/admin/ProductController.php
+@@ -0,0 +1,43 @@
++<?php
++
++namespace app\controllers\admin;
++
++use app\components\admin\AdminAccess;
++use app\components\admin\ProductReadService;
++use Yii;
++
++/**
++ * WO-MORRISHK-ADMIN-02 Stage 2-B：产品只读管理接口。
++ *
++ * 本阶段仅提供 GET 列表与 GET 详情；不实现 POST/PATCH/DELETE、不写数据库、不写审计。
++ */
++class ProductController extends AdminApiController
++{
++    /**
++     * GET /api/admin/products
++     */
++    public function actionIndex()
++    {
++        $this->requirePermission('product.read');
++        $request = Yii::$app->getRequest();
++        $query = $request->getQueryParams();
++        $rawQuery = $request->getQueryString();
++        $service = new ProductReadService();
++        return $this->ok($service->listProducts(is_array($query) ? $query : [], is_string($rawQuery) ? $rawQuery : ''));
++    }
++
++    /**
++     * GET /api/admin/products/{id}
++     *
++     * @param mixed $id
++     */
++    public function actionView($id)
++    {
++        $identity = $this->requirePermission('product.read');
++        $canUpdate = AdminAccess::hasPermission($identity, 'product.update');
++        $service = new ProductReadService();
++        return $this->ok([
++            'product' => $service->getProduct($id, $canUpdate),
++        ]);
++    }
++}
+diff --git a/tests/admin-api/stage1_integration.php b/tests/admin-api/stage1_integration.php
+index 8ed2fe6..0f71ec8 100644
+--- a/tests/admin-api/stage1_integration.php
++++ b/tests/admin-api/stage1_integration.php
+@@ -317,7 +317,7 @@ try {
+     $loginToken = $login['json']['data']['csrfToken'] ?? '';
+     check($login['status'] === 200 && $login['json']['code'] === 0, 'valid allowlisted admin login succeeds');
+     check(($login['json']['data']['admin']['id'] ?? '') === '1' && ($login['json']['data']['admin']['username'] ?? '') === 'stage1_admin', 'login returns admin identity');
+-    check(($login['json']['data']['admin']['permissions'] ?? null) === ['admin.login'], 'login returns admin.login permission only');
++    check(($login['json']['data']['admin']['permissions'] ?? null) === ['admin.login', 'product.read'], 'login returns admin.login and product.read permissions only');
+     check(strpos($login['raw'], 'PassWord') === false && strpos($login['raw'], 'authKey') === false && strpos($login['raw'], 'password') === false, 'login response leaks no sensitive fields');
+     check($loginToken !== '' && $loginToken !== $token1, 'CSRF token rotates after login');
+     $newSession = cookieValues($jar, 'MORRISHK_ADMIN_SESSID');
+diff --git a/tests/admin-api/stage2b_readonly_integration.php b/tests/admin-api/stage2b_readonly_integration.php
+new file mode 100644
+index 0000000..e8a87c6
+--- /dev/null
++++ b/tests/admin-api/stage2b_readonly_integration.php
+@@ -0,0 +1,424 @@
++<?php
++
++/**
++ * WO-MORRISHK-ADMIN-02 Stage 2-B 产品只读 API 集成测试。
++ *
++ * 运行（PowerShell）：
++ *   php tests/admin-api/stage2b_readonly_integration.php --env-file=tools/admin-api/.env.local
++ *
++ * 仅访问隔离测试库 morrishk_admin_test 的合成 fixture（5000 条合成产品），
++ * 不访问 morris/生产库、不执行任何产品写入。
++ */
++if (PHP_SAPI !== 'cli') {
++    fwrite(STDERR, "CLI only.\n");
++    exit(1);
++}
++
++$root = dirname(__DIR__, 2);
++$options = getopt('', ['env-file::']);
++if (!empty($options['env-file'])) {
++    $envFile = (string) $options['env-file'];
++    if (!is_file($envFile)) {
++        fwrite(STDERR, "env file not found: {$envFile}\n");
++        exit(1);
++    }
++    foreach (file($envFile, FILE_IGNORE_NEW_LINES) as $line) {
++        $line = trim($line);
++        if ($line === '' || $line[0] === ';' || $line[0] === '#') {
++            continue;
++        }
++        $pos = strpos($line, '=');
++        if ($pos === false) {
++            continue;
++        }
++        putenv(substr($line, 0, $pos) . '=' . substr($line, $pos + 1));
++    }
++}
++
++require $root . '/vendor/autoload.php';
++
++$passed = 0;
++$failed = 0;
++
++function check($condition, $label, $detail = '')
++{
++    global $passed, $failed;
++    if ($condition) {
++        $passed++;
++        echo "PASS {$label}\n";
++    } else {
++        $failed++;
++        echo "FAIL {$label}" . ($detail !== '' ? " :: {$detail}" : '') . "\n";
++    }
++}
++
++function jsonEncode($value)
++{
++    return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
++}
++
++function startServer($root, $php, $port, array $envOverrides = [])
++{
++    $outLog = $root . '/runtime/admin-api/stage2b-test-' . $port . '.out.log';
++    $errLog = $root . '/runtime/admin-api/stage2b-test-' . $port . '.err.log';
++    $env = getenv();
++    foreach ($envOverrides as $key => $value) {
++        $env[$key] = (string) $value;
++    }
++    $command = escapeshellarg($php)
++        . ' -S 127.0.0.1:' . (int) $port
++        . ' -t web/admin-api web/admin-api/router.php';
++    $process = proc_open($command, [
++        0 => ['pipe', 'r'],
++        1 => ['file', $outLog, 'w'],
++        2 => ['file', $errLog, 'w'],
++    ], $pipes, $root, $env);
++    if (!is_resource($process)) {
++        throw new RuntimeException("Could not start test server on port {$port}");
++    }
++    fclose($pipes[0]);
++
++    $base = 'http://127.0.0.1:' . $port;
++    $deadline = microtime(true) + 8.0;
++    $ready = false;
++    while (microtime(true) < $deadline) {
++        $ch = curl_init($base . '/api/admin/health');
++        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 2]);
++        $raw = curl_exec($ch);
++        $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
++        curl_close($ch);
++        if ($status === 200 && is_string($raw) && strpos($raw, 'morrishk-admin-api') !== false) {
++            $ready = true;
++            break;
++        }
++        usleep(150000);
++    }
++    if (!$ready) {
++        $err = is_file($errLog) ? file_get_contents($errLog) : '';
++        proc_terminate($process);
++        proc_close($process);
++        throw new RuntimeException("Test server {$port} did not become ready. {$err}");
++    }
++    return ['process' => $process, 'port' => $port, 'base' => $base . '/api/admin'];
++}
++
++function stopServer($server)
++{
++    if (!empty($server['process']) && is_resource($server['process'])) {
++        $status = proc_get_status($server['process']);
++        if (!empty($status['running'])) {
++            if (DIRECTORY_SEPARATOR === '\\') {
++                @exec('taskkill /PID ' . (int) $status['pid'] . ' /T /F 2>NUL');
++            } else {
++                proc_terminate($server['process']);
++            }
++        }
++        proc_close($server['process']);
++    }
++}
++
++function apiRequest($base, $method, $path, $jar = null, array $options = [])
++{
++    $ch = curl_init($base . $path);
++    $responseHeaders = [];
++    $requestHeaders = $options['headers'] ?? [];
++    $body = $options['body'] ?? null;
++    if ($body !== null) {
++        $requestHeaders[] = 'Content-Type: application/json';
++    }
++    $curlOptions = [
++        CURLOPT_CUSTOMREQUEST => strtoupper($method),
++        CURLOPT_RETURNTRANSFER => true,
++        CURLOPT_TIMEOUT => 15,
++        CURLOPT_HTTPHEADER => $requestHeaders,
++        CURLOPT_HEADERFUNCTION => function ($ch, $line) use (&$responseHeaders) {
++            $length = strlen($line);
++            $trimmed = trim($line);
++            if ($trimmed !== '' && strpos($trimmed, ':') !== false) {
++                list($name, $value) = explode(':', $trimmed, 2);
++                $name = strtolower(trim($name));
++                if (!isset($responseHeaders[$name])) {
++                    $responseHeaders[$name] = [];
++                }
++                $responseHeaders[$name][] = trim($value);
++            }
++            return $length;
++        },
++    ];
++    if ($body !== null) {
++        $curlOptions[CURLOPT_POSTFIELDS] = is_string($body) ? $body : jsonEncode($body);
++    }
++    if ($jar !== null) {
++        $curlOptions[CURLOPT_COOKIEJAR] = $jar;
++        $curlOptions[CURLOPT_COOKIEFILE] = $jar;
++    }
++    curl_setopt_array($ch, $curlOptions);
++    $raw = curl_exec($ch);
++    $error = curl_errno($ch) !== 0 ? curl_error($ch) : null;
++    $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
++    curl_close($ch);
++    $json = is_string($raw) ? json_decode($raw, true) : null;
++    return [
++        'status' => $status,
++        'raw' => is_string($raw) ? $raw : '',
++        'json' => is_array($json) ? $json : null,
++        'headers' => $responseHeaders,
++        'curl_error' => $error,
++    ];
++}
++
++function newJar($label)
++{
++    $path = tempnam(sys_get_temp_dir(), 'morrishk_stage2b_' . $label . '_');
++    if ($path === false) {
++        throw new RuntimeException('Could not create temporary cookie jar');
++    }
++    return $path;
++}
++
++function loginWithCsrf($base, $jar, $username, $password)
++{
++    $csrf = apiRequest($base, 'GET', '/auth/csrf', $jar);
++    $token = isset($csrf['json']['data']['csrfToken']) ? $csrf['json']['data']['csrfToken'] : '';
++    return apiRequest($base, 'POST', '/auth/login', $jar, [
++        'body' => ['username' => $username, 'password' => $password],
++        'headers' => ['X-CSRF-Token: ' . $token],
++    ]);
++}
++
++$php = PHP_BINARY;
++$servers = [];
++$jars = [];
++$port = 18481 + (getmypid() % 300);
++
++try {
++    $dsn = getenv('MORRISHK_ADMIN_DB_DSN');
++    $dbUser = getenv('MORRISHK_ADMIN_DB_USERNAME');
++    $dbPass = getenv('MORRISHK_ADMIN_DB_PASSWORD');
++    $pdo = new PDO($dsn, $dbUser, $dbPass, [
++        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
++        PDO::ATTR_EMULATE_PREPARES => false,
++        PDO::ATTR_STRINGIFY_FETCHES => true,
++    ]);
++    check((string) $pdo->query('SELECT DATABASE()')->fetchColumn() === 'morrishk_admin_test', 'test connects to morrishk_admin_test only');
++    $productCountBefore = (int) $pdo->query('SELECT COUNT(*) FROM snsii_product')->fetchColumn();
++    $searchCountBefore = (int) $pdo->query('SELECT COUNT(*) FROM snsii_product_search')->fetchColumn();
++    check($productCountBefore === 5000 && $searchCountBefore === 5000, 'synthetic fixture has 5000 product and search rows');
++
++    // Stage 2-B 应用账号只读权限验证：UPDATE/INSERT/DELETE 必须被数据库拒绝。
++    $writeDenied = 0;
++    foreach ([
++        "UPDATE snsii_product SET Description = Description WHERE id = 10001",
++        "DELETE FROM snsii_product WHERE id = 10001",
++        "INSERT INTO snsii_product_category (id, Pid, Name) VALUES (99, 1, 'x')",
++    ] as $writeSql) {
++        try {
++            $pdo->exec($writeSql);
++        } catch (PDOException $e) {
++            $writeDenied++;
++        }
++    }
++    check($writeDenied === 3, 'app DB account has SELECT-only privileges (UPDATE/DELETE/INSERT denied)');
++
++    $server = startServer($root, $php, $port);
++    $servers[] = $server;
++    $base = $server['base'];
++
++    // 未登录访问必须 401
++    $anonList = apiRequest($base, 'GET', '/products');
++    check($anonList['status'] === 401 && ($anonList['json']['code'] ?? 0) === 40101, 'anonymous list returns 401/40101');
++    $anonDetail = apiRequest($base, 'GET', '/products/10001');
++    check($anonDetail['status'] === 401 && ($anonDetail['json']['code'] ?? 0) === 40101, 'anonymous detail returns 401/40101');
++
++    $jar = newJar('main');
++    $jars[] = $jar;
++    $login = loginWithCsrf($base, $jar, 'stage1_admin', 'Stage1Admin!2026');
++    check($login['status'] === 200 && in_array('product.read', $login['json']['data']['admin']['permissions'] ?? [], true), 'allowlisted admin login returns product.read permission');
++    $csrfToken = (string) ($login['json']['data']['csrfToken'] ?? '');
++
++    // 列表默认分页与字段白名单
++    $list = apiRequest($base, 'GET', '/products', $jar);
++    $listData = $list['json']['data'] ?? null;
++    check($list['status'] === 200 && ($list['json']['code'] ?? -1) === 0, 'list returns 200/0');
++    check(is_array($listData) && count($listData['items'] ?? []) === 20, 'list defaults to 20 items');
++    check(($listData['pagination']['page'] ?? 0) === 1 && ($listData['pagination']['pageSize'] ?? 0) === 20 && ($listData['pagination']['total'] ?? 0) === 5000 && ($listData['pagination']['totalPages'] ?? 0) === 250, 'list default pagination metadata');
++    check(($listData['items'][0]['id'] ?? 0) === 10001 && ($listData['items'][19]['id'] ?? 0) === 10020, 'list order is id ASC');
++    $firstItem = $listData['items'][0] ?? [];
++    $expectedListKeys = ['id', 'partNumber', 'partUrl', 'bigCat', 'smallCat', 'mid', 'description', 'quantity', 'inStock', 'unitPrice', 'isPut', 'lifecycle', 'rohs', 'imgId', 'pdfId', 'hasImage', 'hasPdf'];
++    check(array_keys($firstItem) === $expectedListKeys, 'list item field whitelist exact');
++    check(($firstItem['id'] ?? 0) === 10001 && ($firstItem['partNumber'] ?? '') === 'SYN-0001' && ($firstItem['description'] ?? '') === '合成测试产品 Alpha 中文描述' && ($firstItem['unitPrice'] ?? '') === '1.00037', 'list item values for synthetic row 10001');
++    check(strpos($list['raw'], 'DataAttr') === false && strpos($list['raw'], 'PriceNew') === false && strpos($list['raw'], 'synthetic/image') === false && strpos($list['raw'], 'synthetic/pdf') === false, 'list omits dataAttr/priceNew/raw media values');
++    check(isset($list['headers']['cache-control']) || isset($list['headers']['Cache-Control']), 'list response has Cache-Control header');
++
++    // 分页与边界
++    $page2 = apiRequest($base, 'GET', '/products?page=2&pageSize=10', $jar);
++    $p2 = $page2['json']['data'] ?? [];
++    check($page2['status'] === 200 && count($p2['items'] ?? []) === 10 && ($p2['items'][0]['id'] ?? 0) === 10011 && ($p2['items'][9]['id'] ?? 0) === 10020, 'page=2&pageSize=10 returns ids 10011..10020');
++    check(($p2['pagination']['page'] ?? 0) === 2 && ($p2['pagination']['totalPages'] ?? 0) === 500, 'page=2 pagination metadata');
++
++    $edgePage = apiRequest($base, 'GET', '/products?page=5000&pageSize=20', $jar);
++    check($edgePage['status'] === 200 && ($edgePage['json']['data']['pagination']['page'] ?? 0) === 5000 && count($edgePage['json']['data']['items'] ?? []) === 0, 'page*pageSize=100000 boundary accepted');
++    foreach ([
++        '/products?page=5001&pageSize=20' => 'page*pageSize > 100000 rejected',
++        '/products?page=0' => 'page=0 rejected',
++        '/products?pageSize=0' => 'pageSize=0 rejected',
++        '/products?pageSize=101' => 'pageSize=101 rejected',
++        '/products?page=01' => 'leading-zero page rejected',
++        '/products?page[]=1' => 'array query param rejected',
++        '/products?page=1&page=2' => 'duplicate query key rejected',
++        '/products?sort=id' => 'unknown sort param rejected',
++        '/products?description=abc' => 'description search rejected',
++        '/products?id=abc' => 'non-numeric id rejected',
++        '/products?bigCat=99999' => 'bigCat out of smallint range rejected',
++        '/products?mid=0' => 'mid=0 rejected',
++        '/products?partNumber=' => 'empty partNumber rejected',
++        '/products?partNumber=' . str_repeat('A', 51) => 'partNumber >50 rejected',
++    ] as $path => $label) {
++        $bad = apiRequest($base, 'GET', $path, $jar);
++        check($bad['status'] === 400 && ($bad['json']['code'] ?? 0) === 40001, $label);
++    }
++
++    // 筛选条件
++    $byId = apiRequest($base, 'GET', '/products?id=10001', $jar);
++    check($byId['status'] === 200 && ($byId['json']['data']['pagination']['total'] ?? -1) === 1 && ($byId['json']['data']['items'][0]['id'] ?? 0) === 10001, 'filter id exact works');
++
++    $byPrefix = apiRequest($base, 'GET', '/products?partNumber=syn-', $jar);
++    check($byPrefix['status'] === 200 && ($byPrefix['json']['data']['pagination']['total'] ?? -1) === 5000, 'partNumber prefix is case-insensitive under utf8_general_ci');
++
++    $byPrefixExact = apiRequest($base, 'GET', '/products?partNumber=SYN-0001', $jar);
++    check($byPrefixExact['status'] === 200 && ($byPrefixExact['json']['data']['pagination']['total'] ?? -1) === 1 && ($byPrefixExact['json']['data']['items'][0]['id'] ?? 0) === 10001, 'partNumber prefix matches SYN-0001 only');
++
++    $byPartUrl = apiRequest($base, 'GET', '/products?partUrl=SYN-000', $jar);
++    check($byPartUrl['status'] === 200 && ($byPartUrl['json']['data']['pagination']['total'] ?? -1) === 9, 'partUrl prefix is case-insensitive');
++
++    $literalPercent = apiRequest($base, 'GET', '/products?partNumber=%25', $jar);
++    check($literalPercent['status'] === 200 && ($literalPercent['json']['data']['pagination']['total'] ?? -1) === 0, 'LIKE wildcard % in partNumber is escaped as literal');
++    $literalUnderscore = apiRequest($base, 'GET', '/products?partNumber=_', $jar);
++    check($literalUnderscore['status'] === 200 && ($literalUnderscore['json']['data']['pagination']['total'] ?? -1) === 0, 'LIKE wildcard _ in partNumber is escaped as literal');
++
++    $bySmall = apiRequest($base, 'GET', '/products?smallCat=6&pageSize=100', $jar);
++    check($bySmall['status'] === 200 && ($bySmall['json']['data']['pagination']['total'] ?? -1) === 1667, 'smallCat filter total');
++    $allSmallMatch = true;
++    foreach (($bySmall['json']['data']['items'] ?? []) as $item) {
++        if ($item['smallCat'] !== 6 || $item['bigCat'] !== 12) {
++            $allSmallMatch = false;
++            break;
++        }
++    }
++    check($allSmallMatch, 'smallCat=6 rows have derived BigCat=12');
++
++    $byBig = apiRequest($base, 'GET', '/products?bigCat=1', $jar);
++    check($byBig['status'] === 200 && ($byBig['json']['data']['pagination']['total'] ?? -1) === 3333, 'bigCat filter total');
++
++    $byMid = apiRequest($base, 'GET', '/products?mid=1', $jar);
++    check($byMid['status'] === 200 && ($byMid['json']['data']['pagination']['total'] ?? -1) === 1000, 'mid filter total');
++
++    $combined = apiRequest($base, 'GET', '/products?smallCat=5&mid=1&pageSize=100', $jar);
++    $combinedOk = $combined['status'] === 200;
++    foreach (($combined['json']['data']['items'] ?? []) as $item) {
++        if ($item['smallCat'] !== 5 || $item['mid'] !== 1) {
++            $combinedOk = false;
++            break;
++        }
++    }
++    check($combinedOk && ($combined['json']['data']['pagination']['total'] ?? 0) > 0, 'combined filters use AND semantics');
++
++    // 详情、脱敏、revision
++    $detail = apiRequest($base, 'GET', '/products/10001', $jar);
++    $product = $detail['json']['data']['product'] ?? null;
++    check($detail['status'] === 200 && is_array($product), 'detail 10001 returns 200 product');
++    $detailKeys = ['id', 'partNumber', 'partUrl', 'bigCat', 'smallCat', 'mid', 'description', 'quantity', 'inStock', 'unitPrice', 'isPut', 'lifecycle', 'rohs', 'imgId', 'pdfId', 'hasImage', 'hasPdf', 'dataAttr', 'priceNew', 'md5', 'media', 'revision', 'permissions'];
++    check(array_keys($product) === $detailKeys, 'detail field whitelist exact');
++    check(($product['id'] ?? 0) === 10001 && ($product['partNumber'] ?? '') === 'SYN-0001' && ($product['description'] ?? '') === '合成测试产品 Alpha 中文描述', 'detail values row 10001');
++    check(array_key_exists('dataAttr', $product) && $product['dataAttr'] === '' && $product['priceNew'] === null, 'detail preserves empty string vs null for dataAttr/priceNew');
++    check(($product['permissions']['canUpdate'] ?? null) === false, 'detail canUpdate false in Stage 2-B');
++    check(($product['media']['image'] ?? null) === ['imgId' => 0, 'hasImage' => false, 'readOnly' => true] && ($product['media']['pdf'] ?? null) === ['pdfId' => 0, 'hasPdf' => false, 'readOnly' => true], 'detail media read-only markers');
++    check(isset($product['revision']) && preg_match('/^sha256-[0-9a-f]{64}$/', $product['revision']) === 1, 'detail revision format');
++    check(strpos($detail['raw'], '/synthetic/') === false && strpos($detail['raw'], '"Image"') === false && strpos($detail['raw'], '"Pdf"') === false && strpos($detail['raw'], 'PassWord') === false && strpos($detail['raw'], 'cookie') === false, 'detail leaks no raw image/pdf path or sensitive fields');
++
++    $expectedCanonical = [
++        'id' => '10001',
++        'PartNumber' => 'SYN-0001',
++        'PartUrl' => 'syn-0001',
++        'BigCat' => '12',
++        'SmallCat' => '6',
++        'Mid' => '2',
++        'Description' => '合成测试产品 Alpha 中文描述',
++        'Quantity' => '1',
++        'InStock' => '1',
++        'UnitPrice' => '1.00037',
++        'ImgId' => '0',
++        'PdfId' => '0',
++        'DataAttr' => '',
++        'PriceNew' => null,
++        'Md5' => md5('SYN-0001'),
++        'Image' => null,
++        'Pdf' => null,
++        'IsPut' => '6',
++        'Lifecycle' => '1',
++        'RoHS' => '1',
++    ];
++    $expectedRevision = 'sha256-' . hash('sha256', json_encode($expectedCanonical, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
++    check(($product['revision'] ?? '') === $expectedRevision, 'detail revision matches independent canonical JSON SHA-256', (string) ($product['revision'] ?? ''));
++
++    $imgDetail = apiRequest($base, 'GET', '/products/10003', $jar);
++    $p3 = $imgDetail['json']['data']['product'] ?? [];
++    check($imgDetail['status'] === 200 && ($p3['hasImage'] ?? null) === true && ($p3['media']['image']['imgId'] ?? 0) === 103 && ($p3['media']['image']['hasImage'] ?? null) === true && ($p3['hasPdf'] ?? null) === false, 'row 10003 hasImage true / imgId 103 / no PDF');
++    check(strpos($imgDetail['raw'], '/synthetic/') === false, 'row 10003 detail does not expose raw image path');
++
++    $pdfDetail = apiRequest($base, 'GET', '/products/10004', $jar);
++    $p4 = $pdfDetail['json']['data']['product'] ?? [];
++    check($pdfDetail['status'] === 200 && ($p4['hasPdf'] ?? null) === true && ($p4['media']['pdf']['pdfId'] ?? 0) === 204 && ($p4['hasImage'] ?? null) === false, 'row 10004 hasPdf true / pdfId 204 / no image');
++
++    $missing = apiRequest($base, 'GET', '/products/99999999', $jar);
++    check($missing['status'] === 404 && ($missing['json']['code'] ?? 0) === 40401, 'missing product detail returns 404/40401');
++    foreach (['/products/abc', '/products/0'] as $path) {
++        $invalid = apiRequest($base, 'GET', $path, $jar);
++        check($invalid['status'] === 400 && ($invalid['json']['code'] ?? 0) === 40001, 'invalid product id rejected: ' . $path);
++    }
++
++    // Stage 2-B 未实现写接口：POST/PATCH/DELETE 被拒绝，数据行数不变
++    $post = apiRequest($base, 'POST', '/products', $jar, [
++        'body' => ['PartNumber' => 'SYN-NEW-001'],
++        'headers' => ['X-CSRF-Token: ' . $csrfToken],
++    ]);
++    check(in_array($post['status'], [404, 405], true), 'POST /products not exposed in Stage 2-B', 'status=' . $post['status']);
++    $patch = apiRequest($base, 'PATCH', '/products/10001', $jar, [
++        'body' => ['Description' => 'should not write'],
++        'headers' => ['X-CSRF-Token: ' . $csrfToken],
++    ]);
++    check(in_array($patch['status'], [404, 405], true), 'PATCH /products/{id} not exposed in Stage 2-B', 'status=' . $patch['status']);
++    $delete = apiRequest($base, 'DELETE', '/products/10001', $jar, [
++        'headers' => ['X-CSRF-Token: ' . $csrfToken],
++    ]);
++    check(in_array($delete['status'], [404, 405], true), 'DELETE /products/{id} not exposed in Stage 2-B', 'status=' . $delete['status']);
++
++    check((int) $pdo->query('SELECT COUNT(*) FROM snsii_product')->fetchColumn() === $productCountBefore
++        && (int) $pdo->query('SELECT COUNT(*) FROM snsii_product_search')->fetchColumn() === $searchCountBefore,
++        'product/search row counts unchanged after rejected writes');
++
++    // 非白名单账号不能登录（不会获得 product.read）
++    $viewerJar = newJar('viewer');
++    $jars[] = $viewerJar;
++    $viewer = loginWithCsrf($base, $viewerJar, 'stage1_viewer', 'Stage1Viewer!2026');
++    check($viewer['status'] === 403 && ($viewer['json']['code'] ?? 0) === 40300, 'non-allowlisted viewer still denied 403/40300');
++    $viewerProducts = apiRequest($base, 'GET', '/products', $viewerJar);
++    check($viewerProducts['status'] === 401 && ($viewerProducts['json']['code'] ?? 0) === 40101, 'denied viewer has no session to read products');
++
++    // 环境边界：只读保护
++    check(strpos(jsonEncode($listData), 'snsii_manage') === false, 'product responses contain no auth table fields');
++
++} catch (Throwable $e) {
++    $failed++;
++    echo "FAIL unexpected exception :: " . $e->getMessage() . "\n";
++} finally {
++    foreach ($servers as $server) {
++        stopServer($server);
++    }
++    foreach ($jars as $jar) {
++        @unlink($jar);
++    }
++}
++
++echo "\nSummary: {$passed} passed, {$failed} failed\n";
++exit($failed === 0 ? 0 : 1);
+\ No newline at end of file
+diff --git a/tools/admin-api/setup-stage2b-fixture.php b/tools/admin-api/setup-stage2b-fixture.php
+new file mode 100644
+index 0000000..d1f847f
+--- /dev/null
++++ b/tools/admin-api/setup-stage2b-fixture.php
+@@ -0,0 +1,199 @@
++<?php
++
++/**
++ * WO-MORRISHK-ADMIN-02 Stage 2-B 隔离合成 fixture 初始化脚本。
++ *
++ * Owner 决策 D2A-03 授权：仅在 morrishk_admin_test 创建三张 InnoDB 合成 fixture 表；
++ * 不使用任何生产/真实数据，不连接 morris 或生产库。
++ * Stage 2-B 仅为应用账号授予 SELECT 权限（只读阶段），不授予 INSERT/UPDATE/DELETE/DDL。
++ *
++ * PowerShell 示例：
++ *   $env:MORRISHK_MYSQL_ROOT_USER='root'; $env:MORRISHK_MYSQL_ROOT_PASSWORD='root';
++ *   $env:MORRISHK_ADMIN_DB_PASSWORD='...';
++ *   php tools/admin-api/setup-stage2b-fixture.php
++ */
++if (PHP_SAPI !== 'cli') {
++    fwrite(STDERR, "CLI only.\n");
++    exit(1);
++}
++
++$dbName = 'morrishk_admin_test';
++$dbUser = 'morrishk_admin_test';
++$rootUser = getenv('MORRISHK_MYSQL_ROOT_USER') ?: '';
++$rootPassword = getenv('MORRISHK_MYSQL_ROOT_PASSWORD');
++if ($rootPassword === false) {
++    $rootPassword = '';
++}
++$appPassword = getenv('MORRISHK_ADMIN_DB_PASSWORD') ?: '';
++$host = getenv('MORRISHK_MYSQL_HOST') ?: '127.0.0.1';
++$port = (int) (getenv('MORRISHK_MYSQL_PORT') ?: 3306);
++
++if ($rootUser === '') {
++    fwrite(STDERR, "MORRISHK_MYSQL_ROOT_USER is required.\n");
++    exit(1);
++}
++if (!in_array($host, ['127.0.0.1', 'localhost', '::1'], true)) {
++    fwrite(STDERR, "Refusing non-loopback MORRISHK_MYSQL_HOST={$host}.\n");
++    exit(1);
++}
++if ($port < 1 || $port > 65535) {
++    fwrite(STDERR, "Invalid MORRISHK_MYSQL_PORT={$port}.\n");
++    exit(1);
++}
++if ($dbName !== 'morrishk_admin_test' || substr($dbName, -5) !== '_test') {
++    fwrite(STDERR, "Unsafe database name.\n");
++    exit(1);
++}
++if (strlen($appPassword) < 12) {
++    fwrite(STDERR, "MORRISHK_ADMIN_DB_PASSWORD must be at least 12 characters.\n");
++    exit(1);
++}
++
++echo "Target isolated test database: {$dbName}; host={$host}; port={$port}; app_user={$dbUser}; mode=Stage2B-readonly-fixture.\n";
++
++try {
++    $pdo = new PDO(
++        'mysql:host=' . $host . ';port=' . $port . ';charset=utf8',
++        $rootUser,
++        $rootPassword,
++        [
++            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
++            PDO::ATTR_EMULATE_PREPARES => false,
++        ]
++    );
++    $pdo->exec('USE `' . $dbName . '`');
++    $currentDb = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();
++    if ($currentDb !== $dbName) {
++        throw new RuntimeException("Refusing unexpected active database: {$currentDb}");
++    }
++
++    // 固定三张合成 fixture 表；表名固定且已在隔离测试库断言后执行。
++    $pdo->exec('DROP TABLE IF EXISTS `snsii_product_search`');
++    $pdo->exec('DROP TABLE IF EXISTS `snsii_product`');
++    $pdo->exec('DROP TABLE IF EXISTS `snsii_product_category`');
++
++    $pdo->exec("CREATE TABLE `snsii_product_category` (
++        `id` smallint(3) NOT NULL,
++        `Pid` smallint(2) NOT NULL,
++        `Name` varchar(100) NOT NULL,
++        PRIMARY KEY (`id`)
++    ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Synthetic Stage 2-B category fixture, not production data'");
++
++    $pdo->exec("CREATE TABLE `snsii_product` (
++        `id` int(8) NOT NULL AUTO_INCREMENT,
++        `PartNumber` varchar(50) NOT NULL,
++        `PartUrl` varchar(50) NOT NULL,
++        `BigCat` smallint(2) NOT NULL,
++        `SmallCat` smallint(3) NOT NULL,
++        `Mid` int(5) NOT NULL,
++        `Description` varchar(100) NOT NULL,
++        `Quantity` int(8) NOT NULL,
++        `InStock` int(8) NOT NULL,
++        `UnitPrice` decimal(10,5) NOT NULL,
++        `ImgId` int(6) NOT NULL DEFAULT 0,
++        `PdfId` int(6) NOT NULL DEFAULT 0,
++        `DataAttr` text NULL,
++        `PriceNew` text NULL,
++        `Md5` char(32) NOT NULL,
++        `Image` varchar(200) NULL,
++        `Pdf` varchar(200) NULL,
++        `IsPut` tinyint(1) NOT NULL,
++        `Lifecycle` tinyint(2) NOT NULL DEFAULT 1,
++        `RoHS` tinyint(2) NOT NULL DEFAULT 1,
++        PRIMARY KEY (`id`),
++        UNIQUE KEY `uq_snsii_product_PartNumber` (`PartNumber`),
++        UNIQUE KEY `uq_snsii_product_Md5` (`Md5`),
++        KEY `idx_snsii_product_PartUrl` (`PartUrl`),
++        KEY `idx_snsii_product_BigCat` (`BigCat`),
++        KEY `idx_snsii_product_SmallCat` (`SmallCat`),
++        KEY `idx_snsii_product_Mid` (`Mid`),
++        KEY `idx_snsii_product_ImgId` (`ImgId`),
++        KEY `idx_snsii_product_PdfId` (`PdfId`),
++        KEY `idx_snsii_product_IsPut` (`IsPut`)
++    ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Synthetic Stage 2-B product fixture, not production data'");
++
++    $pdo->exec("CREATE TABLE `snsii_product_search` (
++        `id` int(8) NOT NULL,
++        `PartNumber` varchar(50) NOT NULL,
++        `BigCat` smallint(2) NOT NULL,
++        `SmallCat` smallint(3) NOT NULL,
++        `Mid` int(5) NOT NULL,
++        PRIMARY KEY (`id`),
++        KEY `idx_search_PartNumber` (`PartNumber`),
++        KEY `idx_search_BigCat` (`BigCat`),
++        KEY `idx_search_SmallCat` (`SmallCat`),
++        KEY `idx_search_Mid` (`Mid`)
++    ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci COMMENT='Synthetic Stage 2-B search fixture, not production data'");
++
++    $categories = [
++        [5, 1, '合成小类一'],
++        [6, 12, '合成小类二'],
++        [7, 1, '合成小类三'],
++    ];
++    $catStmt = $pdo->prepare('INSERT INTO `snsii_product_category` (`id`, `Pid`, `Name`) VALUES (?, ?, ?)');
++    foreach ($categories as $category) {
++        $catStmt->execute($category);
++    }
++
++    $pdo->beginTransaction();
++    $productStmt = $pdo->prepare('INSERT INTO `snsii_product` (
++        `id`, `PartNumber`, `PartUrl`, `BigCat`, `SmallCat`, `Mid`, `Description`, `Quantity`,
++        `InStock`, `UnitPrice`, `ImgId`, `PdfId`, `DataAttr`, `PriceNew`, `Md5`, `Image`, `Pdf`,
++        `IsPut`, `Lifecycle`, `RoHS`
++    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
++    $searchStmt = $pdo->prepare('INSERT INTO `snsii_product_search` (`id`, `PartNumber`, `BigCat`, `SmallCat`, `Mid`) VALUES (?, ?, ?, ?, ?)');
++
++    $categoryMap = [5 => 1, 6 => 12, 7 => 1];
++    $total = 5000;
++    for ($i = 1; $i <= $total; $i++) {
++        $id = 10000 + $i;
++        $partNumber = 'SYN-' . str_pad((string) $i, 4, '0', STR_PAD_LEFT);
++        $partUrl = strtolower($partNumber);
++        $smallCat = [5, 6, 7][$i % 3];
++        $bigCat = $categoryMap[$smallCat];
++        $mid = ($i % 5) + 1;
++        $description = $i === 1 ? '合成测试产品 Alpha 中文描述' : ('合成测试产品 #' . $i);
++        $quantity = $i % 500;
++        $inStock = $i % 7;
++        $unitPrice = sprintf('%d.%05d', $i % 1000, ($i * 37) % 100000);
++        $imgId = ($i % 3 === 0) ? (100 + $i) : 0;
++        $pdfId = ($i % 4 === 0) ? (200 + $i) : 0;
++        $dataAttr = ($i % 10 === 0) ? ('{"synthetic":true,"n":' . $i . '}') : (($i % 10 === 1) ? '' : null);
++        $priceNew = ($i % 8 === 0) ? ('[{"min":1,"price":"' . $unitPrice . '"}]') : null;
++        $md5 = md5($partNumber);
++        $image = ($i % 3 === 0) ? ('/synthetic/image/syn-' . $i . '.jpg') : (($i % 11 === 0) ? '' : null);
++        $pdf = ($i % 4 === 0) ? ('/synthetic/pdf/syn-' . $i . '.pdf') : null;
++        $isPut = [4, 6, 0, 1][$i % 4];
++        $productStmt->execute([
++            $id, $partNumber, $partUrl, $bigCat, $smallCat, $mid, $description, $quantity,
++            $inStock, $unitPrice, $imgId, $pdfId, $dataAttr, $priceNew, $md5, $image, $pdf,
++            $isPut, 1, 1,
++        ]);
++        $searchStmt->execute([$id, $partNumber, $bigCat, $smallCat, $mid]);
++    }
++    $pdo->commit();
++
++    foreach (['127.0.0.1', 'localhost'] as $userHost) {
++        $quotedHost = $pdo->quote($userHost);
++        $quotedPassword = $pdo->quote($appPassword);
++        $pdo->exec("CREATE USER IF NOT EXISTS '{$dbUser}'@{$quotedHost} IDENTIFIED BY {$quotedPassword}");
++        $pdo->exec("ALTER USER '{$dbUser}'@{$quotedHost} IDENTIFIED BY {$quotedPassword}");
++        // Stage 2-B 只读授权：仅 SELECT，无 INSERT/UPDATE/DELETE/DDL，也无 morris 权限。
++        $pdo->exec("REVOKE ALL PRIVILEGES, GRANT OPTION FROM '{$dbUser}'@{$quotedHost}");
++        foreach (['snsii_manage', 'snsii_product', 'snsii_product_search', 'snsii_product_category'] as $table) {
++            $pdo->exec("GRANT SELECT ON `{$dbName}`.`{$table}` TO '{$dbUser}'@{$quotedHost}");
++        }
++    }
++    $pdo->exec('FLUSH PRIVILEGES');
++
++    $productCount = (int) $pdo->query("SELECT COUNT(*) FROM `{$dbName}`.`snsii_product`")->fetchColumn();
++    $searchCount = (int) $pdo->query("SELECT COUNT(*) FROM `{$dbName}`.`snsii_product_search`")->fetchColumn();
++    $categoryCount = (int) $pdo->query("SELECT COUNT(*) FROM `{$dbName}`.`snsii_product_category`")->fetchColumn();
++    echo "OK: Stage 2-B synthetic fixture ready; products={$productCount}; search_rows={$searchCount}; categories={$categoryCount}; app_user={$dbUser} SELECT-only on 4 tables in {$dbName}.\n";
++} catch (Throwable $e) {
++    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
++        $pdo->rollBack();
++    }
++    fwrite(STDERR, "FAILED: " . $e->getMessage() . "\n");
++    exit(1);
++}
+diff --git a/tools/admin-api/stage2b_api_latency.php b/tools/admin-api/stage2b_api_latency.php
+new file mode 100644
+index 0000000..4880cd0
+--- /dev/null
++++ b/tools/admin-api/stage2b_api_latency.php
+@@ -0,0 +1,147 @@
++<?php
++
++/**
++ * WO-MORRISHK-ADMIN-02 Stage 2-B 本地只读 API 响应时间证据脚本。
++ *
++ * 仅对本机已启动的隔离测试环境管理 API 发起登录与 GET 只读请求；
++ * 不调用 POST/PATCH/DELETE 产品接口，不访问 morris 或生产。
++ */
++
++if (PHP_SAPI !== 'cli') {
++    fwrite(STDERR, "CLI only.\n");
++    exit(1);
++}
++
++$base = 'http://127.0.0.1:8081/api/admin';
++foreach (array_slice($argv, 1) as $arg) {
++    if (strpos($arg, '--base=') === 0) {
++        $base = rtrim(substr($arg, strlen('--base=')), '/');
++    }
++}
++if (strpos($base, 'http://127.0.0.1:') !== 0 && strpos($base, 'http://localhost:') !== 0) {
++    fwrite(STDERR, "Refusing non-loopback API base.\n");
++    exit(1);
++}
++
++function request($base, $method, $path, $jar, array $options = [])
++{
++    $ch = curl_init($base . $path);
++    $headers = $options['headers'] ?? [];
++    $body = $options['body'] ?? null;
++    if ($body !== null) {
++        $headers[] = 'Content-Type: application/json';
++    }
++    $opts = [
++        CURLOPT_CUSTOMREQUEST => $method,
++        CURLOPT_RETURNTRANSFER => true,
++        CURLOPT_TIMEOUT => 15,
++        CURLOPT_HTTPHEADER => $headers,
++        CURLOPT_COOKIEJAR => $jar,
++        CURLOPT_COOKIEFILE => $jar,
++    ];
++    if ($body !== null) {
++        $opts[CURLOPT_POSTFIELDS] = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
++    }
++    curl_setopt_array($ch, $opts);
++    $start = hrtime(true);
++    $raw = curl_exec($ch);
++    $ms = (hrtime(true) - $start) / 1e6;
++    $errno = curl_errno($ch);
++    $error = $errno !== 0 ? curl_error($ch) : null;
++    $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
++    curl_close($ch);
++    $json = is_string($raw) ? json_decode($raw, true) : null;
++    return [
++        'status' => $status,
++        'ms' => $ms,
++        'json' => is_array($json) ? $json : null,
++        'curl_error' => $error,
++    ];
++}
++
++$jar = tempnam(sys_get_temp_dir(), 'morrishk_stage2b_latency_');
++if ($jar === false) {
++    fwrite(STDERR, "Could not create cookie jar.\n");
++    exit(1);
++}
++
++try {
++    $health = request($base, 'GET', '/health', $jar);
++    if ($health['status'] !== 200 || ($health['json']['data']['stage'] ?? '') !== 'stage2b-readonly') {
++        throw new RuntimeException('API is not in stage2b-readonly mode');
++    }
++
++    $csrf = request($base, 'GET', '/auth/csrf', $jar);
++    $token = (string) ($csrf['json']['data']['csrfToken'] ?? '');
++    $login = request($base, 'POST', '/auth/login', $jar, [
++        'body' => ['username' => 'stage1_admin', 'password' => 'Stage1Admin!2026'],
++        'headers' => ['X-CSRF-Token: ' . $token],
++    ]);
++    if ($login['status'] !== 200) {
++        throw new RuntimeException('Local test admin login failed with HTTP ' . $login['status']);
++    }
++
++    $cases = [
++        ['默认列表（无筛选）', '/products?page=1&pageSize=20'],
++        ['id 精确筛选（列表）', '/products?id=10001'],
++        ['PartNumber 前缀筛选', '/products?partNumber=SYN-00'],
++        ['PartUrl 前缀筛选', '/products?partUrl=syn-'],
++        ['BigCat 筛选', '/products?bigCat=12'],
++        ['SmallCat 筛选', '/products?smallCat=6'],
++        ['Mid 筛选', '/products?mid=2'],
++        ['详情 id=10001', '/products/10001'],
++    ];
++
++    echo "## Stage 2-B 本地只读 API 响应时间证据\n\n";
++    echo "- 接口基址：`{$base}`（本机隔离测试环境，health stage=`stage2b-readonly`）\n";
++    echo "- 认证：使用本地 Stage 1 合成管理员账号登录（仅测试环境）；请求均为 `GET` 只读产品接口\n";
++    echo "- 计时口径：curl 单次 HTTP 请求总耗时（含本机回环、PHP 内置服务器处理与 MySQL 查询）；每场景预热 2 次、采样 20 次\n";
++    echo "- 重要披露：测试库仅 5000 行合成数据、PHP 内置服务器单进程、本机回环，结果不代表生产网络/并发/千万级数据性能\n\n";
++    echo "| 场景 | 请求 | HTTP 状态 | 业务 code | 返回条数/大小 | 中位耗时(ms) | p95(ms) |\n";
++    echo "| --- | --- | --- | --- | --- | --- | --- |\n";
++
++    foreach ($cases as $case) {
++        list($name, $path) = $case;
++        for ($i = 0; $i < 2; $i++) {
++            request($base, 'GET', $path, $jar);
++        }
++        $samples = [];
++        $status = 0;
++        $code = null;
++        $desc = '';
++        for ($i = 0; $i < 20; $i++) {
++            $res = request($base, 'GET', $path, $jar);
++            if ($res['curl_error'] !== null) {
++                throw new RuntimeException('curl error on ' . $path . ': ' . $res['curl_error']);
++            }
++            $samples[] = $res['ms'];
++            $status = $res['status'];
++            $code = $res['json']['code'] ?? null;
++            if (isset($res['json']['data']['items']) && is_array($res['json']['data']['items'])) {
++                $desc = count($res['json']['data']['items']) . ' 条';
++            } elseif (isset($res['json']['data']['product']['id'])) {
++                $desc = '1 条详情';
++            }
++        }
++        sort($samples);
++        $median = $samples[(int) floor(count($samples) / 2)];
++        $p95 = $samples[(int) floor(count($samples) * 0.95) - 1];
++        echo sprintf(
++            "| %s | `GET %s` | %d | %s | %s | %.2f | %.2f |\n",
++            $name,
++            $path,
++            $status,
++            $code === null ? 'NULL' : (string) $code,
++            $desc,
++            $median,
++            $p95
++        );
++    }
++} catch (Throwable $e) {
++    fwrite(STDERR, 'Stage 2-B API latency evidence failed: ' . $e->getMessage() . "\n");
++    exit(1);
++} finally {
++    if (is_file($jar)) {
++        @unlink($jar);
++    }
++}
+\ No newline at end of file
+diff --git a/tools/admin-api/stage2b_query_performance.php b/tools/admin-api/stage2b_query_performance.php
+new file mode 100644
+index 0000000..c5b5880
+--- /dev/null
++++ b/tools/admin-api/stage2b_query_performance.php
+@@ -0,0 +1,193 @@
++<?php
++
++/**
++ * WO-MORRISHK-ADMIN-02 Stage 2-B 只读查询性能证据脚本。
++ *
++ * 仅在隔离测试库 morrishk_admin_test 上执行 SELECT/EXPLAIN，使用应用只读账号连接；
++ * 不访问 morris，不执行任何写入、DDL 或迁移。
++ * 合成 fixture 仅 5000 行，结果不代表生产千万级性能。
++ */
++
++if (PHP_SAPI !== 'cli') {
++    fwrite(STDERR, "CLI only.\n");
++    exit(1);
++}
++
++$envFile = null;
++foreach (array_slice($argv, 1) as $arg) {
++    if (strpos($arg, '--env-file=') === 0) {
++        $envFile = substr($arg, strlen('--env-file='));
++    }
++}
++if ($envFile === null || !is_file($envFile)) {
++    fwrite(STDERR, "Usage: php stage2b_query_performance.php --env-file=tools/admin-api/.env.local\n");
++    exit(1);
++}
++
++$env = [];
++foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
++    $trimmed = trim($line);
++    if ($trimmed === '' || $trimmed[0] === '#' || strpos($trimmed, '=') === false) {
++        continue;
++    }
++    list($key, $value) = explode('=', $trimmed, 2);
++    $env[trim($key)] = trim($value);
++}
++
++$dsn = isset($env['MORRISHK_ADMIN_DB_DSN']) ? $env['MORRISHK_ADMIN_DB_DSN'] : '';
++$username = isset($env['MORRISHK_ADMIN_DB_USERNAME']) ? $env['MORRISHK_ADMIN_DB_USERNAME'] : '';
++$password = isset($env['MORRISHK_ADMIN_DB_PASSWORD']) ? $env['MORRISHK_ADMIN_DB_PASSWORD'] : '';
++
++if (strpos($dsn, 'mysql:') !== 0 || strpos($dsn, 'dbname=morrishk_admin_test') === false) {
++    fwrite(STDERR, "Refusing: DSN must target isolated morrishk_admin_test.\n");
++    exit(1);
++}
++if ($username !== 'morrishk_admin_test') {
++    fwrite(STDERR, "Refusing: username must be morrishk_admin_test.\n");
++    exit(1);
++}
++if (strpos($dsn, 'host=127.0.0.1') === false && strpos($dsn, 'host=localhost') === false) {
++    fwrite(STDERR, "Refusing: only local loopback database is allowed.\n");
++    exit(1);
++}
++
++try {
++    $pdo = new PDO($dsn, $username, $password, [
++        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
++        PDO::ATTR_EMULATE_PREPARES => false,
++    ]);
++    $activeDb = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();
++    if ($activeDb !== 'morrishk_admin_test') {
++        throw new RuntimeException("Unexpected active database: {$activeDb}");
++    }
++    $productRows = (int) $pdo->query('SELECT COUNT(*) FROM snsii_product')->fetchColumn();
++    $searchRows = (int) $pdo->query('SELECT COUNT(*) FROM snsii_product_search')->fetchColumn();
++    $categoryRows = (int) $pdo->query('SELECT COUNT(*) FROM snsii_product_category')->fetchColumn();
++
++    echo "## Stage 2-B 只读查询性能证据\n\n";
++    echo "- 目标库：`morrishk_admin_test`（本机隔离测试库，应用只读账号 `morrishk_admin_test`）\n";
++    echo "- 数据集：合成 fixture `snsii_product`={$productRows} 行，`snsii_product_search`={$searchRows} 行，`snsii_product_category`={$categoryRows} 行\n";
++    echo "- 计时口径：单次 SQL 执行耗时（PHP `hrtime(true)`），包含列表查询的 COUNT(*) + SELECT 两次执行；每场景预热 3 次、采样 30 次\n";
++    echo "- 重要披露：该库为 5000 行合成小表，仅验证索引命中与隔离环境查询路径，不代表千万级生产性能，不构成为生产性能优化结论\n\n";
++
++    $selectColumns = '`id`, `PartNumber`, `PartUrl`, `BigCat`, `SmallCat`, `Mid`, `Description`, `Quantity`, `InStock`, `UnitPrice`, `ImgId`, `PdfId`, `DataAttr`, `PriceNew`, `Md5`, `Image`, `Pdf`, `IsPut`, `Lifecycle`, `RoHS`';
++    $scenarios = [
++        [
++            'name' => '详情 WHERE id=?',
++            'where' => 'WHERE `id` = :id',
++            'params' => [':id' => 10001],
++            'limit' => 1,
++            'is_detail' => true,
++        ],
++        [
++            'name' => 'PartNumber 前缀 LIKE',
++            'where' => "WHERE `PartNumber` LIKE 'SYN-00%' ESCAPE '!'",
++            'params' => [],
++            'limit' => 20,
++        ],
++        [
++            'name' => 'PartUrl 前缀 LIKE（小写匹配 utf8_general_ci）',
++            'where' => "WHERE `PartUrl` LIKE 'syn-%' ESCAPE '!'",
++            'params' => [],
++            'limit' => 20,
++        ],
++        [
++            'name' => 'BigCat 精确',
++            'where' => 'WHERE `BigCat` = :bigCat',
++            'params' => [':bigCat' => 12],
++            'limit' => 20,
++        ],
++        [
++            'name' => 'SmallCat 精确',
++            'where' => 'WHERE `SmallCat` = :smallCat',
++            'params' => [':smallCat' => 6],
++            'limit' => 20,
++        ],
++        [
++            'name' => 'Mid 精确',
++            'where' => 'WHERE `Mid` = :mid',
++            'params' => [':mid' => 2],
++            'limit' => 20,
++        ],
++        [
++            'name' => '默认列表（无筛选）',
++            'where' => '',
++            'params' => [],
++            'limit' => 20,
++        ],
++    ];
++
++    echo "| 场景 | EXPLAIN type | key | 估算 rows | Extra | 命中总行数 | COUNT+SELECT 中位耗时(ms) | p95(ms) |\n";
++    echo "| --- | --- | --- | --- | --- | --- | --- | --- |\n";
++
++    foreach ($scenarios as $scenario) {
++        $where = $scenario['where'];
++        $params = $scenario['params'];
++        $limit = $scenario['limit'];
++
++        $explainSql = 'EXPLAIN SELECT ' . $selectColumns . ' FROM `snsii_product` ' . $where . ' ORDER BY `id` ASC LIMIT ' . $limit;
++        $explain = $pdo->prepare($explainSql);
++        $explain->execute($params);
++        $explainRow = $explain->fetch(PDO::FETCH_ASSOC);
++
++        $countSql = 'SELECT COUNT(*) FROM `snsii_product` ' . $where;
++        $selectSql = 'SELECT ' . $selectColumns . ' FROM `snsii_product` ' . $where . ' ORDER BY `id` ASC LIMIT ' . $limit;
++
++        $countStmt = $pdo->prepare($countSql);
++        $countStmt->execute($params);
++        $matchedRows = (int) $countStmt->fetchColumn();
++
++        $selectStmt = $pdo->prepare($selectSql);
++
++        $run = function () use ($pdo, $scenario, $countSql, $selectSql, $params) {
++            $start = hrtime(true);
++            if (!empty($scenario['is_detail'])) {
++                $stmt = $pdo->prepare($selectSql);
++                $stmt->execute($params);
++                $stmt->fetchAll(PDO::FETCH_ASSOC);
++            } else {
++                $count = $pdo->prepare($countSql);
++                $count->execute($params);
++                $count->fetchColumn();
++                $select = $pdo->prepare($selectSql);
++                $select->execute($params);
++                $select->fetchAll(PDO::FETCH_ASSOC);
++            }
++            return (hrtime(true) - $start) / 1e6;
++        };
++
++        for ($i = 0; $i < 3; $i++) {
++            $run();
++        }
++        $samples = [];
++        for ($i = 0; $i < 30; $i++) {
++            $samples[] = $run();
++        }
++        sort($samples);
++        $median = $samples[(int) floor(count($samples) / 2)];
++        $p95 = $samples[(int) floor(count($samples) * 0.95) - 1];
++
++        echo sprintf(
++            "| %s | %s | %s | %s | %s | %d | %.3f | %.3f |\n",
++            $scenario['name'],
++            $explainRow['type'],
++            $explainRow['key'] === null ? 'NULL' : $explainRow['key'],
++            $explainRow['rows'],
++            $explainRow['Extra'],
++            $matchedRows,
++            $median,
++            $p95
++        );
++    }
++    echo "\n";
++    echo "### 补充：无筛选 COUNT(*)\n\n";
++    $start = hrtime(true);
++    $total = (int) $pdo->query('SELECT COUNT(*) FROM `snsii_product`')->fetchColumn();
++    $countMs = (hrtime(true) - $start) / 1e6;
++    $explain = $pdo->query('EXPLAIN SELECT COUNT(*) FROM `snsii_product`')->fetch(PDO::FETCH_ASSOC);
++    echo "- COUNT(*) 结果：{$total}；EXPLAIN type=`{$explain['type']}` key=`" . ($explain['key'] === null ? 'NULL' : $explain['key']) . "` rows=`{$explain['rows']}` Extra=`{$explain['Extra']}`；单次耗时 `" . sprintf('%.3f', $countMs) . "` ms\n";
++    echo "- 说明：列表服务固定执行 COUNT(*) + 分页 SELECT；所有查询仅 SELECT，未写入任何表或审计文件。\n";
++} catch (Throwable $e) {
++    fwrite(STDERR, 'Stage 2-B query performance evidence failed: ' . $e->getMessage() . "\n");
++    exit(1);
++}
+\ No newline at end of file
