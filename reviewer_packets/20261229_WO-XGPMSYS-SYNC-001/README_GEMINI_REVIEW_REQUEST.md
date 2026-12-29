@@ -26,9 +26,11 @@
 | `dataset.json` 内每条工单的 `evidence.commits[].verified` | 提交 SHA 核验结果（`git cat-file` 核验存在的记为 `true`） |
 | `verification/sha_check_D.json`、`sha_check_I.json`、`sha_check_M.json` | 提交 SHA 与分支头核验明细（`tools/verify_inventory.py` 对三组盘点的只读核验输出，`git cat-file --batch-check` / `rev-parse`）：Ds Bit 72/72、对接 41/41、Morrishk 40/40 全部存在，`missing` 均为空。`branch_mismatch` 列表多为工具不识别带“（仅远端）”注记或带前缀的分支名所致的假警报；但 `WP-06-01` 一条声称分支头 `e884f22964`、同分支实际解析为 `e6d33a5e03`，请人工复核 |
 | `verification/quote_check_D_I.json` | Reviewer / Owner 结论原文引用的**自动匹配第一轮**结果：Ds Bit 组 22 条中 11 条自动定位并命中（`found_detail` 含出处与命中位置）、11 条未定位；对接组 35 条中 10 条自动命中、25 条未定位。未定位项的出处多为 7 位短 SHA、带“（仅远端）”注记的分支名或未跟踪路径，自动工具无法解析 |
+| `verification/quote_hits.json` | **逐条核验的完整结果**（补充提交）：数据集 38 条工单 + 三组盘点共 114 条引用，每条含原文、出处、定位结果、命中/缺失片段、状态（`VERBATIM_HIT` / `PARTIAL_HIT` / `CONTENT_PRESENT_NOT_VERBATIM` / `NOT_FOUND` / `SOURCE_UNRESOLVED`），规则见文件内 `summary.rules` |
+| `verification/QUOTE_VERIFICATION_FINDINGS.md` | 补充查明说明（补充提交）：引用核验统计与对报告 §4 的影响、WP-06-01 分支头差异查明结果、38 与 31 条工单口径对账、仍未闭合事项 |
 | `verification/plan_preview_before_write.json` | 写入前的只读计划预演（应新建 38 条、更新 128 个功能点） |
 | `verification/plan_recheck_after_sync.json` | 写入后再次只读预演：38 条工单与 128 个功能点全部 `unchanged`，证明重复执行不会产生重复数据 |
-| `tools/` | 同步与校验脚本（`xgpm_sync.py` validate/plan/apply/verify、`xgpm_client.py`、`verify_inventory.py`、`verify_quotes.py`、`build_dataset.py`、`build_report.py`、`show_lines.py`），供独立复跑核对逻辑 |
+| `tools/` | 同步与校验脚本（`xgpm_sync.py` validate/plan/apply/verify、`xgpm_client.py`、`verify_inventory.py`、`verify_quotes.py`、`verify_quotes2.py`（逐条引用核验，生成 `quote_hits.json`）、`build_dataset.py`、`build_report.py`、`show_lines.py`），供独立复跑核对逻辑 |
 | `SHA256SUMS.txt` | 本包文件哈希清单（LF 行尾，覆盖包内全部文件） |
 
 ### Gemini 复核请求中点名文件的对应关系
@@ -41,14 +43,14 @@
 | `feature_progress.json` | `export/after_20261229/function_points.json`（系统实际状态，128 条）；评估依据在每条 `remarks`，原始评估在 `dataset.json` 的 `functions` |
 | `historical_work_orders.json` | `dataset.json` 的 `work_orders`（38 条，含 `function_codes` 映射与 `evidence`）；系统实际记录在 `export/after_20261229/work_order_details.json` |
 | `evidence_index.json` | `dataset.json` 内每条工单的 `evidence`（commits / reviewer / owner / test_evidence / confidence）；原文命中明细在 `verification/quote_check_D_I.json` |
-| SHA 核验明细、原文引用核验明细 | `verification/sha_check_{D,I,M}.json`（SHA 全部存在）、`verification/quote_check_D_I.json`（自动匹配第一轮，缺口见下） |
+| SHA 核验明细、原文引用核验明细 | `verification/sha_check_{D,I,M}.json`（SHA 全部存在）、`verification/quote_hits.json`（逐条核验）、`verification/quote_check_D_I.json`（首轮自动匹配） |
 | 导入数据集与映射报告 | `dataset.json`、`XGPMSYS_SYNC_REPORT.md`（§3 为映射） |
 
 **原文引用核验的已知缺口（请复核方知悉）**：
 
-- Handler 在会话中人工定点核对了自动未定位项中的 20 处，并通报为“在声称的出处里逐字命中”；但该人工核对结果**没有写入任何结构化文件**，`quote_check_D_I.json` 中只有自动匹配结果。因此报告 §4 的 Reviewer / Owner 原文统计（18/38、28/38）依据的是数据集 `evidence.*.quote` 字段，复核时应直接打开出处核对，不能以本文件作为“已命中”的证据。
-- Morrishk 独立站组（`agent_M.json`）的原文引用未做自动匹配，也未纳入上述 20 处人工抽核；仅对 `fd25ab5` 审计记录中的规划工单 R2 结论做过人工核对。
-- 自动定位到的 21 条可在 `found_detail` 中看到出处与命中位置，可据此复核。
+- 首次提交（`f59ec51`）时，Handler 在会话中人工定点核对了自动未定位项中的 20 处并通报为“逐字命中”，但该人工核对结果没有写入任何结构化文件；`quote_check_D_I.json` 只有自动匹配结果。
+- 补充提交以 `verification/quote_hits.json` 覆盖全部 114 条引用（含 Morrishk 组），结论见 `QUOTE_VERIFICATION_FINDINGS.md`：数据集中 17 条 `OWNER_ACCEPTED*` 的 owner 引用全部能在出处找到对应内容，但只有 4 条是逐字原文，其余为缩写、带标签或跨行拼接；报告 §4 的「Reviewer 原文 18/38、Owner 原文 28/38」口径是“引用非空”，不等于逐字命中。
+- WP-06-01 的分支头差异已查明为盘点抄录错误，且错配行已写入两条工单描述，修正待授权（见 `QUOTE_VERIFICATION_FINDINGS.md` §3）。
 
 执行披露：`verify_report.json` 由修正后的校验脚本生成——校验脚本 `xgpm_sync.py` 的 `verify` 子命令在首次运行时因自身缺陷（功能点 id 映射写错）崩溃，未产出结果；修正后重跑得到本文件。写入本身由 `apply` 子命令完成，不经过该校验代码；`sync_result.json` 的 `summary.errors` 为 0。
 

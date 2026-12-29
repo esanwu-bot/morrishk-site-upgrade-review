@@ -1,0 +1,2451 @@
+{
+ "summary": {
+  "inputs": {
+   "sync_dataset.json": {
+    "VERBATIM_HIT": 20,
+    "PARTIAL_HIT": 11,
+    "CONTENT_PRESENT_NOT_VERBATIM": 14,
+    "NOT_FOUND": 1,
+    "SOURCE_UNRESOLVED": 0,
+    "NO_QUOTE": 0
+   },
+   "agent_D.json": {
+    "VERBATIM_HIT": 12,
+    "PARTIAL_HIT": 7,
+    "CONTENT_PRESENT_NOT_VERBATIM": 3,
+    "NOT_FOUND": 0,
+    "SOURCE_UNRESOLVED": 0,
+    "NO_QUOTE": 0
+   },
+   "agent_I.json": {
+    "VERBATIM_HIT": 11,
+    "PARTIAL_HIT": 5,
+    "CONTENT_PRESENT_NOT_VERBATIM": 8,
+    "NOT_FOUND": 11,
+    "SOURCE_UNRESOLVED": 0,
+    "NO_QUOTE": 0
+   },
+   "agent_M.json": {
+    "VERBATIM_HIT": 2,
+    "PARTIAL_HIT": 2,
+    "CONTENT_PRESENT_NOT_VERBATIM": 7,
+    "NOT_FOUND": 0,
+    "SOURCE_UNRESOLVED": 0,
+    "NO_QUOTE": 0
+   }
+  },
+  "totals": {
+   "VERBATIM_HIT": 45,
+   "PARTIAL_HIT": 25,
+   "CONTENT_PRESENT_NOT_VERBATIM": 32,
+   "NOT_FOUND": 12,
+   "SOURCE_UNRESOLVED": 0,
+   "NO_QUOTE": 0
+  },
+  "rules": {
+   "VERBATIM_HIT": "所有片段在同一出处文件中逐字命中（去空白、去 ** 与反引号、统一引号）",
+   "PARTIAL_HIT": "部分片段逐字命中，缺失片段见 missing_fragments",
+   "CONTENT_PRESENT_NOT_VERBATIM": "引用整体不逐字，但按标点切分后 ≥1 个子句（≥6 字）在出处中逐字存在；引用属于缩写/转述",
+   "NOT_FOUND": "出处已定位，但没有任何片段或子句命中",
+   "SOURCE_UNRESOLVED": "无法定位出处，不推定命中",
+   "NO_QUOTE": "引用为空或占位"
+  },
+  "inputs_note": "decision 以 NOT_FOUND 开头的记录不核验；同一文件内连续“同上”沿用上一条出处并合并新线索"
+ },
+ "records": [
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-DSB-ADMIN-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "依据：Reviewer 对固定提交 `cc9fd93` 的复核结论为 **`PASS_WITH_DISCLOSURE`**——上一轮 `a088e28` 两项退回意见（归档阶段/角色一致性、D06 §1 R2 描述歧义）均已闭合，无新增阻断性问题；保留一项非阻断披露：D-15 原始 Codeup 文件正文仍未由 Reviewer 独立读取验证",
+   "source": "reviewer_packets/20261226_DSBIT_ADMIN_01_OWNER_ACCEPTANCE.md @ review/20261226-dsbit-admin-planning-01（morrishk-site-upgrade-review）",
+   "target_commit": "cc9fd935dc39176fe3c79d484f9eb78bbcd84251",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@1986e4d82d:reviewer_packets/20261226_DSBIT_ADMIN_01_OWNER_ACCEPTANCE.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-DSB-ADMIN-01",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "Owner 原话：\"附裁定：将这份 D01～D12 规划交付物标记为 OWNER_ACCEPTED\"；验收不改变 WP-A 准入结论（仍 BLOCKED / NOT_READY_FOR_IMPLEMENTATION_APPROVAL；product.read = NOT_READY；WP-02 = NOT_AUTHORIZED）",
+   "source": "reviewer_packets/20261226_DSBIT_ADMIN_01_OWNER_ACCEPTANCE.md @ review/20261226-dsbit-admin-planning-01",
+   "target_commit": "cc9fd935dc39176fe3c79d484f9eb78bbcd84251",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "Owner原话：\"附裁定：将这份D01～D12规划交付物标记为OWNER_ACCEPTED\"；验收不改变WP-A准入结论（仍BLOCKED/NOT_READY_FOR_IMPLEMENTATION_APPROVAL；product.read=NOT_READY；WP-02=NOT_AUTHORIZED）"
+   ],
+   "candidates_tried": [
+    "review@1986e4d82d:reviewer_packets/20261226_DSBIT_ADMIN_01_OWNER_ACCEPTANCE.md"
+   ],
+   "n_candidates": 1,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 6,
+   "sub_pieces_hit": 6,
+   "sub_pieces_missing": [],
+   "sub_pieces_found_in": [
+    "review@1986e4d82d:reviewer_packets/20261226_DSBIT_ADMIN_01_OWNER_ACCEPTANCE.md"
+   ]
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-DSB-ADMIN-02",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "依据：Reviewer 对固定提交 `a0daa31` 的复核结论为 **`PASS_WITH_DISCLOSURE`**……10 个文件 SHA-256 独立复算 10/10 匹配、零 CR；保留披露：1. D-29 单租户假设原始决策出处仍未找到；2. D-15 审计范围现有来源支持 RS 请求级最小 JSONL 审计，后台操作人员、字段前后值等属于新增设计",
+   "source": "reviewer_packets/20261226_DSBIT_ADMIN_02_OWNER_ACCEPTANCE.md @ review/20261226-dsbit-admin-02-readiness",
+   "target_commit": "a0daa31e7ecaeb54733a5c1048ba6cf1f81fc7bd",
+   "status": "PARTIAL_HIT",
+   "located_in": "review@e796ada434:reviewer_packets/20261226_DSBIT_ADMIN_02_OWNER_ACCEPTANCE.md",
+   "fragments_total": 2,
+   "fragments_hit": 1,
+   "missing_fragments": [
+    "10个文件SHA-256独立复算10/10匹配、零CR；保留披露：1.D-29单租户假设原始决策出处仍未找到；2.D-15审计范围现有来源支持RS请求级最小JSONL审计，后台操作人员、字段前后值等属于新增设计"
+   ],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-DSB-ADMIN-02",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "Owner 原话：\"验收固定提交 a0daa31 的 R01～R07 文档交付\"；补充确认原话：\"我确认接受 `WO-DSB-ADMIN-02 v1.0` 项下 R01～R07 实施准备文档交付……本次接受仅代表该固定提交的文档交付验收（`OWNER_ACCEPTED`），不代表后台实施批准或授权……WP-A 当前仍为 `BLOCKED`，G-07 外部准入约束继续有效。\"",
+   "source": "reviewer_packets/20261226_DSBIT_ADMIN_02_OWNER_ACCEPTANCE.md @ review/20261226-dsbit-admin-02-readiness",
+   "target_commit": "a0daa31e7ecaeb54733a5c1048ba6cf1f81fc7bd",
+   "status": "PARTIAL_HIT",
+   "located_in": "review@e796ada434:reviewer_packets/20261226_DSBIT_ADMIN_02_OWNER_ACCEPTANCE.md",
+   "fragments_total": 3,
+   "fragments_hit": 2,
+   "missing_fragments": [
+    "Owner原话：\"验收固定提交a0daa31的R01～R07文档交付\"；补充确认原话：\"我确认接受WO-DSB-ADMIN-02v1.0项下R01～R07实施准备文档交付"
+   ],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-DSB-ADMIN-03",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "**Reviewer 结论：`PASS_WITH_DISCLOSURE`（源码审查结论，不是完整的独立执行验收）。** Reviewer 已独立核对 GitHub 返回的 6 个源码快照 blob SHA-1 与目标 `2b4ae71` blob 完全一致，确认 F-03 在默认 `LocalPublicProjection` 下的公开搜索、公开详情、物理残留与可读状态区分、重试与人工处理状态语义符合修复目标",
+   "source": "reviewer_packets/20261226_DSBIT_ADMIN_03_CLOSURE/OWNER_ACCEPTANCE_RECORD.md @ review/20261226-dsbit-admin-02-readiness",
+   "target_commit": "6372f4817140ed958125af7fc9a45e711b9179ea（应用）/ 2b4ae719bfc96aedb02633b51cf39a9570971331（测试，分支冻结 HEAD）",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@e796ada434:reviewer_packets/20261226_DSBIT_ADMIN_03_CLOSURE/OWNER_ACCEPTANCE_RECORD.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-DSB-ADMIN-03",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "**Owner 正式裁定**：**`OWNER_ACCEPTED`**（Owner 于 2026-12-26 在收到 Reviewer 的 `PASS_WITH_DISCLOSURE` 源码审查结论与定案建议后，明确选择\"确认 `OWNER_ACCEPTED` 收口\"，非开发方代签）",
+   "source": "reviewer_packets/20261226_DSBIT_ADMIN_03_CLOSURE/OWNER_ACCEPTANCE_RECORD.md @ review/20261226-dsbit-admin-02-readiness",
+   "target_commit": "2b4ae719bfc96aedb02633b51cf39a9570971331（测试）/ 6372f4817140ed958125af7fc9a45e711b9179ea（应用）",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@e796ada434:reviewer_packets/20261226_DSBIT_ADMIN_03_CLOSURE/OWNER_ACCEPTANCE_RECORD.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "验收依据：实施交付证据 + 独立 Reviewer `PASS_WITH_DISCLOSURE` 结论；未发现阻止验收的 `BLOCKER` 或 `MAJOR` 问题。……Gemini 本轮属于静态独立审查，没有在宿主机重新计算包外文件哈希、连接真实 PostgreSQL 或重新执行 Git Bundle 验证。",
+   "source": "UNTRACKED: reviewer_packets/20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1_OWNER_ACCEPTANCE_DECISION.md（E:\\workspace\\独立站\\morrishk-site-upgrade-review 工作区）",
+   "target_commit": "89259ba9388998f1360ad30240694439966dfea4（基线 e93cf7a8d6b80e488574a10e7e8419b7a3065a6e）",
+   "status": "VERBATIM_HIT",
+   "located_in": "worktree:reviewer_packets/20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1_OWNER_ACCEPTANCE_DECISION.md",
+   "fragments_total": 2,
+   "fragments_hit": 2,
+   "missing_fragments": [],
+   "n_candidates": 542
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+   "quote": "Owner 原文：\"接受本轮 R1 本地实施、数据库迁移、六类产物登记、文件存储、HTTP 接口及测试交付。\"……\"本轮 R1 交付验收关闭，记录状态为：`OWNER_ACCEPTED_WITH_DISCLOSURE`\"",
+   "source": "UNTRACKED: reviewer_packets/20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1_OWNER_ACCEPTANCE_DECISION.md",
+   "target_commit": "89259ba9388998f1360ad30240694439966dfea4",
+   "located_in": null,
+   "fragments_total": 2,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "Owner原文：\"接受本轮R1本地实施、数据库迁移、六类产物登记、文件存储、HTTP接口及测试交付。\"",
+    "\"本轮R1交付验收关闭，记录状态为：OWNER_ACCEPTED_WITH_DISCLOSURE\""
+   ],
+   "candidates_tried": [
+    "worktree:reviewer_packets/20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1_OWNER_ACCEPTANCE_DECISION.md"
+   ],
+   "n_candidates": 1,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 6,
+   "sub_pieces_hit": 6,
+   "sub_pieces_missing": [],
+   "sub_pieces_found_in": [
+    "worktree:reviewer_packets/20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1_OWNER_ACCEPTANCE_DECISION.md"
+   ]
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01",
+   "role": "owner",
+   "decision": "BASELINE_ACCEPTED_ONLY",
+   "quote": "授权依据：Owner 接受 T1（固定提交 `797fc2a22f397457f42d7cfcefbfe825eba531cc`、R9 修订固定提交 `5b67ffbcfa0dc32a5fa8600c769bcf2d371db086`），并选择\"先实施 1：数据库基础设施\"。实施范围：仅创建 `dsbit_admin_local` 与三个角色，执行已复核的 PostgreSQL DDL。未授权/未执行：Admin 持久化代码改造、Admin 接入、PDF 生成/导入/解析、T2–T6、S3、生产部署、Stage B-2、远程推送。",
+   "source": "reviewer_packets/20261228_WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01-LAYER1-DB-INFRASTRUCTURE/LAYER1_IMPLEMENTATION_REPORT.md @ review/20261228-...-layer1-db-infrastructure（5f6f609）",
+   "target_commit": "5b67ffbcfa0dc32a5fa8600c769bcf2d371db086",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "授权依据：Owner接受T1（固定提交797fc2a22f397457f42d7cfcefbfe825eba531cc、R9修订固定提交5b67ffbcfa0dc32a5fa8600c769bcf2d371db086），并选择\"先实施1：数据库基础设施\"。实施范围：仅创建dsbit_admin_local与三个角色，执行已复核的PostgreSQLDDL。未授权/未执行：Admin持久化代码改造、Admin接入、PDF生成/导入/解析、T2–T6、S3、生产部署、StageB-2、远程推送"
+   ],
+   "candidates_tried": [
+    "review@5f6f6090f0:reviewer_packets/20261228_WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01-LAYER1-DB-INFRASTRUCTURE/LAYER1_IMPLEMENTATION_REPORT.md",
+    "file:C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\admin_pdf10_validation\\layer1_db_infrastructure_20261228\\LAYER1_IMPLEMENTATION_REPORT.md"
+   ],
+   "n_candidates": 2,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 10,
+   "sub_pieces_hit": 10,
+   "sub_pieces_missing": [],
+   "sub_pieces_found_in": [
+    "review@5f6f6090f0:reviewer_packets/20261228_WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01-LAYER1-DB-INFRASTRUCTURE/LAYER1_IMPLEMENTATION_REPORT.md"
+   ]
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WP-06-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "Reviewer 对 `5ab983d...` 首轮结论为 `NEEDS_CHANGES`（FIX1 已修复以下两项）；Reviewer 对 FIX1 `24a43cb...` 复核认为首轮两项已修复，但新发现审计元数据与 Manifest 一致性缺口，本轮 FIX2 针对该新缺口修复",
+   "source": "OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_20261224.md（NON_GIT: C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\）；docs/wp-06-01-implementation-20261224/TEST_AND_INTEGRITY_REPORT.md @ a250c59（icpdf-extractor）",
+   "target_commit": "d5347d331ade79a0b28475ba07edf1b57a43b35a（文档）；a250c59662bf7880cd1c1b2444f0967557576a7a（实施 FIX2）",
+   "status": "VERBATIM_HIT",
+   "located_in": "icpdf-extractor@a250c59662:docs/wp-06-01-implementation-20261224/TEST_AND_INTEGRITY_REPORT.md",
+   "fragments_total": 3,
+   "fragments_hit": 3,
+   "missing_fragments": [],
+   "n_candidates": 1530
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WP-06-01",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+   "quote": "接受 `WO-WP-06-01-DOC-ACCEPTANCE` 对应的 `WP-06-01` v1.3 文档交付……接受独立 Reviewer 对上述固定提交作出的 `PASS_WITH_DISCLOSURE` 结论及其全部披露事项。本接受仅代表文档交付接受，不扩大任何资源、实施或运行授权。……WP-06-01: NOT_APPROVED / OWNER_IMPLEMENTATION_AUTHORIZATION: NOT_GRANTED / RUNTIME_VALIDATION: NOT_PERFORMED / G4_REMEDIATED: NOT_ESTABLISHED",
+   "source": "OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_20261224.md（NON_GIT）；owner-approval 包 WP06_01_OWNER_APPROVAL_DELIVERY_NOTE.md @ origin/review/20261224-wp-06-01-owner-approval",
+   "target_commit": "d5347d331ade79a0b28475ba07edf1b57a43b35a",
+   "status": "PARTIAL_HIT",
+   "located_in": "file:C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_20261224.md",
+   "fragments_total": 3,
+   "fragments_hit": 2,
+   "missing_fragments": [
+    "WP-06-01:NOT_APPROVED/OWNER_IMPLEMENTATION_AUTHORIZATION:NOT_GRANTED/RUNTIME_VALIDATION:NOT_PERFORMED/G4_REMEDIATED:NOT_ESTABLISHED"
+   ],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-WP-06-01-IMPLEMENTATION-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "Reviewer 对 `5ab983d...` 首轮结论为 `NEEDS_CHANGES`（FIX1 已修复以下两项）；Reviewer 对 FIX1 `24a43cb...` 复核认为首轮两项已修复，但新发现审计元数据与 Manifest 一致性缺口，本轮 FIX2 针对该新缺口修复",
+   "source": "OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_20261224.md（NON_GIT: C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\）；docs/wp-06-01-implementation-20261224/TEST_AND_INTEGRITY_REPORT.md @ a250c59（icpdf-extractor）",
+   "target_commit": "d5347d331ade79a0b28475ba07edf1b57a43b35a（文档）；a250c59662bf7880cd1c1b2444f0967557576a7a（实施 FIX2）",
+   "status": "VERBATIM_HIT",
+   "located_in": "icpdf-extractor@a250c59662:docs/wp-06-01-implementation-20261224/TEST_AND_INTEGRITY_REPORT.md",
+   "fragments_total": 3,
+   "fragments_hit": 3,
+   "missing_fragments": [],
+   "n_candidates": 1530
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-WP-06-01-IMPLEMENTATION-01",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+   "quote": "接受 `WO-WP-06-01-DOC-ACCEPTANCE` 对应的 `WP-06-01` v1.3 文档交付……接受独立 Reviewer 对上述固定提交作出的 `PASS_WITH_DISCLOSURE` 结论及其全部披露事项。本接受仅代表文档交付接受，不扩大任何资源、实施或运行授权。……WP-06-01: NOT_APPROVED / OWNER_IMPLEMENTATION_AUTHORIZATION: NOT_GRANTED / RUNTIME_VALIDATION: NOT_PERFORMED / G4_REMEDIATED: NOT_ESTABLISHED",
+   "source": "OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_20261224.md（NON_GIT）；owner-approval 包 WP06_01_OWNER_APPROVAL_DELIVERY_NOTE.md @ origin/review/20261224-wp-06-01-owner-approval",
+   "target_commit": "d5347d331ade79a0b28475ba07edf1b57a43b35a",
+   "status": "PARTIAL_HIT",
+   "located_in": "file:C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_20261224.md",
+   "fragments_total": 3,
+   "fragments_hit": 2,
+   "missing_fragments": [
+    "WP-06-01:NOT_APPROVED/OWNER_IMPLEMENTATION_AUTHORIZATION:NOT_GRANTED/RUNTIME_VALIDATION:NOT_PERFORMED/G4_REMEDIATED:NOT_ESTABLISHED"
+   ],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WP-06-02",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "Owner 原话：\"确认。以你刚才的明确说明为准：远程推送由你本人授权，本次交付予以接受。我撤回上一轮关于\"远程推送未经授权\"的阻断意见。此前我没有掌握你的授权事实，不应据此否定交付。\"……**Owner 决定：`OWNER_ACCEPTED`——接受本次执行报告及配套证据交付。**",
+   "source": "WP-06-02_OWNER_DELIVERY_ACCEPTANCE_20261225.md（NON_GIT）",
+   "target_commit": "f72828ac031e68550d13963b4a86ef087e6ca61e",
+   "status": "PARTIAL_HIT",
+   "located_in": "file:C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\WP-06-02_OWNER_DELIVERY_ACCEPTANCE_20261225.md",
+   "fragments_total": 2,
+   "fragments_hit": 1,
+   "missing_fragments": [
+    "Owner原话：\"确认。以你刚才的明确说明为准：远程推送由你本人授权，本次交付予以接受。我撤回上一轮关于\"远程推送未经授权\"的阻断意见。此前我没有掌握你的授权事实，不应据此否定交付。\""
+   ],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-PRODUCT-READ-REMEDIATION-01",
+   "role": "owner",
+   "decision": "OWNER_DECIDED",
+   "quote": "授权状态：AUTHORIZED……授权依据：Owner 于 2026-12-24 确认“确认 WP-02 范围”",
+   "source": "OWNER_IMPLEMENTATION_AUTHORIZATION_WP02_PRODUCT_READ_20261224.md @dd2366f",
+   "target_commit": "dd2366f960a23a73bbd3ad6bb1eb82dc7f4eb51f",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@dd2366f960:reviewer_packets/20261224_OWNER_IMPLEMENTATION_AUTHORIZATION_WP02/OWNER_IMPLEMENTATION_AUTHORIZATION_WP02_PRODUCT_READ_20261224.md",
+   "fragments_total": 2,
+   "fragments_hit": 2,
+   "missing_fragments": [],
+   "n_candidates": 4
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WP-02",
+   "role": "reviewer",
+   "decision": "CHANGES_REQUIRED",
+   "quote": "包性质：针对上一轮 CHANGES_REQUIRED（审核包 dc50a74）的修正再复核包；不是验收结论……WP02_REVIEW = PENDING (re-review requested)",
+   "source": "reviewer_packets/20261224_WP02_PRODUCT_READ_IMPLEMENTATION_REREVIEW/WP02_REVIEW_INDEX_20261224.md @8f5a84b",
+   "target_commit": "fae096862f8e0a9a7fa10eafff41de5ece72e31e",
+   "status": "PARTIAL_HIT",
+   "located_in": "review@8f5a84b051:reviewer_packets/20261224_WP02_PRODUCT_READ_IMPLEMENTATION_REREVIEW/WP02_REVIEW_INDEX_20261224.md",
+   "fragments_total": 2,
+   "fragments_hit": 1,
+   "missing_fragments": [
+    "包性质：针对上一轮CHANGES_REQUIRED（审核包dc50a74）的修正再复核包；不是验收结论"
+   ],
+   "n_candidates": 4
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WP-02",
+   "role": "owner",
+   "decision": "OWNER_DECIDED",
+   "quote": "授权状态：AUTHORIZED",
+   "source": "OWNER_IMPLEMENTATION_AUTHORIZATION_WP02 @dd2366f",
+   "target_commit": "1bdefc67e72ce52889e7fdfc13b8022228887620",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@dd2366f960:reviewer_packets/20261224_OWNER_IMPLEMENTATION_AUTHORIZATION_WP02/OWNER_IMPLEMENTATION_AUTHORIZATION_WP02_PRODUCT_READ_20261224.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WP-03",
+   "role": "reviewer",
+   "decision": "CHANGES_REQUIRED",
+   "quote": "独立 Reviewer 对审核包 `75fceff7d8d4dc20989360c597e108e3fe0f3075`（应用提交 `f85ec7a`）给出 `CHANGES_REQUIRED`，唯一阻塞项为：> WP-03 任务书要求 D-15 审计包含\"request parameters（仅允许的最小字段）\"，但当前实现没有任何请求参数元数据字段……",
+   "source": "reviewer_packets/20261224_WP03_PRODUCT_READ_LOCAL_E2E_INTEGRATION_REREVIEW/WP03_REVIEWER_CHANGES_REQUIRED_RESPONSE_20261224.md @ origin/review/20261224-wp03-product-read-local-e2e-rereview",
+   "target_commit": "f85ec7a54a294a6de08e8af6c23a0665c579aaaf（被复核）；27e7227ac61a5beb0c6adf73d9284690f4235766（修正）",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@7d97d8f099:reviewer_packets/20261224_WP03_PRODUCT_READ_LOCAL_E2E_INTEGRATION_REREVIEW/WP03_REVIEWER_CHANGES_REQUIRED_RESPONSE_20261224.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-WP-04-PRODUCT-READ-FUNCTIONAL-INTEGRATION",
+   "role": "owner",
+   "decision": "BASELINE_ACCEPTED_ONLY",
+   "quote": "- 用户消息：`接受工单,授权执行`……授权范围明确包含授权范围内的本地代码修改与固定 Git 提交；应用仓库远端推送不包含在授权内；Keycloak、生产/预发接入、真实凭据/数据、冻结契约修改和 API 扩展不在授权内。",
+   "source": "reviewer_packets/20261224_WP04_PRODUCT_READ_FUNCTIONAL_INTEGRATION/WP04_OWNER_AUTHORIZATION_RECORD.md",
+   "target_commit": "96ec641547880910ec3989c3f797d666291e0067",
+   "status": "VERBATIM_HIT",
+   "located_in": "file:C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\reviewer_packets\\20261224_WP04_PRODUCT_READ_FUNCTIONAL_INTEGRATION\\WP04_OWNER_AUTHORIZATION_RECORD.md",
+   "fragments_total": 2,
+   "fragments_hit": 2,
+   "missing_fragments": [],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "Q8-AUTH-FRAMEWORK",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "- M1′（外层 OWS）通过。……- M2′ 通过，附范围说明：按 AC-9/AC-10 的语义形态分类，已经全部覆盖；……复核记录中**不得**笼统写成\"所有原始输入均已配对\"。- 改名提交通过。- 第二阶段\"65 处\"核对通过（7+14+23+20+1）。- 综合意见：Q8 = A 的 RS 侧认证框架（第二至第四阶段）可以作为 Owner 决定推送 icpdf-extractor 的技术复核依据。- 证据边界：Reviewer 没有独立重算全包 SHA",
+   "source": "reviewer_packets/20261212_Q8_AUTH_FRAMEWORK_818bcad_FOLLOWUP/OWNER_DECISION_Q8_PUSH_20261212.md @ review/20261212-q8-auth-framework（18afee9）",
+   "target_commit": "818bcadfbf056337df2c2c598c24ac6689415c46",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@18afee9ecf:reviewer_packets/20261212_Q8_AUTH_FRAMEWORK_818bcad_FOLLOWUP/OWNER_DECISION_Q8_PUSH_20261212.md",
+   "fragments_total": 3,
+   "fragments_hit": 3,
+   "missing_fragments": [],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "Q8-AUTH-FRAMEWORK",
+   "role": "owner",
+   "decision": "BASELINE_ACCEPTED_ONLY",
+   "quote": "| M2′ 两个未配对的原始输入 | **推送前补测**，加入配对矩阵 | | icpdf-extractor 推送 | **现在推送**。补测通过后，快进推送 `2a18577..新 HEAD`（5 个提交）。……推送**不构成**以下任何一项的授权：部署、对外暴露、Token 验签（Q10c/Q10d 仍为 OPEN）、AS（Q3a 暂缓）、凭证、认证存储（Q5）、D-15 审计实现、Morrishk 实际调用。",
+   "source": "reviewer_packets/20261212_Q8_AUTH_FRAMEWORK_818bcad_FOLLOWUP/OWNER_DECISION_Q8_PUSH_20261212.md",
+   "target_commit": "818bcadfbf056337df2c2c598c24ac6689415c46",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@18afee9ecf:reviewer_packets/20261212_Q8_AUTH_FRAMEWORK_818bcad_FOLLOWUP/OWNER_DECISION_Q8_PUSH_20261212.md",
+   "fragments_total": 2,
+   "fragments_hit": 2,
+   "missing_fragments": [],
+   "n_candidates": 3
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-WP-05-EVIDENCE-READ-CONTRACT-AND-DATA-MAPPING",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "状态：PROPOSED_NOT_APPROVED",
+   "source": "README_WP05_DELIVERY.md @8a5928d",
+   "target_commit": "",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@8a5928d8db:reviewer_packets/20261224_WP05_EVIDENCE_READ_CONTRACT_AND_DATA_MAPPING/README_WP05_DELIVERY.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01",
+   "role": "reviewer",
+   "decision": "CHANGES_REQUIRED",
+   "quote": "## 对应 Reviewer `CHANGES_REQUIRED` 的整改 | KCF-01 (P1) | `configure-keycloak.py` 删除合成 Client 上除 `product.read`、`evidence.read` 外的全部 Optional Client Scope……| KCF-03 (P2) | ……终止 PID 文件对应进程前必须确认其命令行包含 `F:\\DsBit-Keycloak\\app\\keycloak-26.8.4`",
+   "source": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01_REMEDIATION_DELIVERY_20261225.md（NON_GIT: C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\）",
+   "target_commit": "abae2188601660bea2aa4eb02db6931755f76ee1",
+   "status": "PARTIAL_HIT",
+   "located_in": "file:C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01_REMEDIATION_DELIVERY_20261225.md",
+   "fragments_total": 3,
+   "fragments_hit": 2,
+   "missing_fragments": [
+    "##对应ReviewerCHANGES_REQUIRED的整改|KCF-01(P1)|configure-keycloak.py删除合成Client上除product.read、evidence.read外的全部OptionalClientScope"
+   ],
+   "n_candidates": 1529
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-INT-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "接受 Gemini 独立代审报告 PASS_WITH_DISCLOSURE 结论作为本轮独立 Reviewer 意见。……R-01 本轮 Reviewer 意见形成方式：对 Gemini 代审报告的审阅结果；Reviewer 未重新逐字读取 12 份原始文件，亦未重新执行 Git Commit/Diff 与 SHA-256 独立复算",
+   "source": "reviewer_packets/WO-INT-01_POST_REVIEW/WO-INT-01_OWNER_ACCEPTANCE_RECORD.md（UNTRACKED_LOCAL_FILE，2026-12-28）",
+   "target_commit": "66af832453322776ae1002ac3cce59980a175c6a",
+   "located_in": null,
+   "fragments_total": 2,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "接受Gemini独立代审报告PASS_WITH_DISCLOSURE结论作为本轮独立Reviewer意见",
+    "R-01本轮Reviewer意见形成方式：对Gemini代审报告的审阅结果；Reviewer未重新逐字读取12份原始文件，亦未重新执行GitCommit/Diff与SHA-256独立复算"
+   ],
+   "candidates_tried": [
+    "worktree:reviewer_packets/WO-INT-01_POST_REVIEW/WO-INT-01_OWNER_ACCEPTANCE_RECORD.md"
+   ],
+   "n_candidates": 1,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 4,
+   "sub_pieces_hit": 2,
+   "sub_pieces_missing": [
+    "接受Gemini独立代审报告PASS_WITH_DISCLOSURE结论作为本轮独立Reviewer意见",
+    "R-01本轮Reviewer意见形成方式：对Gemini代审报告的审阅结果"
+   ],
+   "sub_pieces_found_in": [
+    "worktree:reviewer_packets/WO-INT-01_POST_REVIEW/WO-INT-01_OWNER_ACCEPTANCE_RECORD.md"
+   ]
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-INT-01",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+   "quote": "WO-INT-01 决策包：接受固定提交 66af832453322776ae1002ac3cce59980a175c6a，状态为 OWNER_ACCEPTED_WITH_DISCLOSURE。……D-INT-01~12 状态 NOT_DECIDED（全部未决；接受本包不自动批准任何一项）",
+   "source": "reviewer_packets/WO-INT-01_POST_REVIEW/WO-INT-01_OWNER_ACCEPTANCE_RECORD.md + WO-INT-01_OWNER_DECISION_REGISTER.md（UNTRACKED_LOCAL_FILE）",
+   "target_commit": "66af832453322776ae1002ac3cce59980a175c6a",
+   "status": "PARTIAL_HIT",
+   "located_in": "worktree:reviewer_packets/WO-INT-01_POST_REVIEW/WO-INT-01_OWNER_ACCEPTANCE_RECORD.md",
+   "fragments_total": 2,
+   "fragments_hit": 1,
+   "missing_fragments": [
+    "D-INT-01~12状态NOT_DECIDED（全部未决；接受本包不自动批准任何一项）"
+   ],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+   "quote": "前置依据 WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01（固定审核包 commit 2fcb41cc…）",
+   "source": "reviewer_packets/WO-INT-01/WORK_ORDER.md @66af832",
+   "target_commit": "2fcb41cc8b2129d0243836f6333079bc12e72114",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "前置依据WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01（固定审核包commit2fcb41cc"
+   ],
+   "candidates_tried": [
+    "review@66af832453:reviewer_packets/WO-INT-01/WORK_ORDER.md",
+    "worktree:reviewer_packets/WO-INT-01/WORK_ORDER.md"
+   ],
+   "n_candidates": 2,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 2,
+   "sub_pieces_hit": 1,
+   "sub_pieces_missing": [
+    "前置依据WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01"
+   ],
+   "sub_pieces_found_in": [
+    "review@66af832453:reviewer_packets/WO-INT-01/WORK_ORDER.md"
+   ]
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-MORRISHK-SITE-FOUNDATION-03",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "Owner 原话：WO-03 本阶段交付验收通过（OWNER_ACCEPTED，固定提交 c672dbe）。批准 WO-04（WP-A）按默认安排执行，本地提交，暂不 push。",
+   "source": "FOUNDATION-04 NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION §0 时点1 @2c59ddb",
+   "target_commit": "c672dbe002a1a215cc0c7c1e12a4b75c47fc6ef2",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "Owner原话：WO-03本阶段交付验收通过（OWNER_ACCEPTED，固定提交c672dbe）。批准WO-04（WP-A）按默认安排执行，本地提交，暂不push"
+   ],
+   "candidates_tried": [
+    "review@2c59ddb25d:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md"
+   ],
+   "n_candidates": 1,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 6,
+   "sub_pieces_hit": 5,
+   "sub_pieces_missing": [
+    "Owner原话：WO-03本阶段交付验收通过"
+   ],
+   "sub_pieces_found_in": [
+    "review@2c59ddb25d:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md"
+   ]
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-MORRISHK-SITE-FOUNDATION-04",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "Reviewer 对固定提交 075c17f 给出 CHANGES_REQUIRED……Reviewer 对固定交付提交 6602de0…复审结论 PASS_WITH_DISCLOSURE（F-01/F-02/F-03 均通过；披露项：Git 提交为 unsigned、哈希复算边界，非阻断）",
+   "source": "NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md §0 时点3/5 @2c59ddb",
+   "target_commit": "6602de003ab739ef100e1eb20b6016478d859ab1",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@2c59ddb25d:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md",
+   "fragments_total": 3,
+   "fragments_hit": 3,
+   "missing_fragments": [],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-MORRISHK-SITE-FOUNDATION-04",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "Owner 明确指令：对固定提交 6602de0 作出 WP-A 材料交付的 OWNER_ACCEPTED 决策。验收边界：不签署 OD、不外发 EC、不授权真实 Provider 实施……真实实施准入结论仍为 BLOCKED",
+   "source": "NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md §0 @2c59ddb",
+   "target_commit": "6602de003ab739ef100e1eb20b6016478d859ab1",
+   "status": "PARTIAL_HIT",
+   "located_in": "review@2c59ddb25d:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md",
+   "fragments_total": 2,
+   "fragments_hit": 1,
+   "missing_fragments": [
+    "Owner明确指令：对固定提交6602de0作出WP-A材料交付的OWNER_ACCEPTED决策。验收边界：不签署OD、不外发EC、不授权真实Provider实施"
+   ],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-WPA-EC-PRIORITY3-REPAIR-01",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "仅供 Owner 审阅与逐份决定是否批准发送",
+   "source": "同上",
+   "target_commit": "",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "仅供Owner审阅与逐份决定是否批准发送"
+   ],
+   "candidates_tried": [
+    "review@2c59ddb25d:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md",
+    "review@6602de003a:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md"
+   ],
+   "n_candidates": 2,
+   "status": "NOT_FOUND"
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-Q10CD-K1-PARAM-DECISION-20261223-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "决定依据：审核仓库分支 review/20261224-p1-2-q3a-q10c-q10d-decision 的 R2 提交 8918984；该提交经 Reviewer 复核为 PASS_WITH_DISCLOSURE，不再要求 R3",
+   "source": "OWNER_DECISION_Q3A_Q10C_Q10D_20261224.md @8884202",
+   "target_commit": "8918984995ebb032f27b41480bd702130475c5e3",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@88842022f6:reviewer_packets/20261224_P1-2_Q3A_Q10C_Q10D_DECISION_PACKET/OWNER_DECISION_Q3A_Q10C_Q10D_20261224.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-Q10CD-K1-PARAM-DECISION-20261223-01",
+   "role": "owner",
+   "decision": "OWNER_DECIDED",
+   "quote": "Q3a = OWNER_DECIDED (自托管开源 Keycloak；各环境独立实例与独立认证数据库)；Q10d = OWNER_DECIDED (R2 JWT 验证与密钥治理参数；外部 HTTP 故障语义另行决定)；product.read = NOT_READY",
+   "source": "OWNER_DECISION_Q3A_Q10C_Q10D_20261224.md @8884202",
+   "target_commit": "88842022f66484440d27a08c7e13edcf07c6fc25",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "Q3a=OWNER_DECIDED(自托管开源Keycloak；各环境独立实例与独立认证数据库)；Q10d=OWNER_DECIDED(R2JWT验证与密钥治理参数；外部HTTP故障语义另行决定)；product.read=NOT_READY"
+   ],
+   "candidates_tried": [
+    "review@88842022f6:reviewer_packets/20261224_P1-2_Q3A_Q10C_Q10D_DECISION_PACKET/OWNER_DECISION_Q3A_Q10C_Q10D_20261224.md",
+    "file:C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\reviewer_packets\\20261224_P1-2_Q3A_Q10C_Q10D_DECISION_PACKET\\OWNER_DECISION_Q3A_Q10C_Q10D_20261224.md"
+   ],
+   "n_candidates": 2,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 7,
+   "sub_pieces_hit": 7,
+   "sub_pieces_missing": [],
+   "sub_pieces_found_in": [
+    "review@88842022f6:reviewer_packets/20261224_P1-2_Q3A_Q10C_Q10D_DECISION_PACKET/OWNER_DECISION_Q3A_Q10C_Q10D_20261224.md"
+   ]
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-Q3A-REASSESS-001",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "REVIEWER_CONTENT_REVIEW: PASS；REVIEWER_HASH_VERIFICATION: PENDING；AS_FINAL_APPROVAL: NOT_GRANTED；POC-09_DESTRUCTION: PENDING_OWNER_VERIFICATION",
+   "source": "ORY_HYDRA_POC_EVAL_REPORT_20261223.md @ab79fba",
+   "target_commit": "ab79fba3ac7d0cf93ea8e5b8a409043155bf037a",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "REVIEWER_CONTENT_REVIEW:PASS；REVIEWER_HASH_VERIFICATION:PENDING；AS_FINAL_APPROVAL:NOT_GRANTED；POC-09_DESTRUCTION:PENDING_OWNER_VERIFICATION"
+   ],
+   "candidates_tried": [
+    "review@ab79fba3ac:reviewer_packets/20261223_ORY_HYDRA_POC_FINAL_REVIEW_FROZEN/ORY_HYDRA_POC_EVAL_REPORT_20261223.md",
+    "file:C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\ORY_HYDRA_POC_EVAL_REPORT_20261223.md"
+   ],
+   "n_candidates": 2,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 4,
+   "sub_pieces_hit": 4,
+   "sub_pieces_missing": [],
+   "sub_pieces_found_in": [
+    "review@ab79fba3ac:reviewer_packets/20261223_ORY_HYDRA_POC_FINAL_REVIEW_FROZEN/ORY_HYDRA_POC_EVAL_REPORT_20261223.md"
+   ]
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-Q3A-REASSESS-001",
+   "role": "owner",
+   "decision": "OWNER_DECIDED",
+   "quote": "Q10c、Q10d、K1 的状态参照 Owner 于 2026-12-23 签署的 OWNER_DECISION_Q10CD_K1_PARAMS_20261223.md（状态 OWNER_DECIDED，签名人 wuxiaoxian）。……不等于 EFFECTIVE、实施授权、部署授权、凭据授权或正式登记变更。",
+   "source": "ORY_HYDRA_POC_EVAL_REPORT_20261223.md @ab79fba",
+   "target_commit": "ab79fba3ac7d0cf93ea8e5b8a409043155bf037a",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@ab79fba3ac:reviewer_packets/20261223_ORY_HYDRA_POC_FINAL_REVIEW_FROZEN/ORY_HYDRA_POC_EVAL_REPORT_20261223.md",
+   "fragments_total": 2,
+   "fragments_hit": 2,
+   "missing_fragments": [],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-IQ10-IQ22-RQ-COLLECTION",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "决定：OWNER_ACCEPTED……14 项确认在取得有效证据前继续保持 PENDING_CONFIRMATION；IQ-10、IQ-22 在完成证据核验及后续 Owner 决定前继续保持 OPEN；product.read 继续保持 NOT_READY",
+   "source": "OWNER_DECISION_WO_IQ10_IQ22_RQ_COLLECTION_20261224.md @2f0d348",
+   "target_commit": "e6fa7b9bcda49d660731c4d8ee4b355bd21a451f",
+   "status": "PARTIAL_HIT",
+   "located_in": "review@2f0d348fa3:reviewer_packets/20261224_WO-IQ10-IQ22-RQ-COLLECTION/OWNER_DECISION_WO_IQ10_IQ22_RQ_COLLECTION_20261224.md",
+   "fragments_total": 2,
+   "fragments_hit": 1,
+   "missing_fragments": [
+    "14项确认在取得有效证据前继续保持PENDING_CONFIRMATION；IQ-10、IQ-22在完成证据核验及后续Owner决定前继续保持OPEN；product.read继续保持NOT_READY"
+   ],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-IQ10-IQ22-SELF-VERIFICATION-T02",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "14 项在证据核验及 Owner 作出后续决定前继续全部保持 PENDING_CONFIRMATION（当前 0/14）；IQ-10、IQ-22 继续保持 OPEN；Q10c 不因本决定自动转为 EFFECTIVE",
+   "source": "同上 @e414aeb",
+   "target_commit": "c3b53b02ded005f439819f1620fa4c6dc9fa5e1d",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@e414aeba7e:reviewer_packets/20261224_WO-IQ10-IQ22-SELF-VERIFICATION-T02/OWNER_DECISION_WO_IQ10_IQ22_SELF_VERIFICATION_T02_20261224.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 31
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO_OD_Q3A_04",
+   "role": "owner",
+   "decision": "BASELINE_ACCEPTED_ONLY",
+   "quote": "**授权方式：** Owner 在本轮会话中明确指令\"授权实施\"，并指定唯一环境标识 `ENV-Q3A-04-ISOLATED-01`……**授权状态：** `AUTHORIZED`……| 授权操作窗口（UTC+8） | 2026-12-23 14:00–18:00……| T-12 | `NOT_RUN / EXTERNAL_DEPENDENCY`，不纳入本工单执行授权",
+   "source": "OWNER_IMPLEMENTATION_AUTHORIZATION_OD_Q3A_04_20261223.md（NON_GIT: C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\）",
+   "target_commit": "87dc34f8f0bb07b79b4a5832d98d93caafeb1f31（R1 收尾前基线）",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@87dc34f8f0:reviewer_packets/20261223_OD_Q3A_04_IMPLEMENTATION_EVIDENCE_REVIEW/OWNER_IMPLEMENTATION_AUTHORIZATION_OD_Q3A_04_20261223.md",
+   "fragments_total": 4,
+   "fragments_hit": 4,
+   "missing_fragments": [],
+   "n_candidates": 1530
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-MORRISHK-ADMIN-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "上一阶段基线：Stage 0 审核包固定提交 `fe56b6a8b0058efa5fbfc2fb42ee48167dda7f1d`（Reviewer `PASS_WITH_DISCLOSURE`，Owner `OWNER_ACCEPTED_WITH_DISCLOSURE`）；另见 STAGE2A 包 STAGE1_REMEDIATION_REPORT.md（“Stage 1 Reviewer F-01～F-04 定向修正记录；F-05/F-06 未伪造说明”）",
+   "source": "执行方登记：morrishk-site-upgrade-review reviewer_packets/WO-MORRISHK-ADMIN-01_STAGE1/REVIEW_REQUEST.md @ 887e4cb（Reviewer 报告原件 NOT_FOUND_IN_SEARCHED_SCOPE）",
+   "target_commit": "fe56b6a8b0058efa5fbfc2fb42ee48167dda7f1d（Stage 0）；5631c958（Stage 1 源码）",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "上一阶段基线：Stage0审核包固定提交fe56b6a8b0058efa5fbfc2fb42ee48167dda7f1d（ReviewerPASS_WITH_DISCLOSURE，OwnerOWNER_ACCEPTED_WITH_DISCLOSURE）；另见STAGE2A包STAGE1_REMEDIATION_REPORT.md（\"Stage1ReviewerF-01～F-04定向修正记录；F-05/F-06未伪造说明\"）"
+   ],
+   "candidates_tried": [
+    "review@887e4cb894:reviewer_packets/20261127_B5_v0_7/REVIEW_REQUEST.md",
+    "review@887e4cb894:reviewer_packets/20261127_B5_v0_8/REVIEW_REQUEST.md",
+    "review@887e4cb894:reviewer_packets/20261127_B5_v0_8_1/REVIEW_REQUEST.md",
+    "review@887e4cb894:reviewer_packets/20261127_B5_v0_8_2/REVIEW_REQUEST.md",
+    "review@887e4cb894:reviewer_packets/20261127_B5_v0_8_3/REVIEW_REQUEST.md",
+    "review@887e4cb894:reviewer_packets/20261127_F04_B5_v0_6/REVIEW_REQUEST.md"
+   ],
+   "n_candidates": 16,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 6,
+   "sub_pieces_hit": 3,
+   "sub_pieces_missing": [
+    "另见STAGE2A包STAGE1_REMEDIATION_REPORT.md",
+    "Stage1ReviewerF-01～F-04定向修正记录",
+    "F-05/F-06未伪造说明"
+   ],
+   "sub_pieces_found_in": [
+    "review@887e4cb894:reviewer_packets/WO-MORRISHK-ADMIN-01_STAGE1/REVIEW_REQUEST.md"
+   ]
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-MORRISHK-ADMIN-01",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+   "quote": "D-ADM-09 | Stage 1 实施授权 | 按用户直接指令执行 Stage 1 最小范围 | 已实施登录 API、CSRF 初始化/校验/轮换/登出、`/auth/me`、最小管理员白名单、独立 SPA 基础框架、自动化测试与合成数据验证。Stage 2 产品管理、生产部署、正式迁移、角色/ACL 扩展仍 `NOT_GRANTED`。",
+   "source": "执行方登记：reviewer_packets/WO-MORRISHK-ADMIN-01_STAGE1/STAGE1_DECISION_AND_BOUNDARY.md @ 887e4cb；REVIEW_REQUEST.md 头部",
+   "target_commit": "fe56b6a（Stage 0）；5631c958（Stage 1）",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@887e4cb894:reviewer_packets/WO-MORRISHK-ADMIN-01_STAGE1/STAGE1_DECISION_AND_BOUNDARY.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 38
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-MORRISHK-ADMIN-02",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+   "quote": "WORK_ORDER §10：“- Owner 决策：APPROVED\\n- Owner 决策日期：2026-12-29\\n- 授权范围：Stage 2-C Readiness 技术验证…限隔离 `morrishk_admin_test`、合成数据、测试专用目录及已授权数据库凭据。\\n- 本版文本审批：OWNER_APPROVED\\n- Readiness 执行授权：AUTHORIZED\\n- Stage 2-C 实际业务编码：NOT_GRANTED”；READINESS_AND_TEST_REPORT：“| Step 2-B 依赖提交（父提交） | `88ca9ef2ab4295b59c7a369f80a71bea8b3b69dd`，OWNER_ACCEPTED_WITH_DISCLOSURE |”；清单 §F：“Admin Stage 2-C R5 固定提交 `ab7acbc7282c4c1a6411aa341e05b3e80fe1a116` 已由 Owner 以 `OWNER_ACCEPTED_WITH_DISCLOSURE` 接受。”",
+   "source": "reviewer_packets/WO-MORRISHK-ADMIN-02_STAGE2C_READINESS_01/WORK_ORDER_v1.1_精简版.md §10 @ ca9a777；同包 READINESS_AND_TEST_REPORT.md；Owner 功能清单（E:\\workspace\\xgPmSys\\docs\\seed\\Morrishk独立站功能清单.md §F）",
+   "target_commit": "12d82c7（readiness，OWNER_APPROVED 有记录）；88ca9ef（Stage 2-B，执行方登记）；ab7acbc（R5，仅 Owner 功能清单基线描述）",
+   "located_in": null,
+   "fragments_total": 2,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "WORK_ORDER§10：\"-Owner决策：APPROVED\\n-Owner决策日期：2026-12-29\\n-授权范围：Stage2-CReadiness技术验证",
+    "限隔离morrishk_admin_test、合成数据、测试专用目录及已授权数据库凭据。\\n-本版文本审批：OWNER_APPROVED\\n-Readiness执行授权：AUTHORIZED\\n-Stage2-C实际业务编码：NOT_GRANTED\"；READINESS_AND_TEST_REPORT：\"|Step2-B依赖提交（父提交）|88ca9ef2ab4295b59c7a369f80a71bea8b3b69dd，OWNER_ACCEPTED_WITH_DISCLOSURE|\"；清单§F：\"AdminStage2-CR5固定提交ab7acbc7282c4c1a6411aa341e05b3e80fe1a116已由Owner以OWNER_ACCEPTED_WITH_DISCLOSURE接受。\""
+   ],
+   "candidates_tried": [
+    "worktree:reviewer_packets/WO-MORRISHK-ADMIN-02_STAGE2C_READINESS_01/WORK_ORDER_v1.1_精简版.md",
+    "review@ca9a777638:reviewer_packets/WO-MORRISHK-ADMIN-02_STAGE2C_READINESS_01/READINESS_AND_TEST_REPORT.md",
+    "file:E:\\workspace\\xgPmSys\\docs\\seed\\Morrishk独立站功能清单.md",
+    "file:C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\WO-MORRISHK-ADMIN-02_STAGE2C_READINESS_01\\READINESS_DELIVERY_20261229\\READINESS_AND_TEST_REPORT.md",
+    "file:E:\\workspace\\独立站\\morrishk-site-upgrade-review\\reviewer_packets\\WO-MORRISHK-ADMIN-02_STAGE2C_READINESS_01\\READINESS_AND_TEST_REPORT.md"
+   ],
+   "n_candidates": 5,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 10,
+   "sub_pieces_hit": 7,
+   "sub_pieces_missing": [
+    "WORK_ORDER§10",
+    "Owner决策：APPROVED\\n-Owner决策日期：2026-12-29\\n-授权范围：Stage2-CReadiness技术验证",
+    "\\n-本版文本审批：OWNER_APPROVED\\n-Readiness执行授权：AUTHORIZED\\n-Stage2-C实际业务编码：NOT_GRANTED"
+   ],
+   "sub_pieces_found_in": [
+    "file:E:\\workspace\\xgPmSys\\docs\\seed\\Morrishk独立站功能清单.md",
+    "review@ca9a777638:reviewer_packets/WO-MORRISHK-ADMIN-02_STAGE2C_READINESS_01/READINESS_AND_TEST_REPORT.md",
+    "worktree:reviewer_packets/WO-MORRISHK-ADMIN-02_STAGE2C_READINESS_01/WORK_ORDER_v1.1_精简版.md"
+   ]
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-WEB-PRODUCT-QUERY-LOCAL-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "REVIEW_HANDOFF：“| 独立 Reviewer（首轮复审）结论 | `PASS_WITH_DISCLOSURE`（已披露项见其报告） | 该结论由独立 Reviewer 给出，非本执行方自判 |”；Owner 决定登记：“| Rev1 独立 Reviewer 结论 | 维持 `PASS_WITH_DISCLOSURE` | | P2-01 翻页失败状态修复 | `FIXED` | … | R1-P3-01 候选品牌请求竞态… | `BACKLOG / NON_BLOCKING`（不启动 Rev2…） |”",
+   "source": "E:\\workspace\\.scratch\\wo-local01-r1-owner-decision-review-push.md（Owner 决定登记，执行方记录）；reviewer_packets/20261226_WO_WEB_PRODUCT_QUERY_LOCAL_01_R1/REVIEW_HANDOFF.md @ 560eda2（Reviewer 报告原件 NOT_FOUND_IN_SEARCHED_SCOPE）",
+   "target_commit": "3283f66（原始）→ 0146cee（R1）",
+   "status": "PARTIAL_HIT",
+   "located_in": "file:E:\\workspace\\.scratch\\wo-local01-r1-owner-decision-review-push.md",
+   "fragments_total": 3,
+   "fragments_hit": 2,
+   "missing_fragments": [
+    "REVIEW_HANDOFF：\"|独立Reviewer（首轮复审）结论|PASS_WITH_DISCLOSURE（已披露项见其报告）|该结论由独立Reviewer给出，非本执行方自判|\"；Owner决定登记：\"|Rev1独立Reviewer结论|维持PASS_WITH_DISCLOSURE||P2-01翻页失败状态修复|FIXED|"
+   ],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-WEB-PRODUCT-QUERY-LOCAL-01",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "“> 确认。将本次审核资料推送记录为 `OWNER_AUTHORIZED / OWNER_ACCEPTED`。”；“Owner 本次确认**只追认上述审核资料推送**，不等同于 `OWNER_ACCEPTED` 整个本地交付验收（本地合成闭环的 Owner 验收仍为另行事项），也不构成实施授权或解除 WP-A / WP-03 限制。”；“| Morrishk 源码仓库远程 push / merge / deploy | **仍未获授权**（未执行，也未授权） |”",
+   "source": "E:\\workspace\\.scratch\\wo-local01-r1-owner-decision-review-push.md（2026-12-26，执行方登记的 Owner 会话裁定）",
+   "target_commit": "560eda2（推送追认）；3283f66/0146cee（交付验收未作出）",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "\">确认。将本次审核资料推送记录为OWNER_AUTHORIZED/OWNER_ACCEPTED。\"；\"Owner本次确认只追认上述审核资料推送，不等同于OWNER_ACCEPTED整个本地交付验收（本地合成闭环的Owner验收仍为另行事项），也不构成实施授权或解除WP-A/WP-03限制。\"；\"|Morrishk源码仓库远程push/merge/deploy|仍未获授权（未执行，也未授权）|\""
+   ],
+   "candidates_tried": [
+    "file:E:\\workspace\\.scratch\\wo-local01-r1-owner-decision-review-push.md"
+   ],
+   "n_candidates": 1,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 6,
+   "sub_pieces_hit": 6,
+   "sub_pieces_missing": [],
+   "sub_pieces_found_in": [
+    "file:E:\\workspace\\.scratch\\wo-local01-r1-owner-decision-review-push.md"
+   ]
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-MORRISHK-SITE-FOUNDATION-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "“REVIEW_TARGET: 389d16b87c6b7f5440e76ec190ace58f8c2956dc\\nREVIEW_ROUND: R2_TARGETED_REREVIEW\\nREVIEWER_DECISION: PASS_WITH_DISCLOSURE\\nF-01: CLOSED\\nF-02: CLOSED\\nF-03: CLOSED\\nF-04: CLOSED\\nF-05: CLOSED”；FOUNDATION-03 包：“站点分析固定基线 `morrishk-site` `fd25ab5811f9111c24cfd9f7309bcb171f68dbf9`…，`OWNER_ACCEPTED`，Reviewer `PASS_WITH_DISCLOSURE`（F-01/F-02/F-03 `CLOSED`）”",
+   "source": "app repo @ fd25ab5 docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md §2（执行方按 Owner 要求保存的审计记录，内含 Reviewer R2 状态块原文）；实施轮结论引用于审核包 20261225_MORRISHK_SITE_FOUNDATION_03_PREP/NEXT_PHASE_READINESS_SUMMARY.md @ c672dbe（Reviewer 报告原件 NOT_FOUND_IN_SEARCHED_SCOPE）",
+   "target_commit": "389d16b87c6b7f5440e76ec190ace58f8c2956dc（规划）；fd25ab5（实施终态）",
+   "located_in": null,
+   "fragments_total": 2,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "\"REVIEW_TARGET:389d16b87c6b7f5440e76ec190ace58f8c2956dc\\nREVIEW_ROUND:R2_TARGETED_REREVIEW\\nREVIEWER_DECISION:PASS_WITH_DISCLOSURE\\nF-01:CLOSED\\nF-02:CLOSED\\nF-03:CLOSED\\nF-04:CLOSED\\nF-05:CLOSED\"；FOUNDATION-03包：\"站点分析固定基线morrishk-sitefd25ab5811f9111c24cfd9f7309bcb171f68dbf9",
+    "OWNER_ACCEPTED，ReviewerPASS_WITH_DISCLOSURE（F-01/F-02/F-03CLOSED）\""
+   ],
+   "candidates_tried": [
+    "morrishk-site@fd25ab5811:docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md",
+    "review@c672dbe002:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_03_PREP/NEXT_PHASE_READINESS_SUMMARY.md"
+   ],
+   "n_candidates": 2,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 6,
+   "sub_pieces_hit": 3,
+   "sub_pieces_missing": [
+    "REVIEW_TARGET:389d16b87c6b7f5440e76ec190ace58f8c2956dc\\nREVIEW_ROUND:R2_TARGETED_REREVIEW\\nREVIEWER_DECISION:PASS_WITH_DISCLOSURE\\nF-01:CLOSED\\nF-02:CLOSED\\nF-03:CLOSED\\nF-04:CLOSED\\nF-05:CLOSED",
+    "FOUNDATION-03包",
+    "站点分析固定基线morrishk-sitefd25ab5811f9111c24cfd9f7309bcb171f68dbf9"
+   ],
+   "sub_pieces_found_in": [
+    "morrishk-site@fd25ab5811:docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md",
+    "review@c672dbe002:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_03_PREP/NEXT_PHASE_READINESS_SUMMARY.md"
+   ]
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-MORRISHK-SITE-FOUNDATION-01",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "Owner 明确确认：“Owner 正式接受工单，并签发实施授权。两项决定均以 R2 固定提交为依据，不再处于待决状态。”状态块：“WORK_ORDER_ACCEPTANCE: OWNER_ACCEPTED\\nIMPLEMENTATION_AUTHORIZATION: AUTHORIZED\\nAUTHORIZATION_SCOPE: LOCAL_SYNTHETIC_MOCK_IMPLEMENTATION\\nAPPLICATION_BASELINE: ca9a5615fe24c5882eae6e8286b0073e8afe4524\\nIMPLEMENTATION_BRANCH: feat/20261225-morrishk-site-foundation-01\\nDSBIT_LIVE_INTEGRATION: NOT_AUTHORIZED\\nREAL_CREDENTIALS: NOT_AUTHORIZED\\nREAL_DATABASE_ACCESS: NOT_AUTHORIZED\\nPRODUCTION_DEPLOYMENT: NOT_AUTHORIZED\\nMAIN_BRANCH_MERGE: NOT_AUTHORIZED”",
+   "source": "app repo @ fd25ab5 docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md §3（执行方登记的 2026-12-25 Owner 会话决定，含 Owner 原话引用）",
+   "target_commit": "389d16b87c6b7f5440e76ec190ace58f8c2956dc",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "Owner明确确认：\"Owner正式接受工单，并签发实施授权。两项决定均以R2固定提交为依据，不再处于待决状态。\"状态块：\"WORK_ORDER_ACCEPTANCE:OWNER_ACCEPTED\\nIMPLEMENTATION_AUTHORIZATION:AUTHORIZED\\nAUTHORIZATION_SCOPE:LOCAL_SYNTHETIC_MOCK_IMPLEMENTATION\\nAPPLICATION_BASELINE:ca9a5615fe24c5882eae6e8286b0073e8afe4524\\nIMPLEMENTATION_BRANCH:feat/20261225-morrishk-site-foundation-01\\nDSBIT_LIVE_INTEGRATION:NOT_AUTHORIZED\\nREAL_CREDENTIALS:NOT_AUTHORIZED\\nREAL_DATABASE_ACCESS:NOT_AUTHORIZED\\nPRODUCTION_DEPLOYMENT:NOT_AUTHORIZED\\nMAIN_BRANCH_MERGE:NOT_AUTHORIZED\""
+   ],
+   "candidates_tried": [
+    "morrishk-site@fd25ab5811:docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md"
+   ],
+   "n_candidates": 1,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 6,
+   "sub_pieces_hit": 5,
+   "sub_pieces_missing": [
+    "WORK_ORDER_ACCEPTANCE:OWNER_ACCEPTED\\nIMPLEMENTATION_AUTHORIZATION:AUTHORIZED\\nAUTHORIZATION_SCOPE:LOCAL_SYNTHETIC_MOCK_IMPLEMENTATION\\nAPPLICATION_BASELINE:ca9a5615fe24c5882eae6e8286b0073e8afe4524\\nIMPLEMENTATION_BRANCH:feat/20261225-morrishk-site-foundation-01\\nDSBIT_LIVE_INTEGRATION:NOT_AUTHORIZED\\nREAL_CREDENTIALS:NOT_AUTHORIZED\\nREAL_DATABASE_ACCESS:NOT_AUTHORIZED\\nPRODUCTION_DEPLOYMENT:NOT_AUTHORIZED\\nMAIN_BRANCH_MERGE:NOT_AUTHORIZED"
+   ],
+   "sub_pieces_found_in": [
+    "morrishk-site@fd25ab5811:docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md"
+   ]
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-MORRISHK-SITE-PLANNING-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "“| v0.1 | `0435cd34…` | 早期 `PASS_WITH_DISCLOSURE` 及旧 Owner 接受被后续 `CHANGES_REQUIRED`（F-01～F-05）取代，仅作历史 |\\n| R1 | `bf0cf950…` | `CHANGES_REQUIRED`：F-01～F-04 `CLOSED`，F-05 `PARTIALLY_CLOSED`（4900ms 算术笔误与尝试次数表述歧义） |\\n| R2 | `389d16b87…` | **`PASS_WITH_DISCLOSURE`**：F-01～F-05 全部 **`CLOSED`** |”",
+   "source": "app repo @ fd25ab5 docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md §2 复核历史表与 R2 状态块（执行方保存的审计记录；Reviewer 报告原件 NOT_FOUND_IN_SEARCHED_SCOPE）",
+   "target_commit": "0435cd3 → bf0cf95 → 389d16b",
+   "located_in": null,
+   "fragments_total": 4,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "\"|v0.1|0435cd34",
+    "|早期PASS_WITH_DISCLOSURE及旧Owner接受被后续CHANGES_REQUIRED（F-01～F-05）取代，仅作历史|\\n|R1|bf0cf950",
+    "|CHANGES_REQUIRED：F-01～F-04CLOSED，F-05PARTIALLY_CLOSED（4900ms算术笔误与尝试次数表述歧义）|\\n|R2|389d16b87",
+    "|PASS_WITH_DISCLOSURE：F-01～F-05全部CLOSED|\""
+   ],
+   "candidates_tried": [
+    "morrishk-site@fd25ab5811:docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md"
+   ],
+   "n_candidates": 1,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 9,
+   "sub_pieces_hit": 9,
+   "sub_pieces_missing": [],
+   "sub_pieces_found_in": [
+    "morrishk-site@fd25ab5811:docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md"
+   ]
+  },
+  {
+   "origin_file": "sync_dataset.json",
+   "origin_kind": "dataset",
+   "wo": "WO-MORRISHK-SITE-PLANNING-01",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "Owner 明确确认：“Owner 正式接受工单，并签发实施授权。两项决定均以 R2 固定提交为依据，不再处于待决状态。”- 工单接受：`OWNER_ACCEPTED`，工单 `WO-MORRISHK-SITE-FOUNDATION-01`，固定依据 `389d16b87c6b7f5440e76ec190ace58f8c2956dc`。",
+   "source": "app repo @ fd25ab5 docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md §3（执行方登记的 2026-12-25 Owner 会话决定）",
+   "target_commit": "389d16b87c6b7f5440e76ec190ace58f8c2956dc",
+   "status": "VERBATIM_HIT",
+   "located_in": "morrishk-site@fd25ab5811:docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WO-DSB-ADMIN-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "依据：Reviewer 对固定提交 `cc9fd93` 的复核结论为 **`PASS_WITH_DISCLOSURE`**——上一轮 `a088e28` 两项退回意见（归档阶段/角色一致性、D06 §1 R2 描述歧义）均已闭合，无新增阻断性问题；保留一项非阻断披露：D-15 原始 Codeup 文件正文仍未由 Reviewer 独立读取验证",
+   "source": "reviewer_packets/20261226_DSBIT_ADMIN_01_OWNER_ACCEPTANCE.md @ review/20261226-dsbit-admin-planning-01（morrishk-site-upgrade-review）",
+   "target_commit": "cc9fd935dc39176fe3c79d484f9eb78bbcd84251",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@1986e4d82d:reviewer_packets/20261226_DSBIT_ADMIN_01_OWNER_ACCEPTANCE.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WO-DSB-ADMIN-01",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "Owner 原话：\"附裁定：将这份 D01～D12 规划交付物标记为 OWNER_ACCEPTED\"；验收不改变 WP-A 准入结论（仍 BLOCKED / NOT_READY_FOR_IMPLEMENTATION_APPROVAL；product.read = NOT_READY；WP-02 = NOT_AUTHORIZED）",
+   "source": "reviewer_packets/20261226_DSBIT_ADMIN_01_OWNER_ACCEPTANCE.md @ review/20261226-dsbit-admin-planning-01",
+   "target_commit": "cc9fd935dc39176fe3c79d484f9eb78bbcd84251",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "Owner原话：\"附裁定：将这份D01～D12规划交付物标记为OWNER_ACCEPTED\"；验收不改变WP-A准入结论（仍BLOCKED/NOT_READY_FOR_IMPLEMENTATION_APPROVAL；product.read=NOT_READY；WP-02=NOT_AUTHORIZED）"
+   ],
+   "candidates_tried": [
+    "review@1986e4d82d:reviewer_packets/20261226_DSBIT_ADMIN_01_OWNER_ACCEPTANCE.md"
+   ],
+   "n_candidates": 1,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 6,
+   "sub_pieces_hit": 6,
+   "sub_pieces_missing": [],
+   "sub_pieces_found_in": [
+    "review@1986e4d82d:reviewer_packets/20261226_DSBIT_ADMIN_01_OWNER_ACCEPTANCE.md"
+   ]
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WO-DSB-ADMIN-02",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "依据：Reviewer 对固定提交 `a0daa31` 的复核结论为 **`PASS_WITH_DISCLOSURE`**……10 个文件 SHA-256 独立复算 10/10 匹配、零 CR；保留披露：1. D-29 单租户假设原始决策出处仍未找到；2. D-15 审计范围现有来源支持 RS 请求级最小 JSONL 审计，后台操作人员、字段前后值等属于新增设计",
+   "source": "reviewer_packets/20261226_DSBIT_ADMIN_02_OWNER_ACCEPTANCE.md @ review/20261226-dsbit-admin-02-readiness",
+   "target_commit": "a0daa31e7ecaeb54733a5c1048ba6cf1f81fc7bd",
+   "status": "PARTIAL_HIT",
+   "located_in": "review@e796ada434:reviewer_packets/20261226_DSBIT_ADMIN_02_OWNER_ACCEPTANCE.md",
+   "fragments_total": 2,
+   "fragments_hit": 1,
+   "missing_fragments": [
+    "10个文件SHA-256独立复算10/10匹配、零CR；保留披露：1.D-29单租户假设原始决策出处仍未找到；2.D-15审计范围现有来源支持RS请求级最小JSONL审计，后台操作人员、字段前后值等属于新增设计"
+   ],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WO-DSB-ADMIN-02",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "Owner 原话：\"验收固定提交 a0daa31 的 R01～R07 文档交付\"；补充确认原话：\"我确认接受 `WO-DSB-ADMIN-02 v1.0` 项下 R01～R07 实施准备文档交付……本次接受仅代表该固定提交的文档交付验收（`OWNER_ACCEPTED`），不代表后台实施批准或授权……WP-A 当前仍为 `BLOCKED`，G-07 外部准入约束继续有效。\"",
+   "source": "reviewer_packets/20261226_DSBIT_ADMIN_02_OWNER_ACCEPTANCE.md @ review/20261226-dsbit-admin-02-readiness",
+   "target_commit": "a0daa31e7ecaeb54733a5c1048ba6cf1f81fc7bd",
+   "status": "PARTIAL_HIT",
+   "located_in": "review@e796ada434:reviewer_packets/20261226_DSBIT_ADMIN_02_OWNER_ACCEPTANCE.md",
+   "fragments_total": 3,
+   "fragments_hit": 2,
+   "missing_fragments": [
+    "Owner原话：\"验收固定提交a0daa31的R01～R07文档交付\"；补充确认原话：\"我确认接受WO-DSB-ADMIN-02v1.0项下R01～R07实施准备文档交付"
+   ],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WO-DSB-ADMIN-03",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "**Reviewer 结论：`PASS_WITH_DISCLOSURE`（源码审查结论，不是完整的独立执行验收）。** Reviewer 已独立核对 GitHub 返回的 6 个源码快照 blob SHA-1 与目标 `2b4ae71` blob 完全一致，确认 F-03 在默认 `LocalPublicProjection` 下的公开搜索、公开详情、物理残留与可读状态区分、重试与人工处理状态语义符合修复目标",
+   "source": "reviewer_packets/20261226_DSBIT_ADMIN_03_CLOSURE/OWNER_ACCEPTANCE_RECORD.md @ review/20261226-dsbit-admin-02-readiness",
+   "target_commit": "6372f4817140ed958125af7fc9a45e711b9179ea（应用）/ 2b4ae719bfc96aedb02633b51cf39a9570971331（测试，分支冻结 HEAD）",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@e796ada434:reviewer_packets/20261226_DSBIT_ADMIN_03_CLOSURE/OWNER_ACCEPTANCE_RECORD.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WO-DSB-ADMIN-03",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "**Owner 正式裁定**：**`OWNER_ACCEPTED`**（Owner 于 2026-12-26 在收到 Reviewer 的 `PASS_WITH_DISCLOSURE` 源码审查结论与定案建议后，明确选择\"确认 `OWNER_ACCEPTED` 收口\"，非开发方代签）",
+   "source": "reviewer_packets/20261226_DSBIT_ADMIN_03_CLOSURE/OWNER_ACCEPTANCE_RECORD.md @ review/20261226-dsbit-admin-02-readiness",
+   "target_commit": "2b4ae719bfc96aedb02633b51cf39a9570971331（测试）/ 6372f4817140ed958125af7fc9a45e711b9179ea（应用）",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@e796ada434:reviewer_packets/20261226_DSBIT_ADMIN_03_CLOSURE/OWNER_ACCEPTANCE_RECORD.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "验收依据：实施交付证据 + 独立 Reviewer `PASS_WITH_DISCLOSURE` 结论；未发现阻止验收的 `BLOCKER` 或 `MAJOR` 问题。……Gemini 本轮属于静态独立审查，没有在宿主机重新计算包外文件哈希、连接真实 PostgreSQL 或重新执行 Git Bundle 验证。",
+   "source": "UNTRACKED: reviewer_packets/20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1_OWNER_ACCEPTANCE_DECISION.md（E:\\workspace\\独立站\\morrishk-site-upgrade-review 工作区）",
+   "target_commit": "89259ba9388998f1360ad30240694439966dfea4（基线 e93cf7a8d6b80e488574a10e7e8419b7a3065a6e）",
+   "status": "VERBATIM_HIT",
+   "located_in": "worktree:reviewer_packets/20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1_OWNER_ACCEPTANCE_DECISION.md",
+   "fragments_total": 2,
+   "fragments_hit": 2,
+   "missing_fragments": [],
+   "n_candidates": 542
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+   "quote": "Owner 原文：\"接受本轮 R1 本地实施、数据库迁移、六类产物登记、文件存储、HTTP 接口及测试交付。\"……\"本轮 R1 交付验收关闭，记录状态为：`OWNER_ACCEPTED_WITH_DISCLOSURE`\"",
+   "source": "UNTRACKED: reviewer_packets/20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1_OWNER_ACCEPTANCE_DECISION.md",
+   "target_commit": "89259ba9388998f1360ad30240694439966dfea4",
+   "located_in": null,
+   "fragments_total": 2,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "Owner原文：\"接受本轮R1本地实施、数据库迁移、六类产物登记、文件存储、HTTP接口及测试交付。\"",
+    "\"本轮R1交付验收关闭，记录状态为：OWNER_ACCEPTED_WITH_DISCLOSURE\""
+   ],
+   "candidates_tried": [
+    "worktree:reviewer_packets/20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1_OWNER_ACCEPTANCE_DECISION.md"
+   ],
+   "n_candidates": 1,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 6,
+   "sub_pieces_hit": 6,
+   "sub_pieces_missing": [],
+   "sub_pieces_found_in": [
+    "worktree:reviewer_packets/20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1_OWNER_ACCEPTANCE_DECISION.md"
+   ]
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01",
+   "role": "owner",
+   "decision": "BASELINE_ACCEPTED_ONLY",
+   "quote": "授权依据：Owner 接受 T1（固定提交 `797fc2a22f397457f42d7cfcefbfe825eba531cc`、R9 修订固定提交 `5b67ffbcfa0dc32a5fa8600c769bcf2d371db086`），并选择\"先实施 1：数据库基础设施\"。实施范围：仅创建 `dsbit_admin_local` 与三个角色，执行已复核的 PostgreSQL DDL。未授权/未执行：Admin 持久化代码改造、Admin 接入、PDF 生成/导入/解析、T2–T6、S3、生产部署、Stage B-2、远程推送。",
+   "source": "reviewer_packets/20261228_WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01-LAYER1-DB-INFRASTRUCTURE/LAYER1_IMPLEMENTATION_REPORT.md @ review/20261228-...-layer1-db-infrastructure（5f6f609）",
+   "target_commit": "5b67ffbcfa0dc32a5fa8600c769bcf2d371db086",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "授权依据：Owner接受T1（固定提交797fc2a22f397457f42d7cfcefbfe825eba531cc、R9修订固定提交5b67ffbcfa0dc32a5fa8600c769bcf2d371db086），并选择\"先实施1：数据库基础设施\"。实施范围：仅创建dsbit_admin_local与三个角色，执行已复核的PostgreSQLDDL。未授权/未执行：Admin持久化代码改造、Admin接入、PDF生成/导入/解析、T2–T6、S3、生产部署、StageB-2、远程推送"
+   ],
+   "candidates_tried": [
+    "review@5f6f6090f0:reviewer_packets/20261228_WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01-LAYER1-DB-INFRASTRUCTURE/LAYER1_IMPLEMENTATION_REPORT.md",
+    "file:C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\admin_pdf10_validation\\layer1_db_infrastructure_20261228\\LAYER1_IMPLEMENTATION_REPORT.md"
+   ],
+   "n_candidates": 2,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 10,
+   "sub_pieces_hit": 10,
+   "sub_pieces_missing": [],
+   "sub_pieces_found_in": [
+    "review@5f6f6090f0:reviewer_packets/20261228_WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01-LAYER1-DB-INFRASTRUCTURE/LAYER1_IMPLEMENTATION_REPORT.md"
+   ]
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WP-06-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "Reviewer 对 `5ab983d...` 首轮结论为 `NEEDS_CHANGES`（FIX1 已修复以下两项）；Reviewer 对 FIX1 `24a43cb...` 复核认为首轮两项已修复，但新发现审计元数据与 Manifest 一致性缺口，本轮 FIX2 针对该新缺口修复",
+   "source": "OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_20261224.md（NON_GIT: C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\）；docs/wp-06-01-implementation-20261224/TEST_AND_INTEGRITY_REPORT.md @ a250c59（icpdf-extractor）",
+   "target_commit": "d5347d331ade79a0b28475ba07edf1b57a43b35a（文档）；a250c59662bf7880cd1c1b2444f0967557576a7a（实施 FIX2）",
+   "status": "VERBATIM_HIT",
+   "located_in": "icpdf-extractor@a250c59662:docs/wp-06-01-implementation-20261224/TEST_AND_INTEGRITY_REPORT.md",
+   "fragments_total": 3,
+   "fragments_hit": 3,
+   "missing_fragments": [],
+   "n_candidates": 1530
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WP-06-01",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+   "quote": "接受 `WO-WP-06-01-DOC-ACCEPTANCE` 对应的 `WP-06-01` v1.3 文档交付……接受独立 Reviewer 对上述固定提交作出的 `PASS_WITH_DISCLOSURE` 结论及其全部披露事项。本接受仅代表文档交付接受，不扩大任何资源、实施或运行授权。……WP-06-01: NOT_APPROVED / OWNER_IMPLEMENTATION_AUTHORIZATION: NOT_GRANTED / RUNTIME_VALIDATION: NOT_PERFORMED / G4_REMEDIATED: NOT_ESTABLISHED",
+   "source": "OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_20261224.md（NON_GIT）；owner-approval 包 WP06_01_OWNER_APPROVAL_DELIVERY_NOTE.md @ origin/review/20261224-wp-06-01-owner-approval",
+   "target_commit": "d5347d331ade79a0b28475ba07edf1b57a43b35a",
+   "status": "PARTIAL_HIT",
+   "located_in": "file:C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_20261224.md",
+   "fragments_total": 3,
+   "fragments_hit": 2,
+   "missing_fragments": [
+    "WP-06-01:NOT_APPROVED/OWNER_IMPLEMENTATION_AUTHORIZATION:NOT_GRANTED/RUNTIME_VALIDATION:NOT_PERFORMED/G4_REMEDIATED:NOT_ESTABLISHED"
+   ],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WP-06-02",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "Owner 原话：\"确认。以你刚才的明确说明为准：远程推送由你本人授权，本次交付予以接受。我撤回上一轮关于\"远程推送未经授权\"的阻断意见。此前我没有掌握你的授权事实，不应据此否定交付。\"……**Owner 决定：`OWNER_ACCEPTED`——接受本次执行报告及配套证据交付。**",
+   "source": "WP-06-02_OWNER_DELIVERY_ACCEPTANCE_20261225.md（NON_GIT）",
+   "target_commit": "f72828ac031e68550d13963b4a86ef087e6ca61e",
+   "status": "PARTIAL_HIT",
+   "located_in": "file:C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\WP-06-02_OWNER_DELIVERY_ACCEPTANCE_20261225.md",
+   "fragments_total": 2,
+   "fragments_hit": 1,
+   "missing_fragments": [
+    "Owner原话：\"确认。以你刚才的明确说明为准：远程推送由你本人授权，本次交付予以接受。我撤回上一轮关于\"远程推送未经授权\"的阻断意见。此前我没有掌握你的授权事实，不应据此否定交付。\""
+   ],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WO-PRODUCT-READ-REMEDIATION-01",
+   "role": "reviewer",
+   "decision": "CHANGES_REQUIRED",
+   "quote": "包性质 | 针对上一轮 `CHANGES_REQUIRED`（审核包 `dc50a74`）的修正再复核包；不是验收结论……对上一轮两项阻塞项的修正结论（执行侧陈述，待独立复核）：数据库连接未限制为本机……审计写入失败仍返回成功……PRODUCT_READ = NOT_READY",
+   "source": "reviewer_packets/20261224_WP02_PRODUCT_READ_IMPLEMENTATION_REREVIEW/WP02_REVIEW_INDEX_20261224.md @ origin/review/20261224-wp02-product-read-rereview-1bdefc6",
+   "target_commit": "fae096862f8e0a9a7fa10eafff41de5ece72e31e（首轮）；1bdefc67e72ce52889e7fdfc13b8022228887620（修正）",
+   "status": "PARTIAL_HIT",
+   "located_in": "review@8f5a84b051:reviewer_packets/20261224_WP02_PRODUCT_READ_IMPLEMENTATION_REREVIEW/WP02_REVIEW_INDEX_20261224.md",
+   "fragments_total": 4,
+   "fragments_hit": 3,
+   "missing_fragments": [
+    "对上一轮两项阻塞项的修正结论（执行侧陈述，待独立复核）：数据库连接未限制为本机"
+   ],
+   "n_candidates": 4
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WO-WP-03-PRODUCT-READ-LOCAL-E2E",
+   "role": "reviewer",
+   "decision": "CHANGES_REQUIRED",
+   "quote": "独立 Reviewer 对审核包 `75fceff7d8d4dc20989360c597e108e3fe0f3075`（应用提交 `f85ec7a`）给出 `CHANGES_REQUIRED`，唯一阻塞项为：> WP-03 任务书要求 D-15 审计包含\"request parameters（仅允许的最小字段）\"，但当前实现没有任何请求参数元数据字段……",
+   "source": "reviewer_packets/20261224_WP03_PRODUCT_READ_LOCAL_E2E_INTEGRATION_REREVIEW/WP03_REVIEWER_CHANGES_REQUIRED_RESPONSE_20261224.md @ origin/review/20261224-wp03-product-read-local-e2e-rereview",
+   "target_commit": "f85ec7a54a294a6de08e8af6c23a0665c579aaaf（被复核）；27e7227ac61a5beb0c6adf73d9284690f4235766（修正）",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@7d97d8f099:reviewer_packets/20261224_WP03_PRODUCT_READ_LOCAL_E2E_INTEGRATION_REREVIEW/WP03_REVIEWER_CHANGES_REQUIRED_RESPONSE_20261224.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WO-WP-04-PRODUCT-READ-FUNCTIONAL-INTEGRATION",
+   "role": "owner",
+   "decision": "BASELINE_ACCEPTED_ONLY",
+   "quote": "- 用户消息：`接受工单,授权执行`……授权范围明确包含授权范围内的本地代码修改与固定 Git 提交；应用仓库远端推送不包含在授权内；Keycloak、生产/预发接入、真实凭据/数据、冻结契约修改和 API 扩展不在授权内。",
+   "source": "reviewer_packets/20261224_WP04_PRODUCT_READ_FUNCTIONAL_INTEGRATION/WP04_OWNER_AUTHORIZATION_RECORD.md",
+   "target_commit": "96ec641547880910ec3989c3f797d666291e0067",
+   "status": "VERBATIM_HIT",
+   "located_in": "file:C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\reviewer_packets\\20261224_WP04_PRODUCT_READ_FUNCTIONAL_INTEGRATION\\WP04_OWNER_AUTHORIZATION_RECORD.md",
+   "fragments_total": 2,
+   "fragments_hit": 2,
+   "missing_fragments": [],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WO-PRODUCT-READ-VERIFICATION-01",
+   "role": "reviewer",
+   "decision": "NOT_ACCEPTED",
+   "quote": "**总体判断：** `PARTIAL`——`product.read` 的 HTTP Handler、v3 响应模型、v3/v4 错误映射和基于测试替身的 Scope 校验已实现并通过本地测试；**真实 OAuth Client Credentials 校验、真实持久化 Repository、D-15 审计尚未实现，当前不具备真实可用与交付验收条件。**",
+   "source": "reviewer_packets/20261224_WO-PRODUCT-READ-VERIFICATION-01/PRODUCT_READ_IMPLEMENTATION_VERIFICATION.md @ origin/review/20261224-wo-product-read-verification-01",
+   "target_commit": "818bcadfbf056337df2c2c598c24ac6689415c46",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@516f99dba8:reviewer_packets/20261224_WO-PRODUCT-READ-VERIFICATION-01/PRODUCT_READ_IMPLEMENTATION_VERIFICATION.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WO-Q8-AUTH-FRAMEWORK",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "- M1′（外层 OWS）通过。……- M2′ 通过，附范围说明：按 AC-9/AC-10 的语义形态分类，已经全部覆盖；……复核记录中**不得**笼统写成\"所有原始输入均已配对\"。- 改名提交通过。- 第二阶段\"65 处\"核对通过（7+14+23+20+1）。- 综合意见：Q8 = A 的 RS 侧认证框架（第二至第四阶段）可以作为 Owner 决定推送 icpdf-extractor 的技术复核依据。- 证据边界：Reviewer 没有独立重算全包 SHA",
+   "source": "reviewer_packets/20261212_Q8_AUTH_FRAMEWORK_818bcad_FOLLOWUP/OWNER_DECISION_Q8_PUSH_20261212.md @ review/20261212-q8-auth-framework（18afee9）",
+   "target_commit": "818bcadfbf056337df2c2c598c24ac6689415c46",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@18afee9ecf:reviewer_packets/20261212_Q8_AUTH_FRAMEWORK_818bcad_FOLLOWUP/OWNER_DECISION_Q8_PUSH_20261212.md",
+   "fragments_total": 3,
+   "fragments_hit": 3,
+   "missing_fragments": [],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WO-Q8-AUTH-FRAMEWORK",
+   "role": "owner",
+   "decision": "BASELINE_ACCEPTED_ONLY",
+   "quote": "| M2′ 两个未配对的原始输入 | **推送前补测**，加入配对矩阵 | | icpdf-extractor 推送 | **现在推送**。补测通过后，快进推送 `2a18577..新 HEAD`（5 个提交）。……推送**不构成**以下任何一项的授权：部署、对外暴露、Token 验签（Q10c/Q10d 仍为 OPEN）、AS（Q3a 暂缓）、凭证、认证存储（Q5）、D-15 审计实现、Morrishk 实际调用。",
+   "source": "reviewer_packets/20261212_Q8_AUTH_FRAMEWORK_818bcad_FOLLOWUP/OWNER_DECISION_Q8_PUSH_20261212.md",
+   "target_commit": "818bcadfbf056337df2c2c598c24ac6689415c46",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@18afee9ecf:reviewer_packets/20261212_Q8_AUTH_FRAMEWORK_818bcad_FOLLOWUP/OWNER_DECISION_Q8_PUSH_20261212.md",
+   "fragments_total": 2,
+   "fragments_hit": 2,
+   "missing_fragments": [],
+   "n_candidates": 3
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "P1-2-PRODUCT-READ-CONTRACT-V4-FREEZE",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "- Reviewer 共做了四轮定点复核（v4、r1、r2、r3）。对 r3 的结论是\"没有发现需要重新设计契约的实质性问题\"，只提了两处文字修改，r4 已经全部落实。- **r4 的两处文字修改，Reviewer 没有再做最终确认。** Owner 选择直接冻结。本记录如实写明这一点：Reviewer 并没有出具\"v4 文本复核通过\"的最终意见。",
+   "source": "reviewer_packets/20261212_P1-2_AUTH_AND_CONTRACT_v4/OWNER_DECISION_PRODUCT_READ_CONTRACT_v4_FREEZE_20261212.md @ review/20261212-p1-2-auth-contract-v4",
+   "target_commit": "7d237049b9772f134e90417574fc825e89ecbc0b",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@7d237049b9:reviewer_packets/20261212_P1-2_AUTH_AND_CONTRACT_v4/OWNER_DECISION_PRODUCT_READ_CONTRACT_v4_FREEZE_20261212.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "P1-2-PRODUCT-READ-CONTRACT-V4-FREEZE",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+   "quote": "| 裁定结果 | **v4 = CONTRACT_FROZEN** |……从本裁定开始，product.read 的**现行契约是 v4**。现有代码（icpdf-extractor `2a18577`）是按 v3 实现的，没有接入认证，不会返回 400 或 401。v4 冻结**不要求**也**不授权**修改代码。",
+   "source": "reviewer_packets/20261212_P1-2_AUTH_AND_CONTRACT_v4/OWNER_DECISION_PRODUCT_READ_CONTRACT_v4_FREEZE_20261212.md",
+   "target_commit": "7d237049b9772f134e90417574fc825e89ecbc0b",
+   "status": "PARTIAL_HIT",
+   "located_in": "review@7d237049b9:reviewer_packets/20261212_P1-2_AUTH_AND_CONTRACT_v4/OWNER_DECISION_PRODUCT_READ_CONTRACT_v4_FREEZE_20261212.md",
+   "fragments_total": 2,
+   "fragments_hit": 1,
+   "missing_fragments": [
+    "从本裁定开始，product.read的现行契约是v4。现有代码（icpdf-extractor2a18577）是按v3实现的，没有接入认证，不会返回400或401。v4冻结不要求也不授权修改代码"
+   ],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WO_OD_Q3A_04",
+   "role": "owner",
+   "decision": "BASELINE_ACCEPTED_ONLY",
+   "quote": "**授权方式：** Owner 在本轮会话中明确指令\"授权实施\"，并指定唯一环境标识 `ENV-Q3A-04-ISOLATED-01`……**授权状态：** `AUTHORIZED`……| 授权操作窗口（UTC+8） | 2026-12-23 14:00–18:00……| T-12 | `NOT_RUN / EXTERNAL_DEPENDENCY`，不纳入本工单执行授权",
+   "source": "OWNER_IMPLEMENTATION_AUTHORIZATION_OD_Q3A_04_20261223.md（NON_GIT: C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\）",
+   "target_commit": "87dc34f8f0bb07b79b4a5832d98d93caafeb1f31（R1 收尾前基线）",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@87dc34f8f0:reviewer_packets/20261223_OD_Q3A_04_IMPLEMENTATION_EVIDENCE_REVIEW/OWNER_IMPLEMENTATION_AUTHORIZATION_OD_Q3A_04_20261223.md",
+   "fragments_total": 4,
+   "fragments_hit": 4,
+   "missing_fragments": [],
+   "n_candidates": 1530
+  },
+  {
+   "origin_file": "agent_D.json",
+   "origin_kind": "agent",
+   "wo": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01",
+   "role": "reviewer",
+   "decision": "CHANGES_REQUIRED",
+   "quote": "## 对应 Reviewer `CHANGES_REQUIRED` 的整改 | KCF-01 (P1) | `configure-keycloak.py` 删除合成 Client 上除 `product.read`、`evidence.read` 外的全部 Optional Client Scope……| KCF-03 (P2) | ……终止 PID 文件对应进程前必须确认其命令行包含 `F:\\DsBit-Keycloak\\app\\keycloak-26.8.4`",
+   "source": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01_REMEDIATION_DELIVERY_20261225.md（NON_GIT: C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\）",
+   "target_commit": "abae2188601660bea2aa4eb02db6931755f76ee1",
+   "status": "PARTIAL_HIT",
+   "located_in": "file:C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01_REMEDIATION_DELIVERY_20261225.md",
+   "fragments_total": 3,
+   "fragments_hit": 2,
+   "missing_fragments": [
+    "##对应ReviewerCHANGES_REQUIRED的整改|KCF-01(P1)|configure-keycloak.py删除合成Client上除product.read、evidence.read外的全部OptionalClientScope"
+   ],
+   "n_candidates": 1529
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-INT-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "接受 Gemini 独立代审报告 PASS_WITH_DISCLOSURE 结论作为本轮独立 Reviewer 意见。……R-01 本轮 Reviewer 意见形成方式：对 Gemini 代审报告的审阅结果；Reviewer 未重新逐字读取 12 份原始文件，亦未重新执行 Git Commit/Diff 与 SHA-256 独立复算",
+   "source": "reviewer_packets/WO-INT-01_POST_REVIEW/WO-INT-01_OWNER_ACCEPTANCE_RECORD.md（UNTRACKED_LOCAL_FILE，2026-12-28）",
+   "target_commit": "66af832453322776ae1002ac3cce59980a175c6a",
+   "located_in": null,
+   "fragments_total": 2,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "接受Gemini独立代审报告PASS_WITH_DISCLOSURE结论作为本轮独立Reviewer意见",
+    "R-01本轮Reviewer意见形成方式：对Gemini代审报告的审阅结果；Reviewer未重新逐字读取12份原始文件，亦未重新执行GitCommit/Diff与SHA-256独立复算"
+   ],
+   "candidates_tried": [
+    "worktree:reviewer_packets/WO-INT-01_POST_REVIEW/WO-INT-01_OWNER_ACCEPTANCE_RECORD.md"
+   ],
+   "n_candidates": 1,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 4,
+   "sub_pieces_hit": 2,
+   "sub_pieces_missing": [
+    "接受Gemini独立代审报告PASS_WITH_DISCLOSURE结论作为本轮独立Reviewer意见",
+    "R-01本轮Reviewer意见形成方式：对Gemini代审报告的审阅结果"
+   ],
+   "sub_pieces_found_in": [
+    "worktree:reviewer_packets/WO-INT-01_POST_REVIEW/WO-INT-01_OWNER_ACCEPTANCE_RECORD.md"
+   ]
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-INT-01",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+   "quote": "WO-INT-01 决策包：接受固定提交 66af832453322776ae1002ac3cce59980a175c6a，状态为 OWNER_ACCEPTED_WITH_DISCLOSURE。……D-INT-01~12 状态 NOT_DECIDED（全部未决；接受本包不自动批准任何一项）",
+   "source": "reviewer_packets/WO-INT-01_POST_REVIEW/WO-INT-01_OWNER_ACCEPTANCE_RECORD.md + WO-INT-01_OWNER_DECISION_REGISTER.md（UNTRACKED_LOCAL_FILE）",
+   "target_commit": "66af832453322776ae1002ac3cce59980a175c6a",
+   "status": "PARTIAL_HIT",
+   "located_in": "worktree:reviewer_packets/WO-INT-01_POST_REVIEW/WO-INT-01_OWNER_ACCEPTANCE_RECORD.md",
+   "fragments_total": 2,
+   "fragments_hit": 1,
+   "missing_fragments": [
+    "D-INT-01~12状态NOT_DECIDED（全部未决；接受本包不自动批准任何一项）"
+   ],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+   "quote": "前置依据 WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01（固定审核包 commit 2fcb41cc…）",
+   "source": "reviewer_packets/WO-INT-01/WORK_ORDER.md @66af832",
+   "target_commit": "2fcb41cc8b2129d0243836f6333079bc12e72114",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "前置依据WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01（固定审核包commit2fcb41cc"
+   ],
+   "candidates_tried": [
+    "review@66af832453:reviewer_packets/WO-INT-01/WORK_ORDER.md",
+    "worktree:reviewer_packets/WO-INT-01/WORK_ORDER.md"
+   ],
+   "n_candidates": 2,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 2,
+   "sub_pieces_hit": 1,
+   "sub_pieces_missing": [
+    "前置依据WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01"
+   ],
+   "sub_pieces_found_in": [
+    "review@66af832453:reviewer_packets/WO-INT-01/WORK_ORDER.md"
+   ]
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-INT-02",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "状态列：PROPOSED",
+   "source": "同上",
+   "target_commit": "",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "状态列：PROPOSED"
+   ],
+   "candidates_tried": [
+    "review@66af832453:reviewer_packets/WO-INT-01/WORK_ORDER.md",
+    "worktree:reviewer_packets/WO-INT-01/WORK_ORDER.md"
+   ],
+   "n_candidates": 2,
+   "status": "NOT_FOUND"
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-INT-03",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "状态列：PROPOSED",
+   "source": "同上",
+   "target_commit": "",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "状态列：PROPOSED"
+   ],
+   "candidates_tried": [
+    "review@66af832453:reviewer_packets/WO-INT-01/WORK_ORDER.md",
+    "worktree:reviewer_packets/WO-INT-01/WORK_ORDER.md"
+   ],
+   "n_candidates": 2,
+   "status": "NOT_FOUND"
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-INT-04",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "状态列：PROPOSED",
+   "source": "同上",
+   "target_commit": "",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "状态列：PROPOSED"
+   ],
+   "candidates_tried": [
+    "review@66af832453:reviewer_packets/WO-INT-01/WORK_ORDER.md",
+    "worktree:reviewer_packets/WO-INT-01/WORK_ORDER.md"
+   ],
+   "n_candidates": 2,
+   "status": "NOT_FOUND"
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-INT-05",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "状态列：PROPOSED",
+   "source": "同上",
+   "target_commit": "",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "状态列：PROPOSED"
+   ],
+   "candidates_tried": [
+    "review@66af832453:reviewer_packets/WO-INT-01/WORK_ORDER.md",
+    "worktree:reviewer_packets/WO-INT-01/WORK_ORDER.md"
+   ],
+   "n_candidates": 2,
+   "status": "NOT_FOUND"
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-INT-06",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "状态列：PROPOSED",
+   "source": "同上",
+   "target_commit": "",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "状态列：PROPOSED"
+   ],
+   "candidates_tried": [
+    "review@66af832453:reviewer_packets/WO-INT-01/WORK_ORDER.md",
+    "worktree:reviewer_packets/WO-INT-01/WORK_ORDER.md"
+   ],
+   "n_candidates": 2,
+   "status": "NOT_FOUND"
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-INT-07",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "状态列：PROPOSED",
+   "source": "同上",
+   "target_commit": "",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "状态列：PROPOSED"
+   ],
+   "candidates_tried": [
+    "review@66af832453:reviewer_packets/WO-INT-01/WORK_ORDER.md",
+    "worktree:reviewer_packets/WO-INT-01/WORK_ORDER.md"
+   ],
+   "n_candidates": 2,
+   "status": "NOT_FOUND"
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-INT-08",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "状态列：PROPOSED",
+   "source": "同上",
+   "target_commit": "",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "状态列：PROPOSED"
+   ],
+   "candidates_tried": [
+    "review@66af832453:reviewer_packets/WO-INT-01/WORK_ORDER.md",
+    "worktree:reviewer_packets/WO-INT-01/WORK_ORDER.md"
+   ],
+   "n_candidates": 2,
+   "status": "NOT_FOUND"
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-INT-09",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "状态列：PROPOSED",
+   "source": "同上",
+   "target_commit": "",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "状态列：PROPOSED"
+   ],
+   "candidates_tried": [
+    "review@66af832453:reviewer_packets/WO-INT-01/WORK_ORDER.md",
+    "worktree:reviewer_packets/WO-INT-01/WORK_ORDER.md"
+   ],
+   "n_candidates": 2,
+   "status": "NOT_FOUND"
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-INT-10",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "状态列：PROPOSED",
+   "source": "同上",
+   "target_commit": "",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "状态列：PROPOSED"
+   ],
+   "candidates_tried": [
+    "review@66af832453:reviewer_packets/WO-INT-01/WORK_ORDER.md",
+    "worktree:reviewer_packets/WO-INT-01/WORK_ORDER.md"
+   ],
+   "n_candidates": 2,
+   "status": "NOT_FOUND"
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-DSH-BOOTSTRAP-01",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "原工单批准状态（v0.1 来件照录，未因修订改变）PROPOSED_NOT_APPROVED；原工单实施授权（照录，未因修订改变）NOT_GRANTED",
+   "source": "DSH_CAPABILITY_GAP_REPORT.md @4e372d9",
+   "target_commit": "",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "原工单批准状态（v0.1来件照录，未因修订改变）PROPOSED_NOT_APPROVED；原工单实施授权（照录，未因修订改变）NOT_GRANTED"
+   ],
+   "candidates_tried": [
+    "review@4e372d9f0e:reviewer_packets/20261223_WO-DSH-BOOTSTRAP-01/DSH_CAPABILITY_GAP_REPORT.md"
+   ],
+   "n_candidates": 1,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 6,
+   "sub_pieces_hit": 6,
+   "sub_pieces_missing": [],
+   "sub_pieces_found_in": [
+    "review@4e372d9f0e:reviewer_packets/20261223_WO-DSH-BOOTSTRAP-01/DSH_CAPABILITY_GAP_REPORT.md"
+   ]
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-IQ10-IQ22-RQ-COLLECTION",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "决定：OWNER_ACCEPTED……14 项确认在取得有效证据前继续保持 PENDING_CONFIRMATION；IQ-10、IQ-22 在完成证据核验及后续 Owner 决定前继续保持 OPEN；product.read 继续保持 NOT_READY",
+   "source": "OWNER_DECISION_WO_IQ10_IQ22_RQ_COLLECTION_20261224.md @2f0d348",
+   "target_commit": "e6fa7b9bcda49d660731c4d8ee4b355bd21a451f",
+   "status": "PARTIAL_HIT",
+   "located_in": "review@2f0d348fa3:reviewer_packets/20261224_WO-IQ10-IQ22-RQ-COLLECTION/OWNER_DECISION_WO_IQ10_IQ22_RQ_COLLECTION_20261224.md",
+   "fragments_total": 2,
+   "fragments_hit": 1,
+   "missing_fragments": [
+    "14项确认在取得有效证据前继续保持PENDING_CONFIRMATION；IQ-10、IQ-22在完成证据核验及后续Owner决定前继续保持OPEN；product.read继续保持NOT_READY"
+   ],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-IQ10-IQ22-SELF-VERIFICATION-T02",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "14 项在证据核验及 Owner 作出后续决定前继续全部保持 PENDING_CONFIRMATION（当前 0/14）；IQ-10、IQ-22 继续保持 OPEN；Q10c 不因本决定自动转为 EFFECTIVE",
+   "source": "同上 @e414aeb",
+   "target_commit": "c3b53b02ded005f439819f1620fa4c6dc9fa5e1d",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@e414aeba7e:reviewer_packets/20261224_WO-IQ10-IQ22-SELF-VERIFICATION-T02/OWNER_DECISION_WO_IQ10_IQ22_SELF_VERIFICATION_T02_20261224.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 31
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "P1-2-IQ-SIGNOFF-ARCHIVE-20261222",
+   "role": "owner",
+   "decision": "BASELINE_ACCEPTED_ONLY",
+   "quote": "IQ-11 = B（Ds Bit 团队负责 OAuth Client 注册与 client_secret 轮换，不含 JWT 签名密钥）已决定并 REGISTERED；IQ-21 = A（允许非生产凭证，三限制明确）已决定并 REGISTERED。注意：二者均不授权实际凭据操作，轮换细节子项仍 OPEN，Reviewer 验收 PENDING。",
+   "source": "FOUNDATION-03 NEXT_PHASE_READINESS_SUMMARY @c672dbe 转述 REGISTERED 状态",
+   "target_commit": "b449f6cdd754d4b2c0710d8d4d5a8ef606c5bb72",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@c672dbe002:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_03_PREP/NEXT_PHASE_READINESS_SUMMARY.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO_ORY_HYDRA_NONPROD_POC_EVAL_20261223",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "REVIEWER_CONTENT_REVIEW: PASS；REVIEWER_HASH_VERIFICATION: PENDING；AS_FINAL_APPROVAL: NOT_GRANTED；POC-09_DESTRUCTION: PENDING_OWNER_VERIFICATION",
+   "source": "ORY_HYDRA_POC_EVAL_REPORT_20261223.md @ab79fba",
+   "target_commit": "ab79fba3ac7d0cf93ea8e5b8a409043155bf037a",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "REVIEWER_CONTENT_REVIEW:PASS；REVIEWER_HASH_VERIFICATION:PENDING；AS_FINAL_APPROVAL:NOT_GRANTED；POC-09_DESTRUCTION:PENDING_OWNER_VERIFICATION"
+   ],
+   "candidates_tried": [
+    "review@ab79fba3ac:reviewer_packets/20261223_ORY_HYDRA_POC_FINAL_REVIEW_FROZEN/ORY_HYDRA_POC_EVAL_REPORT_20261223.md",
+    "file:C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\ORY_HYDRA_POC_EVAL_REPORT_20261223.md"
+   ],
+   "n_candidates": 2,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 4,
+   "sub_pieces_hit": 4,
+   "sub_pieces_missing": [],
+   "sub_pieces_found_in": [
+    "review@ab79fba3ac:reviewer_packets/20261223_ORY_HYDRA_POC_FINAL_REVIEW_FROZEN/ORY_HYDRA_POC_EVAL_REPORT_20261223.md"
+   ]
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO_ORY_HYDRA_NONPROD_POC_EVAL_20261223",
+   "role": "owner",
+   "decision": "OWNER_DECIDED",
+   "quote": "Q10c、Q10d、K1 的状态参照 Owner 于 2026-12-23 签署的 OWNER_DECISION_Q10CD_K1_PARAMS_20261223.md（状态 OWNER_DECIDED，签名人 wuxiaoxian）。……不等于 EFFECTIVE、实施授权、部署授权、凭据授权或正式登记变更。",
+   "source": "ORY_HYDRA_POC_EVAL_REPORT_20261223.md @ab79fba",
+   "target_commit": "ab79fba3ac7d0cf93ea8e5b8a409043155bf037a",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@ab79fba3ac:reviewer_packets/20261223_ORY_HYDRA_POC_FINAL_REVIEW_FROZEN/ORY_HYDRA_POC_EVAL_REPORT_20261223.md",
+   "fragments_total": 2,
+   "fragments_hit": 2,
+   "missing_fragments": [],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-Q10CD-K1-PARAM-DECISION-20261223-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "决定依据：审核仓库分支 review/20261224-p1-2-q3a-q10c-q10d-decision 的 R2 提交 8918984；该提交经 Reviewer 复核为 PASS_WITH_DISCLOSURE，不再要求 R3",
+   "source": "OWNER_DECISION_Q3A_Q10C_Q10D_20261224.md @8884202",
+   "target_commit": "8918984995ebb032f27b41480bd702130475c5e3",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@88842022f6:reviewer_packets/20261224_P1-2_Q3A_Q10C_Q10D_DECISION_PACKET/OWNER_DECISION_Q3A_Q10C_Q10D_20261224.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-Q10CD-K1-PARAM-DECISION-20261223-01",
+   "role": "owner",
+   "decision": "OWNER_DECIDED",
+   "quote": "Q3a = OWNER_DECIDED (自托管开源 Keycloak；各环境独立实例与独立认证数据库)；Q10d = OWNER_DECIDED (R2 JWT 验证与密钥治理参数；外部 HTTP 故障语义另行决定)；product.read = NOT_READY",
+   "source": "OWNER_DECISION_Q3A_Q10C_Q10D_20261224.md @8884202",
+   "target_commit": "88842022f66484440d27a08c7e13edcf07c6fc25",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "Q3a=OWNER_DECIDED(自托管开源Keycloak；各环境独立实例与独立认证数据库)；Q10d=OWNER_DECIDED(R2JWT验证与密钥治理参数；外部HTTP故障语义另行决定)；product.read=NOT_READY"
+   ],
+   "candidates_tried": [
+    "review@88842022f6:reviewer_packets/20261224_P1-2_Q3A_Q10C_Q10D_DECISION_PACKET/OWNER_DECISION_Q3A_Q10C_Q10D_20261224.md",
+    "file:C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\reviewer_packets\\20261224_P1-2_Q3A_Q10C_Q10D_DECISION_PACKET\\OWNER_DECISION_Q3A_Q10C_Q10D_20261224.md"
+   ],
+   "n_candidates": 2,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 7,
+   "sub_pieces_hit": 7,
+   "sub_pieces_missing": [],
+   "sub_pieces_found_in": [
+    "review@88842022f6:reviewer_packets/20261224_P1-2_Q3A_Q10C_Q10D_DECISION_PACKET/OWNER_DECISION_Q3A_Q10C_Q10D_20261224.md"
+   ]
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01",
+   "role": "reviewer",
+   "decision": "CHANGES_REQUIRED",
+   "quote": "第一轮 Reviewer 曾判 CHANGES_REQUIRED（6721ff7），整改后尚未完成独立 Reviewer 复测与 Owner 验收；存在 TTL 270s（vs 300s）、本地 Issuer 8081（vs R2 8080）、测试 Client 非正式身份等偏差；只验证了 AS，未验证 RS 用 Keycloak JWT 验签。",
+   "source": "FOUNDATION-03 NEXT_PHASE_READINESS_SUMMARY @c672dbe（转述）",
+   "target_commit": "abae2188601660bea2aa4eb02db6931755f76ee1",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@c672dbe002:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_03_PREP/NEXT_PHASE_READINESS_SUMMARY.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "整改后尚未完成独立 Reviewer 复测与 Owner 验收",
+   "source": "同上",
+   "target_commit": "",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@c672dbe002:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_03_PREP/NEXT_PHASE_READINESS_SUMMARY.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-PRODUCT-READ-REMEDIATION-01",
+   "role": "owner",
+   "decision": "OWNER_DECIDED",
+   "quote": "授权状态：AUTHORIZED……授权依据：Owner 于 2026-12-24 确认“确认 WP-02 范围”",
+   "source": "OWNER_IMPLEMENTATION_AUTHORIZATION_WP02_PRODUCT_READ_20261224.md @dd2366f",
+   "target_commit": "dd2366f960a23a73bbd3ad6bb1eb82dc7f4eb51f",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@dd2366f960:reviewer_packets/20261224_OWNER_IMPLEMENTATION_AUTHORIZATION_WP02/OWNER_IMPLEMENTATION_AUTHORIZATION_WP02_PRODUCT_READ_20261224.md",
+   "fragments_total": 2,
+   "fragments_hit": 2,
+   "missing_fragments": [],
+   "n_candidates": 4
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WP02-PRODUCT-READ-IMPLEMENTATION-REVIEW",
+   "role": "reviewer",
+   "decision": "CHANGES_REQUIRED",
+   "quote": "包性质：针对上一轮 CHANGES_REQUIRED（审核包 dc50a74）的修正再复核包；不是验收结论……WP02_REVIEW = PENDING (re-review requested)",
+   "source": "reviewer_packets/20261224_WP02_PRODUCT_READ_IMPLEMENTATION_REREVIEW/WP02_REVIEW_INDEX_20261224.md @8f5a84b",
+   "target_commit": "fae096862f8e0a9a7fa10eafff41de5ece72e31e",
+   "status": "PARTIAL_HIT",
+   "located_in": "review@8f5a84b051:reviewer_packets/20261224_WP02_PRODUCT_READ_IMPLEMENTATION_REREVIEW/WP02_REVIEW_INDEX_20261224.md",
+   "fragments_total": 2,
+   "fragments_hit": 1,
+   "missing_fragments": [
+    "包性质：针对上一轮CHANGES_REQUIRED（审核包dc50a74）的修正再复核包；不是验收结论"
+   ],
+   "n_candidates": 4
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WP02-PRODUCT-READ-IMPLEMENTATION-REVIEW",
+   "role": "owner",
+   "decision": "OWNER_DECIDED",
+   "quote": "授权状态：AUTHORIZED",
+   "source": "OWNER_IMPLEMENTATION_AUTHORIZATION_WP02 @dd2366f",
+   "target_commit": "1bdefc67e72ce52889e7fdfc13b8022228887620",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@dd2366f960:reviewer_packets/20261224_OWNER_IMPLEMENTATION_AUTHORIZATION_WP02/OWNER_IMPLEMENTATION_AUTHORIZATION_WP02_PRODUCT_READ_20261224.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WP03-PRODUCT-READ-LOCAL-E2E-INTEGRATION",
+   "role": "reviewer",
+   "decision": "CHANGES_REQUIRED",
+   "quote": "（文件名即证据：存在针对首轮 Reviewer CHANGES_REQUIRED 的修正响应）",
+   "source": "reviewer_packets/20261224_WP03_PRODUCT_READ_LOCAL_E2E_INTEGRATION_REREVIEW/WP03_REVIEWER_CHANGES_REQUIRED_RESPONSE_20261224.md @7d97d8f",
+   "target_commit": "75fceff7d8d4dc20989360c597e108e3fe0f3075",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "（文件名即证据：存在针对首轮ReviewerCHANGES_REQUIRED的修正响应）"
+   ],
+   "candidates_tried": [
+    "review@7d97d8f099:reviewer_packets/20261224_WP03_PRODUCT_READ_LOCAL_E2E_INTEGRATION_REREVIEW/WP03_REVIEWER_CHANGES_REQUIRED_RESPONSE_20261224.md",
+    "file:C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\reviewer_packets\\20261224_WP03_PRODUCT_READ_LOCAL_E2E_INTEGRATION_REREVIEW\\WP03_REVIEWER_CHANGES_REQUIRED_RESPONSE_20261224.md"
+   ],
+   "n_candidates": 2,
+   "status": "NOT_FOUND"
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-WP-05-EVIDENCE-READ-CONTRACT-AND-DATA-MAPPING",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "状态：PROPOSED_NOT_APPROVED",
+   "source": "README_WP05_DELIVERY.md @8a5928d",
+   "target_commit": "",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@8a5928d8db:reviewer_packets/20261224_WP05_EVIDENCE_READ_CONTRACT_AND_DATA_MAPPING/README_WP05_DELIVERY.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-MORRISHK-SITE-FOUNDATION-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "站点分析固定基线 morrishk-site fd25ab5…，OWNER_ACCEPTED，Reviewer PASS_WITH_DISCLOSURE（F-01/F-02/F-03 CLOSED）……独立 Reviewer（首轮复审）结论 PASS_WITH_DISCLOSURE……Owner 验收（OWNER_ACCEPTED）尚未作出（对 WEB-PRODUCT-QUERY R1 包）",
+   "source": "FOUNDATION-03 NEXT_PHASE_READINESS_SUMMARY @c672dbe + REVIEW_HANDOFF.md @560eda29",
+   "target_commit": "fd25ab5811f9111c24cfd9f7309bcb171f68dbf9",
+   "status": "PARTIAL_HIT",
+   "located_in": "review@c672dbe002:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_03_PREP/NEXT_PHASE_READINESS_SUMMARY.md",
+   "fragments_total": 4,
+   "fragments_hit": 1,
+   "missing_fragments": [
+    "站点分析固定基线morrishk-sitefd25ab5",
+    "独立Reviewer（首轮复审）结论PASS_WITH_DISCLOSURE",
+    "Owner验收（OWNER_ACCEPTED）尚未作出（对WEB-PRODUCT-QUERYR1包）"
+   ],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-MORRISHK-SITE-FOUNDATION-01",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "已验收、边界干净的站点 Mock 安全闭环（fd25ab5）",
+   "source": "NEXT_PHASE_READINESS_SUMMARY @c672dbe",
+   "target_commit": "fd25ab5811f9111c24cfd9f7309bcb171f68dbf9",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@c672dbe002:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_03_PREP/NEXT_PHASE_READINESS_SUMMARY.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 1
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-WEB-PRODUCT-QUERY-LOCAL-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "独立 Reviewer（首轮复审）结论 PASS_WITH_DISCLOSURE（已披露项见其报告）；该结论由独立 Reviewer 给出，非本执行方自判",
+   "source": "REVIEW_HANDOFF.md @560eda29",
+   "target_commit": "3283f66fb3658906805e063758fecf248f0cf98b",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "独立Reviewer（首轮复审）结论PASS_WITH_DISCLOSURE（已披露项见其报告）；该结论由独立Reviewer给出，非本执行方自判"
+   ],
+   "candidates_tried": [
+    "review@560eda290e:reviewer_packets/20261226_WO_WEB_PRODUCT_QUERY_LOCAL_01_R1/REVIEW_HANDOFF.md"
+   ],
+   "n_candidates": 1,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 5,
+   "sub_pieces_hit": 4,
+   "sub_pieces_missing": [
+    "结论PASS_WITH_DISCLOSURE"
+   ],
+   "sub_pieces_found_in": [
+    "review@560eda290e:reviewer_packets/20261226_WO_WEB_PRODUCT_QUERY_LOCAL_01_R1/REVIEW_HANDOFF.md"
+   ]
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-WEB-PRODUCT-QUERY-LOCAL-01",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "Owner 验收（OWNER_ACCEPTED）尚未作出；本包与推送不自行宣称 Owner 验收",
+   "source": "REVIEW_HANDOFF.md @560eda29",
+   "target_commit": "0146cee49adb88cf6cff203b5e8629358ea079a5",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "Owner验收（OWNER_ACCEPTED）尚未作出；本包与推送不自行宣称Owner验收"
+   ],
+   "candidates_tried": [
+    "review@560eda290e:reviewer_packets/20261226_WO_WEB_PRODUCT_QUERY_LOCAL_01_R1/REVIEW_HANDOFF.md"
+   ],
+   "n_candidates": 1,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 3,
+   "sub_pieces_hit": 3,
+   "sub_pieces_missing": [],
+   "sub_pieces_found_in": [
+    "review@560eda290e:reviewer_packets/20261226_WO_WEB_PRODUCT_QUERY_LOCAL_01_R1/REVIEW_HANDOFF.md"
+   ]
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-MORRISHK-SITE-FOUNDATION-03",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "Owner 原话：WO-03 本阶段交付验收通过（OWNER_ACCEPTED，固定提交 c672dbe）。批准 WO-04（WP-A）按默认安排执行，本地提交，暂不 push。",
+   "source": "FOUNDATION-04 NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION §0 时点1 @2c59ddb",
+   "target_commit": "c672dbe002a1a215cc0c7c1e12a4b75c47fc6ef2",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "Owner原话：WO-03本阶段交付验收通过（OWNER_ACCEPTED，固定提交c672dbe）。批准WO-04（WP-A）按默认安排执行，本地提交，暂不push"
+   ],
+   "candidates_tried": [
+    "review@2c59ddb25d:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md"
+   ],
+   "n_candidates": 1,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 6,
+   "sub_pieces_hit": 5,
+   "sub_pieces_missing": [
+    "Owner原话：WO-03本阶段交付验收通过"
+   ],
+   "sub_pieces_found_in": [
+    "review@2c59ddb25d:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md"
+   ]
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-MORRISHK-SITE-FOUNDATION-04",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "Reviewer 对固定提交 075c17f 给出 CHANGES_REQUIRED……Reviewer 对固定交付提交 6602de0…复审结论 PASS_WITH_DISCLOSURE（F-01/F-02/F-03 均通过；披露项：Git 提交为 unsigned、哈希复算边界，非阻断）",
+   "source": "NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md §0 时点3/5 @2c59ddb",
+   "target_commit": "6602de003ab739ef100e1eb20b6016478d859ab1",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@2c59ddb25d:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md",
+   "fragments_total": 3,
+   "fragments_hit": 3,
+   "missing_fragments": [],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-MORRISHK-SITE-FOUNDATION-04",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "Owner 明确指令：对固定提交 6602de0 作出 WP-A 材料交付的 OWNER_ACCEPTED 决策。验收边界：不签署 OD、不外发 EC、不授权真实 Provider 实施……真实实施准入结论仍为 BLOCKED",
+   "source": "NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md §0 @2c59ddb",
+   "target_commit": "6602de003ab739ef100e1eb20b6016478d859ab1",
+   "status": "PARTIAL_HIT",
+   "located_in": "review@2c59ddb25d:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md",
+   "fragments_total": 2,
+   "fragments_hit": 1,
+   "missing_fragments": [
+    "Owner明确指令：对固定提交6602de0作出WP-A材料交付的OWNER_ACCEPTED决策。验收边界：不签署OD、不外发EC、不授权真实Provider实施"
+   ],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "agent_I.json",
+   "origin_kind": "agent",
+   "wo": "WO-WPA-EC-PRIORITY3-REPAIR-01",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "仅供 Owner 审阅与逐份决定是否批准发送",
+   "source": "同上",
+   "target_commit": "",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "仅供Owner审阅与逐份决定是否批准发送"
+   ],
+   "candidates_tried": [
+    "review@2c59ddb25d:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md",
+    "review@6602de003a:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md"
+   ],
+   "n_candidates": 2,
+   "status": "NOT_FOUND"
+  },
+  {
+   "origin_file": "agent_M.json",
+   "origin_kind": "agent",
+   "wo": "WO-MORRISHK-ADMIN-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "上一阶段基线：Stage 0 审核包固定提交 `fe56b6a8b0058efa5fbfc2fb42ee48167dda7f1d`（Reviewer `PASS_WITH_DISCLOSURE`，Owner `OWNER_ACCEPTED_WITH_DISCLOSURE`）；另见 STAGE2A 包 STAGE1_REMEDIATION_REPORT.md（“Stage 1 Reviewer F-01～F-04 定向修正记录；F-05/F-06 未伪造说明”）",
+   "source": "执行方登记：morrishk-site-upgrade-review reviewer_packets/WO-MORRISHK-ADMIN-01_STAGE1/REVIEW_REQUEST.md @ 887e4cb（Reviewer 报告原件 NOT_FOUND_IN_SEARCHED_SCOPE）",
+   "target_commit": "fe56b6a8b0058efa5fbfc2fb42ee48167dda7f1d（Stage 0）；5631c958（Stage 1 源码）",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "上一阶段基线：Stage0审核包固定提交fe56b6a8b0058efa5fbfc2fb42ee48167dda7f1d（ReviewerPASS_WITH_DISCLOSURE，OwnerOWNER_ACCEPTED_WITH_DISCLOSURE）；另见STAGE2A包STAGE1_REMEDIATION_REPORT.md（\"Stage1ReviewerF-01～F-04定向修正记录；F-05/F-06未伪造说明\"）"
+   ],
+   "candidates_tried": [
+    "review@887e4cb894:reviewer_packets/20261127_B5_v0_7/REVIEW_REQUEST.md",
+    "review@887e4cb894:reviewer_packets/20261127_B5_v0_8/REVIEW_REQUEST.md",
+    "review@887e4cb894:reviewer_packets/20261127_B5_v0_8_1/REVIEW_REQUEST.md",
+    "review@887e4cb894:reviewer_packets/20261127_B5_v0_8_2/REVIEW_REQUEST.md",
+    "review@887e4cb894:reviewer_packets/20261127_B5_v0_8_3/REVIEW_REQUEST.md",
+    "review@887e4cb894:reviewer_packets/20261127_F04_B5_v0_6/REVIEW_REQUEST.md"
+   ],
+   "n_candidates": 16,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 6,
+   "sub_pieces_hit": 3,
+   "sub_pieces_missing": [
+    "另见STAGE2A包STAGE1_REMEDIATION_REPORT.md",
+    "Stage1ReviewerF-01～F-04定向修正记录",
+    "F-05/F-06未伪造说明"
+   ],
+   "sub_pieces_found_in": [
+    "review@887e4cb894:reviewer_packets/WO-MORRISHK-ADMIN-01_STAGE1/REVIEW_REQUEST.md"
+   ]
+  },
+  {
+   "origin_file": "agent_M.json",
+   "origin_kind": "agent",
+   "wo": "WO-MORRISHK-ADMIN-01",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+   "quote": "D-ADM-09 | Stage 1 实施授权 | 按用户直接指令执行 Stage 1 最小范围 | 已实施登录 API、CSRF 初始化/校验/轮换/登出、`/auth/me`、最小管理员白名单、独立 SPA 基础框架、自动化测试与合成数据验证。Stage 2 产品管理、生产部署、正式迁移、角色/ACL 扩展仍 `NOT_GRANTED`。",
+   "source": "执行方登记：reviewer_packets/WO-MORRISHK-ADMIN-01_STAGE1/STAGE1_DECISION_AND_BOUNDARY.md @ 887e4cb；REVIEW_REQUEST.md 头部",
+   "target_commit": "fe56b6a（Stage 0）；5631c958（Stage 1）",
+   "status": "VERBATIM_HIT",
+   "located_in": "review@887e4cb894:reviewer_packets/WO-MORRISHK-ADMIN-01_STAGE1/STAGE1_DECISION_AND_BOUNDARY.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 38
+  },
+  {
+   "origin_file": "agent_M.json",
+   "origin_kind": "agent",
+   "wo": "WO-MORRISHK-ADMIN-02",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+   "quote": "WORK_ORDER §10：“- Owner 决策：APPROVED\\n- Owner 决策日期：2026-12-29\\n- 授权范围：Stage 2-C Readiness 技术验证…限隔离 `morrishk_admin_test`、合成数据、测试专用目录及已授权数据库凭据。\\n- 本版文本审批：OWNER_APPROVED\\n- Readiness 执行授权：AUTHORIZED\\n- Stage 2-C 实际业务编码：NOT_GRANTED”；READINESS_AND_TEST_REPORT：“| Step 2-B 依赖提交（父提交） | `88ca9ef2ab4295b59c7a369f80a71bea8b3b69dd`，OWNER_ACCEPTED_WITH_DISCLOSURE |”；清单 §F：“Admin Stage 2-C R5 固定提交 `ab7acbc7282c4c1a6411aa341e05b3e80fe1a116` 已由 Owner 以 `OWNER_ACCEPTED_WITH_DISCLOSURE` 接受。”",
+   "source": "reviewer_packets/WO-MORRISHK-ADMIN-02_STAGE2C_READINESS_01/WORK_ORDER_v1.1_精简版.md §10 @ ca9a777；同包 READINESS_AND_TEST_REPORT.md；Owner 功能清单（E:\\workspace\\xgPmSys\\docs\\seed\\Morrishk独立站功能清单.md §F）",
+   "target_commit": "12d82c7（readiness，OWNER_APPROVED 有记录）；88ca9ef（Stage 2-B，执行方登记）；ab7acbc（R5，仅 Owner 功能清单基线描述）",
+   "located_in": null,
+   "fragments_total": 2,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "WORK_ORDER§10：\"-Owner决策：APPROVED\\n-Owner决策日期：2026-12-29\\n-授权范围：Stage2-CReadiness技术验证",
+    "限隔离morrishk_admin_test、合成数据、测试专用目录及已授权数据库凭据。\\n-本版文本审批：OWNER_APPROVED\\n-Readiness执行授权：AUTHORIZED\\n-Stage2-C实际业务编码：NOT_GRANTED\"；READINESS_AND_TEST_REPORT：\"|Step2-B依赖提交（父提交）|88ca9ef2ab4295b59c7a369f80a71bea8b3b69dd，OWNER_ACCEPTED_WITH_DISCLOSURE|\"；清单§F：\"AdminStage2-CR5固定提交ab7acbc7282c4c1a6411aa341e05b3e80fe1a116已由Owner以OWNER_ACCEPTED_WITH_DISCLOSURE接受。\""
+   ],
+   "candidates_tried": [
+    "worktree:reviewer_packets/WO-MORRISHK-ADMIN-02_STAGE2C_READINESS_01/WORK_ORDER_v1.1_精简版.md",
+    "review@ca9a777638:reviewer_packets/WO-MORRISHK-ADMIN-02_STAGE2C_READINESS_01/READINESS_AND_TEST_REPORT.md",
+    "file:E:\\workspace\\xgPmSys\\docs\\seed\\Morrishk独立站功能清单.md",
+    "file:C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\WO-MORRISHK-ADMIN-02_STAGE2C_READINESS_01\\READINESS_DELIVERY_20261229\\READINESS_AND_TEST_REPORT.md",
+    "file:E:\\workspace\\独立站\\morrishk-site-upgrade-review\\reviewer_packets\\WO-MORRISHK-ADMIN-02_STAGE2C_READINESS_01\\READINESS_AND_TEST_REPORT.md"
+   ],
+   "n_candidates": 5,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 10,
+   "sub_pieces_hit": 7,
+   "sub_pieces_missing": [
+    "WORK_ORDER§10",
+    "Owner决策：APPROVED\\n-Owner决策日期：2026-12-29\\n-授权范围：Stage2-CReadiness技术验证",
+    "\\n-本版文本审批：OWNER_APPROVED\\n-Readiness执行授权：AUTHORIZED\\n-Stage2-C实际业务编码：NOT_GRANTED"
+   ],
+   "sub_pieces_found_in": [
+    "file:E:\\workspace\\xgPmSys\\docs\\seed\\Morrishk独立站功能清单.md",
+    "review@ca9a777638:reviewer_packets/WO-MORRISHK-ADMIN-02_STAGE2C_READINESS_01/READINESS_AND_TEST_REPORT.md",
+    "worktree:reviewer_packets/WO-MORRISHK-ADMIN-02_STAGE2C_READINESS_01/WORK_ORDER_v1.1_精简版.md"
+   ]
+  },
+  {
+   "origin_file": "agent_M.json",
+   "origin_kind": "agent",
+   "wo": "WO-WEB-PRODUCT-QUERY-LOCAL-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "REVIEW_HANDOFF：“| 独立 Reviewer（首轮复审）结论 | `PASS_WITH_DISCLOSURE`（已披露项见其报告） | 该结论由独立 Reviewer 给出，非本执行方自判 |”；Owner 决定登记：“| Rev1 独立 Reviewer 结论 | 维持 `PASS_WITH_DISCLOSURE` | | P2-01 翻页失败状态修复 | `FIXED` | … | R1-P3-01 候选品牌请求竞态… | `BACKLOG / NON_BLOCKING`（不启动 Rev2…） |”",
+   "source": "E:\\workspace\\.scratch\\wo-local01-r1-owner-decision-review-push.md（Owner 决定登记，执行方记录）；reviewer_packets/20261226_WO_WEB_PRODUCT_QUERY_LOCAL_01_R1/REVIEW_HANDOFF.md @ 560eda2（Reviewer 报告原件 NOT_FOUND_IN_SEARCHED_SCOPE）",
+   "target_commit": "3283f66（原始）→ 0146cee（R1）",
+   "status": "PARTIAL_HIT",
+   "located_in": "file:E:\\workspace\\.scratch\\wo-local01-r1-owner-decision-review-push.md",
+   "fragments_total": 3,
+   "fragments_hit": 2,
+   "missing_fragments": [
+    "REVIEW_HANDOFF：\"|独立Reviewer（首轮复审）结论|PASS_WITH_DISCLOSURE（已披露项见其报告）|该结论由独立Reviewer给出，非本执行方自判|\"；Owner决定登记：\"|Rev1独立Reviewer结论|维持PASS_WITH_DISCLOSURE||P2-01翻页失败状态修复|FIXED|"
+   ],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "agent_M.json",
+   "origin_kind": "agent",
+   "wo": "WO-WEB-PRODUCT-QUERY-LOCAL-01",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "“> 确认。将本次审核资料推送记录为 `OWNER_AUTHORIZED / OWNER_ACCEPTED`。”；“Owner 本次确认**只追认上述审核资料推送**，不等同于 `OWNER_ACCEPTED` 整个本地交付验收（本地合成闭环的 Owner 验收仍为另行事项），也不构成实施授权或解除 WP-A / WP-03 限制。”；“| Morrishk 源码仓库远程 push / merge / deploy | **仍未获授权**（未执行，也未授权） |”",
+   "source": "E:\\workspace\\.scratch\\wo-local01-r1-owner-decision-review-push.md（2026-12-26，执行方登记的 Owner 会话裁定）",
+   "target_commit": "560eda2（推送追认）；3283f66/0146cee（交付验收未作出）",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "\">确认。将本次审核资料推送记录为OWNER_AUTHORIZED/OWNER_ACCEPTED。\"；\"Owner本次确认只追认上述审核资料推送，不等同于OWNER_ACCEPTED整个本地交付验收（本地合成闭环的Owner验收仍为另行事项），也不构成实施授权或解除WP-A/WP-03限制。\"；\"|Morrishk源码仓库远程push/merge/deploy|仍未获授权（未执行，也未授权）|\""
+   ],
+   "candidates_tried": [
+    "file:E:\\workspace\\.scratch\\wo-local01-r1-owner-decision-review-push.md"
+   ],
+   "n_candidates": 1,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 6,
+   "sub_pieces_hit": 6,
+   "sub_pieces_missing": [],
+   "sub_pieces_found_in": [
+    "file:E:\\workspace\\.scratch\\wo-local01-r1-owner-decision-review-push.md"
+   ]
+  },
+  {
+   "origin_file": "agent_M.json",
+   "origin_kind": "agent",
+   "wo": "WO-MORRISHK-SITE-FOUNDATION-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "“REVIEW_TARGET: 389d16b87c6b7f5440e76ec190ace58f8c2956dc\\nREVIEW_ROUND: R2_TARGETED_REREVIEW\\nREVIEWER_DECISION: PASS_WITH_DISCLOSURE\\nF-01: CLOSED\\nF-02: CLOSED\\nF-03: CLOSED\\nF-04: CLOSED\\nF-05: CLOSED”；FOUNDATION-03 包：“站点分析固定基线 `morrishk-site` `fd25ab5811f9111c24cfd9f7309bcb171f68dbf9`…，`OWNER_ACCEPTED`，Reviewer `PASS_WITH_DISCLOSURE`（F-01/F-02/F-03 `CLOSED`）”",
+   "source": "app repo @ fd25ab5 docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md §2（执行方按 Owner 要求保存的审计记录，内含 Reviewer R2 状态块原文）；实施轮结论引用于审核包 20261225_MORRISHK_SITE_FOUNDATION_03_PREP/NEXT_PHASE_READINESS_SUMMARY.md @ c672dbe（Reviewer 报告原件 NOT_FOUND_IN_SEARCHED_SCOPE）",
+   "target_commit": "389d16b87c6b7f5440e76ec190ace58f8c2956dc（规划）；fd25ab5（实施终态）",
+   "located_in": null,
+   "fragments_total": 2,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "\"REVIEW_TARGET:389d16b87c6b7f5440e76ec190ace58f8c2956dc\\nREVIEW_ROUND:R2_TARGETED_REREVIEW\\nREVIEWER_DECISION:PASS_WITH_DISCLOSURE\\nF-01:CLOSED\\nF-02:CLOSED\\nF-03:CLOSED\\nF-04:CLOSED\\nF-05:CLOSED\"；FOUNDATION-03包：\"站点分析固定基线morrishk-sitefd25ab5811f9111c24cfd9f7309bcb171f68dbf9",
+    "OWNER_ACCEPTED，ReviewerPASS_WITH_DISCLOSURE（F-01/F-02/F-03CLOSED）\""
+   ],
+   "candidates_tried": [
+    "morrishk-site@fd25ab5811:docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md",
+    "review@c672dbe002:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_03_PREP/NEXT_PHASE_READINESS_SUMMARY.md"
+   ],
+   "n_candidates": 2,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 6,
+   "sub_pieces_hit": 3,
+   "sub_pieces_missing": [
+    "REVIEW_TARGET:389d16b87c6b7f5440e76ec190ace58f8c2956dc\\nREVIEW_ROUND:R2_TARGETED_REREVIEW\\nREVIEWER_DECISION:PASS_WITH_DISCLOSURE\\nF-01:CLOSED\\nF-02:CLOSED\\nF-03:CLOSED\\nF-04:CLOSED\\nF-05:CLOSED",
+    "FOUNDATION-03包",
+    "站点分析固定基线morrishk-sitefd25ab5811f9111c24cfd9f7309bcb171f68dbf9"
+   ],
+   "sub_pieces_found_in": [
+    "morrishk-site@fd25ab5811:docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md",
+    "review@c672dbe002:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_03_PREP/NEXT_PHASE_READINESS_SUMMARY.md"
+   ]
+  },
+  {
+   "origin_file": "agent_M.json",
+   "origin_kind": "agent",
+   "wo": "WO-MORRISHK-SITE-FOUNDATION-01",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "Owner 明确确认：“Owner 正式接受工单，并签发实施授权。两项决定均以 R2 固定提交为依据，不再处于待决状态。”状态块：“WORK_ORDER_ACCEPTANCE: OWNER_ACCEPTED\\nIMPLEMENTATION_AUTHORIZATION: AUTHORIZED\\nAUTHORIZATION_SCOPE: LOCAL_SYNTHETIC_MOCK_IMPLEMENTATION\\nAPPLICATION_BASELINE: ca9a5615fe24c5882eae6e8286b0073e8afe4524\\nIMPLEMENTATION_BRANCH: feat/20261225-morrishk-site-foundation-01\\nDSBIT_LIVE_INTEGRATION: NOT_AUTHORIZED\\nREAL_CREDENTIALS: NOT_AUTHORIZED\\nREAL_DATABASE_ACCESS: NOT_AUTHORIZED\\nPRODUCTION_DEPLOYMENT: NOT_AUTHORIZED\\nMAIN_BRANCH_MERGE: NOT_AUTHORIZED”",
+   "source": "app repo @ fd25ab5 docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md §3（执行方登记的 2026-12-25 Owner 会话决定，含 Owner 原话引用）",
+   "target_commit": "389d16b87c6b7f5440e76ec190ace58f8c2956dc",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "Owner明确确认：\"Owner正式接受工单，并签发实施授权。两项决定均以R2固定提交为依据，不再处于待决状态。\"状态块：\"WORK_ORDER_ACCEPTANCE:OWNER_ACCEPTED\\nIMPLEMENTATION_AUTHORIZATION:AUTHORIZED\\nAUTHORIZATION_SCOPE:LOCAL_SYNTHETIC_MOCK_IMPLEMENTATION\\nAPPLICATION_BASELINE:ca9a5615fe24c5882eae6e8286b0073e8afe4524\\nIMPLEMENTATION_BRANCH:feat/20261225-morrishk-site-foundation-01\\nDSBIT_LIVE_INTEGRATION:NOT_AUTHORIZED\\nREAL_CREDENTIALS:NOT_AUTHORIZED\\nREAL_DATABASE_ACCESS:NOT_AUTHORIZED\\nPRODUCTION_DEPLOYMENT:NOT_AUTHORIZED\\nMAIN_BRANCH_MERGE:NOT_AUTHORIZED\""
+   ],
+   "candidates_tried": [
+    "morrishk-site@fd25ab5811:docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md"
+   ],
+   "n_candidates": 1,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 6,
+   "sub_pieces_hit": 5,
+   "sub_pieces_missing": [
+    "WORK_ORDER_ACCEPTANCE:OWNER_ACCEPTED\\nIMPLEMENTATION_AUTHORIZATION:AUTHORIZED\\nAUTHORIZATION_SCOPE:LOCAL_SYNTHETIC_MOCK_IMPLEMENTATION\\nAPPLICATION_BASELINE:ca9a5615fe24c5882eae6e8286b0073e8afe4524\\nIMPLEMENTATION_BRANCH:feat/20261225-morrishk-site-foundation-01\\nDSBIT_LIVE_INTEGRATION:NOT_AUTHORIZED\\nREAL_CREDENTIALS:NOT_AUTHORIZED\\nREAL_DATABASE_ACCESS:NOT_AUTHORIZED\\nPRODUCTION_DEPLOYMENT:NOT_AUTHORIZED\\nMAIN_BRANCH_MERGE:NOT_AUTHORIZED"
+   ],
+   "sub_pieces_found_in": [
+    "morrishk-site@fd25ab5811:docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md"
+   ]
+  },
+  {
+   "origin_file": "agent_M.json",
+   "origin_kind": "agent",
+   "wo": "WO-MORRISHK-SITE-FOUNDATION-03",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "“Owner 批准记录 | Owner 本人于 2026-12-25 会话内明确签发（回复“我本人签发”），批准范围：方案 A，在审核资料仓库建立独立分支与独立目录，只做本地分析和 9 份文档、本地提交、暂不 push”",
+   "source": "reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_03_PREP/NEXT_PHASE_READINESS_SUMMARY.md @ c672dbe（执行方登记的 Owner 会话原文）",
+   "target_commit": "c672dbe",
+   "located_in": null,
+   "fragments_total": 1,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "\"Owner批准记录|Owner本人于2026-12-25会话内明确签发（回复\"我本人签发\"），批准范围：方案A，在审核资料仓库建立独立分支与独立目录，只做本地分析和9份文档、本地提交、暂不push\""
+   ],
+   "candidates_tried": [
+    "review@c672dbe002:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_03_PREP/NEXT_PHASE_READINESS_SUMMARY.md"
+   ],
+   "n_candidates": 1,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 6,
+   "sub_pieces_hit": 6,
+   "sub_pieces_missing": [],
+   "sub_pieces_found_in": [
+    "review@c672dbe002:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_03_PREP/NEXT_PHASE_READINESS_SUMMARY.md"
+   ]
+  },
+  {
+   "origin_file": "agent_M.json",
+   "origin_kind": "agent",
+   "wo": "WO-MORRISHK-SITE-FOUNDATION-04",
+   "role": "owner",
+   "decision": "PENDING",
+   "quote": "“`OD-WPA-04` … `OWNER_SIGNED`（2026-12-25，方案 B：首版整体下线分类维度；另由 Owner 同会话明确指令“其余 OD-WPA-04 建议项仍按上一轮方案：MPN exact only、Brand 单选、下线 Package/Stock/Price、上游默认排序、不要求 facets、对外 limit 最大 50、不透明 cursor 安全透传。”…）；其余 **11 行**仍全部为 `PROPOSED_PENDING_OWNER_SIGNATURE`”；“21 项外部确认函…全部 `PREPARED_NOT_SENT`”",
+   "source": "reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/WPA_DECISION_AND_BLOCKER_REGISTER.md @ 2c59ddb",
+   "target_commit": "163037972d55fe9b303b68adb852dada6e7dd4d6（签署记录提交）/ 2c59ddb（七项指令引用）",
+   "status": "PARTIAL_HIT",
+   "located_in": "review@2c59ddb25d:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/WPA_DECISION_AND_BLOCKER_REGISTER.md",
+   "fragments_total": 4,
+   "fragments_hit": 1,
+   "missing_fragments": [
+    "\"OD-WPA-04",
+    "）；其余11行仍全部为PROPOSED_PENDING_OWNER_SIGNATURE\"；\"21项外部确认函",
+    "全部PREPARED_NOT_SENT\""
+   ],
+   "n_candidates": 2
+  },
+  {
+   "origin_file": "agent_M.json",
+   "origin_kind": "agent",
+   "wo": "WO-MORRISHK-SITE-PLANNING-01",
+   "role": "reviewer",
+   "decision": "PASS_WITH_DISCLOSURE",
+   "quote": "“| v0.1 | `0435cd34…` | 早期 `PASS_WITH_DISCLOSURE` 及旧 Owner 接受被后续 `CHANGES_REQUIRED`（F-01～F-05）取代，仅作历史 |\\n| R1 | `bf0cf950…` | `CHANGES_REQUIRED`：F-01～F-04 `CLOSED`，F-05 `PARTIALLY_CLOSED`（4900ms 算术笔误与尝试次数表述歧义） |\\n| R2 | `389d16b87…` | **`PASS_WITH_DISCLOSURE`**：F-01～F-05 全部 **`CLOSED`** |”",
+   "source": "app repo @ fd25ab5 docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md §2 复核历史表与 R2 状态块（执行方保存的审计记录；Reviewer 报告原件 NOT_FOUND_IN_SEARCHED_SCOPE）",
+   "target_commit": "0435cd3 → bf0cf95 → 389d16b",
+   "located_in": null,
+   "fragments_total": 4,
+   "fragments_hit": 0,
+   "missing_fragments": [
+    "\"|v0.1|0435cd34",
+    "|早期PASS_WITH_DISCLOSURE及旧Owner接受被后续CHANGES_REQUIRED（F-01～F-05）取代，仅作历史|\\n|R1|bf0cf950",
+    "|CHANGES_REQUIRED：F-01～F-04CLOSED，F-05PARTIALLY_CLOSED（4900ms算术笔误与尝试次数表述歧义）|\\n|R2|389d16b87",
+    "|PASS_WITH_DISCLOSURE：F-01～F-05全部CLOSED|\""
+   ],
+   "candidates_tried": [
+    "morrishk-site@fd25ab5811:docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md"
+   ],
+   "n_candidates": 1,
+   "status": "CONTENT_PRESENT_NOT_VERBATIM",
+   "sub_pieces_total": 9,
+   "sub_pieces_hit": 9,
+   "sub_pieces_missing": [],
+   "sub_pieces_found_in": [
+    "morrishk-site@fd25ab5811:docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md"
+   ]
+  },
+  {
+   "origin_file": "agent_M.json",
+   "origin_kind": "agent",
+   "wo": "WO-MORRISHK-SITE-PLANNING-01",
+   "role": "owner",
+   "decision": "OWNER_ACCEPTED",
+   "quote": "Owner 明确确认：“Owner 正式接受工单，并签发实施授权。两项决定均以 R2 固定提交为依据，不再处于待决状态。”- 工单接受：`OWNER_ACCEPTED`，工单 `WO-MORRISHK-SITE-FOUNDATION-01`，固定依据 `389d16b87c6b7f5440e76ec190ace58f8c2956dc`。",
+   "source": "app repo @ fd25ab5 docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md §3（执行方登记的 2026-12-25 Owner 会话决定）",
+   "target_commit": "389d16b87c6b7f5440e76ec190ace58f8c2956dc",
+   "status": "VERBATIM_HIT",
+   "located_in": "morrishk-site@fd25ab5811:docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md",
+   "fragments_total": 1,
+   "fragments_hit": 1,
+   "missing_fragments": [],
+   "n_candidates": 1
+  }
+ ]
+}
