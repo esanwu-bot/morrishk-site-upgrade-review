@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>贤戈项目管理系统 · xgPmSys</title>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <div id="login-view" class="login-wrap">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-mark">贤</div>
+        <div>
+          <h1>贤戈项目管理系统</h1>
+          <p>xgPmSys · 项目 → 模块 → 功能点 → 工单</p>
+        </div>
+      </div>
+      <form id="login-form" class="form-stack">
+        <label class="field">
+          <span>用户名</span>
+          <input id="login-username" name="username" autocomplete="username" placeholder="请输入用户名" required />
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required />
+        </label>
+        <div id="login-error" class="form-error hidden"></div>
+        <button type="submit" class="btn primary block" id="login-submit">登录系统</button>
+      </form>
+      <div class="login-hint">
+        <p>本地初始账号（默认密码 <code>XgPm@2026</code>）：</p>
+        <div class="quick-accounts">
+          <button type="button" class="chip-btn" data-account="admin">admin 管理员</button>
+          <button type="button" class="chip-btn" data-account="manager">manager 项目经理</button>
+          <button type="button" class="chip-btn" data-account="developer">developer 开发</button>
+          <button type="button" class="chip-btn" data-account="viewer">viewer 只读</button>
+        </div>
+      </div>
+    </div>
+    <div class="login-side">
+      <div class="side-eyebrow">LIGHTWEIGHT PM PLATFORM</div>
+      <h2>把每个项目功能登记清楚，<br />把每项开发交付可追溯。</h2>
+      <ul class="side-points">
+        <li><strong>项目 / 模块</strong><span>统一管理 Morrishk、Ds Bit 及后续项目</span></li>
+        <li><strong>功能点</strong><span>每个模块 N 个功能点，保留来源编号与验收要点</span></li>
+        <li><strong>工单</strong><span>开发、修复、测试、部署过程与日志、附件、交付 SHA</span></li>
+        <li><strong>Owner 验收</strong><span>开发状态与 Owner 验收状态分离记录</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="app-shell" class="shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark small">贤</div>
+        <div>
+          <div class="brand-name">贤戈项目管理系统</div>
+          <div class="brand-sub">xgPmSys</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a class="nav-link" data-route="dashboard" href="#/dashboard"><span class="nav-ico">◈</span>项目概览</a>
+        <a class="nav-link" data-route="projects" href="#/projects"><span class="nav-ico">▤</span>项目与模块</a>
+        <a class="nav-link" data-route="functions" href="#/functions"><span class="nav-ico">◇</span>功能点</a>
+        <a class="nav-link" data-route="work-orders" href="#/work-orders"><span class="nav-ico">▣</span>开发工单</a>
+        <a class="nav-link" data-route="users" href="#/users"><span class="nav-ico">◎</span>用户与角色</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="sidebar-note">MySQL 5.7 · InnoDB · utf8mb4</div>
+        <div class="sidebar-note">阶段状态与 Owner 验收分离</div>
+      </div>
+    </aside>
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <h2 id="topbar-title">项目概览</h2>
+          <div id="topbar-subtitle" class="topbar-subtitle"></div>
+        </div>
+        <div class="topbar-user">
+          <div class="user-avatar" id="user-avatar">U</div>
+          <div class="user-meta">
+            <div id="user-name" class="user-name"></div>
+            <div id="user-roles" class="user-roles"></div>
+          </div>
+          <button id="logout-btn" class="btn ghost small">退出</button>
+        </div>
+      </header>
+      <div id="page" class="page"></div>
+    </main>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

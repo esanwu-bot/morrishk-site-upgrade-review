@@ -1,0 +1,293 @@
+{
+  "started_at": "2026-12-29T20:50:14+08:00",
+  "api_base_url": "http://127.0.0.1:8011",
+  "steps": [
+    {
+      "name": "list_tools",
+      "detail": [
+        "project_list",
+        "module_list",
+        "feature_list",
+        "feature_get",
+        "workorder_list",
+        "workorder_get",
+        "sync_preview",
+        "sync_import"
+      ]
+    },
+    {
+      "name": "sync_preview",
+      "detail": {
+        "total": 1,
+        "insert": 1,
+        "update": 0,
+        "skip": 0,
+        "conflict": 0
+      }
+    },
+    {
+      "name": "sync_import_first",
+      "detail": {
+        "batch_no": "SYNC-20261229-0001",
+        "summary": {
+          "total": 1,
+          "insert": 1,
+          "update": 0,
+          "skip": 0,
+          "conflict": 0
+        },
+        "function_point_id": 129
+      }
+    },
+    {
+      "name": "sync_import_update",
+      "detail": {
+        "batch_no": "SYNC-20261229-0002",
+        "summary": {
+          "total": 1,
+          "insert": 0,
+          "update": 1,
+          "skip": 0,
+          "conflict": 0
+        }
+      }
+    },
+    {
+      "name": "consistency",
+      "detail": "project_list / feature_get / workorder_get 与 REST API 完全一致"
+    }
+  ],
+  "assertions": [
+    {
+      "name": "MCP 启动并列出 8 个工具",
+      "passed": true,
+      "detail": [
+        "project_list",
+        "module_list",
+        "feature_list",
+        "feature_get",
+        "workorder_list",
+        "workorder_get",
+        "sync_preview",
+        "sync_import"
+      ]
+    },
+    {
+      "name": "project_list 返回项目",
+      "passed": true,
+      "detail": 1
+    },
+    {
+      "name": "module_list 返回 3 个模块",
+      "passed": true,
+      "detail": 3
+    },
+    {
+      "name": "module_list 不传 project_id 汇总所有模块",
+      "passed": true,
+      "detail": 3
+    },
+    {
+      "name": "feature_list 种子功能点总数 128",
+      "passed": true,
+      "detail": {
+        "total": 128,
+        "len": 5
+      }
+    },
+    {
+      "name": "feature_get 按编号查询 M-303",
+      "passed": true,
+      "detail": 22
+    },
+    {
+      "name": "feature_get 按 ID 查询一致",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "sync_preview 预览新增 MCP-IT-001",
+      "passed": true,
+      "detail": {
+        "total": 1,
+        "insert": 1,
+        "update": 0,
+        "skip": 0,
+        "conflict": 0
+      }
+    },
+    {
+      "name": "sync_preview 不写入",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "sync_import 首次写入新增",
+      "passed": true,
+      "detail": {
+        "total": 1,
+        "insert": 1,
+        "update": 0,
+        "skip": 0,
+        "conflict": 0
+      }
+    },
+    {
+      "name": "sync_import 返回功能点 ID",
+      "passed": true,
+      "detail": 129
+    },
+    {
+      "name": "重复 sync_import 回放原批次",
+      "passed": true,
+      "detail": "SYNC-20261229-0001"
+    },
+    {
+      "name": "新增功能点落库且状态正确",
+      "passed": true,
+      "detail": "待测试"
+    },
+    {
+      "name": "重复导入不产生重复功能点",
+      "passed": true,
+      "detail": 1
+    },
+    {
+      "name": "sync_preview 预览更新",
+      "passed": true,
+      "detail": {
+        "total": 1,
+        "insert": 0,
+        "update": 1,
+        "skip": 0,
+        "conflict": 0
+      }
+    },
+    {
+      "name": "sync_import 更新成功且为新批次",
+      "passed": true,
+      "detail": {
+        "total": 1,
+        "insert": 0,
+        "update": 1,
+        "skip": 0,
+        "conflict": 0
+      }
+    },
+    {
+      "name": "更新后功能点状态同步",
+      "passed": true,
+      "detail": "已实现"
+    },
+    {
+      "name": "REST 创建隔离测试工单",
+      "passed": true,
+      "detail": "{\"id\":1,\"work_order_no\":\"WO-20261229-0001\",\"project_id\":1,\"project_name\":\"Morrishk + Ds Bit 产品数据系统\",\"module_id\":1,\"module_name\":\"Morrishk 独立站\",\"title\":\"MCP 联调隔离测试工单\",\"type\":\"测试\",\"priority\":\"P2\",\"executor_agent\":null,\"owner_id\":null,\"owner_name\":null,\"status\":\"待验收\",\"owner_acceptance_status\":\"PENDING\""
+    },
+    {
+      "name": "workorder_list 关联功能点查询正确",
+      "passed": true,
+      "detail": 1
+    },
+    {
+      "name": "workorder_get 按 ID 查询正确",
+      "passed": true,
+      "detail": "WO-20261229-0001"
+    },
+    {
+      "name": "workorder_get 按编号查询正确",
+      "passed": true,
+      "detail": 1
+    },
+    {
+      "name": "MCP project_list 与 REST /api/projects 一致",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "MCP feature_get 与 REST /api/function-points/{id} 一致",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "MCP workorder_get 与 REST /api/work-orders/{id} 一致",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "未授权 sync_import 被拒绝",
+      "passed": true,
+      "detail": "Error executing tool sync_import: MCP 写入工具未授权：XGPMS_MCP_ENABLE_WRITE 未启用"
+    },
+    {
+      "name": "未授权写入后数据未变化",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "审计日志记录工具调用",
+      "passed": true,
+      "detail": [
+        "feature_get",
+        "feature_list",
+        "module_list",
+        "project_list",
+        "sync_import",
+        "sync_preview",
+        "workorder_get",
+        "workorder_list"
+      ]
+    },
+    {
+      "name": "审计日志 URL 查询串已脱敏",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "审计日志不包含服务账号密码",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "未授权写入审计状态 denied",
+      "passed": true,
+      "detail": [
+        "denied"
+      ]
+    }
+  ],
+  "tools": [
+    "project_list",
+    "module_list",
+    "feature_list",
+    "feature_get",
+    "workorder_list",
+    "workorder_get",
+    "sync_preview",
+    "sync_import"
+  ],
+  "audit": {
+    "calls": 20,
+    "statuses": {
+      "ok": 20
+    },
+    "unauthorized_status": [
+      "denied"
+    ],
+    "redaction_checked": true
+  },
+  "server_info": {
+    "name": "xgPmSys",
+    "version": "1.30.0",
+    "protocolVersion": "2025-11-25"
+  },
+  "project_id": 1,
+  "work_order": {
+    "id": 1,
+    "work_order_no": "WO-20261229-0001",
+    "owner_acceptance_status": "PENDING"
+  },
+  "unauthorized_write_error": "Error executing tool sync_import: MCP 写入工具未授权：XGPMS_MCP_ENABLE_WRITE 未启用",
+  "finished_at": "2026-12-29T20:50:22+08:00",
+  "ok": true
+}

@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "xgpmsys": {
+      "command": "E:\\workspace\\xgPmSys\\.venv\\Scripts\\python.exe",
+      "args": [
+        "E:\\workspace\\xgPmSys\\mcp_server\\server.py"
+      ],
+      "env": {
+        "XGPMS_API_BASE_URL": "http://127.0.0.1:8000",
+        "XGPMS_MCP_READ_USERNAME": "mcp_reader",
+        "XGPMS_MCP_READ_PASSWORD": "REPLACE_WITH_XGPMS_MCP_READ_PASSWORD",
+        "XGPMS_MCP_WRITE_USERNAME": "mcp_writer",
+        "XGPMS_MCP_WRITE_PASSWORD": "REPLACE_WITH_XGPMS_MCP_WRITE_PASSWORD",
+        "XGPMS_MCP_ENABLE_WRITE": "0",
+        "XGPMS_MCP_CLIENT_ID": "zcode-local-agent",
+        "XGPMS_MCP_AUDIT_LOG": "E:\\workspace\\xgPmSys\\logs\\mcp_zcode_audit.jsonl"
+      }
+    }
+  }
+}

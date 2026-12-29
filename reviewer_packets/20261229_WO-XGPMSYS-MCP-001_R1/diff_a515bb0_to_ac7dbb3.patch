@@ -1,0 +1,1123 @@
+diff --git a/app/config.py b/app/config.py
+index 67fe9a6..213846a 100644
+--- a/app/config.py
++++ b/app/config.py
+@@ -18,8 +18,8 @@ class Settings:
+     upload_dir: Path = Path(os.getenv("XGPMS_UPLOAD_DIR", str(BASE_DIR / "uploads")))
+     max_upload_bytes: int = int(os.getenv("XGPMS_MAX_UPLOAD_BYTES", str(20 * 1024 * 1024)))
+     default_password: str = os.getenv("XGPMS_DEFAULT_PASSWORD", "XgPm@2026")
+-    mcp_reader_password: str = os.getenv("XGPMS_MCP_READER_PASSWORD", "change-me-mcp-reader-password")
+-    mcp_writer_password: str = os.getenv("XGPMS_MCP_WRITER_PASSWORD", "change-me-mcp-writer-password")
++    mcp_reader_password: str = os.getenv("XGPMS_MCP_READER_PASSWORD", "")
++    mcp_writer_password: str = os.getenv("XGPMS_MCP_WRITER_PASSWORD", "")
+     cookie_name: str = "xgpmsys_token"
+ 
+ 
+diff --git a/app/mcp_sync.py b/app/mcp_sync.py
+index 945c90e..0a4fc88 100644
+--- a/app/mcp_sync.py
++++ b/app/mcp_sync.py
+@@ -26,6 +26,7 @@ from .models import (
+     Project,
+     ProjectModule,
+     SysUser,
++    SystemConfig,
+ )
+ from .schemas import McpSyncItem as McpSyncItemSchema
+ from .schemas import McpSyncRequest
+@@ -108,6 +109,17 @@ def _normalized_item(item: McpSyncItemSchema) -> dict[str, Any]:
+     return data
+ 
+ 
++def ensure_mcp_sync_enabled(db: Session) -> None:
++    """后端独立写入门禁：读取 system_config.mcp_sync_enabled，缺失/非法值按关闭处理。"""
++    row = db.query(SystemConfig).filter(SystemConfig.config_key == "mcp_sync_enabled").first()
++    value = (row.config_value or "").strip().lower() if row else ""
++    if value not in ("1", "true", "yes", "on"):
++        raise HTTPException(
++            status_code=403,
++            detail="MCP 同步写入未启用：system_config.mcp_sync_enabled 未开启",
++        )
++
++
+ def compute_idempotency_key(payload: McpSyncRequest) -> tuple[str, str]:
+     """返回 (idempotency_key, canonical_json)。顺序无关地规范化 items。"""
+     source = payload.source.strip()
+diff --git a/app/routers/mcp.py b/app/routers/mcp.py
+index 74aed5f..a77f682 100644
+--- a/app/routers/mcp.py
++++ b/app/routers/mcp.py
+@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
+ 
+ from ..database import get_db
+ from ..deps import require_roles
+-from ..mcp_sync import import_sync, plan_sync, public_plan
++from ..mcp_sync import ensure_mcp_sync_enabled, import_sync, plan_sync, public_plan
+ from ..models import SysUser
+ from ..schemas import McpSyncRequest
+ 
+@@ -31,6 +31,7 @@ def import_sync_endpoint(
+     user: SysUser = Depends(require_mcp_import),
+     db: Session = Depends(get_db),
+ ):
+-    """幂等导入同步数据；仅 admin / mcp_writer 可调用，冲突时完整回滚。"""
++    """幂等导入同步数据；仅 admin / mcp_writer 可调用，且后端 mcp_sync_enabled 必须开启；冲突时完整回滚。"""
++    ensure_mcp_sync_enabled(db)
+     client_id = (request.headers.get("X-MCP-Client-Id") or "").strip()[:128] or None
+     return import_sync(db, payload, user=user, client_id=client_id)
+\ No newline at end of file
+diff --git a/docs/mcp/01-current-state-assessment.md b/docs/mcp/01-current-state-assessment.md
+index e5e3ab5..e84601a 100644
+--- a/docs/mcp/01-current-state-assessment.md
++++ b/docs/mcp/01-current-state-assessment.md
+@@ -53,7 +53,7 @@ FastAPI OpenAPI 共 26 个路径（24 个业务 API 路径 + `/` + `/favicon.ico
+ | `mcp_reader` | `mcp_reader` | 只读查询 + 同步预览 |
+ | `mcp_writer` | `mcp_writer` | 只读查询 + 同步预览 + 同步导入（仅 `admin` 与 `mcp_writer` 可调用导入） |
+ 
+-说明：账号密码来自 `.env` 环境变量，不在文档中记录明文；`viewer` 仍不能预览/导入，`manager` 可预览但不能导入，`mcp_reader` 不能导入。
++说明：账号密码必须来自 `.env` 环境变量（空值、模板占位符或读写同密码会导致 `init_db.py` 失败退出），不在文档中记录明文；`viewer` 仍不能预览/导入，`manager` 可预览但不能导入，`mcp_reader` 不能导入。后端另有 `system_config.mcp_sync_enabled` 写入门禁，新建库默认关闭，需显式开启后 `mcp_writer/admin` 才能导入。
+ 
+ ## 1.4 数据模型与约束
+ 
+@@ -101,3 +101,4 @@ FastAPI OpenAPI 共 26 个路径（24 个业务 API 路径 + `/` + `/favicon.ico
+ - 项目 1（`MORRISHK_DSBIT`）、模块 3、功能点 128（34 / 46 / 48）、工单 38；
+ - 角色 4、用户 4；
+ - **本轮实施后主库**：表 14、角色 6、用户 6；项目 1、模块 3、功能点 128、工单 38 保持不变；`mcp_sync_batch=0`、`mcp_sync_item=0`（未在主库执行写入联调）。
++- **主库变更授权记录说明（R1 更正）**：主库新增的 2 表、2 角色、2 服务账号与 `mcp_sync_enabled` 配置属于此前实施对主库的结构/账号变更；在现有 `WO-XGPMSYS-MCP-001` 授权文字中没有单独明确列出的主库 schema/服务账号变更批准记录。该事项保留 Owner 授权范围判断，不写成已获批准，也不由实施方或 Reviewer 补签；本轮修订不修改主库 schema、账号或历史业务数据。
+diff --git a/docs/mcp/02-architecture.md b/docs/mcp/02-architecture.md
+index f6d26fc..b2bfbcd 100644
+--- a/docs/mcp/02-architecture.md
++++ b/docs/mcp/02-architecture.md
+@@ -39,7 +39,7 @@
+ | API 客户端 | `mcp_server/api_client.py` | 读/写两个独立 `httpx.Client` 与会话；登录后清空 Cookie 并只用 Bearer；写操作前预检开关/账号/读写分离；401 自动重新登录一次；403 转为 `PermissionDenied` |
+ | 审计 | `mcp_server/audit.py` | 本地 JSONL，记录 `ts/request_id/client_id/tool/mode/status/duration_ms/params/error`；敏感键脱敏、URL 查询串遮蔽、错误文本中密码/token 等脱敏、长字符串截断 |
+ | 同步服务 | `app/mcp_sync.py` | 只读规划 `plan_sync`、幂等键计算、冲突检测、事务导入 `import_sync`、批次回放、证据保存、项目进度重算 |
+-| 同步路由 | `app/routers/mcp.py` | `POST /api/mcp/sync/preview`、`POST /api/mcp/sync/import`；分别绑定角色依赖 |
++| 同步路由 | `app/routers/mcp.py` | `POST /api/mcp/sync/preview`、`POST /api/mcp/sync/import`；分别绑定角色依赖；导入路由额外执行后端 `system_config.mcp_sync_enabled` 门禁 |
+ | 数据模型 | `app/models.py`、`app/schemas.py` | `McpSyncBatch`、`McpSyncItem` ORM；`McpSyncRequest` / `McpSyncItem` / `McpSyncEvidence` Pydantic 模型，`extra="forbid"` |
+ 
+ ## 2.3 认证与权限设计
+@@ -57,9 +57,9 @@
+ | --- | --- | --- |
+ | 只读查询（项目/模块/功能点/工单） | 任意已登录账号 | 使用 `mcp_reader` 凭据 |
+ | `sync_preview` | `mcp_reader`、`mcp_writer`、`manager`、`admin` | 使用只读凭据调用 |
+-| `sync_import` | `mcp_writer`、`admin` | `XGPMS_MCP_ENABLE_WRITE=1`；写入用户名与只读用户名不同；写入凭据非空；登录后角色包含 `mcp_writer` 或 `admin` |
++| `sync_import` | `mcp_writer`、`admin` | 双重保护：MCP 侧 `XGPMS_MCP_ENABLE_WRITE=1`、读写账号分离、写凭据非空且含 `mcp_writer`/`admin`；REST 后端独立检查 `system_config.mcp_sync_enabled` 为开启，否则 403 |
+ 
+-写入预检在发起 HTTP 请求前完成；不满足时记录 `status=denied` 并直接抛错，不调用 REST API。
++写入预检在发起 HTTP 请求前由 MCP 完成；即使调用方绕过 MCP Server 直接携带有效 `mcp_writer`/`admin` 凭据请求 REST，后端仍会检查 `mcp_sync_enabled`（缺失或非 `1/true/yes/on` 均 fail-closed，返回 403）。MCP 预检失败记录 `status=denied` 并直接抛错，不调用 REST API。
+ 
+ ### 2.3.3 网络边界
+ 
+@@ -106,12 +106,14 @@
+ 
+ ### 2.4.3 导入：`POST /api/mcp/sync/import`
+ 
+-1. 计算幂等键：`SHA-256(source + "\n" + agent + "\n" + canonical_json(items))`，其中 `items` 按规范化 JSON 排序，`source` 去空格；`source` 为空返回 400；
+-2. 查 `mcp_sync_batch.idempotency_key`：存在则直接返回原批次 `replayed=true`，不新增批次/证据，不再次写业务表；
+-3. 重新规划 `plan_sync`；若 `conflict > 0`，返回 HTTP 409，`detail` 包含 `message`、`summary`、`conflicts`，不写任何数据；
+-4. 创建批次 → 逐条插入/更新 `function_point`（跳过则不改）→ 写 `mcp_sync_item`（含前后快照与证据字段）→ 重算受影响项目进度 → 单事务 `commit()`；
+-5. 任一条目异常或 HTTPException：`rollback()` 整批回滚；
+-6. 返回：`preview=false`、`batch_no`、`idempotency_key`、`source`、`agent`、`client_id`、`operator_name`、`replayed`、`summary`、`items`、`created_at`。
++1. 后端先检查 `system_config.mcp_sync_enabled`；未开启或配置缺失返回 403，不进入后续写入流程；
++2. 计算幂等键：`SHA-256(source + "\n" + agent + "\n" + canonical_json(items))`，其中 `items` 按规范化 JSON 排序，`source` 去空格；`source` 为空返回 400；
++3. 查 `mcp_sync_batch.idempotency_key`：存在则直接返回原批次 `replayed=true`，不新增批次/证据，不再次写业务表；
++4. 重新规划 `plan_sync`；若 `conflict > 0`，返回 HTTP 409，`detail` 包含 `message`、`summary`、`conflicts`，不写任何数据；
++5. 创建批次 → 逐条插入/更新 `function_point`（跳过则不改）→ 写 `mcp_sync_item`（含前后快照与证据字段）→ 重算受影响项目进度 → 单事务 `commit()`；
++6. 任一条目异常或 HTTPException：`rollback()` 整批回滚；
++7. 并发相同幂等键：唯一约束竞争失败方由全局 `IntegrityError` 处理器返回 HTTP 409（不返回 500），整批回滚，不产生重复批次；失败方不会回放成功方批次，调用方可重试读取原批次；
++8. 返回：`preview=false`、`batch_no`、`idempotency_key`、`source`、`agent`、`client_id`、`operator_name`、`replayed`、`summary`、`items`、`created_at`。
+ 
+ 内容无变化但来源/证据不同：`action=skip`，仍按新请求幂等键创建批次并保留来源与证据，不改动业务字段。
+ 
+@@ -152,7 +154,9 @@
+ | 请求模型非法（含携带 Owner 字段） | 422 | 工具抛校验错误，审计 `error` |
+ | `source` 空白 | 400 | 工具报错，审计 `error` |
+ | 同步冲突 / 设置 `已验收` | 409 | 工具报错，整批未写入，审计 `error` |
+-| 写入开关关闭/读写未分离 | 未发起 HTTP | 抛 `PermissionDenied`，审计 `denied` |
++| 并发相同幂等键竞争失败 | 409（全局 `IntegrityError` 处理） | 工具报错，不重复写入；不会返回 500，也不回放原批次 |
++| 后端 `mcp_sync_enabled` 未开启/缺失 | 403 | 工具报错，整批未写入；即使持有有效 `mcp_writer` 凭据直连 REST 也被拒绝 |
++| MCP 写入开关关闭/读写未分离 | 未发起 HTTP | 抛 `PermissionDenied`，审计 `denied` |
+ | 非回环 API 地址 | 启动失败 | 进程启动即报错，不提供服务 |
+ 
+ ## 2.7 与现有系统的关系
+@@ -160,7 +164,8 @@
+ - 未改动 Morrishk、Ds Bit 的任何源码或数据库；
+ - 未改动 xgPmSys 既有业务路由的鉴权实现 `app/deps.py`；
+ - 仅新增 MCP 同步路由、模型、服务、角色/账号、两张审计表、独立 `mcp_server/` 包与测试；
+-- `scripts/init_db.py` 幂等扩展，可安全在已有主库执行（只新增 MCP 表/角色/账号/配置，不动历史业务数据）。
++- `scripts/init_db.py` 幂等扩展，可安全在已有主库执行（只新增 MCP 表/角色/账号/配置，不动历史业务数据）；新建数据库时 `mcp_sync_enabled` 默认写入 `false`，需显式开启；
++- **主库授权记录说明（R1 更正）**：此前交付在主库 `xgpmsys` 新增 2 表、2 角色、2 服务账号和 `mcp_sync_enabled` 配置；在 `WO-XGPMSYS-MCP-001` 已见授权文字中**没有单独明确列出的主库 schema/服务账号变更批准记录**。该事项保留为 Owner 授权范围判断，不视为已获单独批准，也不由实施方或 Reviewer 补签；本轮不新增或修改主库数据。
+ 
+ ## 2.8 已知限制与后续建议
+ 
+@@ -169,3 +174,4 @@
+ 3. 每个 MCP Server 进程内读/写 Token 各自缓存，401 时自动重登一次；无外部会话存储。
+ 4. 审计日志为本地文件，不提供集中日志采集与轮转；生产化需另行设计（本工单禁止生产部署）。
+ 5. 幂等键只由 `source + agent + canonical(items)` 决定：相同内容与来源返回原批次，即使服务器状态已变化也不重新应用；调用方需变更 `source`/`agent` 或内容才能生成新批次（符合“重复导入不产生重复数据”的要求）。
++6. **并发写入限制（F-04，保留披露）**：更新规划与提交之间没有 revision/乐观锁或 `SELECT ... FOR UPDATE` 行锁保护；当前仅支持单写入方、本地受控使用，不保证多个 Agent/多个写入方并发更新同一功能点时保留最新值。并发相同幂等键导入不会产生重复批次，但竞争失败方返回 409 且不能回放原批次；在允许多写入方并发前需另行设计并测试并发更新保护。
+diff --git a/docs/mcp/03-tools.md b/docs/mcp/03-tools.md
+index a12484d..7a86130 100644
+--- a/docs/mcp/03-tools.md
++++ b/docs/mcp/03-tools.md
+@@ -13,7 +13,7 @@ MCP Server 名称：`xgPmSys`；传输：`stdio`；协议版本：`2025-11-25`
+ | `workorder_list` | 只读 | `GET /api/work-orders` | `mcp_reader` |
+ | `workorder_get` | 只读 | `GET /api/work-orders/{id}` 或列表精确匹配工单号 | `mcp_reader` |
+ | `sync_preview` | 只读（不写库） | `POST /api/mcp/sync/preview` | `mcp_reader`；REST 允许 `mcp_reader/mcp_writer/manager/admin` |
+-| `sync_import` | 写入 | `POST /api/mcp/sync/import` | `XGPMS_MCP_ENABLE_WRITE=1`、写入账号≠只读账号、写入账号角色含 `mcp_writer` 或 `admin`、REST 允许 `mcp_writer/admin` |
++| `sync_import` | 写入 | `POST /api/mcp/sync/import` | MCP 侧 `XGPMS_MCP_ENABLE_WRITE=1`、写入账号≠只读账号、写入账号角色含 `mcp_writer` 或 `admin`；REST 侧角色 `mcp_writer/admin` 且 `system_config.mcp_sync_enabled` 开启，否则 403 |
+ 
+ ---
+ 
+@@ -123,11 +123,14 @@ MCP Server 名称：`xgPmSys`；传输：`stdio`；协议版本：`2025-11-25`
+ 
+ - 输入：与 `sync_preview` 相同的 `McpSyncRequest`。
+ - 前置条件（MCP 侧）：`XGPMS_MCP_ENABLE_WRITE=1`；写入用户名与只读用户名不同；写入密码非空；登录后角色含 `mcp_writer`/`admin`。
++- 前置条件（REST 后端）：`system_config.mcp_sync_enabled` 为开启值（`1/true/yes/on`）；关闭、缺失或非法值返回 403 `MCP 同步写入未启用：system_config.mcp_sync_enabled 未开启`，即使持有有效 `mcp_writer`/`admin` 凭据直接调用 REST 也会被拒绝。
+ - 行为：
+   - 相同幂等键（`SHA-256(source + agent + 规范化 items)`）已存在 → 直接返回原批次，`replayed=true`，不新增/不重复写入；
++  - 并发相同幂等键：只有一个批次事务成功，竞争失败方由全局 `IntegrityError` 处理器返回 409，整批回滚，不产生重复数据；失败方不回放原批次，可重试查询/导入获得回放；
+   - 无变化但来源/证据不同 → `skip`，记录新批次来源与证据；
+   - 任一冲突 → REST 返回 409，整批不写入；
+   - 成功 → 批次 + 条目证据 + 功能点更新在同一事务提交，然后重算项目进度。
++  - 并发更新限制：当前无 revision/乐观锁或行锁，按单写入方、本地受控使用；允许多写入方前需另行设计并发更新保护。
+ - 返回：`preview=false`、`batch_no`、`idempotency_key`、`source`、`agent`、`client_id`、`operator_name`、`replayed`、`summary`、`items`、`created_at`。
+ 
+ ## 3.9 错误信息约定
+@@ -135,6 +138,7 @@ MCP Server 名称：`xgPmSys`；传输：`stdio`；协议版本：`2025-11-25`
+ - MCP 工具异常会以 `Error executing tool <tool>: <message>` 形式返回给 Agent；
+ - 常见消息：
+   - `MCP 写入工具未授权：XGPMS_MCP_ENABLE_WRITE 未启用`
++  - `MCP 同步写入未启用：system_config.mcp_sync_enabled 未开启`（REST 返回 HTTP 403）
+   - `MCP 读写凭据未分离：写入账号不能与只读账号相同`
+   - `MCP 写入账号缺少 mcp_writer 权限（当前角色：[...]）`
+   - `REST API 返回错误（HTTP 409）：{...冲突详情...}`
+diff --git a/docs/mcp/04-install-and-run.md b/docs/mcp/04-install-and-run.md
+index 9003f6c..2efa593 100644
+--- a/docs/mcp/04-install-and-run.md
++++ b/docs/mcp/04-install-and-run.md
+@@ -23,14 +23,16 @@ cd E:\workspace\xgPmSys
+ | 变量 | 用途 | 示例/说明 |
+ | --- | --- | --- |
+ | `XGPMS_DATABASE_URL` | 后端数据库（仅后端使用，MCP Server 不读取） | `mysql+pymysql://root:root@127.0.0.1:3306/xgpmsys?charset=utf8mb4` |
+-| `XGPMS_MCP_READER_PASSWORD` | `scripts/init_db.py` 创建/校准 `mcp_reader` 账号的密码 | 替换为本地强密码 |
+-| `XGPMS_MCP_WRITER_PASSWORD` | `scripts/init_db.py` 创建/校准 `mcp_writer` 账号的密码 | 替换为本地强密码，且与只读密码不同 |
++| `XGPMS_MCP_READER_PASSWORD` | `scripts/init_db.py` 创建/校准 `mcp_reader` 账号的密码 | 必须显式配置为本地强密码；空值或 `CHANGE_ME_*` 等占位符会使 `init_db.py` 失败退出 |
++| `XGPMS_MCP_WRITER_PASSWORD` | `scripts/init_db.py` 创建/校准 `mcp_writer` 账号的密码 | 必须显式配置为本地强密码，且与只读密码不同 |
++| `XGPMS_DEFAULT_PASSWORD` | `scripts/mcp_smoke_client.py` 联调时 `manager` 测试账号密码 | 必须显式配置，脚本不再内置默认密码 |
+ | `XGPMS_API_BASE_URL` | MCP Server 访问的 REST 地址 | 仅允许 `http://127.0.0.1:8000` / `localhost` / `::1` |
+ | `XGPMS_MCP_READ_USERNAME` | MCP 只读账号 | 默认 `mcp_reader` |
+ | `XGPMS_MCP_READ_PASSWORD` | MCP 只读账号密码 | **与 `XGPMS_MCP_READER_PASSWORD` 保持一致** |
+ | `XGPMS_MCP_WRITE_USERNAME` | MCP 写入账号 | 默认 `mcp_writer` |
+ | `XGPMS_MCP_WRITE_PASSWORD` | MCP 写入账号密码 | **与 `XGPMS_MCP_WRITER_PASSWORD` 保持一致**；不能与只读账号/密码相同 |
+-| `XGPMS_MCP_ENABLE_WRITE` | 写入总开关 | 默认 `0`（关闭）；仅需要 `sync_import` 时设 `1` |
++| `XGPMS_MCP_ENABLE_WRITE` | MCP 侧写入开关（第一层） | 默认 `0`（关闭）；仅需要 `sync_import` 时设 `1` |
++| （数据库配置）`system_config.mcp_sync_enabled` | REST 后端写入开关（第二层） | 新建数据库由 `init_db.py` 默认写 `false`，需显式开启为 `true`；缺失/非法值按关闭处理 |
+ | `XGPMS_MCP_CLIENT_ID` | 写入批次记录的客户端标识 | 如 `zcode-local-agent` |
+ | `XGPMS_MCP_AUDIT_LOG` | 审计日志路径（相对项目根或绝对路径） | 默认 `logs/mcp_audit.jsonl` |
+ | `XGPMS_MCP_HTTP_TIMEOUT` | 可选，HTTP 超时秒数 | 默认 `20` |
+@@ -48,8 +50,10 @@ cd E:\workspace\xgPmSys
+ 
+ - 新增表 `mcp_sync_batch`、`mcp_sync_item`（表总数 14）；
+ - 角色 `mcp_reader`、`mcp_writer`；
+-- 账号 `mcp_reader`、`mcp_writer`（密码来自 `XGPMS_MCP_*ER_PASSWORD` 环境变量）；
+-- 配置项 `mcp_sync_enabled`。
++- 账号 `mcp_reader`、`mcp_writer`（密码必须来自 `XGPMS_MCP_READER_PASSWORD` / `XGPMS_MCP_WRITER_PASSWORD`，禁止空值、模板占位符或两账号同密码，否则初始化失败）；
++- 配置项 `mcp_sync_enabled`（默认 `false`）。
++
++> 若需在目标库启用后端写入（仅限明确授权的本地/隔离联调库），显式将 `system_config.mcp_sync_enabled` 设为 `true`，例如在 MySQL 中执行 `UPDATE system_config SET config_value='true' WHERE config_key='mcp_sync_enabled';`；未开启时 REST 导入接口对有效 `mcp_writer`/`admin` 凭据同样返回 403。此前已初始化主库中的该配置保持原值，本轮未修改主库。
+ 
+ > 如果只想联调、不想在主库产生测试数据，请像本轮一样使用独立隔离库（例如 `xgpmsys_mcp_it`）并设置 `XGPMS_DATABASE_URL` 指向它，再跑 `init_db.py` 与 `import_seed.py`。
+ 
+@@ -93,15 +97,16 @@ cd E:\workspace\xgPmSys
+   --output docs\mcp\evidence\mcp_smoke_result.json
+ ```
+ 
+-脚本会以官方 `mcp` Python SDK stdio 客户端启动 `mcp_server/server.py`，读取本地 `.env` 中的 MCP 服务账号密码，完成 8 个工具发现、只读查询、预览、首次导入、重复导入幂等回放、更新、REST/MCP 一致性、关闭写入开关拒绝写入、审计脱敏共 30 项断言。
++脚本会以官方 `mcp` Python SDK stdio 客户端启动 `mcp_server/server.py`，从进程环境变量或本地 `.env` 读取 `XGPMS_MCP_READ_PASSWORD`、`XGPMS_MCP_WRITE_PASSWORD`、`XGPMS_DEFAULT_PASSWORD`（脚本内无硬编码密码，缺失时直接报错），完成 8 个工具发现、只读查询、预览、首次导入、重复导入幂等回放、更新、REST/MCP 一致性、关闭 MCP 写入开关拒绝写入、审计脱敏共 30 项断言。执行前需确保隔离库 `system_config.mcp_sync_enabled=true`，否则 `sync_import` 会被后端 403 拒绝（这是预期的后端门禁行为）。
+ 
+ > 该脚本会向目标 API 所连接的数据库写入测试功能点 `MCP-IT-001` 与测试工单 `WO-20261229-0001`；**不要对生产库或未经授权的主库执行**。
+ 
+ ## 4.7 关闭写入 / 开启写入
+ 
+-- 默认关闭：`.env` 中 `XGPMS_MCP_ENABLE_WRITE=0`。此时所有只读工具和 `sync_preview` 可用，`sync_import` 在 MCP 侧直接拒绝并审计 `denied`；
+-- 需要导入时：设置 `XGPMS_MCP_ENABLE_WRITE=1`，并确认读写账号不同、写账号密码已配置；建议只在隔离环境或明确授权的本地同步场景开启；
+-- 修改 `.env` 后需重新启动 MCP Server 进程（配置在进程启动时加载）。
++- 两层开关必须同时满足：MCP 侧 `XGPMS_MCP_ENABLE_WRITE=1`，且 REST 后端 `system_config.mcp_sync_enabled` 为开启值；
++- 默认关闭：`.env` 中 `XGPMS_MCP_ENABLE_WRITE=0`，后端的 `mcp_sync_enabled` 新建时默认 `false`。此时所有只读工具和 `sync_preview` 可用，`sync_import` 在 MCP 侧直接拒绝并审计 `denied`；即使绕过 MCP 直连 REST，后端也返回 403；
++- 需要导入时：同时开启两层开关，并确认读写账号不同、写账号密码已配置；建议只在隔离环境或明确授权的本地同步场景开启；
++- 修改 `.env` 后需重新启动 MCP Server 进程（配置在进程启动时加载）；修改 `mcp_sync_enabled` 后在下一个请求生效。
+ 
+ ## 4.8 常见问题
+ 
+@@ -111,5 +116,6 @@ cd E:\workspace\xgPmSys
+ | 调用返回 `MCP 只读服务账号未配置` / `身份认证失败` | 检查 `.env` 中 `XGPMS_MCP_READ_USERNAME/PASSWORD` 与 `init_db.py` 使用的 `XGPMS_MCP_READER_PASSWORD` 一致，且数据库已执行初始化 |
+ | 返回 `MCP 写入工具未授权` | 确认 `XGPMS_MCP_ENABLE_WRITE=1` 并重启 MCP Server |
+ | 返回 `REST API 拒绝访问（HTTP 403）` | 检查账号角色：写入需 `mcp_writer`（或 `admin`），预览需 `mcp_reader/mcp_writer/manager/admin` |
++| 返回 `MCP 同步写入未启用`（HTTP 403） | 确认目标库 `system_config.mcp_sync_enabled` 已显式设为 `true`；新建库默认关闭 |
+ | Agent 未发现 MCP Server | 检查 Agent 配置中 `command` 是否为 Python 绝对路径、`args` 是否为 `server.py` 绝对路径、cwd 是否项目根；查看 MCP Server stderr |
+ | 重启后写入仍被拒绝 | `.env` 是启动时读取；确认启动 MCP Server 的宿主环境传入的 `XGPMS_MCP_ENABLE_WRITE` 已更新 |
+\ No newline at end of file
+diff --git a/docs/mcp/06-test-report.md b/docs/mcp/06-test-report.md
+index 9bd59e5..7852973 100644
+--- a/docs/mcp/06-test-report.md
++++ b/docs/mcp/06-test-report.md
+@@ -4,6 +4,7 @@
+ - 测试日期：2026-12-29
+ - 环境：Windows（PC-20260409SKMJ）、Python 3.13 `.venv`、MySQL 5.7.26
+ - 测试数据库：`xgpmsys_test`（pytest）、隔离集成库 `xgpmsys_mcp_it`（MCP 写入联调）；主库 `xgpmsys` 未执行写入联调
++- 修订轮次：R1（回应 Reviewer `CHANGES_REQUIRED（限 sync_import 写入链路）`，修正 F-01～F-03，保留 F-04 披露）
+ 
+ ## 6.1 自动化测试
+ 
+@@ -14,22 +15,22 @@ cd E:\workspace\xgPmSys
+ .\.venv\Scripts\python.exe -m pytest -q
+ ```
+ 
+-结果（最终状态）：**`16 passed, 1 warning in 338.18s`**，输出保存于 `tests/pytest_output.txt`。
++结果（R1 最终状态）：**`20 passed, 1 warning in 260.03s`**，输出保存于 `tests/pytest_output_r1.txt`（R1 运行）。原始交付测试记录保存在 `tests/pytest_output.txt`（16 passed，338.18s）。
+ 
+ | 测试文件 | 数量 | 覆盖内容 |
+ | --- | ---: | --- |
+ | `tests/test_api.py` | 8 | 既有系统：健康检查、认证、只读权限拒绝、项目/模块/功能点 CRUD 与进度、工单生命周期、Owner 验收与开发状态分离、日志/附件 SHA-256、种子解析 |
+-| `tests/test_mcp_sync.py` | 4 | `sync/preview` 只读与预览字段；角色边界（viewer 不能预览/导入、manager 可预览不能导入、mcp_reader 不能导入、mcp_writer 可导入）；重复导入幂等回放与不重复写入；冲突 409 整批回滚、禁止 `已验收`、禁止 Extra Owner 字段、Owner 验收状态不变 |
++| `tests/test_mcp_sync.py` | 8 | `sync/preview` 只读与预览字段；角色边界（viewer 不能预览/导入、manager 可预览不能导入、mcp_reader 不能导入、mcp_writer 可导入）；重复导入幂等回放与不重复写入；冲突 409 整批回滚、禁止 `已验收`、禁止 Extra Owner 字段、Owner 验收状态不变；**F-01** 后端开关关闭时 mcp_writer/admin 直连 REST 导入均 403 且配置缺失 fail-closed；**F-02** 初始化脚本拒绝空/占位符/相同 MCP 密码；**F-03** 并发相同幂等键仅 1 批次成功、失败方 409（非 500）、无重复数据 |
+ | `tests/test_mcp_security.py` | 4 | 审计脱敏（敏感键、URL 查询串、错误文本、长字符串截断）；审计 JSONL 落盘不含明文密码；非回环 API 配置拒绝；关闭写入开关/读写账号相同/写密码为空在发起 HTTP 前即拒绝 |
+ 
+ 唯一 warning 为既有依赖提示：`StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.`，不影响测试结果。
+ 
+ ## 6.2 官方 MCP SDK 客户端端到端联调
+ 
+-- 客户端：`scripts/mcp_smoke_client.py`（官方 `mcp` Python SDK stdio 客户端，真实子进程启动 `mcp_server/server.py`，非直接函数调用）
++- 客户端：`scripts/mcp_smoke_client.py`（官方 `mcp` Python SDK stdio 客户端，真实子进程启动 `mcp_server/server.py`，非直接函数调用）；R1 已改为从环境/.env 读取凭据并复跑通过
+ - 目标隔离 API：`http://127.0.0.1:8011`（数据库 `xgpmsys_mcp_it`）
+-- 结果文件：`docs/mcp/evidence/mcp_smoke_result.json`
+-- 结果：`ok=true`，**30 项断言全部通过**；覆盖：
++- 结果文件（R1）：`docs/mcp/evidence/mcp_smoke_result_r1.json`（原始交付结果：`docs/mcp/evidence/mcp_smoke_result.json`）
++- 结果：R1 重建隔离库并启用 `mcp_sync_enabled=true` 后复跑，`ok=true`，**30 项断言全部通过**；覆盖：
+ 
+ | 测试要求 | 验证结果 |
+ | --- | --- |
+@@ -40,16 +41,17 @@ cd E:\workspace\xgPmSys
+ | 首次导入正确 | 通过；`sync_import` 新增 `MCP-IT-001`（id=129），批次号 `SYNC-20261229-0001`，状态 `待测试`，`owner_confirmed=false` |
+ | 重复导入不产生重复数据 | 通过；相同请求第二次调用 `replayed=true` 回放原批次 `SYNC-20261229-0001`，`MCP-IT-001` 数量保持 1 |
+ | 更新同步正确 | 通过；更新描述与状态为 `已实现` 后生成新批次，功能点状态同步为 `已实现` |
+-| 未授权写入被拒绝 | 通过；关闭写开关的第二个 MCP Server 调用 `sync_import` 返回 `MCP 写入工具未授权：XGPMS_MCP_ENABLE_WRITE 未启用`，审计状态 `denied`，隔离库数据未变化 |
++| 未授权写入被拒绝 | 通过；关闭 MCP 写开关的第二个 MCP Server 调用 `sync_import` 返回 `MCP 写入工具未授权：XGPMS_MCP_ENABLE_WRITE 未启用`，审计状态 `denied`，隔离库数据未变化；R1 增加 REST 后端 `mcp_sync_enabled` 独立门禁测试，关闭或缺失时有效 `mcp_writer`/`admin` 直连 REST 导入同样返回 403 |
+ | MCP 与 REST 数据一致 | 通过；`project_list` 对比 `GET /api/projects`、`feature_get` 对比 `GET /api/function-points/{id}`、`workorder_get` 对比 `GET /api/work-orders/{id}` 一致 |
+ | 故障/越权隔离 | 通过；测试通过 REST 创建隔离工单 `WO-20261229-0001` 时 Owner 验收状态保持 `PENDING`，MCP 未修改该状态 |
+ | 审计脱敏 | 通过；记录 20 条 `ok` + 1 条 `denied`；URL 查询串中的敏感标记未出现在日志；服务账号密码未出现在日志；8 个工具均有调用记录 |
+ 
+ 证据：
+ 
+-- `evidence/mcp_smoke_result.json`（30 断言，ok=true）
+-- `evidence/mcp_smoke_audit.sanitized.jsonl`（20 条 `ok` 调用审计）
+-- `evidence/mcp_smoke_unauth_audit.sanitized.jsonl`（1 条 `denied` 审计）
++- `evidence/mcp_smoke_result_r1.json`（R1 复跑，30 断言，ok=true）
++- `evidence/mcp_smoke_r1_audit.sanitized.jsonl`（R1 20 条 `ok` 调用审计）
++- `evidence/mcp_smoke_r1_unauth_audit.sanitized.jsonl`（R1 1 条 `denied` 审计）
++- 原始交付证据仍保留：`evidence/mcp_smoke_result.json`、`evidence/mcp_smoke_audit.sanitized.jsonl`、`evidence/mcp_smoke_unauth_audit.sanitized.jsonl`
+ 
+ ## 6.3 真实 Agent 连接与工具调用联调
+ 
+@@ -81,8 +83,9 @@ cd E:\workspace\xgPmSys
+ | 主库 `xgpmsys` | 14 | 1 | 3 | 128 | 38 | 6 | 6 | 0 | 0 |
+ | 隔离 `xgpmsys_mcp_it` | 14 | 1 | 3 | 129 | 1 | 6 | 6 | 2 | 2 |
+ 
+-- 主库 `xgpmsys`：仅由 `init_db.py` 幂等新增 2 张表、2 个角色、2 个服务账号、`mcp_sync_enabled` 配置；项目/模块/功能点/工单计数与初始化前一致（1 / 3 / 128 / 38）；未执行任何导入或工单写入；
+-- 隔离库 `xgpmsys_mcp_it`：初始重建后 1 项目/3 模块/128 功能点/0 工单；smoke 联调后新增 `MCP-IT-001`（129）、测试工单 `WO-20261229-0001`（Owner 验收 `PENDING`）、2 个同步批次/2 个同步条目；
++- 主库 `xgpmsys`：此前交付由 `init_db.py` 幂等新增 2 张表、2 个角色、2 个服务账号、`mcp_sync_enabled` 配置；项目/模块/功能点/工单计数与初始化前一致（1 / 3 / 128 / 38）；未执行任何导入或工单写入；**R1 不修改主库数据**，主库变更缺少单独明确授权记录的事项保留 Owner 判断（见 6.6）；
++- 新建数据库时 `init_db.py` 将 `mcp_sync_enabled` 默认写为 `false`；此前主库已有值 `true` 未在 R1 修改，R1 重建隔离库后为 smoke 联调显式设为 `true`；测试 fixture 按正常导入场景将其置为 `true`，关闭/缺失门禁测试显式改为 `false`/删除；
++- 隔离库 `xgpmsys_mcp_it`：R1 重建后初始 1 项目/3 模块/128 功能点/0 工单；smoke 联调后新增 `MCP-IT-001`（129）、测试工单 `WO-20261229-0001`（Owner 验收 `PENDING`）、2 个同步批次/2 个同步条目；R1 快照见 `evidence/r1_db_snapshot.json`（主库计数未变，`port_8011_listening=false`）；
+ - 未修改 Morrishk、Ds Bit 源码或数据库；未修改 xgPmSys 既有业务路由的鉴权实现；未改动历史项目/功能点/工单数据。
+ 
+ ## 6.5 安全要求逐项核对
+@@ -90,8 +93,9 @@ cd E:\workspace\xgPmSys
+ | 要求 | 落实与证据 |
+ | --- | --- |
+ | MCP 身份认证 | MCP API 客户端以服务账号登录获取 Bearer；401 重登一次；审计记录 client_id；测试覆盖身份认证失败拒绝 |
+-| 读写权限分离 | 读/写独立 httpx Client 与会话；写操作要求两个账号不同、写账号含 `mcp_writer`/`admin`；测试 `test_mcp_security.py` 覆盖未分离拒绝 |
+-| 写入参数校验与幂等保护 | `McpSyncRequest` `extra=forbid`；只允许 `function_point`；重复定位/缺失项目模块/置为 `已验收` 均为冲突；相同幂等键回放原批次；冲突 409 整批回滚；`test_mcp_sync.py` + smoke 断言覆盖 |
++| 写入权限分离 | 读/写独立 httpx Client 与会话；写操作要求两个账号不同、写账号含 `mcp_writer`/`admin`；测试 `test_mcp_security.py` 覆盖未分离拒绝；R1 增加 REST 后端 `system_config.mcp_sync_enabled` 开关（默认关闭、缺失/非法 fail-closed），绕过 MCP 直连 REST 也受后端拒绝 |
++| 写入参数校验与幂等保护 | `McpSyncRequest` `extra=forbid`；只允许 `function_point`；重复定位/缺失项目模块/置为 `已验收` 均为冲突；相同幂等键回放原批次；冲突 409 整批回滚；并发相同幂等键仅 1 成功、失败方 409（全局 `IntegrityError` 处理）且整批回滚；`test_mcp_sync.py` + smoke 断言覆盖 |
++| 凭据管理 | R1 移除 `scripts/mcp_smoke_client.py` 硬编码密码（改为进程环境/.env 读取，缺失即报错）；`app/config.py` MCP 密码默认空；`scripts/init_db.py` 拒绝空值、占位符、读写同密码 |
+ | 记录调用日志并脱敏 | `mcp_server/audit.py` JSONL；敏感键/查询串/错误文本脱敏、截断；`test_mcp_security.py` 与 smoke 脱敏断言覆盖；证据文件已脱敏归档 |
+ | 保留来源、原始状态、评估状态与证据 | `mcp_sync_batch` 记录 source/agent/client_id/operator/请求 SHA；`mcp_sync_item` 记录 source/source_status/evaluation_status/evidence_url/sha256/note/captured_at 及前后快照 |
+ | 不允许 Agent 自动改变 Owner 验收结论 | 请求模型 forbid Owner 字段；同步只处理 `function_point` 且不写 `owner_confirmed`；禁止 `evaluation_status=已验收`；工单验收字段不触碰；测试覆盖 Owner 验收不变 |
+@@ -100,6 +104,17 @@ cd E:\workspace\xgPmSys
+ ## 6.6 遗留与披露
+ 
+ 1. **ZCode / Gemini 自有模型未实测**：如上；不影响 MCP 服务可被发现、可被标准客户端调用的事实，但如验收要求必须由 ZCode/Gemini 本身调用，需要本机提供可用模型/API Key 后补测。
+-2. **主库表/账号变更**：主库新增 2 表（`mcp_sync_batch`、`mcp_sync_item`）、2 角色、2 服务账号、1 配置项；历史业务数据未变。工作单要求不得修改 xgPmSys 历史业务数据，本次仅新增 schema/账号以支撑 MCP。
++2. **主库表/账号变更授权记录**：主库新增 2 表（`mcp_sync_batch`、`mcp_sync_item`）、2 角色、2 服务账号、1 配置项；历史业务数据未变。现有工单授权文字中没有单独明确列出的主库 schema/服务账号变更批准记录；该事项保留为 Owner 授权范围判断，不由实施方或 Reviewer 补签（R1 更正表述）。
+ 3. **隔离服务清理**：交付前停止临时隔离 Uvicorn（`127.0.0.1:8011`，PID 记录于 `logs/uvicorn_it.pid`）；隔离库 `xgpmsys_mcp_it` 保留联调状态用于复核。
+-4. **未执行远程 Push、生产部署、公网开放**：仅本地 Git 提交（见 `COMMIT.txt`）。
+\ No newline at end of file
++4. **未执行远程 Push、生产部署、公网开放**：仅本地 Git 提交（见 `COMMIT.txt`）；R1 修订提交后同样不 Push 源仓库。
++5. **并发更新限制（F-04，保留披露）**：更新规划与提交之间没有 revision/乐观锁或 `SELECT ... FOR UPDATE` 行锁；当前仅支持单写入方、本地受控使用，多写入方并发更新可能覆盖较新数据。R1 已补并发相同幂等键的重复请求测试，但不将并发更新保护视为已实现；在允许多写前需另行授权与补测。
++
++## 6.7 R1 修订内容与复核回应
++
++| 发现/事项 | 处理 |
++| --- | --- |
++| F-01 REST 后端未执行 MCP 写入开关 | `app/mcp_sync.py` 新增 `ensure_mcp_sync_enabled` 读取 `system_config.mcp_sync_enabled`（`1/true/yes/on` 开启，其余/缺失为关闭）；`app/routers/mcp.py` 导入路由在进入导入前调用，关闭/缺失返回 403；`scripts/init_db.py` 新建库默认写 `false`；新增后端关闭与配置缺失 fail-closed 测试（含 `mcp_writer` 与 `admin` 角色） |
++| F-02 smoke 脚本硬编码密码 / 可预测默认密码 | `scripts/mcp_smoke_client.py` 改为从进程环境或 `.env` 读取，缺失即报错，不保留固定密码；`app/config.py` MCP 读写密码默认值改为空；`scripts/init_db.py` 初始化前校验密码非空、非占位符、读写不同，否则失败退出；新增校验单元测试 |
++| F-03 并发幂等失败响应描述不准确 | 更正为 HTTP 409（`app/main.py` 全局 `IntegrityError` 处理），不是 500；竞争失败方不回放原批次，整批回滚；新增双线程并发相同幂等键测试断言 `[200, 409]`、仅 1 批次/1 条目、功能点无重复 |
++| F-04 并发更新可能覆盖新数据 | 保留为明确并发限制披露，不扩大范围实现乐观锁/行锁；见 6.6 第 5 项与 `02-architecture.md` 2.8 |
++| 主库变更授权判断 | 更正文档表述：无单独明确授权记录，保留 Owner 判断，不补签；R1 不改主库 |
+\ No newline at end of file
+diff --git a/docs/mcp/COMMIT.txt b/docs/mcp/COMMIT.txt
+index 0710b7c..f962b2f 100644
+--- a/docs/mcp/COMMIT.txt
++++ b/docs/mcp/COMMIT.txt
+@@ -1,4 +1,6 @@
+ 工单：WO-XGPMSYS-MCP-001
+ 基线提交：713d3ac07078d93a1ff9f4dd5a391fb2719c770b
+-实现与交付文档提交：213be8e90f234c97b31ffed93f98a4a9a7969bae
+-说明：本工单仅本地 Git 提交，未执行远程 Push、生产部署或公网开放。
++原始实现提交：213be8e90f234c97b31ffed93f98a4a9a7969bae
++原始最终提交：a515bb0dd40e15ad4283bde262e021b6ac497338
++R1 修订提交（F-01～F-03、F-04 披露、授权记录说明、测试与证据）：23b69dca44790afcd4b31fec8d25c629ea58ecee
++说明：本工单仅本地 Git 提交，未执行远程 Push、生产部署或公网开放；本轮不修改主库。
+diff --git a/docs/mcp/README.md b/docs/mcp/README.md
+index f348a02..a4c10b9 100644
+--- a/docs/mcp/README.md
++++ b/docs/mcp/README.md
+@@ -15,7 +15,7 @@ MCP Server 不直接访问 MySQL；业务校验、权限、事务、幂等与数
+ | Agent 连接配置说明与示例 | [`05-agent-config.md`](05-agent-config.md)、[`agent-config.example.json`](agent-config.example.json)、[`examples/opencode-mcp.example.json`](examples/opencode-mcp.example.json) |
+ | 同步 payload 示例 | [`examples/sync-payload.example.json`](examples/sync-payload.example.json) |
+ | 测试报告 | [`06-test-report.md`](06-test-report.md) |
+-| 测试与联调证据 | [`evidence/mcp_smoke_result.json`](evidence/mcp_smoke_result.json)、[`evidence/real_agent_opencode_result.json`](evidence/real_agent_opencode_result.json)、`evidence/*.sanitized.jsonl` |
++| 测试与联调证据 | [`evidence/mcp_smoke_result_r1.json`](evidence/mcp_smoke_result_r1.json)、[`evidence/r1_db_snapshot.json`](evidence/r1_db_snapshot.json)、[`evidence/real_agent_opencode_result.json`](evidence/real_agent_opencode_result.json)、`evidence/*.sanitized.jsonl`（含原始交付证据） |
+ | MCP Server 源码 | `mcp_server/server.py`、`config.py`、`audit.py`、`api_client.py`、`__init__.py` |
+ | 后端同步实现源码 | `app/mcp_sync.py`、`app/routers/mcp.py`、`app/models.py`、`app/schemas.py`、`app/constants.py`、`app/config.py`、`app/main.py` |
+ | 数据库结构 | [`../../sql/schema.sql`](../../sql/schema.sql)（14 表，含 `mcp_sync_batch`、`mcp_sync_item`） |
+@@ -24,14 +24,15 @@ MCP Server 不直接访问 MySQL；业务校验、权限、事务、幂等与数
+ 
+ ## 结果摘要
+ 
+-- 自动化测试：`16 passed`（含既有 API 测试 8 项、MCP 同步测试 4 项、MCP 安全单元测试 4 项），日志见 `../../tests/pytest_output.txt`。
++- 自动化测试（R1）：`20 passed`（含既有 API 测试 8 项、MCP 同步测试 8 项、MCP 安全单元测试 4 项），日志见 `../../tests/pytest_output_r1.txt`（原始交付 16 passed 日志保存在 `../../tests/pytest_output.txt`）。
+ - 官方 MCP Python SDK stdio 客户端端到端联调：8 个工具全部发现并调用，`30` 项断言通过，`ok=true`；覆盖查询、预览不写库、首次导入、重复导入幂等回放、更新、REST/MCP 一致性、关闭写入开关时拒绝写入、审计脱敏。
+ - 真实第三方 Agent 联调：`opencode 1.18.25` 以 `opencode/big-pickle` 模型通过 stdio 连接 MCP，真实调用 `project_list`、`module_list`、`feature_get`、`workorder_list` 四个只读工具并得到一致结果；审计日志 5 条 `ok`（见 `evidence/real_agent_opencode_result.json`）。
+-- 写入联调只在隔离数据库 `xgpmsys_mcp_it` 执行；主库 `xgpmsys` 只新增 2 张同步表、2 个角色和 2 个服务账号，项目/模块/功能点/工单计数保持 `1 / 3 / 128 / 38`，未修改历史业务数据。
++- 写入联调只在隔离数据库 `xgpmsys_mcp_it` 执行；主库 `xgpmsys` 此前新增 2 张同步表、2 个角色和 2 个服务账号，项目/模块/功能点/工单计数保持 `1 / 3 / 128 / 38`，未修改历史业务数据；主库变更缺少单独明确授权记录的事项保留 Owner 判断（详见 `06-test-report.md` 6.6）。
++- **R1 修订**：按 Reviewer `CHANGES_REQUIRED（限 sync_import 写入链路）` 修正 F-01（REST 后端 `system_config.mcp_sync_enabled` 独立门禁）、F-02（移除硬编码/可预测 MCP 密码并强制显式配置）、F-03（并发失败响应更正为 409 并补并发重复请求测试）；F-04 并发更新无乐观锁/行锁保留为单写入方限制披露；只读查询与预览保持现状。
+ 
+ ## 必须披露的边界
+ 
+ 1. ZCode CLI 0.18.3 已识别并加载本地 `.agents/mcp.json` 的配置格式，但其 headless 模式在本机因未选择可用模型（`Select a model before sending a message`）且无可用编码套餐授权，未能由 ZCode 自有模型发起工具调用；Gemini 环境变量中的 API Key 被上游判定无效。因此「ZCode/Gemini 自有模型实测调用」未完成；由真实 Agent 运行时 `opencode` 完成真实工具调用联调，并由官方 MCP SDK 客户端完成全工具协议联调。
+ 2. 本地 `.agents/mcp.json`、`logs/opencode.xgpmsys.mcp.json` 包含本地测试账号密码，均已由 `.gitignore` 忽略，不进入 Git；文档中只使用占位符。
+-3. 临时隔离 API 服务 `127.0.0.1:8011` 在交付前停止；本地 `.env` 默认 `XGPMS_MCP_ENABLE_WRITE=0`。
++3. 临时隔离 API 服务 `127.0.0.1:8011` 在交付前停止；本地 `.env` 默认 `XGPMS_MCP_ENABLE_WRITE=0`；REST 后端 `system_config.mcp_sync_enabled` 新建库默认 `false`，主库已有旧值未在 R1 修改，R1 重建隔离库后为冒烟联调显式开启为 `true`。
+ 4. 本工单只做本地 Git 提交，未执行远程 Push、生产部署或公网开放。
+diff --git a/docs/mcp/SHA256SUMS.txt b/docs/mcp/SHA256SUMS.txt
+index e03f807..506bf1f 100644
+--- a/docs/mcp/SHA256SUMS.txt
++++ b/docs/mcp/SHA256SUMS.txt
+@@ -1,39 +1,44 @@
+ ccc56d05b89b8d4bcd498e273ad7bc490228a7fa8c2ebe5ee5ad70f3fd04946f  .env.example
+ e020f41da826f24137158378589ea7b23824d608e55ccadf026b75555253d2a2  .gitignore
+-aa0eecd7a40a9c99b54802abe5f3532ddb38ba1cdbd14ab257dc44d37f2dc216  README.md
+-6f86fea9851d434f5059643de81f8ebb8090e0660a6cce887a9f230401d47922  app/config.py
++89d4101d430b22f3dcb5d5d17c78d2fe900d40852db4e26e7c4980fc32754259  app/config.py
+ 55a2cbaeed83e6a11b5288358f2bafdddb336b8094c9c4c8d1c672f88ec1a7e8  app/constants.py
+ cf65a79467a1239a72c9c40cf3e7654d69bbf20a946f2955b6440647732aea34  app/main.py
+-e74b08d78a14675d3cf4596d6995266817d28fbae1b369c7dbff0e1024991ac2  app/mcp_sync.py
++0951cab1cb194456e9ee9bd9fb51118fb9b1060eb7f4e79063b1db11bd010387  app/mcp_sync.py
+ 5c717b4b70fd80570c7a7f126bf03d7af48b13eb898bddb52bdaeff8751c2a9e  app/models.py
+-00f0796f0ef07a0f18a78355457561bd617ae852f05318cbb11203780c29a83d  app/routers/mcp.py
++726f057896ae77b654ba13a0e30a4d8f961f01c13dcfef1214e94c6b991bc97d  app/routers/mcp.py
+ df9bf83bcbc2b28bb07465a2149de45cef752ca81e4902ac006a09cb7961b9b2  app/schemas.py
+-3e8fced498fe64dbcb5ea38e7420e86aa55da2c0a7b30e24a8d114c58b3f7828  docs/mcp/01-current-state-assessment.md
+-4b9e36aecfcc4ea194e75ca12438c5b3e8b3c755910a3853e22febcb5b6494b3  docs/mcp/02-architecture.md
+-cf9e176365d20b1e805845cd015c7f775fbfb4adc12d7043cdc5fc65a2f4e397  docs/mcp/03-tools.md
+-4927a86828c794c796a89ed9a8bd8e8e5b2239b050f0ce54421a589509c87cf0  docs/mcp/04-install-and-run.md
++df49d36820fd4e7c93fd1b3184bb1f100f20cfc8bb862e6f895d35b03026e9c4  docs/mcp/01-current-state-assessment.md
++34e995035c31c1088e4df3d82be9f1cead84363d407366ec2773fd5841e5e9a5  docs/mcp/02-architecture.md
++701dec4744f72d1ad45cfb83fcc34de785df56c7cfed521c3fe568afe740611b  docs/mcp/03-tools.md
++be8da0ff5fb9f967de8b06e963c27db61e0961650d9da4470aff007e53199ad3  docs/mcp/04-install-and-run.md
+ 17c4f66db0d8ef31b6fa2e1f9c75918157b1feed3fa04e136f09371cfbfaea68  docs/mcp/05-agent-config.md
+-88d6c17004cabfadce8794bb55bbd3f73bf774ab038ed638cc3df16297b36f82  docs/mcp/06-test-report.md
+-ce3effe11225dff0d9c867b3ad0a9684040ef362fcf82c3622a92f379670b0f6  docs/mcp/COMMIT.txt
+-bd56afdb28076bc22796c563f98b307754e940325f604583c8ecd5f57475645f  docs/mcp/README.md
++7195589c3b6bf55f2e5f807227eaba863441dc037eb5c48d809854e099717db4  docs/mcp/06-test-report.md
+ 82013b63aac1b6326b3478a1b4ac72da4835220e4d8006e57e2d647194e03a83  docs/mcp/agent-config.example.json
++e7d3ff19c8d91b4bf8b4a6f20e903e6c7723fafea0b779f5da5acb7b36765928  docs/mcp/COMMIT.txt
+ 3f1af6694616ac2f13eb0355a58cea3c822e0aef45e33b635461daec19141f9d  docs/mcp/evidence/mcp_smoke_audit.sanitized.jsonl
++a33692b9a8a07de9ba6ccba1f551f098783cacf4b39960c124f67ece7f2ec706  docs/mcp/evidence/mcp_smoke_r1_audit.sanitized.jsonl
++390bd794312bb92cb47f1c7d81cff262570d683b5a023afba51a5a9b6893dd04  docs/mcp/evidence/mcp_smoke_r1_unauth_audit.sanitized.jsonl
++476e308f770e8fb0919b45e86979e6cd8d80ead97171cae3382cf809675c899e  docs/mcp/evidence/mcp_smoke_result_r1.json
+ 38acf1d05e22a08380044f087341b52e0342e179a4b8c2683a464bdc007a54f6  docs/mcp/evidence/mcp_smoke_result.json
+ 2a85717e9b3647311d6491eae4b38b0c0ba3dbf10b0353d01ada19b1f85cdf8c  docs/mcp/evidence/mcp_smoke_unauth_audit.sanitized.jsonl
+ a4910c0f7340787f9474950a84a6ad05c56b0450903c845999636ce66734b285  docs/mcp/evidence/opencode_agent_audit.sanitized.jsonl
++ee418e9c1f9ca8d2f09a7341c80e8932571c030241c11c1cd081cfb777d24a71  docs/mcp/evidence/r1_db_snapshot.json
+ 5c73fb919bd02da2f81ed653e229689acf33102d5841da7105aa36487cbed957  docs/mcp/evidence/real_agent_opencode_result.json
+ 4540a542e34c9bd8cd6a982414b566be291817481a6e4df3a21e962c602b1639  docs/mcp/examples/opencode-mcp.example.json
+ 24eed2682ec4d89d7e4d8564c3301c23887c5d3cd12f3b9e6197ce897b137954  docs/mcp/examples/sync-payload.example.json
++f4c121d32df93906bc14ce43a87bd3c4b5f77e1f65820e71578a51e9c8afed5d  docs/mcp/README.md
+ 1cafc267540b126134d60e6c934003977312a7ab5f6ae94ffdaeea9773d51e4c  mcp_server/__init__.py
+ 310823a76876d01b3635ed72644b983180eb120c872dba4c6e0b47c750e7f28d  mcp_server/api_client.py
+ 8913fe20c83c5da1f56f05168f9b1e3a8182c7588413dd55a4798fe2a8f75e34  mcp_server/audit.py
+ 21a081703e669f024ce6d8948db3f237e02b34116aad1ab16a7be9b17b20fdea  mcp_server/config.py
+ 07879dd6deb58cfb83f789cf755a9548160620fda43a68328aeb987da7cc3710  mcp_server/server.py
++aa0eecd7a40a9c99b54802abe5f3532ddb38ba1cdbd14ab257dc44d37f2dc216  README.md
+ f0ea58a61a722357898bc0255ff4a2d95087e761dbbbffe74d6d028eb1a68e55  requirements.txt
+-a47220dc2b04010b6d3feaa9ecc6fe1305dad27b5f78c87e0a7958f33cc2b196  scripts/init_db.py
+-d7bced97f9dabdc5a9b22dfdbe068243f73374398cf88d45b0a669aafb796131  scripts/mcp_smoke_client.py
++5657d8e19fb8e38c9afa063294016f5188c373ea6aa65a4b450d025d3c9e2bcf  scripts/init_db.py
++45b5f5dffec685d4ef522f4cb0fefa1abec5e8d71819c20440c2c57a912b1d8c  scripts/mcp_smoke_client.py
+ 4cd3a2cac00940317509effe9cd8d36f530ead29f6672b7d7c8368a05af523b0  sql/schema.sql
+-968bb24b6345f3159555a934567151e0416aa7425232b2b945e55564128e7155  tests/conftest.py
++e8d78fc6b9c0f364816629bc67fad0a084d061cd9bf9d2ae1e87e3aec0ef7316  tests/conftest.py
++031438e1bde76b7bb9f67b6db8411575db72f057f17d6d6b2fc408adbace927a  tests/pytest_output_r1.txt
+ ad48d415bd813a67aca40a9b7cb95440a6773dd8f649ba811277e818171b9dd1  tests/pytest_output.txt
+ ea906c08aab8a902e8dbe062ea3ff8be86c2de1a71215a2bdba62689249f8fd4  tests/test_mcp_security.py
+-7b908a10f66ec34e0d434f457e77d117f79c4defbe8c971f73f278e6fba911d1  tests/test_mcp_sync.py
++1bb31e1d17128175946c6ff9fc210869bae013daa922f652201b9347ff0a3d58  tests/test_mcp_sync.py
+diff --git a/docs/mcp/evidence/mcp_smoke_r1_audit.sanitized.jsonl b/docs/mcp/evidence/mcp_smoke_r1_audit.sanitized.jsonl
+new file mode 100644
+index 0000000..44a5588
+--- /dev/null
++++ b/docs/mcp/evidence/mcp_smoke_r1_audit.sanitized.jsonl
+@@ -0,0 +1,20 @@
++{"ts": "2026-12-29T21:48:16+08:00", "request_id": "28cecbafcce041c5", "client_id": "mcp-smoke-client", "tool": "project_list", "mode": "read", "status": "ok", "duration_ms": 456.89, "params": {}, "error": null}
++{"ts": "2026-12-29T21:48:16+08:00", "request_id": "534b3f4b72b94a44", "client_id": "mcp-smoke-client", "tool": "module_list", "mode": "read", "status": "ok", "duration_ms": 32.81, "params": {"project_id": 1}, "error": null}
++{"ts": "2026-12-29T21:48:16+08:00", "request_id": "668e5ab1aba54bef", "client_id": "mcp-smoke-client", "tool": "module_list", "mode": "read", "status": "ok", "duration_ms": 78.47, "params": {"project_id": null}, "error": null}
++{"ts": "2026-12-29T21:48:16+08:00", "request_id": "0f1a8e322f844bdf", "client_id": "mcp-smoke-client", "tool": "feature_list", "mode": "read", "status": "ok", "duration_ms": 39.42, "params": {"project_id": 1, "limit": 5, "offset": 0}, "error": null}
++{"ts": "2026-12-29T21:48:17+08:00", "request_id": "b1603c988ba54f18", "client_id": "mcp-smoke-client", "tool": "feature_get", "mode": "read", "status": "ok", "duration_ms": 47.31, "params": {"function_point_id": null, "function_code": "M-303", "project_id": 1}, "error": null}
++{"ts": "2026-12-29T21:48:17+08:00", "request_id": "7ebe5447f26f432b", "client_id": "mcp-smoke-client", "tool": "feature_get", "mode": "read", "status": "ok", "duration_ms": 12.06, "params": {"function_point_id": 22, "function_code": null, "project_id": null}, "error": null}
++{"ts": "2026-12-29T21:48:17+08:00", "request_id": "0ab2bfcd278d412a", "client_id": "mcp-smoke-client", "tool": "sync_preview", "mode": "read", "status": "ok", "duration_ms": 35.54, "params": {"source": "mcp-it-source-v1", "agent": "mcp-smoke-agent", "item_count": 1, "items": [{"project_code": "MORRISHK_DSBIT", "module_code": "MORRISHK_SITE", "function_code": "MCP-IT-001"}]}, "error": null}
++{"ts": "2026-12-29T21:48:17+08:00", "request_id": "3ddf7f1866cd4c38", "client_id": "mcp-smoke-client", "tool": "feature_list", "mode": "read", "status": "ok", "duration_ms": 21.07, "params": {"keyword": "MCP-IT-001", "limit": 200, "offset": 0}, "error": null}
++{"ts": "2026-12-29T21:48:17+08:00", "request_id": "174e000df6f44b0e", "client_id": "mcp-smoke-client", "tool": "sync_import", "mode": "write", "status": "ok", "duration_ms": 372.29, "params": {"source": "mcp-it-source-v1", "agent": "mcp-smoke-agent", "item_count": 1, "items": [{"project_code": "MORRISHK_DSBIT", "module_code": "MORRISHK_SITE", "function_code": "MCP-IT-001"}]}, "error": null}
++{"ts": "2026-12-29T21:48:17+08:00", "request_id": "e121d6cb07ff419e", "client_id": "mcp-smoke-client", "tool": "sync_import", "mode": "write", "status": "ok", "duration_ms": 62.41, "params": {"source": "mcp-it-source-v1", "agent": "mcp-smoke-agent", "item_count": 1, "items": [{"project_code": "MORRISHK_DSBIT", "module_code": "MORRISHK_SITE", "function_code": "MCP-IT-001"}]}, "error": null}
++{"ts": "2026-12-29T21:48:17+08:00", "request_id": "7d8b8a1b6c914a0d", "client_id": "mcp-smoke-client", "tool": "feature_get", "mode": "read", "status": "ok", "duration_ms": 34.71, "params": {"function_point_id": 129, "function_code": null, "project_id": null}, "error": null}
++{"ts": "2026-12-29T21:48:17+08:00", "request_id": "4701fe4170454bee", "client_id": "mcp-smoke-client", "tool": "feature_list", "mode": "read", "status": "ok", "duration_ms": 17.95, "params": {"keyword": "MCP-IT-001", "limit": 200, "offset": 0}, "error": null}
++{"ts": "2026-12-29T21:48:17+08:00", "request_id": "8d142be9f91c42c2", "client_id": "mcp-smoke-client", "tool": "sync_preview", "mode": "read", "status": "ok", "duration_ms": 14.63, "params": {"source": "mcp-it-source-v2", "agent": "mcp-smoke-agent", "item_count": 1, "items": [{"project_code": "MORRISHK_DSBIT", "module_code": "MORRISHK_SITE", "function_code": "MCP-IT-001"}]}, "error": null}
++{"ts": "2026-12-29T21:48:17+08:00", "request_id": "5aa8feff7af14fb0", "client_id": "mcp-smoke-client", "tool": "sync_import", "mode": "write", "status": "ok", "duration_ms": 142.56, "params": {"source": "mcp-it-source-v2", "agent": "mcp-smoke-agent", "item_count": 1, "items": [{"project_code": "MORRISHK_DSBIT", "module_code": "MORRISHK_SITE", "function_code": "MCP-IT-001"}]}, "error": null}
++{"ts": "2026-12-29T21:48:17+08:00", "request_id": "3bec5363f7cd4de2", "client_id": "mcp-smoke-client", "tool": "feature_get", "mode": "read", "status": "ok", "duration_ms": 11.75, "params": {"function_point_id": 129, "function_code": null, "project_id": null}, "error": null}
++{"ts": "2026-12-29T21:48:17+08:00", "request_id": "7d06e99984224430", "client_id": "mcp-smoke-client", "tool": "workorder_list", "mode": "read", "status": "ok", "duration_ms": 27.51, "params": {"function_id": 129, "limit": 100, "offset": 0}, "error": null}
++{"ts": "2026-12-29T21:48:17+08:00", "request_id": "fe577538721c4479", "client_id": "mcp-smoke-client", "tool": "workorder_get", "mode": "read", "status": "ok", "duration_ms": 20.08, "params": {"work_order_id": 1, "work_order_no": null}, "error": null}
++{"ts": "2026-12-29T21:48:17+08:00", "request_id": "02491c99e2e0460e", "client_id": "mcp-smoke-client", "tool": "workorder_get", "mode": "read", "status": "ok", "duration_ms": 39.41, "params": {"work_order_id": null, "work_order_no": "WO-20261229-0001"}, "error": null}
++{"ts": "2026-12-29T21:48:18+08:00", "request_id": "df1b4c96f1574ef1", "client_id": "mcp-smoke-client", "tool": "project_list", "mode": "read", "status": "ok", "duration_ms": 12.61, "params": {}, "error": null}
++{"ts": "2026-12-29T21:48:18+08:00", "request_id": "fca67731e1f54565", "client_id": "mcp-smoke-client", "tool": "feature_get", "mode": "read", "status": "ok", "duration_ms": 11.84, "params": {"function_point_id": 129, "function_code": null, "project_id": null}, "error": null}
+diff --git a/docs/mcp/evidence/mcp_smoke_r1_unauth_audit.sanitized.jsonl b/docs/mcp/evidence/mcp_smoke_r1_unauth_audit.sanitized.jsonl
+new file mode 100644
+index 0000000..5d414a0
+--- /dev/null
++++ b/docs/mcp/evidence/mcp_smoke_r1_unauth_audit.sanitized.jsonl
+@@ -0,0 +1 @@
++{"ts": "2026-12-29T21:48:20+08:00", "request_id": "63b326d846a2450e", "client_id": "mcp-smoke-unauth-client", "tool": "sync_import", "mode": "write", "status": "denied", "duration_ms": 0.02, "params": {"source": "mcp-it-should-not-write", "agent": "mcp-smoke-unauth-agent", "item_count": 1, "items": [{"project_code": "MORRISHK_DSBIT", "module_code": "MORRISHK_SITE", "function_code": "MCP-IT-001"}]}, "error": "MCP 写入工具未授权：XGPMS_MCP_ENABLE_WRITE 未启用"}
+diff --git a/docs/mcp/evidence/mcp_smoke_result_r1.json b/docs/mcp/evidence/mcp_smoke_result_r1.json
+new file mode 100644
+index 0000000..540f630
+--- /dev/null
++++ b/docs/mcp/evidence/mcp_smoke_result_r1.json
+@@ -0,0 +1,293 @@
++{
++  "started_at": "2026-12-29T21:48:13+08:00",
++  "api_base_url": "http://127.0.0.1:8011",
++  "steps": [
++    {
++      "name": "list_tools",
++      "detail": [
++        "project_list",
++        "module_list",
++        "feature_list",
++        "feature_get",
++        "workorder_list",
++        "workorder_get",
++        "sync_preview",
++        "sync_import"
++      ]
++    },
++    {
++      "name": "sync_preview",
++      "detail": {
++        "total": 1,
++        "insert": 1,
++        "update": 0,
++        "skip": 0,
++        "conflict": 0
++      }
++    },
++    {
++      "name": "sync_import_first",
++      "detail": {
++        "batch_no": "SYNC-20261229-0001",
++        "summary": {
++          "total": 1,
++          "insert": 1,
++          "update": 0,
++          "skip": 0,
++          "conflict": 0
++        },
++        "function_point_id": 129
++      }
++    },
++    {
++      "name": "sync_import_update",
++      "detail": {
++        "batch_no": "SYNC-20261229-0002",
++        "summary": {
++          "total": 1,
++          "insert": 0,
++          "update": 1,
++          "skip": 0,
++          "conflict": 0
++        }
++      }
++    },
++    {
++      "name": "consistency",
++      "detail": "project_list / feature_get / workorder_get 与 REST API 完全一致"
++    }
++  ],
++  "assertions": [
++    {
++      "name": "MCP 启动并列出 8 个工具",
++      "passed": true,
++      "detail": [
++        "project_list",
++        "module_list",
++        "feature_list",
++        "feature_get",
++        "workorder_list",
++        "workorder_get",
++        "sync_preview",
++        "sync_import"
++      ]
++    },
++    {
++      "name": "project_list 返回项目",
++      "passed": true,
++      "detail": 1
++    },
++    {
++      "name": "module_list 返回 3 个模块",
++      "passed": true,
++      "detail": 3
++    },
++    {
++      "name": "module_list 不传 project_id 汇总所有模块",
++      "passed": true,
++      "detail": 3
++    },
++    {
++      "name": "feature_list 种子功能点总数 128",
++      "passed": true,
++      "detail": {
++        "total": 128,
++        "len": 5
++      }
++    },
++    {
++      "name": "feature_get 按编号查询 M-303",
++      "passed": true,
++      "detail": 22
++    },
++    {
++      "name": "feature_get 按 ID 查询一致",
++      "passed": true,
++      "detail": null
++    },
++    {
++      "name": "sync_preview 预览新增 MCP-IT-001",
++      "passed": true,
++      "detail": {
++        "total": 1,
++        "insert": 1,
++        "update": 0,
++        "skip": 0,
++        "conflict": 0
++      }
++    },
++    {
++      "name": "sync_preview 不写入",
++      "passed": true,
++      "detail": null
++    },
++    {
++      "name": "sync_import 首次写入新增",
++      "passed": true,
++      "detail": {
++        "total": 1,
++        "insert": 1,
++        "update": 0,
++        "skip": 0,
++        "conflict": 0
++      }
++    },
++    {
++      "name": "sync_import 返回功能点 ID",
++      "passed": true,
++      "detail": 129
++    },
++    {
++      "name": "重复 sync_import 回放原批次",
++      "passed": true,
++      "detail": "SYNC-20261229-0001"
++    },
++    {
++      "name": "新增功能点落库且状态正确",
++      "passed": true,
++      "detail": "待测试"
++    },
++    {
++      "name": "重复导入不产生重复功能点",
++      "passed": true,
++      "detail": 1
++    },
++    {
++      "name": "sync_preview 预览更新",
++      "passed": true,
++      "detail": {
++        "total": 1,
++        "insert": 0,
++        "update": 1,
++        "skip": 0,
++        "conflict": 0
++      }
++    },
++    {
++      "name": "sync_import 更新成功且为新批次",
++      "passed": true,
++      "detail": {
++        "total": 1,
++        "insert": 0,
++        "update": 1,
++        "skip": 0,
++        "conflict": 0
++      }
++    },
++    {
++      "name": "更新后功能点状态同步",
++      "passed": true,
++      "detail": "已实现"
++    },
++    {
++      "name": "REST 创建隔离测试工单",
++      "passed": true,
++      "detail": "{\"id\":1,\"work_order_no\":\"WO-20261229-0001\",\"project_id\":1,\"project_name\":\"Morrishk + Ds Bit 产品数据系统\",\"module_id\":1,\"module_name\":\"Morrishk 独立站\",\"title\":\"MCP 联调隔离测试工单\",\"type\":\"测试\",\"priority\":\"P2\",\"executor_agent\":null,\"owner_id\":null,\"owner_name\":null,\"status\":\"待验收\",\"owner_acceptance_status\":\"PENDING\""
++    },
++    {
++      "name": "workorder_list 关联功能点查询正确",
++      "passed": true,
++      "detail": 1
++    },
++    {
++      "name": "workorder_get 按 ID 查询正确",
++      "passed": true,
++      "detail": "WO-20261229-0001"
++    },
++    {
++      "name": "workorder_get 按编号查询正确",
++      "passed": true,
++      "detail": 1
++    },
++    {
++      "name": "MCP project_list 与 REST /api/projects 一致",
++      "passed": true,
++      "detail": null
++    },
++    {
++      "name": "MCP feature_get 与 REST /api/function-points/{id} 一致",
++      "passed": true,
++      "detail": null
++    },
++    {
++      "name": "MCP workorder_get 与 REST /api/work-orders/{id} 一致",
++      "passed": true,
++      "detail": null
++    },
++    {
++      "name": "未授权 sync_import 被拒绝",
++      "passed": true,
++      "detail": "Error executing tool sync_import: MCP 写入工具未授权：XGPMS_MCP_ENABLE_WRITE 未启用"
++    },
++    {
++      "name": "未授权写入后数据未变化",
++      "passed": true,
++      "detail": null
++    },
++    {
++      "name": "审计日志记录工具调用",
++      "passed": true,
++      "detail": [
++        "feature_get",
++        "feature_list",
++        "module_list",
++        "project_list",
++        "sync_import",
++        "sync_preview",
++        "workorder_get",
++        "workorder_list"
++      ]
++    },
++    {
++      "name": "审计日志 URL 查询串已脱敏",
++      "passed": true,
++      "detail": null
++    },
++    {
++      "name": "审计日志不包含服务账号密码",
++      "passed": true,
++      "detail": null
++    },
++    {
++      "name": "未授权写入审计状态 denied",
++      "passed": true,
++      "detail": [
++        "denied"
++      ]
++    }
++  ],
++  "tools": [
++    "project_list",
++    "module_list",
++    "feature_list",
++    "feature_get",
++    "workorder_list",
++    "workorder_get",
++    "sync_preview",
++    "sync_import"
++  ],
++  "audit": {
++    "calls": 20,
++    "statuses": {
++      "ok": 20
++    },
++    "unauthorized_status": [
++      "denied"
++    ],
++    "redaction_checked": true
++  },
++  "server_info": {
++    "name": "xgPmSys",
++    "version": "1.30.0",
++    "protocolVersion": "2025-11-25"
++  },
++  "project_id": 1,
++  "work_order": {
++    "id": 1,
++    "work_order_no": "WO-20261229-0001",
++    "owner_acceptance_status": "PENDING"
++  },
++  "unauthorized_write_error": "Error executing tool sync_import: MCP 写入工具未授权：XGPMS_MCP_ENABLE_WRITE 未启用",
++  "finished_at": "2026-12-29T21:48:20+08:00",
++  "ok": true
++}
+\ No newline at end of file
+diff --git a/docs/mcp/evidence/r1_db_snapshot.json b/docs/mcp/evidence/r1_db_snapshot.json
+new file mode 100644
+index 0000000..5ee6ff1
+--- /dev/null
++++ b/docs/mcp/evidence/r1_db_snapshot.json
+@@ -0,0 +1,27 @@
++{
++  "main": {
++    "tables": 14,
++    "project": 1,
++    "project_module": 3,
++    "function_point": 128,
++    "work_order": 38,
++    "sys_role": 6,
++    "sys_user": 6,
++    "mcp_sync_batch": 0,
++    "mcp_sync_item": 0,
++    "mcp_sync_enabled": "true"
++  },
++  "isolated": {
++    "tables": 14,
++    "project": 1,
++    "project_module": 3,
++    "function_point": 129,
++    "work_order": 1,
++    "sys_role": 6,
++    "sys_user": 6,
++    "mcp_sync_batch": 2,
++    "mcp_sync_item": 2,
++    "mcp_sync_enabled": "true"
++  },
++  "port_8011_listening": false
++}
+diff --git a/scripts/init_db.py b/scripts/init_db.py
+index c89df41..2c3c1af 100644
+--- a/scripts/init_db.py
++++ b/scripts/init_db.py
+@@ -40,7 +40,25 @@ def ensure_database():
+     return db_name
+ 
+ 
++def _validate_mcp_service_passwords():
++    """MCP 服务账号必须显式配置强密码，禁止空值或模板占位符。"""
++    reader_pw = (settings.mcp_reader_password or "").strip()
++    writer_pw = (settings.mcp_writer_password or "").strip()
++    placeholders = {"change_me_mcp_reader_password", "change_me_mcp_writer_password"}
++    for name, env_name, value in (
++        ("mcp_reader", "XGPMS_MCP_READER_PASSWORD", reader_pw),
++        ("mcp_writer", "XGPMS_MCP_WRITER_PASSWORD", writer_pw),
++    ):
++        if not value or value.lower() in placeholders or value.lower().startswith("change-me"):
++            raise RuntimeError(
++                f"MCP 服务账号 {name} 密码未配置或仍为占位符：请在 .env 设置 {env_name}（不能为空或模板值）"
++            )
++    if reader_pw == writer_pw:
++        raise RuntimeError("MCP 服务账号密码必须分离：XGPMS_MCP_READER_PASSWORD 不能等于 XGPMS_MCP_WRITER_PASSWORD")
++
++
+ def seed_rbac_and_config():
++    _validate_mcp_service_passwords()
+     db = SessionLocal()
+     try:
+         roles_by_code = {r.code: r for r in db.query(SysRole).all()}
+@@ -82,7 +100,7 @@ def seed_rbac_and_config():
+             "schema_version": ("1.0.0", "数据库结构版本"),
+             "seed_project_code": ("MORRISHK_DSBIT", "初始项目编号"),
+             "owner_acceptance_separated": ("true", "Owner 验收状态与 Agent 开发状态分离"),
+-            "mcp_sync_enabled": ("true", "启用 MCP 受控同步接口（仅补充必要 API）"),
++            "mcp_sync_enabled": ("false", "MCP 同步写入后端开关（默认关闭，需显式开启）"),
+         }
+         for key, (value, description) in configs.items():
+             row = db.query(SystemConfig).filter(SystemConfig.config_key == key).first()
+diff --git a/scripts/mcp_smoke_client.py b/scripts/mcp_smoke_client.py
+index 0f681ba..778aac1 100644
+--- a/scripts/mcp_smoke_client.py
++++ b/scripts/mcp_smoke_client.py
+@@ -20,18 +20,20 @@ from datetime import datetime
+ from pathlib import Path
+ 
+ import httpx
++from dotenv import load_dotenv
+ from mcp import ClientSession, StdioServerParameters
+ from mcp.client.stdio import stdio_client
+ 
+ ROOT = Path(__file__).resolve().parent.parent
++load_dotenv(ROOT / ".env", override=False)
+ PYTHON = ROOT / ".venv" / "Scripts" / "python.exe"
+ SERVER = ROOT / "mcp_server" / "server.py"
+-READ_USER = "mcp_reader"
+-READ_PW = "XgPmMcpRead@2026"
+-WRITE_USER = "mcp_writer"
+-WRITE_PW = "XgPmMcpWrite@2026"
+-MANAGER_USER = "manager"
+-MANAGER_PW = "XgPm@2026"
++READ_USER = os.getenv("XGPMS_MCP_READ_USERNAME", "mcp_reader")
++READ_PW = os.getenv("XGPMS_MCP_READ_PASSWORD", "")
++WRITE_USER = os.getenv("XGPMS_MCP_WRITE_USERNAME", "mcp_writer")
++WRITE_PW = os.getenv("XGPMS_MCP_WRITE_PASSWORD", "")
++MANAGER_USER = os.getenv("XGPMS_MCP_MANAGER_USERNAME", "manager")
++MANAGER_PW = os.getenv("XGPMS_DEFAULT_PASSWORD", "")
+ 
+ EXPECTED_TOOLS = [
+     "project_list",
+@@ -132,6 +134,17 @@ def _sync_payload(source: str, agent: str, *, description: str, evaluation_statu
+ 
+ 
+ async def run(args) -> dict:
++    missing = [
++        name
++        for name, value in (
++            ("XGPMS_MCP_READ_PASSWORD", READ_PW),
++            ("XGPMS_MCP_WRITE_PASSWORD", WRITE_PW),
++            ("XGPMS_DEFAULT_PASSWORD", MANAGER_PW),
++        )
++        if not value
++    ]
++    if missing:
++        raise RuntimeError(f"缺少环境变量或 .env 配置（禁止硬编码默认密码）: {', '.join(missing)}")
+     api_base_url = args.api_base_url.rstrip("/")
+     audit_log = Path(args.audit_log or (ROOT / "logs" / "mcp_smoke_audit.jsonl"))
+     if audit_log.exists():
+diff --git a/tests/conftest.py b/tests/conftest.py
+index 9ade3df..6f511d5 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -21,7 +21,7 @@ from sqlalchemy import text  # noqa: E402
+ 
+ from app.database import Base, SessionLocal, engine  # noqa: E402
+ from app.main import app  # noqa: E402
+-from app.models import FunctionPoint, Project, ProjectModule, SysUser  # noqa: E402
++from app.models import FunctionPoint, Project, ProjectModule, SysUser, SystemConfig  # noqa: E402
+ from scripts.init_db import ensure_database, seed_rbac_and_config  # noqa: E402
+ 
+ 
+@@ -43,6 +43,9 @@ def reset_database():
+     seed_rbac_and_config()
+     db = SessionLocal()
+     try:
++        cfg = db.query(SystemConfig).filter(SystemConfig.config_key == "mcp_sync_enabled").first()
++        cfg.config_value = "true"
++        db.commit()
+         admin = db.query(SysUser).filter(SysUser.username == "admin").first()
+         project = Project(code="TEST_PROJECT", name="测试项目", owner_id=admin.id, status="进行中", progress=0)
+         db.add(project)
+diff --git a/tests/pytest_output_r1.txt b/tests/pytest_output_r1.txt
+new file mode 100644
+index 0000000..63c4668
+--- /dev/null
++++ b/tests/pytest_output_r1.txt
+@@ -0,0 +1,8 @@
++....................                                                     [100%]
++============================== warnings summary ===============================
++.venv\Lib\site-packages\fastapi\testclient.py:1
++  E:\workspace\xgPmSys\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
++    from starlette.testclient import TestClient as TestClient  # noqa
++
++-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
++20 passed, 1 warning in 260.03s (0:04:20)
+diff --git a/tests/test_mcp_sync.py b/tests/test_mcp_sync.py
+index 15379c9..eda7555 100644
+--- a/tests/test_mcp_sync.py
++++ b/tests/test_mcp_sync.py
+@@ -1,9 +1,14 @@
+ import json
++import threading
+ 
++import pytest
++from fastapi.testclient import TestClient
+ from sqlalchemy import func
+ 
++from app import mcp_sync as mcp_sync_module
+ from app.database import SessionLocal
+-from app.models import FunctionPoint, McpSyncBatch, McpSyncItem, WorkOrder
++from app.main import app
++from app.models import FunctionPoint, McpSyncBatch, McpSyncItem, SystemConfig, WorkOrder
+ 
+ from .conftest import login
+ 
+@@ -284,4 +289,131 @@ def test_sync_permissions_conflicts_and_owner_acceptance_untouched(client):
+         assert db.get(FunctionPoint, 2).owner_confirmed is False
+         assert db.query(func.count(McpSyncBatch.id)).scalar() >= 1
+     finally:
+-        db.close()
+\ No newline at end of file
++        db.close()
++
++
++def _set_sync_enabled(value):
++    db = SessionLocal()
++    try:
++        row = db.query(SystemConfig).filter(SystemConfig.config_key == "mcp_sync_enabled").first()
++        if value is None:
++            if row:
++                db.delete(row)
++        elif row:
++            row.config_value = value
++        else:
++            db.add(SystemConfig(config_key="mcp_sync_enabled", config_value=value, description="MCP 同步写入启用开关"))
++        db.commit()
++    finally:
++        db.close()
++
++
++def test_sync_import_blocked_by_backend_flag_when_disabled(client):
++    """F-01：持有有效 mcp_writer/admin 凭据也不能绕过 REST 后端启用开关。"""
++    payload = _sync_payload()
++    payload["source"] = "mcp-test-backend-disabled"
++    _set_sync_enabled("false")
++
++    login(client, "mcp_writer", WRITER_PW)
++    r = client.post("/api/mcp/sync/preview", json=payload)
++    assert r.status_code == 200, r.text
++    r = client.post("/api/mcp/sync/import", json=payload)
++    assert r.status_code == 403
++    assert "MCP 同步写入未启用" in r.json()["detail"]
++
++    client.cookies.clear()
++    login(client, "admin")
++    r = client.post("/api/mcp/sync/import", json=payload)
++    assert r.status_code == 403
++    assert "MCP 同步写入未启用" in r.json()["detail"]
++
++    db = SessionLocal()
++    try:
++        assert db.query(McpSyncBatch).count() == 0
++        assert db.get(FunctionPoint, 2).status == "开发中"
++    finally:
++        db.close()
++
++    # 配置缺失按 fail-closed 处理
++    _set_sync_enabled(None)
++
++
++def test_sync_import_fails_closed_when_config_missing(client):
++    _set_sync_enabled(None)
++    login(client, "mcp_writer", WRITER_PW)
++    payload = _sync_payload()
++    payload["source"] = "mcp-test-backend-missing"
++    r = client.post("/api/mcp/sync/import", json=payload)
++    assert r.status_code == 403
++    assert "MCP 同步写入未启用" in r.json()["detail"]
++    db = SessionLocal()
++    try:
++        assert db.query(McpSyncBatch).count() == 0
++    finally:
++        db.close()
++
++
++def test_concurrent_duplicate_import_one_batch_and_conflict_409(client, monkeypatch):
++    """F-03：并发相同幂等键只有一个批次成功，竞争失败方得到 409；不产生重复数据，不错误返回 500。"""
++    original_plan_sync = mcp_sync_module.plan_sync
++    barrier = threading.Barrier(2)
++
++    def synchronized_plan_sync(db, payload):
++        barrier.wait(timeout=15)
++        return original_plan_sync(db, payload)
++
++    monkeypatch.setattr(mcp_sync_module, "plan_sync", synchronized_plan_sync)
++    payload = _sync_payload()
++    payload["source"] = "mcp-test-concurrent"
++    results = []
++    errors = []
++
++    def worker():
++        try:
++            with TestClient(app) as thread_client:
++                resp = thread_client.post(
++                    "/api/auth/login", json={"username": "mcp_writer", "password": WRITER_PW}
++                )
++                assert resp.status_code == 200, resp.text
++                resp = thread_client.post("/api/mcp/sync/import", json=payload)
++                results.append((resp.status_code, resp.text))
++        except Exception as exc:  # pragma: no cover - 失败时输出线程异常
++            errors.append(repr(exc))
++
++    threads = [threading.Thread(target=worker) for _ in range(2)]
++    for thread in threads:
++        thread.start()
++    for thread in threads:
++        thread.join(timeout=30)
++    assert not errors, errors
++    assert sorted(status for status, _ in results) == [200, 409], results
++    conflict = next(body for status, body in results if status == 409)
++    assert "唯一约束" in conflict or "数据冲突" in conflict
++
++    db = SessionLocal()
++    try:
++        assert db.query(McpSyncBatch).filter(McpSyncBatch.source == "mcp-test-concurrent").count() == 1
++        assert db.query(McpSyncItem).count() == 1
++        assert db.query(FunctionPoint).filter(FunctionPoint.function_code == "T-002").count() == 1
++        fp = db.get(FunctionPoint, 2)
++        assert fp.status == "已实现" and fp.owner_confirmed is False
++    finally:
++        db.close()
++
++
++def test_init_db_requires_explicit_non_placeholder_mcp_passwords(monkeypatch):
++    """F-02：初始化脚本不得使用空值、模板占位符或相同密码创建 MCP 服务账号。"""
++    from scripts import init_db
++
++    monkeypatch.setattr(init_db.settings, "mcp_reader_password", "")
++    with pytest.raises(RuntimeError, match="XGPMS_MCP_READER_PASSWORD"):
++        init_db._validate_mcp_service_passwords()
++
++    monkeypatch.setattr(init_db.settings, "mcp_reader_password", "CHANGE_ME_MCP_READER_PASSWORD")
++    with pytest.raises(RuntimeError, match="XGPMS_MCP_READER_PASSWORD"):
++        init_db._validate_mcp_service_passwords()
++
++    monkeypatch.setattr(init_db.settings, "mcp_reader_password", "same-password")
++    monkeypatch.setattr(init_db.settings, "mcp_writer_password", "same-password")
++    with pytest.raises(RuntimeError, match="密码必须分离"):
++        init_db._validate_mcp_service_passwords()
+\ No newline at end of file

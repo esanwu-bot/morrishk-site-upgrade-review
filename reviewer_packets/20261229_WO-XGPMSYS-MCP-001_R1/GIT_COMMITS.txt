@@ -1,0 +1,7 @@
+工单：WO-XGPMSYS-MCP-001（R1 修订）
+基线提交：713d3ac07078d93a1ff9f4dd5a391fb2719c770b
+原始实现提交：213be8e90f234c97b31ffed93f98a4a9a7969bae
+原始最终提交（原 Reviewer 固定对象）：a515bb0dd40e15ad4283bde262e021b6ac497338
+R1 修订实现提交（代码/测试/文档/证据）：23b69dca44790afcd4b31fec8d25c629ea58ecee
+R1 最终固定提交（含 COMMIT.txt 与 SHA256SUMS.txt）：ac7dbb37890a381c5334a41a09ca051229a288a0
+说明：xgPmSys 仓库仅本地提交，未 Push 源仓库；审核包推送至独立审核仓库分支 review/20261229-wo-xgpmsys-mcp-001。

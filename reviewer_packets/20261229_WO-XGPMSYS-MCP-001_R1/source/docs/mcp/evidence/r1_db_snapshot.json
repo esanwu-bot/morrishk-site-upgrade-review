@@ -1,0 +1,27 @@
+{
+  "main": {
+    "tables": 14,
+    "project": 1,
+    "project_module": 3,
+    "function_point": 128,
+    "work_order": 38,
+    "sys_role": 6,
+    "sys_user": 6,
+    "mcp_sync_batch": 0,
+    "mcp_sync_item": 0,
+    "mcp_sync_enabled": "true"
+  },
+  "isolated": {
+    "tables": 14,
+    "project": 1,
+    "project_module": 3,
+    "function_point": 129,
+    "work_order": 1,
+    "sys_role": 6,
+    "sys_user": 6,
+    "mcp_sync_batch": 2,
+    "mcp_sync_item": 2,
+    "mcp_sync_enabled": "true"
+  },
+  "port_8011_listening": false
+}

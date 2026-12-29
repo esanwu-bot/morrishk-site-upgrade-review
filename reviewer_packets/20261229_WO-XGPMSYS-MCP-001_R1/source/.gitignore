@@ -1,0 +1,24 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Local runtime
+.env
+uploads/*
+!uploads/.gitkeep
+*.log
+.uvicorn.pid
+
+# Test artifacts
+tests/_uploads/
+logs/
+.agents/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
