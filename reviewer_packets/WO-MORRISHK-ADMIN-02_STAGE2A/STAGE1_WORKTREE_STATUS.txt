@@ -1,0 +1,26 @@
+=== git rev-parse HEAD ===
+5631c958bcb8467c4ccdeb7e4db99d76f7f446f5
+=== git status --porcelain ===
+ M admin/src/pages/LoginPage.tsx
+ M admin/src/styles.css
+ M components/admin/AdminAccess.php
+ M config/admin-api.php
+ M tools/admin-api/admin-api.env.example
+ M tools/admin-api/setup-test-db.php
+?? $c[
+?? start_all.ps1
+?? tests/admin-api/stage1_hardening.php
+=== git diff --stat ===
+warning: in the working copy of 'admin/src/pages/LoginPage.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'admin/src/styles.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'components/admin/AdminAccess.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'config/admin-api.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tools/admin-api/admin-api.env.example', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tools/admin-api/setup-test-db.php', LF will be replaced by CRLF the next time Git touches it
+ admin/src/pages/LoginPage.tsx         | 53 +++++++++++++++++++++++++-
+ admin/src/styles.css                  | 71 +++++++++++++++++++++++++++++++++++
+ components/admin/AdminAccess.php      |  3 +-
+ config/admin-api.php                  |  9 +++++
+ tools/admin-api/admin-api.env.example |  4 ++
+ tools/admin-api/setup-test-db.php     | 15 ++++++++
+ 6 files changed, 153 insertions(+), 2 deletions(-)

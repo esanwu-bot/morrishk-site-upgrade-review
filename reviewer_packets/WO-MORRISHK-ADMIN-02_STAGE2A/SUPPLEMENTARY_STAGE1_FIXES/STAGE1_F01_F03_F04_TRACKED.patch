@@ -1,0 +1,89 @@
+diff --git a/components/admin/AdminAccess.php b/components/admin/AdminAccess.php
+index 5faae10..7857618 100644
+--- a/components/admin/AdminAccess.php
++++ b/components/admin/AdminAccess.php
+@@ -23,7 +23,8 @@ class AdminAccess
+         if (!is_object($identity) || !method_exists($identity, 'getId')) {
+             return false;
+         }
+-        if (isset($identity->Status) && (int) $identity->Status !== 1) {
++        // F-04：Status 必须明确存在且等于 1；缺失或无法读取时同样默认拒绝。
++        if (!isset($identity->Status) || (int) $identity->Status !== 1) {
+             return false;
+         }
+ 
+diff --git a/config/admin-api.php b/config/admin-api.php
+index d6af649..796c7b3 100644
+--- a/config/admin-api.php
++++ b/config/admin-api.php
+@@ -39,6 +39,15 @@ if ($cookieKey === '') {
+ }
+ 
+ $cookieSecure = $envBool('MORRISHK_ADMIN_COOKIE_SECURE', false);
++$adminEnv = strtolower(trim((string) (getenv('MORRISHK_ADMIN_ENV') ?: 'production')));
++if (!in_array($adminEnv, ['local', 'production'], true)) {
++    throw new RuntimeException('MORRISHK_ADMIN_ENV must be local or production.');
++}
++if ($adminEnv !== 'local' && !$cookieSecure) {
++    // F-01：非本地环境默认按正式环境处理，必须显式开启 Secure Cookie；
++    // 本地 HTTP 开发必须显式设置 MORRISHK_ADMIN_ENV=local 才允许关闭 Secure。
++    throw new RuntimeException('MORRISHK_ADMIN_COOKIE_SECURE must be enabled outside local development.');
++}
+ $cookieSameSite = strtolower((string) (getenv('MORRISHK_ADMIN_COOKIE_SAMESITE') ?: 'Lax'));
+ if (!in_array($cookieSameSite, ['lax', 'strict'], true)) {
+     // 阶段一为同源部署；不接受 None，避免跨站 Cookie 默认放行。
+diff --git a/tools/admin-api/admin-api.env.example b/tools/admin-api/admin-api.env.example
+index 8df617d..3ddf482 100644
+--- a/tools/admin-api/admin-api.env.example
++++ b/tools/admin-api/admin-api.env.example
+@@ -12,6 +12,10 @@ MORRISHK_ADMIN_COOKIE_VALIDATION_KEY=change-me-random-64-hex
+ MORRISHK_ADMIN_ALLOWED_USER_IDS=
+ MORRISHK_ADMIN_ALLOWED_ROLES=
+ 
++; 运行环境标记：production（默认）或 local（仅本地 HTTP 开发）
++; F-01：非 local 环境必须同时设置 MORRISHK_ADMIN_COOKIE_SECURE=1，否则管理 API 拒绝启动
++MORRISHK_ADMIN_ENV=local
++
+ ; 同源部署 Cookie 默认值
+ MORRISHK_ADMIN_COOKIE_PATH=/api/admin
+ MORRISHK_ADMIN_COOKIE_SAMESITE=Lax
+diff --git a/tools/admin-api/setup-test-db.php b/tools/admin-api/setup-test-db.php
+index da6c92a..283190f 100644
+--- a/tools/admin-api/setup-test-db.php
++++ b/tools/admin-api/setup-test-db.php
+@@ -31,6 +31,16 @@ if ($rootUser === '') {
+     fwrite(STDERR, "MORRISHK_MYSQL_ROOT_USER is required.\n");
+     exit(1);
+ }
++// F-03：测试库初始化只允许本机回环地址，拒绝任何远程 Host 或异常端口。
++$allowedHosts = ['127.0.0.1', 'localhost', '::1'];
++if (!in_array($host, $allowedHosts, true)) {
++    fwrite(STDERR, "Refusing non-loopback MORRISHK_MYSQL_HOST={$host}; only 127.0.0.1/localhost/::1 are allowed for isolated test database setup.\n");
++    exit(1);
++}
++if ($port < 1 || $port > 65535) {
++    fwrite(STDERR, "Invalid MORRISHK_MYSQL_PORT={$port}.\n");
++    exit(1);
++}
+ if (strlen($appPassword) < 12) {
+     fwrite(STDERR, "MORRISHK_ADMIN_DB_PASSWORD must be at least 12 characters.\n");
+     exit(1);
+@@ -39,6 +49,7 @@ if (!preg_match('/^[A-Za-z0-9_]+$/', $dbName) || substr($dbName, -5) !== '_test'
+     fwrite(STDERR, "Unsafe database name.\n");
+     exit(1);
+ }
++echo "Target isolated test database: {$dbName}; host={$host}; port={$port}; app_user={$dbUser}.\n";
+ 
+ try {
+     $pdo = new PDO(
+@@ -54,6 +65,10 @@ try {
+     // 只允许创建/初始化固定测试库；如果误配到 morris 等库，脚本会在这里失败。
+     $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+     $pdo->exec("USE `{$dbName}`");
++    $currentDb = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();
++    if ($currentDb !== $dbName) {
++        throw new RuntimeException("Refusing unexpected active database: {$currentDb}");
++    }
+ 
+     $pdo->exec("CREATE TABLE IF NOT EXISTS `snsii_manage` (
+         `id` int(11) NOT NULL AUTO_INCREMENT,

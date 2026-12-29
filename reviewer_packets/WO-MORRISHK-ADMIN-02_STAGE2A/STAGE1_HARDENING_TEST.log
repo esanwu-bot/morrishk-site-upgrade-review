@@ -1,0 +1,12 @@
+PASS F-01 unset env + insecure cookie is refused by default
+PASS F-01 production + insecure cookie is refused
+PASS F-01 production + Secure cookie loads with secure=true
+PASS F-01 local + insecure cookie allowed only with explicit local env
+PASS F-01 invalid admin env is refused
+PASS F-03 remote test DB host is refused before DDL
+PASS F-03 invalid port is refused before DDL
+PASS F-04 identity without Status property is denied
+PASS F-04 identity with Status=0 is denied
+PASS F-02 start_all.ps1 fails closed when process command line is unreadable
+
+Summary: 10 passed, 0 failed

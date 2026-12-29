@@ -1,0 +1,64 @@
+=== READ-ONLY EVIDENCE 2026-12-29 11:53:12 (Asia/Shanghai) ===
+SOURCE: local MySQL 5.7.26 127.0.0.1:3306; morris queried read-only; no morris writes performed.
++--------------+---------------------+--------+------------+-----------------+
+| TABLE_SCHEMA | TABLE_NAME          | ENGINE | TABLE_ROWS | TABLE_COLLATION |
++--------------+---------------------+--------+------------+-----------------+
+| morris       | snsii_product       | MyISAM |   10093684 | utf8_general_ci |
+| morris       | snsii_product_cache | MyISAM |          0 | utf8_general_ci |
++--------------+---------------------+--------+------------+-----------------+
++------------------+-------------+---------------+-------------+------------+----------------+----------------+
+| ORDINAL_POSITION | COLUMN_NAME | COLUMN_TYPE   | IS_NULLABLE | COLUMN_KEY | COLUMN_DEFAULT | EXTRA          |
++------------------+-------------+---------------+-------------+------------+----------------+----------------+
+|                1 | id          | int(8)        | NO          | PRI        | NULL           | auto_increment |
+|                2 | PartNumber  | varchar(50)   | NO          | UNI        | NULL           |                |
+|                3 | PartUrl     | varchar(50)   | NO          | MUL        | NULL           |                |
+|                4 | BigCat      | smallint(2)   | NO          | MUL        | NULL           |                |
+|                5 | SmallCat    | smallint(3)   | NO          | MUL        | NULL           |                |
+|                6 | Mid         | int(5)        | NO          | MUL        | NULL           |                |
+|                7 | Description | varchar(100)  | NO          |            | NULL           |                |
+|                8 | Quantity    | int(8)        | NO          |            | NULL           |                |
+|                9 | InStock     | int(8)        | NO          |            | NULL           |                |
+|               10 | UnitPrice   | decimal(10,5) | NO          |            | NULL           |                |
+|               11 | ImgId       | int(6)        | NO          | MUL        | NULL           |                |
+|               12 | PdfId       | int(6)        | NO          | MUL        | 0              |                |
+|               13 | DataAttr    | text          | YES         |            | NULL           |                |
+|               14 | PriceNew    | text          | YES         |            | NULL           |                |
+|               15 | Md5         | char(32)      | NO          | UNI        | NULL           |                |
+|               16 | Image       | varchar(200)  | YES         |            | NULL           |                |
+|               17 | Pdf         | varchar(200)  | YES         |            | NULL           |                |
+|               18 | IsPut       | tinyint(1)    | NO          | MUL        | NULL           |                |
+|               19 | Lifecycle   | tinyint(2)    | NO          |            | 1              |                |
+|               20 | RoHS        | tinyint(2)    | NO          |            | 1              |                |
++------------------+-------------+---------------+-------------+------------+----------------+----------------+
++------------+------------+------------------+
+| INDEX_NAME | NON_UNIQUE | COLUMNS_IN_INDEX |
++------------+------------+------------------+
+| BigCat     |          1 | BigCat           |
+| ImgId      |          1 | ImgId            |
+| IsPut      |          1 | IsPut            |
+| Md5        |          0 | Md5              |
+| Mid        |          1 | Mid              |
+| PartNumber |          0 | PartNumber       |
+| PartUrl    |          1 | PartUrl          |
+| PdfId      |          1 | PdfId            |
+| PRIMARY    |          0 | id               |
+| SmallCat   |          1 | SmallCat         |
++------------+------------+------------------+
++-------+-----------+
+| IsPut | ROW_COUNT |
++-------+-----------+
+|     0 |        57 |
+|     1 |         1 |
+|     4 |   2757419 |
+|     6 |   7336207 |
++-------+-----------+
++--------------------------+
+| MORRIS_SNSII_MANAGE_ROWS |
++--------------------------+
+|                      180 |
++--------------------------+
++------------------------+
+| TEST_SNSII_MANAGE_ROWS |
++------------------------+
+|                      5 |
++------------------------+
