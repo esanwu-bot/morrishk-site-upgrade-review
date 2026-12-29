@@ -1,0 +1,1 @@
+{"ok":false,"exception_class":"app\\components\\admin\\readiness\\CommitResponseUnknownException","error_code":"COMMIT_RESULT_UNKNOWN","message":"simulated driver no-response; transaction not committed"}

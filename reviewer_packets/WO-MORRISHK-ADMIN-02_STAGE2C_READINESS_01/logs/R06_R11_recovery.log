@@ -1,0 +1,73 @@
+SUITE recovery
+WORK_DIR E:\workspace\独立站\morrishk-site-foundation-wt\runtime\admin-api\readiness\official-20261229\recovery
+PHP_VERSION 7.4.3
+PHP_SAPI cli
+=== R08 pending_commit gate ===
+PASS R08_pending_commit_blocks_product_40905
+PASS R08_unrelated_product_not_blocked
+PASS R08_scan_reports_open_operation_and_blocked_product
+PASS R08_pending_survives_new_instance_restart
+=== R09 recovery_unresolved gate ===
+PASS R09_recovery_unresolved_blocks_product
+PASS R09_auto_recovery_does_not_clear_unresolved
+PASS R09_unresolved_still_blocked_after_auto_scan
+PASS R09_manual_resolution_rejects_invalid_resolved_as
+PASS R09_manual_resolution_appended
+PASS R09_manual_resolution_clears_gate_after_restart
+PASS R09_original_pending_and_unresolved_retained_append_only
+=== R10 manual resolution via CLI ===
+PASS R10_manual_resolve_cli_exit_0
+PASS R10_manual_resolution_record_attributable
+PASS R10_manual_resolution_survives_fresh_process_restart
+PASS R10_persisted_manual_resolution_present_after_restart
+R10_AUDIT_RECORDS [{"event":"pending_commit","operation_id":"op-r10","product_id":10004,"before_revision":"sha256-1111111111111111111111111111111111111111111111111111111111111111","expected_after_revision":"sha256-2222222222222222222222222222222222222222222222222222222222222222","schema":"morrishk.admin.audit.v1","record_id":"rec-f412cafc365ceaaf","recorded_at":"2026-12-29T06:55:47.171887Z","record_sha256":"2be6c828dcccd5d3c212f8c9a1ab499d0886db9f697e1fa2985077b3bb227a70"},{"event":"recovery_unresolved","operation_id":"op-r10","product_id":10004,"before_revision":"sha256-1111111111111111111111111111111111111111111111111111111111111111","expected_after_revision":"sha256-2222222222222222222222222222222222222222222222222222222222222222","current_revision":"sha256-3333333333333333333333333333333333333333333333333333333333333333","schema":"morrishk.admin.audit.v1","record_id":"rec-40a9922031b78af1","recorded_at":"2026-12-29T06:55:47.183942Z","record_sha256":"6129b0bb245d02880c32df5ec44d3bda6a5fe1a7c73d76fa3e6080940833a8fd"},{"event":"manual_resolution","operation_id":"op-r10","product_id":10004,"before_revision":"sha256-1111111111111111111111111111111111111111111111111111111111111111","expected_after_revision":"sha256-2222222222222222222222222222222222222222222222222222222222222222","current_revision":"sha256-73624ff80d9a0c197e2a821025fed5666cdc265f5220aa19565af5363a4f889c","resolved_as":"failed","operator":"readiness-operator","reason":"synthetic manual verification","resolved_at":"2026-12-29T06:55:47Z","schema":"morrishk.admin.audit.v1","record_id":"rec-579e6668098853cf","recorded_at":"2026-12-29T06:55:47.307294Z","record_sha256":"43149211fedacea8415e4c245c79702c1b333f569288f6b49c50110164579230"}]
+=== R07 corrupt and incomplete audit ===
+PASS R07_missing_newline_fails_closed_50302
+PASS R07_empty_line_fails_closed_50302
+PASS R07_invalid_json_fails_closed_50302
+PASS R07_bad_checksum_fails_closed_50302
+PASS R07_missing_active_file_fails_closed_50302
+=== R06 process crash and restart recovery ===
+PASS R06_partial_write_worker_reached_marker
+PASS R06_crash_partial_append_causes_fail_closed_gate
+PASS R06_partial_line_has_no_newline_after_kill
+PASS R06_fresh_process_blocks_pending_before_recovery
+PASS R06_recovery_cli_completes_pending_scan
+PASS R06_restart_after_recovery_allows_product
+PASS R06_recovery_classified_current_revision_as_failed
+PASS R06_recovery_lock_holder_ready
+PASS R06_recovery_lock_timeout_fails_closed
+PASS R06_lock_timeout_leaves_pending_record_intact
+PASS R06_lock_holder_exits_cleanly
+PASS R06_recovery_retry_after_lock_release_succeeds
+PASS R06_repeated_recovery_is_idempotent
+PASS R06_db_worker_committed_without_terminal_audit
+PASS R06_db_commit_without_terminal_audit_blocks_product
+PASS R06_db_crash_recovery_classifies_committed
+PASS R06_db_crash_audit_has_pending_then_committed
+=== R11 Unknown COMMIT ===
+PASS R11_explicit_success_classified_committed
+PASS R11_explicit_success_db_changed
+PASS R11_explicit_success_search_consistent
+PASS R11_explicit_success_audit_pending_and_committed
+PASS R11_confirmed_non_commit_classified_failed
+PASS R11_confirmed_non_commit_db_unchanged
+PASS R11_confirmed_non_commit_audit_pending_and_failed
+PASS R11_lost_after_commit_reported_unknown_not_success_or_failure
+PASS R11_lost_after_commit_db_actually_committed
+PASS R11_lost_after_commit_leaves_only_pending_audit
+PASS R11_unknown_outcome_keeps_product_gate_blocked
+PASS R11_unknown_committed_outcome_reconciled_to_committed
+PASS R11_recovery_appends_committed_after_pending
+PASS R11_gate_released_after_recovery_reconcile
+PASS R11_driver_no_response_reported_unknown
+PASS R11_uncommitted_unknown_db_unchanged
+PASS R11_uncommitted_unknown_leaves_only_pending_audit
+PASS R11_uncommitted_unknown_gate_blocked
+PASS R11_unknown_uncommitted_outcome_reconciled_to_failed
+PASS R11_recovery_appends_failed_after_pending
+PASS R11_pending_gate_blocks_second_write_attempt
+PASS R11_synthetic_product_10001_restored_to_snapshot
+PASS R11_synthetic_product_10002_restored_to_snapshot
+SUMMARY passed=60 failed=0
+EXIT_CODE=0

@@ -1,0 +1,38 @@
+SUITE concurrency
+WORK_DIR E:\workspace\独立站\morrishk-site-foundation-wt\runtime\admin-api\readiness\official-20261229\concurrency
+PHP_VERSION 7.4.3
+PHP_SAPI cli
+=== R12 Revision conflict ===
+PASS R12_first_update_commits
+PASS R12_stale_revision_rejected_40903
+PASS R12_db_keeps_first_update_no_silent_overwrite
+PASS R12_only_successful_update_audited
+=== R13 Row locking ===
+PASS R13_lock_holder_commits
+PASS R13_competing_update_waited_then_rejected_by_revision
+PASS R13_competing_update_waited_on_row_lock
+PASS R13_no_lost_update_after_lock_wait
+PASS R13_timeout_holder_completes_confirmed_failure
+PASS R13_lock_wait_timeout_safely_reported_1205
+PASS R13_lock_timeout_leaves_db_unchanged
+=== R13 Deadlock ===
+PASS R13_real_deadlock_detected_and_reported_1213
+PASS R13_deadlock_workers_handled_safely_exit_0
+PASS R13_deadlock_probe_wrote_no_data
+=== R14 Transaction rollback ===
+PASS R14_injected_failure_reported
+PASS R14_main_row_rolled_back
+PASS R14_search_row_rolled_back
+PASS R14_no_pending_audit_left_for_pre_pending_failure
+=== R15 Search index consistency ===
+PASS R15_search_table_exists_and_innodb
+PASS R15_search_table_columns_match_expected
+PASS R15_existing_authorized_test_credential_can_read_search_table
+PASS R15_pre_condition_main_and_search_consistent
+PASS R15_committed_update_succeeded
+PASS R15_main_and_search_updated_consistently
+PASS R15_all_shared_search_fields_consistent
+PASS R15_rollback_keeps_main_and_search_consistent
+PASS FINAL_synthetic_products_restored
+SUMMARY passed=27 failed=0
+EXIT_CODE=0

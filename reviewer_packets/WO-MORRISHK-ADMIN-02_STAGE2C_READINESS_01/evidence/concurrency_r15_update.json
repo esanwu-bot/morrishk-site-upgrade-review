@@ -1,0 +1,1 @@
+{"ok":true,"result":{"operation_id":"op-5d0baa63b68eee13","product_id":10004,"outcome":"committed","before_revision":"sha256-73624ff80d9a0c197e2a821025fed5666cdc265f5220aa19565af5363a4f889c","expected_after_revision":"sha256-c3cddd26196694abdcbe745258a2c64e690b6824a8753b3dcb49ab0d338ec81f","pending_record_id":"rec-5cb3c54a3d0e3f8f","terminal_record_id":"rec-cf27916ff7a4e36c"}}

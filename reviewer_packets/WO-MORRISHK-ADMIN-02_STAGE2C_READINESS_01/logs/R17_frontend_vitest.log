@@ -1,0 +1,83 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mE:/workspace/独立站/morrishk-site-foundation-wt/admin[39m
+
+ [32m✓[39m src/api/client.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+ [32m✓[39m src/api/products.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+stderr | src/pages/ProductPages.test.tsx > Stage 2-B product read-only pages > renders product list, applies filters, and offers no write actions
+Warning: [antd: Space] `direction` is deprecated. Please use `orientation` instead.
+Warning: [antd: Alert] `message` is deprecated. Please use `title` instead.
+Warning: [antd: Card] `bordered` is deprecated. Please use `variant` instead.
+Warning: [antd: Card] `bordered` is deprecated. Please use `variant` instead.
+Warning: [antd: Spin] `tip` is deprecated. Please use `description` instead.
+Warning: [antd: Space] `direction` is deprecated. Please use `orientation` instead.
+Warning: [antd: Alert] `message` is deprecated. Please use `title` instead.
+Warning: [antd: Card] `bordered` is deprecated. Please use `variant` instead.
+Warning: [antd: Card] `bordered` is deprecated. Please use `variant` instead.
+Warning: [antd: Spin] `tip` is deprecated. Please use `description` instead.
+
+stderr | src/pages/ProductPages.test.tsx > Stage 2-B product read-only pages > renders product list, applies filters, and offers no write actions
+Warning: [antd: Space] `direction` is deprecated. Please use `orientation` instead.
+Warning: [antd: Alert] `message` is deprecated. Please use `title` instead.
+Warning: [antd: Card] `bordered` is deprecated. Please use `variant` instead.
+Warning: [antd: Card] `bordered` is deprecated. Please use `variant` instead.
+Warning: [antd: Spin] `tip` is deprecated. Please use `description` instead.
+
+stderr | src/pages/ProductPages.test.tsx > Stage 2-B product read-only pages > renders product list, applies filters, and offers no write actions
+Warning: [antd: Space] `direction` is deprecated. Please use `orientation` instead.
+Warning: [antd: Alert] `message` is deprecated. Please use `title` instead.
+Warning: [antd: Card] `bordered` is deprecated. Please use `variant` instead.
+Warning: [antd: Card] `bordered` is deprecated. Please use `variant` instead.
+Warning: [antd: Spin] `tip` is deprecated. Please use `description` instead.
+Warning: [antd: Spin] `tip` is deprecated. Please use `description` instead.
+Warning: [antd: Space] `direction` is deprecated. Please use `orientation` instead.
+Warning: [antd: Alert] `message` is deprecated. Please use `title` instead.
+Warning: [antd: Card] `bordered` is deprecated. Please use `variant` instead.
+Warning: [antd: Card] `bordered` is deprecated. Please use `variant` instead.
+Warning: [antd: Spin] `tip` is deprecated. Please use `description` instead.
+Warning: [antd: Space] `direction` is deprecated. Please use `orientation` instead.
+Warning: [antd: Alert] `message` is deprecated. Please use `title` instead.
+Warning: [antd: Card] `bordered` is deprecated. Please use `variant` instead.
+Warning: [antd: Card] `bordered` is deprecated. Please use `variant` instead.
+Warning: [antd: Spin] `tip` is deprecated. Please use `description` instead.
+
+stderr | src/pages/ProductPages.test.tsx > Stage 2-B product read-only pages > renders product list, applies filters, and offers no write actions
+Warning: [antd: Space] `direction` is deprecated. Please use `orientation` instead.
+Warning: [antd: Alert] `message` is deprecated. Please use `title` instead.
+Warning: [antd: Card] `bordered` is deprecated. Please use `variant` instead.
+Warning: [antd: Card] `bordered` is deprecated. Please use `variant` instead.
+Warning: [antd: Spin] `tip` is deprecated. Please use `description` instead.
+
+stderr | src/pages/ProductPages.test.tsx > Stage 2-B product read-only pages > renders read-only detail with masked media and no edit/save/delete buttons
+Warning: [antd: Space] `direction` is deprecated. Please use `orientation` instead.
+Warning: [antd: Alert] `message` is deprecated. Please use `title` instead.
+Warning: [antd: Card] `bordered` is deprecated. Please use `variant` instead.
+Warning: [antd: Spin] `tip` is deprecated. Please use `description` instead.
+
+stderr | src/pages/ProductPages.test.tsx > Stage 2-B product read-only pages > renders read-only detail with masked media and no edit/save/delete buttons
+Warning: [antd: Space] `direction` is deprecated. Please use `orientation` instead.
+Warning: [antd: Alert] `message` is deprecated. Please use `title` instead.
+Warning: [antd: Card] `bordered` is deprecated. Please use `variant` instead.
+Warning: [antd: Card] `bordered` is deprecated. Please use `variant` instead.
+
+stderr | src/pages/ProductPages.test.tsx > Stage 2-B product read-only pages > shows product not found message on detail error
+Warning: [antd: Space] `direction` is deprecated. Please use `orientation` instead.
+Warning: [antd: Alert] `message` is deprecated. Please use `title` instead.
+Warning: [antd: Card] `bordered` is deprecated. Please use `variant` instead.
+Warning: [antd: Spin] `tip` is deprecated. Please use `description` instead.
+
+stderr | src/pages/ProductPages.test.tsx > Stage 2-B product read-only pages > shows product not found message on detail error
+Warning: [antd: Space] `direction` is deprecated. Please use `orientation` instead.
+Warning: [antd: Alert] `message` is deprecated. Please use `title` instead.
+Warning: [antd: Alert] `message` is deprecated. Please use `title` instead.
+
+ [32m✓[39m src/pages/ProductPages.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 3157[2mms[22m[39m
+   [32m✓[39m Stage 2-B product read-only pages [2m(3)[22m
+     [33m[2m✓[22m[39m renders product list, applies filters, and offers no write actions[33m 2034[2mms[22m[39m
+     [33m[2m✓[22m[39m renders read-only detail with masked media and no edit/save/delete buttons[33m 823[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m11 passed[39m[22m[90m (11)[39m
+[2m   Start at [22m 14:56:37
+[2m   Duration [22m 20.86s[2m (import 46%, environment 32%, tests 12%, setup 10%)[22m
+
+EXIT_CODE=0

@@ -1,0 +1,1 @@
+{"ok":false,"exception_class":"app\\components\\admin\\readiness\\DatabaseLockException","error_code":"DATABASE_LOCK_ERROR","driver_code":1213,"sql_state":"40001","message":"SQLSTATE[40001]: Serialization failure: 1213 Deadlock found when trying to get lock; try restarting transaction"}

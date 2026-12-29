@@ -1,0 +1,51 @@
+PASS health returns 200 JSON
+PASS health service identifier
+PASS health does not set cookies
+PASS unknown /api/admin route returns JSON 404
+PASS non-admin path rejected by admin router
+PASS anonymous /auth/me is 401
+PASS anonymous CSRF returns 64-hex token
+PASS CSRF initializes admin session cookie
+PASS session cookie is HttpOnly
+PASS session cookie SameSite=Lax
+PASS session cookie Path=/api/admin
+PASS Secure flag absent when local HTTP config disables it
+PASS no Yii default CSRF cookie issued
+PASS cookie jar marks HttpOnly session cookie
+PASS anonymous CSRF token is stable within session
+PASS login without CSRF is 403/40302
+PASS failed CSRF login does not establish session
+PASS login with wrong CSRF is 403/40302
+PASS wrong password returns 401/40102
+PASS login error leaks no user/password fields
+PASS Role=1 account outside allowlist is 403/40300
+PASS denied non-allowlisted login creates no authenticated session
+PASS Role=2 account rejected when role allowlist is empty
+PASS disabled synthetic account cannot login
+PASS email login resolves identity then allowlist denies
+PASS valid allowlisted admin login succeeds
+PASS login returns admin identity
+PASS login returns admin.login and product.read permissions only
+PASS login response leaks no sensitive fields
+PASS CSRF token rotates after login
+PASS Session ID rotates after login
+PASS login rotates HttpOnly admin session cookie
+PASS /auth/me returns current admin
+PASS /auth/me returns current session CSRF token
+PASS old pre-login session ID is invalid after rotation
+PASS logout without CSRF is 403/40302
+PASS logout with stale pre-login CSRF is 403/40302
+PASS failed logout attempts keep valid session
+PASS valid POST logout succeeds
+PASS logout expires admin session cookie
+PASS /auth/me is 401 after logout
+PASS old session cannot logout again
+PASS malformed JSON returns JSON 400
+PASS missing login fields returns 400/40001
+PASS empty admin allowlists deny every account by default
+PASS configured role allowlist permits matching account
+PASS configured role allowlist rejects role not listed
+PASS MORRISHK_ADMIN_COOKIE_SECURE=1 emits Secure cookie
+
+Summary: 48 passed, 0 failed
+EXIT_CODE=0

@@ -1,0 +1,162 @@
+{
+    "10001": {
+        "main": {
+            "id": 10001,
+            "PartNumber": "SYN-0001",
+            "PartUrl": "syn-0001",
+            "BigCat": 12,
+            "SmallCat": 6,
+            "Mid": 2,
+            "Description": "合成测试产品 Alpha 中文描述",
+            "Quantity": 1,
+            "InStock": 1,
+            "UnitPrice": "1.00037",
+            "ImgId": 0,
+            "PdfId": 0,
+            "DataAttr": "",
+            "PriceNew": null,
+            "Md5": "af8cf0ddb0dec3d373660d99306fb767",
+            "Image": null,
+            "Pdf": null,
+            "IsPut": 6,
+            "Lifecycle": 1,
+            "RoHS": 1
+        },
+        "search": {
+            "id": 10001,
+            "PartNumber": "SYN-0001",
+            "BigCat": 12,
+            "SmallCat": 6,
+            "Mid": 2
+        },
+        "revision": "sha256-7b0abe333f8786002a53b8b3d1d62686386c73b997765e5c0a76694a9e5e932b"
+    },
+    "10002": {
+        "main": {
+            "id": 10002,
+            "PartNumber": "SYN-0002",
+            "PartUrl": "syn-0002",
+            "BigCat": 1,
+            "SmallCat": 7,
+            "Mid": 3,
+            "Description": "合成测试产品 #2",
+            "Quantity": 2,
+            "InStock": 2,
+            "UnitPrice": "2.00074",
+            "ImgId": 0,
+            "PdfId": 0,
+            "DataAttr": null,
+            "PriceNew": null,
+            "Md5": "d9a7878aaaddda1b1d4ab198c5789e2b",
+            "Image": null,
+            "Pdf": null,
+            "IsPut": 0,
+            "Lifecycle": 1,
+            "RoHS": 1
+        },
+        "search": {
+            "id": 10002,
+            "PartNumber": "SYN-0002",
+            "BigCat": 1,
+            "SmallCat": 7,
+            "Mid": 3
+        },
+        "revision": "sha256-5b2d275d8c48c498f6509121337a888ae66a5f9cbf8dc10c4de7c31af18b7089"
+    },
+    "10003": {
+        "main": {
+            "id": 10003,
+            "PartNumber": "SYN-0003",
+            "PartUrl": "syn-0003",
+            "BigCat": 1,
+            "SmallCat": 5,
+            "Mid": 4,
+            "Description": "合成测试产品 #3",
+            "Quantity": 3,
+            "InStock": 3,
+            "UnitPrice": "3.00111",
+            "ImgId": 103,
+            "PdfId": 0,
+            "DataAttr": null,
+            "PriceNew": null,
+            "Md5": "d461485a69638b8683a69101d4ff0533",
+            "Image": "/synthetic/image/syn-3.jpg",
+            "Pdf": null,
+            "IsPut": 1,
+            "Lifecycle": 1,
+            "RoHS": 1
+        },
+        "search": {
+            "id": 10003,
+            "PartNumber": "SYN-0003",
+            "BigCat": 1,
+            "SmallCat": 5,
+            "Mid": 4
+        },
+        "revision": "sha256-b963b0c8b7c94f778ca27d7e1e4e9c6e8647ad41f8a59562a780ea88a3ebd786"
+    },
+    "10004": {
+        "main": {
+            "id": 10004,
+            "PartNumber": "SYN-0004",
+            "PartUrl": "syn-0004",
+            "BigCat": 12,
+            "SmallCat": 6,
+            "Mid": 5,
+            "Description": "合成测试产品 #4",
+            "Quantity": 4,
+            "InStock": 4,
+            "UnitPrice": "4.00148",
+            "ImgId": 0,
+            "PdfId": 204,
+            "DataAttr": null,
+            "PriceNew": null,
+            "Md5": "a7ae484d61a052a7c3ba80d3c106cde7",
+            "Image": null,
+            "Pdf": "/synthetic/pdf/syn-4.pdf",
+            "IsPut": 4,
+            "Lifecycle": 1,
+            "RoHS": 1
+        },
+        "search": {
+            "id": 10004,
+            "PartNumber": "SYN-0004",
+            "BigCat": 12,
+            "SmallCat": 6,
+            "Mid": 5
+        },
+        "revision": "sha256-73624ff80d9a0c197e2a821025fed5666cdc265f5220aa19565af5363a4f889c"
+    },
+    "10005": {
+        "main": {
+            "id": 10005,
+            "PartNumber": "SYN-0005",
+            "PartUrl": "syn-0005",
+            "BigCat": 1,
+            "SmallCat": 7,
+            "Mid": 1,
+            "Description": "合成测试产品 #5",
+            "Quantity": 5,
+            "InStock": 5,
+            "UnitPrice": "5.00185",
+            "ImgId": 0,
+            "PdfId": 0,
+            "DataAttr": null,
+            "PriceNew": null,
+            "Md5": "8dc76fab61d610af1ca96e1ee2d87f69",
+            "Image": null,
+            "Pdf": null,
+            "IsPut": 6,
+            "Lifecycle": 1,
+            "RoHS": 1
+        },
+        "search": {
+            "id": 10005,
+            "PartNumber": "SYN-0005",
+            "BigCat": 1,
+            "SmallCat": 7,
+            "Mid": 1
+        },
+        "revision": "sha256-8c358f3bf2942249d34ef44c1e87b7d5245c9a6a4cb425e40f78bc2e952f1d16"
+    }
+}

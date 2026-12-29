@@ -1,0 +1,35 @@
+SUITE permission
+WORK_DIR E:\workspace\独立站\morrishk-site-foundation-wt\runtime\admin-api\readiness\official-20261229\permission
+PHP_VERSION 7.4.3
+PHP_SAPI cli
+=== R16 Least privilege ===
+PASS R16_app_account_exists_for_loopback_hosts
+R16_GRANTS_127.0.0.1 ["GRANT USAGE ON *.* TO 'morrishk_admin_test'@'127.0.0.1'","GRANT SELECT ON `morrishk_admin_test`.`snsii_manage` TO 'morrishk_admin_test'@'127.0.0.1'","GRANT SELECT ON `morrishk_admin_test`.`snsii_product_category` TO 'morrishk_admin_test'@'127.0.0.1'","GRANT SELECT ON `morrishk_admin_test`.`snsii_product` TO 'morrishk_admin_test'@'127.0.0.1'","GRANT SELECT ON `morrishk_admin_test`.`snsii_product_search` TO 'morrishk_admin_test'@'127.0.0.1'"]
+R16_GRANTS_localhost ["GRANT USAGE ON *.* TO 'morrishk_admin_test'@'localhost'","GRANT SELECT ON `morrishk_admin_test`.`snsii_manage` TO 'morrishk_admin_test'@'localhost'","GRANT SELECT ON `morrishk_admin_test`.`snsii_product` TO 'morrishk_admin_test'@'localhost'","GRANT SELECT ON `morrishk_admin_test`.`snsii_product_category` TO 'morrishk_admin_test'@'localhost'","GRANT SELECT ON `morrishk_admin_test`.`snsii_product_search` TO 'morrishk_admin_test'@'localhost'"]
+PASS R16_app_grants_select_only_on_four_isolated_tables
+PASS R16_no_insert_grant
+PASS R16_no_update_grant
+PASS R16_no_delete_grant
+PASS R16_no_create_grant
+PASS R16_no_drop_grant
+PASS R16_no_alter_grant
+PASS R16_no_all_privileges_grant
+PASS R16_no_grant_option_grant
+PASS R16_no_morris_grant
+PASS R16_no_schema_level_privileges
+PASS R16_information_schema_table_privileges_only_select_on_four_tables
+PASS R16_app_select_allowed_snsii_manage
+PASS R16_app_select_allowed_snsii_product
+PASS R16_app_select_allowed_snsii_product_search
+PASS R16_app_select_allowed_snsii_product_category
+R16_APP_SELECT_COUNTS {"snsii_manage":5,"snsii_product":5000,"snsii_product_search":5000,"snsii_product_category":3}
+PASS R16_app_update_denied
+PASS R16_app_insert_denied
+PASS R16_denied_write_attempt_did_not_change_data
+PASS R16_denied_insert_attempt_did_not_create_row
+PASS R16_test_write_credential_is_existing_local_root_disclosed
+R16_DISCLOSURE_APP_ACCOUNT_SELECT_ONLY_NO_WRITE_GRANTS_ADDED
+R16_DISCLOSURE_EXISTING_LOCAL_ROOT_USED_ONLY_FOR_SYNTHETIC_TEST_DB_WRITES
+R16_UNPERFORMED_CREATE_USER_ALTER_USER_GRANT_REVOKE_PASSWORD_RESET
+SUMMARY passed=22 failed=0
+EXIT_CODE=0

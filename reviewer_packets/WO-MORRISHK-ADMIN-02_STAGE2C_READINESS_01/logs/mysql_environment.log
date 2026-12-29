@@ -1,0 +1,10 @@
+5.7.26
+120	1
+snsii_manage	InnoDB	5
+snsii_product	InnoDB	4872
+snsii_product_category	InnoDB	3
+snsii_product_search	InnoDB	5000
+snsii_product	5000
+snsii_product_search	5000
+snsii_product_category	3
+snsii_manage	5

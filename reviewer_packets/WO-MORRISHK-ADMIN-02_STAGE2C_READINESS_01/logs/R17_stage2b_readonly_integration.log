@@ -1,0 +1,67 @@
+PASS test connects to morrishk_admin_test only
+PASS synthetic fixture has 5000 product and search rows
+PASS app DB account has SELECT-only privileges (UPDATE/DELETE/INSERT denied)
+PASS anonymous list returns 401/40101
+PASS anonymous detail returns 401/40101
+PASS allowlisted admin login returns product.read permission
+PASS list returns 200/0
+PASS list defaults to 20 items
+PASS list default pagination metadata
+PASS list order is id ASC
+PASS list item field whitelist exact
+PASS list item values for synthetic row 10001
+PASS list omits dataAttr/priceNew/raw media values
+PASS list response has Cache-Control header
+PASS page=2&pageSize=10 returns ids 10011..10020
+PASS page=2 pagination metadata
+PASS page*pageSize=100000 boundary accepted
+PASS page*pageSize > 100000 rejected
+PASS page=0 rejected
+PASS pageSize=0 rejected
+PASS pageSize=101 rejected
+PASS leading-zero page rejected
+PASS array query param rejected
+PASS duplicate query key rejected
+PASS unknown sort param rejected
+PASS description search rejected
+PASS non-numeric id rejected
+PASS bigCat out of smallint range rejected
+PASS mid=0 rejected
+PASS empty partNumber rejected
+PASS partNumber >50 rejected
+PASS filter id exact works
+PASS partNumber prefix is case-insensitive under utf8_general_ci
+PASS partNumber prefix matches SYN-0001 only
+PASS partUrl prefix is case-insensitive
+PASS LIKE wildcard % in partNumber is escaped as literal
+PASS LIKE wildcard _ in partNumber is escaped as literal
+PASS smallCat filter total
+PASS smallCat=6 rows have derived BigCat=12
+PASS bigCat filter total
+PASS mid filter total
+PASS combined filters use AND semantics
+PASS detail 10001 returns 200 product
+PASS detail field whitelist exact
+PASS detail values row 10001
+PASS detail preserves empty string vs null for dataAttr/priceNew
+PASS detail canUpdate false in Stage 2-B
+PASS detail media read-only markers
+PASS detail revision format
+PASS detail leaks no raw image/pdf path or sensitive fields
+PASS detail revision matches independent canonical JSON SHA-256
+PASS row 10003 hasImage true / imgId 103 / no PDF
+PASS row 10003 detail does not expose raw image path
+PASS row 10004 hasPdf true / pdfId 204 / no image
+PASS missing product detail returns 404/40401
+PASS invalid product id rejected: /products/abc
+PASS invalid product id rejected: /products/0
+PASS POST /products not exposed in Stage 2-B
+PASS PATCH /products/{id} not exposed in Stage 2-B
+PASS DELETE /products/{id} not exposed in Stage 2-B
+PASS product/search row counts unchanged after rejected writes
+PASS non-allowlisted viewer still denied 403/40300
+PASS denied viewer has no session to read products
+PASS product responses contain no auth table fields
+
+Summary: 64 passed, 0 failed
+EXIT_CODE=0

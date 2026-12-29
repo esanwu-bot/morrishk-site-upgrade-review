@@ -1,0 +1,3546 @@
+diff --git a/components/admin/readiness/AuditGate.php b/components/admin/readiness/AuditGate.php
+new file mode 100644
+index 0000000..023589b
+--- /dev/null
++++ b/components/admin/readiness/AuditGate.php
+@@ -0,0 +1,170 @@
++<?php
++
++namespace app\components\admin\readiness;
++
++/**
++ * Derives product-level pending/recovery write gates from the append-only audit.
++ *
++ * This class is test/readiness infrastructure only; it exposes no HTTP route.
++ */
++class AuditGate
++{
++    private $helper;
++
++    public function __construct(PersistenceHelper $helper)
++    {
++        $this->helper = $helper;
++    }
++
++    public function helper()
++    {
++        return $this->helper;
++    }
++
++    /**
++     * Scan all audit files and compute open operations + blocked products.
++     * Any failure is surfaced; callers must fail closed.
++     *
++     * @return array
++     */
++    public function scan()
++    {
++        $records = $this->helper->readAll();
++        $operations = [];
++        $blockedProducts = [];
++
++        foreach ($records as $record) {
++            $opId = $record['operation_id'];
++            $productId = $record['product_id'];
++            $event = $record['event'];
++
++            if ($event === 'pending_commit') {
++                if (isset($operations[$opId]) && $operations[$opId]['open']) {
++                    throw new CorruptAuditException('Duplicate open pending_commit for operation ' . $opId);
++                }
++                $operations[$opId] = [
++                    'operation_id' => $opId,
++                    'product_id' => $productId,
++                    'before_revision' => $record['before_revision'],
++                    'expected_after_revision' => $record['expected_after_revision'],
++                    'open' => true,
++                    'unresolved' => false,
++                    'resolved_as' => null,
++                    'pending_record' => $record,
++                ];
++                $blockedProducts[$productId] = true;
++                continue;
++            }
++
++            if (!isset($operations[$opId])) {
++                throw new CorruptAuditException('Audit close event without pending operation: ' . $opId);
++            }
++            if (!$operations[$opId]['open']) {
++                // A second close event is not trusted; fail closed.
++                throw new CorruptAuditException('Audit operation closed more than once: ' . $opId);
++            }
++            if ($operations[$opId]['product_id'] !== $productId) {
++                throw new CorruptAuditException('Audit product_id mismatch for operation: ' . $opId);
++            }
++
++            if ($event === 'committed' || $event === 'failed') {
++                $operations[$opId]['open'] = false;
++                $operations[$opId]['resolved_as'] = $event;
++                $operations[$opId]['unresolved'] = false;
++                continue;
++            }
++
++            if ($event === 'recovery_unresolved') {
++                $operations[$opId]['unresolved'] = true;
++                $operations[$opId]['unresolved_current_revision'] = $record['current_revision'];
++                // Still open -> product remains blocked.
++                continue;
++            }
++
++            if ($event === 'manual_resolution') {
++                $operations[$opId]['open'] = false;
++                $operations[$opId]['unresolved'] = false;
++                $operations[$opId]['resolved_as'] = $record['resolved_as'];
++                $operations[$opId]['manual_resolution'] = $record;
++                continue;
++            }
++
++            throw new CorruptAuditException('Unsupported audit state transition: ' . $event);
++        }
++
++        $openOperations = [];
++        $blockedProducts = [];
++        $unresolvedOperations = [];
++        foreach ($operations as $opId => $op) {
++            if ($op['open']) {
++                $openOperations[$opId] = $op;
++                $blockedProducts[$op['product_id']] = true;
++                if ($op['unresolved']) {
++                    $unresolvedOperations[$opId] = $op;
++                }
++            }
++        }
++
++        return [
++            'records' => $records,
++            'operations' => $operations,
++            'open_operations' => $openOperations,
++            'unresolved_operations' => $unresolvedOperations,
++            'blocked_products' => array_values(array_map('intval', array_keys($blockedProducts))),
++        ];
++    }
++
++    public function isProductBlocked($productId)
++    {
++        $summary = $this->scan();
++        return in_array((int) $productId, $summary['blocked_products'], true);
++    }
++
++    /**
++     * Fail-closed product write gate: 40905 for blocked product, 50302 if audit
++     * store cannot be scanned completely.
++     *
++     * @param int $productId
++     * @return bool
++     */
++    public function assertProductWritable($productId)
++    {
++        try {
++            $summary = $this->scan();
++        } catch (ReadinessException $e) {
++            throw new AuditGateUnavailableException(
++                'AUDIT_GATE_UNAVAILABLE: ' . $e->getMessage(),
++                $e
++            );
++        } catch (\Throwable $e) {
++            throw new AuditGateUnavailableException(
++                'AUDIT_GATE_UNAVAILABLE: ' . $e->getMessage(),
++                $e
++            );
++        }
++        if (in_array((int) $productId, $summary['blocked_products'], true)) {
++            throw new PendingRecoveryException('PENDING_RECOVERY');
++        }
++        return true;
++    }
++
++    public function summary()
++    {
++        $summary = $this->scan();
++        return [
++            'record_count' => count($summary['records']),
++            'open_operation_count' => count($summary['open_operations']),
++            'unresolved_operation_count' => count($summary['unresolved_operations']),
++            'blocked_products' => $summary['blocked_products'],
++            'open_operations' => array_map(static function ($op) {
++                return [
++                    'operation_id' => $op['operation_id'],
++                    'product_id' => $op['product_id'],
++                    'before_revision' => $op['before_revision'],
++                    'expected_after_revision' => $op['expected_after_revision'],
++                    'unresolved' => $op['unresolved'],
++                ];
++            }, array_values($summary['open_operations'])),
++        ];
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/readiness/AuditGateUnavailableException.php b/components/admin/readiness/AuditGateUnavailableException.php
+new file mode 100644
+index 0000000..bf0b118
+--- /dev/null
++++ b/components/admin/readiness/AuditGateUnavailableException.php
+@@ -0,0 +1,11 @@
++<?php
++
++namespace app\components\admin\readiness;
++
++class AuditGateUnavailableException extends ReadinessException
++{
++    public function __construct($message, $previous = null)
++    {
++        parent::__construct($message, 'AUDIT_GATE_UNAVAILABLE', 50302, $previous);
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/readiness/AuditRecovery.php b/components/admin/readiness/AuditRecovery.php
+new file mode 100644
+index 0000000..8ddfc02
+--- /dev/null
++++ b/components/admin/readiness/AuditRecovery.php
+@@ -0,0 +1,223 @@
++<?php
++
++namespace app\components\admin\readiness;
++
++/**
++ * Test/readiness recovery coordinator:
++ * - global recovery lock serializes recovery runs;
++ * - per-product lock serializes against product writes;
++ * - re-reads audit inside lock before appending terminal status;
++ * - revision unchanged => failed; matches expected_after => committed;
++ * - anything else => recovery_unresolved (never auto-release);
++ * - manual_resolution is persisted append-only and attributable.
++ */
++class AuditRecovery
++{
++    private $helper;
++    private $gate;
++    private $lockDir;
++    private $globalLockWaitMs;
++    private $productLockWaitMs;
++
++    public function __construct(
++        PersistenceHelper $helper,
++        AuditGate $gate,
++        $lockDir,
++        $options = []
++    ) {
++        $this->helper = $helper;
++        $this->gate = $gate;
++        $this->lockDir = rtrim((string) $lockDir, "/\\");
++        $this->globalLockWaitMs = isset($options['global_lock_wait_ms']) ? (int) $options['global_lock_wait_ms'] : 1000;
++        $this->productLockWaitMs = isset($options['product_lock_wait_ms']) ? (int) $options['product_lock_wait_ms'] : 1000;
++        if (!is_dir($this->lockDir) && !@mkdir($this->lockDir, 0700, true) && !is_dir($this->lockDir)) {
++            throw new AuditGateUnavailableException('Unable to create recovery lock directory.');
++        }
++    }
++
++    public function recoveryLockPath()
++    {
++        return $this->lockDir . DIRECTORY_SEPARATOR . 'recovery.lock';
++    }
++
++    public function productLockPath($productId)
++    {
++        return $this->lockDir . DIRECTORY_SEPARATOR . 'product-' . (int) $productId . '.lock';
++    }
++
++    /**
++     * Recover all open operations that are not already recovery_unresolved.
++     *
++     * @param callable $revisionResolver function($productId, array $operation): string
++     * @return array summary
++     */
++    public function recoverAll(callable $revisionResolver)
++    {
++        try {
++            $globalLock = ProcessLock::acquire($this->recoveryLockPath(), $this->globalLockWaitMs);
++        } catch (LockTimeoutException $e) {
++            throw new AuditGateUnavailableException('Recovery lock unavailable: ' . $e->getMessage(), $e);
++        }
++
++        $appended = [];
++        $skipped = [];
++        try {
++            $summary = $this->safeScan();
++            foreach ($summary['open_operations'] as $opId => $op) {
++                if ($op['unresolved']) {
++                    $skipped[] = ['operation_id' => $opId, 'reason' => 'already_recovery_unresolved'];
++                    continue;
++                }
++                $productId = (int) $op['product_id'];
++                try {
++                    $productLock = ProcessLock::acquire($this->productLockPath($productId), $this->productLockWaitMs);
++                } catch (LockTimeoutException $e) {
++                    throw new AuditGateUnavailableException(
++                        'Product lock unavailable for product ' . $productId . ': ' . $e->getMessage(),
++                        $e
++                    );
++                }
++                try {
++                    // Re-read within product lock: the operation may have closed.
++                    $fresh = $this->safeScan();
++                    if (!isset($fresh['open_operations'][$opId]) || $fresh['open_operations'][$opId]['unresolved']) {
++                        $skipped[] = ['operation_id' => $opId, 'reason' => 'closed_or_unresolved_before_append'];
++                        continue;
++                    }
++                    $freshOp = $fresh['open_operations'][$opId];
++                    $currentRevision = (string) call_user_func($revisionResolver, $productId, $freshOp);
++
++                    if ($currentRevision === $freshOp['before_revision']) {
++                        $event = 'failed';
++                        $reason = 'revision_matches_before';
++                        $extra = [];
++                    } elseif ($currentRevision === $freshOp['expected_after_revision']) {
++                        $event = 'committed';
++                        $reason = 'revision_matches_expected_after';
++                        $extra = [];
++                    } else {
++                        $event = 'recovery_unresolved';
++                        $reason = 'revision_neither_before_nor_expected_after';
++                        $extra = ['current_revision' => $currentRevision];
++                    }
++
++                    $record = array_merge([
++                        'event' => $event,
++                        'operation_id' => $opId,
++                        'product_id' => $productId,
++                        'before_revision' => $freshOp['before_revision'],
++                        'expected_after_revision' => $freshOp['expected_after_revision'],
++                        'recovery_reason' => $reason,
++                        'recovered_by' => 'AuditRecovery.recoverAll',
++                        'recovered_at' => gmdate('Y-m-d\TH:i:s\Z'),
++                    ], $extra);
++                    if ($event !== 'recovery_unresolved') {
++                        $record['current_revision'] = $currentRevision;
++                    }
++                    $persisted = $this->helper->append($record);
++                    $appended[] = [
++                        'operation_id' => $opId,
++                        'product_id' => $productId,
++                        'event' => $event,
++                        'record_id' => $persisted['record_id'],
++                    ];
++                } finally {
++                    $productLock->release();
++                }
++            }
++        } finally {
++            $globalLock->release();
++        }
++
++        return [
++            'appended' => $appended,
++            'skipped' => $skipped,
++            'summary_after' => $this->gate->summary(),
++        ];
++    }
++
++    /**
++     * Append a persistent, attributable manual resolution record.
++     * Does not modify or delete prior audit records.
++     *
++     * @return array persisted record
++     */
++    public function manualResolve(
++        $operationId,
++        $productId,
++        $operator,
++        $reason,
++        $resolvedAs,
++        callable $revisionResolver = null
++    ) {
++        $operationId = trim((string) $operationId);
++        $operator = trim((string) $operator);
++        $reason = trim((string) $reason);
++        if ($operationId === '') {
++            throw new ReadinessException('operation_id is required', 'VALIDATION_ERROR');
++        }
++        if ($operator === '') {
++            throw new ReadinessException('operator is required', 'VALIDATION_ERROR');
++        }
++        if ($reason === '') {
++            throw new ReadinessException('reason is required', 'VALIDATION_ERROR');
++        }
++        if (!in_array($resolvedAs, ['committed', 'failed'], true)) {
++            throw new ReadinessException('resolved_as must be committed or failed', 'VALIDATION_ERROR');
++        }
++
++        try {
++            $productLock = ProcessLock::acquire($this->productLockPath($productId), $this->productLockWaitMs);
++        } catch (LockTimeoutException $e) {
++            throw new AuditGateUnavailableException('Product lock unavailable for manual resolution: ' . $e->getMessage(), $e);
++        }
++        try {
++            $summary = $this->safeScan();
++            if (!isset($summary['operations'][$operationId])) {
++                throw new ReadinessException('Unknown operation_id: ' . $operationId, 'VALIDATION_ERROR');
++            }
++            $op = $summary['operations'][$operationId];
++            if ((int) $op['product_id'] !== (int) $productId) {
++                throw new ReadinessException('operation_id/product_id mismatch', 'VALIDATION_ERROR');
++            }
++            if (!$op['open']) {
++                throw new ReadinessException('Operation is already closed', 'VALIDATION_ERROR');
++            }
++
++            if ($revisionResolver !== null) {
++                $currentRevision = (string) call_user_func($revisionResolver, (int) $productId, $op);
++            } else {
++                $currentRevision = isset($op['unresolved_current_revision'])
++                    ? $op['unresolved_current_revision']
++                    : 'not_evaluated_by_manual_cli';
++            }
++
++            $record = $this->helper->append([
++                'event' => 'manual_resolution',
++                'operation_id' => $operationId,
++                'product_id' => (int) $productId,
++                'before_revision' => $op['before_revision'],
++                'expected_after_revision' => $op['expected_after_revision'],
++                'current_revision' => $currentRevision,
++                'resolved_as' => $resolvedAs,
++                'operator' => $operator,
++                'reason' => $reason,
++                'resolved_at' => gmdate('Y-m-d\TH:i:s\Z'),
++            ]);
++            return $record;
++        } finally {
++            $productLock->release();
++        }
++    }
++
++    private function safeScan()
++    {
++        try {
++            return $this->gate->scan();
++        } catch (ReadinessException $e) {
++            throw new AuditGateUnavailableException('Audit scan unavailable: ' . $e->getMessage(), $e);
++        } catch (\Throwable $e) {
++            throw new AuditGateUnavailableException('Audit scan failed: ' . $e->getMessage(), $e);
++        }
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/readiness/CommitFaultInjector.php b/components/admin/readiness/CommitFaultInjector.php
+new file mode 100644
+index 0000000..0c127dd
+--- /dev/null
++++ b/components/admin/readiness/CommitFaultInjector.php
+@@ -0,0 +1,47 @@
++<?php
++
++namespace app\components\admin\readiness;
++
++/**
++ * Test-only COMMIT outcome injector used to validate explicit success,
++ * confirmed non-commit, and unknown driver outcome classification.
++ */
++class CommitFaultInjector
++{
++    const MODE_SUCCESS = 'success';
++    const MODE_CONFIRMED_FAILURE = 'confirmed_failure';
++    const MODE_LOST_AFTER_COMMIT = 'lost_after_commit';
++    const MODE_LOST_BEFORE_COMMIT = 'lost_before_commit';
++
++    /**
++     * @param \PDO $pdo
++     * @param string $mode
++     * @return string 'committed' or 'failed'
++     * @throws CommitResponseUnknownException on unknown outcome
++     * @throws ReadinessException on invalid mode
++     */
++    public function finish(\PDO $pdo, $mode)
++    {
++        if ($mode === self::MODE_SUCCESS) {
++            $pdo->commit();
++            return 'committed';
++        }
++        if ($mode === self::MODE_CONFIRMED_FAILURE) {
++            $pdo->rollBack();
++            return 'failed';
++        }
++        if ($mode === self::MODE_LOST_AFTER_COMMIT) {
++            // COMMIT was actually applied, but the caller never receives a reliable response.
++            $pdo->commit();
++            throw new CommitResponseUnknownException('simulated connection loss after COMMIT was sent');
++        }
++        if ($mode === self::MODE_LOST_BEFORE_COMMIT) {
++            // Driver gives no reliable response; connection rollback leaves DB unchanged.
++            if ($pdo->inTransaction()) {
++                $pdo->rollBack();
++            }
++            throw new CommitResponseUnknownException('simulated driver no-response; transaction not committed');
++        }
++        throw new ReadinessException('Unsupported fault mode: ' . $mode, 'VALIDATION_ERROR');
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/readiness/CommitResponseUnknownException.php b/components/admin/readiness/CommitResponseUnknownException.php
+new file mode 100644
+index 0000000..59af9d3
+--- /dev/null
++++ b/components/admin/readiness/CommitResponseUnknownException.php
+@@ -0,0 +1,11 @@
++<?php
++
++namespace app\components\admin\readiness;
++
++class CommitResponseUnknownException extends ReadinessException
++{
++    public function __construct($message = 'COMMIT_RESULT_UNKNOWN', $previous = null)
++    {
++        parent::__construct($message, 'COMMIT_RESULT_UNKNOWN', 50301, $previous);
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/readiness/CorruptAuditException.php b/components/admin/readiness/CorruptAuditException.php
+new file mode 100644
+index 0000000..8d80255
+--- /dev/null
++++ b/components/admin/readiness/CorruptAuditException.php
+@@ -0,0 +1,11 @@
++<?php
++
++namespace app\components\admin\readiness;
++
++class CorruptAuditException extends ReadinessException
++{
++    public function __construct($message, $previous = null)
++    {
++        parent::__construct($message, 'AUDIT_CORRUPT', 50302, $previous);
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/readiness/DatabaseLockException.php b/components/admin/readiness/DatabaseLockException.php
+new file mode 100644
+index 0000000..fdba609
+--- /dev/null
++++ b/components/admin/readiness/DatabaseLockException.php
+@@ -0,0 +1,26 @@
++<?php
++
++namespace app\components\admin\readiness;
++
++class DatabaseLockException extends ReadinessException
++{
++    private $sqlState;
++    private $driverCode;
++
++    public function __construct($message, $sqlState = '', $driverCode = 0, $previous = null)
++    {
++        parent::__construct($message, 'DATABASE_LOCK_ERROR', 40902, $previous);
++        $this->sqlState = (string) $sqlState;
++        $this->driverCode = (int) $driverCode;
++    }
++
++    public function getSqlState()
++    {
++        return $this->sqlState;
++    }
++
++    public function getDriverCode()
++    {
++        return $this->driverCode;
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/readiness/LockTimeoutException.php b/components/admin/readiness/LockTimeoutException.php
+new file mode 100644
+index 0000000..dd84ccc
+--- /dev/null
++++ b/components/admin/readiness/LockTimeoutException.php
+@@ -0,0 +1,11 @@
++<?php
++
++namespace app\components\admin\readiness;
++
++class LockTimeoutException extends ReadinessException
++{
++    public function __construct($message, $previous = null)
++    {
++        parent::__construct($message, 'LOCK_TIMEOUT', 50302, $previous);
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/readiness/NoChangesException.php b/components/admin/readiness/NoChangesException.php
+new file mode 100644
+index 0000000..58674e1
+--- /dev/null
++++ b/components/admin/readiness/NoChangesException.php
+@@ -0,0 +1,11 @@
++<?php
++
++namespace app\components\admin\readiness;
++
++class NoChangesException extends ReadinessException
++{
++    public function __construct($message = 'NO_CHANGES', $previous = null)
++    {
++        parent::__construct($message, 'NO_CHANGES', 42202, $previous);
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/readiness/PendingRecoveryException.php b/components/admin/readiness/PendingRecoveryException.php
+new file mode 100644
+index 0000000..771b504
+--- /dev/null
++++ b/components/admin/readiness/PendingRecoveryException.php
+@@ -0,0 +1,11 @@
++<?php
++
++namespace app\components\admin\readiness;
++
++class PendingRecoveryException extends ReadinessException
++{
++    public function __construct($message = 'PENDING_RECOVERY', $previous = null)
++    {
++        parent::__construct($message, 'PENDING_RECOVERY', 40905, $previous);
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/readiness/PersistenceException.php b/components/admin/readiness/PersistenceException.php
+new file mode 100644
+index 0000000..acae5c9
+--- /dev/null
++++ b/components/admin/readiness/PersistenceException.php
+@@ -0,0 +1,11 @@
++<?php
++
++namespace app\components\admin\readiness;
++
++class PersistenceException extends ReadinessException
++{
++    public function __construct($message, $previous = null)
++    {
++        parent::__construct($message, 'PERSISTENCE_FAILURE', 50302, $previous);
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/readiness/PersistenceHelper.php b/components/admin/readiness/PersistenceHelper.php
+new file mode 100644
+index 0000000..4060905
+--- /dev/null
++++ b/components/admin/readiness/PersistenceHelper.php
+@@ -0,0 +1,421 @@
++<?php
++
++namespace app\components\admin\readiness;
++
++/**
++ * PHP 7.4-compatible append-only JSONL persistence helper for Admin audit.
++ *
++ * Design properties:
++ * - one JSON object per line, UTF-8, newline terminated;
++ * - every record carries a SHA-256 checksum over canonical JSON payload;
++ * - all appends, scans and rotations share one bounded flock;
++ * - secrets/tokens/full Evidence payload keys are rejected;
++ * - failed or partial writes are truncated back when possible and always
++ *   reported as PersistenceException (never false success);
++ * - scan fails closed on incomplete/corrupt lines.
++ *
++ * Durability note: PHP 7.4.3 has no fsync() function. When fsync() exists it is
++ * called; otherwise the helper relies on fflush() + read-back verification and
++ * records this runtime limitation in the readiness report.
++ */
++class PersistenceHelper
++{
++    const SCHEMA = 'morrishk.admin.audit.v1';
++    const ACTIVE_FILE = 'audit.jsonl';
++    const LOCK_FILE = 'audit.lock';
++
++    private $auditDir;
++    private $lockWaitMs;
++    private $fsyncUsed = false;
++
++    private static $allowedEvents = [
++        'pending_commit',
++        'committed',
++        'failed',
++        'recovery_unresolved',
++        'manual_resolution',
++    ];
++
++    private static $forbiddenKeyPattern = '/^(password|passwd|pwd|secret|token|access_token|refresh_token|api_key|private_key|credential|credentials|cookie|authorization|evidence|full_evidence)$/i';
++
++    public function __construct($auditDir, $options = [])
++    {
++        $this->auditDir = rtrim((string) $auditDir, "/\\");
++        $this->lockWaitMs = isset($options['lock_wait_ms']) ? (int) $options['lock_wait_ms'] : 5000;
++        $createDir = !array_key_exists('create_dir', $options) || (bool) $options['create_dir'];
++        $initialize = !array_key_exists('initialize', $options) || (bool) $options['initialize'];
++
++        if ($createDir && !is_dir($this->auditDir)) {
++            if (!@mkdir($this->auditDir, 0700, true) && !is_dir($this->auditDir)) {
++                throw new PersistenceException('Unable to create audit directory: ' . $this->auditDir);
++            }
++        }
++        if ($initialize && is_dir($this->auditDir)) {
++            $active = $this->activeFile();
++            if (!file_exists($active)) {
++                $fh = @fopen($active, 'c+b');
++                if (!is_resource($fh)) {
++                    throw new PersistenceException('Unable to initialize audit file: ' . $active);
++                }
++                fclose($fh);
++            }
++        }
++    }
++
++    public function auditDirectory()
++    {
++        return $this->auditDir;
++    }
++
++    public function activeFile()
++    {
++        return $this->auditDir . DIRECTORY_SEPARATOR . self::ACTIVE_FILE;
++    }
++
++    public function lockFile()
++    {
++        return $this->auditDir . DIRECTORY_SEPARATOR . self::LOCK_FILE;
++    }
++
++    public function fsyncUsed()
++    {
++        return $this->fsyncUsed;
++    }
++
++    /**
++     * Append one complete audit record.
++     *
++     * @param array $record
++     * @return array persisted record including schema/record_id/recorded_at/record_sha256
++     */
++    public function append(array $record)
++    {
++        $record = $this->prepareRecord($record);
++        $this->assertSafeRecord($record);
++        $this->validateRecord($record, true);
++
++        $line = $this->encodeRecord($record) . "\n";
++        $lock = ProcessLock::acquire($this->lockFile(), $this->lockWaitMs);
++        $fh = null;
++        $beforeSize = null;
++        try {
++            $active = $this->activeFile();
++            $fh = @fopen($active, 'c+b');
++            if (!is_resource($fh)) {
++                throw new PersistenceException('Unable to open audit file for append: ' . $active);
++            }
++            if (!flock($fh, LOCK_EX)) {
++                throw new PersistenceException('Unable to lock audit file for append.');
++            }
++            if (fseek($fh, 0, SEEK_END) !== 0) {
++                throw new PersistenceException('Unable to seek audit file end.');
++            }
++            $beforeSize = ftell($fh);
++            if ($beforeSize === false) {
++                throw new PersistenceException('Unable to determine audit file offset.');
++            }
++
++            $written = @fwrite($fh, $line);
++            if ($written === false || $written !== strlen($line)) {
++                $this->bestEffortTruncate($fh, $beforeSize);
++                throw new PersistenceException(
++                    'Audit append incomplete: expected ' . strlen($line) . ' bytes, wrote ' . var_export($written, true)
++                );
++            }
++            if (!@fflush($fh)) {
++                $this->bestEffortTruncate($fh, $beforeSize);
++                throw new PersistenceException('Audit append fflush failed.');
++            }
++            if (function_exists('fsync')) {
++                @fsync($fh);
++                $this->fsyncUsed = true;
++            }
++
++            // Read-back verification under the same lock prevents false success.
++            if (!@fflush($fh) || fseek($fh, $beforeSize, SEEK_SET) !== 0) {
++                $this->bestEffortTruncate($fh, $beforeSize);
++                throw new PersistenceException('Audit append read-back seek failed.');
++            }
++            $readBack = '';
++            while (!feof($fh)) {
++                $chunk = fread($fh, 8192);
++                if ($chunk === false) {
++                    break;
++                }
++                $readBack .= $chunk;
++            }
++            if ($readBack !== $line) {
++                $this->bestEffortTruncate($fh, $beforeSize);
++                throw new PersistenceException('Audit append read-back verification mismatch.');
++            }
++
++            flock($fh, LOCK_UN);
++            fclose($fh);
++            $fh = null;
++            return $record;
++        } catch (PersistenceException $e) {
++            throw $e;
++        } catch (\Throwable $e) {
++            if (is_resource($fh)) {
++                if ($beforeSize !== null) {
++                    $this->bestEffortTruncate($fh, $beforeSize);
++                }
++            }
++            throw new PersistenceException('Audit append failed: ' . $e->getMessage(), $e);
++        } finally {
++            if (is_resource($fh)) {
++                @flock($fh, LOCK_UN);
++                @fclose($fh);
++            }
++            $lock->release();
++        }
++    }
++
++    /**
++     * Scan all retained audit files (rotated numeric parts then active).
++     * Fails closed on missing active file, unreadable path, missing newline,
++     * invalid JSON or checksum mismatch.
++     *
++     * @return array
++     */
++    public function readAll()
++    {
++        $lock = ProcessLock::acquire($this->lockFile(), $this->lockWaitMs);
++        try {
++            if (!is_dir($this->auditDir)) {
++                throw new CorruptAuditException('Audit directory is missing: ' . $this->auditDir);
++            }
++            $active = $this->activeFile();
++            if (!is_file($active)) {
++                throw new CorruptAuditException('Active audit file is missing or not a regular file: ' . $active);
++            }
++
++            $rotated = [];
++            $entries = @scandir($this->auditDir);
++            if ($entries === false) {
++                throw new CorruptAuditException('Unable to list audit directory.');
++            }
++            foreach ($entries as $entry) {
++                if (preg_match('/^audit-([0-9]{6})\.jsonl$/', $entry, $m)) {
++                    $rotated[(int) $m[1]] = $entry;
++                }
++            }
++            ksort($rotated);
++            $files = array_values($rotated);
++            $files[] = self::ACTIVE_FILE;
++
++            $records = [];
++            foreach ($files as $file) {
++                $path = $this->auditDir . DIRECTORY_SEPARATOR . $file;
++                if (!is_file($path) || !is_readable($path)) {
++                    throw new CorruptAuditException('Audit file is not readable: ' . $file);
++                }
++                $contents = @file_get_contents($path);
++                if ($contents === false) {
++                    throw new CorruptAuditException('Failed to read audit file: ' . $file);
++                }
++                if ($contents === '') {
++                    continue;
++                }
++                if (substr($contents, -1) !== "\n") {
++                    throw new CorruptAuditException('Incomplete audit line (missing newline) in ' . $file);
++                }
++                $lines = explode("\n", substr($contents, 0, -1));
++                foreach ($lines as $idx => $line) {
++                    if ($line === '') {
++                        throw new CorruptAuditException('Empty audit line in ' . $file . ' at line ' . ($idx + 1));
++                    }
++                    $record = json_decode($line, true);
++                    if (!is_array($record) || json_last_error() !== JSON_ERROR_NONE) {
++                        throw new CorruptAuditException('Invalid JSON audit line in ' . $file . ' at line ' . ($idx + 1));
++                    }
++                    $this->verifyChecksum($record, $file, $idx + 1);
++                    $this->assertSafeRecord($record);
++                    $this->validateRecord($record, false);
++                    $records[] = $record;
++                }
++            }
++            return $records;
++        } finally {
++            $lock->release();
++        }
++    }
++
++    /**
++     * Rotate the active audit file into the next numbered file under the same
++     * lock used by append and scan. Returns rotated file name or null if empty.
++     *
++     * @return string|null
++     */
++    public function rotate()
++    {
++        $lock = ProcessLock::acquire($this->lockFile(), $this->lockWaitMs);
++        try {
++            $active = $this->activeFile();
++            if (!is_file($active)) {
++                throw new PersistenceException('Active audit file is missing or not a regular file: ' . $active);
++            }
++            $size = @filesize($active);
++            if ($size === false) {
++                throw new PersistenceException('Unable to stat active audit file.');
++            }
++            if ($size === 0) {
++                return null;
++            }
++
++            $max = 0;
++            $entries = @scandir($this->auditDir);
++            if ($entries === false) {
++                throw new PersistenceException('Unable to list audit directory for rotation.');
++            }
++            foreach ($entries as $entry) {
++                if (preg_match('/^audit-([0-9]{6})\.jsonl$/', $entry, $m)) {
++                    $max = max($max, (int) $m[1]);
++                }
++            }
++            $rotatedName = sprintf('audit-%06d.jsonl', $max + 1);
++            $rotatedPath = $this->auditDir . DIRECTORY_SEPARATOR . $rotatedName;
++            if (!@rename($active, $rotatedPath)) {
++                throw new PersistenceException('Unable to rotate active audit file.');
++            }
++            $fh = @fopen($active, 'c+b');
++            if (!is_resource($fh)) {
++                // Try to restore the active file name to avoid silent data loss.
++                @rename($rotatedPath, $active);
++                throw new PersistenceException('Unable to recreate active audit file after rotation.');
++            }
++            fclose($fh);
++            return $rotatedName;
++        } finally {
++            $lock->release();
++        }
++    }
++
++    private function prepareRecord(array $record)
++    {
++        if (!isset($record['schema'])) {
++            $record['schema'] = self::SCHEMA;
++        }
++        if (!isset($record['record_id'])) {
++            $record['record_id'] = 'rec-' . bin2hex(random_bytes(8));
++        }
++        if (!isset($record['recorded_at'])) {
++            $dt = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
++            $record['recorded_at'] = $dt->format('Y-m-d\TH:i:s.u\Z');
++        }
++        unset($record['record_sha256']);
++        return $record;
++    }
++
++    private function encodeRecord(array $record)
++    {
++        $payload = $record;
++        unset($payload['record_sha256']);
++        $record['record_sha256'] = hash('sha256', $this->canonicalJson($payload));
++        return json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
++    }
++
++    private function verifyChecksum(array $record, $file, $lineNo)
++    {
++        if (!isset($record['record_sha256']) || !is_string($record['record_sha256'])) {
++            throw new CorruptAuditException('Missing record_sha256 in ' . $file . ' line ' . $lineNo);
++        }
++        $expected = $record['record_sha256'];
++        $payload = $record;
++        unset($payload['record_sha256']);
++        $actual = hash('sha256', $this->canonicalJson($payload));
++        if (!hash_equals($expected, $actual)) {
++            throw new CorruptAuditException('Checksum mismatch in ' . $file . ' line ' . $lineNo);
++        }
++    }
++
++    private function canonicalJson($value)
++    {
++        $normalized = $this->normalizeForCanonicalJson($value);
++        return json_encode($normalized, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
++    }
++
++    private function normalizeForCanonicalJson($value)
++    {
++        if (!is_array($value)) {
++            return $value;
++        }
++        $isList = array_keys($value) === range(0, count($value) - 1);
++        if (!$isList) {
++            ksort($value);
++        }
++        foreach ($value as $k => $v) {
++            $value[$k] = $this->normalizeForCanonicalJson($v);
++        }
++        return $value;
++    }
++
++    private function assertSafeRecord(array $record, $path = 'record')
++    {
++        foreach ($record as $key => $value) {
++            if (is_string($key) && preg_match(self::$forbiddenKeyPattern, $key)) {
++                throw new PersistenceException('Sensitive audit field is forbidden: ' . $path . '.' . $key);
++            }
++            if (is_array($value)) {
++                $this->assertSafeRecord($value, $path . '.' . $key);
++            }
++        }
++    }
++
++    private function validateRecord(array $record, $forAppend)
++    {
++        if (!isset($record['schema']) || $record['schema'] !== self::SCHEMA) {
++            throw new CorruptAuditException('Unsupported or missing audit schema.');
++        }
++        if (!isset($record['event']) || !in_array($record['event'], self::$allowedEvents, true)) {
++            throw new CorruptAuditException('Invalid audit event.');
++        }
++        if (!isset($record['operation_id']) || !is_string($record['operation_id']) || $record['operation_id'] === '') {
++            throw new CorruptAuditException('Missing operation_id.');
++        }
++        if (!isset($record['product_id']) || !is_int($record['product_id']) || $record['product_id'] <= 0) {
++            throw new CorruptAuditException('Missing or invalid product_id.');
++        }
++        if (!isset($record['record_id']) || !is_string($record['record_id']) || $record['record_id'] === '') {
++            throw new CorruptAuditException('Missing record_id.');
++        }
++        if (!isset($record['recorded_at']) || !is_string($record['recorded_at']) || $record['recorded_at'] === '') {
++            throw new CorruptAuditException('Missing recorded_at.');
++        }
++
++        if ($record['event'] === 'pending_commit') {
++            if (!isset($record['before_revision'], $record['expected_after_revision'])
++                || !is_string($record['before_revision']) || !is_string($record['expected_after_revision'])
++                || $record['before_revision'] === '' || $record['expected_after_revision'] === '') {
++                throw new CorruptAuditException('pending_commit requires before_revision and expected_after_revision.');
++            }
++        } elseif ($record['event'] === 'recovery_unresolved') {
++            if (!isset($record['current_revision']) || !is_string($record['current_revision'])) {
++                throw new CorruptAuditException('recovery_unresolved requires current_revision.');
++            }
++        } elseif ($record['event'] === 'manual_resolution') {
++            if (!isset($record['resolved_as']) || !in_array($record['resolved_as'], ['committed', 'failed'], true)) {
++                throw new CorruptAuditException('manual_resolution requires resolved_as committed|failed.');
++            }
++            if (!isset($record['operator']) || !is_string($record['operator']) || trim($record['operator']) === '') {
++                throw new CorruptAuditException('manual_resolution requires operator.');
++            }
++            if (!isset($record['reason']) || !is_string($record['reason']) || trim($record['reason']) === '') {
++                throw new CorruptAuditException('manual_resolution requires reason.');
++            }
++            if (!isset($record['current_revision']) || !is_string($record['current_revision'])) {
++                throw new CorruptAuditException('manual_resolution requires current_revision.');
++            }
++        }
++    }
++
++    private function bestEffortTruncate($fh, $size)
++    {
++        if (!is_resource($fh) || $size === null) {
++            return;
++        }
++        @fflush($fh);
++        @ftruncate($fh, $size);
++        @fflush($fh);
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/readiness/ProcessLock.php b/components/admin/readiness/ProcessLock.php
+new file mode 100644
+index 0000000..c0798a0
+--- /dev/null
++++ b/components/admin/readiness/ProcessLock.php
+@@ -0,0 +1,59 @@
++<?php
++
++namespace app\components\admin\readiness;
++
++/**
++ * Bounded cross-process file lock (flock) for readiness verification.
++ *
++ * The lock is advisory coordination only; pending state is always derived from
++ * the append-only audit JSONL, never from lock-file presence.
++ */
++class ProcessLock
++{
++    private $handle;
++    private $path;
++
++    private function __construct($handle, $path)
++    {
++        $this->handle = $handle;
++        $this->path = $path;
++    }
++
++    public static function acquire($path, $timeoutMs = 5000)
++    {
++        $dir = dirname($path);
++        if (!is_dir($dir) && !@mkdir($dir, 0700, true)) {
++            throw new LockTimeoutException('Unable to create lock directory: ' . $dir);
++        }
++        $handle = @fopen($path, 'c+');
++        if (!is_resource($handle)) {
++            throw new LockTimeoutException('Unable to open lock file: ' . $path);
++        }
++
++        $timeoutMs = max(0, (int) $timeoutMs);
++        $deadline = microtime(true) + ($timeoutMs / 1000.0);
++        do {
++            if (flock($handle, LOCK_EX | LOCK_NB)) {
++                return new self($handle, $path);
++            }
++            usleep(20000);
++        } while (microtime(true) < $deadline);
++
++        fclose($handle);
++        throw new LockTimeoutException('Timed out waiting for lock: ' . $path);
++    }
++
++    public function release()
++    {
++        if (is_resource($this->handle)) {
++            flock($this->handle, LOCK_UN);
++            fclose($this->handle);
++        }
++        $this->handle = null;
++    }
++
++    public function __destruct()
++    {
++        $this->release();
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/readiness/ProductWriteHarness.php b/components/admin/readiness/ProductWriteHarness.php
+new file mode 100644
+index 0000000..a5b2513
+--- /dev/null
++++ b/components/admin/readiness/ProductWriteHarness.php
+@@ -0,0 +1,411 @@
++<?php
++
++namespace app\components\admin\readiness;
++
++use app\components\admin\ProductRevision;
++use PDO;
++use PDOException;
++
++/**
++ * Test-only database execution path for readiness verification.
++ *
++ * NOT a product business service: no HTTP route/controller uses this class.
++ * It refuses to run outside the isolated morrishk_admin_test database and
++ * refuses non-InnoDB product/search tables.
++ */
++class ProductWriteHarness
++{
++    const TEST_DB = 'morrishk_admin_test';
++
++    private $pdo;
++    private $helper;
++    private $gate;
++    private $injector;
++    private $actor;
++
++    public function __construct(PDO $pdo, PersistenceHelper $helper, AuditGate $gate, $actor = 'readiness-harness')
++    {
++        $this->pdo = $pdo;
++        $this->helper = $helper;
++        $this->gate = $gate;
++        $this->injector = new CommitFaultInjector();
++        $this->actor = (string) $actor;
++        $this->assertTestDatabase();
++    }
++
++    public function assertTestDatabase()
++    {
++        $db = (string) $this->pdo->query('SELECT DATABASE()')->fetchColumn();
++        if ($db !== self::TEST_DB) {
++            throw new ReadinessException('Refusing non-test database: ' . $db, 'SCOPE_VIOLATION');
++        }
++        $stmt = $this->pdo->query(
++            "SELECT TABLE_NAME, ENGINE FROM information_schema.TABLES "
++            . "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('snsii_product','snsii_product_search')"
++        );
++        $engines = [];
++        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
++            $engines[$row['TABLE_NAME']] = strtoupper((string) $row['ENGINE']);
++        }
++        foreach (['snsii_product', 'snsii_product_search'] as $table) {
++            if (!isset($engines[$table])) {
++                throw new ReadinessException('Missing required test table: ' . $table, 'SCOPE_VIOLATION');
++            }
++            if ($engines[$table] !== 'INNODB') {
++                throw new ReadinessException('Required test table is not InnoDB: ' . $table . '=' . $engines[$table], 'SCOPE_VIOLATION');
++            }
++        }
++        return true;
++    }
++
++    public function snapshotProduct($id)
++    {
++        $this->assertTestDatabase();
++        $stmt = $this->pdo->prepare('SELECT * FROM `snsii_product` WHERE `id` = :id');
++        $stmt->execute([':id' => (int) $id]);
++        $main = $stmt->fetch(PDO::FETCH_ASSOC);
++        if (!$main) {
++            throw new ReadinessException('Synthetic product not found: ' . (int) $id, 'VALIDATION_ERROR');
++        }
++        $stmt2 = $this->pdo->prepare('SELECT * FROM `snsii_product_search` WHERE `id` = :id');
++        $stmt2->execute([':id' => (int) $id]);
++        $search = $stmt2->fetch(PDO::FETCH_ASSOC);
++        if (!$search) {
++            throw new ReadinessException('Synthetic product_search row not found: ' . (int) $id, 'VALIDATION_ERROR');
++        }
++        return ['main' => $main, 'search' => $search];
++    }
++
++    public function restoreProduct($id, array $snapshot)
++    {
++        $this->assertTestDatabase();
++        $main = $snapshot['main'];
++        $search = $snapshot['search'];
++        $columns = [
++            'PartNumber', 'PartUrl', 'BigCat', 'SmallCat', 'Mid', 'Description', 'Quantity',
++            'InStock', 'UnitPrice', 'ImgId', 'PdfId', 'DataAttr', 'PriceNew', 'Md5', 'Image', 'Pdf',
++            'IsPut', 'Lifecycle', 'RoHS',
++        ];
++        $sets = [];
++        $params = [':id' => (int) $id];
++        foreach ($columns as $col) {
++            $sets[] = '`' . $col . '` = :' . $col;
++            $params[':' . $col] = $main[$col];
++        }
++        $sql = 'UPDATE `snsii_product` SET ' . implode(', ', $sets) . ' WHERE `id` = :id';
++        $this->pdo->prepare($sql)->execute($params);
++
++        $this->pdo->prepare(
++            'UPDATE `snsii_product_search` SET `PartNumber`=:PartNumber, `BigCat`=:BigCat, `SmallCat`=:SmallCat, `Mid`=:Mid WHERE `id`=:id'
++        )->execute([
++            ':PartNumber' => $search['PartNumber'],
++            ':BigCat' => $search['BigCat'],
++            ':SmallCat' => $search['SmallCat'],
++            ':Mid' => $search['Mid'],
++            ':id' => (int) $id,
++        ]);
++        return true;
++    }
++
++    /**
++     * Execute a test-only product update with transaction, row lock, revision
++     * check, search-index sync, pending audit and fault-injected commit.
++     *
++     * @param int $id
++     * @param string $expectedRevision
++     * @param array $changes allowed: Description, Quantity, UnitPrice, Mid, SmallCat
++     * @param array $options skip_gate, lock_timeout_seconds, pre_commit_delay_ms,
++     *                       commit_mode, inject_rollback_before_pending, hold_after_update_ms
++     * @return array
++     */
++    public function updateProduct($id, $expectedRevision, array $changes, array $options = [])
++    {
++        $this->assertTestDatabase();
++        $id = (int) $id;
++        if (empty($options['skip_gate'])) {
++            $this->gate->assertProductWritable($id);
++        }
++
++        if (isset($options['lock_timeout_seconds'])) {
++            $timeout = max(1, (int) $options['lock_timeout_seconds']);
++            $this->pdo->exec('SET SESSION innodb_lock_wait_timeout = ' . $timeout);
++        }
++
++        $operationId = isset($options['operation_id'])
++            ? (string) $options['operation_id']
++            : ('op-' . bin2hex(random_bytes(8)));
++        $commitMode = isset($options['commit_mode']) ? (string) $options['commit_mode'] : CommitFaultInjector::MODE_SUCCESS;
++
++        $this->pdo->beginTransaction();
++        try {
++            $mainRow = $this->selectForUpdate('snsii_product', $id);
++            if (!$mainRow) {
++                throw new ReadinessException('Synthetic product not found: ' . $id, 'VALIDATION_ERROR');
++            }
++            $currentRevision = ProductRevision::fromRow($mainRow);
++            if (!hash_equals($currentRevision, (string) $expectedRevision)) {
++                throw new RevisionConflictException('Stale revision for product ' . $id);
++            }
++
++            $allowed = ['Description', 'Quantity', 'UnitPrice', 'Mid', 'SmallCat'];
++            foreach ($changes as $field => $value) {
++                if (!in_array($field, $allowed, true)) {
++                    throw new ReadinessException('Field not allowed in test harness: ' . $field, 'VALIDATION_ERROR');
++                }
++            }
++            if (!$changes) {
++                throw new NoChangesException('No changes supplied');
++            }
++
++            $new = $this->normalizeChanges($mainRow, $changes);
++            $changed = false;
++            foreach ($new as $field => $value) {
++                if ((string) $mainRow[$field] !== (string) $value) {
++                    $changed = true;
++                    break;
++                }
++            }
++            if (!$changed) {
++                throw new NoChangesException('Submitted values equal current row');
++            }
++
++            $sets = [];
++            $params = [':id' => $id];
++            foreach ($new as $field => $value) {
++                $sets[] = '`' . $field . '` = :' . $field;
++                $params[':' . $field] = $value;
++            }
++            $sql = 'UPDATE `snsii_product` SET ' . implode(', ', $sets) . ' WHERE `id` = :id';
++            $stmt = $this->pdo->prepare($sql);
++            $stmt->execute($params);
++            if ($stmt->rowCount() !== 1) {
++                throw new ReadinessException('Expected exactly one main product row updated.', 'DATA_INTEGRITY_ERROR');
++            }
++
++            // Lock and verify search-index test row, then sync within same transaction.
++            $searchRow = $this->selectForUpdate('snsii_product_search', $id);
++            if (!$searchRow) {
++                throw new ReadinessException('Search-index test row missing for product ' . $id, 'DATA_INTEGRITY_ERROR');
++            }
++            $updatedMain = $this->selectRow('snsii_product', $id);
++            $searchStmt = $this->pdo->prepare(
++                'UPDATE `snsii_product_search` SET `PartNumber`=:PartNumber, `BigCat`=:BigCat, `SmallCat`=:SmallCat, `Mid`=:Mid WHERE `id`=:id'
++            );
++            $searchStmt->execute([
++                ':PartNumber' => $updatedMain['PartNumber'],
++                ':BigCat' => $updatedMain['BigCat'],
++                ':SmallCat' => $updatedMain['SmallCat'],
++                ':Mid' => $updatedMain['Mid'],
++                ':id' => $id,
++            ]);
++
++            $expectedAfterRevision = ProductRevision::fromRow($updatedMain);
++
++            if (!empty($options['inject_rollback_before_pending'])) {
++                $this->pdo->rollBack();
++                throw new ReadinessException('INJECTED_TRANSACTION_FAILURE', 'INJECTED_TRANSACTION_FAILURE');
++            }
++
++            if (!empty($options['lock_hold_before_pending_ms'])) {
++                usleep(((int) $options['lock_hold_before_pending_ms']) * 1000);
++            }
++
++            $pending = $this->helper->append([
++                'event' => 'pending_commit',
++                'operation_id' => $operationId,
++                'product_id' => $id,
++                'before_revision' => $currentRevision,
++                'expected_after_revision' => $expectedAfterRevision,
++                'changed_fields' => array_values(array_keys($new)),
++                'actor' => $this->actor,
++            ]);
++
++            if (!empty($options['pre_commit_delay_ms'])) {
++                usleep(((int) $options['pre_commit_delay_ms']) * 1000);
++            }
++            if (!empty($options['hold_after_update_ms'])) {
++                usleep(((int) $options['hold_after_update_ms']) * 1000);
++            }
++
++            $outcome = $this->injector->finish($this->pdo, $commitMode);
++            if ($outcome === 'committed' && !empty($options['omit_terminal_audit'])) {
++                return [
++                    'operation_id' => $operationId,
++                    'product_id' => $id,
++                    'outcome' => $outcome,
++                    'before_revision' => $currentRevision,
++                    'expected_after_revision' => $expectedAfterRevision,
++                    'pending_record_id' => $pending['record_id'],
++                    'terminal_record_id' => null,
++                    'terminal_audit_omitted' => true,
++                ];
++            }
++            $terminalRecord = $this->helper->append([
++                'event' => $outcome,
++                'operation_id' => $operationId,
++                'product_id' => $id,
++                'before_revision' => $currentRevision,
++                'expected_after_revision' => $expectedAfterRevision,
++                'current_revision' => $expectedAfterRevision,
++                'actor' => $this->actor,
++            ]);
++
++            return [
++                'operation_id' => $operationId,
++                'product_id' => $id,
++                'outcome' => $outcome,
++                'before_revision' => $currentRevision,
++                'expected_after_revision' => $expectedAfterRevision,
++                'pending_record_id' => $pending['record_id'],
++                'terminal_record_id' => $terminalRecord['record_id'],
++            ];
++        } catch (RevisionConflictException $e) {
++            $this->rollbackIfNeeded();
++            throw $e;
++        } catch (NoChangesException $e) {
++            $this->rollbackIfNeeded();
++            throw $e;
++        } catch (PendingRecoveryException $e) {
++            $this->rollbackIfNeeded();
++            throw $e;
++        } catch (CommitResponseUnknownException $e) {
++            // Unknown outcome: never roll back/commit or append terminal record here.
++            throw $e;
++        } catch (DatabaseLockException $e) {
++            $this->rollbackIfNeeded();
++            throw $e;
++        } catch (PDOException $e) {
++            $this->rollbackIfNeeded();
++            $driverCode = (int) $e->getCode();
++            $sqlState = isset($e->errorInfo[0]) ? (string) $e->errorInfo[0] : (string) $e->getCode();
++            if (isset($e->errorInfo[1])) {
++                $driverCode = (int) $e->errorInfo[1];
++            }
++            if ($driverCode === 1205 || $driverCode === 1213) {
++                throw new DatabaseLockException(
++                    'MySQL lock error ' . $driverCode . ': ' . $e->getMessage(),
++                    $sqlState,
++                    $driverCode,
++                    $e
++                );
++            }
++            throw new ReadinessException('Database error: ' . $e->getMessage(), 'DATABASE_ERROR', 500, $e);
++        } catch (\Throwable $e) {
++            $this->rollbackIfNeeded();
++            throw $e;
++        }
++    }
++
++    /**
++     * Lock two rows in caller-specified order to provoke a real InnoDB deadlock.
++     * No data is written; transaction always rolls back.
++     */
++    public function deadlockProbe($firstId, $secondId, $ownReadyFile, $peerReadyFile, $timeoutSeconds = 5)
++    {
++        $this->assertTestDatabase();
++        if (file_exists($ownReadyFile)) {
++            @unlink($ownReadyFile);
++        }
++        $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
++        try {
++            $this->pdo->beginTransaction();
++            $this->selectForUpdate('snsii_product', (int) $firstId);
++            file_put_contents($ownReadyFile, 'ready');
++            $deadline = microtime(true) + (float) $timeoutSeconds;
++            while (!file_exists($peerReadyFile) && microtime(true) < $deadline) {
++                usleep(20000);
++            }
++            if (!file_exists($peerReadyFile)) {
++                throw new ReadinessException('Peer did not reach deadlock barrier.', 'LOCK_TIMEOUT');
++            }
++            // Small asymmetric delay improves deterministic overlap.
++            usleep(100000);
++            $this->selectForUpdate('snsii_product', (int) $secondId);
++            if ($this->pdo->inTransaction()) {
++                $this->pdo->rollBack();
++            }
++            return ['deadlock' => false, 'message' => 'second lock acquired without deadlock'];
++        } catch (PDOException $e) {
++            $this->rollbackIfNeeded();
++            $driverCode = isset($e->errorInfo[1]) ? (int) $e->errorInfo[1] : 0;
++            $sqlState = isset($e->errorInfo[0]) ? (string) $e->errorInfo[0] : '';
++            if ($driverCode === 1213 || $driverCode === 1205) {
++                throw new DatabaseLockException($e->getMessage(), $sqlState, $driverCode, $e);
++            }
++            throw new ReadinessException('Deadlock probe DB error: ' . $e->getMessage(), 'DATABASE_ERROR', 500, $e);
++        } catch (\Throwable $e) {
++            $this->rollbackIfNeeded();
++            throw $e;
++        }
++    }
++
++    private function normalizeChanges(array $mainRow, array $changes)
++    {
++        $result = [];
++        if (array_key_exists('Description', $changes)) {
++            $result['Description'] = (string) $changes['Description'];
++        }
++        if (array_key_exists('Quantity', $changes)) {
++            if (!is_int($changes['Quantity']) && !(is_string($changes['Quantity']) && preg_match('/^-?[0-9]+$/', $changes['Quantity']))) {
++                throw new ReadinessException('Invalid Quantity', 'VALIDATION_ERROR');
++            }
++            $result['Quantity'] = (int) $changes['Quantity'];
++        }
++        if (array_key_exists('UnitPrice', $changes)) {
++            $result['UnitPrice'] = ProductRevision::normalizeDecimal($changes['UnitPrice']);
++        }
++        if (array_key_exists('Mid', $changes)) {
++            $mid = (int) $changes['Mid'];
++            if ($mid < 1) {
++                throw new ReadinessException('Invalid Mid', 'VALIDATION_ERROR');
++            }
++            $result['Mid'] = $mid;
++        }
++        if (array_key_exists('SmallCat', $changes)) {
++            $smallCat = (int) $changes['SmallCat'];
++            $stmt = $this->pdo->prepare('SELECT `Pid` FROM `snsii_product_category` WHERE `id` = :id');
++            $stmt->execute([':id' => $smallCat]);
++            $pid = $stmt->fetchColumn();
++            if ($pid === false) {
++                throw new ReadinessException('Unknown SmallCat in test category fixture: ' . $smallCat, 'VALIDATION_ERROR');
++            }
++            $result['SmallCat'] = $smallCat;
++            $result['BigCat'] = (int) $pid;
++        }
++        return $result;
++    }
++
++    private function selectForUpdate($table, $id)
++    {
++        $allowed = ['snsii_product', 'snsii_product_search'];
++        if (!in_array($table, $allowed, true)) {
++            throw new ReadinessException('Unsupported table', 'VALIDATION_ERROR');
++        }
++        $stmt = $this->pdo->prepare('SELECT * FROM `' . $table . '` WHERE `id` = :id FOR UPDATE');
++        $stmt->execute([':id' => (int) $id]);
++        $row = $stmt->fetch(PDO::FETCH_ASSOC);
++        return $row ?: null;
++    }
++
++    private function selectRow($table, $id)
++    {
++        $allowed = ['snsii_product', 'snsii_product_search'];
++        if (!in_array($table, $allowed, true)) {
++            throw new ReadinessException('Unsupported table', 'VALIDATION_ERROR');
++        }
++        $stmt = $this->pdo->prepare('SELECT * FROM `' . $table . '` WHERE `id` = :id');
++        $stmt->execute([':id' => (int) $id]);
++        $row = $stmt->fetch(PDO::FETCH_ASSOC);
++        return $row ?: null;
++    }
++
++    private function rollbackIfNeeded()
++    {
++        if ($this->pdo->inTransaction()) {
++            try {
++                $this->pdo->rollBack();
++            } catch (\Throwable $ignored) {
++            }
++        }
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/readiness/ReadinessException.php b/components/admin/readiness/ReadinessException.php
+new file mode 100644
+index 0000000..52f7d85
+--- /dev/null
++++ b/components/admin/readiness/ReadinessException.php
+@@ -0,0 +1,24 @@
++<?php
++
++namespace app\components\admin\readiness;
++
++use RuntimeException;
++
++/**
++ * Base exception for Stage 2-C readiness test-only components.
++ */
++class ReadinessException extends RuntimeException
++{
++    private $errorCodeName;
++
++    public function __construct($message, $errorCodeName = 'READINESS_ERROR', $code = 0, $previous = null)
++    {
++        parent::__construct($message, $code, $previous);
++        $this->errorCodeName = (string) $errorCodeName;
++    }
++
++    public function getErrorCodeName()
++    {
++        return $this->errorCodeName;
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/readiness/RevisionConflictException.php b/components/admin/readiness/RevisionConflictException.php
+new file mode 100644
+index 0000000..c2f4c5e
+--- /dev/null
++++ b/components/admin/readiness/RevisionConflictException.php
+@@ -0,0 +1,11 @@
++<?php
++
++namespace app\components\admin\readiness;
++
++class RevisionConflictException extends ReadinessException
++{
++    public function __construct($message = 'REVISION_CONFLICT', $previous = null)
++    {
++        parent::__construct($message, 'REVISION_CONFLICT', 40903, $previous);
++    }
++}
+\ No newline at end of file
+diff --git a/tests/admin-api/readiness/lib.php b/tests/admin-api/readiness/lib.php
+new file mode 100644
+index 0000000..bad35e7
+--- /dev/null
++++ b/tests/admin-api/readiness/lib.php
+@@ -0,0 +1,173 @@
++<?php
++
++require dirname(__DIR__, 3) . '/tools/admin-api/readiness_bootstrap.php';
++
++$GLOBALS['readiness_passed'] = 0;
++$GLOBALS['readiness_failed'] = 0;
++$GLOBALS['readiness_suite'] = 'unknown';
++
++function readiness_suite_start($name, $argv)
++{
++    $GLOBALS['readiness_suite'] = $name;
++    $args = readiness_parse_cli_args($argv);
++    $workDir = isset($args['work-dir'])
++        ? (string) $args['work-dir']
++        : (dirname(__DIR__, 3) . '/runtime/admin-api/readiness/' . $name . '-' . date('Ymd-His') . '-' . getmypid());
++    if (!is_dir($workDir) && !mkdir($workDir, 0700, true) && !is_dir($workDir)) {
++        fwrite(STDERR, "Unable to create work dir: {$workDir}\n");
++        exit(2);
++    }
++    echo "SUITE {$name}\n";
++    echo "WORK_DIR {$workDir}\n";
++    echo "PHP_VERSION " . PHP_VERSION . "\n";
++    echo "PHP_SAPI " . PHP_SAPI . "\n";
++    return $workDir;
++}
++
++function check($condition, $label, $detail = '')
++{
++    if ($condition) {
++        $GLOBALS['readiness_passed']++;
++        echo "PASS {$label}\n";
++    } else {
++        $GLOBALS['readiness_failed']++;
++        echo "FAIL {$label}" . ($detail !== '' ? " :: {$detail}" : '') . "\n";
++    }
++    return (bool) $condition;
++}
++
++function check_throws($callable, $expectedClass, $label)
++{
++    try {
++        call_user_func($callable);
++        check(false, $label, 'no exception thrown');
++        return null;
++    } catch (Throwable $e) {
++        $ok = $e instanceof $expectedClass;
++        check($ok, $label, 'got ' . get_class($e) . ': ' . $e->getMessage());
++        return $e;
++    }
++}
++
++function readiness_finish()
++{
++    $passed = $GLOBALS['readiness_passed'];
++    $failed = $GLOBALS['readiness_failed'];
++    echo "SUMMARY passed={$passed} failed={$failed}\n";
++    exit($failed > 0 ? 1 : 0);
++}
++
++function readiness_proc_start(array $cmd, $cwd, array $env = [])
++{
++    $descriptors = [
++        0 => ['pipe', 'r'],
++        1 => ['pipe', 'w'],
++        2 => ['pipe', 'w'],
++    ];
++    $fullEnv = getenv();
++    foreach ($env as $k => $v) {
++        $fullEnv[$k] = (string) $v;
++    }
++    $process = proc_open($cmd, $descriptors, $pipes, $cwd, $fullEnv);
++    if (!is_resource($process)) {
++        throw new RuntimeException('Unable to start process: ' . implode(' ', $cmd));
++    }
++    fclose($pipes[0]);
++    stream_set_blocking($pipes[1], false);
++    stream_set_blocking($pipes[2], false);
++    return ['process' => $process, 'pipes' => $pipes];
++}
++
++function readiness_proc_poll($proc)
++{
++    $stdout = stream_get_contents($proc['pipes'][1]);
++    $stderr = stream_get_contents($proc['pipes'][2]);
++    $status = proc_get_status($proc['process']);
++    return [
++        'running' => $status['running'],
++        'exit_code' => $status['exitcode'],
++        'stdout' => $stdout === false ? '' : $stdout,
++        'stderr' => $stderr === false ? '' : $stderr,
++    ];
++}
++
++function readiness_proc_wait($proc, $timeoutSeconds = 20)
++{
++    $stdout = '';
++    $stderr = '';
++    $deadline = microtime(true) + $timeoutSeconds;
++    while (true) {
++        $stdout .= stream_get_contents($proc['pipes'][1]);
++        $stderr .= stream_get_contents($proc['pipes'][2]);
++        $status = proc_get_status($proc['process']);
++        if (!$status['running']) {
++            $stdout .= stream_get_contents($proc['pipes'][1]);
++            $stderr .= stream_get_contents($proc['pipes'][2]);
++            fclose($proc['pipes'][1]);
++            fclose($proc['pipes'][2]);
++            proc_close($proc['process']);
++            return ['exit_code' => $status['exitcode'], 'stdout' => $stdout, 'stderr' => $stderr];
++        }
++        if (microtime(true) >= $deadline) {
++            proc_terminate($proc['process']);
++            usleep(100000);
++            $stdout .= stream_get_contents($proc['pipes'][1]);
++            $stderr .= stream_get_contents($proc['pipes'][2]);
++            fclose($proc['pipes'][1]);
++            fclose($proc['pipes'][2]);
++            proc_close($proc['process']);
++            return ['exit_code' => -999, 'stdout' => $stdout, 'stderr' => $stderr, 'timeout' => true];
++        }
++        usleep(20000);
++    }
++}
++
++function readiness_proc_kill($proc)
++{
++    proc_terminate($proc['process']);
++    // Give Windows a brief moment, then ensure termination.
++    usleep(200000);
++    $status = proc_get_status($proc['process']);
++    if ($status['running']) {
++        proc_terminate($proc['process'], 9);
++        usleep(100000);
++    }
++    $stdout = stream_get_contents($proc['pipes'][1]);
++    $stderr = stream_get_contents($proc['pipes'][2]);
++    @fclose($proc['pipes'][1]);
++    @fclose($proc['pipes'][2]);
++    @proc_close($proc['process']);
++    return ['stdout' => $stdout, 'stderr' => $stderr];
++}
++
++function readiness_php_binary()
++{
++    $env = getenv('MORRISHK_TEST_PHP_BINARY');
++    return $env && is_file($env) ? $env : PHP_BINARY;
++}
++
++function readiness_join_path()
++{
++    $parts = func_get_args();
++    return implode(DIRECTORY_SEPARATOR, array_map(static function ($p) {
++        return trim((string) $p, "/\\");
++    }, $parts));
++}
++
++function readiness_file_sha256($path)
++{
++    return hash_file('sha256', $path);
++}
++
++function readiness_dir_list($dir)
++{
++    $out = [];
++    foreach (scandir($dir) as $entry) {
++        if ($entry === '.' || $entry === '..') {
++            continue;
++        }
++        $out[] = $entry;
++    }
++    sort($out);
++    return $out;
++}
+\ No newline at end of file
+diff --git a/tests/admin-api/readiness/run_concurrency_suite.php b/tests/admin-api/readiness/run_concurrency_suite.php
+new file mode 100644
+index 0000000..03bfefc
+--- /dev/null
++++ b/tests/admin-api/readiness/run_concurrency_suite.php
+@@ -0,0 +1,242 @@
++<?php
++require __DIR__ . '/lib.php';
++
++use app\components\admin\readiness\PersistenceHelper;
++use app\components\admin\readiness\ProductWriteHarness;
++
++$workDir = readiness_suite_start('concurrency', $argv);
++$repo = dirname(__DIR__, 3);
++$envFile = $repo . '/tools/admin-api/.env.local';
++$php = readiness_php_binary();
++$workerDir = __DIR__ . '/workers';
++$appPdo = readiness_pdo_from_admin_env($envFile);
++$rootPdo = readiness_pdo_from_root_env($envFile);
++$revisionResolver = readiness_revision_resolver_from_pdo($appPdo);
++$harness = new ProductWriteHarness($rootPdo, new PersistenceHelper($workDir . '/harness_audit'), new \app\components\admin\readiness\AuditGate(new PersistenceHelper($workDir . '/harness_audit')), 'concurrency-suite');
++
++$snap10003 = $harness->snapshotProduct(10003);
++$snap10004 = $harness->snapshotProduct(10004);
++$snap10005 = $harness->snapshotProduct(10005);
++
++function conc_worker_start($php, $worker, $envFile, $auditDir, $productId, $revision, array $extra)
++{
++    $args = [
++        $php,
++        $worker,
++        '--env-file=' . $envFile,
++        '--audit-dir=' . $auditDir,
++        '--product-id=' . $productId,
++        '--revision=' . $revision,
++    ];
++    foreach ($extra as $k => $v) {
++        $args[] = '--' . $k . '=' . $v;
++    }
++    return readiness_proc_start($args, dirname(__DIR__, 3));
++}
++
++function conc_collect_worker($proc, $resultFile, $timeout = 20)
++{
++    $wait = readiness_proc_wait($proc, $timeout);
++    $res = is_file($resultFile) ? json_decode(file_get_contents($resultFile), true) : null;
++    return ['wait' => $wait, 'result' => $res];
++}
++
++try {
++    // R12: stale revision rejected under row lock.
++    echo "=== R12 Revision conflict ===\n";
++    $r12Dir = $workDir . '/r12_audit';
++    $rev0 = $revisionResolver(10003);
++    $r12ResultA = $workDir . '/r12_a.json';
++    $r12ResultB = $workDir . '/r12_b.json';
++    $procA = conc_worker_start($php, $workerDir . '/db_update_worker.php', $envFile, $r12Dir, 10003, $rev0, [
++        'new-description' => 'R12 first update',
++        'lock-hold-before-pending-ms' => '600',
++        'result-file' => $r12ResultA,
++    ]);
++    usleep(150000);
++    $procB = conc_worker_start($php, $workerDir . '/db_update_worker.php', $envFile, $r12Dir, 10003, $rev0, [
++        'new-description' => 'R12 stale update',
++        'result-file' => $r12ResultB,
++    ]);
++    $resA12 = conc_collect_worker($procA, $r12ResultA, 20);
++    $resB12 = conc_collect_worker($procB, $r12ResultB, 20);
++    check($resA12['wait']['exit_code'] === 0 && !empty($resA12['result']['ok']) && $resA12['result']['result']['outcome'] === 'committed', 'R12_first_update_commits');
++    check($resB12['wait']['exit_code'] === 0 && empty($resB12['result']['ok']) && isset($resB12['result']['error_code']) && $resB12['result']['error_code'] === 'REVISION_CONFLICT', 'R12_stale_revision_rejected_40903', json_encode($resB12['result']));
++    $after12 = $harness->snapshotProduct(10003);
++    check($after12['main']['Description'] === 'R12 first update', 'R12_db_keeps_first_update_no_silent_overwrite', $after12['main']['Description']);
++    $r12Records = (new PersistenceHelper($r12Dir, ['initialize' => false, 'create_dir' => false]))->readAll();
++    check(count($r12Records) === 2 && $r12Records[0]['event'] === 'pending_commit' && $r12Records[1]['event'] === 'committed', 'R12_only_successful_update_audited');
++    $harness->restoreProduct(10003, $snap10003);
++
++    // R13: row lock serialization and lock timeout handling.
++    echo "=== R13 Row locking ===\n";
++    $r13Dir = $workDir . '/r13_audit';
++    $rev13 = $revisionResolver(10003);
++    $r13ResA = $workDir . '/r13_a.json';
++    $r13ResB = $workDir . '/r13_b.json';
++    $t0 = microtime(true);
++    $pA = conc_worker_start($php, $workerDir . '/db_update_worker.php', $envFile, $r13Dir, 10003, $rev13, [
++        'new-description' => 'R13 lock holder update',
++        'lock-hold-before-pending-ms' => '600',
++        'result-file' => $r13ResA,
++    ]);
++    usleep(120000);
++    $pB = conc_worker_start($php, $workerDir . '/db_update_worker.php', $envFile, $r13Dir, 10003, $rev13, [
++        'new-description' => 'R13 competing update',
++        'result-file' => $r13ResB,
++    ]);
++    $a13 = conc_collect_worker($pA, $r13ResA, 20);
++    $b13StartWait = microtime(true);
++    $b13 = conc_collect_worker($pB, $r13ResB, 20);
++    $bWaitMs = (int) ((microtime(true) - $t0) * 1000);
++    check(!empty($a13['result']['ok']) && $a13['result']['result']['outcome'] === 'committed', 'R13_lock_holder_commits');
++    check(empty($b13['result']['ok']) && $b13['result']['error_code'] === 'REVISION_CONFLICT', 'R13_competing_update_waited_then_rejected_by_revision');
++    check($bWaitMs >= 350, 'R13_competing_update_waited_on_row_lock', 'elapsed_ms=' . $bWaitMs);
++    $after13 = $harness->snapshotProduct(10003);
++    check($after13['main']['Description'] === 'R13 lock holder update', 'R13_no_lost_update_after_lock_wait');
++    $harness->restoreProduct(10003, $snap10003);
++
++    // Lock timeout: holder keeps row lock longer than waiter timeout.
++    $r13TimeoutDir = $workDir . '/r13_timeout_audit';
++    $revTimeout = $revisionResolver(10003);
++    $toResA = $workDir . '/r13_timeout_a.json';
++    $toResB = $workDir . '/r13_timeout_b.json';
++    $pToA = conc_worker_start($php, $workerDir . '/db_update_worker.php', $envFile, $r13TimeoutDir, 10003, $revTimeout, [
++        'new-description' => 'R13 timeout holder rollback',
++        'lock-hold-before-pending-ms' => '1800',
++        'commit-mode' => 'confirmed_failure',
++        'result-file' => $toResA,
++    ]);
++    usleep(150000);
++    $pToB = conc_worker_start($php, $workerDir . '/db_update_worker.php', $envFile, $r13TimeoutDir, 10003, $revTimeout, [
++        'new-description' => 'R13 timeout waiter',
++        'lock-timeout-seconds' => '1',
++        'result-file' => $toResB,
++    ]);
++    $toA = conc_collect_worker($pToA, $toResA, 20);
++    $toB = conc_collect_worker($pToB, $toResB, 20);
++    check(!empty($toA['result']['ok']) && $toA['result']['result']['outcome'] === 'failed', 'R13_timeout_holder_completes_confirmed_failure');
++    check(empty($toB['result']['ok']) && isset($toB['result']['driver_code']) && (int) $toB['result']['driver_code'] === 1205, 'R13_lock_wait_timeout_safely_reported_1205', json_encode($toB['result']));
++    $afterTo = $harness->snapshotProduct(10003);
++    check($afterTo['main']['Description'] === $snap10003['main']['Description'], 'R13_lock_timeout_leaves_db_unchanged');
++    $harness->restoreProduct(10003, $snap10003);
++
++    // Deadlock: two workers lock rows in opposite order; InnoDB aborts one safely.
++    echo "=== R13 Deadlock ===\n";
++    $deadDir = $workDir . '/r13_deadlock_audit';
++    $readyA = $workDir . '/deadlock_a.ready';
++    $readyB = $workDir . '/deadlock_b.ready';
++    @unlink($readyA);
++    @unlink($readyB);
++    $deadResA = $workDir . '/deadlock_a.json';
++    $deadResB = $workDir . '/deadlock_b.json';
++    $pDeadA = readiness_proc_start([
++        $php, $workerDir . '/db_deadlock_worker.php',
++        '--env-file=' . $envFile,
++        '--audit-dir=' . $deadDir,
++        '--first-id=10004',
++        '--second-id=10005',
++        '--own-ready=' . $readyA,
++        '--peer-ready=' . $readyB,
++        '--result-file=' . $deadResA,
++    ], $repo);
++    $pDeadB = readiness_proc_start([
++        $php, $workerDir . '/db_deadlock_worker.php',
++        '--env-file=' . $envFile,
++        '--audit-dir=' . $deadDir,
++        '--first-id=10005',
++        '--second-id=10004',
++        '--own-ready=' . $readyB,
++        '--peer-ready=' . $readyA,
++        '--result-file=' . $deadResB,
++    ], $repo);
++    $deadA = conc_collect_worker($pDeadA, $deadResA, 15);
++    $deadB = conc_collect_worker($pDeadB, $deadResB, 15);
++    $deadCodes = [];
++    foreach ([$deadA, $deadB] as $d) {
++        if (!empty($d['result']['driver_code'])) {
++            $deadCodes[] = (int) $d['result']['driver_code'];
++        }
++    }
++    check(in_array(1213, $deadCodes, true), 'R13_real_deadlock_detected_and_reported_1213', json_encode($deadCodes));
++    check($deadA['wait']['exit_code'] === 0 && $deadB['wait']['exit_code'] === 0, 'R13_deadlock_workers_handled_safely_exit_0');
++    $afterDead4 = $harness->snapshotProduct(10004);
++    $afterDead5 = $harness->snapshotProduct(10005);
++    check($afterDead4['main'] === $snap10004['main'] && $afterDead5['main'] === $snap10005['main'], 'R13_deadlock_probe_wrote_no_data');
++
++    // R14: transaction failure rolls back main and search changes.
++    echo "=== R14 Transaction rollback ===\n";
++    $r14Dir = $workDir . '/r14_audit';
++    $rev14 = $revisionResolver(10004);
++    $r14Result = $workDir . '/r14.json';
++    $p14 = conc_worker_start($php, $workerDir . '/db_update_worker.php', $envFile, $r14Dir, 10004, $rev14, [
++        'new-description' => 'R14 must roll back description',
++        'inject-rollback' => '1',
++        'result-file' => $r14Result,
++    ]);
++    $r14 = conc_collect_worker($p14, $r14Result, 20);
++    check(empty($r14['result']['ok']) && isset($r14['result']['error_code']) && $r14['result']['error_code'] === 'INJECTED_TRANSACTION_FAILURE', 'R14_injected_failure_reported');
++    $after14 = $harness->snapshotProduct(10004);
++    check($after14['main']['Description'] === $snap10004['main']['Description'], 'R14_main_row_rolled_back');
++    check($after14['search'] === $snap10004['search'], 'R14_search_row_rolled_back');
++    $r14Records = (new PersistenceHelper($r14Dir, ['initialize' => false, 'create_dir' => false]))->readAll();
++    check(count($r14Records) === 0, 'R14_no_pending_audit_left_for_pre_pending_failure');
++
++    // R15: search-index precondition and consistency.
++    echo "=== R15 Search index consistency ===\n";
++    $infoStmt = $rootPdo->query(
++        "SELECT TABLE_NAME, ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'snsii_product_search'"
++    );
++    $info = $infoStmt->fetch(PDO::FETCH_ASSOC);
++    check($info && strtoupper($info['ENGINE']) === 'INNODB', 'R15_search_table_exists_and_innodb', json_encode($info));
++    $cols = $rootPdo->query('SHOW COLUMNS FROM `snsii_product_search`')->fetchAll(PDO::FETCH_COLUMN, 0);
++    check($cols === ['id', 'PartNumber', 'BigCat', 'SmallCat', 'Mid'], 'R15_search_table_columns_match_expected', json_encode($cols));
++    $appSearchCount = (int) $appPdo->query('SELECT COUNT(*) FROM `snsii_product_search`')->fetchColumn();
++    check($appSearchCount === 5000, 'R15_existing_authorized_test_credential_can_read_search_table', 'count=' . $appSearchCount);
++    $preCond = $harness->snapshotProduct(10004);
++    check((string) $preCond['main']['Mid'] === (string) $preCond['search']['Mid'] && $preCond['main']['PartNumber'] === $preCond['search']['PartNumber'], 'R15_pre_condition_main_and_search_consistent');
++    $newMid = ((int) $snap10004['main']['Mid'] === 1) ? 2 : 1;
++    $r15Dir = $workDir . '/r15_audit';
++    $rev15 = $revisionResolver(10004);
++    $r15Result = $workDir . '/r15_update.json';
++    $p15 = conc_worker_start($php, $workerDir . '/db_update_worker.php', $envFile, $r15Dir, 10004, $rev15, [
++        'new-mid' => (string) $newMid,
++        'new-description' => 'R15 transaction consistency update',
++        'result-file' => $r15Result,
++    ]);
++    $r15 = conc_collect_worker($p15, $r15Result, 20);
++    check(!empty($r15['result']['ok']) && $r15['result']['result']['outcome'] === 'committed', 'R15_committed_update_succeeded');
++    $after15 = $harness->snapshotProduct(10004);
++    check((string) $after15['main']['Mid'] === (string) $newMid && (string) $after15['search']['Mid'] === (string) $newMid, 'R15_main_and_search_updated_consistently');
++    check($after15['main']['PartNumber'] === $after15['search']['PartNumber'] && $after15['main']['SmallCat'] === $after15['search']['SmallCat'] && $after15['main']['BigCat'] === $after15['search']['BigCat'], 'R15_all_shared_search_fields_consistent');
++    $harness->restoreProduct(10004, $snap10004);
++
++    // Rollback of Mid change in both tables.
++    $r15RollbackDir = $workDir . '/r15_rollback_audit';
++    $rev15b = $revisionResolver(10005);
++    $r15bResult = $workDir . '/r15_rollback.json';
++    $newMid5 = ((int) $snap10005['main']['Mid'] === 1) ? 2 : 1;
++    $p15b = conc_worker_start($php, $workerDir . '/db_update_worker.php', $envFile, $r15RollbackDir, 10005, $rev15b, [
++        'new-mid' => (string) $newMid5,
++        'inject-rollback' => '1',
++        'result-file' => $r15bResult,
++    ]);
++    $r15b = conc_collect_worker($p15b, $r15bResult, 20);
++    $after15b = $harness->snapshotProduct(10005);
++    check($after15b['main']['Mid'] === $snap10005['main']['Mid'] && $after15b['search']['Mid'] === $snap10005['search']['Mid'], 'R15_rollback_keeps_main_and_search_consistent');
++} catch (Throwable $e) {
++    check(false, 'SUITE_UNCAUGHT_EXCEPTION', get_class($e) . ': ' . $e->getMessage());
++    fwrite(STDERR, $e->getTraceAsString() . "\n");
++} finally {
++    try {
++        $harness->restoreProduct(10003, $snap10003);
++        $harness->restoreProduct(10004, $snap10004);
++        $harness->restoreProduct(10005, $snap10005);
++        $post = $harness->snapshotProduct(10003);
++        check($post['main']['Description'] === $snap10003['main']['Description'], 'FINAL_synthetic_products_restored');
++    } catch (Throwable $e) {
++        check(false, 'FINAL_restore_failed', $e->getMessage());
++    }
++}
++
++readiness_finish();
+\ No newline at end of file
+diff --git a/tests/admin-api/readiness/run_permission_suite.php b/tests/admin-api/readiness/run_permission_suite.php
+new file mode 100644
+index 0000000..76cfbdc
+--- /dev/null
++++ b/tests/admin-api/readiness/run_permission_suite.php
+@@ -0,0 +1,137 @@
++<?php
++require __DIR__ . '/lib.php';
++
++$workDir = readiness_suite_start('permission', $argv);
++$repo = dirname(__DIR__, 3);
++$envFile = $repo . '/tools/admin-api/.env.local';
++$appPdo = readiness_pdo_from_admin_env($envFile);
++$rootPdo = readiness_pdo_from_root_env($envFile);
++
++echo "=== R16 Least privilege ===\n";
++$userRows = $rootPdo->query(
++    "SELECT User, Host FROM mysql.user WHERE User = 'morrishk_admin_test' ORDER BY Host"
++)->fetchAll(PDO::FETCH_ASSOC);
++check(count($userRows) === 2, 'R16_app_account_exists_for_loopback_hosts', json_encode($userRows));
++
++$allGrants = [];
++foreach ($userRows as $u) {
++    $host = $u['Host'];
++    $stmt = $rootPdo->query("SHOW GRANTS FOR 'morrishk_admin_test'@'" . str_replace("'", "''", $host) . "'");
++    $grants = [];
++    foreach ($stmt->fetchAll(PDO::FETCH_NUM) as $row) {
++        $grants[] = $row[0];
++    }
++    $allGrants[$host] = $grants;
++    echo "R16_GRANTS_{$host} " . json_encode($grants, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
++}
++
++$allowedSelectTables = ['snsii_manage', 'snsii_product', 'snsii_product_search', 'snsii_product_category'];
++$grantsConform = true;
++$reason = '';
++foreach ($allGrants as $host => $grants) {
++    $seenTables = [];
++    foreach ($grants as $line) {
++        if (preg_match('/^GRANT USAGE ON \*\.\* TO /', $line)) {
++            continue;
++        }
++        if (preg_match('/^GRANT SELECT ON `morrishk_admin_test`\.`([^`]+)` TO /', $line, $m)) {
++            $seenTables[] = $m[1];
++            continue;
++        }
++        $grantsConform = false;
++        $reason = 'unexpected grant: ' . $line;
++    }
++    sort($seenTables);
++    $expected = $allowedSelectTables;
++    sort($expected);
++    if ($seenTables !== $expected) {
++        $grantsConform = false;
++        $reason = 'table set mismatch for ' . $host . ': ' . json_encode($seenTables);
++    }
++}
++check($grantsConform, 'R16_app_grants_select_only_on_four_isolated_tables', $reason);
++
++$allGrantText = strtolower(implode("\n", array_merge(...array_values($allGrants))));
++foreach (['insert', 'update', 'delete', 'create', 'drop', 'alter', 'all privileges', 'grant option'] as $bad) {
++    check(strpos($allGrantText, $bad) === false, 'R16_no_' . str_replace(' ', '_', $bad) . '_grant');
++}
++$hasMorrisGrant = false;
++foreach ($allGrants as $grants) {
++    foreach ($grants as $line) {
++        if (preg_match('/\bON\s+`?morris`?\./i', $line)) {
++            $hasMorrisGrant = true;
++        }
++    }
++}
++check(!$hasMorrisGrant, 'R16_no_morris_grant');
++
++$schemaPrivs = $rootPdo->query(
++    "SELECT COUNT(*) FROM information_schema.SCHEMA_PRIVILEGES WHERE GRANTEE LIKE '''morrishk_admin_test''%'"
++)->fetchColumn();
++check((int) $schemaPrivs === 0, 'R16_no_schema_level_privileges');
++$tablePrivs = $rootPdo->query(
++    "SELECT TABLE_SCHEMA, TABLE_NAME, PRIVILEGE_TYPE, GRANTEE FROM information_schema.TABLE_PRIVILEGES "
++    . "WHERE GRANTEE LIKE '''morrishk_admin_test''%' ORDER BY GRANTEE, TABLE_NAME, PRIVILEGE_TYPE"
++)->fetchAll(PDO::FETCH_ASSOC);
++$tablePrivOk = count($tablePrivs) === 8;
++foreach ($tablePrivs as $p) {
++    if ($p['TABLE_SCHEMA'] !== 'morrishk_admin_test' || $p['PRIVILEGE_TYPE'] !== 'SELECT' || !in_array($p['TABLE_NAME'], $allowedSelectTables, true)) {
++        $tablePrivOk = false;
++    }
++}
++check($tablePrivOk, 'R16_information_schema_table_privileges_only_select_on_four_tables', json_encode($tablePrivs));
++
++$counts = [];
++foreach ($allowedSelectTables as $t) {
++    try {
++        $counts[$t] = (int) $appPdo->query('SELECT COUNT(*) FROM `' . $t . '`')->fetchColumn();
++    } catch (Throwable $e) {
++        $counts[$t] = 'ERROR: ' . $e->getMessage();
++    }
++}
++foreach ($allowedSelectTables as $t) {
++    check(is_int($counts[$t]), 'R16_app_select_allowed_' . $t, isset($counts[$t]) ? (string) $counts[$t] : '');
++}
++echo "R16_APP_SELECT_COUNTS " . json_encode($counts, JSON_UNESCAPED_UNICODE) . "\n";
++
++// Attempt writes as the read-only application account inside a transaction; must be denied and leave no data.
++$writeDenied = false;
++$writeError = '';
++try {
++    $appPdo->beginTransaction();
++    $appPdo->exec("UPDATE `snsii_product` SET `Description` = 'R16 SHOULD FAIL' WHERE `id` = 10001");
++    $appPdo->rollBack();
++} catch (Throwable $e) {
++    $writeDenied = true;
++    $writeError = get_class($e) . ': ' . $e->getMessage();
++    if ($appPdo->inTransaction()) {
++        $appPdo->rollBack();
++    }
++}
++check($writeDenied, 'R16_app_update_denied', $writeError);
++$insertDenied = false;
++$insertError = '';
++try {
++    $appPdo->beginTransaction();
++    $appPdo->exec("INSERT INTO `snsii_product_search` (`id`,`PartNumber`,`BigCat`,`SmallCat`,`Mid`) VALUES (999999,'R16-SHOULD-FAIL',1,5,1)");
++    $appPdo->rollBack();
++} catch (Throwable $e) {
++    $insertDenied = true;
++    $insertError = get_class($e) . ': ' . $e->getMessage();
++    if ($appPdo->inTransaction()) {
++        $appPdo->rollBack();
++    }
++}
++check($insertDenied, 'R16_app_insert_denied', $insertError);
++$descAfterAttempt = $rootPdo->query("SELECT `Description` FROM `snsii_product` WHERE `id` = 10001")->fetchColumn();
++check($descAfterAttempt !== 'R16 SHOULD FAIL', 'R16_denied_write_attempt_did_not_change_data');
++$badRow = $rootPdo->query("SELECT COUNT(*) FROM `snsii_product_search` WHERE `id` = 999999")->fetchColumn();
++check((int) $badRow === 0, 'R16_denied_insert_attempt_did_not_create_row');
++
++$currentUser = $rootPdo->query('SELECT CURRENT_USER()')->fetchColumn();
++check(is_string($currentUser) && strpos($currentUser, 'root@') === 0, 'R16_test_write_credential_is_existing_local_root_disclosed', $currentUser);
++echo "R16_DISCLOSURE_APP_ACCOUNT_SELECT_ONLY_NO_WRITE_GRANTS_ADDED\n";
++echo "R16_DISCLOSURE_EXISTING_LOCAL_ROOT_USED_ONLY_FOR_SYNTHETIC_TEST_DB_WRITES\n";
++echo "R16_UNPERFORMED_CREATE_USER_ALTER_USER_GRANT_REVOKE_PASSWORD_RESET\n";
++
++readiness_finish();
+\ No newline at end of file
+diff --git a/tests/admin-api/readiness/run_persistence_suite.php b/tests/admin-api/readiness/run_persistence_suite.php
+new file mode 100644
+index 0000000..67e4c3c
+--- /dev/null
++++ b/tests/admin-api/readiness/run_persistence_suite.php
+@@ -0,0 +1,260 @@
++<?php
++require __DIR__ . '/lib.php';
++
++use app\components\admin\readiness\AuditGate;
++use app\components\admin\readiness\CorruptAuditException;
++use app\components\admin\readiness\PersistenceException;
++use app\components\admin\readiness\PersistenceHelper;
++use app\components\admin\readiness\ReadinessException;
++
++$workDir = readiness_suite_start('persistence', $argv);
++$workerDir = __DIR__ . '/workers';
++
++// R01: actual PHP runtime + helper round trip.
++echo "=== R01 PHP Persistence Helper ===\n";
++check(PHP_VERSION === '7.4.3', 'R01_php_version_is_actual_target_7_4_3', PHP_VERSION);
++check(extension_loaded('PDO') && extension_loaded('pdo_mysql'), 'R01_pdo_mysql_loaded');
++check(extension_loaded('json') && extension_loaded('hash'), 'R01_json_hash_loaded');
++check(!function_exists('fsync'), 'R01_fsync_absent_on_php_7_4_3_recorded_limitation');
++
++$r01Dir = $workDir . '/r01_audit';
++$helper = new PersistenceHelper($r01Dir);
++check(is_dir($r01Dir) && is_file($helper->activeFile()), 'R01_helper_initializes_directory_and_active_file');
++$rec = $helper->append([
++    'event' => 'pending_commit',
++    'operation_id' => 'op-r01-1',
++    'product_id' => 10001,
++    'before_revision' => 'sha256-' . str_repeat('1', 64),
++    'expected_after_revision' => 'sha256-' . str_repeat('2', 64),
++    'actor' => 'r01-test',
++]);
++$all = $helper->readAll();
++check(count($all) === 1 && $all[0]['record_id'] === $rec['record_id'], 'R01_append_then_scan_returns_persisted_record');
++check(isset($all[0]['record_sha256']) && strlen($all[0]['record_sha256']) === 64 && ctype_xdigit($all[0]['record_sha256']), 'R01_checksum_field_present_and_valid_hex');
++check($helper->fsyncUsed() === false, 'R01_runtime_fsync_not_called_recorded');
++
++// R02: JSONL append completeness, ordering, checksum, secret rejection.
++echo "=== R02 JSONL append ===\n";
++$r02Dir = $workDir . '/r02_audit';
++$h2 = new PersistenceHelper($r02Dir);
++$beforeHash = hash_file('sha256', $h2->activeFile());
++$r2a = $h2->append([
++    'event' => 'pending_commit',
++    'operation_id' => 'op-r02-a',
++    'product_id' => 10001,
++    'before_revision' => 'sha256-' . str_repeat('a', 64),
++    'expected_after_revision' => 'sha256-' . str_repeat('b', 64),
++    'changed_fields' => ['Description'],
++    'actor' => 'r02-test',
++]);
++$r2b = $h2->append([
++    'event' => 'committed',
++    'operation_id' => 'op-r02-a',
++    'product_id' => 10001,
++    'before_revision' => 'sha256-' . str_repeat('a', 64),
++    'expected_after_revision' => 'sha256-' . str_repeat('b', 64),
++    'current_revision' => 'sha256-' . str_repeat('b', 64),
++    'actor' => 'r02-test',
++]);
++$records = $h2->readAll();
++check(count($records) === 2, 'R02_two_appends_two_records');
++check($records[0]['event'] === 'pending_commit' && $records[1]['event'] === 'committed', 'R02_order_preserved');
++$required = ['schema', 'record_id', 'recorded_at', 'event', 'operation_id', 'product_id', 'before_revision', 'expected_after_revision', 'record_sha256'];
++$missing = [];
++foreach ($required as $field) {
++    if (!array_key_exists($field, $records[0])) {
++        $missing[] = $field;
++    }
++}
++check(empty($missing), 'R02_required_fields_complete', implode(',', $missing));
++check($records[0]['record_id'] !== $records[1]['record_id'], 'R02_unique_record_ids');
++check($h2->fsyncUsed() === false, 'R02_fsync_unavailable_limitation_recorded');
++$sizeBeforeSecret = filesize($h2->activeFile());
++$secretException = null;
++try {
++    $h2->append([
++        'event' => 'committed',
++        'operation_id' => 'op-secret-attempt',
++        'product_id' => 10001,
++        'access_token' => 'SYNTHETIC_SHOULD_NOT_PERSIST',
++    ]);
++} catch (Throwable $e) {
++    $secretException = $e;
++}
++check($secretException instanceof PersistenceException, 'R02_secret_field_rejected', $secretException ? get_class($secretException) : 'none');
++check(filesize($h2->activeFile()) === $sizeBeforeSecret, 'R02_rejected_secret_not_written');
++$evidenceException = null;
++try {
++    $h2->append([
++        'event' => 'committed',
++        'operation_id' => 'op-evidence-attempt',
++        'product_id' => 10001,
++        'evidence' => ['full_payload' => 'SYNTHETIC_SHOULD_NOT_PERSIST'],
++    ]);
++} catch (Throwable $e) {
++    $evidenceException = $e;
++}
++check($evidenceException instanceof PersistenceException, 'R02_full_evidence_key_rejected');
++$contents = file_get_contents($h2->activeFile());
++check(strpos($contents, 'SYNTHETIC_SHOULD_NOT_PERSIST') === false, 'R02_no_secret_value_in_file');
++check(substr_count($contents, "\n") === 2, 'R02_exactly_two_newline_terminated_lines');
++echo "R02_ACTIVE_FILE_SHA256 " . hash_file('sha256', $h2->activeFile()) . "\n";
++echo "R02_CSV_RECORDS " . json_encode($records, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
++
++// R03: persistence failure surfaced, no false success, recovery behavior.
++echo "=== R03 Persistence failure ===\n";
++$r03ValidDir = $workDir . '/r03_valid_audit';
++$h3 = new PersistenceHelper($r03ValidDir);
++$h3->append([
++    'event' => 'pending_commit',
++    'operation_id' => 'op-r03-valid',
++    'product_id' => 10002,
++    'before_revision' => 'sha256-' . str_repeat('c', 64),
++    'expected_after_revision' => 'sha256-' . str_repeat('d', 64),
++]);
++$validHashBefore = hash_file('sha256', $h3->activeFile());
++
++$badActiveDir = $workDir . '/r03_bad_active';
++mkdir($badActiveDir, 0700, true);
++mkdir($badActiveDir . '/audit.jsonl', 0700, true); // make active path a directory to force write failure
++$h3bad = new PersistenceHelper($badActiveDir);
++check_throws(function () use ($h3bad) {
++    $h3bad->append([
++        'event' => 'pending_commit',
++        'operation_id' => 'op-r03-fail',
++        'product_id' => 10003,
++        'before_revision' => 'sha256-' . str_repeat('e', 64),
++        'expected_after_revision' => 'sha256-' . str_repeat('f', 64),
++    ]);
++}, PersistenceException::class, 'R03_write_failure_throws_persistence_exception');
++$gateBad = new AuditGate($h3bad);
++check_throws(function () use ($gateBad) {
++    $gateBad->assertProductWritable(10003);
++}, ReadinessException::class, 'R03_scan_failure_fails_closed');
++
++$fileAsDir = $workDir . '/r03_file_as_dir';
++file_put_contents($fileAsDir, 'not a directory');
++$constructorThrew = false;
++try {
++    new PersistenceHelper($fileAsDir, ['create_dir' => true]);
++} catch (Throwable $e) {
++    $constructorThrew = $e instanceof PersistenceException;
++}
++check($constructorThrew, 'R03_unwritable_audit_directory_surfaced');
++check(hash_file('sha256', $h3->activeFile()) === $validHashBefore, 'R03_failed_other_target_does_not_touch_valid_audit');
++
++// Corrupt line scan behavior (also supports R07 evidence).
++$r03Corrupt = $workDir . '/r03_corrupt_audit';
++mkdir($r03Corrupt, 0700, true);
++file_put_contents($r03Corrupt . '/audit.jsonl', "{\"schema\":\"morrishk.admin.audit.v1\",\"event\":\"pending_commit\"\n");
++$h3c = new PersistenceHelper($r03Corrupt, ['initialize' => false, 'create_dir' => false]);
++$corruptThrew = false;
++try {
++    $h3c->readAll();
++} catch (Throwable $e) {
++    $corruptThrew = $e instanceof CorruptAuditException;
++}
++check($corruptThrew, 'R03_corrupt_jsonl_scan_fails_closed');
++$gateCorrupt = new AuditGate($h3c);
++$gateErr = null;
++try {
++    $gateCorrupt->assertProductWritable(10002);
++} catch (Throwable $e) {
++    $gateErr = $e;
++}
++check($gateErr !== null && $gateErr->getErrorCodeName() === 'AUDIT_GATE_UNAVAILABLE', 'R03_corrupt_gate_returns_50302_AUDIT_GATE_UNAVAILABLE');
++echo "R03_VALID_AUDIT_SHA256_BEFORE " . $validHashBefore . "\n";
++echo "R03_VALID_AUDIT_SHA256_AFTER " . hash_file('sha256', $h3->activeFile()) . "\n";
++
++// R04: concurrent append from multiple processes.
++echo "=== R04 Concurrent append ===\n";
++$r04Dir = $workDir . '/r04_audit';
++$h4 = new PersistenceHelper($r04Dir);
++$php = readiness_php_binary();
++$worker = $workerDir . '/append_worker.php';
++$procs = [];
++$workerCount = 4;
++$recordCount = 25;
++for ($w = 1; $w <= $workerCount; $w++) {
++    $procs[$w] = readiness_proc_start([
++        $php, $worker,
++        '--audit-dir=' . $r04Dir,
++        '--worker=' . $w,
++        '--count=' . $recordCount,
++        '--delay-ms=1',
++        '--run-id=r04',
++    ], dirname(__DIR__, 3));
++}
++$workerResults = [];
++foreach ($procs as $w => $p) {
++    $workerResults[$w] = readiness_proc_wait($p, 30);
++}
++$allWorkersOk = true;
++foreach ($workerResults as $w => $res) {
++    if ($res['exit_code'] !== 0) {
++        $allWorkersOk = false;
++        echo "R04_WORKER_{$w}_FAIL exit={$res['exit_code']} stderr={$res['stderr']}\n";
++    }
++}
++check($allWorkersOk, 'R04_all_worker_processes_exit_0');
++$r04Records = $h4->readAll();
++check(count($r04Records) === $workerCount * $recordCount, 'R04_no_lost_records', 'count=' . count($r04Records));
++$opIds = array_column($r04Records, 'operation_id');
++check(count(array_unique($opIds)) === count($opIds), 'R04_no_duplicate_operation_ids');
++$byWorker = [];
++$orderOk = true;
++foreach ($r04Records as $rec) {
++    $w = $rec['details']['worker'];
++    $seq = $rec['details']['seq'];
++    $byWorker[$w][] = $seq;
++}
++for ($w = 1; $w <= $workerCount; $w++) {
++    if (!isset($byWorker[$w]) || $byWorker[$w] !== range(1, $recordCount)) {
++        $orderOk = false;
++    }
++}
++check($orderOk, 'R04_per_worker_sequence_preserved_no_line_interleaving');
++echo "R04_RECORD_COUNT " . count($r04Records) . "\n";
++
++// R05: concurrent rotation and append coordination.
++echo "=== R05 Audit rotation ===\n";
++$r05Dir = $workDir . '/r05_audit';
++$h5 = new PersistenceHelper($r05Dir);
++$rotEmpty = $h5->rotate();
++check($rotEmpty === null, 'R05_empty_active_rotate_returns_null');
++$appender = readiness_proc_start([
++    $php, $worker,
++    '--audit-dir=' . $r05Dir,
++    '--worker=9',
++    '--count=60',
++    '--delay-ms=10',
++    '--run-id=r05',
++], dirname(__DIR__, 3));
++$rotator = readiness_proc_start([
++    $php, $workerDir . '/rotate_worker.php',
++    '--audit-dir=' . $r05Dir,
++    '--iterations=30',
++    '--delay-ms=15',
++], dirname(__DIR__, 3));
++$appRes = readiness_proc_wait($appender, 30);
++$rotRes = readiness_proc_wait($rotator, 30);
++check($appRes['exit_code'] === 0, 'R05_appender_exit_0', $appRes['stderr']);
++check($rotRes['exit_code'] === 0, 'R05_rotator_exit_0', $rotRes['stderr']);
++$rotJson = json_decode(trim($rotRes['stdout']), true);
++$rotationCount = isset($rotJson['rotations']) ? count($rotJson['rotations']) : 0;
++check($rotationCount >= 1, 'R05_rotation_occurred_during_appends', 'rotations=' . $rotationCount);
++$r05Records = $h5->readAll();
++check(count($r05Records) === 60, 'R05_no_lost_records_across_rotation', 'count=' . count($r05Records));
++$seqs = [];
++foreach ($r05Records as $rec) {
++    $seqs[] = $rec['details']['seq'];
++}
++check($seqs === range(1, 60), 'R05_global_record_order_preserved_across_rotated_and_active_files');
++$r05Files = readiness_dir_list($r05Dir);
++$rotatedCount = count(array_filter($r05Files, static function ($f) {
++    return (bool) preg_match('/^audit-[0-9]{6}\.jsonl$/', $f);
++}));
++check($rotatedCount === $rotationCount, 'R05_rotated_file_count_matches_worker_report', "files={$rotatedCount} reported={$rotationCount}");
++echo "R05_FILES " . json_encode($r05Files, JSON_UNESCAPED_SLASHES) . "\n";
++
++readiness_finish();
+\ No newline at end of file
+diff --git a/tests/admin-api/readiness/run_recovery_suite.php b/tests/admin-api/readiness/run_recovery_suite.php
+new file mode 100644
+index 0000000..860d3ad
+--- /dev/null
++++ b/tests/admin-api/readiness/run_recovery_suite.php
+@@ -0,0 +1,506 @@
++<?php
++require __DIR__ . '/lib.php';
++
++use app\components\admin\readiness\AuditGate;
++use app\components\admin\readiness\AuditRecovery;
++use app\components\admin\readiness\AuditGateUnavailableException;
++use app\components\admin\readiness\CommitFaultInjector;
++use app\components\admin\readiness\CommitResponseUnknownException;
++use app\components\admin\readiness\CorruptAuditException;
++use app\components\admin\readiness\PendingRecoveryException;
++use app\components\admin\readiness\PersistenceHelper;
++use app\components\admin\readiness\ProductRevision;
++use app\components\admin\readiness\ProductWriteHarness;
++
++$workDir = readiness_suite_start('recovery', $argv);
++$repo = dirname(__DIR__, 3);
++$envFile = $repo . '/tools/admin-api/.env.local';
++$php = readiness_php_binary();
++$envFileArg = '--env-file=' . $envFile;
++$appPdo = readiness_pdo_from_admin_env($envFile);
++$revisionResolver = readiness_revision_resolver_from_pdo($appPdo);
++$workerDir = __DIR__ . '/workers';
++$toolsDir = $repo . '/tools/admin-api';
++
++function rev_for_product(PDO $pdo, $id)
++{
++    return readiness_revision_resolver_from_pdo($pdo)($id);
++}
++
++function run_cli($php, $script, array $args)
++{
++    $cmd = array_merge([$php, $script], $args);
++    $proc = readiness_proc_start($cmd, dirname(__DIR__, 3));
++    return readiness_proc_wait($proc, 20);
++}
++
++// R08: pending_commit blocks affected product only; persists across new instances.
++echo "=== R08 pending_commit gate ===\n";
++$r08Dir = $workDir . '/r08_audit';
++$h8 = new PersistenceHelper($r08Dir);
++$h8->append([
++    'event' => 'pending_commit',
++    'operation_id' => 'op-r08',
++    'product_id' => 10001,
++    'before_revision' => 'sha256-' . str_repeat('a', 64),
++    'expected_after_revision' => 'sha256-' . str_repeat('b', 64),
++]);
++$g8 = new AuditGate($h8);
++$e8 = null;
++try {
++    $g8->assertProductWritable(10001);
++} catch (Throwable $e) {
++    $e8 = $e;
++}
++check($e8 instanceof PendingRecoveryException && $e8->getErrorCodeName() === 'PENDING_RECOVERY', 'R08_pending_commit_blocks_product_40905');
++$allowedOther = true;
++try {
++    $g8->assertProductWritable(10002);
++} catch (Throwable $e) {
++    $allowedOther = false;
++}
++check($allowedOther, 'R08_unrelated_product_not_blocked');
++$summary8 = $g8->summary();
++check($summary8['open_operation_count'] === 1 && $summary8['blocked_products'] === [10001], 'R08_scan_reports_open_operation_and_blocked_product');
++$g8restart = new AuditGate(new PersistenceHelper($r08Dir, ['initialize' => false, 'create_dir' => false]));
++$restartBlocked = false;
++try {
++    $g8restart->assertProductWritable(10001);
++} catch (PendingRecoveryException $e) {
++    $restartBlocked = true;
++}
++check($restartBlocked, 'R08_pending_survives_new_instance_restart');
++
++// R09: recovery_unresolved stays blocked; auto recovery does not clear; manual resolution clears.
++echo "=== R09 recovery_unresolved gate ===\n";
++$r09Dir = $workDir . '/r09_audit';
++$r09Lock = $workDir . '/r09_locks';
++$h9 = new PersistenceHelper($r09Dir);
++$h9->append([
++    'event' => 'pending_commit',
++    'operation_id' => 'op-r09',
++    'product_id' => 10003,
++    'before_revision' => 'sha256-' . str_repeat('a', 64),
++    'expected_after_revision' => 'sha256-' . str_repeat('b', 64),
++]);
++$h9->append([
++    'event' => 'recovery_unresolved',
++    'operation_id' => 'op-r09',
++    'product_id' => 10003,
++    'before_revision' => 'sha256-' . str_repeat('a', 64),
++    'expected_after_revision' => 'sha256-' . str_repeat('b', 64),
++    'current_revision' => 'sha256-' . str_repeat('c', 64),
++    'recovery_reason' => 'revision_neither_before_nor_expected_after',
++]);
++$g9 = new AuditGate($h9);
++$e9 = null;
++try {
++    $g9->assertProductWritable(10003);
++} catch (Throwable $e) {
++    $e9 = $e;
++}
++check($e9 instanceof PendingRecoveryException, 'R09_recovery_unresolved_blocks_product');
++$rec9 = new AuditRecovery($h9, $g9, $r09Lock, ['global_lock_wait_ms' => 500, 'product_lock_wait_ms' => 500]);
++$auto = $rec9->recoverAll(static function () {
++    return 'sha256-' . str_repeat('b', 64);
++});
++check(count($auto['appended']) === 0 && count($auto['skipped']) === 1, 'R09_auto_recovery_does_not_clear_unresolved');
++$stillBlocked = false;
++try {
++    $g9->assertProductWritable(10003);
++} catch (PendingRecoveryException $e) {
++    $stillBlocked = true;
++}
++check($stillBlocked, 'R09_unresolved_still_blocked_after_auto_scan');
++$invalidManual = null;
++try {
++    $rec9->manualResolve('op-r09', 10003, 'operator1', 'reason', 'invalid_status');
++} catch (Throwable $e) {
++    $invalidManual = $e;
++}
++check($invalidManual !== null, 'R09_manual_resolution_rejects_invalid_resolved_as');
++$manualRecord = $rec9->manualResolve('op-r09', 10003, 'operator1', 'manual verification complete', 'failed', $revisionResolver);
++check($manualRecord['event'] === 'manual_resolution' && $manualRecord['resolved_as'] === 'failed' && isset($manualRecord['record_id']), 'R09_manual_resolution_appended');
++$g9after = new AuditGate(new PersistenceHelper($r09Dir, ['initialize' => false, 'create_dir' => false]));
++$allowedAfter9 = true;
++try {
++    $g9after->assertProductWritable(10003);
++} catch (Throwable $e) {
++    $allowedAfter9 = false;
++}
++check($allowedAfter9, 'R09_manual_resolution_clears_gate_after_restart');
++$records9 = $h9->readAll();
++check(count($records9) === 3 && $records9[0]['event'] === 'pending_commit' && $records9[1]['event'] === 'recovery_unresolved' && $records9[2]['event'] === 'manual_resolution', 'R09_original_pending_and_unresolved_retained_append_only');
++
++// R10: CLI manual resolution persistent + attributable + survives restart.
++echo "=== R10 manual resolution via CLI ===\n";
++$r10Dir = $workDir . '/r10_audit';
++$r10Lock = $workDir . '/r10_locks';
++$h10 = new PersistenceHelper($r10Dir);
++$h10->append([
++    'event' => 'pending_commit',
++    'operation_id' => 'op-r10',
++    'product_id' => 10004,
++    'before_revision' => 'sha256-' . str_repeat('1', 64),
++    'expected_after_revision' => 'sha256-' . str_repeat('2', 64),
++]);
++$h10->append([
++    'event' => 'recovery_unresolved',
++    'operation_id' => 'op-r10',
++    'product_id' => 10004,
++    'before_revision' => 'sha256-' . str_repeat('1', 64),
++    'expected_after_revision' => 'sha256-' . str_repeat('2', 64),
++    'current_revision' => 'sha256-' . str_repeat('3', 64),
++]);
++$cli10 = run_cli($php, $toolsDir . '/audit_manual_resolve.php', [
++    $envFileArg,
++    '--audit-dir=' . $r10Dir,
++    '--lock-dir=' . $r10Lock,
++    '--operation-id=op-r10',
++    '--product-id=10004',
++    '--operator=readiness-operator',
++    '--reason=synthetic manual verification',
++    '--resolved-as=failed',
++]);
++check($cli10['exit_code'] === 0, 'R10_manual_resolve_cli_exit_0', $cli10['stderr']);
++$cli10Json = json_decode(trim($cli10['stdout']), true);
++check(is_array($cli10Json) && !empty($cli10Json['ok']) && $cli10Json['record']['operator'] === 'readiness-operator' && $cli10Json['record']['reason'] === 'synthetic manual verification', 'R10_manual_resolution_record_attributable');
++$gateCheck10 = run_cli($php, $toolsDir . '/audit_gate_check.php', [
++    '--audit-dir=' . $r10Dir,
++    '--product-id=10004',
++]);
++$gateCheck10Json = json_decode(trim($gateCheck10['stdout']), true);
++check($gateCheck10['exit_code'] === 0 && !empty($gateCheck10Json['allowed']), 'R10_manual_resolution_survives_fresh_process_restart');
++$records10 = $h10->readAll();
++check(count($records10) === 3 && $records10[2]['event'] === 'manual_resolution' && $records10[2]['operator'] === 'readiness-operator', 'R10_persisted_manual_resolution_present_after_restart');
++echo "R10_AUDIT_RECORDS " . json_encode($records10, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
++
++// R07: corrupt / incomplete / missing audit fail closed.
++echo "=== R07 corrupt and incomplete audit ===\n";
++$r07Cases = [
++    'missing_newline' => "{\"schema\":\"morrishk.admin.audit.v1\",\"event\":\"pending_commit\"",
++    'empty_line' => "\n",
++    'invalid_json' => "{not-json}\n",
++    'bad_checksum' => json_encode([
++        'schema' => 'morrishk.admin.audit.v1',
++        'record_id' => 'rec-bad',
++        'recorded_at' => '2026-12-29T00:00:00.000000Z',
++        'event' => 'pending_commit',
++        'operation_id' => 'op-bad',
++        'product_id' => 10001,
++        'before_revision' => 'sha256-' . str_repeat('a', 64),
++        'expected_after_revision' => 'sha256-' . str_repeat('b', 64),
++        'record_sha256' => str_repeat('0', 64),
++    ]) . "\n",
++];
++foreach ($r07Cases as $case => $content) {
++    $dir = $workDir . '/r07_' . $case;
++    mkdir($dir, 0700, true);
++    file_put_contents($dir . '/audit.jsonl', $content);
++    $h = new PersistenceHelper($dir, ['initialize' => false, 'create_dir' => false]);
++    $g = new AuditGate($h);
++    $threw = false;
++    $errName = '';
++    try {
++        $g->assertProductWritable(10001);
++    } catch (Throwable $e) {
++        $threw = true;
++        $errName = method_exists($e, 'getErrorCodeName') ? $e->getErrorCodeName() : get_class($e);
++    }
++    check($threw && $errName === 'AUDIT_GATE_UNAVAILABLE', 'R07_' . $case . '_fails_closed_50302', $errName);
++}
++$missingDir = $workDir . '/r07_missing_active';
++mkdir($missingDir, 0700, true);
++$gMissing = new AuditGate(new PersistenceHelper($missingDir, ['initialize' => false, 'create_dir' => false]));
++$missingErr = null;
++try {
++    $gMissing->assertProductWritable(10001);
++} catch (Throwable $e) {
++    $missingErr = $e;
++}
++check($missingErr instanceof AuditGateUnavailableException, 'R07_missing_active_file_fails_closed_50302');
++
++// R06: crash during append, restart with pending, recovery lock contention, repeated recovery.
++echo "=== R06 process crash and restart recovery ===\n";
++$r06CrashDir = $workDir . '/r06_crash_audit';
++$h6c = new PersistenceHelper($r06CrashDir);
++$marker = $workDir . '/r06_partial.marker';
++$crashProc = readiness_proc_start([
++    $php,
++    $workerDir . '/crash_partial_write.php',
++    '--audit-dir=' . $r06CrashDir,
++    '--marker=' . $marker,
++], $repo);
++$deadline = microtime(true) + 5;
++while (!file_exists($marker) && microtime(true) < $deadline) {
++    usleep(20000);
++}
++check(file_exists($marker), 'R06_partial_write_worker_reached_marker');
++readiness_proc_kill($crashProc);
++$g6c = new AuditGate(new PersistenceHelper($r06CrashDir, ['initialize' => false, 'create_dir' => false]));
++$crashErr = null;
++try {
++    $g6c->assertProductWritable(10001);
++} catch (Throwable $e) {
++    $crashErr = $e;
++}
++check($crashErr !== null && $crashErr->getErrorCodeName() === 'AUDIT_GATE_UNAVAILABLE', 'R06_crash_partial_append_causes_fail_closed_gate');
++check(substr(file_get_contents($r06CrashDir . '/audit.jsonl'), -1) !== "\n", 'R06_partial_line_has_no_newline_after_kill');
++
++$r06PendingDir = $workDir . '/r06_pending_audit';
++$h6p = new PersistenceHelper($r06PendingDir);
++$current10005 = rev_for_product($appPdo, 10005);
++$h6p->append([
++    'event' => 'pending_commit',
++    'operation_id' => 'op-r06-pending',
++    'product_id' => 10005,
++    'before_revision' => $current10005,
++    'expected_after_revision' => 'sha256-' . str_repeat('9', 64),
++]);
++$checkBefore = run_cli($php, $toolsDir . '/audit_gate_check.php', [
++    '--audit-dir=' . $r06PendingDir,
++    '--product-id=10005',
++]);
++check($checkBefore['exit_code'] === 10, 'R06_fresh_process_blocks_pending_before_recovery', 'exit=' . $checkBefore['exit_code']);
++$r06LockDir = $workDir . '/r06_locks';
++$recover6 = run_cli($php, $toolsDir . '/audit_recover.php', [
++    $envFileArg,
++    '--audit-dir=' . $r06PendingDir,
++    '--lock-dir=' . $r06LockDir,
++]);
++check($recover6['exit_code'] === 0, 'R06_recovery_cli_completes_pending_scan', $recover6['stderr']);
++$rec6Json = json_decode(trim($recover6['stdout']), true);
++$r06Summary = json_decode(trim(run_cli($php, $toolsDir . '/audit_gate_check.php', [
++    '--audit-dir=' . $r06PendingDir,
++    '--product-id=10005',
++])['stdout']), true);
++check(!empty($r06Summary['allowed']), 'R06_restart_after_recovery_allows_product');
++$records6p = $h6p->readAll();
++check(count($records6p) === 2 && $records6p[1]['event'] === 'failed', 'R06_recovery_classified_current_revision_as_failed');
++
++// Recovery lock contention: fail closed, then retry succeeds.
++$r06ContendDir = $workDir . '/r06_contend_audit';
++$r06ContendLocks = $workDir . '/r06_contend_locks';
++$h6l = new PersistenceHelper($r06ContendDir);
++$current10006 = rev_for_product($appPdo, 10006);
++$h6l->append([
++    'event' => 'pending_commit',
++    'operation_id' => 'op-r06-contend',
++    'product_id' => 10006,
++    'before_revision' => $current10006,
++    'expected_after_revision' => 'sha256-' . str_repeat('8', 64),
++]);
++if (!is_dir($r06ContendLocks)) {
++    mkdir($r06ContendLocks, 0700, true);
++}
++$holderReady = $workDir . '/r06_lock_holder.ready';
++$holderProc = readiness_proc_start([
++    $php,
++    $workerDir . '/lock_holder.php',
++    '--lock-file=' . $r06ContendLocks . '/recovery.lock',
++    '--ready-file=' . $holderReady,
++    '--hold-ms=1200',
++], $repo);
++$deadline = microtime(true) + 5;
++while (!file_exists($holderReady) && microtime(true) < $deadline) {
++    usleep(20000);
++}
++check(file_exists($holderReady), 'R06_recovery_lock_holder_ready');
++$recoverContended = run_cli($php, $toolsDir . '/audit_recover.php', [
++    $envFileArg,
++    '--audit-dir=' . $r06ContendDir,
++    '--lock-dir=' . $r06ContendLocks,
++    '--global-lock-wait-ms=200',
++]);
++check($recoverContended['exit_code'] !== 0, 'R06_recovery_lock_timeout_fails_closed', 'exit=' . $recoverContended['exit_code']);
++$recordsBeforeRetry = $h6l->readAll();
++check(count($recordsBeforeRetry) === 1, 'R06_lock_timeout_leaves_pending_record_intact');
++$holderWait = readiness_proc_wait($holderProc, 5);
++check($holderWait['exit_code'] === 0, 'R06_lock_holder_exits_cleanly');
++$recoverRetry = run_cli($php, $toolsDir . '/audit_recover.php', [
++    $envFileArg,
++    '--audit-dir=' . $r06ContendDir,
++    '--lock-dir=' . $r06ContendLocks,
++]);
++check($recoverRetry['exit_code'] === 0, 'R06_recovery_retry_after_lock_release_succeeds', $recoverRetry['stderr']);
++$countAfterFirstRecovery = count($h6l->readAll());
++$recoverRepeat = run_cli($php, $toolsDir . '/audit_recover.php', [
++    $envFileArg,
++    '--audit-dir=' . $r06ContendDir,
++    '--lock-dir=' . $r06ContendLocks,
++]);
++$repeatJson = json_decode(trim($recoverRepeat['stdout']), true);
++check($recoverRepeat['exit_code'] === 0 && empty($repeatJson['result']['appended']) && count($h6l->readAll()) === $countAfterFirstRecovery, 'R06_repeated_recovery_is_idempotent');
++
++// Real DB process termination after commit, then recovery reconciles pending.
++$rootPdo = readiness_pdo_from_root_env($envFile);
++$harness = new ProductWriteHarness($rootPdo, new PersistenceHelper($workDir . '/unused_audit'), new AuditGate(new PersistenceHelper($workDir . '/unused_audit')), 'recovery-suite');
++$snap10001 = $harness->snapshotProduct(10001);
++$r06DbDir = $workDir . '/r06_db_audit';
++$h6db = new PersistenceHelper($r06DbDir);
++$gate6db = new AuditGate($h6db);
++$rev10001 = rev_for_product($appPdo, 10001);
++$resultFile6db = $workDir . '/r06_db_worker_result.json';
++$dbCrashProc = readiness_proc_start([
++    $php,
++    $workerDir . '/db_update_worker.php',
++    $envFileArg,
++    '--audit-dir=' . $r06DbDir,
++    '--product-id=10001',
++    '--revision=' . $rev10001,
++    '--new-description=R06 post-commit crash synthetic',
++    '--omit-terminal-audit=1',
++    '--result-file=' . $resultFile6db,
++], $repo);
++$dbCrashWait = readiness_proc_wait($dbCrashProc, 20);
++$dbCrashRes = is_file($resultFile6db) ? json_decode(file_get_contents($resultFile6db), true) : null;
++check($dbCrashWait['exit_code'] === 0 && is_array($dbCrashRes) && !empty($dbCrashRes['ok']) && !empty($dbCrashRes['result']['terminal_audit_omitted']), 'R06_db_worker_committed_without_terminal_audit');
++$gate6dbBefore = new AuditGate(new PersistenceHelper($r06DbDir, ['initialize' => false, 'create_dir' => false]));
++$blockedDbBefore = false;
++try {
++    $gate6dbBefore->assertProductWritable(10001);
++} catch (PendingRecoveryException $e) {
++    $blockedDbBefore = true;
++}
++check($blockedDbBefore, 'R06_db_commit_without_terminal_audit_blocks_product');
++$r06DbRecover = run_cli($php, $toolsDir . '/audit_recover.php', [
++    $envFileArg,
++    '--audit-dir=' . $r06DbDir,
++    '--lock-dir=' . $workDir . '/r06_db_locks',
++]);
++$r06DbRecoverJson = json_decode(trim($r06DbRecover['stdout']), true);
++check($r06DbRecover['exit_code'] === 0 && isset($r06DbRecoverJson['result']['appended'][0]['event']) && $r06DbRecoverJson['result']['appended'][0]['event'] === 'committed', 'R06_db_crash_recovery_classifies_committed');
++$records6db = $h6db->readAll();
++check(count($records6db) === 2 && $records6db[1]['event'] === 'committed', 'R06_db_crash_audit_has_pending_then_committed');
++
++// R11: unknown COMMIT fault injection.
++echo "=== R11 Unknown COMMIT ===\n";
++$snap10002Initial = $harness->snapshotProduct(10002);
++function run_r11_case($case, $commitMode)
++{
++    global $workDir, $envFile, $php, $workerDir, $repo, $rootPdo, $appPdo, $toolsDir, $harness;
++    $dir = $workDir . '/r11_' . $case . '_audit';
++    $locks = $workDir . '/r11_' . $case . '_locks';
++    $h = new PersistenceHelper($dir);
++    $g = new AuditGate($h);
++    $snap = $harness->snapshotProduct(10002);
++    $revBefore = rev_for_product($appPdo, 10002);
++    $resultFile = $workDir . '/r11_' . $case . '_result.json';
++    $proc = readiness_proc_start([
++        $php,
++        $workerDir . '/db_update_worker.php',
++        '--env-file=' . $envFile,
++        '--audit-dir=' . $dir,
++        '--product-id=10002',
++        '--revision=' . $revBefore,
++        '--new-description=R11 synthetic ' . $case,
++        '--commit-mode=' . $commitMode,
++        '--result-file=' . $resultFile,
++    ], $repo);
++    $wait = readiness_proc_wait($proc, 20);
++    $res = is_file($resultFile) ? json_decode(file_get_contents($resultFile), true) : null;
++    return ['dir' => $dir, 'locks' => $locks, 'helper' => $h, 'gate' => $g, 'snapshot' => $snap, 'proc' => $wait, 'worker' => $res, 'rev_before' => $revBefore, 'result_file' => $resultFile];
++}
++
++// Case 1: explicit success.
++$c1 = run_r11_case('success', CommitFaultInjector::MODE_SUCCESS);
++$r1 = $c1['worker'];
++$snapAfter1 = $harness->snapshotProduct(10002);
++check(!empty($r1['ok']) && $r1['result']['outcome'] === 'committed', 'R11_explicit_success_classified_committed');
++check($snapAfter1['main']['Description'] === 'R11 synthetic success', 'R11_explicit_success_db_changed');
++check($snapAfter1['main']['Mid'] === $snapAfter1['search']['Mid'], 'R11_explicit_success_search_consistent');
++$rec1 = $c1['helper']->readAll();
++check(count($rec1) === 2 && $rec1[0]['event'] === 'pending_commit' && $rec1[1]['event'] === 'committed', 'R11_explicit_success_audit_pending_and_committed');
++$harness->restoreProduct(10002, $c1['snapshot']);
++
++// Case 2: confirmed non-commit.
++$c2 = run_r11_case('confirmed_failure', CommitFaultInjector::MODE_CONFIRMED_FAILURE);
++$r2 = $c2['worker'];
++$snapAfter2 = $harness->snapshotProduct(10002);
++check(!empty($r2['ok']) && $r2['result']['outcome'] === 'failed', 'R11_confirmed_non_commit_classified_failed');
++check($snapAfter2['main']['Description'] === $c2['snapshot']['main']['Description'], 'R11_confirmed_non_commit_db_unchanged');
++$rec2 = $c2['helper']->readAll();
++check(count($rec2) === 2 && $rec2[1]['event'] === 'failed', 'R11_confirmed_non_commit_audit_pending_and_failed');
++$harness->restoreProduct(10002, $c2['snapshot']);
++
++// Case 3: connection loss after COMMIT sent (actually committed).
++$c3 = run_r11_case('lost_after_commit', CommitFaultInjector::MODE_LOST_AFTER_COMMIT);
++$r3 = $c3['worker'];
++$snapAfter3 = $harness->snapshotProduct(10002);
++check(empty($r3['ok']) && isset($r3['error_code']) && $r3['error_code'] === 'COMMIT_RESULT_UNKNOWN', 'R11_lost_after_commit_reported_unknown_not_success_or_failure');
++check($snapAfter3['main']['Description'] === 'R11 synthetic lost_after_commit', 'R11_lost_after_commit_db_actually_committed');
++$rec3 = $c3['helper']->readAll();
++check(count($rec3) === 1 && $rec3[0]['event'] === 'pending_commit', 'R11_lost_after_commit_leaves_only_pending_audit');
++$blocked3 = false;
++try {
++    $c3['gate']->assertProductWritable(10002);
++} catch (PendingRecoveryException $e) {
++    $blocked3 = true;
++}
++check($blocked3, 'R11_unknown_outcome_keeps_product_gate_blocked');
++$recover3 = run_cli($php, $toolsDir . '/audit_recover.php', [
++    '--env-file=' . $envFile,
++    '--audit-dir=' . $c3['dir'],
++    '--lock-dir=' . $c3['locks'],
++]);
++$recover3Json = json_decode(trim($recover3['stdout']), true);
++check($recover3['exit_code'] === 0 && !empty($recover3Json['result']['appended'][0]['event']) && $recover3Json['result']['appended'][0]['event'] === 'committed', 'R11_unknown_committed_outcome_reconciled_to_committed');
++$rec3b = $c3['helper']->readAll();
++check(count($rec3b) === 2 && $rec3b[1]['event'] === 'committed', 'R11_recovery_appends_committed_after_pending');
++$gate3After = new AuditGate(new PersistenceHelper($c3['dir'], ['initialize' => false, 'create_dir' => false]));
++$allowed3 = true;
++try {
++    $gate3After->assertProductWritable(10002);
++} catch (Throwable $e) {
++    $allowed3 = false;
++}
++check($allowed3, 'R11_gate_released_after_recovery_reconcile');
++$harness->restoreProduct(10002, $c3['snapshot']);
++
++// Case 4: no reliable driver response, uncommitted.
++$c4 = run_r11_case('lost_before_commit', CommitFaultInjector::MODE_LOST_BEFORE_COMMIT);
++$r4 = $c4['worker'];
++$snapAfter4 = $harness->snapshotProduct(10002);
++check(empty($r4['ok']) && isset($r4['error_code']) && $r4['error_code'] === 'COMMIT_RESULT_UNKNOWN', 'R11_driver_no_response_reported_unknown');
++check($snapAfter4['main']['Description'] === $c4['snapshot']['main']['Description'], 'R11_uncommitted_unknown_db_unchanged');
++$rec4 = $c4['helper']->readAll();
++check(count($rec4) === 1 && $rec4[0]['event'] === 'pending_commit', 'R11_uncommitted_unknown_leaves_only_pending_audit');
++$blocked4 = false;
++try {
++    $c4['gate']->assertProductWritable(10002);
++} catch (PendingRecoveryException $e) {
++    $blocked4 = true;
++}
++check($blocked4, 'R11_uncommitted_unknown_gate_blocked');
++$recover4 = run_cli($php, $toolsDir . '/audit_recover.php', [
++    '--env-file=' . $envFile,
++    '--audit-dir=' . $c4['dir'],
++    '--lock-dir=' . $c4['locks'],
++]);
++$recover4Json = json_decode(trim($recover4['stdout']), true);
++check($recover4['exit_code'] === 0 && !empty($recover4Json['result']['appended'][0]['event']) && $recover4Json['result']['appended'][0]['event'] === 'failed', 'R11_unknown_uncommitted_outcome_reconciled_to_failed');
++$rec4b = $c4['helper']->readAll();
++check(count($rec4b) === 2 && $rec4b[1]['event'] === 'failed', 'R11_recovery_appends_failed_after_pending');
++$harness->restoreProduct(10002, $c4['snapshot']);
++
++// Product gate blocks a subsequent write while pending, before recovery reconciles.
++$c5 = run_r11_case('gate_block_retry', CommitFaultInjector::MODE_LOST_AFTER_COMMIT);
++$gate5 = new AuditGate(new PersistenceHelper($c5['dir'], ['initialize' => false, 'create_dir' => false]));
++$secondBlocked = false;
++try {
++    $gate5->assertProductWritable(10002);
++} catch (PendingRecoveryException $e) {
++    $secondBlocked = true;
++}
++check($secondBlocked, 'R11_pending_gate_blocks_second_write_attempt');
++$harness->restoreProduct(10002, $c5['snapshot']);
++
++// Always restore synthetic product snapshots.
++$harness->restoreProduct(10001, $snap10001);
++$afterRestore = $harness->snapshotProduct(10001);
++check($afterRestore['main']['Description'] === $snap10001['main']['Description'] && $afterRestore['main']['Mid'] === $snap10001['main']['Mid'], 'R11_synthetic_product_10001_restored_to_snapshot');
++$harness->restoreProduct(10002, $snap10002Initial);
++$afterRestore2 = $harness->snapshotProduct(10002);
++check($afterRestore2['main']['Description'] === $snap10002Initial['main']['Description'] && $afterRestore2['main']['Mid'] === $snap10002Initial['main']['Mid'] && $afterRestore2['search']['Mid'] === $snap10002Initial['search']['Mid'], 'R11_synthetic_product_10002_restored_to_snapshot');
++
++readiness_finish();
+\ No newline at end of file
+diff --git a/tests/admin-api/readiness/workers/append_worker.php b/tests/admin-api/readiness/workers/append_worker.php
+new file mode 100644
+index 0000000..5dcf428
+--- /dev/null
++++ b/tests/admin-api/readiness/workers/append_worker.php
+@@ -0,0 +1,35 @@
++<?php
++require dirname(__DIR__, 4) . '/tools/admin-api/readiness_bootstrap.php';
++
++use app\components\admin\readiness\PersistenceHelper;
++
++$args = readiness_parse_cli_args($argv);
++$auditDir = (string) ($args['audit-dir'] ?? '');
++$worker = (string) ($args['worker'] ?? '0');
++$count = (int) ($args['count'] ?? 10);
++$delayMs = (int) ($args['delay-ms'] ?? 0);
++$runId = (string) ($args['run-id'] ?? 'run');
++if ($auditDir === '' || $count <= 0) {
++    fwrite(STDERR, "Invalid append worker args\n");
++    exit(2);
++}
++try {
++    $helper = new PersistenceHelper($auditDir);
++    for ($i = 1; $i <= $count; $i++) {
++        $helper->append([
++            'event' => 'pending_commit',
++            'operation_id' => 'op-' . $runId . '-w' . $worker . '-' . $i,
++            'product_id' => 900000 + (int) $worker,
++            'before_revision' => 'sha256-' . str_repeat('a', 64),
++            'expected_after_revision' => 'sha256-' . str_repeat('b', 64),
++            'details' => ['worker' => $worker, 'seq' => $i, 'run_id' => $runId],
++        ]);
++        if ($delayMs > 0) {
++            usleep($delayMs * 1000);
++        }
++    }
++    exit(0);
++} catch (Throwable $e) {
++    fwrite(STDERR, get_class($e) . ': ' . $e->getMessage() . "\n");
++    exit(1);
++}
+\ No newline at end of file
+diff --git a/tests/admin-api/readiness/workers/crash_partial_write.php b/tests/admin-api/readiness/workers/crash_partial_write.php
+new file mode 100644
+index 0000000..d7325aa
+--- /dev/null
++++ b/tests/admin-api/readiness/workers/crash_partial_write.php
+@@ -0,0 +1,28 @@
++<?php
++$args = [];
++foreach (array_slice($argv, 1) as $arg) {
++    if (strncmp($arg, '--', 2) === 0) {
++        $arg = substr($arg, 2);
++        $pos = strpos($arg, '=');
++        if ($pos !== false) {
++            $args[substr($arg, 0, $pos)] = substr($arg, $pos + 1);
++        }
++    }
++}
++$auditDir = (string) ($args['audit-dir'] ?? '');
++$marker = (string) ($args['marker'] ?? '');
++if ($auditDir === '' || $marker === '') {
++    fwrite(STDERR, "Invalid crash partial worker args\n");
++    exit(2);
++}
++$active = rtrim($auditDir, "/\\") . DIRECTORY_SEPARATOR . 'audit.jsonl';
++$fh = fopen($active, 'ab');
++if (!is_resource($fh)) {
++    fwrite(STDERR, "Unable to open active audit file\n");
++    exit(1);
++}
++// Deliberately write an incomplete JSON line and flush it before parent kills this process.
++fwrite($fh, '{"schema":"morrishk.admin.audit.v1","event":"pending_commit","operation_id":"crash-partial",');
++fflush($fh);
++file_put_contents($marker, 'partial-written');
++sleep(60);
+\ No newline at end of file
+diff --git a/tests/admin-api/readiness/workers/db_deadlock_worker.php b/tests/admin-api/readiness/workers/db_deadlock_worker.php
+new file mode 100644
+index 0000000..9dc3521
+--- /dev/null
++++ b/tests/admin-api/readiness/workers/db_deadlock_worker.php
+@@ -0,0 +1,55 @@
++<?php
++require dirname(__DIR__, 4) . '/tools/admin-api/readiness_bootstrap.php';
++
++use app\components\admin\readiness\AuditGate;
++use app\components\admin\readiness\DatabaseLockException;
++use app\components\admin\readiness\PersistenceHelper;
++use app\components\admin\readiness\ProductWriteHarness;
++use app\components\admin\readiness\ReadinessException;
++
++$args = readiness_parse_cli_args($argv);
++$envFile = (string) ($args['env-file'] ?? '');
++$auditDir = (string) ($args['audit-dir'] ?? '');
++$resultFile = (string) ($args['result-file'] ?? '');
++$firstId = (int) ($args['first-id'] ?? 0);
++$secondId = (int) ($args['second-id'] ?? 0);
++$ownReady = (string) ($args['own-ready'] ?? '');
++$peerReady = (string) ($args['peer-ready'] ?? '');
++if ($envFile === '' || $auditDir === '' || $resultFile === '' || $firstId <= 0 || $secondId <= 0 || $ownReady === '' || $peerReady === '') {
++    fwrite(STDERR, "Invalid deadlock worker args\n");
++    exit(2);
++}
++
++$result = ['ok' => false];
++try {
++    $pdo = readiness_pdo_from_root_env($envFile);
++    $helper = new PersistenceHelper($auditDir);
++    $gate = new AuditGate($helper);
++    $harness = new ProductWriteHarness($pdo, $helper, $gate, 'deadlock-worker');
++    $out = $harness->deadlockProbe($firstId, $secondId, $ownReady, $peerReady, 5);
++    $result = ['ok' => true, 'result' => $out];
++} catch (DatabaseLockException $e) {
++    $result = [
++        'ok' => false,
++        'exception_class' => get_class($e),
++        'error_code' => $e->getErrorCodeName(),
++        'driver_code' => $e->getDriverCode(),
++        'sql_state' => $e->getSqlState(),
++        'message' => $e->getMessage(),
++    ];
++} catch (ReadinessException $e) {
++    $result = [
++        'ok' => false,
++        'exception_class' => get_class($e),
++        'error_code' => $e->getErrorCodeName(),
++        'message' => $e->getMessage(),
++    ];
++} catch (Throwable $e) {
++    $result = [
++        'ok' => false,
++        'exception_class' => get_class($e),
++        'message' => $e->getMessage(),
++    ];
++}
++file_put_contents($resultFile, json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
++exit(0);
+\ No newline at end of file
+diff --git a/tests/admin-api/readiness/workers/db_update_worker.php b/tests/admin-api/readiness/workers/db_update_worker.php
+new file mode 100644
+index 0000000..b6f01a0
+--- /dev/null
++++ b/tests/admin-api/readiness/workers/db_update_worker.php
+@@ -0,0 +1,93 @@
++<?php
++require dirname(__DIR__, 4) . '/tools/admin-api/readiness_bootstrap.php';
++
++use app\components\admin\readiness\AuditGate;
++use app\components\admin\readiness\CommitFaultInjector;
++use app\components\admin\readiness\DatabaseLockException;
++use app\components\admin\readiness\PersistenceHelper;
++use app\components\admin\readiness\ProductWriteHarness;
++use app\components\admin\readiness\ReadinessException;
++
++$args = readiness_parse_cli_args($argv);
++$envFile = (string) ($args['env-file'] ?? '');
++$auditDir = (string) ($args['audit-dir'] ?? '');
++$resultFile = (string) ($args['result-file'] ?? '');
++$productId = (int) ($args['product-id'] ?? 0);
++$revision = (string) ($args['revision'] ?? '');
++if ($envFile === '' || $auditDir === '' || $resultFile === '' || $productId <= 0 || $revision === '') {
++    fwrite(STDERR, "Invalid db update worker args\n");
++    exit(2);
++}
++
++$result = ['ok' => false];
++try {
++    $pdo = readiness_pdo_from_root_env($envFile);
++    $helper = new PersistenceHelper($auditDir);
++    $gate = new AuditGate($helper);
++    $harness = new ProductWriteHarness($pdo, $helper, $gate, 'db-update-worker');
++
++    $changes = [];
++    if (isset($args['new-mid'])) {
++        $changes['Mid'] = (int) $args['new-mid'];
++    }
++    if (isset($args['new-description'])) {
++        $changes['Description'] = (string) $args['new-description'];
++    }
++    if (isset($args['new-quantity'])) {
++        $changes['Quantity'] = (int) $args['new-quantity'];
++    }
++    $options = [];
++    if (isset($args['delay-ms'])) {
++        $options['pre_commit_delay_ms'] = (int) $args['delay-ms'];
++    }
++    if (isset($args['hold-after-update-ms'])) {
++        $options['hold_after_update_ms'] = (int) $args['hold-after-update-ms'];
++    }
++    if (isset($args['lock-hold-before-pending-ms'])) {
++        $options['lock_hold_before_pending_ms'] = (int) $args['lock-hold-before-pending-ms'];
++    }
++    if (isset($args['lock-timeout-seconds'])) {
++        $options['lock_timeout_seconds'] = (int) $args['lock-timeout-seconds'];
++    }
++    if (isset($args['commit-mode'])) {
++        $options['commit_mode'] = (string) $args['commit-mode'];
++    } else {
++        $options['commit_mode'] = CommitFaultInjector::MODE_SUCCESS;
++    }
++    if (!empty($args['inject-rollback'])) {
++        $options['inject_rollback_before_pending'] = true;
++    }
++    if (!empty($args['omit-terminal-audit'])) {
++        $options['omit_terminal_audit'] = true;
++    }
++    if (isset($args['operation-id'])) {
++        $options['operation_id'] = (string) $args['operation-id'];
++    }
++
++    $updateResult = $harness->updateProduct($productId, $revision, $changes, $options);
++    $result = ['ok' => true, 'result' => $updateResult];
++} catch (DatabaseLockException $e) {
++    $result = [
++        'ok' => false,
++        'exception_class' => get_class($e),
++        'error_code' => $e->getErrorCodeName(),
++        'driver_code' => $e->getDriverCode(),
++        'sql_state' => $e->getSqlState(),
++        'message' => $e->getMessage(),
++    ];
++} catch (ReadinessException $e) {
++    $result = [
++        'ok' => false,
++        'exception_class' => get_class($e),
++        'error_code' => $e->getErrorCodeName(),
++        'message' => $e->getMessage(),
++    ];
++} catch (Throwable $e) {
++    $result = [
++        'ok' => false,
++        'exception_class' => get_class($e),
++        'message' => $e->getMessage(),
++    ];
++}
++file_put_contents($resultFile, json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
++exit(0);
+\ No newline at end of file
+diff --git a/tests/admin-api/readiness/workers/lock_holder.php b/tests/admin-api/readiness/workers/lock_holder.php
+new file mode 100644
+index 0000000..14f607d
+--- /dev/null
++++ b/tests/admin-api/readiness/workers/lock_holder.php
+@@ -0,0 +1,23 @@
++<?php
++require dirname(__DIR__, 4) . '/tools/admin-api/readiness_bootstrap.php';
++
++use app\components\admin\readiness\ProcessLock;
++
++$args = readiness_parse_cli_args($argv);
++$lockFile = (string) ($args['lock-file'] ?? '');
++$readyFile = (string) ($args['ready-file'] ?? '');
++$holdMs = (int) ($args['hold-ms'] ?? 2000);
++if ($lockFile === '' || $readyFile === '') {
++    fwrite(STDERR, "Invalid lock holder args\n");
++    exit(2);
++}
++try {
++    $lock = ProcessLock::acquire($lockFile, 2000);
++    file_put_contents($readyFile, 'locked');
++    usleep(max(1, $holdMs) * 1000);
++    $lock->release();
++    exit(0);
++} catch (Throwable $e) {
++    fwrite(STDERR, get_class($e) . ': ' . $e->getMessage() . "\n");
++    exit(1);
++}
+\ No newline at end of file
+diff --git a/tests/admin-api/readiness/workers/rotate_worker.php b/tests/admin-api/readiness/workers/rotate_worker.php
+new file mode 100644
+index 0000000..c8e3e80
+--- /dev/null
++++ b/tests/admin-api/readiness/workers/rotate_worker.php
+@@ -0,0 +1,32 @@
++<?php
++require dirname(__DIR__, 4) . '/tools/admin-api/readiness_bootstrap.php';
++
++use app\components\admin\readiness\PersistenceHelper;
++
++$args = readiness_parse_cli_args($argv);
++$auditDir = (string) ($args['audit-dir'] ?? '');
++$iterations = (int) ($args['iterations'] ?? 20);
++$delayMs = (int) ($args['delay-ms'] ?? 5);
++if ($auditDir === '' || $iterations <= 0) {
++    fwrite(STDERR, "Invalid rotate worker args\n");
++    exit(2);
++}
++try {
++    $helper = new PersistenceHelper($auditDir);
++    $rotations = [];
++    for ($i = 0; $i < $iterations; $i++) {
++        clearstatcache();
++        $name = $helper->rotate();
++        if ($name !== null) {
++            $rotations[] = $name;
++        }
++        if ($delayMs > 0) {
++            usleep($delayMs * 1000);
++        }
++    }
++    echo json_encode(['rotations' => $rotations], JSON_UNESCAPED_SLASHES) . "\n";
++    exit(0);
++} catch (Throwable $e) {
++    fwrite(STDERR, get_class($e) . ': ' . $e->getMessage() . "\n");
++    exit(1);
++}
+\ No newline at end of file
+diff --git a/tools/admin-api/audit_gate_check.php b/tools/admin-api/audit_gate_check.php
+new file mode 100644
+index 0000000..db9bb21
+--- /dev/null
++++ b/tools/admin-api/audit_gate_check.php
+@@ -0,0 +1,47 @@
++<?php
++
++/**
++ * CLI-only gate status check for readiness tests and controlled operations.
++ * No HTTP exposure.
++ */
++require __DIR__ . '/readiness_bootstrap.php';
++
++use app\components\admin\readiness\AuditGate;
++use app\components\admin\readiness\AuditRecovery;
++use app\components\admin\readiness\PersistenceHelper;
++
++$args = readiness_parse_cli_args($argv);
++$auditDir = isset($args['audit-dir']) ? (string) $args['audit-dir'] : '';
++$productId = isset($args['product-id']) ? (int) $args['product-id'] : 0;
++if ($auditDir === '' || $productId <= 0) {
++    fwrite(STDERR, "Usage: php audit_gate_check.php --audit-dir=... --product-id=...\n");
++    exit(2);
++}
++
++try {
++    $helper = new PersistenceHelper($auditDir, ['initialize' => false, 'create_dir' => false]);
++    $gate = new AuditGate($helper);
++    $summary = $gate->summary();
++    $blocked = in_array($productId, $summary['blocked_products'], true);
++    $result = [
++        'audit_dir' => $auditDir,
++        'product_id' => $productId,
++        'allowed' => !$blocked,
++        'blocked' => $blocked,
++        'summary' => $summary,
++    ];
++    echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
++    exit($blocked ? 10 : 0);
++} catch (Throwable $e) {
++    $result = [
++        'audit_dir' => $auditDir,
++        'product_id' => $productId,
++        'allowed' => false,
++        'blocked' => true,
++        'fail_closed' => true,
++        'error_class' => get_class($e),
++        'error' => $e->getMessage(),
++    ];
++    echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
++    exit(11);
++}
+\ No newline at end of file
+diff --git a/tools/admin-api/audit_manual_resolve.php b/tools/admin-api/audit_manual_resolve.php
+new file mode 100644
+index 0000000..3a60f79
+--- /dev/null
++++ b/tools/admin-api/audit_manual_resolve.php
+@@ -0,0 +1,53 @@
++<?php
++
++/**
++ * CLI-only manual resolution tool for recovery_unresolved/pending operations.
++ * No HTTP unlock endpoint. Uses read-only admin DB credentials to read current revision.
++ */
++require __DIR__ . '/readiness_bootstrap.php';
++
++use app\components\admin\readiness\AuditGate;
++use app\components\admin\readiness\AuditRecovery;
++use app\components\admin\readiness\PersistenceHelper;
++
++$args = readiness_parse_cli_args($argv);
++$required = ['env-file', 'audit-dir', 'lock-dir', 'operation-id', 'product-id', 'operator', 'reason', 'resolved-as'];
++foreach ($required as $key) {
++    if (!isset($args[$key]) || $args[$key] === true || (string) $args[$key] === '') {
++        fwrite(STDERR, "Missing required argument: --{$key}\n");
++        exit(2);
++    }
++}
++
++try {
++    $pdo = readiness_pdo_from_admin_env((string) $args['env-file']);
++    $helper = new PersistenceHelper((string) $args['audit-dir'], ['initialize' => false, 'create_dir' => false]);
++    $gate = new AuditGate($helper);
++    $recovery = new AuditRecovery($helper, $gate, (string) $args['lock-dir'], [
++        'global_lock_wait_ms' => 1000,
++        'product_lock_wait_ms' => 1000,
++    ]);
++    $resolver = readiness_revision_resolver_from_pdo($pdo);
++    $record = $recovery->manualResolve(
++        (string) $args['operation-id'],
++        (int) $args['product-id'],
++        (string) $args['operator'],
++        (string) $args['reason'],
++        (string) $args['resolved-as'],
++        $resolver
++    );
++    echo json_encode([
++        'ok' => true,
++        'record' => $record,
++        'gate' => $gate->summary(),
++    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
++    exit(0);
++} catch (Throwable $e) {
++    fwrite(STDERR, json_encode([
++        'ok' => false,
++        'error_class' => get_class($e),
++        'error_code' => method_exists($e, 'getErrorCodeName') ? $e->getErrorCodeName() : null,
++        'error' => $e->getMessage(),
++    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n");
++    exit(1);
++}
+\ No newline at end of file
+diff --git a/tools/admin-api/audit_recover.php b/tools/admin-api/audit_recover.php
+new file mode 100644
+index 0000000..7a0343a
+--- /dev/null
++++ b/tools/admin-api/audit_recover.php
+@@ -0,0 +1,45 @@
++<?php
++
++/**
++ * CLI-only recovery scan for readiness verification.
++ * Uses read-only admin DB credentials to resolve product revision; never writes DB.
++ */
++require __DIR__ . '/readiness_bootstrap.php';
++
++use app\components\admin\readiness\AuditGate;
++use app\components\admin\readiness\AuditRecovery;
++use app\components\admin\readiness\PersistenceHelper;
++
++$args = readiness_parse_cli_args($argv);
++$required = ['env-file', 'audit-dir', 'lock-dir'];
++foreach ($required as $key) {
++    if (!isset($args[$key]) || $args[$key] === true || (string) $args[$key] === '') {
++        fwrite(STDERR, "Missing required argument: --{$key}\n");
++        exit(2);
++    }
++}
++
++try {
++    $pdo = readiness_pdo_from_admin_env((string) $args['env-file']);
++    $helper = new PersistenceHelper((string) $args['audit-dir'], ['initialize' => false, 'create_dir' => false]);
++    $gate = new AuditGate($helper);
++    $recovery = new AuditRecovery($helper, $gate, (string) $args['lock-dir'], [
++        'global_lock_wait_ms' => isset($args['global-lock-wait-ms']) ? (int) $args['global-lock-wait-ms'] : 1000,
++        'product_lock_wait_ms' => isset($args['product-lock-wait-ms']) ? (int) $args['product-lock-wait-ms'] : 1000,
++    ]);
++    $resolver = readiness_revision_resolver_from_pdo($pdo);
++    $result = $recovery->recoverAll($resolver);
++    echo json_encode([
++        'ok' => true,
++        'result' => $result,
++    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
++    exit(0);
++} catch (Throwable $e) {
++    fwrite(STDERR, json_encode([
++        'ok' => false,
++        'error_class' => get_class($e),
++        'error_code' => method_exists($e, 'getErrorCodeName') ? $e->getErrorCodeName() : null,
++        'error' => $e->getMessage(),
++    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n");
++    exit(1);
++}
+\ No newline at end of file
+diff --git a/tools/admin-api/readiness_bootstrap.php b/tools/admin-api/readiness_bootstrap.php
+new file mode 100644
+index 0000000..bba98f9
+--- /dev/null
++++ b/tools/admin-api/readiness_bootstrap.php
+@@ -0,0 +1,131 @@
++<?php
++
++/**
++ * Shared CLI bootstrap for Stage 2-C readiness tools and tests.
++ * Contains no credentials; reads env files / environment variables at runtime.
++ */
++
++if (PHP_SAPI !== 'cli') {
++    fwrite(STDERR, "CLI only.\n");
++    exit(1);
++}
++
++$readinessRoot = dirname(__DIR__, 2);
++require_once $readinessRoot . '/vendor/autoload.php';
++
++spl_autoload_register(static function ($class) use ($readinessRoot) {
++    $prefix = 'app\\';
++    if (strncmp($class, $prefix, strlen($prefix)) !== 0) {
++        return;
++    }
++    $relative = substr($class, strlen($prefix));
++    $path = $readinessRoot . '/' . str_replace('\\', '/', $relative) . '.php';
++    if (is_file($path)) {
++        require $path;
++    }
++});
++
++function readiness_load_env_file($path)
++{
++    if (!is_string($path) || $path === '' || !is_file($path)) {
++        throw new RuntimeException('Env file not found: ' . $path);
++    }
++    foreach (file($path, FILE_IGNORE_NEW_LINES) as $line) {
++        $line = trim($line);
++        if ($line === '' || $line[0] === ';' || $line[0] === '#') {
++            continue;
++        }
++        $pos = strpos($line, '=');
++        if ($pos === false) {
++            continue;
++        }
++        putenv(substr($line, 0, $pos) . '=' . substr($line, $pos + 1));
++    }
++}
++
++function readiness_parse_cli_args($argv)
++{
++    $out = [];
++    foreach (array_slice($argv, 1) as $arg) {
++        if (strncmp($arg, '--', 2) !== 0) {
++            continue;
++        }
++        $arg = substr($arg, 2);
++        $pos = strpos($arg, '=');
++        if ($pos === false) {
++            $out[$arg] = true;
++        } else {
++            $out[substr($arg, 0, $pos)] = substr($arg, $pos + 1);
++        }
++    }
++    return $out;
++}
++
++function readiness_pdo_from_admin_env($envFile = null)
++{
++    if ($envFile !== null && $envFile !== '') {
++        readiness_load_env_file($envFile);
++    }
++    $dsn = getenv('MORRISHK_ADMIN_DB_DSN');
++    $user = getenv('MORRISHK_ADMIN_DB_USERNAME');
++    $pass = getenv('MORRISHK_ADMIN_DB_PASSWORD');
++    if (!$dsn || !$user) {
++        throw new RuntimeException('MORRISHK_ADMIN_DB_DSN / USERNAME are required.');
++    }
++    $pdo = new PDO($dsn, $user, $pass === false ? '' : $pass, [
++        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
++        PDO::ATTR_EMULATE_PREPARES => false,
++    ]);
++    readiness_assert_test_database($pdo);
++    return $pdo;
++}
++
++function readiness_pdo_from_root_env($envFile = null)
++{
++    if ($envFile !== null && $envFile !== '') {
++        readiness_load_env_file($envFile);
++    }
++    $user = getenv('MORRISHK_MYSQL_ROOT_USER');
++    $pass = getenv('MORRISHK_MYSQL_ROOT_PASSWORD');
++    if (!$user) {
++        throw new RuntimeException('MORRISHK_MYSQL_ROOT_USER is required for test DB writes.');
++    }
++    $host = getenv('MORRISHK_MYSQL_HOST') ?: '127.0.0.1';
++    $port = (int) (getenv('MORRISHK_MYSQL_PORT') ?: 3306);
++    if (!in_array($host, ['127.0.0.1', 'localhost', '::1'], true)) {
++        throw new RuntimeException('Refusing non-loopback MySQL host: ' . $host);
++    }
++    $pdo = new PDO(
++        'mysql:host=' . $host . ';port=' . $port . ';dbname=morrishk_admin_test;charset=utf8',
++        $user,
++        $pass === false ? '' : $pass,
++        [
++            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
++            PDO::ATTR_EMULATE_PREPARES => false,
++        ]
++    );
++    readiness_assert_test_database($pdo);
++    return $pdo;
++}
++
++function readiness_assert_test_database(PDO $pdo)
++{
++    $db = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();
++    if ($db !== 'morrishk_admin_test') {
++        throw new RuntimeException('Refusing non-test database: ' . $db);
++    }
++    return true;
++}
++
++function readiness_revision_resolver_from_pdo(PDO $pdo)
++{
++    return static function ($productId) use ($pdo) {
++        $stmt = $pdo->prepare('SELECT * FROM `snsii_product` WHERE `id` = :id');
++        $stmt->execute([':id' => (int) $productId]);
++        $row = $stmt->fetch(PDO::FETCH_ASSOC);
++        if (!$row) {
++            return 'missing-product-row';
++        }
++        return \app\components\admin\ProductRevision::fromRow($row);
++    };
++}
+\ No newline at end of file

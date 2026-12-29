@@ -1,0 +1,1 @@
+{"ok":false,"exception_class":"app\\components\\admin\\readiness\\DatabaseLockException","error_code":"DATABASE_LOCK_ERROR","driver_code":1205,"sql_state":"HY000","message":"MySQL lock error 1205: SQLSTATE[HY000]: General error: 1205 Lock wait timeout exceeded; try restarting transaction"}

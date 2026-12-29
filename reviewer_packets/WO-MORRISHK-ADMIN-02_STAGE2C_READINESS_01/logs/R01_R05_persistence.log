@@ -1,0 +1,52 @@
+SUITE persistence
+WORK_DIR E:\workspace\独立站\morrishk-site-foundation-wt\runtime\admin-api\readiness\official-20261229\persistence
+PHP_VERSION 7.4.3
+PHP_SAPI cli
+=== R01 PHP Persistence Helper ===
+PASS R01_php_version_is_actual_target_7_4_3
+PASS R01_pdo_mysql_loaded
+PASS R01_json_hash_loaded
+PASS R01_fsync_absent_on_php_7_4_3_recorded_limitation
+PASS R01_helper_initializes_directory_and_active_file
+PASS R01_append_then_scan_returns_persisted_record
+PASS R01_checksum_field_present_and_valid_hex
+PASS R01_runtime_fsync_not_called_recorded
+=== R02 JSONL append ===
+PASS R02_two_appends_two_records
+PASS R02_order_preserved
+PASS R02_required_fields_complete
+PASS R02_unique_record_ids
+PASS R02_fsync_unavailable_limitation_recorded
+PASS R02_secret_field_rejected
+PASS R02_rejected_secret_not_written
+PASS R02_full_evidence_key_rejected
+PASS R02_no_secret_value_in_file
+PASS R02_exactly_two_newline_terminated_lines
+R02_ACTIVE_FILE_SHA256 adae0facb47f6ba3ef49a9d3628bb8bbf212c8a234ea154fd8159a9e5bdbcbb8
+R02_CSV_RECORDS [{"event":"pending_commit","operation_id":"op-r02-a","product_id":10001,"before_revision":"sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","expected_after_revision":"sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","changed_fields":["Description"],"actor":"r02-test","schema":"morrishk.admin.audit.v1","record_id":"rec-31953382981e48f0","recorded_at":"2026-12-29T06:55:41.204009Z","record_sha256":"88f55a1972b02c314677973b86d3fb9d07c08f2c713468d127950cabddc22092"},{"event":"committed","operation_id":"op-r02-a","product_id":10001,"before_revision":"sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","expected_after_revision":"sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","current_revision":"sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","actor":"r02-test","schema":"morrishk.admin.audit.v1","record_id":"rec-8851c05807a5148c","recorded_at":"2026-12-29T06:55:41.218157Z","record_sha256":"75f284163ca74946310f52e3259c68e982933910fe249ddbc0d102df51dc9af5"}]
+=== R03 Persistence failure ===
+PASS R03_write_failure_throws_persistence_exception
+PASS R03_scan_failure_fails_closed
+PASS R03_unwritable_audit_directory_surfaced
+PASS R03_failed_other_target_does_not_touch_valid_audit
+PASS R03_corrupt_jsonl_scan_fails_closed
+PASS R03_corrupt_gate_returns_50302_AUDIT_GATE_UNAVAILABLE
+R03_VALID_AUDIT_SHA256_BEFORE 9d605cb7dedb6e542f7a8daf9e523b7857378a8e645a1f984b28d58e77229499
+R03_VALID_AUDIT_SHA256_AFTER 9d605cb7dedb6e542f7a8daf9e523b7857378a8e645a1f984b28d58e77229499
+=== R04 Concurrent append ===
+PASS R04_all_worker_processes_exit_0
+PASS R04_no_lost_records
+PASS R04_no_duplicate_operation_ids
+PASS R04_per_worker_sequence_preserved_no_line_interleaving
+R04_RECORD_COUNT 100
+=== R05 Audit rotation ===
+PASS R05_empty_active_rotate_returns_null
+PASS R05_appender_exit_0
+PASS R05_rotator_exit_0
+PASS R05_rotation_occurred_during_appends
+PASS R05_no_lost_records_across_rotation
+PASS R05_global_record_order_preserved_across_rotated_and_active_files
+PASS R05_rotated_file_count_matches_worker_report
+R05_FILES ["audit-000001.jsonl","audit-000002.jsonl","audit-000003.jsonl","audit-000004.jsonl","audit-000005.jsonl","audit-000006.jsonl","audit-000007.jsonl","audit-000008.jsonl","audit-000009.jsonl","audit-000010.jsonl","audit-000011.jsonl","audit-000012.jsonl","audit-000013.jsonl","audit-000014.jsonl","audit-000015.jsonl","audit-000016.jsonl","audit-000017.jsonl","audit-000018.jsonl","audit-000019.jsonl","audit-000020.jsonl","audit-000021.jsonl","audit-000022.jsonl","audit-000023.jsonl","audit-000024.jsonl","audit-000025.jsonl","audit-000026.jsonl","audit-000027.jsonl","audit-000028.jsonl","audit-000029.jsonl","audit-000030.jsonl","audit.jsonl","audit.lock"]
+SUMMARY passed=35 failed=0
+EXIT_CODE=0
