@@ -2,8 +2,8 @@
 
 | 项 | 值 |
 |---|---|
-| 基线 | 已推送审核包 `review/20261229-wo-xgpmsys-sync-001 @ f59ec51`（本文件及其配套文件**不在**该提交中） |
-| 执行方 | 豆包角色（只读核验 + 本地结构化整理） |
+| 基线 | 审核包 `review/20261229-wo-xgpmsys-sync-001`：本文件及配套核验文件（`quote_hits.json`、`verify_quotes2.py`）已随 `29e217b` 推送；`f59ec51` 为首轮提交 |
+| 执行方 | GLM 5.4（只读核验 + 本地结构化整理，经 Zcode Handler 流程） |
 | 范围 | 数据集 38 条工单的 Reviewer / Owner 引用 + 三组盘点（agent_D / agent_I / agent_M）的全部引用 |
 | 工具 | `tools/verify_quotes2.py`（只读：git cat-file / rev-parse / ls-tree / show，读取本地未跟踪文件与 Doubao 聊天目录） |
 | 输出 | `verification/quote_hits.json`（114 条，逐条含原文、出处、定位结果、命中片段、缺失片段、状态） |
@@ -68,7 +68,7 @@ agent_I 的 11 条 `NOT_FOUND`：9 条是 `WO-INT-02`～`WO-INT-10` 的 owner �
 
 ## 5. 仍未闭合
 
-1. 本文件、`quote_hits.json`、`verify_quotes2.py` 均未进入审核仓库；是否追加提交推送待决定。
-2. WP-06-01 / WO-WP-06-01-IMPLEMENTATION-01 描述中的分支头错配待授权修正。
+1. ~~本文件、`quote_hits.json`、`verify_quotes2.py` 均未进入审核仓库；是否追加提交推送待决定。~~ 已闭合：三者已随 `29e217b` 进入审核仓库。
+2. WP-06-01 / WO-WP-06-01-IMPLEMENTATION-01 描述中的分支头错配：数据集修正值（`owner-approval @ e6d33a5e…`）已在 `correction_preview_20261229.json`（C-05）中给出，审核仓库 PATCH 待授权、xgPmSys 写入需单独授权。
 3. 13 条非逐字的 Owner 引用若要作为验收依据，建议 Owner 直接打开出处确认，不以数据集 `quote` 字段为原文。
 4. 引用字段含字面 `\n`、标签文字的问题属数据集转录格式，是否回修由 Owner 决定。

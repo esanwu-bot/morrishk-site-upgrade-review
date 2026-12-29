@@ -2,10 +2,19 @@
 
 | 项 | 值 |
 |---|---|
-| 复核对象 | ZCode Handler 执行的现状同步结果（xgPmSys 本地实例 `127.0.0.1:8010`） |
+| 复核对象 | GLM 5.4（经 Zcode Handler 流程）执行的现状同步结果（xgPmSys 本地实例 `127.0.0.1:8010`） |
 | 复核人 | Gemini（独立只读） |
-| 状态 | `GEMINI_INDEPENDENT_REVIEW: PENDING` |
-| 说明 | 本请求由 ZCode Handler 准备；ZCode 没有代写、也不会代写 Gemini 结论 |
+| 状态 | `GEMINI_INDEPENDENT_REVIEW: OMITTED_BY_OWNER_20261229`——Owner 2026-12-29 决定本轮 Gemini 复核省略，由 Owner 直接复核；本请求保留供未来需要时使用 |
+| 说明 | 本请求由 GLM 5.4 准备（Zcode Handler 流程）；没有代写、也不会代写 Gemini 结论 |
+
+### 角色分工（Owner 2026-12-29 确认）
+
+| 角色 | 职责 |
+|---|---|
+| GLM 5.4 | WO-XGPMSYS-SYNC-001 盘点及审核包整理执行方（Zcode Handler 流程） |
+| 豆包 | xgPmSys MCP 评估与开发（独立工作线，未参与本同步） |
+| Gemini | 独立只读复核方（本轮省略，见状态行） |
+| Zcode Handler | 执行流程/入口，非执行模型 |
 
 ## 1. 复核目的
 
@@ -24,10 +33,13 @@
 | `XGPMSYS_SYNC_REPORT.md` | 七项完成报告 |
 | `inventory/agent_D.json`、`agent_I.json`、`agent_M.json` | 三组只读盘点的原始结果（证据出处、原文引用） |
 | `dataset.json` 内每条工单的 `evidence.commits[].verified` | 提交 SHA 核验结果（`git cat-file` 核验存在的记为 `true`） |
-| `verification/sha_check_D.json`、`sha_check_I.json`、`sha_check_M.json` | 提交 SHA 与分支头核验明细（`tools/verify_inventory.py` 对三组盘点的只读核验输出，`git cat-file --batch-check` / `rev-parse`）：Ds Bit 72/72、对接 41/41、Morrishk 40/40 全部存在，`missing` 均为空。`branch_mismatch` 列表多为工具不识别带“（仅远端）”注记或带前缀的分支名所致的假警报；但 `WP-06-01` 一条声称分支头 `e884f22964`、同分支实际解析为 `e6d33a5e03`，请人工复核 |
+| `verification/sha_check_D.json`、`sha_check_I.json`、`sha_check_M.json` | 提交 SHA 与分支头核验明细（`tools/verify_inventory.py` 对三组盘点的只读核验输出，`git cat-file --batch-check` / `rev-parse`）：Ds Bit 72/72、对接 41/41、Morrishk 40/40 全部存在，`missing` 均为空。`branch_mismatch` 列表多为工具不识别带“（仅远端）”注记或带前缀的分支名所致的假警报；但 `WP-06-01` 一条声称分支头 `e884f22964`、同分支实际解析为 `e6d33a5e03`，已查明为盘点抄录错误（修正见 `verification/correction_preview_20261229.json`） |
 | `verification/quote_check_D_I.json` | Reviewer / Owner 结论原文引用的**自动匹配第一轮**结果：Ds Bit 组 22 条中 11 条自动定位并命中（`found_detail` 含出处与命中位置）、11 条未定位；对接组 35 条中 10 条自动命中、25 条未定位。未定位项的出处多为 7 位短 SHA、带“（仅远端）”注记的分支名或未跟踪路径，自动工具无法解析 |
 | `verification/quote_hits.json` | **逐条核验的完整结果**（补充提交）：数据集 38 条工单 + 三组盘点共 114 条引用，每条含原文、出处、定位结果、命中/缺失片段、状态（`VERBATIM_HIT` / `PARTIAL_HIT` / `CONTENT_PRESENT_NOT_VERBATIM` / `NOT_FOUND` / `SOURCE_UNRESOLVED`），规则见文件内 `summary.rules` |
 | `verification/QUOTE_VERIFICATION_FINDINGS.md` | 补充查明说明（补充提交）：引用核验统计与对报告 §4 的影响、WP-06-01 分支头差异查明结果、38 与 31 条工单口径对账、仍未闭合事项 |
+| `verification/CORRECTION_PREVIEW_20261229.md`、`verification/correction_preview_20261229.json` | 修正预览 v2（Owner 第一轮交叉核实 F-01～F-04 + WP-06-01 错配；A-2 已定为“已完成”，授权拆分为审核仓库 PATCH / xgPmSys PATCH 两层） |
+| `verification/OWNER_DECISION_CONFIRMATION_20261229.md` | Owner 决定确认记录（事后补充归档，非原始签署文件，不倒签日期） |
+| `verification/REVIEW_REPO_PATCH_CHANGELIST_20261229.md`、`verification/REVIEW_REPO_PATCH_DIFF_20261229.diff` | 审核仓库 PATCH 变更清单、diff 与 SHA256（待 Owner 授权后提交推送） |
 | `verification/plan_preview_before_write.json` | 写入前的只读计划预演（应新建 38 条、更新 128 个功能点） |
 | `verification/plan_recheck_after_sync.json` | 写入后再次只读预演：38 条工单与 128 个功能点全部 `unchanged`，证明重复执行不会产生重复数据 |
 | `tools/` | 同步与校验脚本（`xgpm_sync.py` validate/plan/apply/verify、`xgpm_client.py`、`verify_inventory.py`、`verify_quotes.py`、`verify_quotes2.py`（逐条引用核验，生成 `quote_hits.json`）、`build_dataset.py`、`build_report.py`、`show_lines.py`），供独立复跑核对逻辑 |
@@ -59,7 +71,7 @@
 1. **Owner 验收字段**：每条写为 `OWNER_ACCEPTED` / `OWNER_ACCEPTED_WITH_DISCLOSURE` 的工单，是否都有 Owner 明确决定的原文出处；“工单批准/实施授权”有没有被误写成验收。
 2. **标注“证据未归档”的条目**：T2-R1 验收决定、WO-INT-01 接受记录、WP-06-01/WP-06-02 决定、PARSER-RUN 审核包——它们的结论是否被如实标注，而没有当作已归档证据。
 3. **功能点状态**：是否只凭正向证据上调；有没有把“契约/规则冻结”“本地合成数据”“Mock 闭环”写成“已实现”；有没有任何功能点被标为“已验收”。
-4. **争议项**：Stage B-1 的 Owner 验收原文、WP-02/03 复审结论、Keycloak 整改后复测、`ab7acbc7…`（Stage 2-C R5）之后的接受范围——是否都保留为待 Owner 确认，而没有被自动裁定。
+4. **争议项**：Stage B-1 的 Owner 验收原文、WP-02/03 复审结论、Keycloak 整改后复测、`ab7acbc7…`（Stage 2-C R5）之后的接受范围——是否都保留为待 Owner 确认，而没有被自动裁定。（2026-12-29 更新：Stage B-1 与 Stage 2-C R5 的接受已经 Owner 交叉核实确认，见 `verification/correction_preview_20261229.json` 与 `verification/OWNER_DECISION_CONFIRMATION_20261229.md`；WP-02/03 复审结论、Keycloak 独立复测仍待定。）
 5. **排除项**：仅规划未启动的编号（WO-INT-02～10、WP-ADMIN-01～08、WP-06-03～06 等）是否确实没有被创建。
 6. **`source_status`**：128 条原始状态是否逐条未变。
 

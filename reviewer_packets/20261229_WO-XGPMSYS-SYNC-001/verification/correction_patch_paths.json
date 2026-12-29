@@ -1,0 +1,410 @@
+{
+ "log": [
+  "C-01: status 待验收 → 已完成（Owner A-2 决定）",
+  "C-01: owner_acceptance_status PENDING → OWNER_ACCEPTED_WITH_DISCLOSURE",
+  "C-01: owner_acceptance_note 重写 1 处",
+  "C-01 desc 内嵌 Owner 行: 替换 1 处",
+  "C-01 desc 摘要句: 替换 1 处",
+  "C-01 desc 争议句1: 替换 1 处",
+  "C-01 desc 争议句2: 替换 1 处",
+  "C-01: evidence.owner.decision → OWNER_ACCEPTED_WITH_DISCLOSURE",
+  "C-01: evidence.owner.scope 重写 1 处",
+  "C-01 flags[2]: 替换 1 处",
+  "C-01: flags 更新 3 处（含新增 1 条）",
+  "C-02: owner_acceptance_note 重写 1 处（status/owner_acceptance_status 维持不变）",
+  "C-02 desc 内嵌 Owner 行: 替换 1 处",
+  "C-02 desc 争议与披露 1) 段: 替换 1 处",
+  "C-02: evidence.owner.scope 重写 1 处",
+  "C-02 flags 末条 1) 段: 替换 1 处",
+  "C-02 M-302 remarks 尾段: 替换 1 处",
+  "C-02 M-303 remarks 尾段: 替换 1 处",
+  "C-02 M-304 remarks 尾段: 替换 1 处",
+  "C-02: owner_decisions[0]（Stage 2-C R5）detail 更新",
+  "C-01: owner_decisions[1]（Stage B-1）detail 更新",
+  "C-03: WP-06-02 note 追加口径句",
+  "C-03: WP-06-02 test_result 追加口径句",
+  "C-03: WP-06-02 description 追加口径句",
+  "C-03: WP-06-02 evidence.test_evidence 追加口径句",
+  "C-03: D-308 remarks 追加口径句",
+  "C-05 WP-06-01 分支行: 替换 1 处",
+  "C-05 WO-WP-06-01-IMPLEMENTATION-01 分支行: 替换 1 处",
+  "C-04: owner_acceptance_note 后缀替换 36 条；description 内嵌后缀替换 36 条",
+  "C-04: 全文残留旧后缀检查 = 0"
+ ],
+ "diffs": [
+  {
+   "path": "$.work_orders[0].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[0].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[1].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[1].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[2].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[2].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[3].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[3].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[4].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[4].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[5].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[5].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[6].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[6].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[7].status",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[7].owner_acceptance_status",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[7].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[7].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[7].evidence.owner.decision",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[7].evidence.owner.scope",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[7].evidence.flags",
+   "kind": "list_len",
+   "old": 3,
+   "new": 4
+  },
+  {
+   "path": "$.work_orders[7].evidence.flags[0]",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[7].evidence.flags[2]",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[8].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[8].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[9].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[9].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[10].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[10].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[11].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[11].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[12].test_result",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[12].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[12].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[12].evidence.test_evidence",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[13].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[13].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[14].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[14].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[15].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[15].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[16].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[16].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[17].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[17].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[18].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[18].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[19].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[19].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[20].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[20].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[21].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[21].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[22].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[22].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[23].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[23].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[24].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[24].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[25].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[25].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[26].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[26].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[27].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[27].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[28].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[28].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[29].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[29].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[30].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[30].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[31].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[31].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[32].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[32].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[33].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[33].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[33].evidence.owner.scope",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[33].evidence.flags[5]",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[34].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[34].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[35].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[35].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[36].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[36].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[37].owner_acceptance_note",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.work_orders[37].description",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.functions[20].remarks",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.functions[21].remarks",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.functions[22].remarks",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.functions[66].remarks",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.owner_decisions[0].detail",
+   "kind": "value_changed"
+  },
+  {
+   "path": "$.owner_decisions[1].detail",
+   "kind": "value_changed"
+  }
+ ]
+}
