@@ -1,0 +1,85 @@
+{
+  "current_roles": [
+    "manager"
+  ],
+  "function_statuses": [
+    "未实现",
+    "开发中",
+    "待测试",
+    "已实现",
+    "已验收",
+    "暂停"
+  ],
+  "module_statuses": [
+    "启用",
+    "停用"
+  ],
+  "owner_acceptance_labels": {
+    "NOT_SUBMITTED": "未提交验收",
+    "OWNER_ACCEPTED": "Owner 已验收",
+    "OWNER_ACCEPTED_WITH_DISCLOSURE": "Owner 带披露验收",
+    "OWNER_REJECTED": "Owner 验收不通过",
+    "PENDING": "待 Owner 验收"
+  },
+  "owner_acceptance_statuses": [
+    "NOT_SUBMITTED",
+    "PENDING",
+    "OWNER_ACCEPTED",
+    "OWNER_ACCEPTED_WITH_DISCLOSURE",
+    "OWNER_REJECTED"
+  ],
+  "priorities": [
+    "P0",
+    "P1",
+    "P2",
+    "P3"
+  ],
+  "project_statuses": [
+    "规划中",
+    "进行中",
+    "暂停",
+    "已完成",
+    "已归档"
+  ],
+  "role_definitions": {
+    "admin": "系统管理员",
+    "developer": "开发/执行",
+    "manager": "项目经理",
+    "viewer": "只读成员"
+  },
+  "role_permissions": {
+    "admin": [
+      "*"
+    ],
+    "developer": [
+      "work_order.execute",
+      "user.read"
+    ],
+    "manager": [
+      "project.manage",
+      "function.manage",
+      "work_order.manage",
+      "work_order.execute",
+      "user.read"
+    ],
+    "viewer": [
+      "user.read"
+    ]
+  },
+  "work_order_statuses": [
+    "待处理",
+    "进行中",
+    "待审核",
+    "待验收",
+    "已完成",
+    "阻塞",
+    "取消"
+  ],
+  "work_order_types": [
+    "开发",
+    "修复",
+    "优化",
+    "测试",
+    "部署"
+  ]
+}

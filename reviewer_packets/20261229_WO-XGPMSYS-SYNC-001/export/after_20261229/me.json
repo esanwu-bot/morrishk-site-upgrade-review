@@ -1,0 +1,13 @@
+{
+  "created_at": "2026-12-29T19:14:21",
+  "display_name": "项目经理",
+  "email": "manager@xgpmsys.local",
+  "id": 2,
+  "last_login_at": "2026-12-29T20:35:51.849967",
+  "phone": null,
+  "roles": [
+    "manager"
+  ],
+  "status": 1,
+  "username": "manager"
+}

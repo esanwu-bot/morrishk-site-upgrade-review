@@ -1,0 +1,38 @@
+[
+  {
+    "display_name": "系统管理员",
+    "id": 1,
+    "roles": [
+      "admin"
+    ],
+    "status": 1,
+    "username": "admin"
+  },
+  {
+    "display_name": "项目经理",
+    "id": 2,
+    "roles": [
+      "manager"
+    ],
+    "status": 1,
+    "username": "manager"
+  },
+  {
+    "display_name": "开发工程师",
+    "id": 3,
+    "roles": [
+      "developer"
+    ],
+    "status": 1,
+    "username": "developer"
+  },
+  {
+    "display_name": "只读成员",
+    "id": 4,
+    "roles": [
+      "viewer"
+    ],
+    "status": 1,
+    "username": "viewer"
+  }
+]

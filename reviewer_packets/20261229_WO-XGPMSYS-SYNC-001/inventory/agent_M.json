@@ -1,0 +1,508 @@
+{
+  "agent": "M",
+  "scope_searched": [
+    "应用仓库 morrishk-site（E:\\workspace\\独立站\\morrishk-site）本地分支/远端跟踪引用：main(963c276)、phase2/runtime-api-readiness-20261125(ca9a5615)、feat/20261229-wo-morrishk-admin-01-stage1(88ca9ef)、feat/20261229-wo-morrishk-admin-02-stage2c-readiness(12d82c7)、…-r4-01(19d9b86)、…-stage2c-product-write(058d4c3)、feat/20261225-morrishk-site-foundation-01(fd25ab5)、feat/wo-web-product-query-local-01(3283f66)、…-rev1(0146cee)、fix/morrishk-v1-runtime-defects(23f9986)、fix/morrishk-r39-php85-native(fa35a95)、fix/morrishk-r43-prod-security(27e44bb)、fix/wp-sec-01a-admin-auth-csrf(963c276)、integration/nextjs-unified-repo-20261125(dceb17f)、feat/morrishk-website-implementation(d80491b)、test/morrishk-r38-php85-mysql84(23f9986)",
+    "工作树（只读检查 HEAD/status/diff）：E:\\workspace\\独立站\\morrishk-site-foundation-wt(058d4c3，含 runtime/admin-api/readiness 官方测试目录)、morrishk-site-wt-wp-sec-01a(963c276，6 个 ejadmin 控制器未提交修改)、E:\\workspace\\.scratch 下 morrishk-site-foundation-plan-review/-impl-review/-impl-review-push/-03-prep-review/-04-wpa-review/-wo-product-query(-rev1)、wo-local01-r1-review、morrishk-owner-decision",
+    "审核仓库 morrishk-site-upgrade-review（E:\\workspace\\独立站\\morrishk-site-upgrade-review）：主工作树分支 review/20261229-wo-morrishk-admin-02-stage2c-readiness(ca9a777) 及 reviewer_packets 下 WO-MORRISHK-ADMIN-01_STAGE0/STAGE1、WO-MORRISHK-ADMIN-02_STAGE2A/R1/R2/R3/STAGE2B/STAGE2C_READINESS_01；分支 review/20261225-morrishk-site-foundation-plan(0435cd3→bf0cf95→389d16b)、…-foundation-impl(db53f27→a8d1307→ec209f3→3ce0304→5591e81)、…-foundation-03-prep(c672dbe)、…-foundation-04-wpa(6602de0→1630379→2c59ddb)、review/20261226-wo-web-product-query-local-01-r1(560eda2)、docs/morrishk-round43(93639a5，Round 32–44 目录)、docs/morrishk-commercial-signoff-pack、docs/morrishk-customer-commercial-pack(-r1)、标签 v1.2-review…v1.5.10-review、php84-v1.2.1…v1.2.5-review、morrishk-site-foundation-v0.1/v0.2-r1/v0.2-r2-review",
+    "工作空间目录：E:\\workspace\\zcode-handler\\WO-MORRISHK-SITE-PLANNING-01（规划交付 5 文件）、E:\\workspace\\zcode-handler\\WO-XGPMSYS-SYNC-001（inventory 索引、SYNC_POLICY.md、export）、E:\\workspace\\.scratch\\wo-local01-r1-owner-decision-review-push.md、wo-local01-r1-push-record.md、wo-local01-acceptance、wo-web-product-query-local-01-check、morrishk-commercial(-signoff)",
+    "应用仓库提交内文件（git show 只读）：fd25ab5 的 docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/* 与 service/products/*、controllers/api/v1/*、frontend/src/app/*；ab7acbc/058d4c3 的 components/admin/ProductWriteService.php、AdminAccess.php、AdminAuditLogger.php、admin/src/pages/*；3283f66/0146cee 的 docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/* 与 service/products/query/*；main 的 modules/ejadmin、404.html、frontend/src/messages/*"
+  ],
+  "scope_not_searched": [
+    "所有远端仓库实时状态（本轮禁止 fetch/push，远端跟踪引用可能过期）",
+    "会话/聊天记录原文（部分 Reviewer 结论与 Owner 决定可能仅存在于会话，无法核实）",
+    "Ds Bit / icpdf-extractor 仓库内容（属对接范围，非本子任务 M）",
+    "xgPmSys 系统数据库与 xgPmSys 其余文件（仅读指定功能清单）",
+    "任何 .env、*.pem、*token*、*secret*、credential* 等密钥类文件（按约束未打开）",
+    "E:\\workspace\\.scratch 下与 Morrishk 无关目录；reviewer_packets 内 Ds Bit/INT/DSB 系列包正文（仅确认归属）",
+    "未运行任何测试、构建或应用（所有测试结论均为文档/日志记录转述，NOT_RERUN）"
+  ],
+  "work_orders": [
+    {
+      "canonical_id": "WO-MORRISHK-ADMIN-01",
+      "aliases": ["WO-MORRISHK-ADMIN-01-STAGE0", "WO-MORRISHK-ADMIN-01-STAGE1"],
+      "title": "Morrishk 旧站后台管理系统第一期建设（Stage 0 基线/差距包 + Stage 1 管理员认证 API 与独立 SPA）",
+      "kind": "development",
+      "project_hint": "MORRISHK_SITE",
+      "summary": "Stage 0 交付后台基线与 Phase1 API/认证差距方案（审核包 fe56b6a）；Stage 1 实现独立 Yii2 管理 API（health/auth.csrf/login/me/logout，Session+HttpOnly Cookie+CSRF，管理员白名单默认拒绝）与独立 React+Vite+AntD SPA（admin/）。Stage 1 审核包 887e4cb 已提交；Reviewer 提出 findings（执行方记录为 F-01～F-06），F-01～F-04 修正截至 Stage 2-A 送审时仍为源码工作区未提交内容（stage1_hardening.php 至今仍为 foundation-wt 未跟踪文件）。",
+      "app_repo": {
+        "branches": [
+          {"name": "feat/20261229-wo-morrishk-admin-01-stage1", "head_sha": "88ca9ef2ab4295b59c7a369f80a71bea8b3b69dd", "is_ancestor_of_main": false}
+        ],
+        "commits": [
+          {"sha": "5631c958bcb8467c4ccdeb7e4db99d76f7f446f5", "date": "2026-12-29", "subject": "feat(admin): stage1 admin auth api and independent vite spa"},
+          {"sha": "88ca9ef2ab4295b59c7a369f80a71bea8b3b69dd", "date": "2026-12-29", "subject": "feat(admin): stage2b readonly product management（注：该分支 tip 在 Stage 1 之上叠加了 Stage 2-B 提交，Stage 1 源码固定提交为 5631c95）"}
+        ]
+      },
+      "review_repo": {
+        "branches": [
+          {"name": "review/20261229-wo-morrishk-admin-01-stage0", "head_sha": "fe56b6a8b0058efa5fbfc2fb42ee48167dda7f1d"},
+          {"name": "review/20261229-wo-morrishk-admin-01-stage1", "head_sha": "887e4cb894a8477a17afba937d92c58027dc5cbf"}
+        ],
+        "packets": [
+          "reviewer_packets/WO-MORRISHK-ADMIN-01_STAGE0/（ADMIN_PHASE1_BASELINE.md、ADMIN_PHASE1_API_GAP_AND_AUTH_PROPOSAL.md、ADMIN_PHASE1_IMPLEMENTATION_PLAN.md、SHA256SUMS.txt）@ fe56b6a",
+          "reviewer_packets/WO-MORRISHK-ADMIN-01_STAGE1/（REVIEW_REQUEST、STAGE1_IMPLEMENTATION_REPORT、STAGE1_DECISION_AND_BOUNDARY、STAGE1_TEST_EVIDENCE、STAGE1_SOURCE_COMMIT.patch、STAGE1_BACKEND_INTEGRATION_TEST.log、STAGE1_FRONTEND_TEST.log、STAGE1_FRONTEND_BUILD.log、SHA256SUMS）@ 887e4cb"
+        ]
+      },
+      "executor": {"agent": "UNKNOWN", "evidence": "审核仓库提交作者 esan <esan.wu@gmail.com>；包内未标注执行智能体身份"},
+      "implementation_evidence": "app repo @ 5631c95：config/admin-api.php、web/admin-api/index.php、tools/admin-api/setup-test-db.php、tests/admin-api/stage1_integration.php；独立 SPA（admin/src/pages/LoginPage.tsx 等）。工作树 morrishk-site-foundation-wt 仍有未提交 LoginPage.tsx 修改与未跟踪 tests/admin-api/stage1_hardening.php（F-01～F-04 修正未入固定提交）。",
+      "test_evidence": "NOT_RERUN。执行方记录并随包提交日志：STAGE1_BACKEND_INTEGRATION_TEST.log（48 passed / 0 failed）、STAGE1_FRONTEND_TEST.log（5 passed）、STAGE1_FRONTEND_BUILD.log（构建成功）；位于审核包 WO-MORRISHK-ADMIN-01_STAGE1 @ 887e4cb。",
+      "reviewer": {
+        "decision": "PASS_WITH_DISCLOSURE",
+        "round": "Stage 0（报告原件未找到，结论见执行方登记引用）；Stage 1：Reviewer 提出 findings，原件未找到",
+        "target_commit": "fe56b6a8b0058efa5fbfc2fb42ee48167dda7f1d（Stage 0）；5631c958（Stage 1 源码）",
+        "source": "执行方登记：morrishk-site-upgrade-review reviewer_packets/WO-MORRISHK-ADMIN-01_STAGE1/REVIEW_REQUEST.md @ 887e4cb（Reviewer 报告原件 NOT_FOUND_IN_SEARCHED_SCOPE）",
+        "quote": "上一阶段基线：Stage 0 审核包固定提交 `fe56b6a8b0058efa5fbfc2fb42ee48167dda7f1d`（Reviewer `PASS_WITH_DISCLOSURE`，Owner `OWNER_ACCEPTED_WITH_DISCLOSURE`）；另见 STAGE2A 包 STAGE1_REMEDIATION_REPORT.md（“Stage 1 Reviewer F-01～F-04 定向修正记录；F-05/F-06 未伪造说明”）"
+      },
+      "owner": {
+        "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+        "scope": "Stage 0 接受（执行方登记）；Stage 1 按 Owner 直接指令实施最小范围（STAGE1_DECISION_AND_BOUNDARY.md D-ADM-09）；Stage 1 交付本身的 Owner 验收未见独立记录",
+        "target_commit": "fe56b6a（Stage 0）；5631c958（Stage 1）",
+        "source": "执行方登记：reviewer_packets/WO-MORRISHK-ADMIN-01_STAGE1/STAGE1_DECISION_AND_BOUNDARY.md @ 887e4cb；REVIEW_REQUEST.md 头部",
+        "quote": "D-ADM-09 | Stage 1 实施授权 | 按用户直接指令执行 Stage 1 最小范围 | 已实施登录 API、CSRF 初始化/校验/轮换/登出、`/auth/me`、最小管理员白名单、独立 SPA 基础框架、自动化测试与合成数据验证。Stage 2 产品管理、生产部署、正式迁移、角色/ACL 扩展仍 `NOT_GRANTED`。"
+      },
+      "authorization": {"implementation": "LIMITED", "production": "NOT_AUTHORIZED", "evidence": "Stage 1 最小范围（登录/CSRF/白名单/SPA 基础）；Stage 2 产品管理、生产部署、正式迁移、角色/ACL 扩展 NOT_GRANTED（STAGE1_DECISION_AND_BOUNDARY.md D-ADM-09 原文）"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [
+        {"code": "M-301", "reason": "管理员登录/会话/CSRF 的 Stage 1 交付主体"},
+        {"code": "M-305", "reason": "管理员白名单（ALLOWED_USER_IDS/ROLES）默认拒绝机制起点"},
+        {"code": "M-309", "reason": "账号/角色白名单部分机制"}
+      ],
+      "disputes_or_caveats": "1) Stage 1 Reviewer 结论与 Owner 对 Stage 1 交付的验收均只有执行方登记引用，独立原件未在检索范围找到；2) Stage 1 F-01～F-04 修正至盘点时仍为未提交工作区内容（foundation-wt 未跟踪 stage1_hardening.php、未提交 LoginPage.tsx），不在任何固定提交内；3) 分支名 admin-01-stage1 的 tip(88ca9ef) 实际是 Stage 2-B 提交，Stage 1 源码固定提交为 5631c95。",
+      "confidence": "medium"
+    },
+    {
+      "canonical_id": "WO-MORRISHK-ADMIN-02",
+      "aliases": ["WO-MORRISHK-ADMIN-02-STAGE2A", "WO-MORRISHK-ADMIN-02-STAGE2A-R1", "WO-MORRISHK-ADMIN-02-STAGE2A-R2", "WO-MORRISHK-ADMIN-02-STAGE2A-R3", "WO-MORRISHK-ADMIN-02-STAGE2B", "WO-MORRISHK-ADMIN-02-STAGE2C-READINESS-01", "WO-MORRISHK-ADMIN-02-STAGE2C-PRODUCT-WRITE"],
+      "title": "Morrishk Admin 产品管理功能开发（Stage 2-A 设计 R0–R3 / Stage 2-B 只读 / Stage 2-C readiness R1–R4 / Stage 2-C 写入 R5 / UI 启用）",
+      "kind": "development",
+      "project_hint": "MORRISHK_SITE",
+      "summary": "Stage 2-A 为设计文档轮（bda7870→R1 39441be→R2 b0c2383→R3 ddab468），Reviewer findings F-01～F-10 逐轮修订；Stage 2-B 实现只读产品管理（88ca9ef，ProductReadService/ProductController 只读 + 隔离库 fixture + 性能验证 + UI 截图）；Stage 2-C readiness（12d82c7，别名工单 WO-MORRISHK-ADMIN-02-STAGE2C-READINESS-01，R01–R17 自测）后按 F-R01 出 R4 修复（19d9b86）；Stage 2-C 写入：编辑写 API+create/edit SPA（e37fd99）、R5 定稿新增+R4 审计整合（ab7acbc）、UI 入口启用（058d4c3）。ab7acbc 及之后提交未在审核仓库建立送审包。",
+      "app_repo": {
+        "branches": [
+          {"name": "feat/20261229-wo-morrishk-admin-02-stage2c-readiness", "head_sha": "12d82c7f595c5d9a7339bee1918703fbb210d496", "is_ancestor_of_main": false},
+          {"name": "feat/20261229-wo-morrishk-admin-02-stage2c-readiness-r4-01", "head_sha": "19d9b86135f840825efe8f70eb7712e630ec684f", "is_ancestor_of_main": false},
+          {"name": "feat/20261229-wo-morrishk-admin-02-stage2c-product-write", "head_sha": "058d4c3111a7a7820ddec56d02197d5f1cdfab78", "is_ancestor_of_main": false}
+        ],
+        "commits": [
+          {"sha": "12d82c7f595c5d9a7339bee1918703fbb210d496", "date": "2026-12-29", "subject": "feat(admin): stage2c readiness persistence audit recovery concurrency harness"},
+          {"sha": "19d9b86135f840825efe8f70eb7712e630ec684f", "date": "2026-12-29", "subject": "fix(readiness): coordinate product writes and audit recovery (R4 F-R01)"},
+          {"sha": "e37fd9941ce73234e456891988b9c30f7ad91050", "date": "2026-12-29", "subject": "feat(admin): Stage 2-C product edit write API and create/edit SPA"},
+          {"sha": "ab7acbc7282c4c1a6411aa341e05b3e80fe1a116", "date": "2026-12-29", "subject": "WO-MORRISHK-ADMIN-02 Stage 2-C R5: finalize product create and R4 audit integration"},
+          {"sha": "058d4c3111a7a7820ddec56d02197d5f1cdfab78", "date": "2026-12-29", "subject": "feat(admin-ui): enable Stage 2-C product write UI"},
+          {"sha": "88ca9ef2ab4295b59c7a369f80a71bea8b3b69dd", "date": "2026-12-29", "subject": "feat(admin): stage2b readonly product management"}
+        ]
+      },
+      "review_repo": {
+        "branches": [
+          {"name": "review/20261229-wo-morrishk-admin-02-stage2a", "head_sha": "bda7870e49c866115dfc346eaae87971c4ebf09d"},
+          {"name": "review/20261229-wo-morrishk-admin-02-stage2a-r1", "head_sha": "39441be1bfb2ff2ba5e61dd3d2395f0e70abe368"},
+          {"name": "review/20261229-wo-morrishk-admin-02-stage2a-r2", "head_sha": "b0c2383c703f904518c30826d02ef445328bcad0"},
+          {"name": "review/20261229-wo-morrishk-admin-02-stage2a-r3", "head_sha": "ddab46875ea172da8221c00c34f02d4bcc7dca8e"},
+          {"name": "review/20261229-wo-morrishk-admin-02-stage2b", "head_sha": "07f0b1f72497be86481c11a64c247362c3b5eb45"},
+          {"name": "review/20261229-wo-morrishk-admin-02-stage2c-readiness", "head_sha": "ca9a777638f6f0826e1be419521ae0835cc92fa5"}
+        ],
+        "packets": [
+          "reviewer_packets/WO-MORRISHK-ADMIN-02_STAGE2A/（含 STAGE1_REMEDIATION_REPORT、STAGE2A_REPORT、数据模型/字段规则/API 合同草案/DB 影响分析、READONLY_DB_EVIDENCE、测试日志）@ bda7870",
+          "reviewer_packets/WO-MORRISHK-ADMIN-02_STAGE2A_R1/、_R2/、_R3/（F-01～F-10 修订包）@ 39441be/b0c2383/ddab468",
+          "reviewer_packets/WO-MORRISHK-ADMIN-02_STAGE2B/（IMPLEMENTATION_REPORT、CHANGE_MANIFEST、TEST_EVIDENCE、SOURCE_CHANGES.patch、4 份测试日志、EXPLAIN/延迟日志、3 张 UI 截图）@ 07f0b1f",
+          "reviewer_packets/WO-MORRISHK-ADMIN-02_STAGE2C_READINESS_01/（REVIEW_REQUEST、WORK_ORDER_v1.1_精简版 含 §10 Owner 授权记录、READINESS_AND_TEST_REPORT、DB_PERMISSION_REPORT、GIT_METADATA、evidence/、logs/、source/）@ ca9a777"
+        ]
+      },
+      "executor": {"agent": "UNKNOWN", "evidence": "审核仓库提交作者 esan <esan.wu@gmail.com>；包内未标注执行智能体身份"},
+      "implementation_evidence": "app repo：88ca9ef components/admin/ProductReadService.php、ProductRevision.php、controllers/admin/ProductController.php（只读）、tools/admin-api/setup-stage2b-fixture.php、stage2b_api_latency.php、stage2b_query_performance.php；12d82c7 components/admin/readiness/（PersistenceHelper/AuditGate/AuditRecovery 等）；e37fd99 新增 components/admin/ProductWriteService.php(541 行)、AdminAuditLogger.php、tests/admin-api/stage2c_product_write_integration.php(638 行)；ab7acbc ProductWriteService 定稿（docblock 原文“编辑路径接入 R4 审计协调机制（F-01）：…提交前写入 pending_commit，提交后写入 committed”）；058d4c3 admin/src/pages/ProductCreatePage.tsx/ProductEditPage.tsx/DashboardPage.tsx/ProductDetailPage.tsx 启用写 UI；AdminAccess.php 白名单 product.create/product.update（058d4c3）。",
+      "test_evidence": "NOT_RERUN。随包记录日志：Stage 2-B stage2b_readonly_integration 64 passed/0 failed、Stage 1 回归 48 passed、前端 3 files/11 tests passed、EXPLAIN 与 HTTP 延迟日志、UI 截图（STAGE2B 包 @ 07f0b1f）；Stage 2-C readiness R01–R17 官方日志（STAGE2C_READINESS_01 包 logs/，R16 PASS_WITH_DISCLOSURE）；Stage 2-C 写入轮（e37fd99/ab7acbc/058d4c3）仅有测试脚本 stage2c_product_write_integration.php 存在于源码，未找到成文测试结果记录（NOT_FOUND_IN_SEARCHED_SCOPE），未复跑。",
+      "reviewer": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "round": "Stage 2-A=R0/F-01~F-07、R2 PASS_WITH_DISCLOSURE(F-08/F-09)、R3=F-10；Stage 2-B 与 Stage 2-C readiness 的 Reviewer 结论：仅 readiness 得到 F-R01（由 19d9b86 提交信息间接印证）；R4-01/e37fd99/ab7acbc/058d4c3 无送审包",
+        "target_commit": "bda7870/39441be/b0c2383/ddab468（Stage 2-A 系列包）；88ca9ef（Stage 2-B）；12d82c7（readiness）",
+        "source": "执行方登记引用：reviewer_packets/WO-MORRISHK-ADMIN-02_STAGE2A_R1/REVIEW_REQUEST.md @ 39441be、STAGE2A_R3_REVISION_REPORT.md @ ddab468（Reviewer 报告原件均 NOT_FOUND_IN_SEARCHED_SCOPE；19d9b86 提交信息 'fix(readiness): coordinate product writes and audit recovery (R4 F-R01)'）",
+        "quote": "复审对象：WO-MORRISHK-ADMIN-02 Stage 2-A R1（对 Reviewer `PASS_WITH_DISCLOSURE` 与 F-01～F-07 的修订响应）；R3 报告：“Reviewer 对 R2 固定提交 `b0c2383...` 的结论为 `PASS_WITH_DISCLOSURE`：固定提交/父提交/文件范围 PASS；F-08 无变化更新及 revision 类型规范 PASS / PASS_WITH_DISCLOSURE；F-09 COMMIT 三类结果…PASS；R2 SHA-256 独立复算**未完成**（保留披露）”"
+      },
+      "owner": {
+        "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+        "scope": "有文件记录的部分：Stage 2-C readiness 工单 v1.1 OWNER_APPROVED_FOR_EXECUTION（包内 WORK_ORDER §10）；Stage 2-A R1 与 Stage 2-B 的接受为执行方登记引用；Owner 功能清单基线称 Stage 2-B 已由 Owner 接受、Stage 2-C R5(ab7acbc) 以 OWNER_ACCEPTED_WITH_DISCLOSURE 接受——后两者在检索范围内未找到 Owner 决定独立文件",
+        "target_commit": "12d82c7（readiness，OWNER_APPROVED 有记录）；88ca9ef（Stage 2-B，执行方登记）；ab7acbc（R5，仅 Owner 功能清单基线描述）",
+        "source": "reviewer_packets/WO-MORRISHK-ADMIN-02_STAGE2C_READINESS_01/WORK_ORDER_v1.1_精简版.md §10 @ ca9a777；同包 READINESS_AND_TEST_REPORT.md；Owner 功能清单（E:\\workspace\\xgPmSys\\docs\\seed\\Morrishk独立站功能清单.md §F）",
+        "quote": "WORK_ORDER §10：“- Owner 决策：APPROVED\\n- Owner 决策日期：2026-12-29\\n- 授权范围：Stage 2-C Readiness 技术验证…限隔离 `morrishk_admin_test`、合成数据、测试专用目录及已授权数据库凭据。\\n- 本版文本审批：OWNER_APPROVED\\n- Readiness 执行授权：AUTHORIZED\\n- Stage 2-C 实际业务编码：NOT_GRANTED”；READINESS_AND_TEST_REPORT：“| Step 2-B 依赖提交（父提交） | `88ca9ef2ab4295b59c7a369f80a71bea8b3b69dd`，OWNER_ACCEPTED_WITH_DISCLOSURE |”；清单 §F：“Admin Stage 2-C R5 固定提交 `ab7acbc7282c4c1a6411aa341e05b3e80fe1a116` 已由 Owner 以 `OWNER_ACCEPTED_WITH_DISCLOSURE` 接受。”"
+      },
+      "authorization": {"implementation": "LIMITED", "production": "NOT_AUTHORIZED", "evidence": "readiness 工单 §10：执行授权 AUTHORIZED、批准时 Stage 2-C 实际业务编码 NOT_GRANTED（后经后续轮次推进至写入实现，其授权依据未在检索范围找到独立记录）；生产/共享 morris 写入、DDL、迁移、API 合同冻结、生产部署、源码推送均 NOT_GRANTED（STAGE2B REVIEW_REQUEST §2）"},
+      "delivery_state": "IN_PROGRESS",
+      "feature_candidates": [
+        {"code": "M-302", "reason": "Stage 2-B 只读产品列表/详情/筛选/分页（88ca9ef）"},
+        {"code": "M-303", "reason": "Stage 2-C R5 新增（ab7acbc）+ UI 入口（058d4c3）"},
+        {"code": "M-304", "reason": "Stage 2-C 编辑写 API 与 Revision 冲突（e37fd99/ab7acbc）"},
+        {"code": "M-305", "reason": "AdminAccess product.create/product.update 白名单（058d4c3）"},
+        {"code": "M-306", "reason": "编辑接 R4 审计协调、新增走 legacy JSONL（ab7acbc）"},
+        {"code": "M-301", "reason": "readiness R16 最小权限核验"}
+      ],
+      "disputes_or_caveats": "1) ab7acbc 的 OWNER_ACCEPTED_WITH_DISCLOSURE 仅见于 Owner 功能清单基线描述，检索范围内无 Owner 决定文件，且 ab7acbc 不存在于审核仓库（无送审包）；2) 058d4c3（UI 启用）在 ab7acbc 之后，是否在已接受范围内未记录；3) Stage 2-B/Stage 2-A R1 的 Owner 接受、Stage 2-A 各轮 Reviewer 结论均为执行方登记，原件未找到；4) 058d4c3 与 e37fd99/ab7acbc 的测试结果无成文记录；5) foundation-wt 工作区仍有未提交修改（LoginPage.tsx、setup-test-db.php）与未跟踪文件（start_all.ps1、stage1_hardening.php、'$c['）。",
+      "confidence": "medium"
+    },
+    {
+      "canonical_id": "WO-WEB-PRODUCT-QUERY-LOCAL-01",
+      "aliases": ["WO-WEB-PRODUCT-QUERY-LOCAL-01-R1", "WO-WEB-PRODUCT-QUERY-LOCAL-01-REV1"],
+      "title": "本地合成产品查询闭环（Yii2 ProductQueryController + Next.js 前端接入 + E2E，原始交付 3283f66 与修订 R1 0146cee）",
+      "kind": "development",
+      "project_hint": "MORRISHK_SITE",
+      "summary": "在 fd25ab5 基线上实现本地合成产品查询闭环：api/v1/ProductQueryController（list+detail）、service/products/query/*（Provider/Mapper/Service/Fixtures）、frontend lib/api 接入、tools/e2e-local-product-query.php、docs/work-orders 交付文档与测试证据。R1（0146cee）修复翻页失败 finder 光标栈回滚并对齐 E2E 采样 URL。审核包（原始+R1）推送至审核分支 560eda2（该次推送由 Owner 事后追认授权）。Reviewer 结论 PASS_WITH_DISCLOSURE（原件未找到）；Owner 对整个本地交付的验收明确为另行事项；R1-P3-01（候选品牌请求竞态）登记为 BACKLOG/NON_BLOCKING。",
+      "app_repo": {
+        "branches": [
+          {"name": "feat/wo-web-product-query-local-01", "head_sha": "3283f66fb3658906805e063758fecf248f0cf98b", "is_ancestor_of_main": false},
+          {"name": "feat/wo-web-product-query-local-01-rev1", "head_sha": "0146cee49adb88cf6cff203b5e8629358ea079a5", "is_ancestor_of_main": false}
+        ],
+        "commits": [
+          {"sha": "3283f66fb3658906805e063758fecf248f0cf98b", "date": "2026-12-26", "subject": "feat(api,web): local synthetic product query closed loop (WO-WEB-PRODUCT-QUERY-LOCAL-01)"},
+          {"sha": "0146cee49adb88cf6cff203b5e8629358ea079a5", "date": "2026-12-26", "subject": "fix(web,test): rollback finder cursor stack on page failure and align E2E sample URLs (WO-WEB-PRODUCT-QUERY-LOCAL-01 R1)"}
+        ]
+      },
+      "review_repo": {
+        "branches": [{"name": "review/20261226-wo-web-product-query-local-01-r1", "head_sha": "560eda290ee04ccabf5c84372b10a577bcd8c59c"}],
+        "packets": [
+          "reviewer_packets/20261226_WO_WEB_PRODUCT_QUERY_LOCAL_01_R1/（REVIEW_HANDOFF.md、ORIGINAL_DELIVERY/、REV1_DELIVERY/ 含 test_logs 与 ASSERTION_DIFF_1850_1851.md）@ 560eda2",
+          "reviewer_packets/20261226_WO_WEB_PRODUCT_QUERY_PRECHECK_SUPPLEMENT/"
+        ]
+      },
+      "executor": {"agent": "UNKNOWN", "evidence": "审核仓库提交作者 esan <esan.wu@gmail.com>；REVIEW_HANDOFF 自称“本执行方”，未标注智能体身份"},
+      "implementation_evidence": "app repo @ 3283f66：controllers/api/v1/ProductQueryController.php（actionIndex/actionDetail）、service/products/query/{ProductQueryService,ProductQueryProvider,ProductQueryMapper,MockProductQueryProvider,MockProductQueryFixtures}.php、frontend/src/lib/api/{client,types}.ts、tools/e2e-local-product-query.php、docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/*；R1 @ 0146cee 修复 + tests/mockapi/LocalProductQueryTest.php 等扩展。",
+      "test_evidence": "NOT_RERUN。入库证据 docs/work-orders/.../evidence/TEST_COMMANDS_AND_RESULTS.txt 与 evidence_r1/TEST_COMMANDS_AND_RESULTS_R1.txt @ 0146cee：R1 记录 tsc 0 error、vitest 10 files/69 tests passed、Codeception mockapi OK (69 tests, 1850 assertions)、LIVE_SCENARIO 四场景（normal/timeout/forbidden/malformed）真实 HTTP 链路分批验证；断言 1850/1851 差异有 ASSERTION_DIFF_1850_1851.md 说明。",
+      "reviewer": {
+        "decision": "PASS_WITH_DISCLOSURE",
+        "round": "首轮复审（Rev1 维持）；P2-01/P3-01/P3-02 已由 R1 修复闭环，R1-P3-01 登记为 BACKLOG",
+        "target_commit": "3283f66（原始）→ 0146cee（R1）",
+        "source": "E:\\workspace\\.scratch\\wo-local01-r1-owner-decision-review-push.md（Owner 决定登记，执行方记录）；reviewer_packets/20261226_WO_WEB_PRODUCT_QUERY_LOCAL_01_R1/REVIEW_HANDOFF.md @ 560eda2（Reviewer 报告原件 NOT_FOUND_IN_SEARCHED_SCOPE）",
+        "quote": "REVIEW_HANDOFF：“| 独立 Reviewer（首轮复审）结论 | `PASS_WITH_DISCLOSURE`（已披露项见其报告） | 该结论由独立 Reviewer 给出，非本执行方自判 |”；Owner 决定登记：“| Rev1 独立 Reviewer 结论 | 维持 `PASS_WITH_DISCLOSURE` | | P2-01 翻页失败状态修复 | `FIXED` | … | R1-P3-01 候选品牌请求竞态… | `BACKLOG / NON_BLOCKING`（不启动 Rev2…） |”"
+      },
+      "owner": {
+        "decision": "PENDING",
+        "scope": "Owner 追认审核资料推送（OWNER_AUTHORIZED/OWNER_ACCEPTED，限审核仓库分支 560eda2 一次推送）；明确“不等同于 OWNER_ACCEPTED 整个本地交付验收（本地合成闭环的 Owner 验收仍为另行事项）”；源码仓库 push/merge/deploy 仍未授权",
+        "target_commit": "560eda2（推送追认）；3283f66/0146cee（交付验收未作出）",
+        "source": "E:\\workspace\\.scratch\\wo-local01-r1-owner-decision-review-push.md（2026-12-26，执行方登记的 Owner 会话裁定）",
+        "quote": "“> 确认。将本次审核资料推送记录为 `OWNER_AUTHORIZED / OWNER_ACCEPTED`。”；“Owner 本次确认**只追认上述审核资料推送**，不等同于 `OWNER_ACCEPTED` 整个本地交付验收（本地合成闭环的 Owner 验收仍为另行事项），也不构成实施授权或解除 WP-A / WP-03 限制。”；“| Morrishk 源码仓库远程 push / merge / deploy | **仍未获授权**（未执行，也未授权） |”"
+      },
+      "authorization": {"implementation": "LIMITED", "production": "NOT_AUTHORIZED", "evidence": "本地合成闭环实施已按工单执行并交付；WP-A/WP-03 NOT_GRANTED；源码仓库远程 push/merge/deploy 未授权（Owner 决定登记 §2）"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [
+        {"code": "M-101", "reason": "ProductQueryController actionIndex 列表闭环"},
+        {"code": "M-102", "reason": "actionDetail 详情闭环"},
+        {"code": "M-103", "reason": "关键词搜索闭环（前端 search 接入 + E2E）"}
+      ],
+      "disputes_or_caveats": "1) Reviewer 报告原件（含披露项明细）未在检索范围找到，结论仅见于执行方包与 Owner 决定登记；2) Owner 对本地交付的验收未作出（推送追认≠交付验收）；3) R1-P3-01 竞态问题挂起 BACKLOG；4) Q9 授权边界外的推送已由 Owner 事后单独追认（“已执行”与“已授权”分开登记）。",
+      "confidence": "high"
+    },
+    {
+      "canonical_id": "WO-MORRISHK-SITE-FOUNDATION-01",
+      "aliases": ["WO-MORRISHK-SITE-FOUNDATION-01-IMPL", "WO-MORRISHK-SITE-FOUNDATION-01-PLANNING"],
+      "title": "Morrishk 站点第一阶段基座：Mock-first 双闭环（Next.js 前端 Mock + Yii2 合成 Mock Provider、发布过滤、缓存单飞、询价幂等）",
+      "kind": "development",
+      "project_hint": "MORRISHK_SITE",
+      "summary": "依据 Owner 接受的 R2 工单（389d16b）与实施授权（LOCAL_SYNTHETIC_MOCK_IMPLEMENTATION），在基线 ca9a5615 上开出 feat/20261225-morrishk-site-foundation-01：4f5d3ca 实现合成 Mock API 与前端集成，5f2e4fd 归一化 SHA256SUMS；独立复核 F-01（MPN 一致性 fail-closed）/F-02（single-flight 与执行生命周期持有式 flock）/F-03（询盘幂等与指纹冲突）分轮修正（12f1085→cdefc19→fd25ab5）。ACCEPTANCE_REPORT @ fd25ab5 记录 AC-01～AC-22 逐条核对与披露。WO-MORRISHK-SITE-FOUNDATION-02 未发现（编号跳过）。",
+      "app_repo": {
+        "branches": [{"name": "feat/20261225-morrishk-site-foundation-01", "head_sha": "fd25ab5811f9111c24cfd9f7309bcb171f68dbf9", "is_ancestor_of_main": false}],
+        "commits": [
+          {"sha": "4f5d3ca6a96298e6804b319d211b4724b41667ba", "date": "2026-12-25", "subject": "feat(morrishk-site): implement synthetic mock foundation API and frontend integration"},
+          {"sha": "5f2e4fd9482e5052c72bd66d7af131db246a2246", "date": "2026-12-25", "subject": "docs(morrishk-site): normalize SHA256SUMS to canonical committed tree content"},
+          {"sha": "12f1085821125a3d1e3d65168be04bc1f2ab106d", "date": "2026-12-25", "subject": "fix(api): address review F-01/F-02/F-03 (MPN fail-closed, true single-flight, inquiry idempotency)"},
+          {"sha": "cdefc196e515a13d39a893202ac5b4ac8707a62f", "date": "2026-12-25", "subject": "fix(api): make refresh lock release atomic with lease guard and inquiry idempotency atomic across processes"},
+          {"sha": "fd25ab5811f9111c24cfd9f7309bcb171f68dbf9", "date": "2026-12-25", "subject": "fix(api): hold refresh flock handle across full execution lifecycle to close lease boundary (F-02)"}
+        ]
+      },
+      "review_repo": {
+        "branches": [{"name": "review/20261225-morrishk-site-foundation-impl", "head_sha": "5591e81b7dec08834e14f15b79071ac5f8b78f0a"}],
+        "packets": ["reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_IMPL/（REVIEW_REQUEST、DIFF_SUMMARY、EVIDENCE 6 份日志+12 张截图、SOURCE_REVIEW 全源码快照；提交链 db53f27→a8d1307(12f1085)→ec209f3→3ce0304(cdefc19)→5591e81(fd25ab5)）"]
+      },
+      "executor": {"agent": "UNKNOWN", "evidence": "审核仓库提交作者 esan <esan.wu@gmail.com>；包内未标注执行智能体身份"},
+      "implementation_evidence": "app repo @ fd25ab5：web/api/index.php、config/api.php（双入口隔离）、service/products/（FileProductCache 持有式 flock、MockProductViewRepository、IdentityAdmissibilityPolicy、MockInquiryService/CacheInquiryStore、SYNTHETIC_PUBLICATION_POLICY.md）、controllers/api/v1/（Inquiry/Model/Search/Home/Health）、frontend/src/app/[locale]/（products/(catalog)/ 列表+loading、products/[mpn]、search、rfq、categories/[slug]、about、not-found）、docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/{ACCEPTANCE_REPORT,OWNER_AUTHORIZATION_AND_REVIEW,DATA_DICTIONARY,SYNTHETIC_PUBLICATION_POLICY,SHA256SUMS}.{md,txt}。",
+      "test_evidence": "NOT_RERUN。ACCEPTANCE_REPORT @ fd25ab5 记录：php -l 81 文件通过；Codeception mockapi OK（57 tests/1323 assertions，连续 10 次）；tsc 通过；vitest 8 files/54 tests；next build --webpack exit 0（29/29 页面）；E2E real 50 passed、timeout 9、dsbit 3、mock 4（各 0 failed）；依赖清单哈希未变；CDP 截图 12 张。证据文件随审核包 EVIDENCE/ 提交。DatabaseTest/MigrationTest/Docker 集成测试因需真实数据库授权未执行（披露）。",
+      "reviewer": {
+        "decision": "PASS_WITH_DISCLOSURE",
+        "round": "工单规划 R2（389d16b，状态块原文见 quote）；实施轮 F-01/F-02/F-03 经 R1–R4 修正，最终 fd25ab5 为 Reviewer PASS_WITH_DISCLOSURE（F-01/F-02/F-03 CLOSED，执行方登记）",
+        "target_commit": "389d16b87c6b7f5440e76ec190ace58f8c2956dc（规划）；fd25ab5（实施终态）",
+        "source": "app repo @ fd25ab5 docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md §2（执行方按 Owner 要求保存的审计记录，内含 Reviewer R2 状态块原文）；实施轮结论引用于审核包 20261225_MORRISHK_SITE_FOUNDATION_03_PREP/NEXT_PHASE_READINESS_SUMMARY.md @ c672dbe（Reviewer 报告原件 NOT_FOUND_IN_SEARCHED_SCOPE）",
+        "quote": "“REVIEW_TARGET: 389d16b87c6b7f5440e76ec190ace58f8c2956dc\\nREVIEW_ROUND: R2_TARGETED_REREVIEW\\nREVIEWER_DECISION: PASS_WITH_DISCLOSURE\\nF-01: CLOSED\\nF-02: CLOSED\\nF-03: CLOSED\\nF-04: CLOSED\\nF-05: CLOSED”；FOUNDATION-03 包：“站点分析固定基线 `morrishk-site` `fd25ab5811f9111c24cfd9f7309bcb171f68dbf9`…，`OWNER_ACCEPTED`，Reviewer `PASS_WITH_DISCLOSURE`（F-01/F-02/F-03 `CLOSED`）”"
+      },
+      "owner": {
+        "decision": "OWNER_ACCEPTED",
+        "scope": "工单接受 OWNER_ACCEPTED + 实施授权 AUTHORIZED，范围 LOCAL_SYNTHETIC_MOCK_IMPLEMENTATION（WP-00～WP-08 本地合成 Mock）；明确排除：真实 DsBit Provider、真实服务连接、真实凭证、真实数据库、生产部署、合并 main、push",
+        "target_commit": "389d16b87c6b7f5440e76ec190ace58f8c2956dc",
+        "source": "app repo @ fd25ab5 docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md §3（执行方登记的 2026-12-25 Owner 会话决定，含 Owner 原话引用）",
+        "quote": "Owner 明确确认：“Owner 正式接受工单，并签发实施授权。两项决定均以 R2 固定提交为依据，不再处于待决状态。”状态块：“WORK_ORDER_ACCEPTANCE: OWNER_ACCEPTED\\nIMPLEMENTATION_AUTHORIZATION: AUTHORIZED\\nAUTHORIZATION_SCOPE: LOCAL_SYNTHETIC_MOCK_IMPLEMENTATION\\nAPPLICATION_BASELINE: ca9a5615fe24c5882eae6e8286b0073e8afe4524\\nIMPLEMENTATION_BRANCH: feat/20261225-morrishk-site-foundation-01\\nDSBIT_LIVE_INTEGRATION: NOT_AUTHORIZED\\nREAL_CREDENTIALS: NOT_AUTHORIZED\\nREAL_DATABASE_ACCESS: NOT_AUTHORIZED\\nPRODUCTION_DEPLOYMENT: NOT_AUTHORIZED\\nMAIN_BRANCH_MERGE: NOT_AUTHORIZED”"
+      },
+      "authorization": {"implementation": "GRANTED", "production": "NOT_AUTHORIZED", "evidence": "实施授权 AUTHORIZED（限本地合成 Mock，9 工作项 WP-00～WP-08）；DSBIT_LIVE_INTEGRATION/REAL_CREDENTIALS/REAL_DATABASE_ACCESS/PRODUCTION_DEPLOYMENT/MAIN_BRANCH_MERGE 均 NOT_AUTHORIZED（OWNER_AUTHORIZATION_AND_REVIEW.md 状态块）"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [
+        {"code": "M-001", "reason": "首页 Mock 闭环与 SyntheticDataNotice"},
+        {"code": "M-003", "reason": "CDP 响应式截图验收（AC-20）"},
+        {"code": "M-004", "reason": "sitemap/JSON-LD/robots 入口（AC-06）"},
+        {"code": "M-005", "reason": "未批准详情真实 HTTP 404（ACCEPTANCE_REPORT §3.3）"},
+        {"code": "M-006", "reason": "FileProductCache TTL/single-flight 架构（AC-16）"},
+        {"code": "M-101", "reason": "列表 Mock 闭环（AC-01/02）"},
+        {"code": "M-102", "reason": "详情 Mock 闭环（AC-05/07/08/09）"},
+        {"code": "M-103", "reason": "搜索 Mock 闭环（AC-10/11）"},
+        {"code": "M-106", "reason": "缺图占位（AC-09）"},
+        {"code": "M-107", "reason": "SYNTHETIC_PUBLICATION_POLICY 合成资料边界"},
+        {"code": "M-108", "reason": "发布过滤（SYN-002/003/004/011/012 不可见，AC-06）"},
+        {"code": "M-201", "reason": "询价 API 201/200/409 合同（AC-19，合成）"},
+        {"code": "M-204", "reason": "五语种 locales.test 19 tests（AC-19）"},
+        {"code": "M-401", "reason": "RUNBOOK/本地启动路径"},
+        {"code": "M-403", "reason": "request_id/白名单日志（AC-17）"}
+      ],
+      "disputes_or_caveats": "1) 规划轮 Reviewer 结论以执行方审计记录中的状态块为准（原件未找到）；实施轮结论由后续 FOUNDATION-03 包转述；2) 工具链披露：Node 实际 v22.23.4≠22.22.2、Turbopack 受沙箱限制改用 webpack 构建、node_modules 本地镜像（AC-03/AC-20 披露）；3) 锁/幂等均为单机文件锁语义，非分布式；4) WO-MORRISHK-SITE-FOUNDATION-02 在两仓库与索引中均未发现（编号跳过，原因待 Owner 确认）。",
+      "confidence": "high"
+    },
+    {
+      "canonical_id": "WO-MORRISHK-SITE-FOUNDATION-03",
+      "aliases": [],
+      "title": "真实 Ds Bit Provider 接入准备与联调方案设计（9 份文档前置包）",
+      "kind": "planning",
+      "project_hint": "MORRISHK_SITE",
+      "summary": "Owner 于 2026-12-25 会话明确签发（“我本人签发”）批准方案 A：在审核资料仓库建独立分支/目录，只做本地分析与 9 份文档、本地提交、暂不 push。交付 NEXT_PHASE_READINESS_SUMMARY 等 9 文档于 review/20261225-morrishk-site-foundation-03-prep @ c672dbe。交付状态 INTEGRATION_PREPARATION_DELIVERED，须经独立 Reviewer 复核与 Owner 交付验收后才闭环；结论为“尚不具备进入真实 Provider 编码实施与真实环境联调授权的条件，建议先审批纯文档/决策收敛前置工作包（WP-A）”。",
+      "app_repo": {"branches": [], "commits": []},
+      "review_repo": {
+        "branches": [{"name": "review/20261225-morrishk-site-foundation-03-prep", "head_sha": "c672dbe002a1a215cc0c7c1e12a4b75c47fc6ef2"}],
+        "packets": ["reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_03_PREP/（NEXT_PHASE_READINESS_SUMMARY、CONTRACT_OPEN_QUESTIONS、MOCK_PROVIDER_BASELINE、REAL_PROVIDER_GAP_ANALYSIS、REAL_PROVIDER_INTEGRATION_TEST_PLAN、REAL_AUTHENTICATION_INTEGRATION_PLAN、AUTH_CONFIGURATION_RESOURCE_MATRIX、DSBIT_INTERFACE_CONTRACT_MATRIX、REAL_PROVIDER_RESOURCE_CHECKLIST）"]
+      },
+      "executor": {"agent": "UNKNOWN", "evidence": "审核仓库提交作者 esan <esan.wu@gmail.com>"},
+      "implementation_evidence": "纯文档交付（无源码变更）；站点分析固定基线 fd25ab5（OWNER_ACCEPTED）。",
+      "test_evidence": "NOT_RERUN。无新测试；包内引用既有已验收基线的测试记录（Codeception 57/1323、四模式 E2E）。",
+      "reviewer": {"decision": "NOT_FOUND_IN_SEARCHED_SCOPE", "round": "未见复核记录", "target_commit": "c672dbe002a1a215cc0c7c1e12a4b75c47fc6ef2", "source": "NEXT_PHASE_READINESS_SUMMARY.md @ c672dbe（自述须经独立 Reviewer 复核后才闭环）", "quote": "“本阶段完成状态 | 文档交付后状态仅为 **`INTEGRATION_PREPARATION_DELIVERED`**（且须经独立 Reviewer 复核与 Owner 本阶段交付验收后才完成工单 §8 闭环）”"},
+      "owner": {"decision": "PENDING", "scope": "Owner 批准的是本准备工单的执行（方案 A：仅文档、本地提交、暂不 push）；对交付成果的验收 PENDING", "target_commit": "c672dbe", "source": "reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_03_PREP/NEXT_PHASE_READINESS_SUMMARY.md @ c672dbe（执行方登记的 Owner 会话原文）", "quote": "“Owner 批准记录 | Owner 本人于 2026-12-25 会话内明确签发（回复“我本人签发”），批准范围：方案 A，在审核资料仓库建立独立分支与独立目录，只做本地分析和 9 份文档、本地提交、暂不 push”"},
+      "authorization": {"implementation": "LIMITED", "production": "NOT_AUTHORIZED", "evidence": "仅批准文档准备；REAL_PROVIDER_IMPLEMENTATION_AUTHORIZED/REAL_AUTHENTICATION_CONFIGURED/REAL_SERVICE_CONNECTED/E2E_INTEGRATION_VERIFIED/PRODUCTION_RELEASE_APPROVED 明确“不代表”"},
+      "delivery_state": "SUBMITTED_FOR_REVIEW",
+      "feature_candidates": [
+        {"code": "M-104", "reason": "确认分类维度整体下线的上游依赖缺口（EC-DSB-13）"},
+        {"code": "M-107", "reason": "真实资料发布/撤回规则缺失登记"}
+      ],
+      "disputes_or_caveats": "包内同时记录：本地 Keycloak 实例第一轮曾被 Reviewer 判 CHANGES_REQUIRED（6721ff7），整改后尚未完成独立复测与 Owner 验收；product.read 整体 NOT_READY（WP-02 NOT_AUTHORIZED）。",
+      "confidence": "high"
+    },
+    {
+      "canonical_id": "WO-MORRISHK-SITE-FOUNDATION-04",
+      "aliases": ["WP-A", "WPA"],
+      "title": "WP-A：真实产品数据接入前置决策收敛（15 项 Owner 决策简报 + 21 项外部确认函 + CQ-01～CQ-22 追踪）",
+      "kind": "planning",
+      "project_hint": "MORRISHK_SITE",
+      "summary": "在 FOUNDATION-03 结论基础上编制的决策收敛包。15 项 Owner 决策中 4 项已 OWNER_SIGNED（OD-WPA-01 目标系统 Option A、OD-WPA-02 Mode R 实时拉取+短期缓存、OD-WPA-03 U2 Business API v1、OD-WPA-04 方案 B 分类整体下线+七项搜索参数），11 项 PROPOSED_PENDING_OWNER_SIGNATURE；21 项外部确认函全部 PREPARED_NOT_SENT；硬阻断 HB-01～HB-06 登记。2c59ddb 补充 Owner OD-WPA-04 七项搜索参数指令引用并附 REVIEW_REQUEST。",
+      "app_repo": {"branches": [], "commits": []},
+      "review_repo": {
+        "branches": [{"name": "review/20261225-morrishk-site-foundation-04-wpa", "head_sha": "2c59ddb25d661d623a0af5a672a59f6fcc303b58"}],
+        "packets": [
+          "reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/（WPA_DECISION_AND_BLOCKER_REGISTER、WPA_TARGET_SYSTEM_DECISION、WPA_UPSTREAM_CONTRACT_DECISION、WPA_PRODUCT_IDENTITY_DECISIONS、WPA_SECURITY_AND_ERROR_CONTRACT、WPA_CACHE_AND_REVOCATION_REQUIREMENTS、WPA_IMPLEMENTATION_ENTRY_ASSESSMENT、WPA_RESOURCE_READINESS_MATRIX、WPA_PRODUCT_DATA_AUTHORITY_MATRIX、WPA_EXTERNAL_CONFIRMATION_REGISTER、NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION、REVIEW_REQUEST）",
+          "reviewer_packets/20261226_WPA_OWNER_DECISION_AND_ADMISSION_ASSESSMENT.md（索引引用）"
+        ]
+      },
+      "executor": {"agent": "UNKNOWN", "evidence": "审核仓库提交作者 esan <esan.wu@gmail.com>"},
+      "implementation_evidence": "纯文档/决策收敛（无源码变更）；引用站点基线 fd25ab5。",
+      "test_evidence": "NOT_RERUN。无新测试。",
+      "reviewer": {"decision": "NOT_FOUND_IN_SEARCHED_SCOPE", "round": "REVIEW_REQUEST 已随 2c59ddb 提交，复核结论未见", "target_commit": "2c59ddb25d661d623a0af5a672a59f6fcc303b58", "source": "review/20261225-morrishk-site-foundation-04-wpa 提交信息与包内 REVIEW_REQUEST", "quote": "提交信息：“docs(review): cite Owner OD-WPA-04 7-item search-param instruction; add REVIEW_REQUEST”（Reviewer 结论 NOT_FOUND_IN_SEARCHED_SCOPE）"},
+      "owner": {"decision": "PENDING", "scope": "OD-WPA-01～04 已 OWNER_SIGNED（2026-12-25，执行方以新提交记录 Owner 会话指令原文）；OD-WPA-05～15 等 11 项 PROPOSED_PENDING_OWNER_SIGNATURE；交付包整体验收 PENDING", "target_commit": "163037972d55fe9b303b68adb852dada6e7dd4d6（签署记录提交）/ 2c59ddb（七项指令引用）", "source": "reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/WPA_DECISION_AND_BLOCKER_REGISTER.md @ 2c59ddb", "quote": "“`OD-WPA-04` … `OWNER_SIGNED`（2026-12-25，方案 B：首版整体下线分类维度；另由 Owner 同会话明确指令“其余 OD-WPA-04 建议项仍按上一轮方案：MPN exact only、Brand 单选、下线 Package/Stock/Price、上游默认排序、不要求 facets、对外 limit 最大 50、不透明 cursor 安全透传。”…）；其余 **11 行**仍全部为 `PROPOSED_PENDING_OWNER_SIGNATURE`”；“21 项外部确认函…全部 `PREPARED_NOT_SENT`”"},
+      "authorization": {"implementation": "NOT_GRANTED", "production": "NOT_AUTHORIZED", "evidence": "WO-WEB-PRODUCT-QUERY-LOCAL-01 Owner 决定登记（2026-12-26）仍列“WP-A | BLOCKED / NOT_GRANTED（未变）”；21 项外部确认函未发送，P0 缺口未闭合"},
+      "delivery_state": "SUBMITTED_FOR_REVIEW",
+      "feature_candidates": [
+        {"code": "M-104", "reason": "OD-WPA-04 方案 B：首版整体下线分类维度（OWNER_SIGNED）"},
+        {"code": "M-105", "reason": "OD-WPA-04：上游默认排序、limit≤50、不透明 cursor（OWNER_SIGNED）"},
+        {"code": "M-108", "reason": "OD-WPA-09 真实发布公开策略（待签）"},
+        {"code": "M-006", "reason": "OD-WPA-12 撤回传播 SLA 与缓存失效（待签）"}
+      ],
+      "disputes_or_caveats": "签署块为执行方记录的 Owner 会话指令原文（非 Owner 手写签名）；EC-DSB-01～14、EC-OPS-01～05、EC-PM-01/02 全部未发送，真实联调前置条件未闭合。",
+      "confidence": "high"
+    },
+    {
+      "canonical_id": "WO-MORRISHK-SITE-PLANNING-01",
+      "aliases": ["WO-MORRISHK-SITE-PLANNING-01-v0.1", "WO-MORRISHK-SITE-PLANNING-01-R1", "WO-MORRISHK-SITE-PLANNING-01-R2"],
+      "title": "Morrishk 站点第一阶段规划工单（现状盘点 + WO-MORRISHK-SITE-FOUNDATION-01 工单编制，v0.1/R1/R2 三轮）",
+      "kind": "planning",
+      "project_hint": "MORRISHK_SITE",
+      "summary": "交付 5 文件（现状、集成缺口、REVIEW_NOTES、工单文档、SHA256SUMS），先放 E:\\workspace\\zcode-handler\\WO-MORRISHK-SITE-PLANNING-01，后固化到审核分支 review/20261225-morrishk-site-foundation-plan：v0.1=0435cd3、R1=bf0cf95（响应 F-01～F-05）、R2=389d16b（修正 F-05 预算算术与尝试次数表述）。审计记录：v0.1 早期 PASS_WITH_DISCLOSURE 与旧 Owner 接受被后续 CHANGES_REQUIRED（F-01～F-05）取代；R1 CHANGES_REQUIRED（F-01～F-04 CLOSED、F-05 PARTIALLY_CLOSED）；R2 PASS_WITH_DISCLOSURE（F-01～F-05 全 CLOSED）。Owner 以 R2 固定提交为依据接受工单并签发实施授权（转入 FOUNDATION-01）。送审包标签 morrishk-site-foundation-v0.1/v0.2-r1/v0.2-r2-review。",
+      "app_repo": {"branches": [], "commits": []},
+      "review_repo": {
+        "branches": [{"name": "review/20261225-morrishk-site-foundation-plan", "head_sha": "389d16b87c6b7f5440e76ec190ace58f8c2956dc"}],
+        "packets": [
+          "reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_PLAN/（WO-MORRISHK-SITE-FOUNDATION-01.md、MORRISHK_SITE_CURRENT_STATE.md、MORRISHK_DS_BIT_INTEGRATION_GAP.md、REVIEW_NOTES.md、REVIEW_REQUEST.md、SHA256SUMS.txt）",
+          "标签：morrishk-site-foundation-v0.1-review(0435cd3)、v0.2-r1-review(bf0cf95)、v0.2-r2-review(389d16b)"
+        ]
+      },
+      "executor": {"agent": "UNKNOWN", "evidence": "审核仓库提交作者 esan <esan.wu@gmail.com>；交付目录在 zcode-handler 工作空间"},
+      "implementation_evidence": "纯文档；REVIEW_NOTES 自述本轮只读核查+文档编制（未写应用仓库、未 commit/push）。",
+      "test_evidence": "NOT_RERUN。REVIEW_NOTES §5/§7：本轮未运行测试/构建（UNKNOWN），未连接任何外部服务。",
+      "reviewer": {
+        "decision": "PASS_WITH_DISCLOSURE",
+        "round": "R2_TARGETED_REREVIEW（R2=389d16b）；v0.1 早期 PASS_WITH_DISCLOSURE 被 CHANGES_REQUIRED(F-01～F-05) 取代；R1=bf0cf95 CHANGES_REQUIRED（F-01～F-04 CLOSED、F-05 PARTIALLY_CLOSED）",
+        "target_commit": "0435cd3 → bf0cf95 → 389d16b",
+        "source": "app repo @ fd25ab5 docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md §2 复核历史表与 R2 状态块（执行方保存的审计记录；Reviewer 报告原件 NOT_FOUND_IN_SEARCHED_SCOPE）",
+        "quote": "“| v0.1 | `0435cd34…` | 早期 `PASS_WITH_DISCLOSURE` 及旧 Owner 接受被后续 `CHANGES_REQUIRED`（F-01～F-05）取代，仅作历史 |\\n| R1 | `bf0cf950…` | `CHANGES_REQUIRED`：F-01～F-04 `CLOSED`，F-05 `PARTIALLY_CLOSED`（4900ms 算术笔误与尝试次数表述歧义） |\\n| R2 | `389d16b87…` | **`PASS_WITH_DISCLOSURE`**：F-01～F-05 全部 **`CLOSED`** |”"
+      },
+      "owner": {
+        "decision": "OWNER_ACCEPTED",
+        "scope": "Owner 正式接受工单（WO-MORRISHK-SITE-FOUNDATION-01 文档，即本规划工单的交付物）并签发实施授权，均以 R2 固定提交 389d16b 为依据；实施授权转入 WO-MORRISHK-SITE-FOUNDATION-01（详见该工单条目）",
+        "target_commit": "389d16b87c6b7f5440e76ec190ace58f8c2956dc",
+        "source": "app repo @ fd25ab5 docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/OWNER_AUTHORIZATION_AND_REVIEW.md §3（执行方登记的 2026-12-25 Owner 会话决定）",
+        "quote": "Owner 明确确认：“Owner 正式接受工单，并签发实施授权。两项决定均以 R2 固定提交为依据，不再处于待决状态。”- 工单接受：`OWNER_ACCEPTED`，工单 `WO-MORRISHK-SITE-FOUNDATION-01`，固定依据 `389d16b87c6b7f5440e76ec190ace58f8c2956dc`。"
+      },
+      "authorization": {"implementation": "GRANTED", "production": "NOT_AUTHORIZED", "evidence": "实施授权 AUTHORIZED（LOCAL_SYNTHETIC_MOCK_IMPLEMENTATION）随工单接受签发；生产/真实联调/推送不在授权内"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [],
+      "disputes_or_caveats": "1) 任务基线描述称“R2 待复核”，但审计记录显示 R2 已获 Reviewer PASS_WITH_DISCLOSURE 且 Owner 已据以接受——两者矛盾，以文件证据为准并请 Owner 确认；2) 任务基线所述 Owner 声明原文“接受 WO-MORRISHK-SITE-FOUNDATION-01 作为第一阶段开发工单基线”未逐字找到，最接近的文件记录为 OWNER_AUTHORIZATION_AND_REVIEW.md 的 OWNER_ACCEPTED 状态块（执行方登记的会话决定）；3) Reviewer 报告原件（v0.1/R1/R2）均未在检索范围找到，仅审计记录内嵌状态块与复核历史表。",
+      "confidence": "high"
+    },
+    {
+      "canonical_id": "WP-SEC-01A",
+      "aliases": ["fix/wp-sec-01a-admin-auth-csrf"],
+      "title": "旧站后台 admin auth/CSRF 安全加固（统一仓库基线上进行中）",
+      "kind": "fix",
+      "project_hint": "MORRISHK_SITE",
+      "summary": "分支 fix/wp-sec-01a-admin-auth-csrf 指向 963c276（=main，无独立提交）；对应工作树 morrishk-site-wt-wp-sec-01a 存在 6 个 modules/ejadmin/controllers/* 控制器的未提交修改（+58/-8，Ad/Category/Help/Info/News/Product）。无送审包、无 Reviewer/Owner 结论记录。",
+      "app_repo": {"branches": [{"name": "fix/wp-sec-01a-admin-auth-csrf", "head_sha": "963c27631469a53c1c4fd9690401b2c0efc3236a", "is_ancestor_of_main": true}], "commits": []},
+      "review_repo": {"branches": [], "packets": []},
+      "executor": {"agent": "UNKNOWN", "evidence": "工作树内未提交修改，无交付文档"},
+      "implementation_evidence": "E:\\workspace\\独立站\\morrishk-site-wt-wp-sec-01a 工作树 git status：M modules/ejadmin/controllers/{Ad,Category,Help,Info,News,Product}Controller.php，diff --stat 6 files changed, 58 insertions(+), 8 deletions(-)。",
+      "test_evidence": "NOT_FOUND_IN_SEARCHED_SCOPE（未发现测试记录；未复跑）。",
+      "reviewer": {"decision": "NOT_FOUND_IN_SEARCHED_SCOPE", "round": "", "target_commit": "", "source": "审核仓库与 .scratch 无 WP-SEC-01A 送审包或复核记录", "quote": ""},
+      "owner": {"decision": "NOT_FOUND_IN_SEARCHED_SCOPE", "scope": "", "target_commit": "", "source": "", "quote": ""},
+      "authorization": {"implementation": "UNKNOWN", "production": "NOT_AUTHORIZED", "evidence": "未找到授权记录；改动仅在工作树未提交"},
+      "delivery_state": "IN_PROGRESS",
+      "feature_candidates": [{"code": "M-405", "reason": "安全检查（旧后台 auth/CSRF 加固进行中）"}, {"code": "M-301", "reason": "旧后台（ejadmin）会话安全相关"}],
+      "disputes_or_caveats": "分支名与提交号提示该工单以 963c276 为基线但尚未产生提交；工作树勿动。",
+      "confidence": "medium"
+    },
+    {
+      "canonical_id": "WO-MORRISHK-V1-RUNTIME-DEFECTS",
+      "aliases": ["fix/morrishk-v1-runtime-defects", "Round-35/36/37 缺陷修复与最终验收", "test/morrishk-r38-php85-mysql84（同 tip 23f9986）"],
+      "title": "Morrishk v1 验收期运行时缺陷修复（P0 询价/SEO/路由、上传与附件授权、sitemap、Nginx 矩阵）",
+      "kind": "fix",
+      "project_hint": "MORRISHK_SITE",
+      "summary": "验收期（Round 35 缺陷修复 → 36 验收阻断项 → 37 最终验收）在 fix/morrishk-v1-runtime-defects 上提交 4 个修复：95fa092（P0 运行时缺陷）、d740112（sitemap.xml 路由）、af4765f（上传/询价验收阻断项）、23f9986（按询价附件授权）。分支 tip 23f9986 同时被 test/morrishk-r38-php85-mysql84 引用。该分支 NOT in main。Round 37 README 结论：P0-1 附件授权 PASS、下载矩阵 PASS、P0-2 目标环境（PHP7.4.33+MySQL5.6.50）BLOCKED、Nginx 矩阵 PASS；DEMO_READY/FUNCTION_ACCEPTED/PRODUCTION_READY/RELEASE_APPROVED 均未标记。",
+      "app_repo": {
+        "branches": [
+          {"name": "fix/morrishk-v1-runtime-defects", "head_sha": "23f9986902edfe971fcf963137162466c775cdf5", "is_ancestor_of_main": false},
+          {"name": "test/morrishk-r38-php85-mysql84", "head_sha": "23f9986902edfe971fcf963137162466c775cdf5", "is_ancestor_of_main": false}
+        ],
+        "commits": [
+          {"sha": "95fa092295fa6290f20d743343854fd0c3debdc5", "date": "2026-11-24", "subject": "fix(inquiry,seo,router): repair P0 runtime defects found in acceptance"},
+          {"sha": "d74011209f57fb138cc30762f32399255b52e27d", "date": "2026-11-24", "subject": "fix(router): match sitemap.xml despite .html suffix"},
+          {"sha": "af4765f81509ef1d1e58b0104f59ba9963e2c37b", "date": "2026-11-24", "subject": "fix(upload,inquiry,security): close acceptance blockers for uploads and inquiry flow"},
+          {"sha": "23f9986902edfe971fcf963137162466c775cdf5", "date": "2026-11-24", "subject": "fix(attachments,admin,deploy): enforce per-inquiry attachment authorization"}
+        ]
+      },
+      "review_repo": {
+        "branches": [{"name": "docs/morrishk-round43（含 Round 32–44 包）", "head_sha": "93639a5"}],
+        "packets": [
+          "37_morrishk_v1_final_acceptance/（README、01_ATTACHMENT_AUTHORIZATION、02_TARGET_ENVIRONMENT_BLOCKED、03_NGINX_WEB_SERVER、04_REGRESSION_MATRIX、05_SECURITY_MATERIALS、06_COMMITS_AND_DELIVERY、evidence/、scripts/）",
+          "35_morrishk_v1_defect_remediation/、36_morrishk_v1_acceptance_blockers/（同分支目录）"
+        ]
+      },
+      "executor": {"agent": "UNKNOWN", "evidence": "Round 37 README 自述执行方产出并给出提交 SHA；未标注智能体身份"},
+      "implementation_evidence": "app repo 提交 95fa092/d740112/af4765f/23f9986（fix/morrishk-v1-runtime-defects 分支）；Round 37 README 明确“应用代码提交：`23f9986902edfe971fcf963137162466c775cdf5`（父 `af4765f`）”。",
+      "test_evidence": "NOT_RERUN。Round 37 README/evidence 记录：下载授权矩阵 T1–T9 全部按预期（download_auth_matrix.txt）、Nginx 请求矩阵实测（nginx_matrix.txt）、DB 校验、审计日志；回归矩阵 04_REGRESSION_MATRIX.md。",
+      "reviewer": {"decision": "NOT_FOUND_IN_SEARCHED_SCOPE", "round": "Round 37 为执行方最终验收包；独立 Reviewer 结论未见", "target_commit": "23f9986902edfe971fcf963137162466c775cdf5", "source": "review repo docs/morrishk-round43:37_morrishk_v1_final_acceptance/README.md @ 93639a5", "quote": "“**未标记**：DEMO_READY、FUNCTION_ACCEPTED、PRODUCTION_READY、RELEASE_APPROVED 均为 NO。”；“| P0-2 | PHP 7.4.33 + MySQL 5.6.50 目标环境 | **BLOCKED** | 本机无这两个精确版本，Docker 不可用；未用 7.4.3 / 8.0.12 冒充 |”"},
+      "owner": {"decision": "NOT_FOUND_IN_SEARCHED_SCOPE", "scope": "", "target_commit": "23f9986", "source": "Round 37 README“需要 Reviewer / 业务确认的点”三条悬挂事项；未发现 Owner 验收记录", "quote": "“1. **附件可见范围**…需要业务书面确认后改为显式授权模型；2. **目标版本**…保持 BLOCKED；3. **生产 Nginx 版本**…需在目标机重跑…”"},
+      "authorization": {"implementation": "UNKNOWN", "production": "NOT_AUTHORIZED", "evidence": "README 明确未执行生产部署、真实客户数据操作、真实 SMTP"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [
+        {"code": "M-201", "reason": "询价/上传流修复（旧站验收期）"},
+        {"code": "M-004", "reason": "sitemap.xml 路由修复"},
+        {"code": "M-405", "reason": "附件授权（U7）加固"}
+      ],
+      "disputes_or_caveats": "修复分支未并入 main（963c276），修复成果与统一仓库基线的关系待确认；目标环境兼容性 BLOCKED。",
+      "confidence": "high"
+    },
+    {
+      "canonical_id": "WO-MORRISHK-UNIFIED-REPO-INTEGRATION",
+      "aliases": ["integration/nextjs-unified-repo-20261125", "Session-C 统一仓库合仓", "phase2/runtime-api-readiness-20261125"],
+      "title": "Next.js 前台与 Yii2 仓库合仓（subtree 导入 + 目录迁移 + 合并 main），及其后 phase2 运行时就绪文档轮",
+      "kind": "deployment",
+      "project_hint": "MORRISHK_SITE",
+      "summary": "Session-C：e365c04 初始化平台仓库（Phase 1 batch 1 基线）→ 7cbe382a 产品索引/分类/关于页与多行 RFQ → a403d7e 并入 Session A SEO canonical/robots/询价路由 → 46368d3 subtree 导入平台仓库历史 → de8c91e 前端迁至 frontend/ → dceb17f 集成记录与前端 SHA-256 清单 → 963c276 合并 main（当前 main tip）。其后 phase2/runtime-api-readiness-20261125 分支叠加 phase2 文档轮（8a9a705/c877214/71bc739/a538c4e/7291230/e720ad84/17e0e08/e430293/ca9a5615），包含独立复核 findings F-01..F-10 与 findings 1/2/3/5 的响应。",
+      "app_repo": {
+        "branches": [
+          {"name": "main", "head_sha": "963c27631469a53c1c4fd9690401b2c0efc3236a", "is_ancestor_of_main": true},
+          {"name": "integration/nextjs-unified-repo-20261125", "head_sha": "dceb17f4a6087bb3576c95f07a473aad9499b5b5", "is_ancestor_of_main": true},
+          {"name": "phase2/runtime-api-readiness-20261125", "head_sha": "ca9a5615fe24c5882eae6e8286b0073e8afe4524", "is_ancestor_of_main": false}
+        ],
+        "commits": [
+          {"sha": "e365c04e6fb189ba164f24a04fd7cad25f65199f", "date": "2026-11-25", "subject": "chore(session-c): initialize platform repo with Phase 1 batch 1 baseline"},
+          {"sha": "7cbe382ac647b03779e1e80ff0abb63b9f001f6c", "date": "2026-11-25", "subject": "feat(session-c): add product index, category and about pages, multi-line RFQ"},
+          {"sha": "a403d7e540b846392b2a9274ab829218d67a33e2", "date": "2026-11-25", "subject": "merge: integrate Session A SEO canonical, robots and inquiry routing changes"},
+          {"sha": "46368d3e4b52f6541d07035d3f280f1b39343b96", "date": "2026-11-25", "subject": "chore(frontend): import platform repository history via subtree"},
+          {"sha": "de8c91eea497db4692dd188f5aefce3a5dd11416", "date": "2026-11-25", "subject": "refactor(frontend): move Next.js app to frontend/ after subtree import"},
+          {"sha": "dceb17f4a6087bb3576c95f07a473aad9499b5b5", "date": "2026-11-25", "subject": "docs(frontend): add integration record and frontend SHA-256 manifest"},
+          {"sha": "963c27631469a53c1c4fd9690401b2c0efc3236a", "date": "2026-11-25", "subject": "merge: integrate Next.js frontend into Yii2 repository"},
+          {"sha": "ca9a5615fe24c5882eae6e8286b0073e8afe4524", "date": "2026-11-25", "subject": "docs(phase2): address reviewer findings 1/2/3/5 within authorized scope"}
+        ]
+      },
+      "review_repo": {"branches": [], "packets": []},
+      "executor": {"agent": "UNKNOWN", "evidence": "提交作者未逐一核查；包内无智能体身份记录"},
+      "implementation_evidence": "main 树：frontend/（Next.js）、web/、modules/ejadmin/ 等；docs 前端集成记录 @ dceb17f。",
+      "test_evidence": "NOT_FOUND_IN_SEARCHED_SCOPE（合仓本身无测试记录文件；未复跑）。",
+      "reviewer": {"decision": "NOT_FOUND_IN_SEARCHED_SCOPE", "round": "phase2 分支含“address independent review findings F-01..F-10”“address reviewer findings 1/2/3/5”提交，说明存在独立复核，其报告原件未在检索范围找到", "target_commit": "ca9a5615", "source": "app repo 提交信息 e430293/ca9a5615", "quote": "“docs(phase2): address independent review findings F-01..F-10”“docs(phase2): address reviewer findings 1/2/3/5 within authorized scope”"},
+      "owner": {"decision": "NOT_FOUND_IN_SEARCHED_SCOPE", "scope": "", "target_commit": "963c276", "source": "", "quote": ""},
+      "authorization": {"implementation": "UNKNOWN", "production": "NOT_AUTHORIZED", "evidence": "合仓为本地仓库操作；未发现生产部署记录"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [
+        {"code": "M-001", "reason": "统一仓库前台页面基座"},
+        {"code": "M-002", "reason": "导航/分类/关于页（session-c）"},
+        {"code": "M-204", "reason": "五语种 messages 随合仓入库"}
+      ],
+      "disputes_or_caveats": "phase2 分支（ca9a5615）为当前应用主工作树所在分支、是后续所有 2026-12 工单的实施基线，但 NOT in main。",
+      "confidence": "medium"
+    }
+  ],
+  "non_work_order_items": [
+    {"id_or_name": "feat/morrishk-website-implementation（应用仓库 d80491b；审核仓库同名分支 e3a72d6）", "what": "早期独立站实现+SEO 开发分支：25afffb robots meta/noindex、0891ce6 询价成功内部路由与单一 H1、d80491b canonical/OG/Product JSON-LD；已通过 a403d7e 并入 main。审核仓库同名分支内容为 Round 42 文档提交。", "status": "已合并 main（d80491b 为 main 祖先）；无独立编号工单，独立 Reviewer/Owner 结论记录 NOT_FOUND_IN_SEARCHED_SCOPE", "source": "app repo git log feat/morrishk-website-implementation；merge a403d7e"},
+    {"id_or_name": "Round 32–44（morrishk v1 系列轮次包，review repo docs/morrishk-round43 @ 93639a5）", "what": "32 网站实现 / 33 v1 演示 / 34 v1 测试环境 / 35 缺陷修复 / 36 验收阻断项 / 37 最终验收 / 38 PHP8.5+MySQL8.4 兼容 / 39 PHP8.5 原生兼容（39.1/39.2 安全） / 40 admin 导航 SQL+auth key secret / 41 auth 撤销+composer 补丁+部署就绪 / 42 auth 源评审+会话隔离+composer 补丁 / 43 生产 cookie、密钥轮换、MySQL 兼容（44_ 目录）。对应应用分支：test/morrishk-r38-php85-mysql84(23f9986)、fix/morrishk-r39-php85-native(fa35a95，含 71856f2/9bb63b7/2478920/b7e8933)、fix/morrishk-r43-prod-security(27e44bb secure cookie flags+key rotation)。", "status": "版本评审/缺陷修复轮次包（非 WO 编号工单）；R39/R43 应用分支均 NOT in main；Round 37 最终验收 P0-2 目标环境 BLOCKED、四类就绪标记均 NO；各轮独立 Reviewer/Owner 结论 NOT_FOUND_IN_SEARCHED_SCOPE", "source": "review repo docs/morrishk-round43 目录 32–44 与提交链（73305ea/76c7a8c/bb19dc4/1965239/24aaeaf/2dd2cf1/4fcf385/e3a72d6/93639a5）；app repo 分支 fix/morrishk-r39-php85-native、fix/morrishk-r43-prod-security"},
+    {"id_or_name": "v1.2-review…v1.5.10-review 与 php84-v1.2.1…v1.2.5-review 标签（2026-11-15/16）", "what": "旧站版本评审轮次标签（v1.2/v1.3/v1.3.1/v1.4/v1.5/v1.5.1–v1.5.10；php84 兼容 v1.2.1–v1.2.5），对应 08_php84_compatibility 等目录。", "status": "版本评审轮次（非编号工单）；评审结论细节未逐一核对", "source": "review repo for-each-ref refs/tags；08_php84_compatibility 目录"},
+    {"id_or_name": "Morrishk V1.1 客户文件修订轮 R1–R4.2（review repo 目录 18–24、docs/morrishk-v1.1-*-review 分支）", "what": "客户商务文档（《全项目开发总规划 V1.1》《功能范围确认书 V1.1》《SEO 首期实施与月度运营方案 V1.0》）的客户意见响应修订与评审导出轮：R1(18/19)、R2(20)、R3(21)、R4(22)、R4.1(23)、R4.2(24)，各轮含 review/ 目录 REVIEW_EXPORT_CHECK 与 REVIEW 文档。", "status": "客户文档修订/评审轮次（非编码工单）；文档自述“不构成客户已批准范围”；客户/Owner 最终签收状态 NOT_FOUND_IN_SEARCHED_SCOPE", "source": "review repo 目录 18_morrishk_v1_1_client_revision…24_morrishk_v1_1_r4_2_revision 及 docs/morrishk-v1.1-review-export 等；E:\\workspace\\.scratch\\morrishk-commercial-signoff 镜像"},
+    {"id_or_name": "客户商务包（docs/morrishk-customer-commercial-pack、…-r1、docs/morrishk-customer-pack-chinese-filenames、review-artifact/morrishk-customer-commercial-evidence(-r1)、docs/morrishk-commercial-signoff-pack）", "what": "面向客户的商务包与签署包分支（含 00–28 目录镜像、commercial-kickoff-workbench）。", "status": "资料包交付轮次；签署/接受状态 NOT_FOUND_IN_SEARCHED_SCOPE", "source": "review repo for-each-ref docs/morrishk-commercial-signoff-pack 等；主工作树 commercial-kickoff-workbench/（未跟踪）"},
+    {"id_or_name": "17_morrishk_seo_solution_design 与 10_scope_confirmation（审核仓库主工作树）", "what": "SEO 方案设计目录（Morrishk_SEO_Elements_and_Page_Spec_V1.0.xlsx 在主工作树被删除 D、新 xlsx 未跟踪）与《Morrishk 全项目开发总规划.docx/md》《Morrishk 功能范围确认书 V1.0.docx》未跟踪文件。", "status": "未提交工作区内容（勿动）；状态未定", "source": "review repo 主工作树 git status"},
+    {"id_or_name": "应用仓库主工作树 4 个未跟踪 docs（产品管理流程图.md/html、api 交互规范清单.md/html）", "what": "Owner 侧跨系统设计基线文档（URL 编码文件名）：Ds Bit↔Morrishk 产品管理流程（Mode R、U2、分类首版整体下线等 Owner 已选边界）与 API 交互规范清单。", "status": "未提交、未跟踪（勿动）；自述“设计基线，不是已冻结的完整 API 契约，也不是实施授权”", "source": "app repo 主工作树 git status；文件头（已读）"},
+    {"id_or_name": "WO-MORRISHK-SITE-FOUNDATION-02", "what": "按编号序列应存在于 FOUNDATION-01 与 03 之间的工单。", "status": "NOT_FOUND_IN_SEARCHED_SCOPE：review_id_paths.json、两仓库分支/目录/全文检索（FOUNDATION-02 关键字）均无命中", "source": "review repo 全分支 grep FOUNDATION-02（0 命中）；inventory/review_id_paths.json"}
+  ],
+  "feature_notes": {
+    "M-001": {"implementation_evidence": "frontend/src/app/[locale]/page.tsx（首页，Mock Recommended parts/LM358DR）@ fd25ab5 与 main", "test_evidence": "NOT_RERUN：FOUNDATION-01 AC-01 记录 E2E mock 4/4 含首页断言；本地合成。未复跑", "implementation_assessment": "IMPLEMENTED_TESTED", "work_orders": ["WO-MORRISHK-SITE-FOUNDATION-01", "WO-MORRISHK-UNIFIED-REPO-INTEGRATION"], "baseline_claim_consistency": "一致（“待现场核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE", "notes": ""},
+    "M-002": {"implementation_evidence": "frontend/src/components/ 与 app/[locale] 布局、categories/[slug]/page.tsx、about/page.tsx @ fd25ab5/main（session-c 7cbe382a 引入分类/关于页）", "test_evidence": "NOT_FOUND_IN_SEARCHED_SCOPE：未定位导航/页脚专项测试记录", "implementation_assessment": "IMPLEMENTED_UNVERIFIED", "work_orders": ["WO-MORRISHK-UNIFIED-REPO-INTEGRATION"], "baseline_claim_consistency": "一致（“待现场核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE", "notes": ""},
+    "M-003": {"implementation_evidence": "响应式布局实现于 frontend/src/app 全局样式；无独立文件级证据", "test_evidence": "NOT_RERUN：FOUNDATION-01 AC-20 记录 CDP 设备仿真 360/768/1280 共 12 张截图（evidence/screenshots，随审核包提交），scrollWidth===innerWidth 无横向溢出", "implementation_assessment": "IMPLEMENTED_TESTED", "work_orders": ["WO-MORRISHK-SITE-FOUNDATION-01"], "baseline_claim_consistency": "一致（“待现场核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE", "notes": "截图为本地合成数据页面。"},
+    "M-004": {"implementation_evidence": "d80491b canonical/OG/Product JSON-LD、25afffb robots meta/noindex（in main via a403d7e）；frontend/src/app/robots.ts、sitemap.ts、sitemap.test.ts @ main；d740112 sitemap.xml .html 后缀路由修复（仅在 fix/morrishk-v1-runtime-defects，NOT in main）", "test_evidence": "NOT_RERUN：sitemap.test.ts 在库；FOUNDATION-01 AC-06 记录 sitemap/JSON-LD 公开过滤断言", "implementation_assessment": "IMPLEMENTED_TESTED", "work_orders": ["feat/morrishk-website-implementation（早期轮）", "WO-MORRISHK-SITE-FOUNDATION-01", "WO-MORRISHK-V1-RUNTIME-DEFECTS"], "baseline_claim_consistency": "一致（“待核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE；17_morrishk_seo_solution_design 为 SEO 方案设计轮", "notes": "d740112 修复未并入 main。"},
+    "M-005": {"implementation_evidence": "frontend/src/app/[locale]/not-found.tsx @ fd25ab5/main；旧站 404.html @ 0146cee/main；Next loading 边界修复保证未批准详情返回真实 404（ACCEPTANCE_REPORT §3.3）", "test_evidence": "NOT_RERUN：FOUNDATION-01 E2E 记录 5 个未批准 MPN 全部 HTTP 404", "implementation_assessment": "IMPLEMENTED_TESTED", "work_orders": ["WO-MORRISHK-SITE-FOUNDATION-01"], "baseline_claim_consistency": "一致（“待核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE", "notes": ""},
+    "M-006": {"implementation_evidence": "service/products/FileProductCache.php（TTL、single-flight、持有式 flock）@ fd25ab5；Owner 决策 OD-WPA-02 Mode R（实时拉取+短期缓存）OWNER_SIGNED @ 1630379/2c59ddb", "test_evidence": "NOT_RERUN：FOUNDATION-01 AC-16 记录缓存安全测试（异常/未批准不缓存、TTL 到期物理删除、无 stale-if-error、cache_status hit/miss/bypass）", "implementation_assessment": "IMPLEMENTED_TESTED", "work_orders": ["WO-MORRISHK-SITE-FOUNDATION-01", "WO-MORRISHK-SITE-FOUNDATION-04"], "baseline_claim_consistency": "一致（“有短缓存架构决策”）：Mode R 决策与短缓存实现均有记录", "notes": "F-02 修正后锁语义为执行生命周期持有式 flock；单机限定披露。"},
+    "M-101": {"implementation_evidence": "frontend/src/app/[locale]/products/(catalog)/page.tsx @ fd25ab5；controllers/api/v1/ProductQueryController.php actionIndex @ 3283f66；ModelController/SearchController @ fd25ab5", "test_evidence": "NOT_RERUN：Codeception mockapi OK（FOUNDATION-01 57/1323；local01 R1 69/1850）+ E2E real 50 passed 记录", "implementation_assessment": "IMPLEMENTED_TESTED", "work_orders": ["WO-MORRISHK-SITE-FOUNDATION-01", "WO-WEB-PRODUCT-QUERY-LOCAL-01"], "baseline_claim_consistency": "一致（“有既定开发方向，现场待核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE", "notes": ""},
+    "M-102": {"implementation_evidence": "frontend/src/app/[locale]/products/[mpn]/page.tsx @ fd25ab5；ProductQueryController actionDetail(key) @ 3283f66；ModelController 详情 @ fd25ab5", "test_evidence": "NOT_RERUN：AC-05/07/08/09 详情断言（rev-synth-1.0、JSON-LD、404、可选字段）记录在案", "implementation_assessment": "IMPLEMENTED_TESTED", "work_orders": ["WO-MORRISHK-SITE-FOUNDATION-01", "WO-WEB-PRODUCT-QUERY-LOCAL-01"], "baseline_claim_consistency": "一致（“有既定开发方向，现场待核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE", "notes": ""},
+    "M-103": {"implementation_evidence": "frontend/src/app/[locale]/search/page.tsx @ fd25ab5；ProductQueryService/ProductQueryProvider @ 3283f66", "test_evidence": "NOT_RERUN：AC-10 空结果 200 空态、AC-11 Provider 异常 503 记录在案", "implementation_assessment": "IMPLEMENTED_TESTED", "work_orders": ["WO-MORRISHK-SITE-FOUNDATION-01", "WO-WEB-PRODUCT-QUERY-LOCAL-01"], "baseline_claim_consistency": "一致（“待现场核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE", "notes": ""},
+    "M-104": {"implementation_evidence": "OD-WPA-04 方案 B“首版整体下线分类维度”OWNER_SIGNED @ 2c59ddb；旧 mock 分类页 categories/[slug]/page.tsx（session-c 演示）@ main；admin 只读筛选 BigCat/SmallCat @ 88ca9ef（STAGE2B UI 截图）", "test_evidence": "NOT_RERUN：Stage 2-B 集成测试 64 passed 含筛选（STAGE2B_TEST_stage2b_readonly_integration.log 记录）", "implementation_assessment": "PARTIAL", "work_orders": ["WO-MORRISHK-SITE-FOUNDATION-04", "WO-MORRISHK-ADMIN-02"], "baseline_claim_consistency": "一致（“分类 API 首版曾整体下线”）：与 OD-WPA-04 签署记录一致", "notes": "真实分类 API 未实现属决策下线而非缺陷；EC-DSB-13 外部确认未发送。"},
+    "M-105": {"implementation_evidence": "OD-WPA-04 Owner 指令“上游默认排序…对外 limit 最大 50、不透明 cursor 安全透传”OWNER_SIGNED @ 2c59ddb；排序实现代码未在检索范围单独定位", "test_evidence": "NOT_FOUND_IN_SEARCHED_SCOPE", "implementation_assessment": "PARTIAL", "work_orders": ["WO-MORRISHK-SITE-FOUNDATION-04"], "baseline_claim_consistency": "无法核实（“待核验”）：决策记录在案，实现证据未定位", "notes": ""},
+    "M-106": {"implementation_evidence": "Mock 图片链路与占位（AC-09：“No image available”）；MockProductQueryFixtures/ModelSummary @ 3283f66、fd25ab5", "test_evidence": "NOT_RERUN：AC-09 记录 SYN-005 document_version=null 占位断言", "implementation_assessment": "IMPLEMENTED_UNVERIFIED", "work_orders": ["WO-MORRISHK-SITE-FOUNDATION-01", "WO-WEB-PRODUCT-QUERY-LOCAL-01"], "baseline_claim_consistency": "一致（“待核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE", "notes": ""},
+    "M-107": {"implementation_evidence": "docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/SYNTHETIC_PUBLICATION_POLICY.md @ fd25ab5；MockProductQueryFixtures documents/datasheet 合成条目 @ 3283f66；公开出口不含 document_id（AC-06/AC-13）", "test_evidence": "NOT_RERUN：AC-06 记录 DOM/raw 不含 document_id 断言", "implementation_assessment": "PARTIAL", "work_orders": ["WO-MORRISHK-SITE-FOUNDATION-01"], "baseline_claim_consistency": "一致（“待核验”）：仅合成资料展示；真实获准资料发布规则未定（OD-WPA-09 待签）", "notes": ""},
+    "M-108": {"implementation_evidence": "service/products/IdentityAdmissibilityPolicy.php、DsBitIdentitySnapshot.php（严格校验、拒绝 lifecycle_status）@ fd25ab5；发布过滤（SYN-002/003/004/011/012 不可见）", "test_evidence": "NOT_RERUN：AC-06/AC-07/AC-08 记录在案", "implementation_assessment": "IMPLEMENTED_TESTED", "work_orders": ["WO-MORRISHK-SITE-FOUNDATION-01"], "baseline_claim_consistency": "一致（“受 Ds Bit 发布状态约束”）：合成层已实现 CONFIRMED/uid/pbk1 双确认过滤；真实上游约束未联验", "notes": ""},
+    "M-201": {"implementation_evidence": "frontend/src/app/[locale]/rfq/page.tsx（多行 RFQ，7cbe382a）@ main；controllers/api/v1/InquiryController.php + MockInquiryService/CacheInquiryStore（201/200/409 幂等合同）@ fd25ab5", "test_evidence": "NOT_RERUN：AC-19 记录 201/200/409 合同、5 进程并发测试；本地合成，不发邮件、不落真实商机", "implementation_assessment": "IMPLEMENTED_TESTED", "work_orders": ["WO-MORRISHK-SITE-FOUNDATION-01", "WO-MORRISHK-UNIFIED-REPO-INTEGRATION", "WO-MORRISHK-V1-RUNTIME-DEFECTS"], "baseline_claim_consistency": "一致（“待确认”）：实现存在于本地合成闭环；是否纳入合同范围未见 Owner 确认记录", "notes": ""},
+    "M-202": {"implementation_evidence": "未发现客户注册/登录实现（frontend 无客户 auth；仅 admin/ SPA 管理员登录）", "test_evidence": "NOT_FOUND_IN_SEARCHED_SCOPE", "implementation_assessment": "NOT_IMPLEMENTED", "work_orders": [], "baseline_claim_consistency": "一致（“待确认”）", "notes": "旧站 SnSiiManage 账户体系存在（main modules/ejadmin；AuthKeyVersion 相关提交 b7e8933 在 r39 分支，NOT in main）。"},
+    "M-203": {"implementation_evidence": "NOT_FOUND_IN_SEARCHED_SCOPE：未发现收藏/询价历史功能代码", "test_evidence": "NOT_FOUND_IN_SEARCHED_SCOPE", "implementation_assessment": "NOT_IMPLEMENTED", "work_orders": [], "baseline_claim_consistency": "一致（“待确认”）", "notes": ""},
+    "M-204": {"implementation_evidence": "frontend/src/messages/{de,en,es,id,ja}.json 五语种 @ main；frontend/src/i18n/locales", "test_evidence": "NOT_RERUN：AC-19 记录 locales.test.ts 19 tests 通过、德语详情页 E2E 200", "implementation_assessment": "IMPLEMENTED_TESTED", "work_orders": ["WO-MORRISHK-UNIFIED-REPO-INTEGRATION", "WO-MORRISHK-SITE-FOUNDATION-01"], "baseline_claim_consistency": "一致（“范围待确认”）：五语种已实现；最终语言范围待 Owner 确认（总规划 R4.1 仅更新 P5 语言状态为已确定）", "notes": ""},
+    "M-205": {"implementation_evidence": "旧站内容管理存在（main modules/ejadmin News/Info/Help/Ad controllers）；新 admin/ SPA 仅 Dashboard+Product 页（058d4c3），无首页/公司介绍/新闻内容维护", "test_evidence": "NOT_FOUND_IN_SEARCHED_SCOPE（新平台范围）", "implementation_assessment": "PARTIAL", "work_orders": ["WO-MORRISHK-ADMIN-02"], "baseline_claim_consistency": "一致（“待确认”）", "notes": ""},
+    "M-301": {"implementation_evidence": "Stage 1 @ 5631c95：config/admin-api.php、web/admin-api/index.php、tests/admin-api/stage1_integration.php、admin/src/pages/LoginPage.tsx；CSRF/Session/白名单；readiness R16 最小权限核验（12d82c7 DB_PERMISSION_REPORT）", "test_evidence": "NOT_RERUN：STAGE1_BACKEND_INTEGRATION_TEST.log 48 passed、STAGE1_FRONTEND_TEST.log 5 passed（随包 @ 887e4cb）；Stage 2-B 回归 48 passed", "implementation_assessment": "IMPLEMENTED_TESTED", "work_orders": ["WO-MORRISHK-ADMIN-01"], "baseline_claim_consistency": "一致（“Stage 1 已有交付，整体待现场验收”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE", "notes": "Stage 1 F-01～F-04 修正仍未入固定提交（foundation-wt 未跟踪 stage1_hardening.php）。"},
+    "M-302": {"implementation_evidence": "Stage 2-B @ 88ca9ef：components/admin/ProductReadService.php、ProductRevision.php、controllers/admin/ProductController.php（只读）、tools/admin-api/setup-stage2b-fixture.php、stage2b_api_latency.php、stage2b_query_performance.php、admin/src/pages/Product{List,Detail}Page.tsx", "test_evidence": "NOT_RERUN：STAGE2B_TEST_stage2b_readonly_integration.log 64 passed/0 failed、Stage 1 回归 48 passed、前端 3 files/11 tests、EXPLAIN/HTTP 延迟日志、3 张 UI 截图（STAGE2B 包 @ 07f0b1f）", "implementation_assessment": "IMPLEMENTED_TESTED", "work_orders": ["WO-MORRISHK-ADMIN-02"], "baseline_claim_consistency": "一致（“Stage 2-B 已由 Owner 接受”）：接受状态有执行方登记（READINESS_AND_TEST_REPORT 引 88ca9ef OWNER_ACCEPTED_WITH_DISCLOSURE；STAGE2B REVIEW_REQUEST“Owner 已确认生效的 Stage 2-A / Stage 2-B Owner Decision”），未找到 Owner 决定独立文件", "notes": ""},
+    "M-303": {"implementation_evidence": "ab7acbc ProductWriteService::create（createDefaults InStock=0/IsPut=0、PartUrl 服务端 Str::getLinks 规则、Md5=md5(PartNumber)、BigCat 由分类 Pid 派生）+ ProductCreatePage.tsx；UI 入口在 058d4c3 启用（DashboardPage/ProductDetailPage 修改）", "test_evidence": "stage2c_product_write_integration.php 存在于 e37fd99/ab7acbc/058d4c3；成文测试结果记录 NOT_FOUND_IN_SEARCHED_SCOPE；NOT_RERUN", "implementation_assessment": "IMPLEMENTED_UNVERIFIED", "work_orders": ["WO-MORRISHK-ADMIN-02"], "baseline_claim_consistency": "部分一致：清单称“Stage 2-C R5 已接受；当前 UI 入口待启用验收”——R5(ab7acbc) 接受仅有 Owner 功能清单基线描述（无独立决定文件，且 ab7acbc 未送审审核仓库）；UI 在 058d4c3 已代码启用；NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE", "notes": ""},
+    "M-304": {"implementation_evidence": "e37fd99 编辑写 API（ProductWriteService 541 行）+ create/edit SPA；ab7acbc 定稿并接入 R4 审计协调（Revision 冲突 40903；readiness R3 门禁规范 F-10）；ProductEditPage.tsx @ 058d4c3", "test_evidence": "stage2c_product_write_integration.php 存在；成文测试结果记录 NOT_FOUND_IN_SEARCHED_SCOPE；NOT_RERUN", "implementation_assessment": "IMPLEMENTED_UNVERIFIED", "work_orders": ["WO-MORRISHK-ADMIN-02"], "baseline_claim_consistency": "部分一致（同 M-303）：编辑代码已交付、UI 已启用；NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE", "notes": ""},
+    "M-305": {"implementation_evidence": "components/admin/AdminAccess.php @ 058d4c3：默认 permissions=['admin.login','product.read']，仅显式白名单（USER_IDS/ROLES）追加 'product.create'/'product.update'；ProductController requirePermission('product.create'/'product.update')", "test_evidence": "NOT_FOUND_IN_SEARCHED_SCOPE：写权限专项测试结果记录未找到（stage2c 集成测试脚本存在）；NOT_RERUN", "implementation_assessment": "IMPLEMENTED_UNVERIFIED", "work_orders": ["WO-MORRISHK-ADMIN-02", "WO-MORRISHK-ADMIN-01"], "baseline_claim_consistency": "部分一致：后端写权限白名单机制已实现并与清单描述一致；“截图账号显示只读”的当时状态无法核实（清单说明 3 自认截图不能证明接口未实现）；NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE", "notes": "Stage 2-B UI 截图（STAGE2B_UI_01~03.png）为只读界面证据。"},
+    "M-306": {"implementation_evidence": "ab7acbc components/admin/ProductWriteService.php docblock“编辑路径接入 R4 审计协调机制（F-01）：…提交前写入 pending_commit，提交后写入 committed”；AdminAuditLogger.php 仍写 runtime/product_operations.jsonl（legacy，create 路径 recordProductOperation）；readiness PersistenceHelper/AuditGate/AuditRecovery @ 12d82c7/19d9b86", "test_evidence": "NOT_RERUN：readiness R01–R10 审计/恢复测试 PASS（READINESS_AND_TEST_REPORT logs）；stage2c 写入审计结果成文记录未找到", "implementation_assessment": "IMPLEMENTED_UNVERIFIED", "work_orders": ["WO-MORRISHK-ADMIN-02"], "baseline_claim_consistency": "一致（“编辑接入 R4；新增仍为 legacy JSONL”）：与 ab7acbc 代码结构一致", "notes": ""},
+    "M-307": {"implementation_evidence": "未发现上传实现；Stage 1 边界 D-ADM-06：“Image/Pdf 默认只读、禁止任意文件路径写入…NOT_IMPLEMENTED（Stage 2 边界保留）”（STAGE1_DECISION_AND_BOUNDARY.md @ 887e4cb）", "test_evidence": "NOT_FOUND_IN_SEARCHED_SCOPE", "implementation_assessment": "NOT_IMPLEMENTED", "work_orders": ["WO-MORRISHK-ADMIN-01"], "baseline_claim_consistency": "一致（“本阶段只读，未实现上传”）", "notes": ""},
+    "M-308": {"implementation_evidence": "NOT_FOUND_IN_SEARCHED_SCOPE：admin/src 与 components/admin、controllers/admin 中未发现批量导入/导出功能代码", "test_evidence": "NOT_FOUND_IN_SEARCHED_SCOPE", "implementation_assessment": "NOT_IMPLEMENTED", "work_orders": [], "baseline_claim_consistency": "一致（“待确认/未验收”）", "notes": ""},
+    "M-309": {"implementation_evidence": "AdminAccess 白名单 + MORRISHK_ADMIN_ALLOWED_USER_IDS/ALLOWED_ROLES（5631c95 起）；D-ADM-03 默认拒绝；完整角色管理 UI 未发现", "test_evidence": "NOT_RERUN：Stage 1 集成测试 48 passed 含白名单拒绝/允许用例（STAGE1_TEST_EVIDENCE 记录）", "implementation_assessment": "PARTIAL", "work_orders": ["WO-MORRISHK-ADMIN-01", "WO-MORRISHK-ADMIN-02"], "baseline_claim_consistency": "一致（“部分权限机制已实现，完整管理待核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE", "notes": "Role=1/2 生产业务含义 NOT_DECIDED（D-ADM-03）。"},
+    "M-310": {"implementation_evidence": "审计数据侧存在（JSONL 审计 + AuditGate 扫描 @ 12d82c7；legacy product_operations.jsonl）；审计查询界面未发现", "test_evidence": "NOT_FOUND_IN_SEARCHED_SCOPE", "implementation_assessment": "NOT_IMPLEMENTED", "work_orders": ["WO-MORRISHK-ADMIN-02"], "baseline_claim_consistency": "一致（“待确认/未验收”）", "notes": ""},
+    "M-401": {"implementation_evidence": "start_all.ps1（LOCAL_UNTRACKED 快照随 STAGE1 包提交，注明不在源码固定提交内）；docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/LOCAL_START_GUIDE.md @ 3283f66；RUNBOOK.md @ fd25ab5（审核包 SOURCE_REVIEW）", "test_evidence": "NOT_RERUN：STAGE1 REVIEW_REQUEST 记录 start_all.ps1“Windows PowerShell 5.1 下启动全套服务（3306/8080/3000/8081/5174），-Stop 停止…已实测后重新启动”", "implementation_assessment": "IMPLEMENTED_UNVERIFIED", "work_orders": ["WO-MORRISHK-ADMIN-01", "WO-WEB-PRODUCT-QUERY-LOCAL-01", "WO-MORRISHK-SITE-FOUNDATION-01"], "baseline_claim_consistency": "一致（“已有本地环境，待现场核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE", "notes": ""},
+    "M-402": {"implementation_evidence": "phase2 生产基线/风险登记文档 @ 17e0e08（docs(phase2): add production baseline and risk registers）；Round 37 生产 Nginx 配置草案（production_nginx.conf）；无部署执行记录", "test_evidence": "NOT_FOUND_IN_SEARCHED_SCOPE", "implementation_assessment": "NOT_IMPLEMENTED", "work_orders": ["WO-MORRISHK-UNIFIED-REPO-INTEGRATION", "WO-MORRISHK-V1-RUNTIME-DEFECTS"], "baseline_claim_consistency": "一致（“未授权/未验收”）：生产部署在各工单授权边界中均 NOT_AUTHORIZED", "notes": ""},
+    "M-403": {"implementation_evidence": "request_id/correlation_id 日志关联与白名单字段 @ fd25ab5（AC-17）；audit.jsonl 审计 @ 12d82c7；告警机制未发现", "test_evidence": "NOT_RERUN：AC-17 记录日志断言（不含敏感值）", "implementation_assessment": "PARTIAL", "work_orders": ["WO-MORRISHK-SITE-FOUNDATION-01", "WO-MORRISHK-ADMIN-02"], "baseline_claim_consistency": "一致（“待核验”）", "notes": ""},
+    "M-404": {"implementation_evidence": "应用/业务库 DR 记录 NOT_FOUND_IN_SEARCHED_SCOPE；相关材料仅为本地 Keycloak 实例备份恢复自测（FOUNDATION-03 包引用）与 WP-06-02 备份恢复计划（Ds Bit 侧，另线）", "test_evidence": "NOT_FOUND_IN_SEARCHED_SCOPE", "implementation_assessment": "NOT_IMPLEMENTED", "work_orders": [], "baseline_claim_consistency": "一致（“需按 DR 约定单独核验”）：无 DR 演练记录于本检索范围", "notes": ""},
+    "M-405": {"implementation_evidence": "WP-SEC-01A 进行中（morrishk-site-wt-wp-sec-01a 6 个 ejadmin 控制器未提交修改）；r39/r43 安全分支（27e44bb secure cookie flags+auth key rotation、b7e8933 AuthKeyVersion 撤销等）NOT in main；Stage 1 CSRF/白名单；AC-18 凭证边界", "test_evidence": "NOT_RERUN：Round 39.1/39.2 安全审计包与 Round 43 02_SECRET_ROTATION_REVIVAL_TEST 文档记录自测结果（review repo docs/morrishk-round43）；未复跑", "implementation_assessment": "PARTIAL", "work_orders": ["WP-SEC-01A", "WO-MORRISHK-ADMIN-01", "WO-MORRISHK-V1-RUNTIME-DEFECTS"], "baseline_claim_consistency": "一致（“持续工作”）：多项安全工作记录在案且未完结；r39/r43 成果未并入 main", "notes": ""}
+  },
+  "open_questions_for_owner": [
+    "ab7acbc7282c4c1a6411aa341e05b3e80fe1a116 的 OWNER_ACCEPTED_WITH_DISCLOSURE 在检索范围内仅有 Owner 功能清单基线描述，无 Owner 决定文件/回执，且该提交未送审审核仓库（git cat-file 确认存在于应用仓库 feat/20261229-wo-morrishk-admin-02-stage2c-product-write 分支，NOT in main）——请指认决定记录或确认接受范围是否含 058d4c3（UI 启用，在 ab7acbc 之后）。",
+    "Stage 2-B(88ca9ef) 与 Stage 2-A R1 的 Owner 接受、Stage 2-A 各轮 Reviewer 结论（PASS_WITH_DISCLOSURE/F-01～F-10）均只有执行方登记引用，独立原件未找到——请确认原件留存位置。",
+    "任务基线描述称规划工单“R2 待复核”，但应用仓库审计记录显示 R2(389d16b) 已获 Reviewer PASS_WITH_DISCLOSURE（F-01～F-05 全 CLOSED）且 Owner 已据以 OWNER_ACCEPTED——请确认以哪条为准。",
+    "Stage 1 F-01～F-04 安全修正至今未进入任何固定提交（foundation-wt 未跟踪 stage1_hardening.php、未提交 LoginPage.tsx 修改）——请指示何时纳入固定基线。",
+    "R4-01(19d9b86)、e37fd99、ab7acbc、058d4c3 四个提交没有审核仓库送审包，Reviewer 复核状态不明；Stage 2-C 写入轮测试结果亦无成文记录——是否要求补送审/补记录。",
+    "R39(fa35a95)/R43(27e44bb) 等旧站安全/兼容修复分支均 NOT in main——这些轮次成果与统一仓库基线（963c276）的关系（重做/放弃/待合入）请确认。",
+    "WO-MORRISHK-SITE-FOUNDATION-02 在两仓库与索引中零命中（编号跳过）——请确认是有意跳过还是遗漏工单。",
+    "M-303/M-304 的“UI 入口待启用验收”在检索范围内无现场启用验收记录（NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE）——现场验收计划与记录方式请明确。",
+    "WO-WEB-PRODUCT-QUERY-LOCAL-01：Owner 对本地合成闭环交付的验收明确为“另行事项”未作出；R1-P3-01（候选品牌请求竞态）登记为 BACKLOG/NON_BLOCKING——后续处理安排请确认。",
+    "WO-WEB-PRODUCT-QUERY-LOCAL-01 Rev1 的 Reviewer 报告原件（含披露项明细）未找到，现仅执行方包与 Owner 决定登记引用——请确认原件留存。",
+    "应用仓库主工作树 4 个未跟踪设计文档（产品管理流程图、API 交互规范清单）与审核仓库主工作树多处未提交/未跟踪内容（含 10_scope_confirmation、commercial-kickoff-workbench）如何归档/入库请指示。"
+  ]
+}

@@ -1,0 +1,423 @@
+{
+ "inventory/agent_I.json": {
+  "distinct_sha": 41,
+  "found": 41,
+  "missing": [],
+  "found_in_review_only_remote_objects": 30,
+  "branches_checked": 54,
+  "branch_mismatch": [
+   {
+    "wo": "WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01",
+    "repo_section": "app_repo",
+    "branch": "morrishk feat/wo-web-product-query-local-01-rev1",
+    "claimed_head": "0146cee49a",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01",
+    "repo_section": "app_repo",
+    "branch": "morrishk-site 主工作树 phase2/runtime-api-readiness-20261125",
+    "claimed_head": "ca9a5615fe",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01",
+    "repo_section": "app_repo",
+    "branch": "dsbit-admin feat/wo-admin-parser-run-review-01",
+    "claimed_head": "a97fda181a",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01",
+    "repo_section": "app_repo",
+    "branch": "parser feat/wo-stage-b1-single-pdf-e2e-20261227",
+    "claimed_head": "55852f126d",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-DSH-BOOTSTRAP-01",
+    "repo_section": "review_repo",
+    "branch": "review/20261223-wo-dsh-bootstrap-01（仅远端）",
+    "claimed_head": "4e372d9f0e",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-IQ10-IQ22-RQ-COLLECTION",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wo-iq10-iq22-rq-collection（仅远端）",
+    "claimed_head": "2f0d348fa3",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-IQ10-IQ22-SELF-VERIFICATION-T02",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wo-iq10-iq22-self-verification-t02（仅远端）",
+    "claimed_head": "e414aeba7e",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "P1-2-IQ-SIGNOFF-ARCHIVE-20261222",
+    "repo_section": "review_repo",
+    "branch": "review/20261222-p1-2-iq-signoff-archive（及 addendum）",
+    "claimed_head": "77fe37499b",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-Q10CD-K1-PARAM-DECISION-20261223-01",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-p1-2-q3a-q10c-q10d-decision（仅远端）",
+    "claimed_head": "88842022f6",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01",
+    "repo_section": "review_repo",
+    "branch": "review/20261225-keycloak-local-deploy-01（仅远端）",
+    "claimed_head": "abae218860",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-PRODUCT-READ-VERIFICATION-01",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wo-product-read-verification-01（仅远端）",
+    "claimed_head": "516f99dba8",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-PRODUCT-READ-REMEDIATION-01",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wo-product-read-remediation-01（仅远端）",
+    "claimed_head": "55ee25143e",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-PRODUCT-READ-REMEDIATION-01",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-owner-authorization-wp02-product-read（仅远端）",
+    "claimed_head": "dd2366f960",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-PRODUCT-READ-REMEDIATION-01",
+    "repo_section": "app_repo",
+    "branch": "feat/product-read-wp02-20261224（本地）",
+    "claimed_head": "1bdefc67e7",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WP02-PRODUCT-READ-IMPLEMENTATION-REVIEW",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wp02-product-read-implementation（仅远端）",
+    "claimed_head": "dc50a74dda",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WP02-PRODUCT-READ-IMPLEMENTATION-REVIEW",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wp02-product-read-rereview-1bdefc6（仅远端）",
+    "claimed_head": "8f5a84b051",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WP02-PRODUCT-READ-IMPLEMENTATION-REVIEW",
+    "repo_section": "app_repo",
+    "branch": "feat/product-read-wp02-20261224",
+    "claimed_head": "1bdefc67e7",
+    "match": false,
+    "resolved": [
+     "icpdf-extractor:27e7227ac6 (refs/heads/feat/product-read-wp02-20261224)"
+    ]
+   },
+   {
+    "wo": "WP03-PRODUCT-READ-LOCAL-E2E-INTEGRATION",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wp03-product-read-local-e2e（仅远端）",
+    "claimed_head": "75fceff7d8",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WP03-PRODUCT-READ-LOCAL-E2E-INTEGRATION",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wp03-product-read-local-e2e-rereview（仅远端）",
+    "claimed_head": "7d97d8f099",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WP03-PRODUCT-READ-LOCAL-E2E-INTEGRATION",
+    "repo_section": "app_repo",
+    "branch": "（WP03 分支，本地）",
+    "claimed_head": "27e7227ac6",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-WP-04-PRODUCT-READ-FUNCTIONAL-INTEGRATION",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wp04-product-read-functional-integration（仅远端）",
+    "claimed_head": "ee99e8158d",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-WP-05-EVIDENCE-READ-CONTRACT-AND-DATA-MAPPING",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wp05-evidence-read-contract-and-data-mapping（仅远端）",
+    "claimed_head": "8a5928d8db",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-WP-05-EVIDENCE-READ-CONTRACT-AND-DATA-MAPPING",
+    "repo_section": "app_repo",
+    "branch": "（只读基线）",
+    "claimed_head": "96ec641547",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-MORRISHK-SITE-FOUNDATION-03",
+    "repo_section": "app_repo",
+    "branch": "feat/20261225-morrishk-site-foundation-01（分析基线）",
+    "claimed_head": "fd25ab5811",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-WPA-EC-PRIORITY3-REPAIR-01",
+    "repo_section": "review_repo",
+    "branch": "review/20261226-dsbit-admin-02-readiness（含该包）",
+    "claimed_head": "e796ada434",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-NEXT-FUNCTION-FLOW-01",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wo-next-function-flow-01（仅远端）",
+    "claimed_head": "ef0aedac6e",
+    "match": false,
+    "resolved": []
+   }
+  ],
+  "branch_unresolved": [
+   {
+    "wo": "WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01",
+    "repo_section": "app_repo",
+    "branch": "morrishk feat/wo-web-product-query-local-01-rev1",
+    "claimed_head": "0146cee49a",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01",
+    "repo_section": "app_repo",
+    "branch": "morrishk-site 主工作树 phase2/runtime-api-readiness-20261125",
+    "claimed_head": "ca9a5615fe",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01",
+    "repo_section": "app_repo",
+    "branch": "dsbit-admin feat/wo-admin-parser-run-review-01",
+    "claimed_head": "a97fda181a",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01",
+    "repo_section": "app_repo",
+    "branch": "parser feat/wo-stage-b1-single-pdf-e2e-20261227",
+    "claimed_head": "55852f126d",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-DSH-BOOTSTRAP-01",
+    "repo_section": "review_repo",
+    "branch": "review/20261223-wo-dsh-bootstrap-01（仅远端）",
+    "claimed_head": "4e372d9f0e",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-IQ10-IQ22-RQ-COLLECTION",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wo-iq10-iq22-rq-collection（仅远端）",
+    "claimed_head": "2f0d348fa3",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-IQ10-IQ22-SELF-VERIFICATION-T02",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wo-iq10-iq22-self-verification-t02（仅远端）",
+    "claimed_head": "e414aeba7e",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "P1-2-IQ-SIGNOFF-ARCHIVE-20261222",
+    "repo_section": "review_repo",
+    "branch": "review/20261222-p1-2-iq-signoff-archive（及 addendum）",
+    "claimed_head": "77fe37499b",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-Q10CD-K1-PARAM-DECISION-20261223-01",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-p1-2-q3a-q10c-q10d-decision（仅远端）",
+    "claimed_head": "88842022f6",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01",
+    "repo_section": "review_repo",
+    "branch": "review/20261225-keycloak-local-deploy-01（仅远端）",
+    "claimed_head": "abae218860",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-PRODUCT-READ-VERIFICATION-01",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wo-product-read-verification-01（仅远端）",
+    "claimed_head": "516f99dba8",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-PRODUCT-READ-REMEDIATION-01",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wo-product-read-remediation-01（仅远端）",
+    "claimed_head": "55ee25143e",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-PRODUCT-READ-REMEDIATION-01",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-owner-authorization-wp02-product-read（仅远端）",
+    "claimed_head": "dd2366f960",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-PRODUCT-READ-REMEDIATION-01",
+    "repo_section": "app_repo",
+    "branch": "feat/product-read-wp02-20261224（本地）",
+    "claimed_head": "1bdefc67e7",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WP02-PRODUCT-READ-IMPLEMENTATION-REVIEW",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wp02-product-read-implementation（仅远端）",
+    "claimed_head": "dc50a74dda",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WP02-PRODUCT-READ-IMPLEMENTATION-REVIEW",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wp02-product-read-rereview-1bdefc6（仅远端）",
+    "claimed_head": "8f5a84b051",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WP03-PRODUCT-READ-LOCAL-E2E-INTEGRATION",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wp03-product-read-local-e2e（仅远端）",
+    "claimed_head": "75fceff7d8",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WP03-PRODUCT-READ-LOCAL-E2E-INTEGRATION",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wp03-product-read-local-e2e-rereview（仅远端）",
+    "claimed_head": "7d97d8f099",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WP03-PRODUCT-READ-LOCAL-E2E-INTEGRATION",
+    "repo_section": "app_repo",
+    "branch": "（WP03 分支，本地）",
+    "claimed_head": "27e7227ac6",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-WP-04-PRODUCT-READ-FUNCTIONAL-INTEGRATION",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wp04-product-read-functional-integration（仅远端）",
+    "claimed_head": "ee99e8158d",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-WP-05-EVIDENCE-READ-CONTRACT-AND-DATA-MAPPING",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wp05-evidence-read-contract-and-data-mapping（仅远端）",
+    "claimed_head": "8a5928d8db",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-WP-05-EVIDENCE-READ-CONTRACT-AND-DATA-MAPPING",
+    "repo_section": "app_repo",
+    "branch": "（只读基线）",
+    "claimed_head": "96ec641547",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-MORRISHK-SITE-FOUNDATION-03",
+    "repo_section": "app_repo",
+    "branch": "feat/20261225-morrishk-site-foundation-01（分析基线）",
+    "claimed_head": "fd25ab5811",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-WPA-EC-PRIORITY3-REPAIR-01",
+    "repo_section": "review_repo",
+    "branch": "review/20261226-dsbit-admin-02-readiness（含该包）",
+    "claimed_head": "e796ada434",
+    "match": false,
+    "resolved": []
+   },
+   {
+    "wo": "WO-NEXT-FUNCTION-FLOW-01",
+    "repo_section": "review_repo",
+    "branch": "review/20261224-wo-next-function-flow-01（仅远端）",
+    "claimed_head": "ef0aedac6e",
+    "match": false,
+    "resolved": []
+   }
+  ]
+ }
+}

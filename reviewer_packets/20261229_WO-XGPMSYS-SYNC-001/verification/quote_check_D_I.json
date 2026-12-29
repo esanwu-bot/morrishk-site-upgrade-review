@@ -1,0 +1,536 @@
+{
+ "agent_D.json": {
+  "checked": 22,
+  "found": 11,
+  "found_detail": {
+   "WO-DSB-ADMIN-01|reviewer": "review@1986e4d82d:reviewer_packets/20261226_DSBIT_ADMIN_01_OWNER_ACCEPTANCE.md",
+   "WO-DSB-ADMIN-02|reviewer": "review@e796ada434:reviewer_packets/20261226_DSBIT_ADMIN_02_OWNER_ACCEPTANCE.md",
+   "WO-DSB-ADMIN-02|owner": "review@e796ada434:reviewer_packets/20261226_DSBIT_ADMIN_02_OWNER_ACCEPTANCE.md",
+   "WO-DSB-ADMIN-03|reviewer": "review@e796ada434:reviewer_packets/20261226_DSBIT_ADMIN_03_CLOSURE/OWNER_ACCEPTANCE_RECORD.md",
+   "WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01|reviewer": "worktree:reviewer_packets/20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1_OWNER_ACCEPTANCE_DECISION.md",
+   "WO-PRODUCT-READ-REMEDIATION-01|reviewer": "review@8f5a84b051:reviewer_packets/20261224_WP02_PRODUCT_READ_IMPLEMENTATION_REREVIEW/WP02_REVIEW_INDEX_20261224.md",
+   "WO-PRODUCT-READ-VERIFICATION-01|reviewer": "review@516f99dba8:reviewer_packets/20261224_WO-PRODUCT-READ-VERIFICATION-01/PRODUCT_READ_IMPLEMENTATION_VERIFICATION.md",
+   "WO-Q8-AUTH-FRAMEWORK|reviewer": "review@18afee9ecf:reviewer_packets/20261212_Q8_AUTH_FRAMEWORK_818bcad_FOLLOWUP/OWNER_DECISION_Q8_PUSH_20261212.md",
+   "P1-2-PRODUCT-READ-CONTRACT-V4-FREEZE|reviewer": "review@7d237049b9:reviewer_packets/20261212_P1-2_AUTH_AND_CONTRACT_v4/OWNER_DECISION_PRODUCT_READ_CONTRACT_v4_FREEZE_20261212.md",
+   "P1-2-PRODUCT-READ-CONTRACT-V4-FREEZE|owner": "review@7d237049b9:reviewer_packets/20261212_P1-2_AUTH_AND_CONTRACT_v4/OWNER_DECISION_PRODUCT_READ_CONTRACT_v4_FREEZE_20261212.md",
+   "WO_OD_Q3A_04|owner": "review@87dc34f8f0:reviewer_packets/20261223_OD_Q3A_04_IMPLEMENTATION_EVIDENCE_REVIEW/OWNER_IMPLEMENTATION_AUTHORIZATION_OD_Q3A_04_20261223.md"
+  },
+  "not_found": [
+   {
+    "wo": "WO-DSB-ADMIN-01",
+    "role": "owner",
+    "decision": "OWNER_ACCEPTED",
+    "status": "NOT_FOUND",
+    "tried": [
+     "review@1986e4d82d:reviewer_packets/20261226_DSBIT_ADMIN_01_OWNER_ACCEPTANCE.md"
+    ],
+    "n_cands": 1,
+    "shas": [
+     "cc9fd935dc",
+     "1986e4d82d"
+    ],
+    "rels": [
+     "reviewer_packets/20261226_DSBIT_ADMIN_01_OWNER_ACCEPTANCE.md"
+    ]
+   },
+   {
+    "wo": "WO-DSB-ADMIN-03",
+    "role": "owner",
+    "decision": "OWNER_ACCEPTED",
+    "status": "NOT_FOUND",
+    "tried": [
+     "review@e796ada434:reviewer_packets/20261226_DSBIT_ADMIN_03_CLOSURE/OWNER_ACCEPTANCE_RECORD.md",
+     "review@e796ada434:reviewer_packets/20261226_WPA_LOCAL_PROVIDER_CLOSURE/OWNER_ACCEPTANCE_RECORD.md"
+    ],
+    "n_cands": 2,
+    "shas": [
+     "2b4ae719bf",
+     "6372f48171",
+     "e796ada434"
+    ],
+    "rels": [
+     "reviewer_packets/20261226_DSBIT_ADMIN_03_CLOSURE/OWNER_ACCEPTANCE_RECORD.md"
+    ]
+   },
+   {
+    "wo": "WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01",
+    "role": "owner",
+    "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+    "status": "NOT_FOUND",
+    "tried": [
+     "worktree:reviewer_packets/20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1_OWNER_ACCEPTANCE_DECISION.md"
+    ],
+    "n_cands": 1,
+    "shas": [
+     "89259ba938"
+    ],
+    "rels": [
+     "reviewer_packets/20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1_OWNER_ACCEPTANCE_DECISION.md"
+    ]
+   },
+   {
+    "wo": "WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01",
+    "role": "owner",
+    "decision": "BASELINE_ACCEPTED_ONLY",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [
+     "5b67ffbcfa"
+    ],
+    "rels": [
+     "reviewer_packets/20261228_WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01-LAYER1-DB-INFRASTRUCTURE/LAYER1_IMPLEMENTATION_REPORT.md"
+    ]
+   },
+   {
+    "wo": "WP-06-01",
+    "role": "reviewer",
+    "decision": "PASS_WITH_DISCLOSURE",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [
+     "d5347d331a",
+     "a250c59662"
+    ],
+    "rels": [
+     "OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_20261224.md",
+     "docs/wp-06-01-implementation-20261224/TEST_AND_INTEGRITY_REPORT.md"
+    ]
+   },
+   {
+    "wo": "WP-06-01",
+    "role": "owner",
+    "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+    "status": "NOT_FOUND",
+    "tried": [
+     "review@e6d33a5e03:reviewer_packets/20261224_WP-06-01_OWNER_APPROVAL/WP06_01_OWNER_APPROVAL_DELIVERY_NOTE.md"
+    ],
+    "n_cands": 1,
+    "shas": [
+     "d5347d331a",
+     "e6d33a5e03"
+    ],
+    "rels": [
+     "OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_20261224.md",
+     "WP06_01_OWNER_APPROVAL_DELIVERY_NOTE.md"
+    ]
+   },
+   {
+    "wo": "WP-06-02",
+    "role": "owner",
+    "decision": "OWNER_ACCEPTED",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [
+     "f72828ac03"
+    ],
+    "rels": [
+     "WP-06-02_OWNER_DELIVERY_ACCEPTANCE_20261225.md"
+    ]
+   },
+   {
+    "wo": "WO-WP-03-PRODUCT-READ-LOCAL-E2E",
+    "role": "reviewer",
+    "decision": "CHANGES_REQUIRED",
+    "status": "NOT_FOUND",
+    "tried": [
+     "review@7d97d8f099:reviewer_packets/20261224_WP03_PRODUCT_READ_LOCAL_E2E_INTEGRATION_REREVIEW/WP03_REVIEWER_CHANGES_REQUIRED_RESPONSE_20261224.md"
+    ],
+    "n_cands": 1,
+    "shas": [
+     "f85ec7a54a",
+     "27e7227ac6",
+     "7d97d8f099"
+    ],
+    "rels": [
+     "reviewer_packets/20261224_WP03_PRODUCT_READ_LOCAL_E2E_INTEGRATION_REREVIEW/WP03_REVIEWER_CHANGES_REQUIRED_RESPONSE_20261224.md"
+    ]
+   },
+   {
+    "wo": "WO-WP-04-PRODUCT-READ-FUNCTIONAL-INTEGRATION",
+    "role": "owner",
+    "decision": "BASELINE_ACCEPTED_ONLY",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [
+     "96ec641547"
+    ],
+    "rels": [
+     "reviewer_packets/20261224_WP04_PRODUCT_READ_FUNCTIONAL_INTEGRATION/WP04_OWNER_AUTHORIZATION_RECORD.md"
+    ]
+   },
+   {
+    "wo": "WO-Q8-AUTH-FRAMEWORK",
+    "role": "owner",
+    "decision": "BASELINE_ACCEPTED_ONLY",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [
+     "818bcadfbf"
+    ],
+    "rels": [
+     "reviewer_packets/20261212_Q8_AUTH_FRAMEWORK_818bcad_FOLLOWUP/OWNER_DECISION_Q8_PUSH_20261212.md"
+    ]
+   },
+   {
+    "wo": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01",
+    "role": "reviewer",
+    "decision": "CHANGES_REQUIRED",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [
+     "abae218860"
+    ],
+    "rels": [
+     "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01_REMEDIATION_DELIVERY_20261225.md"
+    ]
+   }
+  ],
+  "no_needle": []
+ },
+ "agent_I.json": {
+  "checked": 35,
+  "found": 10,
+  "found_detail": {
+   "WO-INT-01|owner": "worktree:reviewer_packets/WO-INT-01_POST_REVIEW/WO-INT-01_OWNER_ACCEPTANCE_RECORD.md",
+   "WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01|owner": "review@66af832453:reviewer_packets/WO-INT-01/WORK_ORDER.md",
+   "WO-IQ10-IQ22-RQ-COLLECTION|owner": "review@2f0d348fa3:reviewer_packets/20261224_WO-IQ10-IQ22-RQ-COLLECTION/OWNER_DECISION_WO_IQ10_IQ22_RQ_COLLECTION_20261224.md",
+   "WO_ORY_HYDRA_NONPROD_POC_EVAL_20261223|owner": "review@ab79fba3ac:reviewer_packets/20261223_ORY_HYDRA_POC_FINAL_REVIEW_FROZEN/ORY_HYDRA_POC_EVAL_REPORT_20261223.md",
+   "WO-Q10CD-K1-PARAM-DECISION-20261223-01|reviewer": "review@88842022f6:reviewer_packets/20261224_P1-2_Q3A_Q10C_Q10D_DECISION_PACKET/OWNER_DECISION_Q3A_Q10C_Q10D_20261224.md",
+   "WO-PRODUCT-READ-REMEDIATION-01|owner": "review@dd2366f960:reviewer_packets/20261224_OWNER_IMPLEMENTATION_AUTHORIZATION_WP02/OWNER_IMPLEMENTATION_AUTHORIZATION_WP02_PRODUCT_READ_20261224.md",
+   "WP02-PRODUCT-READ-IMPLEMENTATION-REVIEW|reviewer": "review@8f5a84b051:reviewer_packets/20261224_WP02_PRODUCT_READ_IMPLEMENTATION_REREVIEW/WP02_REVIEW_INDEX_20261224.md",
+   "WO-WP-05-EVIDENCE-READ-CONTRACT-AND-DATA-MAPPING|owner": "review@8a5928d8db:reviewer_packets/20261224_WP05_EVIDENCE_READ_CONTRACT_AND_DATA_MAPPING/README_WP05_DELIVERY.md",
+   "WO-MORRISHK-SITE-FOUNDATION-04|reviewer": "review@2c59ddb25d:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md",
+   "WO-MORRISHK-SITE-FOUNDATION-04|owner": "review@2c59ddb25d:reviewer_packets/20261225_MORRISHK_SITE_FOUNDATION_04_WPA/NEXT_PHASE_IMPLEMENTATION_RECOMMENDATION.md"
+  },
+  "not_found": [
+   {
+    "wo": "WO-INT-01",
+    "role": "reviewer",
+    "decision": "PASS_WITH_DISCLOSURE",
+    "status": "NOT_FOUND",
+    "tried": [
+     "worktree:reviewer_packets/WO-INT-01_POST_REVIEW/WO-INT-01_OWNER_ACCEPTANCE_RECORD.md"
+    ],
+    "n_cands": 1,
+    "shas": [
+     "66af832453"
+    ],
+    "rels": [
+     "reviewer_packets/WO-INT-01_POST_REVIEW/WO-INT-01_OWNER_ACCEPTANCE_RECORD.md"
+    ]
+   },
+   {
+    "wo": "WO-INT-02",
+    "role": "owner",
+    "decision": "PENDING",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [],
+    "rels": []
+   },
+   {
+    "wo": "WO-INT-03",
+    "role": "owner",
+    "decision": "PENDING",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [],
+    "rels": []
+   },
+   {
+    "wo": "WO-INT-04",
+    "role": "owner",
+    "decision": "PENDING",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [],
+    "rels": []
+   },
+   {
+    "wo": "WO-INT-05",
+    "role": "owner",
+    "decision": "PENDING",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [],
+    "rels": []
+   },
+   {
+    "wo": "WO-INT-06",
+    "role": "owner",
+    "decision": "PENDING",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [],
+    "rels": []
+   },
+   {
+    "wo": "WO-INT-07",
+    "role": "owner",
+    "decision": "PENDING",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [],
+    "rels": []
+   },
+   {
+    "wo": "WO-INT-08",
+    "role": "owner",
+    "decision": "PENDING",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [],
+    "rels": []
+   },
+   {
+    "wo": "WO-INT-09",
+    "role": "owner",
+    "decision": "PENDING",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [],
+    "rels": []
+   },
+   {
+    "wo": "WO-INT-10",
+    "role": "owner",
+    "decision": "PENDING",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [],
+    "rels": []
+   },
+   {
+    "wo": "WO-DSH-BOOTSTRAP-01",
+    "role": "owner",
+    "decision": "PENDING",
+    "status": "NOT_FOUND",
+    "tried": [
+     "review@4e372d9f0e:reviewer_packets/20261223_WO-DSH-BOOTSTRAP-01/DSH_CAPABILITY_GAP_REPORT.md"
+    ],
+    "n_cands": 1,
+    "shas": [
+     "4e372d9f0e"
+    ],
+    "rels": [
+     "DSH_CAPABILITY_GAP_REPORT.md"
+    ]
+   },
+   {
+    "wo": "WO-IQ10-IQ22-SELF-VERIFICATION-T02",
+    "role": "owner",
+    "decision": "OWNER_ACCEPTED",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [
+     "c3b53b02de",
+     "e414aeba7e"
+    ],
+    "rels": []
+   },
+   {
+    "wo": "P1-2-IQ-SIGNOFF-ARCHIVE-20261222",
+    "role": "owner",
+    "decision": "BASELINE_ACCEPTED_ONLY",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [
+     "b449f6cdd7",
+     "c672dbe002"
+    ],
+    "rels": []
+   },
+   {
+    "wo": "WO_ORY_HYDRA_NONPROD_POC_EVAL_20261223",
+    "role": "reviewer",
+    "decision": "PASS_WITH_DISCLOSURE",
+    "status": "NOT_FOUND",
+    "tried": [
+     "review@ab79fba3ac:reviewer_packets/20261223_ORY_HYDRA_POC_FINAL_REVIEW_FROZEN/ORY_HYDRA_POC_EVAL_REPORT_20261223.md"
+    ],
+    "n_cands": 1,
+    "shas": [
+     "ab79fba3ac"
+    ],
+    "rels": [
+     "ORY_HYDRA_POC_EVAL_REPORT_20261223.md"
+    ]
+   },
+   {
+    "wo": "WO-Q10CD-K1-PARAM-DECISION-20261223-01",
+    "role": "owner",
+    "decision": "OWNER_DECIDED",
+    "status": "NOT_FOUND",
+    "tried": [
+     "review@88842022f6:reviewer_packets/20261224_P1-2_Q3A_Q10C_Q10D_DECISION_PACKET/OWNER_DECISION_Q3A_Q10C_Q10D_20261224.md"
+    ],
+    "n_cands": 1,
+    "shas": [
+     "88842022f6"
+    ],
+    "rels": [
+     "OWNER_DECISION_Q3A_Q10C_Q10D_20261224.md"
+    ]
+   },
+   {
+    "wo": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01",
+    "role": "reviewer",
+    "decision": "CHANGES_REQUIRED",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [
+     "abae218860",
+     "c672dbe002"
+    ],
+    "rels": []
+   },
+   {
+    "wo": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01",
+    "role": "owner",
+    "decision": "PENDING",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [],
+    "rels": []
+   },
+   {
+    "wo": "WP02-PRODUCT-READ-IMPLEMENTATION-REVIEW",
+    "role": "owner",
+    "decision": "OWNER_DECIDED",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [
+     "1bdefc67e7",
+     "dd2366f960"
+    ],
+    "rels": []
+   },
+   {
+    "wo": "WP03-PRODUCT-READ-LOCAL-E2E-INTEGRATION",
+    "role": "reviewer",
+    "decision": "CHANGES_REQUIRED",
+    "status": "NOT_FOUND",
+    "tried": [
+     "review@7d97d8f099:reviewer_packets/20261224_WP03_PRODUCT_READ_LOCAL_E2E_INTEGRATION_REREVIEW/WP03_REVIEWER_CHANGES_REQUIRED_RESPONSE_20261224.md"
+    ],
+    "n_cands": 1,
+    "shas": [
+     "75fceff7d8",
+     "7d97d8f099"
+    ],
+    "rels": [
+     "reviewer_packets/20261224_WP03_PRODUCT_READ_LOCAL_E2E_INTEGRATION_REREVIEW/WP03_REVIEWER_CHANGES_REQUIRED_RESPONSE_20261224.md"
+    ]
+   },
+   {
+    "wo": "WO-MORRISHK-SITE-FOUNDATION-01",
+    "role": "reviewer",
+    "decision": "PASS_WITH_DISCLOSURE",
+    "status": "NOT_FOUND",
+    "tried": [
+     "review@560eda290e:reviewer_packets/20261226_WO_WEB_PRODUCT_QUERY_LOCAL_01_R1/REVIEW_HANDOFF.md"
+    ],
+    "n_cands": 1,
+    "shas": [
+     "fd25ab5811",
+     "c672dbe002",
+     "560eda290e"
+    ],
+    "rels": [
+     "REVIEW_HANDOFF.md"
+    ]
+   },
+   {
+    "wo": "WO-MORRISHK-SITE-FOUNDATION-01",
+    "role": "owner",
+    "decision": "OWNER_ACCEPTED",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [
+     "fd25ab5811",
+     "c672dbe002"
+    ],
+    "rels": []
+   },
+   {
+    "wo": "WO-WEB-PRODUCT-QUERY-LOCAL-01",
+    "role": "reviewer",
+    "decision": "PASS_WITH_DISCLOSURE",
+    "status": "NOT_FOUND",
+    "tried": [
+     "review@560eda290e:reviewer_packets/20261226_WO_WEB_PRODUCT_QUERY_LOCAL_01_R1/REVIEW_HANDOFF.md"
+    ],
+    "n_cands": 1,
+    "shas": [
+     "3283f66fb3",
+     "560eda290e"
+    ],
+    "rels": [
+     "REVIEW_HANDOFF.md"
+    ]
+   },
+   {
+    "wo": "WO-WEB-PRODUCT-QUERY-LOCAL-01",
+    "role": "owner",
+    "decision": "PENDING",
+    "status": "NOT_FOUND",
+    "tried": [
+     "review@560eda290e:reviewer_packets/20261226_WO_WEB_PRODUCT_QUERY_LOCAL_01_R1/REVIEW_HANDOFF.md"
+    ],
+    "n_cands": 1,
+    "shas": [
+     "0146cee49a",
+     "560eda290e"
+    ],
+    "rels": [
+     "REVIEW_HANDOFF.md"
+    ]
+   },
+   {
+    "wo": "WO-MORRISHK-SITE-FOUNDATION-03",
+    "role": "owner",
+    "decision": "OWNER_ACCEPTED",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [
+     "c672dbe002",
+     "2c59ddb25d"
+    ],
+    "rels": []
+   },
+   {
+    "wo": "WO-WPA-EC-PRIORITY3-REPAIR-01",
+    "role": "owner",
+    "decision": "PENDING",
+    "status": "NOT_FOUND",
+    "tried": [],
+    "n_cands": 0,
+    "shas": [],
+    "rels": []
+   }
+  ],
+  "no_needle": []
+ }
+}

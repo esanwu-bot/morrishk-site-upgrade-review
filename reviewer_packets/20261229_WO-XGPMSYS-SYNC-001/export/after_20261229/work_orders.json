@@ -1,0 +1,2695 @@
+{
+  "count": 38,
+  "items": [
+    {
+      "actual_end_date": null,
+      "commit_sha": null,
+      "created_at": "2026-12-29T20:35:22",
+      "executor_agent": "未署名",
+      "function_count": 2,
+      "functions": [
+        {
+          "function_code": "M-301",
+          "id": 20,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "管理员登录/会话",
+          "status": "待测试"
+        },
+        {
+          "function_code": "M-405",
+          "id": 34,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "安全检查",
+          "status": "开发中"
+        }
+      ],
+      "id": 40,
+      "module_id": 1,
+      "module_name": "Morrishk 独立站",
+      "owner_acceptance_label": "未提交验收",
+      "owner_acceptance_status": "NOT_SUBMITTED",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "进行中",
+      "title": "WP-SEC-01A 旧站后台 admin auth/CSRF 安全加固（统一仓库基线上进行中）",
+      "type": "修复",
+      "updated_at": "2026-12-29T20:35:22",
+      "work_order_no": "WO-20261229-0038"
+    },
+    {
+      "actual_end_date": "2026-12-25",
+      "commit_sha": "389d16b87c6b7f5440e76ec190ace58f8c2956dc",
+      "created_at": "2026-12-29T20:35:22",
+      "executor_agent": "ZCode Handler",
+      "function_count": 0,
+      "functions": [],
+      "id": 39,
+      "module_id": 1,
+      "module_name": "Morrishk 独立站",
+      "owner_acceptance_label": "Owner 已验收",
+      "owner_acceptance_status": "OWNER_ACCEPTED",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "已完成",
+      "title": "WO-MORRISHK-SITE-PLANNING-01 Morrishk 站点第一阶段规划工单（现状盘点 + WO-MORRISHK-SITE-FOUNDATION-01 工单编制，v0.1/R1/R2 三轮）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:22",
+      "work_order_no": "WO-20261229-0037"
+    },
+    {
+      "actual_end_date": "2026-12-25",
+      "commit_sha": "fd25ab5811f9111c24cfd9f7309bcb171f68dbf9",
+      "created_at": "2026-12-29T20:35:21",
+      "executor_agent": "未署名",
+      "function_count": 26,
+      "functions": [
+        {
+          "function_code": "I-103",
+          "id": 92,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "发布状态读取",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-201",
+          "id": 98,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Yii2 `/api/v1` BFF",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-203",
+          "id": 100,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "短时缓存",
+          "status": "已实现"
+        },
+        {
+          "function_code": "I-207",
+          "id": 104,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Fail-closed",
+          "status": "已实现"
+        },
+        {
+          "function_code": "I-208",
+          "id": 105,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "错误与关联 ID",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-210",
+          "id": 107,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Feature Flag",
+          "status": "已实现"
+        },
+        {
+          "function_code": "I-211",
+          "id": 108,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "回滚",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-303",
+          "id": 111,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "仅展示 `RELEASE_APPROVED`",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-305",
+          "id": 113,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Ds Bit 不可用时页面行为",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-404",
+          "id": 118,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "未发布产品",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-405",
+          "id": 119,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Ds Bit 超时/5xx",
+          "status": "开发中"
+        },
+        {
+          "function_code": "M-001",
+          "id": 1,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "首页",
+          "status": "已实现"
+        },
+        {
+          "function_code": "M-003",
+          "id": 3,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "响应式布局",
+          "status": "已实现"
+        },
+        {
+          "function_code": "M-004",
+          "id": 4,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "SEO基础",
+          "status": "已实现"
+        },
+        {
+          "function_code": "M-005",
+          "id": 5,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "404/错误页",
+          "status": "已实现"
+        },
+        {
+          "function_code": "M-006",
+          "id": 6,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "缓存与性能",
+          "status": "待测试"
+        },
+        {
+          "function_code": "M-101",
+          "id": 7,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "产品列表",
+          "status": "已实现"
+        },
+        {
+          "function_code": "M-102",
+          "id": 8,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "产品详情",
+          "status": "已实现"
+        },
+        {
+          "function_code": "M-103",
+          "id": 9,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "关键词搜索",
+          "status": "已实现"
+        },
+        {
+          "function_code": "M-106",
+          "id": 12,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "图片展示",
+          "status": "待测试"
+        },
+        {
+          "function_code": "M-107",
+          "id": 13,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "PDF/资料展示",
+          "status": "开发中"
+        },
+        {
+          "function_code": "M-108",
+          "id": 14,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "产品状态展示",
+          "status": "已实现"
+        },
+        {
+          "function_code": "M-201",
+          "id": 15,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "询价/联系表单",
+          "status": "开发中"
+        },
+        {
+          "function_code": "M-204",
+          "id": 18,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "多语言",
+          "status": "已实现"
+        },
+        {
+          "function_code": "M-401",
+          "id": 30,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "本地环境启动",
+          "status": "待测试"
+        },
+        {
+          "function_code": "M-403",
+          "id": 32,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "日志与告警",
+          "status": "开发中"
+        }
+      ],
+      "id": 38,
+      "module_id": 1,
+      "module_name": "Morrishk 独立站",
+      "owner_acceptance_label": "Owner 已验收",
+      "owner_acceptance_status": "OWNER_ACCEPTED",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "已完成",
+      "title": "WO-MORRISHK-SITE-FOUNDATION-01 Morrishk 站点第一阶段基座：Mock-first 双闭环（Next.js 前端 Mock + Yii2 合成 Mock Provider、发布过滤、缓存单飞、询价幂等）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:21",
+      "work_order_no": "WO-20261229-0036"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "0146cee49adb88cf6cff203b5e8629358ea079a5",
+      "created_at": "2026-12-29T20:35:21",
+      "executor_agent": "未署名",
+      "function_count": 11,
+      "functions": [
+        {
+          "function_code": "I-201",
+          "id": 98,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Yii2 `/api/v1` BFF",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-301",
+          "id": 109,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Morrishk 与 Ds Bit 产品身份映射",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-302",
+          "id": 110,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "详情展示 Ds Bit 标准数据",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-304",
+          "id": 112,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "数据更新时间/版本提示",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-306",
+          "id": 114,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "列表/详情一致性",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-408",
+          "id": 122,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "浏览器真实验收",
+          "status": "未实现"
+        },
+        {
+          "function_code": "M-101",
+          "id": 7,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "产品列表",
+          "status": "已实现"
+        },
+        {
+          "function_code": "M-102",
+          "id": 8,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "产品详情",
+          "status": "已实现"
+        },
+        {
+          "function_code": "M-103",
+          "id": 9,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "关键词搜索",
+          "status": "已实现"
+        },
+        {
+          "function_code": "M-106",
+          "id": 12,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "图片展示",
+          "status": "待测试"
+        },
+        {
+          "function_code": "M-401",
+          "id": 30,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "本地环境启动",
+          "status": "待测试"
+        }
+      ],
+      "id": 37,
+      "module_id": 1,
+      "module_name": "Morrishk 独立站",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "待验收",
+      "title": "WO-WEB-PRODUCT-QUERY-LOCAL-01 本地合成产品查询闭环（Yii2 ProductQueryController + Next.js 前端接入 + E2E，原始交付 3283f66 与修订 R1 0146cee）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:21",
+      "work_order_no": "WO-20261229-0035"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "ab7acbc7282c4c1a6411aa341e05b3e80fe1a116",
+      "created_at": "2026-12-29T20:35:21",
+      "executor_agent": "未署名",
+      "function_count": 11,
+      "functions": [
+        {
+          "function_code": "M-104",
+          "id": 10,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "分类/筛选",
+          "status": "开发中"
+        },
+        {
+          "function_code": "M-205",
+          "id": 19,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "内容管理",
+          "status": "开发中"
+        },
+        {
+          "function_code": "M-301",
+          "id": 20,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "管理员登录/会话",
+          "status": "待测试"
+        },
+        {
+          "function_code": "M-302",
+          "id": 21,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "产品列表/详情/筛选/分页",
+          "status": "已实现"
+        },
+        {
+          "function_code": "M-303",
+          "id": 22,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "产品新增",
+          "status": "已实现"
+        },
+        {
+          "function_code": "M-304",
+          "id": 23,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "产品编辑",
+          "status": "已实现"
+        },
+        {
+          "function_code": "M-305",
+          "id": 24,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "产品权限",
+          "status": "已实现"
+        },
+        {
+          "function_code": "M-306",
+          "id": 25,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "操作记录",
+          "status": "待测试"
+        },
+        {
+          "function_code": "M-309",
+          "id": 28,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "账号/角色管理",
+          "status": "开发中"
+        },
+        {
+          "function_code": "M-310",
+          "id": 29,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "审计查询界面",
+          "status": "未实现"
+        },
+        {
+          "function_code": "M-403",
+          "id": 32,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "日志与告警",
+          "status": "开发中"
+        }
+      ],
+      "id": 36,
+      "module_id": 1,
+      "module_name": "Morrishk 独立站",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "进行中",
+      "title": "WO-MORRISHK-ADMIN-02 Morrishk Admin 产品管理功能开发（Stage 2-A 设计 R0–R3 / Stage 2-B 只读 / Stage 2-C readiness R1–R4 / Stage 2-C 写入 R5 / UI 启用）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:21",
+      "work_order_no": "WO-20261229-0034"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "5631c958bcb8467c4ccdeb7e4db99d76f7f446f5",
+      "created_at": "2026-12-29T20:35:21",
+      "executor_agent": "未署名",
+      "function_count": 6,
+      "functions": [
+        {
+          "function_code": "M-301",
+          "id": 20,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "管理员登录/会话",
+          "status": "待测试"
+        },
+        {
+          "function_code": "M-305",
+          "id": 24,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "产品权限",
+          "status": "已实现"
+        },
+        {
+          "function_code": "M-307",
+          "id": 26,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "图片/PDF 上传",
+          "status": "未实现"
+        },
+        {
+          "function_code": "M-309",
+          "id": 28,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "账号/角色管理",
+          "status": "开发中"
+        },
+        {
+          "function_code": "M-401",
+          "id": 30,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "本地环境启动",
+          "status": "待测试"
+        },
+        {
+          "function_code": "M-405",
+          "id": 34,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "安全检查",
+          "status": "开发中"
+        }
+      ],
+      "id": 35,
+      "module_id": 1,
+      "module_name": "Morrishk 独立站",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "进行中",
+      "title": "WO-MORRISHK-ADMIN-01 Morrishk 旧站后台管理系统第一期建设（Stage 0 基线/差距包 + Stage 1 管理员认证 API 与独立 SPA）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:21",
+      "work_order_no": "WO-20261229-0033"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "2a249906ae9da06db70b67fe512ea5082c97b320",
+      "created_at": "2026-12-29T20:35:21",
+      "executor_agent": "Doubao",
+      "function_count": 1,
+      "functions": [
+        {
+          "function_code": "D-308",
+          "id": 67,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "审计/操作记录",
+          "status": "开发中"
+        }
+      ],
+      "id": 34,
+      "module_id": null,
+      "module_name": null,
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "进行中",
+      "title": "WO_OD_Q3A_04 Admin API 安全加固（隔离非生产环境 ENV-Q3A-04-ISOLATED-01：网络隔离、mTLS 代理与 RBAC、私钥响应清洗、审计与责任控制、G1～G4）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:21",
+      "work_order_no": "WO-20261229-0032"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "e414aeba7ef54021ba2071cac737dc235e1df253",
+      "created_at": "2026-12-29T20:35:21",
+      "executor_agent": "Owner 本人（OWNER/OPS/SECURITY 三角色）",
+      "function_count": 2,
+      "functions": [
+        {
+          "function_code": "I-002",
+          "id": 82,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "本地 Keycloak Realm/Client",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-009",
+          "id": 89,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "环境隔离",
+          "status": "未实现"
+        }
+      ],
+      "id": 33,
+      "module_id": 3,
+      "module_name": "Morrishk-Ds Bit 对接",
+      "owner_acceptance_label": "未提交验收",
+      "owner_acceptance_status": "NOT_SUBMITTED",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "进行中",
+      "title": "WO-IQ10-IQ22-SELF-VERIFICATION-T02 IQ-10/IQ-22 自核子工单（Owner 单人角色组合）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:21",
+      "work_order_no": "WO-20261229-0031"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "2f0d348fa35f1ce03170355803c2ddd3e21a10b5",
+      "created_at": "2026-12-29T20:35:21",
+      "executor_agent": "未署名",
+      "function_count": 3,
+      "functions": [
+        {
+          "function_code": "I-002",
+          "id": 82,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "本地 Keycloak Realm/Client",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-008",
+          "id": 88,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "issuer/JWKS/RS256",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-009",
+          "id": 89,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "环境隔离",
+          "status": "未实现"
+        }
+      ],
+      "id": 32,
+      "module_id": 3,
+      "module_name": "Morrishk-Ds Bit 对接",
+      "owner_acceptance_label": "未提交验收",
+      "owner_acceptance_status": "NOT_SUBMITTED",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "进行中",
+      "title": "WO-IQ10-IQ22-RQ-COLLECTION IQ-10/IQ-22 运维与安全书面确认收集",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:21",
+      "work_order_no": "WO-20261229-0030"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "ab79fba3ac7d0cf93ea8e5b8a409043155bf037a",
+      "created_at": "2026-12-29T20:35:21",
+      "executor_agent": "本地执行 Agent（未署名）",
+      "function_count": 2,
+      "functions": [
+        {
+          "function_code": "I-003",
+          "id": 83,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Client Credentials Token",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-008",
+          "id": 88,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "issuer/JWKS/RS256",
+          "status": "未实现"
+        }
+      ],
+      "id": 31,
+      "module_id": 3,
+      "module_name": "Morrishk-Ds Bit 对接",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "待审核",
+      "title": "WO-Q3A-REASSESS-001 WO-Q3A-REASSESS-001 Ory Hydra 非生产受控 PoC 评估与 Q3A 授权服务器重评估",
+      "type": "测试",
+      "updated_at": "2026-12-29T20:35:21",
+      "work_order_no": "WO-20261229-0029"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "88842022f66484440d27a08c7e13edcf07c6fc25",
+      "created_at": "2026-12-29T20:35:21",
+      "executor_agent": "未署名",
+      "function_count": 4,
+      "functions": [
+        {
+          "function_code": "I-004",
+          "id": 84,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "`client_secret_basic`",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-005",
+          "id": 85,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "`dsbit-business-api` audience",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-008",
+          "id": 88,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "issuer/JWKS/RS256",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-406",
+          "id": 120,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "JWKS 轮换/未知 kid",
+          "status": "开发中"
+        }
+      ],
+      "id": 30,
+      "module_id": 3,
+      "module_name": "Morrishk-Ds Bit 对接",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "待验收",
+      "title": "WO-Q10CD-K1-PARAM-DECISION-20261223-01 Q10c/Q10d/K1 参数决策简报（含 JWT 签名密钥责任）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:21",
+      "work_order_no": "WO-20261229-0028"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "e796ada4342ba860ea397ab679f9d613e4f20912",
+      "created_at": "2026-12-29T20:35:20",
+      "executor_agent": "未署名",
+      "function_count": 2,
+      "functions": [
+        {
+          "function_code": "I-009",
+          "id": 89,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "环境隔离",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-506",
+          "id": 128,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "生产环境真实调用",
+          "status": "暂停"
+        }
+      ],
+      "id": 29,
+      "module_id": 1,
+      "module_name": "Morrishk 独立站",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "进行中",
+      "title": "WO-WPA-EC-PRIORITY3-REPAIR-01 WP-A Priority-3 三份 EC 确认函结构修复与送批",
+      "type": "修复",
+      "updated_at": "2026-12-29T20:35:20",
+      "work_order_no": "WO-20261229-0027"
+    },
+    {
+      "actual_end_date": "2026-12-25",
+      "commit_sha": "6602de003ab739ef100e1eb20b6016478d859ab1",
+      "created_at": "2026-12-29T20:35:20",
+      "executor_agent": "未署名",
+      "function_count": 11,
+      "functions": [
+        {
+          "function_code": "I-001",
+          "id": 81,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Ds Bit Business API 契约",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-009",
+          "id": 89,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "环境隔离",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-105",
+          "id": 94,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "产品列表/搜索 API",
+          "status": "暂停"
+        },
+        {
+          "function_code": "I-106",
+          "id": 95,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "分类 API",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-203",
+          "id": 100,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "短时缓存",
+          "status": "已实现"
+        },
+        {
+          "function_code": "I-407",
+          "id": 121,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "产品版本更新",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-506",
+          "id": 128,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "生产环境真实调用",
+          "status": "暂停"
+        },
+        {
+          "function_code": "M-006",
+          "id": 6,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "缓存与性能",
+          "status": "待测试"
+        },
+        {
+          "function_code": "M-104",
+          "id": 10,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "分类/筛选",
+          "status": "开发中"
+        },
+        {
+          "function_code": "M-105",
+          "id": 11,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "产品排序",
+          "status": "开发中"
+        },
+        {
+          "function_code": "M-108",
+          "id": 14,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "产品状态展示",
+          "status": "已实现"
+        }
+      ],
+      "id": 28,
+      "module_id": 1,
+      "module_name": "Morrishk 独立站",
+      "owner_acceptance_label": "Owner 已验收",
+      "owner_acceptance_status": "OWNER_ACCEPTED",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "已完成",
+      "title": "WO-MORRISHK-SITE-FOUNDATION-04 WP-A：真实 Ds Bit Provider 接入前置条件收敛（15 份 OD 决策简报+21 份 EC 确认函）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:20",
+      "work_order_no": "WO-20261229-0026"
+    },
+    {
+      "actual_end_date": "2026-12-25",
+      "commit_sha": "c672dbe002a1a215cc0c7c1e12a4b75c47fc6ef2",
+      "created_at": "2026-12-29T20:35:20",
+      "executor_agent": "未署名",
+      "function_count": 5,
+      "functions": [
+        {
+          "function_code": "I-202",
+          "id": 99,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Ds Bit Provider",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-401",
+          "id": 115,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Morrishk→Keycloak→Ds Bit 成功读取",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-506",
+          "id": 128,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "生产环境真实调用",
+          "status": "暂停"
+        },
+        {
+          "function_code": "M-104",
+          "id": 10,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "分类/筛选",
+          "status": "开发中"
+        },
+        {
+          "function_code": "M-107",
+          "id": 13,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "PDF/资料展示",
+          "status": "开发中"
+        }
+      ],
+      "id": 27,
+      "module_id": 1,
+      "module_name": "Morrishk 独立站",
+      "owner_acceptance_label": "Owner 已验收",
+      "owner_acceptance_status": "OWNER_ACCEPTED",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "已完成",
+      "title": "WO-MORRISHK-SITE-FOUNDATION-03 真实 Ds Bit Provider 接入准备与联调方案设计（9 份文档）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:20",
+      "work_order_no": "WO-20261229-0025"
+    },
+    {
+      "actual_end_date": "2026-12-28",
+      "commit_sha": "2fcb41cc8b2129d0243836f6333079bc12e72114",
+      "created_at": "2026-12-29T20:35:20",
+      "executor_agent": "未署名",
+      "function_count": 5,
+      "functions": [
+        {
+          "function_code": "I-202",
+          "id": 99,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Ds Bit Provider",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-209",
+          "id": 106,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "版本映射/兼容",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-301",
+          "id": 109,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Morrishk 与 Ds Bit 产品身份映射",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-401",
+          "id": 115,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Morrishk→Keycloak→Ds Bit 成功读取",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-504",
+          "id": 126,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Morrishk 发起解析任务",
+          "status": "暂停"
+        }
+      ],
+      "id": 26,
+      "module_id": 3,
+      "module_name": "Morrishk-Ds Bit 对接",
+      "owner_acceptance_label": "Owner 带披露验收",
+      "owner_acceptance_status": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "已完成",
+      "title": "WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01 Morrishk–Ds Bit 端到端集成只读跨项目盘点（9 份报告）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:20",
+      "work_order_no": "WO-20261229-0024"
+    },
+    {
+      "actual_end_date": "2026-12-28",
+      "commit_sha": "66af832453322776ae1002ac3cce59980a175c6a",
+      "created_at": "2026-12-29T20:35:20",
+      "executor_agent": "未署名",
+      "function_count": 19,
+      "functions": [
+        {
+          "function_code": "I-001",
+          "id": 81,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Ds Bit Business API 契约",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-004",
+          "id": 84,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "`client_secret_basic`",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-005",
+          "id": 85,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "`dsbit-business-api` audience",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-006",
+          "id": 86,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "`product.read` scope",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-007",
+          "id": 87,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "`evidence.read` scope",
+          "status": "暂停"
+        },
+        {
+          "function_code": "I-008",
+          "id": 88,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "issuer/JWKS/RS256",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-009",
+          "id": 89,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "环境隔离",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-101",
+          "id": 90,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "单产品身份查询",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-102",
+          "id": 91,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "标准产品字段读取",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-104",
+          "id": 93,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "产品版本读取",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-105",
+          "id": 94,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "产品列表/搜索 API",
+          "status": "暂停"
+        },
+        {
+          "function_code": "I-205",
+          "id": 102,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "重试/退避",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-208",
+          "id": 105,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "错误与关联 ID",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-209",
+          "id": 106,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "版本映射/兼容",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-301",
+          "id": 109,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Morrishk 与 Ds Bit 产品身份映射",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-501",
+          "id": 123,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "批量/列表 API",
+          "status": "暂停"
+        },
+        {
+          "function_code": "I-502",
+          "id": 124,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Evidence API",
+          "status": "暂停"
+        },
+        {
+          "function_code": "I-504",
+          "id": 126,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Morrishk 发起解析任务",
+          "status": "暂停"
+        },
+        {
+          "function_code": "I-505",
+          "id": 127,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Morrishk 修改 Ds Bit 正式数据",
+          "status": "暂停"
+        }
+      ],
+      "id": 25,
+      "module_id": 3,
+      "module_name": "Morrishk-Ds Bit 对接",
+      "owner_acceptance_label": "Owner 带披露验收",
+      "owner_acceptance_status": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "已完成",
+      "title": "WO-INT-01 Morrishk ↔ Ds Bit Business API 契约与安全语义决策工单",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:20",
+      "work_order_no": "WO-20261229-0023"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "ef0aedac6ecd36cef4184a6ebc7b2af432ec53de",
+      "created_at": "2026-12-29T20:35:20",
+      "executor_agent": "Doubao",
+      "function_count": 0,
+      "functions": [],
+      "id": 24,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "未提交验收",
+      "owner_acceptance_status": "NOT_SUBMITTED",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "待审核",
+      "title": "WO-NEXT-FUNCTION-FLOW-01 下一功能流程状态核对（READY_TASK_COUNT: 0；WP-06-02 选为下一候选）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:20",
+      "work_order_no": "WO-20261229-0022"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "abae2188601660bea2aa4eb02db6931755f76ee1",
+      "created_at": "2026-12-29T20:35:20",
+      "executor_agent": "Doubao",
+      "function_count": 3,
+      "functions": [
+        {
+          "function_code": "D-402",
+          "id": 69,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "OAuth2 Client Credentials",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-002",
+          "id": 82,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "本地 Keycloak Realm/Client",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-403",
+          "id": 117,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "缺少 scope/audience",
+          "status": "开发中"
+        }
+      ],
+      "id": 23,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "进行中",
+      "title": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01 Keycloak 本地部署（127.0.0.1:8081，Realm dsbit-business-api，合成 Client，KC-01～KC-14 验收）",
+      "type": "部署",
+      "updated_at": "2026-12-29T20:35:20",
+      "work_order_no": "WO-20261229-0021"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "8a5928d8dbbb87979c46a885d545c5a53a06df15",
+      "created_at": "2026-12-29T20:35:20",
+      "executor_agent": "未署名",
+      "function_count": 4,
+      "functions": [
+        {
+          "function_code": "D-405",
+          "id": 72,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "`evidence.read`",
+          "status": "暂停"
+        },
+        {
+          "function_code": "I-007",
+          "id": 87,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "`evidence.read` scope",
+          "status": "暂停"
+        },
+        {
+          "function_code": "I-107",
+          "id": 96,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Evidence/BBox 读取",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-502",
+          "id": 124,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Evidence API",
+          "status": "暂停"
+        }
+      ],
+      "id": 22,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "待审核",
+      "title": "WO-WP-05-EVIDENCE-READ-CONTRACT-AND-DATA-MAPPING evidence.read 契约与数据映射设计（只读调查+契约草案）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:20",
+      "work_order_no": "WO-20261229-0020"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "818bcadfbf056337df2c2c598c24ac6689415c46",
+      "created_at": "2026-12-29T20:35:20",
+      "executor_agent": "未署名",
+      "function_count": 2,
+      "functions": [
+        {
+          "function_code": "D-401",
+          "id": 68,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "Business API v1",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-404",
+          "id": 71,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "`product.read` 单产品读取",
+          "status": "待测试"
+        }
+      ],
+      "id": 21,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "待验收",
+      "title": "Q8-AUTH-FRAMEWORK Q8 RS 侧认证框架实现（P1-2 Q8=A：400/401/403 + WWW-Authenticate，按契约 v4）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:20",
+      "work_order_no": "WO-20261229-0019"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "96ec641547880910ec3989c3f797d666291e0067",
+      "created_at": "2026-12-29T20:35:20",
+      "executor_agent": "未署名",
+      "function_count": 4,
+      "functions": [
+        {
+          "function_code": "D-201",
+          "id": 52,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "产品身份归一化",
+          "status": "开发中"
+        },
+        {
+          "function_code": "D-401",
+          "id": 68,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "Business API v1",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-404",
+          "id": 71,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "`product.read` 单产品读取",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-001",
+          "id": 81,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Ds Bit Business API 契约",
+          "status": "未实现"
+        }
+      ],
+      "id": 20,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "待审核",
+      "title": "WO-WP-04-PRODUCT-READ-FUNCTIONAL-INTEGRATION WP-04 product.read 业务集成验证（业务场景/边界/客户端/只读证据）",
+      "type": "测试",
+      "updated_at": "2026-12-29T20:35:20",
+      "work_order_no": "WO-20261229-0018"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "27e7227ac61a5beb0c6adf73d9284690f4235766",
+      "created_at": "2026-12-29T20:35:20",
+      "executor_agent": "未署名",
+      "function_count": 3,
+      "functions": [
+        {
+          "function_code": "D-401",
+          "id": 68,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "Business API v1",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-403",
+          "id": 70,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "JWKS/RS256",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-404",
+          "id": 71,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "`product.read` 单产品读取",
+          "status": "待测试"
+        }
+      ],
+      "id": 19,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "待审核",
+      "title": "WP-03 WP-03 product.read 本地端到端集成验证（16 场景 + JWT/JWKS 策略 + PG 只读边界）",
+      "type": "测试",
+      "updated_at": "2026-12-29T20:35:20",
+      "work_order_no": "WO-20261229-0017"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "1bdefc67e72ce52889e7fdfc13b8022228887620",
+      "created_at": "2026-12-29T20:35:19",
+      "executor_agent": "未署名",
+      "function_count": 15,
+      "functions": [
+        {
+          "function_code": "D-401",
+          "id": 68,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "Business API v1",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-402",
+          "id": 69,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "OAuth2 Client Credentials",
+          "status": "开发中"
+        },
+        {
+          "function_code": "D-403",
+          "id": 70,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "JWKS/RS256",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-404",
+          "id": 71,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "`product.read` 单产品读取",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-001",
+          "id": 81,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Ds Bit Business API 契约",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-006",
+          "id": 86,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "`product.read` scope",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-101",
+          "id": 90,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "单产品身份查询",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-102",
+          "id": 91,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "标准产品字段读取",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-104",
+          "id": 93,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "产品版本读取",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-207",
+          "id": 104,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Fail-closed",
+          "status": "已实现"
+        },
+        {
+          "function_code": "I-208",
+          "id": 105,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "错误与关联 ID",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-402",
+          "id": 116,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "无效/过期 Token",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-403",
+          "id": 117,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "缺少 scope/audience",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-405",
+          "id": 119,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "Ds Bit 超时/5xx",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-406",
+          "id": 120,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "JWKS 轮换/未知 kid",
+          "status": "开发中"
+        }
+      ],
+      "id": 18,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "待审核",
+      "title": "WP-02 WP-02 product.read 真实可运行实现（RS256 JWT/JWKS、PostgreSQL Repository、D-15 审计）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:19",
+      "work_order_no": "WO-20261229-0016"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "55ee25143ea58c5e0bbf9fcc0c341e7166ce6279",
+      "created_at": "2026-12-29T20:35:19",
+      "executor_agent": "未署名",
+      "function_count": 7,
+      "functions": [
+        {
+          "function_code": "D-401",
+          "id": 68,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "Business API v1",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-402",
+          "id": 69,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "OAuth2 Client Credentials",
+          "status": "开发中"
+        },
+        {
+          "function_code": "D-403",
+          "id": 70,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "JWKS/RS256",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-404",
+          "id": 71,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "`product.read` 单产品读取",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-006",
+          "id": 86,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "`product.read` scope",
+          "status": "未实现"
+        },
+        {
+          "function_code": "I-101",
+          "id": 90,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "单产品身份查询",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-406",
+          "id": 120,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "JWKS 轮换/未知 kid",
+          "status": "开发中"
+        }
+      ],
+      "id": 17,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "未提交验收",
+      "owner_acceptance_status": "NOT_SUBMITTED",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "进行中",
+      "title": "WO-PRODUCT-READ-REMEDIATION-01 product.read 补救工单（WP-00~WP-05）",
+      "type": "修复",
+      "updated_at": "2026-12-29T20:35:19",
+      "work_order_no": "WO-20261229-0015"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "516f99dba84fcde37059568efcd5a8d4f1295bf2",
+      "created_at": "2026-12-29T20:35:19",
+      "executor_agent": "未署名",
+      "function_count": 5,
+      "functions": [
+        {
+          "function_code": "D-404",
+          "id": 71,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "`product.read` 单产品读取",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-101",
+          "id": 90,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "单产品身份查询",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-102",
+          "id": 91,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "标准产品字段读取",
+          "status": "待测试"
+        },
+        {
+          "function_code": "I-402",
+          "id": 116,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "无效/过期 Token",
+          "status": "开发中"
+        },
+        {
+          "function_code": "I-403",
+          "id": 117,
+          "module_id": 3,
+          "module_name": "Morrishk-Ds Bit 对接",
+          "name": "缺少 scope/audience",
+          "status": "开发中"
+        }
+      ],
+      "id": 16,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "待审核",
+      "title": "WO-PRODUCT-READ-VERIFICATION-01 product.read 实现核实（静态+本地合成测试）",
+      "type": "测试",
+      "updated_at": "2026-12-29T20:35:19",
+      "work_order_no": "WO-20261229-0014"
+    },
+    {
+      "actual_end_date": "2026-12-25",
+      "commit_sha": "f72828ac031e68550d13963b4a86ef087e6ca61e",
+      "created_at": "2026-12-29T20:35:19",
+      "executor_agent": "Doubao",
+      "function_count": 1,
+      "functions": [
+        {
+          "function_code": "D-308",
+          "id": 67,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "审计/操作记录",
+          "status": "开发中"
+        }
+      ],
+      "id": 15,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "Owner 已验收",
+      "owner_acceptance_status": "OWNER_ACCEPTED",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "已完成",
+      "title": "WP-06-02 独立审计存储本地隔离非生产环境验证（VG-0 准入 + 27 项用例执行）",
+      "type": "测试",
+      "updated_at": "2026-12-29T20:35:19",
+      "work_order_no": "WO-20261229-0013"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "a250c59662bf7880cd1c1b2444f0967557576a7a",
+      "created_at": "2026-12-29T20:35:19",
+      "executor_agent": "Doubao",
+      "function_count": 1,
+      "functions": [
+        {
+          "function_code": "D-308",
+          "id": 67,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "审计/操作记录",
+          "status": "开发中"
+        }
+      ],
+      "id": 14,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "进行中",
+      "title": "WO-WP-06-01-IMPLEMENTATION-01 独立审计存储本地第一版实施（WP-06-01 实施线：首版→FIX1→FIX2）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:19",
+      "work_order_no": "WO-20261229-0012"
+    },
+    {
+      "actual_end_date": "2026-12-24",
+      "commit_sha": "d5347d331ade79a0b28475ba07edf1b57a43b35a",
+      "created_at": "2026-12-29T20:35:19",
+      "executor_agent": "Doubao",
+      "function_count": 1,
+      "functions": [
+        {
+          "function_code": "D-308",
+          "id": 67,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "审计/操作记录",
+          "status": "开发中"
+        }
+      ],
+      "id": 13,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "Owner 带披露验收",
+      "owner_acceptance_status": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "已完成",
+      "title": "WP-06-01 独立审计存储（WP-06-01）：v1.3 技术方案、Owner 文档验收、审批准备（DEFER）、本地第一版实施及 FIX1/FIX2",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:19",
+      "work_order_no": "WO-20261229-0011"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "a97fda181a38a502976a3ec544e56c78bbaff1d2",
+      "created_at": "2026-12-29T20:35:19",
+      "executor_agent": "Doubao（Admin Implementation Agent）",
+      "function_count": 1,
+      "functions": [
+        {
+          "function_code": "D-302",
+          "id": 61,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "产品列表/详情",
+          "status": "已实现"
+        }
+      ],
+      "id": 12,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "待审核",
+      "title": "WO-DSB-ADMIN-PG-STARTUP-AND-PRODUCT-MASTER-VERIFY-01 Admin PostgreSQL 启动与产品主档核验（上一轮已验证交付）",
+      "type": "测试",
+      "updated_at": "2026-12-29T20:35:19",
+      "work_order_no": "WO-20261229-0010"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "00620d2e3a1eb97d5a981b0d45c09a508c1b1798",
+      "created_at": "2026-12-29T20:35:19",
+      "executor_agent": "Doubao",
+      "function_count": 1,
+      "functions": [
+        {
+          "function_code": "M-401",
+          "id": 30,
+          "module_id": 1,
+          "module_name": "Morrishk 独立站",
+          "name": "本地环境启动",
+          "status": "待测试"
+        }
+      ],
+      "id": 11,
+      "module_id": 3,
+      "module_name": "Morrishk-Ds Bit 对接",
+      "owner_acceptance_label": "未提交验收",
+      "owner_acceptance_status": "NOT_SUBMITTED",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "待审核",
+      "title": "WO-DSB-MORRISHK-LOCAL-STARTUP-GUIDE-01 Ds Bit + Morrishk 本地启动手册交付（5 份文档 + 证据 01～05）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:19",
+      "work_order_no": "WO-20261229-0009"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "55852f126d50971c67c42f0c2613ae585217adfd",
+      "created_at": "2026-12-29T20:35:19",
+      "executor_agent": "Doubao",
+      "function_count": 13,
+      "functions": [
+        {
+          "function_code": "D-004",
+          "id": 38,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "PDF 元数据/页数读取",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-006",
+          "id": 40,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "导入失败/隔离",
+          "status": "已实现"
+        },
+        {
+          "function_code": "D-101",
+          "id": 41,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "PDF 文本/表格提取",
+          "status": "已实现"
+        },
+        {
+          "function_code": "D-104",
+          "id": 44,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "PARSE_JSON",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-105",
+          "id": 45,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "PARSE_PARQUET",
+          "status": "已实现"
+        },
+        {
+          "function_code": "D-106",
+          "id": 46,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "PARSE_REPORT",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-107",
+          "id": 47,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "EVIDENCE_JSON",
+          "status": "已实现"
+        },
+        {
+          "function_code": "D-109",
+          "id": 49,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "run_id / manifest",
+          "status": "已实现"
+        },
+        {
+          "function_code": "D-110",
+          "id": 50,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "断点恢复/重试",
+          "status": "开发中"
+        },
+        {
+          "function_code": "D-202",
+          "id": 53,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "标准参数/属性提取",
+          "status": "开发中"
+        },
+        {
+          "function_code": "D-203",
+          "id": 54,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "Evidence/BBox 定位",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-205",
+          "id": 56,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "QC 质量检查",
+          "status": "开发中"
+        },
+        {
+          "function_code": "D-501",
+          "id": 76,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "DuckDB + Parquet 分析",
+          "status": "开发中"
+        }
+      ],
+      "id": 10,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "待验收",
+      "title": "WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01 Stage B-1 单 PDF 端到端验证路径（真实 parse_pdf 调用、七阶段、Run Manifest、失败路径、测试）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:19",
+      "work_order_no": "WO-20261229-0008"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "9884b2bde9d921915a12f5b19586b0ac72b3b176",
+      "created_at": "2026-12-29T20:35:19",
+      "executor_agent": "Doubao",
+      "function_count": 2,
+      "functions": [
+        {
+          "function_code": "D-501",
+          "id": 76,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "DuckDB + Parquet 分析",
+          "status": "开发中"
+        },
+        {
+          "function_code": "D-502",
+          "id": 77,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "S3 对象存储",
+          "status": "未实现"
+        }
+      ],
+      "id": 9,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "待审核",
+      "title": "WO-DSB-PDF-STAGE-B-IMPLEMENTATION-INVENTORY-01 Stage B 当前实现盘点（只读代码/测试/证据盘点）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:19",
+      "work_order_no": "WO-20261229-0007"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "a97fda181a38a502976a3ec544e56c78bbaff1d2",
+      "created_at": "2026-12-29T20:35:18",
+      "executor_agent": "Doubao",
+      "function_count": 8,
+      "functions": [
+        {
+          "function_code": "D-004",
+          "id": 38,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "PDF 元数据/页数读取",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-101",
+          "id": 41,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "PDF 文本/表格提取",
+          "status": "已实现"
+        },
+        {
+          "function_code": "D-109",
+          "id": 49,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "run_id / manifest",
+          "status": "已实现"
+        },
+        {
+          "function_code": "D-204",
+          "id": 55,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "候选数据管理",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-206",
+          "id": 57,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "人工复核/纠错",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-303",
+          "id": 62,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "PDF 导入管理",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-304",
+          "id": 63,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "解析运行记录",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-305",
+          "id": 64,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "候选/隔离管理",
+          "status": "待测试"
+        }
+      ],
+      "id": 8,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "待审核",
+      "title": "WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01 Admin 真实单 PDF 解析运行与候选人工审核闭环（0003 迁移 + 真实 Run 证据）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:18",
+      "work_order_no": "WO-20261229-0006"
+    },
+    {
+      "actual_end_date": null,
+      "commit_sha": "5b67ffbcfa0dc32a5fa8600c769bcf2d371db086",
+      "created_at": "2026-12-29T20:35:18",
+      "executor_agent": "Doubao",
+      "function_count": 4,
+      "functions": [
+        {
+          "function_code": "D-001",
+          "id": 35,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "PDF 导入登记",
+          "status": "已实现"
+        },
+        {
+          "function_code": "D-207",
+          "id": 58,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "版本管理",
+          "status": "开发中"
+        },
+        {
+          "function_code": "D-306",
+          "id": 65,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "产品正式数据管理",
+          "status": "开发中"
+        },
+        {
+          "function_code": "D-308",
+          "id": 67,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "审计/操作记录",
+          "status": "开发中"
+        }
+      ],
+      "id": 7,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "待 Owner 验收",
+      "owner_acceptance_status": "PENDING",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "进行中",
+      "title": "WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01 10 份 PDF 摄入工单：T1 只读审计与 PG16 设计、Layer1 数据库基础设施、只读 ACL 复核",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:18",
+      "work_order_no": "WO-20261229-0005"
+    },
+    {
+      "actual_end_date": "2026-12-28",
+      "commit_sha": "89259ba9388998f1360ad30240694439966dfea4",
+      "created_at": "2026-12-29T20:35:18",
+      "executor_agent": "Doubao",
+      "function_count": 16,
+      "functions": [
+        {
+          "function_code": "D-001",
+          "id": 35,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "PDF 导入登记",
+          "status": "已实现"
+        },
+        {
+          "function_code": "D-002",
+          "id": 36,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "SOURCE_PDF 原件保存",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-003",
+          "id": 37,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "DERIVED_PDF 派生产物",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-005",
+          "id": 39,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "重复文件识别",
+          "status": "开发中"
+        },
+        {
+          "function_code": "D-006",
+          "id": 40,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "导入失败/隔离",
+          "status": "已实现"
+        },
+        {
+          "function_code": "D-102",
+          "id": 42,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "SOURCE_PDF",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-103",
+          "id": 43,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "DERIVED_PDF",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-104",
+          "id": 44,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "PARSE_JSON",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-105",
+          "id": 45,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "PARSE_PARQUET",
+          "status": "已实现"
+        },
+        {
+          "function_code": "D-106",
+          "id": 46,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "PARSE_REPORT",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-107",
+          "id": 47,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "EVIDENCE_JSON",
+          "status": "已实现"
+        },
+        {
+          "function_code": "D-108",
+          "id": 48,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "六类产物登记/存储/读取/校验/追溯",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-109",
+          "id": 49,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "run_id / manifest",
+          "status": "已实现"
+        },
+        {
+          "function_code": "D-302",
+          "id": 61,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "产品列表/详情",
+          "status": "已实现"
+        },
+        {
+          "function_code": "D-303",
+          "id": 62,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "PDF 导入管理",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-305",
+          "id": 64,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "候选/隔离管理",
+          "status": "待测试"
+        }
+      ],
+      "id": 6,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "Owner 带披露验收",
+      "owner_acceptance_status": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "已完成",
+      "title": "WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01 Admin PDF 导入 T2 实施 R1：六类 PDF 产物登记/存储/读取/校验/追溯 + 本地 PostgreSQL 有限迁移",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:18",
+      "work_order_no": "WO-20261229-0004"
+    },
+    {
+      "actual_end_date": "2026-12-26",
+      "commit_sha": "2b4ae719bfc96aedb02633b51cf39a9570971331",
+      "created_at": "2026-12-29T20:35:18",
+      "executor_agent": "Doubao",
+      "function_count": 8,
+      "functions": [
+        {
+          "function_code": "D-005",
+          "id": 39,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "重复文件识别",
+          "status": "开发中"
+        },
+        {
+          "function_code": "D-207",
+          "id": 58,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "版本管理",
+          "status": "开发中"
+        },
+        {
+          "function_code": "D-301",
+          "id": 60,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "Admin 登录/权限",
+          "status": "开发中"
+        },
+        {
+          "function_code": "D-302",
+          "id": 61,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "产品列表/详情",
+          "status": "已实现"
+        },
+        {
+          "function_code": "D-303",
+          "id": 62,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "PDF 导入管理",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-305",
+          "id": 64,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "候选/隔离管理",
+          "status": "待测试"
+        },
+        {
+          "function_code": "D-306",
+          "id": 65,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "产品正式数据管理",
+          "status": "开发中"
+        },
+        {
+          "function_code": "D-308",
+          "id": 67,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "审计/操作记录",
+          "status": "开发中"
+        }
+      ],
+      "id": 5,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "Owner 已验收",
+      "owner_acceptance_status": "OWNER_ACCEPTED",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "已完成",
+      "title": "WO-DSB-ADMIN-03 Ds Bit Admin 本地应用开发（本地、合成数据、内存存储、模拟 OIDC）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:18",
+      "work_order_no": "WO-20261229-0003"
+    },
+    {
+      "actual_end_date": "2026-12-26",
+      "commit_sha": "a0daa31e7ecaeb54733a5c1048ba6cf1f81fc7bd",
+      "created_at": "2026-12-29T20:35:18",
+      "executor_agent": "Doubao（按会话链推断）",
+      "function_count": 0,
+      "functions": [],
+      "id": 4,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "Owner 已验收",
+      "owner_acceptance_status": "OWNER_ACCEPTED",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "已完成",
+      "title": "WO-DSB-ADMIN-02 Ds Bit Admin 实施准备（readiness：R01～R07 + OD-DSB-ADMIN-01～04 决策）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:18",
+      "work_order_no": "WO-20261229-0002"
+    },
+    {
+      "actual_end_date": "2026-12-26",
+      "commit_sha": "cc9fd935dc39176fe3c79d484f9eb78bbcd84251",
+      "created_at": "2026-12-29T20:35:18",
+      "executor_agent": "Doubao（按会话链推断）",
+      "function_count": 4,
+      "functions": [
+        {
+          "function_code": "D-201",
+          "id": 52,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "产品身份归一化",
+          "status": "开发中"
+        },
+        {
+          "function_code": "D-208",
+          "id": 59,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "发布状态/审批",
+          "status": "未实现"
+        },
+        {
+          "function_code": "D-301",
+          "id": 60,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "Admin 登录/权限",
+          "status": "开发中"
+        },
+        {
+          "function_code": "D-302",
+          "id": 61,
+          "module_id": 2,
+          "module_name": "Ds Bit",
+          "name": "产品列表/详情",
+          "status": "已实现"
+        }
+      ],
+      "id": 3,
+      "module_id": 2,
+      "module_name": "Ds Bit",
+      "owner_acceptance_label": "Owner 已验收",
+      "owner_acceptance_status": "OWNER_ACCEPTED",
+      "owner_id": null,
+      "owner_name": null,
+      "plan_end_date": null,
+      "plan_start_date": null,
+      "priority": "P2",
+      "project_id": 1,
+      "project_name": "Morrishk + Ds Bit 产品数据系统",
+      "status": "已完成",
+      "title": "WO-DSB-ADMIN-01 Ds Bit 产品管理后台规划工单（D01～D12 规划交付物，含 WP-ADMIN-01～08 规划工作包）",
+      "type": "开发",
+      "updated_at": "2026-12-29T20:35:18",
+      "work_order_no": "WO-20261229-0001"
+    }
+  ],
+  "total": 38
+}

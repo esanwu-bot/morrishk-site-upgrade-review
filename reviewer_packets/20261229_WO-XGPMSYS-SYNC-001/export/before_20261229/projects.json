@@ -1,0 +1,29 @@
+{
+  "items": [
+    {
+      "code": "MORRISHK_DSBIT",
+      "created_at": "2026-12-29T19:14:24",
+      "description": "统一管理 Morrishk 独立站、Ds Bit 产品数据与 PDF 解析系统、Morrishk-Ds Bit 对接三个模块的功能点与开发工单。",
+      "end_date": null,
+      "function_count": 128,
+      "function_status_counts": {
+        "已实现": 7,
+        "开发中": 10,
+        "待测试": 17,
+        "暂停": 13,
+        "未实现": 81
+      },
+      "id": 1,
+      "module_count": 3,
+      "name": "Morrishk + Ds Bit 产品数据系统",
+      "owner_id": 1,
+      "owner_name": "系统管理员",
+      "progress": 14.69,
+      "start_date": null,
+      "status": "进行中",
+      "updated_at": "2026-12-29T19:14:57",
+      "work_order_count": 0
+    }
+  ],
+  "total": 1
+}

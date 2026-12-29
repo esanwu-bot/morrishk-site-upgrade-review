@@ -1,0 +1,9 @@
+{
+  "body": {
+    "app": "xgPmSys",
+    "database": "ok",
+    "mysql_version": "5.7.26",
+    "status": "ok"
+  },
+  "http": 200
+}

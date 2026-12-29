@@ -1,0 +1,1136 @@
+{
+  "checks": {
+    "work_orders_with_sync_key": 38,
+    "work_orders_dataset": 38,
+    "work_orders_total_now": 38,
+    "duplicate_keys": [],
+    "function_points_total": 128,
+    "function_points_dataset": 128,
+    "function_status_counts": {
+      "未实现": 31,
+      "开发中": 32,
+      "待测试": 29,
+      "已实现": 23,
+      "已验收": 0,
+      "暂停": 13
+    },
+    "function_changes": {
+      "status": [
+        {
+          "code": "M-001",
+          "before": "待测试",
+          "after": "已实现"
+        },
+        {
+          "code": "M-003",
+          "before": "待测试",
+          "after": "已实现"
+        },
+        {
+          "code": "M-004",
+          "before": "未实现",
+          "after": "已实现"
+        },
+        {
+          "code": "M-005",
+          "before": "未实现",
+          "after": "已实现"
+        },
+        {
+          "code": "M-006",
+          "before": "未实现",
+          "after": "待测试"
+        },
+        {
+          "code": "M-101",
+          "before": "未实现",
+          "after": "已实现"
+        },
+        {
+          "code": "M-102",
+          "before": "未实现",
+          "after": "已实现"
+        },
+        {
+          "code": "M-103",
+          "before": "待测试",
+          "after": "已实现"
+        },
+        {
+          "code": "M-104",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "M-105",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "M-106",
+          "before": "未实现",
+          "after": "待测试"
+        },
+        {
+          "code": "M-107",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "M-108",
+          "before": "未实现",
+          "after": "已实现"
+        },
+        {
+          "code": "M-201",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "M-204",
+          "before": "未实现",
+          "after": "已实现"
+        },
+        {
+          "code": "M-205",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "M-306",
+          "before": "未实现",
+          "after": "待测试"
+        },
+        {
+          "code": "M-403",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "D-004",
+          "before": "开发中",
+          "after": "待测试"
+        },
+        {
+          "code": "D-005",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "D-006",
+          "before": "待测试",
+          "after": "已实现"
+        },
+        {
+          "code": "D-104",
+          "before": "未实现",
+          "after": "待测试"
+        },
+        {
+          "code": "D-105",
+          "before": "未实现",
+          "after": "已实现"
+        },
+        {
+          "code": "D-106",
+          "before": "未实现",
+          "after": "待测试"
+        },
+        {
+          "code": "D-107",
+          "before": "未实现",
+          "after": "已实现"
+        },
+        {
+          "code": "D-108",
+          "before": "开发中",
+          "after": "待测试"
+        },
+        {
+          "code": "D-109",
+          "before": "开发中",
+          "after": "已实现"
+        },
+        {
+          "code": "D-110",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "D-201",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "D-203",
+          "before": "未实现",
+          "after": "待测试"
+        },
+        {
+          "code": "D-206",
+          "before": "未实现",
+          "after": "待测试"
+        },
+        {
+          "code": "D-207",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "D-303",
+          "before": "未实现",
+          "after": "待测试"
+        },
+        {
+          "code": "D-304",
+          "before": "开发中",
+          "after": "待测试"
+        },
+        {
+          "code": "D-308",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "D-401",
+          "before": "未实现",
+          "after": "待测试"
+        },
+        {
+          "code": "D-402",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "D-403",
+          "before": "未实现",
+          "after": "待测试"
+        },
+        {
+          "code": "D-404",
+          "before": "未实现",
+          "after": "待测试"
+        },
+        {
+          "code": "D-501",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "I-101",
+          "before": "未实现",
+          "after": "待测试"
+        },
+        {
+          "code": "I-102",
+          "before": "未实现",
+          "after": "待测试"
+        },
+        {
+          "code": "I-104",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "I-201",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "I-202",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "I-203",
+          "before": "未实现",
+          "after": "已实现"
+        },
+        {
+          "code": "I-207",
+          "before": "未实现",
+          "after": "已实现"
+        },
+        {
+          "code": "I-208",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "I-210",
+          "before": "未实现",
+          "after": "已实现"
+        },
+        {
+          "code": "I-211",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "I-303",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "I-304",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "I-305",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "I-402",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "I-403",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "I-404",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "I-405",
+          "before": "未实现",
+          "after": "开发中"
+        },
+        {
+          "code": "I-406",
+          "before": "未实现",
+          "after": "开发中"
+        }
+      ],
+      "current_version": [
+        {
+          "code": "M-301",
+          "before": null,
+          "after": "Stage 1（5631c95）"
+        },
+        {
+          "code": "M-302",
+          "before": null,
+          "after": "Stage 2-B（88ca9ef）"
+        },
+        {
+          "code": "M-303",
+          "before": null,
+          "after": "Stage 2-C R5（ab7acbc）；UI 入口 058d4c3"
+        },
+        {
+          "code": "M-304",
+          "before": null,
+          "after": "Stage 2-C R5（ab7acbc）；UI 入口 058d4c3"
+        },
+        {
+          "code": "M-305",
+          "before": null,
+          "after": "058d4c3（product.create / product.update 白名单）"
+        },
+        {
+          "code": "M-306",
+          "before": null,
+          "after": "R5（ab7acbc）"
+        }
+      ],
+      "remarks": [
+        {
+          "code": "M-001",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED。关联工单：WO-MORRISHK-SITE-FOUNDATION-01。证据：frontend/src/app/[locale]/page.tsx（首页，Mock Recommended parts/LM358DR）@ fd25ab5 与 main 测试：NOT_RERUN：FOUNDATION-01 AC-01 记录 E2E mock 4/4 含首页断言；本地合成。未复跑（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“待现场核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE"
+        },
+        {
+          "code": "M-002",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED。关联工单：无。证据：frontend/src/components/ 与 app/[locale] 布局、categories/[slug]/page.tsx、about/page.tsx @ fd25ab5/main（session-c 7cbe382a 引入分类/关于页） 测试：NOT_FOUND_IN_SEARCHED_SCOPE：未定位导航/页脚专项测试记录（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“待现场核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE 状态维持「待测试」（规则只上调、不下调）。"
+        },
+        {
+          "code": "M-003",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED。关联工单：WO-MORRISHK-SITE-FOUNDATION-01。证据：响应式布局实现于 frontend/src/app 全局样式；无独立文件级证据 测试：NOT_RERUN：FOUNDATION-01 AC-20 记录 CDP 设备仿真 360/768/1280 共 12 张截图（evidence/screenshots，随审核包提交），scrollWidth===innerWidth 无横向溢出（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“待现场核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE 备注：截图为本地合成数据页面。"
+        },
+        {
+          "code": "M-004",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED。关联工单：WO-MORRISHK-SITE-FOUNDATION-01。证据：d80491b canonical/OG/Product JSON-LD、25afffb robots meta/noindex（in main via a403d7e）；frontend/src/app/robots.ts、sitemap.ts、sitemap.test.ts @ main；d740112 sitemap.xml .html 后缀路由修复（仅在 fix/morrishk-v1-runtime-defects，NOT in main） 测试：NOT_RERUN：sitemap.test.ts 在库；FOUNDATION-01 AC-06 记录 sitemap/JSON-LD 公开过滤断言（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“待核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE；17_morrishk_seo_solution_design 为 SEO 方案设计轮 备注：d740112 修复未并入 main。"
+        },
+        {
+          "code": "M-005",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED。关联工单：WO-MORRISHK-SITE-FOUNDATION-01。证据：frontend/src/app/[locale]/not-found.tsx @ fd25ab5/main；旧站 404.html @ 0146cee/main；Next loading 边界修复保证未批准详情返回真实 404（ACCEPTANCE_REPORT §3.3） 测试：NOT_RERUN：FOUNDATION-01 E2E 记录 5 个未批准 MPN 全部 HTTP 404（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“待核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE"
+        },
+        {
+          "code": "M-006",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED。关联工单：WO-MORRISHK-SITE-FOUNDATION-01, WO-MORRISHK-SITE-FOUNDATION-04。证据：service/products/FileProductCache.php（TTL、single-flight、持有式 flock）@ fd25ab5；Owner 决策 OD-WPA-02 Mode R（实时拉取+短期缓存）OWNER_SIGNED @ 1630379/2c59ddb 测试：NOT_RERUN：FOUNDATION-01 AC-16 记录缓存安全测试（异常/未批准不缓存、TTL 到期物理删除、无 stale-if-error、cache_status hit/miss/bypass）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“有短缓存架构决策”）：Mode R 决策与短缓存实现均有记录 状态口径：短缓存（TTL、失效、单飞互斥）已实现并有测试记录；页面性能与撤回传播 SLA 未见验证记录（OD-WPA-12 待签） 备注：F-02 修正后锁语义为执行生命周期持有式 flock；单机限定披露。"
+        },
+        {
+          "code": "M-101",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED。关联工单：WO-MORRISHK-SITE-FOUNDATION-01, WO-WEB-PRODUCT-QUERY-LOCAL-01。证据：frontend/src/app/[locale]/products/(catalog)/page.tsx @ fd25ab5；controllers/api/v1/ProductQueryController.php actionIndex @ 3283f66；ModelController/SearchController @ fd25ab5 测试：NOT_RERUN：Codeception mockapi OK（FOUNDATION-01 57/1323；local01 R1 69/1850）+ E2E real 50 passed 记录（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“有既定开发方向，现场待核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE"
+        },
+        {
+          "code": "M-102",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED。关联工单：WO-MORRISHK-SITE-FOUNDATION-01, WO-WEB-PRODUCT-QUERY-LOCAL-01。证据：frontend/src/app/[locale]/products/[mpn]/page.tsx @ fd25ab5；ProductQueryController actionDetail(key) @ 3283f66；ModelController 详情 @ fd25ab5 测试：NOT_RERUN：AC-05/07/08/09 详情断言（rev-synth-1.0、JSON-LD、404、可选字段）记录在案（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“有既定开发方向，现场待核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE"
+        },
+        {
+          "code": "M-103",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED。关联工单：WO-MORRISHK-SITE-FOUNDATION-01, WO-WEB-PRODUCT-QUERY-LOCAL-01。证据：frontend/src/app/[locale]/search/page.tsx @ fd25ab5；ProductQueryService/ProductQueryProvider @ 3283f66 测试：NOT_RERUN：AC-10 空结果 200 空态、AC-11 Provider 异常 503 记录在案（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“待现场核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE"
+        },
+        {
+          "code": "M-104",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-MORRISHK-ADMIN-02, WO-MORRISHK-SITE-FOUNDATION-03, WO-MORRISHK-SITE-FOUNDATION-04。证据：OD-WPA-04 方案 B“首版整体下线分类维度”OWNER_SIGNED @ 2c59ddb；旧 mock 分类页 categories/[slug]/page.tsx（session-c 演示）@ main；admin 只读筛选 BigCat/SmallCat @ 88ca9ef（STAGE2B UI 截图） 测试：NOT_RERUN：Stage 2-B 集成测试 64 passed 含筛选（STAGE2B_TEST_stage2b_readonly_integration.log 记录）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“分类 API 首版曾整体下线”）：与 OD-WPA-04 签署记录一致 备注：真实分类 API 未实现属决策下线而非缺陷；EC-DSB-13 外部确认未发送。"
+        },
+        {
+          "code": "M-105",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-MORRISHK-SITE-FOUNDATION-04。证据：OD-WPA-04 Owner 指令“上游默认排序…对外 limit 最大 50、不透明 cursor 安全透传”OWNER_SIGNED @ 2c59ddb；排序实现代码未在检索范围单独定位 测试：NOT_FOUND_IN_SEARCHED_SCOPE（本轮未复跑（NOT_RERUN）） 基线描述核对：无法核实（“待核验”）：决策记录在案，实现证据未定位"
+        },
+        {
+          "code": "M-106",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED。关联工单：WO-MORRISHK-SITE-FOUNDATION-01, WO-WEB-PRODUCT-QUERY-LOCAL-01。证据：Mock 图片链路与占位（AC-09：“No image available”）；MockProductQueryFixtures/ModelSummary @ 3283f66、fd25ab5 测试：NOT_RERUN：AC-09 记录 SYN-005 document_version=null 占位断言（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“待核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE"
+        },
+        {
+          "code": "M-107",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-MORRISHK-SITE-FOUNDATION-01, WO-MORRISHK-SITE-FOUNDATION-03。证据：docs/implementation/WO-MORRISHK-SITE-FOUNDATION-01/SYNTHETIC_PUBLICATION_POLICY.md @ fd25ab5；MockProductQueryFixtures documents/datasheet 合成条目 @ 3283f66；公开出口不含 document_id（AC-06/AC-13） 测试：NOT_RERUN：AC-06 记录 DOM/raw 不含 document_id 断言（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“待核验”）：仅合成资料展示；真实获准资料发布规则未定（OD-WPA-09 待签）"
+        },
+        {
+          "code": "M-108",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED。关联工单：WO-MORRISHK-SITE-FOUNDATION-01, WO-MORRISHK-SITE-FOUNDATION-04。证据：service/products/IdentityAdmissibilityPolicy.php、DsBitIdentitySnapshot.php（严格校验、拒绝 lifecycle_status）@ fd25ab5；发布过滤（SYN-002/003/004/011/012 不可见） 测试：NOT_RERUN：AC-06/AC-07/AC-08 记录在案（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“受 Ds Bit 发布状态约束”）：合成层已实现 CONFIRMED/uid/pbk1 双确认过滤；真实上游约束未联验"
+        },
+        {
+          "code": "M-201",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED。关联工单：WO-MORRISHK-SITE-FOUNDATION-01。证据：frontend/src/app/[locale]/rfq/page.tsx（多行 RFQ，7cbe382a）@ main；controllers/api/v1/InquiryController.php + MockInquiryService/CacheInquiryStore（201/200/409 幂等合同）@ fd25ab5 测试：NOT_RERUN：AC-19 记录 201/200/409 合同、5 进程并发测试；本地合成，不发邮件、不落真实商机（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“待确认”）：实现存在于本地合成闭环；是否纳入合同范围未见 Owner 确认记录 状态口径：询价 API 与页面仅存在于本地合成闭环（不发邮件、不落真实商机），且是否纳入合同待确认"
+        },
+        {
+          "code": "M-202",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：无。证据：未发现客户注册/登录实现（frontend 无客户 auth；仅 admin/ SPA 管理员登录） 测试：NOT_FOUND_IN_SEARCHED_SCOPE（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“待确认”） 备注：旧站 SnSiiManage 账户体系存在（main modules/ejadmin；AuthKeyVersion 相关提交 b7e8933 在 r39 分支，NOT in main）。"
+        },
+        {
+          "code": "M-203",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：无。证据：NOT_FOUND_IN_SEARCHED_SCOPE：未发现收藏/询价历史功能代码 测试：NOT_FOUND_IN_SEARCHED_SCOPE（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“待确认”）"
+        },
+        {
+          "code": "M-204",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED。关联工单：WO-MORRISHK-SITE-FOUNDATION-01。证据：frontend/src/messages/{de,en,es,id,ja}.json 五语种 @ main；frontend/src/i18n/locales 测试：NOT_RERUN：AC-19 记录 locales.test.ts 19 tests 通过、德语详情页 E2E 200（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“范围待确认”）：五语种已实现；最终语言范围待 Owner 确认（总规划 R4.1 仅更新 P5 语言状态为已确定）"
+        },
+        {
+          "code": "M-205",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-MORRISHK-ADMIN-02。证据：旧站内容管理存在（main modules/ejadmin News/Info/Help/Ad controllers）；新 admin/ SPA 仅 Dashboard+Product 页（058d4c3），无首页/公司介绍/新闻内容维护 测试：NOT_FOUND_IN_SEARCHED_SCOPE（新平台范围）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“待确认”）"
+        },
+        {
+          "code": "M-301",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED。关联工单：WO-MORRISHK-ADMIN-01, WO-MORRISHK-ADMIN-02, WP-SEC-01A。证据：Stage 1 @ 5631c95：config/admin-api.php、web/admin-api/index.php、tests/admin-api/stage1_integration.php、admin/src/pages/LoginPage.tsx；CSRF/Session/白名单；readiness R16 最小权限核验（12d82c7 DB_PERMISSION_REPORT） 测试：NOT_RERUN：STAGE1_BACKEND_INTEGRATION_TEST.log 48 passed、STAGE1_FRONTEND_TEST.log 5 passed（随包 @ 887e4cb）；Stage 2-B 回归 48 passed（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“Stage 1 已有交付，整体待现场验收”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE 备注：Stage 1 F-01～F-04 修正仍未入固定提交（foundation-wt 未跟踪 stage1_hardening.php）。"
+        },
+        {
+          "code": "M-302",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED。关联工单：WO-MORRISHK-ADMIN-02。证据：Stage 2-B @ 88ca9ef：components/admin/ProductReadService.php、ProductRevision.php、controllers/admin/ProductController.php（只读）、tools/admin-api/setup-stage2b-fixture.php、stage2b_api_latency.php、stage2b_query_performance.php、admin/src/pages/Product{List,Detail}Page.tsx 测试：NOT_RERUN：STAGE2B_TEST_stage2b_readonly_integration.log 64 passed/0 failed、Stage 1 回归 48 passed、前端 3 files/11 tests、EXPLAIN/HTTP 延迟日志、3 张 UI 截图（STAGE2B 包 @ 07f0b1f）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“Stage 2-B 已由 Owner 接受”）：接受状态有执行方登记（READINESS_AND_TEST_REPORT 引 88ca9ef OWNER_ACCEPTED_WITH_DISCLOSURE；STAGE2B REVIEW_REQUEST“Owner 已确认生效的 Stage 2-A / Stage 2-B Owner Decision”），未找到 Owner 决定独立文件"
+        },
+        {
+          "code": "M-303",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED。关联工单：WO-MORRISHK-ADMIN-02。证据：ab7acbc ProductWriteService::create（createDefaults InStock=0/IsPut=0、PartUrl 服务端 Str::getLinks 规则、Md5=md5(PartNumber)、BigCat 由分类 Pid 派生）+ ProductCreatePage.tsx；UI 入口在 058d4c3 启用（DashboardPage/ProductDetailPage 修改） 测试：stage2c_product_write_integration.php 存在于 e37fd99/ab7acbc/058d4c3；成文测试结果记录 NOT_FOUND_IN_SEARCHED_SCOPE；NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：部分一致：清单称“Stage 2-C R5 已接受；当前 UI 入口待启用验收”——R5(ab7acbc) 接受仅有 Owner 功能清单基线描述（无独立决定文件，且 ab7acbc 未送审审核仓库）；UI 在 058d4c3 已代码启用；NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE 状态维持「已实现」（规则只上调、不下调）。"
+        },
+        {
+          "code": "M-304",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED。关联工单：WO-MORRISHK-ADMIN-02。证据：e37fd99 编辑写 API（ProductWriteService 541 行）+ create/edit SPA；ab7acbc 定稿并接入 R4 审计协调（Revision 冲突 40903；readiness R3 门禁规范 F-10）；ProductEditPage.tsx @ 058d4c3 测试：stage2c_product_write_integration.php 存在；成文测试结果记录 NOT_FOUND_IN_SEARCHED_SCOPE；NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：部分一致（同 M-303）：编辑代码已交付、UI 已启用；NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE 状态维持「已实现」（规则只上调、不下调）。"
+        },
+        {
+          "code": "M-305",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED。关联工单：WO-MORRISHK-ADMIN-01, WO-MORRISHK-ADMIN-02。证据：components/admin/AdminAccess.php @ 058d4c3：默认 permissions=['admin.login','product.read']，仅显式白名单（USER_IDS/ROLES）追加 'product.create'/'product.update'；ProductController requirePermission('product.create'/'product.update') 测试：NOT_FOUND_IN_SEARCHED_SCOPE：写权限专项测试结果记录未找到（stage2c 集成测试脚本存在）；NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：部分一致：后端写权限白名单机制已实现并与清单描述一致；“截图账号显示只读”的当时状态无法核实（清单说明 3 自认截图不能证明接口未实现）；NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE 状态维持「已实现」（规则只上调、不下调）。 备注：Stage 2-B UI 截图（STAGE2B_UI_01~03.png）为只读界面证据。"
+        },
+        {
+          "code": "M-306",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED。关联工单：WO-MORRISHK-ADMIN-02。证据：ab7acbc components/admin/ProductWriteService.php docblock“编辑路径接入 R4 审计协调机制（F-01）：…提交前写入 pending_commit，提交后写入 committed”；AdminAuditLogger.php 仍写 runtime/product_operations.jsonl（legacy，create 路径 recordProductOperation）；readiness PersistenceHelper/AuditGate/AuditRecovery @ 12d82c7/19d9b86 测试：NOT_RERUN：readiness R01–R10 审计/恢复测试 PASS（READINESS_AND_TEST_REPORT logs）；stage2c 写入审计结果成文记录未找到（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“编辑接入 R4；新增仍为 legacy JSONL”）：与 ab7acbc 代码结构一致"
+        },
+        {
+          "code": "M-307",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：WO-MORRISHK-ADMIN-01。证据：未发现上传实现；Stage 1 边界 D-ADM-06：“Image/Pdf 默认只读、禁止任意文件路径写入…NOT_IMPLEMENTED（Stage 2 边界保留）”（STAGE1_DECISION_AND_BOUNDARY.md @ 887e4cb） 测试：NOT_FOUND_IN_SEARCHED_SCOPE（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“本阶段只读，未实现上传”）"
+        },
+        {
+          "code": "M-308",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：无。证据：NOT_FOUND_IN_SEARCHED_SCOPE：admin/src 与 components/admin、controllers/admin 中未发现批量导入/导出功能代码 测试：NOT_FOUND_IN_SEARCHED_SCOPE（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“待确认/未验收”）"
+        },
+        {
+          "code": "M-309",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-MORRISHK-ADMIN-01, WO-MORRISHK-ADMIN-02。证据：AdminAccess 白名单 + MORRISHK_ADMIN_ALLOWED_USER_IDS/ALLOWED_ROLES（5631c95 起）；D-ADM-03 默认拒绝；完整角色管理 UI 未发现 测试：NOT_RERUN：Stage 1 集成测试 48 passed 含白名单拒绝/允许用例（STAGE1_TEST_EVIDENCE 记录）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“部分权限机制已实现，完整管理待核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE 备注：Role=1/2 生产业务含义 NOT_DECIDED（D-ADM-03）。"
+        },
+        {
+          "code": "M-310",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：WO-MORRISHK-ADMIN-02。证据：审计数据侧存在（JSONL 审计 + AuditGate 扫描 @ 12d82c7；legacy product_operations.jsonl）；审计查询界面未发现 测试：NOT_FOUND_IN_SEARCHED_SCOPE（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“待确认/未验收”）"
+        },
+        {
+          "code": "M-401",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED。关联工单：WO-DSB-MORRISHK-LOCAL-STARTUP-GUIDE-01, WO-MORRISHK-ADMIN-01, WO-MORRISHK-SITE-FOUNDATION-01, WO-WEB-PRODUCT-QUERY-LOCAL-01。证据：start_all.ps1（LOCAL_UNTRACKED 快照随 STAGE1 包提交，注明不在源码固定提交内）；docs/work-orders/WO-WEB-PRODUCT-QUERY-LOCAL-01/LOCAL_START_GUIDE.md @ 3283f66；RUNBOOK.md @ fd25ab5（审核包 SOURCE_REVIEW） 测试：NOT_RERUN：STAGE1 REVIEW_REQUEST 记录 start_all.ps1“Windows PowerShell 5.1 下启动全套服务（3306/8080/3000/8081/5174），-Stop 停止…已实测后重新启动”（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“已有本地环境，待现场核验”）：NO_ONSITE_VERIFICATION_RECORD_IN_SEARCHED_SCOPE 状态维持「待测试」（规则只上调、不下调）。"
+        },
+        {
+          "code": "M-402",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：无。证据：phase2 生产基线/风险登记文档 @ 17e0e08（docs(phase2): add production baseline and risk registers）；Round 37 生产 Nginx 配置草案（production_nginx.conf）；无部署执行记录 测试：NOT_FOUND_IN_SEARCHED_SCOPE（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“未授权/未验收”）：生产部署在各工单授权边界中均 NOT_AUTHORIZED"
+        },
+        {
+          "code": "M-403",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-MORRISHK-ADMIN-02, WO-MORRISHK-SITE-FOUNDATION-01。证据：request_id/correlation_id 日志关联与白名单字段 @ fd25ab5（AC-17）；audit.jsonl 审计 @ 12d82c7；告警机制未发现 测试：NOT_RERUN：AC-17 记录日志断言（不含敏感值）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“待核验”）"
+        },
+        {
+          "code": "M-404",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：无。证据：应用/业务库 DR 记录 NOT_FOUND_IN_SEARCHED_SCOPE；相关材料仅为本地 Keycloak 实例备份恢复自测（FOUNDATION-03 包引用）与 WP-06-02 备份恢复计划（Ds Bit 侧，另线） 测试：NOT_FOUND_IN_SEARCHED_SCOPE（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“需按 DR 约定单独核验”）：无 DR 演练记录于本检索范围"
+        },
+        {
+          "code": "M-405",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-MORRISHK-ADMIN-01, WP-SEC-01A。证据：WP-SEC-01A 进行中（morrishk-site-wt-wp-sec-01a 6 个 ejadmin 控制器未提交修改）；r39/r43 安全分支（27e44bb secure cookie flags+auth key rotation、b7e8933 AuthKeyVersion 撤销等）NOT in main；Stage 1 CSRF/白名单；AC-18 凭证边界 测试：NOT_RERUN：Round 39.1/39.2 安全审计包与 Round 43 02_SECRET_ROTATION_REVIVAL_TEST 文档记录自测结果（review repo docs/morrishk-round43）；未复跑（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“持续工作”）：多项安全工作记录在案且未完结；r39/r43 成果未并入 main"
+        },
+        {
+          "code": "D-001",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED（本地、隔离 PG、合成/固定包数据；Reviewer PASS_WITH_DISCLOSURE）。关联工单：WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01, WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01。证据：admin/src/dsbit_admin/service.py + app.py（文档/版本 API 与 Stage B-1 固定包导入接口，89259ba）；T2-R1 V101 导入 201 + 22 行产物落库；Layer1 DDL documents/document_versions 表（5f6f609 执行） 测试：T2-R1 最终套件 97 passed（包内记录）；import_response.json/artifact_verification.json 证据。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"Admin PDF 导入阶段已有交付\"与 T2/R1 交付吻合；边界声明 3 亦确认非全生命周期验收） 状态维持「已实现」（规则只上调、不下调）。 备注：导入对象为 Stage B-1 固定包与上传 SOURCE_PDF；无批量导入"
+        },
+        {
+          "code": "D-002",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED（本地；原件不可变语义在应用层实现，WORM/对象锁未用）。关联工单：WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01。证据：artifact_storage.py：批准存储根内 file_id 服务端生成、原子 hard-link 不覆盖、SHA-256 校验；SOURCE_PDF 与 Parser Run 分离、单版本唯一（T2-R1 审核重点 2） 测试：V101 22 行产物 21 VERIFIED + 下载哈希（交付报告 §8）；schema 快照与 ACL 证据。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"T2/R1 已有追溯工作\"；原件 SHA-256 可校验已实测） 状态维持「待测试」（规则只上调、不下调）。 备注：V101 = TEST_FIXTURE_UNVERIFIED_PROVENANCE（非合成、非已确认真实业务数据）"
+        },
+        {
+          "code": "D-003",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL（登记能力有，实际派生 PDF 生成未实现）。关联工单：WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01。证据：enums.py DERIVED_PDF 类型与登记占位 NOT_PRODUCED_BY_STAGE_B1（89259ba）；Stage B-1 本身不产出 DERIVED_PDF（pipeline audit §1） 测试：V101 产物表中 DERIVED_PDF 行为占位、无伪造文件（交付报告 §5.3/§5.4）。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"已有登记能力，实际生成待核验\"） 状态维持「待测试」（规则只上调、不下调）。"
+        },
+        {
+          "code": "D-004",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED（本地真实解析，单 PDF）。关联工单：WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01, WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01。证据：icpdf.parser.pipeline.parse_pdf 真实调用（V101：21 页、14 表、1448 candidates；a97fda1 admin parser_runner 集成）；admin validate_pdf_bytes 文件头尾校验 测试：Stage B-1 Run 证据（b1-20261227T014629-048ccb）与 PARSER-RUN ar-20261228T065201-18149555；stage_b1 测试 15 passed。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"部分解析流程已实现\"） 状态口径：解析真实调用有测试记录；交付工单 Stage B-1 的 Owner 验收原文未找到、PARSER-RUN 待复核 备注：元数据含页数/大小/哈希；类型校验仅 PDF 头尾字节"
+        },
+        {
+          "code": "D-005",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL（指纹告警/相似阻断有；专用 SHA-256 去重拒绝语义待核验）。关联工单：WO-DSB-ADMIN-03, WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01。证据：service.py 文件指纹重复告警（file_sha256 跨文档比对）与相似 MPN 重复阻断（allow_similar_duplicate 开关）；同哈希重复 PDF 明确未纳入六类产物（T2-R1 排除项） 测试：无专门重复识别测试记录在已读证据中。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"待核验\"） 备注：不误覆盖：hard-link 原子写不覆盖既有文件"
+        },
+        {
+          "code": "D-006",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED（本地合成）。关联工单：WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01, WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01。证据：Stage B-1 失败路径（raw/parse/eval/parquet/duckdb FAIL→Manifest FAILED）；admin 失败导入回滚并仅清理本次创建文件（.staging）；隔离候选（quarantined）与人工处理状态（REJECTED/DEFERRED） 测试：9 类失败路径测试通过（VALIDATION_REPORT §2）；T2-R1 失败补偿 PG 用例。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"已有隔离候选机制\"） 备注：重试语义在 PARSER-RUN-AND-REVIEW-01 审核重点中出现（重试与人工处理状态语义）"
+        },
+        {
+          "code": "D-101",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED（本地单 PDF；非生产流水线、无批量）。关联工单：WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01, WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01。证据：src/icpdf/stage_b1/*（55852f1）七阶段单 PDF E2E；真实 V101 Run；admin 侧 T3 真实 Run（a97fda1） 测试：15 项新增测试 passed；修改后回归 807 passed；真实 Run COMPLETED/PASS_WITH_WARNINGS。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：部分可证——\"单 PDF E2E 已实现并有测试\"可证；\"已接受（PASS_WITH_DISCLOSURE）\"的 Owner 原文未找到（T2-R1 Owner 决定将其作为已接受固定基线佐证） 备注：候选/证据可追溯（1448 evidence 链接）"
+        },
+        {
+          "code": "D-102",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED。关联工单：WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01。证据：同 D-002（SOURCE_PDF 登记、哈希、来源链） 测试：同 D-002。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 状态维持「待测试」（规则只上调、不下调）。"
+        },
+        {
+          "code": "D-103",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01。证据：同 D-003 测试：同 D-003。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 状态维持「待测试」（规则只上调、不下调）。"
+        },
+        {
+          "code": "D-104",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED（登记/校验本地实测；schema 版本字段为 Run 级）。关联工单：WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01, WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01。证据：PARSE_JSON 产物类型登记（enums.py + 0002 迁移 + v_artifact_trace）；Stage B-1 产出 document/tables/candidates/product JSON 测试：V101 产物校验（artifact_verification.json 22 行）。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"纳入 R1 六类追溯范围\"）"
+        },
+        {
+          "code": "D-105",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED（本地单 run）。关联工单：WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01, WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01。证据：PARSE_PARQUET 登记 + Parquet footer 行数读取（read_parquet_num_rows）；Stage B-1 lake/parameters.parquet、candidates.parquet 测试：Stage B-1 E2E 测试覆盖 Parquet 写入与 DuckDB 读取；footer 校验测试。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致"
+        },
+        {
+          "code": "D-106",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED（口径注意：清单称 PARSE_REPORT，实现为 QC_REPORT）。关联工单：WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01, WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01。证据：实现侧对应产物类型为 QC_REPORT（enums.py 六类之一）；Stage B-1 eval/qc_report.json（PASS_WITH_WARNINGS 保留原值） 测试：QC 状态在失败路径测试中验证（QC FAIL→Manifest FAILED）。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：基本一致（名称口径差异：清单 PARSE_REPORT vs 实现 QC_REPORT）"
+        },
+        {
+          "code": "D-107",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED（单 PDF 本地）；六类产物枚举中无独立 EVIDENCE_JSON 类型，追溯经 evidence_manifests 实现。关联工单：WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01, WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01。证据：Stage B-1 evidence/evidence.json（1448 条，页码/bbox/table/row/cell ID/document_sha256/截图引用）；admin 侧 evidence_manifests 表 + v_parser_run_evidence 视图 测试：missing_evidence=0、candidate_evidence_links=1448（Run 证据）；tools/validate_evidence.py。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（追溯范围已覆盖；注意枚举口径）"
+        },
+        {
+          "code": "D-108",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED（R1 阶段交付；完整生命周期——更新/删除/重解析场景未验收）。关联工单：WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01。证据：六类产物登记/存储/读取/校验/trace（POST /api/admin/stage-b1/import、artifact_verification、v_artifact_trace） 测试：97 passed（T2-R1）；22 行 VERIFIED。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（边界声明 3：阶段性交付，不代表全生命周期验收） 备注：document_artifacts app 仍保留 UPDATE 权限（披露 2）"
+        },
+        {
+          "code": "D-109",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED（本地）。关联工单：WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01, WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01, WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01。证据：run_manifest.json（Stage B-1）+ parser_runs 表 + RUN_MANIFEST 产物类型；同 Run ID 拒绝覆盖 测试：Stage B-1 测试断言输入未变与 Run ID 唯一。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"部分已有\"——输入输出清单以 Manifest 形式存在）"
+        },
+        {
+          "code": "D-110",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL（失败安全与防污染有；断点恢复未实现）。关联工单：WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01。证据：失败路径可识别可定位（9 类失败测试）；同 Run ID 拒绝覆盖防污染；未见断点续跑/检查点恢复实现 测试：失败路径测试通过；无恢复续跑测试。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"有设计方向，实际覆盖待核验\"）"
+        },
+        {
+          "code": "D-111",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：无。证据：CLI 每次仅接收一个 --pdf；无任务队列/批量接口（PARSER-RUN 授权边界亦排除批量解析） 测试：不适用（未实现）。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"规模化交付状态待确认\"——当前无批量能力） 备注：搜索范围：stage_b1 CLI 参数、admin API 面、10-DOCUMENTS 工单授权边界"
+        },
+        {
+          "code": "D-201",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL（规则存在且 tested 于本地；跨源归一一致性/normalizer 版本治理未完整验收）。关联工单：WO-DSB-ADMIN-01, WO-WP-04-PRODUCT-READ-FUNCTIONAL-INTEGRATION。证据：解析域模型 requested vs normalized MPN 分离（src/icpdf/domain）；admin identity 工作流（CONFIRMED/PENDING、不自动合并，OD-DSB-ADMIN-03 决策：不引入自动低置信度判定）；Layer1 product_identities 表 测试：域模型测试（Phase 0/1 系列）；WP-04 identity_status 矩阵测试（brand/mpn 独立状态）。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"有既定方向\"） 备注：normalizer_version 字段存在于 v3 响应"
+        },
+        {
+          "code": "D-202",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL（字段级验收未逐项做；0 正式参数 by design）。关联工单：WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01。证据：候选参数带标准化数值与 unresolved_reason/evidence_ids（V101：87 quarantined）；FormalParameterSet 需证据才 formal（域模型约束） 测试：域模型负向测试（formal without evidence 拒绝等）；V101 Run 证据。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"部分实现，需按字段验收\"）"
+        },
+        {
+          "code": "D-203",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED（单 PDF 本地）。关联工单：WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01。证据：Evidence JSON：页码/bbox/table/row/cell/document_sha256/截图引用；1448/1448 有效链接；admin v_parser_run_evidence 视图 测试：Run 证据 missing_evidence=0；validate_evidence.py 校验。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"有单 PDF 追溯方向\"——已超出方向，有实测） 状态口径：Evidence JSON 1448/1448 可追溯有实测；仅 Stage B-1 交付，Owner 验收原文未找到"
+        },
+        {
+          "code": "D-204",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED（闭环已提交待独立复核）。关联工单：WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01。证据：candidates.json + parser_runs 候选（16 candidates/3 quarantined）；admin 候选审核 API（CONFIRMED/REJECTED/DEFERRED，a97fda1） 测试：TEST_REPORT（admin parser run review 测试，包内自述）。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"T2/R1 有候选及隔离记录\"） 状态维持「待测试」（规则只上调、不下调）。"
+        },
+        {
+          "code": "D-205",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL（阶段检查有；整体质量门禁/阈值治理未验收）。关联工单：WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01。证据：eval_qc.py：完整性/一致性/证据链接检查、QC FAIL→Run FAILED；QC_REPORT 产物 测试：QC 失败路径测试；V101 QC=PASS_WITH_WARNINGS（8 partial tables 披露）。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"阶段性实现，整体门禁待核验\"）"
+        },
+        {
+          "code": "D-206",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED（工单审核中）。关联工单：WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01。证据：admin 候选人工审核（CONFIRMED/REJECTED/DEFERRED）+ 审计；修订不覆盖原始证据（evidence 不可变链接；原始解析产物只读校验） 测试：test_parser_run_review*.py（包内自述，待独立复核）。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"实际 Admin 能力待核验\"——能力已实现但未验收）"
+        },
+        {
+          "code": "D-207",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL（版本化方向已落地数据模型；变更历史完整性待核验）。关联工单：WO-DSB-ADMIN-03, WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01。证据：document_versions（version_state）+ normalizer_version + 解析产物版本（parser_version 0.1.0-phase1、Run Manifest） 测试：WP-04/R1 测试覆盖版本字段；无专门变更历史审计验收。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"有版本化方向\"）"
+        },
+        {
+          "code": "D-208",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED（RELEASE_APPROVED 作为对外展示门槛的端到端机制未实现；仅数据模型/生命周期枚举存在）。关联工单：WO-DSB-ADMIN-01。证据：admin enums LifecycleStage L6=已发布 + PUBLISH_CHANGE 审计；Layer1 publications 表；product.read 明确不返回 lifecycle_status（v3 冻结契约）——对外发布门槛未接入 Business API 测试：无发布门槛端到端测试。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（清单将其列为门槛要求而非已交付能力） 备注：搜索范围：enums.py、DDL、product.read 模型（extra=forbid 无 lifecycle_status）"
+        },
+        {
+          "code": "D-301",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL（本地模拟 OIDC；真实 OIDC/Keycloak 未接）。关联工单：WO-DSB-ADMIN-01, WO-DSB-ADMIN-03。证据：admin 登录/本地 Auth 门/R1～R5 权限矩阵/模拟 OIDC（144b9a0..2b4ae71）；F-01/F-02 身份隔离与本地认证门修复 测试：W1-W8 + F-01～F-05 + R2 双故障测试；Reviewer 复跑 62/76 passed，R2 的 80 passed 为执行方实测（Reviewer 未独立复跑）。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"已接受部分本地交付\"=CLOSURE OWNER_ACCEPTED 原文，仅本地/模拟） 备注：自定义 PublishEffectPort 守卫契约为保留风险"
+        },
+        {
+          "code": "D-302",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED（本地合成数据）。关联工单：WO-DSB-ADMIN-01, WO-DSB-ADMIN-03, WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01, WO-DSB-ADMIN-PG-STARTUP-AND-PRODUCT-MASTER-VERIFY-01。证据：admin 产品/文档列表详情页 + 公开搜索/详情守卫（F-03）+ PG 持久化（6fdf1f3） 测试：F-03 R2 双故障测试；97 passed 套件。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"已有本地 Admin 交付\"） 状态维持「已实现」（规则只上调、不下调）。 备注：无真实产品主档接入（端到端评估确认 Mock/合成层）"
+        },
+        {
+          "code": "D-303",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED（PARSER-RUN 工单尚在审核）。关联工单：WO-DSB-ADMIN-03, WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01, WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01。证据：SOURCE_PDF 上传表单 + Stage B-1 固定包导入表单 + parser run 触发（89259ba、a97fda1） 测试：T2-R1/PARSER-RUN 测试与真实 Run 证据。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"有 T2/R1 相关交付\"）"
+        },
+        {
+          "code": "D-304",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED。关联工单：WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01。证据：parser_runs 表 + Admin 解析运行页面（a97fda1：run_id、状态、耗时、错误） 测试：test_parser_run_review*.py（待独立复核）。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"部分实现\"）"
+        },
+        {
+          "code": "D-305",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_UNVERIFIED。关联工单：WO-DSB-ADMIN-03, WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01, WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01。证据：候选/隔离数据登记（T2-R1 22 行）+ 候选审核与隔离展示（a97fda1） 测试：包内测试与真实 Run 证据（3 quarantined）。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"有候选与隔离数据\"） 状态维持「待测试」（规则只上调、不下调）。"
+        },
+        {
+          "code": "D-306",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL（生命周期模型与表结构就绪；完整候选→正式闭环未验收）。关联工单：WO-DSB-ADMIN-03, WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01。证据：候选→正式数据业务路径：文档生命周期 L1～L9 + 身份状态（ADMIN-03）+ Layer1 products/product_identities/product_documents 表；未发现从 Parser 到产品主档的自动导入链路（盘点工单结论 6） 测试：生命周期同步测试（R1 F 系列）。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"阶段性能力，完整生命周期待核验\"） 备注：唯一性仅对 CONFIRMED+ACTIVE 生效（OD-DSB-ADMIN-03）"
+        },
+        {
+          "code": "D-307",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：无。证据：未发现 Admin QC/发布状态管理页面或流程实现（enums 有 L5/L6 状态与 reviews/publications 表结构，无管理流） 测试：无。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"待核验\"——实际未实现） 备注：搜索范围：admin/src 页面与 service、DDL workflow 段"
+        },
+        {
+          "code": "D-308",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL（本地审计存储可用性经隔离验证但 1 项 FAIL；完整度待核验）。关联工单：WO-DSB-ADMIN-03, WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01, WO-WP-06-01-IMPLEMENTATION-01, WO_OD_Q3A_04, WP-06-01, WP-06-02。证据：admin audit_events（app 仅 SELECT/INSERT）+ AUD-ADM 事件；独立审计存储线（WP-06-01 本地实现 a250c59 + WP-06-02 隔离验证 26/27 PASS）；Q3A-04 Admin API 审计与责任控制（隔离环境，未整体验收） 测试：e93cf7a 无列级 UPDATE 权限测试；WP-06-02 27 项验证（CF-02 FAIL 保留）。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"完整度待核验\"） 备注：D-15 Owner 决定：12 个月保留、不记录 client_secret/Token/完整 Evidence"
+        },
+        {
+          "code": "D-401",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED（本地 loopback；非生产、无 Keycloak 真实联调）。关联工单：Q8-AUTH-FRAMEWORK, WO-PRODUCT-READ-REMEDIATION-01, WO-WP-04-PRODUCT-READ-FUNCTIONAL-INTEGRATION, WP-02, WP-03。证据：src/icpdf/api：product.read v3 模型 + v4 错误形态（400/401/403/500），契约 v4 = CONTRACT_FROZEN（7d23704，Owner 2026-12-12）；实现 fae09686→96ec641 测试：WP-03 16 场景 E2E + WP-04 15/15 业务场景（均 loopback/合成/隔离库）。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"契约有冻结基线，真实服务待核验\"） 状态口径：本地 loopback 实现并有测试记录（323 passed），但复审结论与 Owner 验收未找到，真实服务待核验 备注：契约冻结 ≠ 真实服务就绪（边界声明 4）"
+        },
+        {
+          "code": "D-402",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL（两端各自本地可用；真实 Client Credentials 端到端未打通）。关联工单：WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01, WO-PRODUCT-READ-REMEDIATION-01, WP-02。证据：Keycloak 本地部署（26.8.4，127.0.0.1:8081，合成 Client，token/audience/scope/过期实测 14 PASS）；API 侧真实 JWT 验证已实现但测试用合成密钥/本地 JWKS，未与该 Keycloak 实例联调 测试：KC-01～KC-14 = 14 PASS（整改后实施方本机复跑）；WP-03 JWKS 策略 11 项检查（合成）。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"Keycloak 本地测试基线\"） 备注：本地 Issuer 与 Q10c dev Issuer 偏差待确认"
+        },
+        {
+          "code": "D-403",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED（本地合成 JWKS；未知 kid 冷却逻辑在策略检查覆盖）。关联工单：WO-PRODUCT-READ-REMEDIATION-01, WP-02, WP-03。证据：Q10d 已决（8884202 决策包）+ WP-02 实现：kid 必填、RSA>=2048、TTL 60s、刷新冷却 30s（进程级）、3s deadline、issuer/aud 精确、exp-iat<=300、CLOCK_SKEW=0、fail-closed；无 S4 撤销名单 测试：WP-03 JWT/JWKS 策略检查（错误私钥、过期零 leeway、kid 匹配、<2048 排除、503/慢响应 fail-closed）。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"Q10d 已冻结相关规则\"） 状态口径：JWKS/RS256 校验已实现并有策略检查记录；WP-02/03 复审结论未找到"
+        },
+        {
+          "code": "D-404",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED（本地 loopback + 合成数据 + 隔离测试库；真实端到端未做）。关联工单：Q8-AUTH-FRAMEWORK, WO-PRODUCT-READ-REMEDIATION-01, WO-PRODUCT-READ-VERIFICATION-01, WO-WP-04-PRODUCT-READ-FUNCTIONAL-INTEGRATION, WP-02, WP-03。证据：product.read 单产品读取：GET /product/read/{document_id}，真实 PG 读取 + 审计 + fail-closed；多文档同身份按 document_id 精确返回（WP04-02-02） 测试：WP-04 15/15 PASS；WP-03 16 场景。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"契约已冻结；WP-A/Level A 曾标记 NOT_READY\"——NOT_READY 出处：DSBIT_ADMIN_01/02 Owner 验收记录\"product.read = NOT_READY\"、WP02 复审索引\"PRODUCT_READ = NOT_READY\"、WO-PRODUCT-READ-VERIFICATION-01 PARTIAL 结论） 状态口径：product.read 本地实现并有 15/15 场景记录；独立 Reviewer 复核与 Owner 验收未找到 备注：NOT_READY 为时点状态（818bcad 基线核实 + ADMIN-01/02 时点）；其后本地实现已落地但真实服务仍待核验"
+        },
+        {
+          "code": "D-405",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED（按设计首期排除）。关联工单：WO-WP-05-EVIDENCE-READ-CONTRACT-AND-DATA-MAPPING。证据：WP-05 仅契约草案/数据映射/存储边界材料（origin 分支 8a5928d）；无 evidence.read API 实现；WP-02 授权明确排除 evidence.read 测试：不适用。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"首期排除/需单独授权\"） 备注：Boundary：/evidence 硬边界亦在 Admin 规划中排除"
+        },
+        {
+          "code": "D-406",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED（Business API 侧）；Admin 内部搜索为本地能力。关联工单：无。证据：Admin 本地公开搜索（F-03 守卫）；Business API 搜索/列表未冻结未实现；Morrishk /product-finder 本地闭环（mock，3283f66/0146cee，未合并） 测试：ADMIN-03 F-03 测试；WO-WEB-PRODUCT-QUERY-LOCAL-01 属 Morrishk 线。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"首期候选或延后；未冻结前不视为已交付\"）"
+        },
+        {
+          "code": "D-407",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED（按授权边界）。关联工单：无。证据：无解析任务公开 API；admin 内部 parser run 触发为后台管理功能（需登录+权限）；10-DOCUMENTS 工单授权边界明确排除批量/任务化 测试：不适用。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"未授权/未冻结\"）"
+        },
+        {
+          "code": "D-408",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：无。证据：product.read 不返回 lifecycle_status；publications 表仅 DDL；无发布状态/版本 API 测试：不适用。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"实际服务待核验\"——未实现）"
+        },
+        {
+          "code": "D-501",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL（Demo/单 run 级；分析平台未建成）。关联工单：WO-DSB-PDF-STAGE-B-IMPLEMENTATION-INVENTORY-01, WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01。证据：lake/ 血缘 Demo（raw/parse/eval 三层）+ Stage B-1 per-run Parquet/DuckDB；duckdb/pyarrow 未进 pyproject 依赖声明（盘点工单核实）；无生产数据模型/导入管道 测试：lake 只读校验 2 run 0 失败、DuckDB 查询 Q1-Q4 成功；Stage B-1 duckdb_verification.json。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"分阶段方向\"） 备注：13_dsbit_duckdb_s3_pipeline 设计包存在（review 仓库，规划）"
+        },
+        {
+          "code": "D-502",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED（适配层缺失）。关联工单：WO-DSB-PDF-STAGE-B-IMPLEMENTATION-INVENTORY-01。证据：仅 lake/_s3_connectivity_test.py 连通性探测脚本；无 Bucket/Key 管理、上传、元数据、版本保护、幂等、凭证配置模块（盘点工单结论 4）；真实 S3 读写 UNVERIFIED 测试：缺凭据退出码 2、不发请求；未连接真实 Bucket。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"分阶段方向\"） 备注：WP-06-01 方案含对象存储设计但资源/实施未批准"
+        },
+        {
+          "code": "D-503",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED（规划阶段）。关联工单：无。证据：无实现；规划材料：13_dsbit_duckdb_s3_pipeline/BENCHMARK_AND_COST_PLANS.md、INVARIANT_AND_NEGATIVE_TEST_MATRIX、OPEN_DECISIONS（review 仓库 tracked） 测试：无。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（\"规划阶段\"） 备注：搜索范围：review 仓库 13_dsbit_duckdb_s3_pipeline 包、10-DOCUMENTS 工单 T2-T6 未授权"
+        },
+        {
+          "code": "D-504",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED（规划阶段）。关联工单：无。证据：无实现；同 D-503 规划材料（无 3-5 万级验证记录） 测试：无。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致"
+        },
+        {
+          "code": "D-505",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED（规划阶段）。关联工单：无。证据：无实现；BENCHMARK_AND_COST_PLANS.md 含成本/规模估算类规划文本（未验证数字） 测试：无。NOT_RERUN（本轮未复跑（NOT_RERUN）） 基线描述核对：一致"
+        },
+        {
+          "code": "I-001",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：CONTRACT_FROZEN_NO_RUNTIME。关联工单：WO-INT-01, WO-MORRISHK-SITE-FOUNDATION-04, WO-WP-04-PRODUCT-READ-FUNCTIONAL-INTEGRATION, WP-02。证据：契约：reviewer_packets/20261212_P1-2_AUTH_AND_CONTRACT_v4/PRODUCT_READ_CONTRACT_DRAFT_v4_20261212.md @7d23704（SHA-256 ac0750…与 SHA256SUMS 一致）；实现：E:/workspace/icpdf-extractor 96ec641 src/icpdf/api/（GET /product/read/{document_id}，v3 形状+v4 400/401 错误扩展） 测试：WP04：product.read 323 passed、15/15 场景（文档记录，NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：v4 冻结属实；单接口代码在特性分支已实现并本地测试，但 origin/main 不含、未部署、未与真实 AS 联验；Business API v1 候选仍 CANDIDATE_NOT_FROZEN"
+        },
+        {
+          "code": "I-002",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01, WO-IQ10-IQ22-RQ-COLLECTION, WO-IQ10-IQ22-SELF-VERIFICATION-T02。证据：review/20261225-keycloak-local-deploy-01 @abae218：Keycloak 26.8.4 本地实例（127.0.0.1:8081，H2） 测试：KC-01~14 14 PASS（文档记录，NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（需注明偏差） 状态维持「待测试」（规则只上调、不下调）。 备注：本地基线存在；偏差：TTL 270s vs Q2a=300s、issuer 8081 vs R2 建议 8080；首轮 Reviewer CHANGES_REQUIRED，整改后未复测、未 Owner 验收；仅验证 AS，未验证 RS 验签"
+        },
+        {
+          "code": "I-003",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：WO-Q3A-REASSESS-001。证据：未找到 Morrishk 侧 Client Credentials Token 获取代码（fd25ab5/0146cee/058d4c3 grep client_credentials/Keycloak 无 service 层命中）；Ds Bit 无 Token 签发端点（本地模拟 OIDC，R-03） 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（“本地配置/测试方向已有”实为决策/方向，无代码） 备注：Q2a TTL=300s、Q2c、Q4=JWT、Q3a=Keycloak 均已决；实现属 WO-INT-03，未启动"
+        },
+        {
+          "code": "I-004",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：CONTRACT_FROZEN_NO_RUNTIME。关联工单：WO-INT-01, WO-Q10CD-K1-PARAM-DECISION-20261223-01。证据：R2 提案 §3（@8884202）：Realm 启用 client_credentials、client_secret_basic；D-INT-05 语义 测试：无独立运行验证（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 状态口径：规则已冻结（R2 提案 §3），Morrishk 侧 Token 获取未实现 备注：无真实 AS/Client 注册；Keycloak 本地实例未按正式 client 配置"
+        },
+        {
+          "code": "I-005",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：CONTRACT_FROZEN_NO_RUNTIME。关联工单：WO-INT-01, WO-Q10CD-K1-PARAM-DECISION-20261223-01。证据：Q10b：realm=audience=dsbit-business-api（@7d23704）；v4 WWW-Authenticate realm 固定 测试：Keycloak 本地 audience mapper 自测（KC 序列，NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 状态口径：audience 规则已冻结，DS 侧有 aud 校验；消费端未实现 备注：aud 精确匹配写进 R2/Q10d"
+        },
+        {
+          "code": "I-006",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：CONTRACT_FROZEN_NO_RUNTIME。关联工单：WO-INT-01, WO-PRODUCT-READ-REMEDIATION-01, WP-02。证据：v4 契约 scope=product.read（403(a) insufficient_scope）；NOT_READY 出处：OWNER_DECISION_Q3A_Q10C_Q10D_20261224 @8884202、WP02_REVIEW_INDEX @8f5a84b 测试：WP04 test_ac3 缺 scope 403 测试（替身级，NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 状态口径：scope 规则已冻结，DS 侧有 insufficient_scope；消费端未实现 备注：清单“真实就绪度曾为 NOT_READY”与多份记录一致，且截至检索时点仍为 NOT_READY"
+        },
+        {
+          "code": "I-007",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：WO-INT-01, WO-WP-05-EVIDENCE-READ-CONTRACT-AND-DATA-MAPPING。证据：D-INT-04（@66af832）：本期不开放 Evidence；evidence.read/product.evidence.read 均 NOT_AUTHORIZED；WP05 契约草案 PROPOSED_NOT_APPROVED 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：Ds Bit 无 evidence 外部实体/表（WP05 核实）"
+        },
+        {
+          "code": "I-008",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：CONTRACT_FROZEN_NO_RUNTIME。关联工单：WO-INT-01, WO-IQ10-IQ22-RQ-COLLECTION, WO-Q10CD-K1-PARAM-DECISION-20261223-01, WO-Q3A-REASSESS-001。证据：Q10d=OWNER_DECIDED（@8884202 R2）：RS256、JWKS 60s 缓存、未知 kid 30s 进程级冷却、3s 总 deadline、0 skew、90 天轮换、fail-closed；代码 jwt_verifier.py @96ec641（常量一致） 测试：WP04 定向测试（NOT_RERUN）；Keycloak 本地未验证 RS 验签（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 状态口径：Q10d 参数已冻结且 Ds Bit 侧校验器已实现（常量一致）；Morrishk 侧无真实 Provider 备注：与清单“RS256、缓存60s、未知kid冷却30s、3s deadline、zero leeway、fail-closed”逐项一致；生效仍依赖 IQ-10/IQ-22"
+        },
+        {
+          "code": "I-009",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：DESIGN_ONLY。关联工单：WO-INT-01, WO-IQ10-IQ22-RQ-COLLECTION, WO-IQ10-IQ22-SELF-VERIFICATION-T02, WO-MORRISHK-SITE-FOUNDATION-04, WO-WPA-EC-PRIORITY3-REPAIR-01。证据：Q3a：三环境独立 Keycloak 实例+独立认证 DB；IQ-21 非生产凭证三限制；生产 NOT_AUTHORIZED（多处） 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：环境隔离为决策与边界声明；外部责任方书面确认 0/21"
+        },
+        {
+          "code": "I-101",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED。关联工单：WO-INT-01, WO-PRODUCT-READ-REMEDIATION-01, WO-PRODUCT-READ-VERIFICATION-01, WP-02。证据：96ec641 handlers.py 路由+models.py；document_id 唯一查询、多行抛 ProductReadAmbiguityError→500 测试：WP04 映射 8/8、15/15 场景；WO-PRODUCT-READ-VERIFICATION-01 逐项 PASS（NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 状态口径：Ds Bit 侧单产品读取已实现并有测试；跨系统消费端未实现 备注：仅本地合成环境（隔离合成库，products 数据为合成）；真实数据 products=0"
+        },
+        {
+          "code": "I-102",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED。关联工单：WO-INT-01, WO-PRODUCT-READ-VERIFICATION-01, WP-02。证据：v4 八字段 uid/pbk1/brand/mpn/identity_status/document_id/document_version/normalizer_version；extra=forbid；uid/pbk1 仅双 CONFIRMED 非 null 测试：WP04 字段/类型/null 语义测试通过（NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 状态口径：v4 八字段已实现并有测试；D-INT-03 逐字段确认待决 备注：契约字段白名单已实现并测试；正式外暴露边界仍待 D-INT-03 Owner 确认"
+        },
+        {
+          "code": "I-103",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：DESIGN_ONLY。关联工单：WO-MORRISHK-SITE-FOUNDATION-01。证据：v4 契约无 lifecycle_status（D-INT-03 明确不加）；Morrishk SyntheticPublicationPolicy 展示门槛（fd25ab5）；仅 RELEASE_APPROVED 展示为设计门槛 测试：mock 策略测试（foundation-01 Codeception，NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：发布状态字段不在 v4；状态门槛在消费侧以策略实现（mock）"
+        },
+        {
+          "code": "I-104",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-INT-01, WP-02。证据：document_version 字段 v4 冻结并实现（str|null，不可省略） 测试：WP04 null 语义测试（NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 状态口径：document_version 字段已随 v4 冻结并实现；版本兼容规则未定 备注：版本标识有；版本兼容规则/多版本选择未裁定（OI-09/D-11 关联）"
+        },
+        {
+          "code": "I-105",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：WO-INT-01, WO-MORRISHK-SITE-FOUNDATION-04。证据：候选 v1 16 端点 CANDIDATE_NOT_FROZEN、代码未实现；OD-WPA-04 附带：MPN exact only、不要求 facets、limit≤50 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：首期不包含，需另行冻结契约"
+        },
+        {
+          "code": "I-106",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：WO-MORRISHK-SITE-FOUNDATION-04。证据：OD-WPA-04=方案 B：首版整体下线分类维度（Owner 2026-12-25 明确选择） 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：未重新批准前不接入"
+        },
+        {
+          "code": "I-107",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：WO-WP-05-EVIDENCE-READ-CONTRACT-AND-DATA-MAPPING。证据：WP05：无可查询 evidence 实体/表；evidence.read NOT_AUTHORIZED 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：契约草案未批"
+        },
+        {
+          "code": "I-108",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：无。证据：首期未纳入；Stage B-1 单 PDF 本地流水线，T3 产物 DERIVED_PDF NOT_PRODUCED_BY_STAGE_B1 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：原始 PDF 下载不属 product.read"
+        },
+        {
+          "code": "I-201",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-MORRISHK-SITE-FOUNDATION-01, WO-WEB-PRODUCT-QUERY-LOCAL-01。证据：morrishk fd25ab5：Yii2 /api/v1（controllers/api/v1/*）+0146cee：product-finder Next.js 前端闭环；浏览器只访问 Morrishk 测试：foundation-01 Codeception 57 tests/1323 assertions×10 OK；product-finder vitest（NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：BFF 架构已实现；数据全部 Mock/合成，Ds Bit 密钥不在浏览器侧（无密钥可泄）"
+        },
+        {
+          "code": "I-202",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01, WO-MORRISHK-SITE-FOUNDATION-03。证据：fd25ab5 service/dsbit/DsBitProductProvider.php（接口）+DisabledDsBitProductProvider.php（禁用兜底 fail-closed）；无真实 HTTP Provider 实现 测试：ProviderSafetyAndBudgetTest 等（mock 语境，NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：不一致（清单偏乐观） 备注：清单称“真实 Provider 就绪度待核验”；证据显示真实 Provider 完全未实现，仅有禁用兜底；FOUNDATION-03 缺失条件表亦列 MISSING"
+        },
+        {
+          "code": "I-203",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED。关联工单：WO-MORRISHK-SITE-FOUNDATION-01, WO-MORRISHK-SITE-FOUNDATION-04。证据：fd25ab5 service/products/FileProductCache.php：OS flock 持有式单飞互斥（R4，跨进程验证）、等待者 5000ms 超时 fail-closed 测试：foundation-01 测试（NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：缓存 TTL/失效语义与真实上游联动仍未定（WPA 要求文档）"
+        },
+        {
+          "code": "I-204",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：无。证据：未找到异步同步实现（0146cee/058d4c3 无相关 service 代码） 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：既定方向，无代码"
+        },
+        {
+          "code": "I-205",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：WO-INT-01。证据：未找到重试/退避实现 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：既定方向；D-INT-11 超时/重试/幂等基线待 Owner 决策"
+        },
+        {
+          "code": "I-206",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：无。证据：未找到 Circuit Breaker 实现；ProviderCallBudget（0146cee）是调用预算非熔断器 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（清单“实际实现待核验”准确） 备注：Ds Bit 故障时当前仅靠 fail-closed 503 兜底"
+        },
+        {
+          "code": "I-207",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED。关联工单：WO-MORRISHK-SITE-FOUNDATION-01, WP-02。证据：fd25ab5：非 mock 配置在缓存读取前即 fail-closed；上游故障统一 503 50301 不伪装空列表/404、不回退 Mock（tools/e2e-verify.php:220 断言）；Ds Bit 侧验证不可用为空体 500 测试：foundation-01 四模式 E2E+e2e-verify（NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：原则已明确且 mock 语境下已实现并验证"
+        },
+        {
+          "code": "I-208",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-INT-01, WO-MORRISHK-SITE-FOUNDATION-01, WP-02。证据：fd25ab5：9 字段白名单日志、request_id/correlation_id 分离；96ec641：correlation_id 响应字段+D-15 最小 JSONL 审计 测试：WP04 审计测试（NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：用户提示安全性与服务端定位部分就绪；审计失败 fail-closed vs D-15 v1.1 fail-open 分歧未决"
+        },
+        {
+          "code": "I-209",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：DESIGN_ONLY。关联工单：WO-INT-01, WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01。证据：CROSS_SYSTEM_DATA_MAPPING.md（@2fcb41c）为唯一映射基线提案；禁止名称相等即映射（建议） 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：schema 变化识别机制未实现"
+        },
+        {
+          "code": "I-210",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：IMPLEMENTED_TESTED。关联工单：WO-MORRISHK-SITE-FOUNDATION-01。证据：fd25ab5 config/api.php:99-101：PRODUCT_DATA_PROVIDER（默认 mock）/DSBIT_PRODUCT_READ_ENABLED 服务端开关 测试：e2e-verify 四模式断言（NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：可关闭 Ds Bit 入口并回退 mock（mock 语境验证）"
+        },
+        {
+          "code": "I-211",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-MORRISHK-SITE-FOUNDATION-01。证据：同一开关可切回 mock；无专门回滚机制/缓存 purge 工具证据 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：快速回退=flag 切换（已实现）；Provider/缓存异常专项回滚未建"
+        },
+        {
+          "code": "I-301",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：DESIGN_ONLY。关联工单：WO-INT-01, WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01, WO-WEB-PRODUCT-QUERY-LOCAL-01。证据：Mock fixtures SYNQ-*/SYNBRAND-*（MockProductQueryFixtures）；真实映射基线=CROSS_SYSTEM_DATA_MAPPING 提案（未批） 测试：无（真实映射无测试）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：映射键唯一/稳定/可追踪待现场核验；pbk1/uid 与 product_business_key 关系待确认"
+        },
+        {
+          "code": "I-302",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：WO-WEB-PRODUCT-QUERY-LOCAL-01。证据：product-finder 详情为 Mock 数据渲染（0146cee） 测试：product-finder 测试（NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：待真实联调"
+        },
+        {
+          "code": "I-303",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-MORRISHK-SITE-FOUNDATION-01。证据：SyntheticPublicationPolicy（fd25ab5）：PENDING/低置信度不作为正式数据展示（mock 语境） 测试：foundation-01 测试（NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：设计门槛明确；真实数据下的门槛需联调"
+        },
+        {
+          "code": "I-304",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-WEB-PRODUCT-QUERY-LOCAL-01。证据：0146cee BaseApiController.php:65 data_source 标注；DsBitIdentitySnapshot 携带 document_version 测试：product-finder 测试（NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致（偏乐观：清单“待实现/核验”，实际部分已实现） 备注：版本/更新时间完整 UI 提示未核实到"
+        },
+        {
+          "code": "I-305",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-MORRISHK-SITE-FOUNDATION-01。证据：fd25ab5：上游故障 503 50301、不回退 Mock、不把过期数据标为最新（缓存语义） 测试：e2e-verify.php:220 断言（NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：API 层已验证；前端错误态展示细节未逐项核实"
+        },
+        {
+          "code": "I-306",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：WO-WEB-PRODUCT-QUERY-LOCAL-01。证据：列表/详情均为 Mock 测试：product-finder 测试（NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：待真实联调"
+        },
+        {
+          "code": "I-401",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01, WO-MORRISHK-SITE-FOUNDATION-03。证据：无（Morrishk Provider 禁用、Ds Bit 未与 Keycloak 联验、全部为 Mock/合成） 测试：已搜：review 仓库 WP03/WP04/Keycloak-local/FOUNDATION-03/04/20261228 评估全部包 + 两应用仓库 grep（Keycloak/client_credentials/E2E）；未找到任何 Keycloak→Ds Bit→Morrishk 真实链路验证记录（与预期一致）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：评估01 R-01 与 FOUNDATION-03/04 均明确未达真实端到端"
+        },
+        {
+          "code": "I-402",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-PRODUCT-READ-VERIFICATION-01, WP-02。证据：Ds Bit 组件级：401 MISSING_CREDENTIALS/INVALID_TOKEN 已实现；Morrishk 无真实 Token 链路 测试：WP04 15/15 场景+test_ac1/ac2（替身级，NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：合成 Token 替身测试通过；真实 Keycloak Token 拒绝路径未验证"
+        },
+        {
+          "code": "I-403",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01, WO-PRODUCT-READ-VERIFICATION-01, WP-02。证据：Ds Bit 组件级 403(a) insufficient_scope；aud 校验按 R2 设计+Keycloak mapper 自测 测试：WP04 test_ac3/ac5i（NOT_RERUN）；KC 自测（NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：组件级有测试；跨系统负向未验证"
+        },
+        {
+          "code": "I-404",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-MORRISHK-SITE-FOUNDATION-01。证据：Morrishk SyntheticPublicationPolicy mock 门槛 测试：foundation-01 测试（NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：真实未发布产品场景未验证"
+        },
+        {
+          "code": "I-405",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-MORRISHK-SITE-FOUNDATION-01, WP-02。证据：Morrishk 503 50301 fail-closed（mock 语境）；Ds Bit 500 空体 fail-closed+审计写失败 500（WP02 修正） 测试：e2e-verify 断言+WP04 500 路径+ProviderSafetyAndBudgetTest（NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：超时预算/重试策略本身未实现（D-INT-11 待决）"
+        },
+        {
+          "code": "I-406",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：PARTIAL。关联工单：WO-PRODUCT-READ-REMEDIATION-01, WO-Q10CD-K1-PARAM-DECISION-20261223-01, WP-02。证据：jwt_verifier.py @96ec641：60s 缓存/30s 冷却/3s deadline/0 skew 单飞刷新；与 Q10d R2 参数一致 测试：WP04 定向测试（合成 JWKS，NOT_RERUN）；Keycloak 本地 Secret 轮换 401 自测（NOT_RERUN）（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：真实 Keycloak JWKS 轮换联验未做（FOUNDATION-03：只验证了 AS，未验证 RS 用 Keycloak JWT 验签）"
+        },
+        {
+          "code": "I-407",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：WO-MORRISHK-SITE-FOUNDATION-04。证据：未找到版本更新→缓存刷新场景实现/记录（缓存失效语义待 WPA 文件定稿） 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：待核验"
+        },
+        {
+          "code": "I-408",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：WO-WEB-PRODUCT-QUERY-LOCAL-01。证据：product-finder 有 LiveFlow/vitest 真实流程测试工具（0146cee frontend/tools/product-finder-live） 测试：LiveFlow 测试文件存在（NOT_RERUN）；无浏览器真实验收记录（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：清单“未验证”与证据一致"
+        },
+        {
+          "code": "I-501",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：WO-INT-01。证据：候选 v1 批量/列表端点 CANDIDATE_NOT_FROZEN、未实现 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：延后/待确认；需单独冻结契约、权限与分页语义"
+        },
+        {
+          "code": "I-502",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：WO-INT-01, WO-WP-05-EVIDENCE-READ-CONTRACT-AND-DATA-MAPPING。证据：WP05 契约草案 PROPOSED_NOT_APPROVED；evidence.read NOT_AUTHORIZED 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：需单独批准 scope 与字段范围"
+        },
+        {
+          "code": "I-503",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：无。证据：首期未纳入；Stage B-1 DERIVED_PDF NOT_PRODUCED 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：文件授权/访问控制/审计未定义"
+        },
+        {
+          "code": "I-504",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：WO-INT-01, WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01。证据：无解析任务发起接口；Admin 内部接口非 Business API（R-06）；十份 PDF 批量导入未实施/未授权 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：写接口/状态机需另行设计与授权"
+        },
+        {
+          "code": "I-505",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：WO-INT-01。证据：D-INT-10 推荐：Morrishk 仅授权读取展示、不修改 Ds Bit 正式数据（待决） 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：非默认能力"
+        },
+        {
+          "code": "I-506",
+          "before": null,
+          "after": "WO-XGPMSYS-SYNC-001（2026-12-29）。实现评估：NOT_IMPLEMENTED。关联工单：WO-MORRISHK-SITE-FOUNDATION-03, WO-MORRISHK-SITE-FOUNDATION-04, WO-WPA-EC-PRIORITY3-REPAIR-01。证据：生产调用/部署/推送 NOT_AUTHORIZED（WP-A/WO-INT-01/Q10CD 决定等多处）；EC 外部确认 0/21；IQ-10/22 OPEN 测试：无（本轮未复跑（NOT_RERUN）） 基线描述核对：一致 备注：需单独完成生产准备与授权"
+        }
+      ]
+    },
+    "linked_function_counts": {
+      "M-001": 1,
+      "M-002": 0,
+      "M-003": 1,
+      "M-004": 1,
+      "M-005": 1,
+      "M-006": 2,
+      "M-101": 2,
+      "M-102": 2,
+      "M-103": 2,
+      "M-104": 3,
+      "M-105": 1,
+      "M-106": 2,
+      "M-107": 2,
+      "M-108": 2,
+      "M-201": 1,
+      "M-202": 0,
+      "M-203": 0,
+      "M-204": 1,
+      "M-205": 1,
+      "M-301": 3,
+      "M-302": 1,
+      "M-303": 1,
+      "M-304": 1,
+      "M-305": 2,
+      "M-306": 1,
+      "M-307": 1,
+      "M-308": 0,
+      "M-309": 2,
+      "M-310": 1,
+      "M-401": 4,
+      "M-402": 0,
+      "M-403": 2,
+      "M-404": 0,
+      "M-405": 2,
+      "D-001": 2,
+      "D-002": 1,
+      "D-003": 1,
+      "D-004": 2,
+      "D-005": 2,
+      "D-006": 2,
+      "D-101": 2,
+      "D-102": 1,
+      "D-103": 1,
+      "D-104": 2,
+      "D-105": 2,
+      "D-106": 2,
+      "D-107": 2,
+      "D-108": 1,
+      "D-109": 3,
+      "D-110": 1,
+      "D-111": 0,
+      "D-201": 2,
+      "D-202": 1,
+      "D-203": 1,
+      "D-204": 1,
+      "D-205": 1,
+      "D-206": 1,
+      "D-207": 2,
+      "D-208": 1,
+      "D-301": 2,
+      "D-302": 4,
+      "D-303": 3,
+      "D-304": 1,
+      "D-305": 3,
+      "D-306": 2,
+      "D-307": 0,
+      "D-308": 6,
+      "D-401": 5,
+      "D-402": 3,
+      "D-403": 3,
+      "D-404": 6,
+      "D-405": 1,
+      "D-406": 0,
+      "D-407": 0,
+      "D-408": 0,
+      "D-501": 2,
+      "D-502": 1,
+      "D-503": 0,
+      "D-504": 0,
+      "D-505": 0,
+      "I-001": 4,
+      "I-002": 3,
+      "I-003": 1,
+      "I-004": 2,
+      "I-005": 2,
+      "I-006": 3,
+      "I-007": 2,
+      "I-008": 4,
+      "I-009": 5,
+      "I-101": 4,
+      "I-102": 3,
+      "I-103": 1,
+      "I-104": 2,
+      "I-105": 2,
+      "I-106": 1,
+      "I-107": 1,
+      "I-108": 0,
+      "I-201": 2,
+      "I-202": 2,
+      "I-203": 2,
+      "I-204": 0,
+      "I-205": 1,
+      "I-206": 0,
+      "I-207": 2,
+      "I-208": 3,
+      "I-209": 2,
+      "I-210": 1,
+      "I-211": 1,
+      "I-301": 3,
+      "I-302": 1,
+      "I-303": 1,
+      "I-304": 1,
+      "I-305": 1,
+      "I-306": 1,
+      "I-401": 2,
+      "I-402": 2,
+      "I-403": 3,
+      "I-404": 1,
+      "I-405": 2,
+      "I-406": 3,
+      "I-407": 1,
+      "I-408": 1,
+      "I-501": 1,
+      "I-502": 2,
+      "I-503": 0,
+      "I-504": 2,
+      "I-505": 1,
+      "I-506": 3
+    },
+    "functions_with_links": 110,
+    "work_orders_before": 0,
+    "work_orders_not_from_sync": [],
+    "apply_summary": {
+      "errors": 0,
+      "functions": {
+        "error": 0,
+        "unchanged": 0,
+        "updated": 128
+      },
+      "protected_diffs_not_applied": 0,
+      "work_orders": {
+        "created": 38,
+        "error": 0,
+        "unchanged": 0,
+        "updated": 0
+      }
+    }
+  },
+  "problems": [],
+  "ok": true
+}

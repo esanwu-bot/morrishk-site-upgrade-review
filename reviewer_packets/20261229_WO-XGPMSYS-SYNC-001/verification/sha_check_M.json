@@ -1,0 +1,29 @@
+{
+ "inventory/agent_M.json": {
+  "distinct_sha": 40,
+  "found": 40,
+  "missing": [],
+  "found_in_review_only_remote_objects": 14,
+  "branches_checked": 27,
+  "branch_mismatch": [
+   {
+    "wo": "WO-MORRISHK-V1-RUNTIME-DEFECTS",
+    "repo_section": "review_repo",
+    "branch": "docs/morrishk-round43（含 Round 32–44 包）",
+    "claimed_head": "93639a5",
+    "match": false,
+    "resolved": []
+   }
+  ],
+  "branch_unresolved": [
+   {
+    "wo": "WO-MORRISHK-V1-RUNTIME-DEFECTS",
+    "repo_section": "review_repo",
+    "branch": "docs/morrishk-round43（含 Round 32–44 包）",
+    "claimed_head": "93639a5",
+    "match": false,
+    "resolved": []
+   }
+  ]
+ }
+}

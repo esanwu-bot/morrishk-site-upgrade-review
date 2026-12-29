@@ -1,0 +1,1400 @@
+{
+  "agent": "D",
+  "scope_searched": [
+    "E:\\workspace\\icpdf-extractor（git 对象/本地分支/refs，主工作树 @ 96ec641547880910ec3989c3f797d666291e0067 只读读取，未改动未提交内容）",
+    "E:\\workspace\\icpdf-extractor-stage-b1（分支 feat/wo-stage-b1-single-pdf-e2e-20261227 @ 55852f1，只读）",
+    "E:\\workspace\\.scratch\\dsbit-admin-03-dev 等 dsbit-* 工作树（仅经 git 分支对象读取，未改动）",
+    "E:\\workspace\\独立站\\morrishk-site-upgrade-review（全部本地分支 refs、tracked 审核包、未跟踪 reviewer_packets 20261228_WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01 与 20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1，只读）",
+    "E:\\workspace\\_review_worktrees\\dsb-pdf-stage-b-inventory（review/20261226-dsb-pdf-stage-b-implementation-inventory-01 @ 9884b2b，只读）",
+    "F:\\DsBit-Validation\\WP-06-02（仅列目录；src-a250c59 为 WP-06-02 验证源码副本）",
+    "C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat（只读：工单交付 ZIP、Owner 决定记录、Keycloak 交付、Q3A 决定等非 Git 归档）",
+    "E:\\workspace\\zcode-handler\\WO-XGPMSYS-SYNC-001\\inventory\\（既有索引 tsv/json）",
+    "E:\\workspace\\xgPmSys\\docs\\seed\\DsBit功能清单.md（Owner 侧初始基线描述）"
+  ],
+  "scope_not_searched": [
+    "远端仓库（本轮禁止 fetch；origin 引用以本地 refs 为准，可能过期）",
+    "E:\\workspace\\独立站\\morrishk-site（Morrishk 站点仓库，属其他子任务范围）",
+    "E:\\workspace\\IcPdfParser（旧实现仓库，盘点工单已声明不作为 Stage B 基线）",
+    "C:\\Users\\Administrator\\Doubao\\chats 其余日期目录（仅抽查 2026-12-22/new-chat 与 2026-12-27/28 空目录）",
+    "H:\\DsBit-Validation-Recovery（未验证是否存在，未访问）",
+    "任何数据库内容、Keycloak 运行实例（只读约束下不连接）",
+    "所有 .env/密钥类文件（按约束未打开）"
+  ],
+  "work_orders": [
+    {
+      "canonical_id": "WO-DSB-ADMIN-01",
+      "aliases": ["WO-DSB-ADMIN-01 v1.1（审批对象 8959473ae7456793964ed80a2d1b427871005b02）"],
+      "title": "Ds Bit 产品管理后台规划工单（D01～D12 规划交付物，含 WP-ADMIN-01～08 规划工作包）",
+      "kind": "planning",
+      "project_hint": "DSBIT",
+      "summary": "规划工单 v1.1 固定于 8959473 并获 Owner 批准执行规划；D01～D12 规划文档经 1d1fea8（RETURN_FOR_REVISION）→ a088e28（RETURN_FOR_REVISION）→ cc9fd93（PASS_WITH_DISCLOSURE）三轮复核后，Owner 于 2026-12-26 标记 OWNER_ACCEPTED（仅规划交付验收）。D11 内的 WP-ADMIN-01～08 是规划的工作包（阶段 A～F 计划），不是已执行工单；仅 WO-DSB-ADMIN-03 等后续单独立项工单已实际执行。",
+      "app_repo": {"repo": "icpdf-extractor", "branches": [], "commits": []},
+      "review_repo": {
+        "branches": [{"name": "review/20261226-dsbit-admin-planning-01", "head_sha": "1986e4d82dfe7d379c77f26fa4d0d51d6a7e7a5e"}, {"name": "review/20261226-dsbit-admin-02-readiness", "head_sha": "e796ada4342ba860ea397ab679f9d613e4f20912"}],
+        "packets": ["reviewer_packets/20261226_DSBIT_ADMIN_01/（D01～D12 + STATUS_RECORD + REVIEW_REQUEST + SHA256SUMS，固定提交 cc9fd935dc39176fe3c79d484f9eb78bbcd84251）", "reviewer_packets/20261226_DSBIT_ADMIN_01_OWNER_ACCEPTANCE.md"]
+      },
+      "executor": {"agent": "Doubao", "evidence": "审核包位于 morrishk-site-upgrade-review 仓库，工单流程与 Doubao 会话交付链一致（REVIEW_REQUEST 记录推送送审流程）；执行方名称文件内未直接署名，按会话链推断为 Doubao，置信度中"},
+      "implementation_evidence": "仅规划文档交付：D01_DSB_ADMIN_REQUIREMENTS 至 D12_OPEN_DECISIONS_AND_DEPENDENCIES（reviewer_packets/20261226_DSBIT_ADMIN_01/ @ cc9fd93）。无产品代码实施；STATUS_RECORD 明确实施授权 NOT_GRANTED、真实环境授权 NOT_GRANTED、阶段 B～F 未授权。",
+      "test_evidence": "不适用（纯规划文档）；SHA256SUMS 16 项由 Reviewer 独立复算（OWNER_ACCEPTANCE 记录）。NOT_RERUN。",
+      "reviewer": {
+        "decision": "PASS_WITH_DISCLOSURE",
+        "round": "R2（1d1fea8=RETURN_FOR_REVISION → a088e28=RETURN_FOR_REVISION → cc9fd93=PASS_WITH_DISCLOSURE）",
+        "target_commit": "cc9fd935dc39176fe3c79d484f9eb78bbcd84251",
+        "source": "reviewer_packets/20261226_DSBIT_ADMIN_01_OWNER_ACCEPTANCE.md @ review/20261226-dsbit-admin-planning-01（morrishk-site-upgrade-review）",
+        "quote": "依据：Reviewer 对固定提交 `cc9fd93` 的复核结论为 **`PASS_WITH_DISCLOSURE`**——上一轮 `a088e28` 两项退回意见（归档阶段/角色一致性、D06 §1 R2 描述歧义）均已闭合，无新增阻断性问题；保留一项非阻断披露：D-15 原始 Codeup 文件正文仍未由 Reviewer 独立读取验证"
+      },
+      "owner": {
+        "decision": "OWNER_ACCEPTED",
+        "scope": "仅 D01～D12 规划交付物的材料交付验收；不含实施授权、真实环境授权、阶段 B～F、EC 外发、OD 签署",
+        "target_commit": "cc9fd935dc39176fe3c79d484f9eb78bbcd84251",
+        "source": "reviewer_packets/20261226_DSBIT_ADMIN_01_OWNER_ACCEPTANCE.md @ review/20261226-dsbit-admin-planning-01",
+        "quote": "Owner 原话：\"附裁定：将这份 D01～D12 规划交付物标记为 OWNER_ACCEPTED\"；验收不改变 WP-A 准入结论（仍 BLOCKED / NOT_READY_FOR_IMPLEMENTATION_APPROVAL；product.read = NOT_READY；WP-02 = NOT_AUTHORIZED）"
+      },
+      "authorization": {"implementation": "NOT_GRANTED", "production": "NOT_AUTHORIZED", "evidence": "OWNER_ACCEPTANCE §2：产品管理后台实施授权 NOT_GRANTED；真实环境授权 NOT_GRANTED；编码、建库/DDL/迁移、部署、修改 Morrishk 应用仓库未授权"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [
+        {"code": "D-301", "reason": "D01/D06 规划了登录/角色权限（R1～R5、OIDC 方向），本工单只产出规划文档，未实施"},
+        {"code": "D-302", "reason": "D02/D09 规划产品列表/详情页面，未实施"}
+      ],
+      "disputes_or_caveats": "不得把\"规划工单获批准+规划交付物验收\"误读为后台实施已授权；WP-A 准入在多个已验收记录中持续为 BLOCKED/NOT_READY_FOR_IMPLEMENTATION_APPROVAL。",
+      "confidence": "high"
+    },
+    {
+      "canonical_id": "WO-DSB-ADMIN-02",
+      "aliases": ["WO-DSB-ADMIN-02 v1.0（审批对象 be3763f3d7b43b93d6cc63f2b3c1aee66d20dbd1）"],
+      "title": "Ds Bit Admin 实施准备（readiness：R01～R07 + OD-DSB-ADMIN-01～04 决策）",
+      "kind": "planning",
+      "project_hint": "DSBIT",
+      "summary": "实施准备工单 v1.0：R01～R07 实施准备文档（含 OD 决策包、实施基础清单 R02=4 已有/8 待确认/10 缺失、工作包拆分 R03、任务书 R04、授权边界 R05、风险登记 R06）经复核 PASS_WITH_DISCLOSURE 后 Owner 于 2026-12-26 OWNER_ACCEPTED；Owner 同日给出 OD-DSB-ADMIN-01～04 决策内容。OD-WPA-05～15 在 DSBIT_ADMIN_02 包内仍为\"待签\"，其后由 20261226_WPA_OWNER_DECISION_AND_ADMISSION_ASSESSMENT 流程另行签署（属 WP-A/Morrishk 侧，非本工单验收范围）。",
+      "app_repo": {"repo": "icpdf-extractor", "branches": [], "commits": []},
+      "review_repo": {
+        "branches": [{"name": "review/20261226-dsbit-admin-02-readiness", "head_sha": "e796ada4342ba860ea397ab679f9d613e4f20912"}],
+        "packets": ["reviewer_packets/20261226_DSBIT_ADMIN_02/（固定提交 a0daa31e7ecaeb54733a5c1048ba6cf1f81fc7bd）", "reviewer_packets/20261226_DSBIT_ADMIN_02_OD_DECISIONS.md", "reviewer_packets/20261226_DSBIT_ADMIN_02_OWNER_ACCEPTANCE.md", "reviewer_packets/20261226_DSBIT_ADMIN_03_CLOSURE/（同分支后续提交）"]
+      },
+      "executor": {"agent": "Doubao", "evidence": "审核包流程与 OWNER_ACCEPTANCE 中 Owner 确认原话记录于同一会话链；执行方名称未直接署名"},
+      "implementation_evidence": "纯文档：R01～R06 六份文档 + 状态/送审材料（a0daa31）；无代码、无 DDL。",
+      "test_evidence": "Reviewer 独立复算 10 个文件 SHA-256 10/10 匹配、零 CR（OWNER_ACCEPTANCE §1 依据段）。NOT_RERUN。",
+      "reviewer": {
+        "decision": "PASS_WITH_DISCLOSURE",
+        "round": "d0b690f 推送状态问题闭合后 a0daa31 复核通过",
+        "target_commit": "a0daa31e7ecaeb54733a5c1048ba6cf1f81fc7bd",
+        "source": "reviewer_packets/20261226_DSBIT_ADMIN_02_OWNER_ACCEPTANCE.md @ review/20261226-dsbit-admin-02-readiness",
+        "quote": "依据：Reviewer 对固定提交 `a0daa31` 的复核结论为 **`PASS_WITH_DISCLOSURE`**……10 个文件 SHA-256 独立复算 10/10 匹配、零 CR；保留披露：1. D-29 单租户假设原始决策出处仍未找到；2. D-15 审计范围现有来源支持 RS 请求级最小 JSONL 审计，后台操作人员、字段前后值等属于新增设计"
+      },
+      "owner": {
+        "decision": "OWNER_ACCEPTED",
+        "scope": "仅 R01～R07 实施准备文档交付验收；不含后台实施、真实环境、DDL/迁移、Keycloak 配置、Business API 接入、部署、EC 外发；OD-DSB-ADMIN-01～04 于同日另行给出决策内容",
+        "target_commit": "a0daa31e7ecaeb54733a5c1048ba6cf1f81fc7bd",
+        "source": "reviewer_packets/20261226_DSBIT_ADMIN_02_OWNER_ACCEPTANCE.md @ review/20261226-dsbit-admin-02-readiness",
+        "quote": "Owner 原话：\"验收固定提交 a0daa31 的 R01～R07 文档交付\"；补充确认原话：\"我确认接受 `WO-DSB-ADMIN-02 v1.0` 项下 R01～R07 实施准备文档交付……本次接受仅代表该固定提交的文档交付验收（`OWNER_ACCEPTED`），不代表后台实施批准或授权……WP-A 当前仍为 `BLOCKED`，G-07 外部准入约束继续有效。\""
+      },
+      "authorization": {"implementation": "NOT_GRANTED", "production": "NOT_AUTHORIZED", "evidence": "OWNER_ACCEPTANCE §2 表：后台开发或实施授权 NOT_GRANTED；真实环境授权 NOT_GRANTED；部署、生产发布、数据迁移未授权；EC-* 外发 NOT_GRANTED"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [],
+      "disputes_or_caveats": "OD-DSB-ADMIN-01～04 为 Owner 给出的决策内容（本记录按原文整理），其中依赖外部确认的事项（EC-OPS-03/04 等）保留待确认；21 份 EC-* 全部 PREPARED_NOT_SENT。",
+      "confidence": "high"
+    },
+    {
+      "canonical_id": "WO-DSB-ADMIN-03",
+      "aliases": ["WO-DSB-ADMIN-03（OWNER_AUTHORIZED 2026-12-26 P0）", "feat/dsbit-admin-local-dev-wo03 初审+R1+R2/F-03"],
+      "title": "Ds Bit Admin 本地应用开发（本地、合成数据、内存存储、模拟 OIDC）",
+      "kind": "development",
+      "project_hint": "DSBIT",
+      "summary": "本地 Admin 应用开发：初审 144b9a0a/f278b5ea（stages A-E + W1-W8 测试）→ R1 修复 F-01～F-05（c8c67d9e/b31222ee）→ R2/F-03 公开搜索/详情非 L6 或 MISMATCH 残留防护（6372f481/2b4ae719）。Reviewer 对 R2 源码审查 PASS_WITH_DISCLOSURE，Owner 于 2026-12-26 确认 OWNER_ACCEPTED 收口（仅本地可运行、合成数据、内存存储、模拟 OIDC 版本）。基线 96ec641；分支 feat/dsbit-admin-local-dev-wo03 后续又追加 PG 集成与 T2 交付提交（6fdf1f3、baea1cb、e93cf7a、89259ba），超出本轮冻结基线。",
+      "app_repo": {
+        "repo": "icpdf-extractor",
+        "branches": [{"name": "feat/dsbit-admin-local-dev-wo03", "head_sha": "89259ba9388998f1360ad30240694439966dfea4", "is_ancestor_of_main": false}],
+        "commits": [
+          {"sha": "144b9a0a45312bb3964443f16b29e9c0da3a95bc", "date": "2026-12-26", "subject": "feat(admin): WO-DSB-ADMIN-03 stages A-E Ds Bit Admin local app"},
+          {"sha": "f278b5ea1908ed403b5b38ae9c1e6d868310b4f7", "date": "2026-12-26", "subject": "test(admin): WO-DSB-ADMIN-03 stage F automated tests for W1-W8"},
+          {"sha": "c8c67d9ec941fe9bda3b87a4ec2a9990faa7f8fd", "date": "2026-12-26", "subject": "fix(admin): R1 review fixes F-01 to F-05 identity isolation, local auth gate, lifecycle sync, doc version, search params"},
+          {"sha": "b31222ee4920c248085c61b5984b315054f9e752", "date": "2026-12-26", "subject": "test(admin): R1 regression tests for F-01 to F-05 and R4 visibility assertion alignment"},
+          {"sha": "6372f4817140ed958125af7fc9a45e711b9179ea", "date": "2026-12-26", "subject": "fix(admin): F-03 R2 guard public search/detail reads against non-L6 or MISMATCH residuals"},
+          {"sha": "2b4ae719bfc96aedb02633b51cf39a9570971331", "date": "2026-12-26", "subject": "test(admin): F-03 R2 double-fault public search/detail blocking and MISMATCH non-serving tests"}
+        ]
+      },
+      "review_repo": {
+        "branches": [{"name": "review/20261226-dsbit-admin-02-readiness", "head_sha": "e796ada4342ba860ea397ab679f9d613e4f20912"}],
+        "packets": ["reviewer_packets/20261226_DSBIT_ADMIN_03/DELIVERY_REPORT.md", "reviewer_packets/20261226_DSBIT_ADMIN_03_R1/R1_REVISION_REPORT.md", "reviewer_packets/20261226_DSBIT_ADMIN_03_R2_F03/R2_F03_REVISION_REPORT.md", "reviewer_packets/20261226_DSBIT_ADMIN_03_CLOSURE/OWNER_ACCEPTANCE_RECORD.md"]
+      },
+      "executor": {"agent": "Doubao", "evidence": "CLOSURE 记录代码仓库为 Codeup icpdf-extractor、由执行方推送；审核包归档与 .scratch 交付链为 Doubao 会话工作流"},
+      "implementation_evidence": "全部交付代码位于新增 admin/ 目录（app.py、business_api.py、permissions.py、store.py、static/ 等），根 pyproject.toml 与 src/icpdf/** 零改动（CLOSURE §1 核验）；Reviewer 独立核对 6 个源码快照 blob SHA-1 与 2b4ae71 一致；本地 Auth 门、R1～R5 权限、生命周期同步、公开读守卫（F-03）实现。",
+      "test_evidence": "执行方干净克隆实测 Python 3.13.14 / pytest 9.2.0 为 80 passed；Reviewer 独立复跑记录为初审与 R1 的 62 passed / 76 passed（CLOSURE §2 披露 2 明确 Reviewer 未独立运行 R2 的 80 项测试）。NOT_RERUN。",
+      "reviewer": {
+        "decision": "PASS_WITH_DISCLOSURE",
+        "round": "初审 → R1（F-01～F-05 修复）→ R2/F-03",
+        "target_commit": "6372f4817140ed958125af7fc9a45e711b9179ea（应用）/ 2b4ae719bfc96aedb02633b51cf39a9570971331（测试，分支冻结 HEAD）",
+        "source": "reviewer_packets/20261226_DSBIT_ADMIN_03_CLOSURE/OWNER_ACCEPTANCE_RECORD.md @ review/20261226-dsbit-admin-02-readiness",
+        "quote": "**Reviewer 结论：`PASS_WITH_DISCLOSURE`（源码审查结论，不是完整的独立执行验收）。** Reviewer 已独立核对 GitHub 返回的 6 个源码快照 blob SHA-1 与目标 `2b4ae71` blob 完全一致，确认 F-03 在默认 `LocalPublicProjection` 下的公开搜索、公开详情、物理残留与可读状态区分、重试与人工处理状态语义符合修复目标"
+      },
+      "owner": {
+        "decision": "OWNER_ACCEPTED",
+        "scope": "仅本地可运行、合成数据、内存存储、模拟 OIDC 开发版本的范围收口；不授权生产/预生产部署、真实 Keycloak/OIDC、真实数据库、DDL/迁移、旧站 MySQL、EC 外发、/evidence",
+        "target_commit": "2b4ae719bfc96aedb02633b51cf39a9570971331（测试）/ 6372f4817140ed958125af7fc9a45e711b9179ea（应用）",
+        "source": "reviewer_packets/20261226_DSBIT_ADMIN_03_CLOSURE/OWNER_ACCEPTANCE_RECORD.md @ review/20261226-dsbit-admin-02-readiness",
+        "quote": "**Owner 正式裁定**：**`OWNER_ACCEPTED`**（Owner 于 2026-12-26 在收到 Reviewer 的 `PASS_WITH_DISCLOSURE` 源码审查结论与定案建议后，明确选择\"确认 `OWNER_ACCEPTED` 收口\"，非开发方代签）"
+      },
+      "authorization": {"implementation": "GRANTED", "production": "NOT_AUTHORIZED", "evidence": "工单标记 OWNER_AUTHORIZED（2026-12-26，P0，本地范围）；CLOSURE §3 明确不自动授权生产部署、真实环境、真实数据库等；WP-A 仍 BLOCKED、P0 1/15、G-07 未豁免"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [
+        {"code": "D-301", "reason": "Admin 登录/权限本地实现（模拟 OIDC、本地 Auth 门、R1～R5 权限），已接受部分本地交付"},
+        {"code": "D-302", "reason": "产品列表/详情页面与公开读守卫（F-03）"},
+        {"code": "D-303", "reason": "文档 API 与版本管理基础（GET/POST /api/documents 等）"},
+        {"code": "D-305", "reason": "可见性与异常处理状态语义（F-04 可见性对齐、隔离残留防护）"},
+        {"code": "D-306", "reason": "文档生命周期 L1～L9 与身份状态模型（部分）"},
+        {"code": "D-308", "reason": "审计事件框架（AUD-ADM 系列，本地内存版）"}
+      ],
+      "disputes_or_caveats": "三项保留披露：Reviewer 未本地重建完整 Git Tree（git write-tree == bea919ea 未由 Reviewer 本机执行）；Reviewer 未独立运行 R2 的 80 项测试；自定义 PublishEffectPort 注入存在读取守卫契约边界风险（仅承诺默认 LocalPublicProjection 行为）。基线声明\"已接受部分本地交付\"与 CLOSURE 原文一致。",
+      "confidence": "high"
+    },
+    {
+      "canonical_id": "WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01",
+      "aliases": ["WO-DSB-ADMIN-PDF-INGESTION-T2", "T2-IMPLEMENTATION-01 R1"],
+      "title": "Admin PDF 导入 T2 实施 R1：六类 PDF 产物登记/存储/读取/校验/追溯 + 本地 PostgreSQL 有限迁移",
+      "kind": "development",
+      "project_hint": "DSBIT",
+      "summary": "在 feat/dsbit-admin-local-dev-wo03 上于 89259ba 交付：0002_pdf_pipeline_artifacts 迁移、artifact_storage.py（批准存储根、原子 hard-link、SHA-256 校验、Parquet footer 读取）、service.py 六类产物登记、Stage B-1 固定包导入（DOC-V101-STAGEB1，22 行产物）、Admin 页面与 97 passed 测试。独立 Reviewer（Gemini，只读静态审查）PASS_WITH_DISCLOSURE；Owner 2026-12-28 OWNER_ACCEPTED_WITH_DISCLOSURE。验收决定文件为 UNTRACKED_LOCAL_FILE（未进入任何提交）。",
+      "app_repo": {
+        "repo": "icpdf-extractor",
+        "branches": [{"name": "feat/dsbit-admin-local-dev-wo03", "head_sha": "89259ba9388998f1360ad30240694439966dfea4", "is_ancestor_of_main": false}],
+        "commits": [
+          {"sha": "6fdf1f3d17de13684f45d2094db6553a880fbb2f", "date": "2026-12-28", "subject": "feat(admin): integrate local PostgreSQL store and transactions"},
+          {"sha": "baea1cbac3d7159bbc52166f66689ab3156cf57f", "date": "2026-12-28", "subject": "fix(admin): harden PG optimistic locking, transactional audit, and trace allowlists"},
+          {"sha": "e93cf7a8d6b80e488574a10e7e8419b7a3065a6e", "date": "2026-12-28", "subject": "test(admin): verify no column-level UPDATE privilege on audit_events"},
+          {"sha": "24660835ba7aa38e91fbd3eacece3a589419b62c", "date": "2026-12-28", "subject": "（导入时实现提交，后经 --amend 演进为 89259ba；交付报告 2.1 披露）"},
+          {"sha": "89259ba9388998f1360ad30240694439966dfea4", "date": "2026-12-28", "subject": "feat(admin): add R1 six-type PDF artifact ingestion and Stage B-1 trace"}
+        ]
+      },
+      "review_repo": {
+        "branches": [],
+        "packets": ["UNTRACKED_LOCAL_FILE: reviewer_packets/20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1/（REVIEW_REQUEST + DELIVERY 报告/Bundle/证据）", "UNTRACKED_LOCAL_FILE: reviewer_packets/20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1_OWNER_ACCEPTANCE_DECISION.md"]
+      },
+      "executor": {"agent": "Doubao", "evidence": "交付包固定 ZIP 位于 C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\；R1 审核方式记录为\"Gemini 通过 Desktop Commander MCP 读取本目录完成只读独立审核\"（REVIEW_REQUEST.md）"},
+      "implementation_evidence": "admin/migrations/0002_pdf_pipeline_artifacts.sql(+rollback)、admin/src/dsbit_admin/artifact_storage.py、service.py、enums.py（六类 ArtifactType：SOURCE_PDF/DERIVED_PDF/PARSE_JSON/PARSE_PARQUET/QC_REPORT/RUN_MANIFEST）、app.py 导入接口、测试；V101 导入 201、22 行产物、21 VERIFIED；Bundle dsbit-admin-postgres-review-r1.bundle SHA-256 8b7e708b60bef5238c18e8e5764d71b68d1573e27c1dac23c8be6ad69702d092。",
+      "test_evidence": "最终 pytest 套件 97 passed / 0 skipped（交付报告 §8，含 PG 用例只读校验分支）；PG 迁移/权限证据（app 无 DELETE document_artifacts、app 无 UPDATE audit_events、ro 仅 SELECT、PUBLIC 回收）；回滚安全门实测拒绝（exit 3）。NOT_RERUN。",
+      "reviewer": {
+        "decision": "PASS_WITH_DISCLOSURE",
+        "round": "R1（静态独立审查）",
+        "target_commit": "89259ba9388998f1360ad30240694439966dfea4（基线 e93cf7a8d6b80e488574a10e7e8419b7a3065a6e）",
+        "source": "UNTRACKED: reviewer_packets/20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1_OWNER_ACCEPTANCE_DECISION.md（E:\\workspace\\独立站\\morrishk-site-upgrade-review 工作区）",
+        "quote": "验收依据：实施交付证据 + 独立 Reviewer `PASS_WITH_DISCLOSURE` 结论；未发现阻止验收的 `BLOCKER` 或 `MAJOR` 问题。……Gemini 本轮属于静态独立审查，没有在宿主机重新计算包外文件哈希、连接真实 PostgreSQL 或重新执行 Git Bundle 验证。"
+      },
+      "owner": {
+        "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+        "scope": "本轮 R1 本地实施、数据库迁移、六类产物登记、文件存储、HTTP 接口及测试交付；不授权生产/预发部署、远程推送、Parser 重跑、数据库角色/ACL 扩展",
+        "target_commit": "89259ba9388998f1360ad30240694439966dfea4",
+        "source": "UNTRACKED: reviewer_packets/20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1_OWNER_ACCEPTANCE_DECISION.md",
+        "quote": "Owner 原文：\"接受本轮 R1 本地实施、数据库迁移、六类产物登记、文件存储、HTTP 接口及测试交付。\"……\"本轮 R1 交付验收关闭，记录状态为：`OWNER_ACCEPTED_WITH_DISCLOSURE`\""
+      },
+      "authorization": {"implementation": "GRANTED", "production": "NOT_AUTHORIZED", "evidence": "Owner 决定边界（原文）：\"V101 保持 TEST_FIXTURE_UNVERIFIED_PROVENANCE，仅限本地受限测试；不得用于生产、对外发布或分发；不因本轮验收而授权生产/预发部署、远程推送、Parser 重跑、数据库角色/ACL 扩展或其他未批准功能\""},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [
+        {"code": "D-001", "reason": "Admin PDF 导入登记（Stage B-1 固定包导入接口 + 登记落库）"},
+        {"code": "D-002", "reason": "SOURCE_PDF 原件保存与 SHA-256 校验（V101 实测）"},
+        {"code": "D-003", "reason": "DERIVED_PDF 登记占位 NOT_PRODUCED_BY_STAGE_B1（未实际生成）"},
+        {"code": "D-005", "reason": "同哈希重复 PDF 未纳入六类产物（明确排除项）；文件级重复指纹告警在 ADMIN-03/后续实现"},
+        {"code": "D-006", "reason": "失败路径记录与 .staging 清理、失败补偿（PG 用例）"},
+        {"code": "D-102", "reason": "SOURCE_PDF 登记、哈希、来源链"},
+        {"code": "D-103", "reason": "DERIVED_PDF 登记占位，产物生成待核验"},
+        {"code": "D-104", "reason": "PARSE_JSON 登记（22 行产物表）"},
+        {"code": "D-105", "reason": "PARSE_PARQUET 登记（Parquet footer 行数校验）"},
+        {"code": "D-106", "reason": "QC_REPORT 登记（对应解析摘要/质量结果）"},
+        {"code": "D-108", "reason": "六类产物登记/存储/读取/校验/追溯 R1 交付（22 行 VERIFIED，v_artifact_trace）"},
+        {"code": "D-109", "reason": "run_id/manifest 登记（parser_runs + RUN_MANIFEST）"},
+        {"code": "D-303", "reason": "Admin PDF 导入管理（导入接口与产物关联）"},
+        {"code": "D-305", "reason": "隔离/候选数据登记与读取"}
+      ],
+      "disputes_or_caveats": "五项披露（Owner 原文）：真实 PG 故障注入终端日志未随包留存；document_artifacts 保留 app UPDATE 权限；verify-then-read 微小 TOCTOU 窗口；回滚脚本在非空表 exit 3 安全拒绝、完整回滚路径未验证不得宣称回滚成功；Gemini 静态审查未重算哈希/连库/验 Bundle。验收决定文件与审核包均为 UNTRACKED_LOCAL_FILE，未进入任何提交，尚未归档。",
+      "confidence": "high"
+    },
+    {
+      "canonical_id": "WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01",
+      "aliases": ["T1（只读审计+PG16 设计，797fc2a）", "T1-REVIEW-FIX-01（5b67ffb）", "Layer1 DB infrastructure（5f6f609）", "Layer1 readonly ACL follow-up v2（5571455）/v3（003ef74）/v4（c2d4d83）/v5（bb1ee38）"],
+      "title": "10 份 PDF 摄入工单：T1 只读审计与 PG16 设计、Layer1 数据库基础设施、只读 ACL 复核",
+      "kind": "development",
+      "project_hint": "DSBIT",
+      "summary": "整体工单状态 PROPOSED_NOT_APPROVED：T1（只读审计 + PostgreSQL 16 schema 设计，DDL 未执行）经 Reviewer 复核提出 R9 等意见，T1-REVIEW-FIX-01 修订（5b67ffb）后 Owner 接受 T1 并选择\"先实施 1：数据库基础设施\"；Layer1 实际创建 dsbit_admin_local 库与三个角色并执行已复核 DDL（15 表/2 视图/41 索引）；ACL follow-up SQL v2→v3→v4（执行 FAILED_STOPPED exit 3）→v5（执行成功 exit 0，只读巡检）。T2～T6、PDF 生成/解析、Admin 代码改造均未授权未执行。",
+      "app_repo": {"repo": "icpdf-extractor", "branches": [], "commits": []},
+      "review_repo": {
+        "branches": [
+          {"name": "review/20261228-wo-dsb-admin-pdf-10-documents-ingestion-01-t1", "head_sha": "797fc2a22f397457f42d7cfcefbfe825eba531cc"},
+          {"name": "review/20261228-wo-dsb-admin-pdf-10-documents-ingestion-01-t1-review-fix-01", "head_sha": "5b67ffbcfa0dc32a5fa8600c769bcf2d371db086"},
+          {"name": "review/20261228-wo-dsb-admin-pdf-10-documents-ingestion-01-layer1-db-infrastructure", "head_sha": "5f6f6090f0ce479480d41a082c10302c8899d296"},
+          {"name": "review/20261228-wo-dsb-admin-pdf-10-documents-ingestion-01-layer1-readonly-acl-followup", "head_sha": "55714558b5db8774249fc0d55214665455c57a5a"},
+          {"name": "review/20261228-wo-dsb-admin-pdf-10-documents-ingestion-01-layer1-readonly-acl-followup-v3", "head_sha": "003ef74500d3e0f69b910522719475224640d49b"},
+          {"name": "review/20261228-wo-dsb-admin-pdf-10-documents-ingestion-01-layer1-readonly-acl-followup-v4", "head_sha": "c2d4d83d1800363b83b3a4bc05e12eb9bdb6c27a"},
+          {"name": "review/20261228-wo-dsb-admin-pdf-10-documents-ingestion-01-layer1-readonly-acl-followup-v5", "head_sha": "bb1ee381b269898a947c8f885d3de7a19bc4e2b0"}
+        ],
+        "packets": ["reviewer_packets/20261228_WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01-T1/", "reviewer_packets/20261228_WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01-T1-REVIEW-FIX-01_REVIEW_REQUEST.md", "reviewer_packets/20261228_WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01-LAYER1-DB-INFRASTRUCTURE/", "reviewer_packets/20261228_WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01-LAYER1-READONLY-ACL-FOLLOWUP(_REVIEW_REQUEST)", "...-v3/", "...-v4/", "...-v5/（含 execution_20261228_v4=FAILED 与 v5=SUCCESS 证据）"]
+      },
+      "executor": {"agent": "Doubao", "evidence": "T1_ACCEPTANCE_REPORT 记录交付包原路径为 C:\\Users\\Administrator\\Doubao\\chats\\...\\reviewer_packets\\...；v5 备注\"v5 minimal revision executed once under Owner direct instruction\""},
+      "implementation_evidence": "Layer1 实施报告（@5f6f609）：bootstrap 创建 dsbit_admin_owner(NOLOGIN)/dsbit_admin_app/dsbit_admin_ro 与 dsbit_admin_local 库；从 5b67ffb 提取已复核 DDL（SHA-256 4ef9f76d...）以 SET ROLE dsbit_admin_owner 执行，exit 0；实施后验证 15 表/2 视图/41 索引、owner 一致、权限矩阵（audit_events app 仅 SELECT/INSERT、schema_migrations app 仅 SELECT）、既有库未变。v5 只读 ACL 巡检 exit 0（stdout 77,048 字节），事务 ROLLBACK。",
+      "test_evidence": "实施后只读验证 evidence/04_post_verification.txt（对象数量、所有权、权限矩阵、角色连通性）；v5 静态检查 0 违禁词命中 + 执行成功证据。NOT_RERUN。",
+      "reviewer": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "round": "T1 复核提出 R9（NOLOGIN owner 不可直接登录）及默认权限一致性问题；对 Layer1 实施包、ACL v3/v5 的独立复核结论未在搜索范围内找到",
+        "target_commit": "797fc2a22f397457f42d7cfcefbfe825eba531cc（T1 复核对象）",
+        "source": "reviewer_packets/20261228_WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01-T1-REVIEW-FIX-01_REVIEW_REQUEST.md @ review/20261228-...-t1-review-fix-01",
+        "quote": "仅修正 Reviewer 在固定提交 `797fc2a22f397457f42d7cfcefbfe825eba531cc` 复核中指出的 R9 及随附权限一致性事项：1. **NOLOGIN owner 不可直接登录**……3. **默认权限与审计表权限核对**：`ALTER DEFAULT PRIVILEGES` 对 `dsbit_admin_owner` 未来表仅默认授予 `dsbit_admin_app`/`dsbit_admin_ro` `SELECT`，不默认授予 `INSERT/UPDATE/DELETE`"
+      },
+      "owner": {
+        "decision": "BASELINE_ACCEPTED_ONLY",
+        "scope": "Owner 接受 T1（797fc2a + R9 修订 5b67ffb）并选择\"先实施 1：数据库基础设施\"（Layer1）；v5 为 Owner 直接指令下的一次性执行；其余分层未授权",
+        "target_commit": "5b67ffbcfa0dc32a5fa8600c769bcf2d371db086",
+        "source": "reviewer_packets/20261228_WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01-LAYER1-DB-INFRASTRUCTURE/LAYER1_IMPLEMENTATION_REPORT.md @ review/20261228-...-layer1-db-infrastructure（5f6f609）",
+        "quote": "授权依据：Owner 接受 T1（固定提交 `797fc2a22f397457f42d7cfcefbfe825eba531cc`、R9 修订固定提交 `5b67ffbcfa0dc32a5fa8600c769bcf2d371db086`），并选择\"先实施 1：数据库基础设施\"。实施范围：仅创建 `dsbit_admin_local` 与三个角色，执行已复核的 PostgreSQL DDL。未授权/未执行：Admin 持久化代码改造、Admin 接入、PDF 生成/导入/解析、T2–T6、S3、生产部署、Stage B-2、远程推送。"
+      },
+      "authorization": {"implementation": "LIMITED", "production": "NOT_AUTHORIZED", "evidence": "T1_ACCEPTANCE_REPORT：T1 只读审计 AUTHORIZED、T1 数据库设计 AUTHORIZED、PostgreSQL 16 技术选型 OWNER_DECIDED；DDL 执行/数据库创建/数据迁移/Admin 代码修改/PDF 生成与解析/本地 Admin 数据写入 NOT_AUTHORIZED（Layer1 DDL 执行为 Owner 对 Layer 1 的单独授权）；整体工单 PROPOSED_NOT_APPROVED"},
+      "delivery_state": "IN_PROGRESS",
+      "feature_candidates": [
+        {"code": "D-001", "reason": "导入登记的数据库基础设施（documents/document_versions/parser_runs/evidence_manifests 等表已建，无业务数据）"},
+        {"code": "D-306", "reason": "products/product_identities/product_documents/publications 表结构就绪，业务路径未实现"},
+        {"code": "D-308", "reason": "audit_events 表与最小权限 ACL 就绪（本地库）"}
+      ],
+      "disputes_or_caveats": "披露：schema_migrations 账本为 0 行（DDL 未含 INSERT，登记需另行确认）；app/ro 角色无密码、依赖本地 loopback trust；pg_hba trust 与 ssl=off 为本地风险披露；v4 执行 FAILED_STOPPED 已由 v5 修复（collation 修复）；未见对 v3/v5 的独立 Reviewer 结论。",
+      "confidence": "medium"
+    },
+    {
+      "canonical_id": "WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01",
+      "aliases": ["WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01 v1.0（Owner APPROVED）"],
+      "title": "Admin 真实单 PDF 解析运行与候选人工审核闭环（0003 迁移 + 真实 Run 证据）",
+      "kind": "development",
+      "project_hint": "DSBIT",
+      "summary": "工单 v1.0 由 Owner 决定 APPROVED（含补充执行边界）。实施分支 feat/wo-admin-parser-run-review-01 @ a97fda1（父 89259ba，14 文件）：0003_parser_run_review 迁移、parser_runner.py 真实调用 icpdf-extractor Stage B-1、候选人工审核（CONFIRMED/REJECTED/DEFERRED）、Evidence/候选展示页。真实解析 Run ar-20261228T065201-18149555（COMPLETED / PASS_WITH_WARNINGS / 16 candidates / 16 evidence / 3 quarantined / 0 formal，合成 PDF 输入）。交付包已提交独立审核；本轮搜索范围内未找到 Reviewer 结论与 Owner 验收记录。",
+      "app_repo": {
+        "repo": "icpdf-extractor",
+        "branches": [{"name": "feat/wo-admin-parser-run-review-01", "head_sha": "a97fda181a38a502976a3ec544e56c78bbaff1d2", "is_ancestor_of_main": false}],
+        "commits": [{"sha": "a97fda181a38a502976a3ec544e56c78bbaff1d2", "date": "2026-12-28", "subject": "feat(admin): implement real single-PDF parser runs and candidate review"}]
+      },
+      "review_repo": {
+        "branches": [],
+        "packets": ["UNTRACKED_LOCAL_FILE: reviewer_packets/20261228_WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01/（REVIEW_REQUEST、DELIVERY/IMPLEMENTATION_REPORT、TEST_REPORT、T3-01_ADAPTER_CHECK_REPORT、SCHEMA_CHANGE_PROPOSAL_0003、real_run 证据、Bundle SHA-256 87a0da47a448f266a5c9418645415f652ff347852b90405b741cde4b362f6b0c）", "UNTRACKED_LOCAL_FILE: 同名 .rar"]
+      },
+      "executor": {"agent": "Doubao", "evidence": "交付物 2026-12-28 从原临时交付目录（Doubao chats 链）移入审核包（REVIEW_REQUEST 说明段）"},
+      "implementation_evidence": "admin/migrations/0003_parser_run_review.sql、admin/src/dsbit_admin/parser_runner.py、service.py、config.py、static/app.js、测试 test_parser_run_review.py / test_parser_run_review_postgres.py；真实 Run Manifest/物理产物/登记清单/审核历史/审计/DB 快照存于 DELIVERY/real_run/。",
+      "test_evidence": "TEST_REPORT.md 与 evidence/ 下迁移、测试、真实运行、基线、代码检查、Bundle 原始日志（包内自述，未独立复跑）。NOT_RERUN。",
+      "reviewer": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "round": "已提交独立审核（REVIEW_REQUEST 列明请 Reviewer 独立核查的 5 类重点），复核结论未在搜索范围内找到",
+        "target_commit": "a97fda181a38a502976a3ec544e56c78bbaff1d2",
+        "source": "UNTRACKED: reviewer_packets/20261228_WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01/REVIEW_REQUEST.md（E:\\workspace\\独立站\\morrishk-site-upgrade-review 工作区）",
+        "quote": "被审核工作单：`WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01 v1.0`（Owner 决定：`APPROVED`，含补充执行边界）；真实解析 Run | `ar-20261228T065201-18149555`（`COMPLETED` / `PASS_WITH_WARNINGS` / 16 candidates / 16 evidence / 3 quarantined / 0 formal）"
+      },
+      "owner": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "scope": "工单本身 Owner APPROVED（含补充执行边界，见 REVIEW_REQUEST 转录）；交付验收决定未在搜索范围内找到",
+        "target_commit": "a97fda181a38a502976a3ec544e56c78bbaff1d2",
+        "source": "UNTRACKED: reviewer_packets/20261228_WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01/REVIEW_REQUEST.md",
+        "quote": "被审核工作单：`WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01 v1.0`（Owner 决定：`APPROVED`，含补充执行边界）"
+      },
+      "authorization": {"implementation": "GRANTED", "production": "NOT_AUTHORIZED", "evidence": "REVIEW_REQUEST §3 授权边界自述：仅本地开发、本地 PostgreSQL、批准存储根 E:\\workspace\\.scratch\\dsbit-admin-03-dev\\public\\pdf；无远程推送/生产部署/云存储/真实客户数据/批量解析/自动发布/Stage B-1 固定包修改/角色 ACL 扩展"},
+      "delivery_state": "SUBMITTED_FOR_REVIEW",
+      "feature_candidates": [
+        {"code": "D-004", "reason": "真实解析调用与 PDF 元数据（页数/表数）入 Admin"},
+        {"code": "D-101", "reason": "单 PDF 真实解析→候选/证据→人工审核闭环"},
+        {"code": "D-109", "reason": "parser_run_id 与 Run Manifest 管理"},
+        {"code": "D-204", "reason": "候选数据管理（16 candidates，CONFIRMED/REJECTED/DEFERRED）"},
+        {"code": "D-206", "reason": "人工复核/纠错闭环（候选审核 API 与页面）"},
+        {"code": "D-304", "reason": "解析运行记录（parser_runs 表与页面）"},
+        {"code": "D-305", "reason": "隔离候选（3 quarantined）与处理路径"}
+      ],
+      "disputes_or_caveats": "审核包与 .rar 均为 UNTRACKED_LOCAL_FILE；真实 Run 输入为新建合成 PDF（SYNTHETIC_TEST_DATA）；Stage B-1 固定 ZIP/Manifest SHA-256 未变；T3 适配器校验 formal_parameter_count=0（Stage B-1 无正式审核层为 by design）。",
+      "confidence": "medium"
+    },
+    {
+      "canonical_id": "WO-DSB-PDF-STAGE-B-IMPLEMENTATION-INVENTORY-01",
+      "aliases": [],
+      "title": "Stage B 当前实现盘点（只读代码/测试/证据盘点）",
+      "kind": "audit",
+      "project_hint": "DSBIT",
+      "summary": "对 96ec641 基线的只读盘点：结论为 Stage B 不是已接通的生产流水线，而是 Parser/Core 能力 + lake/ 单样本血缘 Demo；evidence.json/qc_report.json 当时缺自动产出（Stage B-1 于次日补齐）；DuckDB/Parquet 仅 Demo；无 S3 适配层；Worker 非持久化任务系统；产品数据闭环未形成。附测试证据 920 passed / 1 failed（既有 CRLF 快照问题）/ 2 xfailed。工单状态 PROPOSED_NOT_APPROVED；本轮搜索范围内未见独立 Reviewer 结论。",
+      "app_repo": {"repo": "icpdf-extractor", "branches": [], "commits": [{"sha": "96ec641547880910ec3989c3f797d666291e0067", "date": "2026-12-24", "subject": "feat(product-read): add WP-04 business integration verification（盘点基线）"}]},
+      "review_repo": {
+        "branches": [{"name": "review/20261226-dsb-pdf-stage-b-implementation-inventory-01", "head_sha": "9884b2bde9d921915a12f5b19586b0ac72b3b176"}],
+        "packets": ["reviewer_packets/20261226_WO-DSB-PDF-STAGE-B-IMPLEMENTATION-INVENTORY-01/（STAGE_B_IMPLEMENTATION_INVENTORY、TEST_EVIDENCE、ARCHITECTURE_GAP_ANALYSIS、IMPLEMENTATION_MATRIX、evidence/）"]
+      },
+      "executor": {"agent": "Doubao", "evidence": "盘点包由执行方编制并推送送审（9884b2b 提交信息 docs(stage-b): add implementation inventory packet...）；工作树 E:\\workspace\\_review_worktrees\\dsb-pdf-stage-b-inventory"},
+      "implementation_evidence": "只读盘点，未修改业务代码；核心事实：CONTRACT_MAP 将 evidence.json/qc_report.json 标 MISSING；pyproject 未声明 duckdb/pyarrow/boto3；lake/_s3_connectivity_test.py 仅为连通性探测；product.read 迁移 SQL 头部标注 isolated synthetic-only 测试库。",
+      "test_evidence": "TEST_EVIDENCE.md：920 passed, 1 failed, 2 xfailed（198.60s）；唯一失败为 test_a1_10_pipeline_py_is_byte_identical...（CRLF 行尾环境问题，LF 归一化后哈希一致）；lake 只读校验/DuckDB 查询/S3 探测（缺凭据退出码 2）。NOT_RERUN。",
+      "reviewer": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "round": "包已提交送审（9884b2b 为唯一提交）",
+        "target_commit": "9884b2bde9d921915a12f5b19586b0ac72b3b176",
+        "source": "review/20261226-dsb-pdf-stage-b-implementation-inventory-01 分支提交与包内文件",
+        "quote": "工单状态（原文）：`PROPOSED_NOT_APPROVED`；盘点性质：只读代码/测试/证据盘点，不修改业务代码、数据库、对象存储或运行配置"
+      },
+      "owner": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "scope": "未找到 Owner 对本盘点包的验收记录",
+        "target_commit": "9884b2bde9d921915a12f5b19586b0ac72b3b176",
+        "source": "review/20261226-dsb-pdf-stage-b-implementation-inventory-01 @ 9884b2b 及后续分支检索",
+        "quote": "工单状态（原文）：`PROPOSED_NOT_APPROVED`"
+      },
+      "authorization": {"implementation": "LIMITED", "production": "NOT_AUTHORIZED", "evidence": "只读盘点授权性质；未修改代码/数据库/对象存储/运行配置"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [],
+      "disputes_or_caveats": "盘点结论（如\"product.read 迁移仅隔离合成测试库\"\"Stage B 非生产流水线\"）与其后 Stage B-1（55852f1，2026-12-27）交付存在时序关系：盘点对象不含 Stage B-1，引用其结论时应注意基线差异。",
+      "confidence": "high"
+    },
+    {
+      "canonical_id": "WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01",
+      "aliases": ["Stage B-1 单 PDF E2E", "feat/wo-stage-b1-single-pdf-e2e-20261227 @ 55852f1"],
+      "title": "Stage B-1 单 PDF 端到端验证路径（真实 parse_pdf 调用、七阶段、Run Manifest、失败路径、测试）",
+      "kind": "development",
+      "project_hint": "DSBIT",
+      "summary": "在 icpdf-extractor-stage-b1 工作树实现 stage_b1 包（orchestrator/domain_adapter/eval_qc/lake/artifacts，2598 行新增）与 15 项测试；真实 V101 Run b1-20261227T014629-048ccb：COMPLETED、QC PASS_WITH_WARNINGS、8 partial tables、4 deferred/skipped groups、87 quarantined 参数、0 正式参数。交付固定包 ZIP（4,763,999 bytes，SHA-256 5f3503636a8f92455c642ef918724b6ebe8a5f947a517e486a48f366fa724af6）存于 Doubao chats 目录（非 Git）。清单基线声称 Owner 以 PASS_WITH_DISCLOSURE 接受——本轮搜索范围内未找到该验收原文，仅找到后续 T2-R1 Owner 决定将其作为已接受固定基线并保留原始披露的佐证。",
+      "app_repo": {
+        "repo": "icpdf-extractor",
+        "branches": [{"name": "feat/wo-stage-b1-single-pdf-e2e-20261227", "head_sha": "55852f126d50971c67c42f0c2613ae585217adfd", "is_ancestor_of_main": false}],
+        "commits": [{"sha": "55852f126d50971c67c42f0c2613ae585217adfd", "date": "2026-12-27", "subject": "feat(stage-b1): add single-PDF end-to-end validation path（提交说明正文含 Implement WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01）"}]
+      },
+      "review_repo": {
+        "branches": [],
+        "packets": ["NON_GIT: C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\20261227_WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01.zip（固定包，SHA-256 5f3503636a8f92455c642ef918724b6ebe8a5f947a517e486a48f366fa724af6）", "NON_GIT: 同目录 reviewer_packets\\20261227_WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01\\（VALIDATION_REPORT/BOUNDARY_AND_LIMITATIONS/IMPLEMENTATION_REPORT/evidence+run）"]
+      },
+      "executor": {"agent": "Doubao", "evidence": "交付包与 reviewer_packets 副本位于 Doubao chats 目录；T2-R1 交付报告引用固定包路径同处"},
+      "implementation_evidence": "src/icpdf/stage_b1/*（orchestrator 696 行等）、cli.py stage-b1 子命令、tests/integration/test_stage_b1_e2e.py（420 行）+ tests/unit/test_stage_b1_domain.py；V101 实际运行 7 阶段全 PASS、Evidence 1448/1448 带页码/bbox/来源链接、FormalParameterSet 空为 by design（orchestrator.py:669-674 告警原文）。",
+      "test_evidence": "VALIDATION_REPORT：修改前基线 792 passed → 修改后 807 passed（同一排除清单，含新增 15 项测试）；新增失败 0；9 类失败路径测试通过。既有唯一失败为 CRLF 快照测试（与 Stage B-1 无关）。NOT_RERUN。",
+      "reviewer": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "round": "交付含 REVIEW_AND_RERUN_GUIDE.md 供复核；独立 Reviewer 结论未在搜索范围内找到（固定包 ZIP 之后的验收记录可能仅存于会话）",
+        "target_commit": "55852f126d50971c67c42f0c2613ae585217adfd",
+        "source": "NON_GIT: C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\20261227_WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01.zip（VALIDATION_REPORT.md）",
+        "quote": "**Run 阶段状态**：`raw=PASS, parse=PASS, domain=PASS, evidence=PASS, eval=PASS, parquet=PASS, duckdb=PASS`；`run_status=COMPLETED`。（Run QC 状态为 PASS_WITH_WARNINGS；Owner PASS_WITH_DISCLOSURE 验收原文 NOT_FOUND_IN_SEARCHED_SCOPE）"
+      },
+      "owner": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "scope": "清单基线称\"Stage B-1 单 PDF E2E 已接受（PASS_WITH_DISCLOSURE）\"；未找到该裁定的原文文件。佐证：T2-R1 Owner 验收决定（UNTRACKED）将 Stage B-1 固定提交与固定包作为已接受基线并要求保留其原始披露",
+        "target_commit": "55852f126d50971c67c42f0c2613ae585217adfd",
+        "source": "UNTRACKED: reviewer_packets/20261228_WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1_OWNER_ACCEPTANCE_DECISION.md",
+        "quote": "Stage B-1 固定包及其原始 `PASS_WITH_WARNINGS`、8 个 partial tables、4 个 deferred/skipped groups、87 个隔离参数和 0 个正式参数保持不变。"
+      },
+      "authorization": {"implementation": "LIMITED", "production": "NOT_AUTHORIZED", "evidence": "T2-R1 Owner 边界原文：\"V101 保持 TEST_FIXTURE_UNVERIFIED_PROVENANCE，仅限本地受限测试；不得用于生产、对外发布或分发\"；V101 为既有测试样本（非合成、非真实业务数据导入授权）"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [
+        {"code": "D-101", "reason": "单 PDF 端到端七阶段（Raw/Parse/Domain/Evidence/Eval-QC/Parquet/DuckDB）"},
+        {"code": "D-104", "reason": "解析 JSON 产物（document/tables/candidates/product）"},
+        {"code": "D-105", "reason": "Parquet 产物与 DuckDB 读取验证"},
+        {"code": "D-106", "reason": "QC 报告（PASS_WITH_WARNINGS 保留原值）"},
+        {"code": "D-107", "reason": "Evidence JSON（1448 条页码/bbox/来源关联）"},
+        {"code": "D-109", "reason": "run manifest 与同 Run ID 拒绝覆盖"},
+        {"code": "D-110", "reason": "失败路径可识别可定位（9 类失败测试），无断点续跑"},
+        {"code": "D-202", "reason": "87 个 quarantined 标准化数值候选（含 unresolved_reason 与 evidence_ids）"},
+        {"code": "D-203", "reason": "Evidence/BBox 定位（单 PDF 追溯实测）"},
+        {"code": "D-205", "reason": "QC 质量检查（eval/qc_report，门禁整体待核验）"}
+      ],
+      "disputes_or_caveats": "清单边界声明\"Stage B-1 单 PDF 端到端验证已由 Owner 接受，结论 PASS_WITH_DISCLOSURE\"——原文出处未找到，属待 Owner 确认项；可确证的是 T2-R1 Owner 决定将其作为已接受固定基线并保留 PASS_WITH_WARNINGS 等原始披露（不得改写为无警告通过）。",
+      "confidence": "medium"
+    },
+    {
+      "canonical_id": "WO-DSB-MORRISHK-LOCAL-STARTUP-GUIDE-01",
+      "aliases": [],
+      "title": "Ds Bit + Morrishk 本地启动手册交付（5 份文档 + 证据 01～05）",
+      "kind": "documentation",
+      "project_hint": "MORRISHK_DSBIT_INTEGRATION",
+      "summary": "纯文档 + 只读盘点 + 有限本地启动可行性验证（全部 127.0.0.1 回环、Mock 模式；PRODUCT_DATA_PROVIDER=dsbit 与 DSBIT_PRODUCT_READ_ENABLED=true 未实际启动）。交付推送审核分支 00620d2；包内自述\"独立 Reviewer 复核尚未进行\"\"Owner 验收尚未作出\"；人工测试清单待 Owner 亲自执行。真实上游/数据库/Keycloak/凭证未连接。",
+      "app_repo": {"repo": "icpdf-extractor", "branches": [], "commits": []},
+      "review_repo": {
+        "branches": [{"name": "review/20261226-dsb-morrishk-local-startup-guide-01", "head_sha": "00620d2e3a1eb97d5a981b0d45c09a508c1b1798"}],
+        "packets": ["reviewer_packets/20261226_WO_DSB_MORRISHK_LOCAL_STARTUP_GUIDE_01/（REVIEW_HANDOFF + DELIVERY/5 文档 + evidence/01～05）"]
+      },
+      "executor": {"agent": "Doubao", "evidence": "REVIEW_HANDOFF 记录推送依据为 Owner 指令、来源目录 E:\\workspace\\.scratch\\wo-dsb-morrishk-local-startup-guide-01-delivery"},
+      "implementation_evidence": "零业务代码修改、零提交、零合并、零分支切换、零推送源码仓库；固定盘点对象（dsbit-admin-03-dev @ 2b4ae71、morrishk-site-foundation-wt @ fd25ab5、wo-product-query @ 3283f66）。",
+      "test_evidence": "DELIVERY/VALIDATION_EVIDENCE.md 以 VERIFIED / STATICALLY_CONFIRMED / NOT_VERIFIED 逐项区分（AC-01～AC-11 对照）；LOCAL_MANUAL_TEST_CHECKLIST.md 为 Owner 待执行模板。NOT_RERUN。",
+      "reviewer": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "round": "提交时 Reviewer 复核尚未进行",
+        "target_commit": "00620d2e3a1eb97d5a981b0d45c09a508c1b1798",
+        "source": "reviewer_packets/20261226_WO_DSB_MORRISHK_LOCAL_STARTUP_GUIDE_01/REVIEW_HANDOFF.md @ review/20261226-dsb-morrishk-local-startup-guide-01",
+        "quote": "| 独立 Reviewer 复核 | **尚未进行** | 本包提交后可交独立 Reviewer 复核；执行方不自判通过 |"
+      },
+      "owner": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "scope": "提交时 Owner 验收尚未作出；后续验收记录未在搜索范围内找到",
+        "target_commit": "00620d2e3a1eb97d5a981b0d45c09a508c1b1798",
+        "source": "reviewer_packets/20261226_WO_DSB_MORRISHK_LOCAL_STARTUP_GUIDE_01/REVIEW_HANDOFF.md @ review/20261226-dsb-morrishk-local-startup-guide-01",
+        "quote": "| Owner 验收（`OWNER_ACCEPTED`） | **尚未作出** | 本包与推送不自行宣称 Owner 验收；是否接受由 Owner 明确决定 |"
+      },
+      "authorization": {"implementation": "NOT_GRANTED", "production": "NOT_AUTHORIZED", "evidence": "纯文档交付；已知问题（307 无前缀自跳转、/de/de/search 链接拼接）按工单 §8 不改代码，如实披露"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [],
+      "disputes_or_caveats": "披露 foundation-wt 为 Phase-1 旧基线，合成夹具带虚构美元阶梯价与库存并渲染（有 SYNTHETIC DATA / NOT LIVE DSBIT 徽标）；严格 B1 页面在另一 worktree 未合并。",
+      "confidence": "high"
+    },
+    {
+      "canonical_id": "WO-DSB-ADMIN-PG-STARTUP-AND-PRODUCT-MASTER-VERIFY-01",
+      "aliases": [],
+      "title": "Admin PostgreSQL 启动与产品主档核验（上一轮已验证交付）",
+      "kind": "test",
+      "project_hint": "DSBIT",
+      "summary": "被 20261228 端到端集成评估（tracked 审核包）引用为\"上一工单……的已验证交付与原始证据\"，交付与原始证据位于非 Git 目录 C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\wo_admin_pg_startup_verify_20261228（本轮在搜索范围内未直接找到该工单的独立交付/决策文件，仅有 tracked 评估文件的引用记录）。",
+      "app_repo": {"repo": "icpdf-extractor", "branches": [], "commits": []},
+      "review_repo": {
+        "branches": [],
+        "packets": ["reviewer_packets/20261228_WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01/DELIVERY/MORRISHK_FRONTEND_PRODUCT_AUDIT.md（引用行）"]
+      },
+      "executor": {"agent": "Doubao", "evidence": "交付目录位于 Doubao chats（评估文件 CHAT-PREV 行）"},
+      "implementation_evidence": "仅 tracked 评估文件中的引用：CHAT-PREV 行列出该目录为\"上一工单 WO-DSB-ADMIN-PG-STARTUP-AND-PRODUCT-MASTER-VERIFY-01 的已验证交付与原始证据\"。直接交付内容 NOT_FOUND_IN_SEARCHED_SCOPE（非 Git 目录未在任务清单范围内逐一盘点）。",
+      "test_evidence": "同上；评估文件区分\"界面/代码可运行\"\"本地合成数据闭环\"\"已连接真实产品主档\"三种口径，并指出 Next.js 新前台无任何链路读取 Ds Bit 真实产品主档。NOT_RERUN。",
+      "reviewer": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "round": "",
+        "target_commit": "",
+        "source": "reviewer_packets/20261228_WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01/DELIVERY/MORRISHK_FRONTEND_PRODUCT_AUDIT.md @ review/20261229-wo-morrishk-admin-02-stage2c-readiness（工作区 tracked）",
+        "quote": "| `CHAT-PREV` | `C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\wo_admin_pg_startup_verify_20261228` | 非 Git 交付目录 | 不适用 | 上一工单 `WO-DSB-ADMIN-PG-STARTUP-AND-PRODUCT-MASTER-VERIFY-01` 的已验证交付与原始证据。 |"
+      },
+      "owner": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "scope": "",
+        "target_commit": "",
+        "source": "同上（引用行之外未找到本工单 Owner 决定）",
+        "quote": "（无原文；NOT_FOUND_IN_SEARCHED_SCOPE）"
+      },
+      "authorization": {"implementation": "UNKNOWN", "production": "NOT_AUTHORIZED", "evidence": "评估文件口径：所有\"可用\"均区分\"界面/代码可运行\"\"本地合成数据闭环\"\"已连接真实产品主档\"；真实产品主档接入未发生"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [{"code": "D-302", "reason": "产品主档核验相关（仅引用级证据）"}],
+      "disputes_or_caveats": "证据在非 Git 目录，未纳入任务清单授权盘点范围；建议 Owner 归档或授权补充盘点。",
+      "confidence": "low"
+    },
+    {
+      "canonical_id": "WP-06-01",
+      "aliases": ["WO_OD_Q3A_06 / WP-06-01 独立审计存储", "WP-06-01-PLAN（WO_OD_Q3A_06-WP-06-01-PLAN v3）", "WO-WP-06-01-DOC-ACCEPTANCE", "WO-WP-06-01-OWNER-APPROVAL-01", "WO-WP-06-01-APPROVAL-READINESS", "WO-WP-06-01-FORMAL-APPROVAL-DECISION-PREP", "WO-WP-06-01-SUPPLEMENTARY-DESIGN-01", "WO-WP-06-01-IMPLEMENTATION-01", "20261223_WP-06-01_INDEPENDENT_AUDIT_STORAGE_TECHNICAL_PLAN（39ed0d7→…→604a54e→d5347d3 链）"],
+      "title": "独立审计存储（WP-06-01）：v1.3 技术方案、Owner 文档验收、审批准备（DEFER）、本地第一版实施及 FIX1/FIX2",
+      "kind": "development",
+      "project_hint": "DSBIT",
+      "summary": "技术方案 v1.3 固定于 d5347d3（父 604a54e，原始基线 39ed0d7），Reviewer PASS_WITH_DISCLOSURE；Owner 2026-12-24 接受文档交付（ACCEPTED_BY_OWNER，WP-06-01: NOT_APPROVED，实施授权 NOT_GRANTED）。OWNER-APPROVAL-01 审批准备：技术方案建议 DEFER、资源需求 ACCEPT_WITH_CONDITIONS，AP-04/AP-05 为门槛，D-05 新增发现 v1.3 缺 D-15/product.read 兼容性分析、D-06/D-07 披露 v1.3 原始 Reviewer 结果文件与前置工单 Owner 接受记录未定位。实施线：WO-WP-06-01-IMPLEMENTATION-01 于 5ab983d 首版（Reviewer NEEDS_CHANGES）→ FIX1 24a43cb（两项修复确认，新发现元数据/Manifest 一致性缺口）→ FIX2 a250c59（修复并有测试）；a250c59 随后作为源码基线进入 WP-06-02 本地隔离验证（F:\\DsBit-Validation\\WP-06-02\\src-a250c59）。",
+      "app_repo": {
+        "repo": "icpdf-extractor",
+        "branches": [{"name": "feat/wp-06-01-independent-audit-storage-20261224", "head_sha": "a250c59662bf7880cd1c1b2444f0967557576a7a", "is_ancestor_of_main": false}],
+        "commits": [
+          {"sha": "5ab983dfb9d153bb4a95b7c2914eaf0db3a015ce", "date": "2026-12-24", "subject": "feat(wp-06-01): implement first-version local independent audit storage"},
+          {"sha": "24a43cbd71946e6622e2267a61df5857f737a2f5", "date": "2026-12-24", "subject": "fix(wp-06-01): cross-check event_json/object/payload_hash and bind T1 intent fencing token"},
+          {"sha": "a250c59662bf7880cd1c1b2444f0967557576a7a", "date": "2026-12-24", "subject": "fix(wp-06-01): bind audit metadata to manifests/closures and hide unbacked idempotency_key"}
+        ]
+      },
+      "review_repo": {
+        "branches": [
+          {"name": "origin/review/20261223-wp-06-01-audit-storage-plan", "head_sha": "d5347d331ade79a0b28475ba07edf1b57a43b35a"},
+          {"name": "origin/review/20261224-wp-06-01-implementation", "head_sha": "562bacd2c8df7db17917a87695c06857a33663d7"},
+          {"name": "origin/review/20261224-wp-06-01-formal-approval-decision-prep", "head_sha": "e884f22964a2eea652f1233992f58be0d202c8ca"},
+          {"name": "origin/review/20261224-wp-06-01-approval-readiness", "head_sha": "6428dc820224e595415bfcf8d3428c8aca1ce98a"},
+          {"name": "origin/review/20261224-wp-06-01-owner-approval", "head_sha": "e884f22964a2eea652f1233992f58be0d202c8ca"},
+          {"name": "origin/review/20261224-wp-06-01-supplementary-design", "head_sha": "d3cc7aaed8936a425e6b57256f0ddeb44c121aa0"},
+          {"name": "origin/review/20261224-wp-06-01-ap04-request-draft", "head_sha": "99db2af7664da8da0bab1c3cd54b0adeda27ce44"},
+          {"name": "origin/review/20261224-wp-06-01-ap04-service-policy-draft", "head_sha": "fc9ffea6c6cff223fb8491f76803be66a21bdf13"}
+        ],
+        "packets": ["reviewer_packets/20261223_WP-06-01_INDEPENDENT_AUDIT_STORAGE_TECHNICAL_PLAN/", "reviewer_packets/20261224_WP-06-01_IMPLEMENTATION(+_FIX1/_FIX2)/", "reviewer_packets/20261224_WP-06-01_FORMAL_APPROVAL_DECISION_PREP/", "reviewer_packets/20261224_WP-06-01_OWNER_APPROVAL/", "reviewer_packets/20261224_WP-06-01_APPROVAL_READINESS/", "reviewer_packets/20261224_WP-06-01_SUPPLEMENTARY_DESIGN/", "reviewer_packets/20261224_WP-06-01_AP04_*_DRAFT/"]
+      },
+      "executor": {"agent": "Doubao", "evidence": "NEXT_FUNCTION_FLOW 记录审核仓库 clone 于 Doubao Temp 目录、主项目目录为 Doubao chats；Owner 决定文件（DOC-ACCEPTANCE）存于 Doubao chats 目录"},
+      "implementation_evidence": "src/icpdf/api/audit_store/（acc.py/models.py）、migrations/002_audit_store_schema.sql、handlers/config 接入、tests/unit/test_audit_store_acc.py、tests/integration/test_product_read_audit_store.py；IMPLEMENTATION_COMPLETION_REPORT/FILE_MANIFEST/TEST_AND_INTEGRITY_REPORT（docs/wp-06-01-implementation-20261224/）。",
+      "test_evidence": "TEST_AND_INTEGRITY_REPORT：合成数据、合成 Token 字面量、临时目录、本地隔离 SQLite/对象目录；Reviewer 复核意见修复对照（首轮 NEEDS_CHANGES 两项 + FIX1 复核新缺口两项）逐项 PASS；具体通过数未在已读片段中给出。NOT_RERUN。",
+      "reviewer": {
+        "decision": "PASS_WITH_DISCLOSURE",
+        "round": "v1.3 文档复核（d5347d3）；实施线首轮 5ab983d=NEEDS_CHANGES、FIX1 24a43cb=确认两项修复+新缺口、FIX2 a250c59 修复",
+        "target_commit": "d5347d331ade79a0b28475ba07edf1b57a43b35a（文档）；a250c59662bf7880cd1c1b2444f0967557576a7a（实施 FIX2）",
+        "source": "OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_20261224.md（NON_GIT: C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\）；docs/wp-06-01-implementation-20261224/TEST_AND_INTEGRITY_REPORT.md @ a250c59（icpdf-extractor）",
+        "quote": "Reviewer 对 `5ab983d...` 首轮结论为 `NEEDS_CHANGES`（FIX1 已修复以下两项）；Reviewer 对 FIX1 `24a43cb...` 复核认为首轮两项已修复，但新发现审计元数据与 Manifest 一致性缺口，本轮 FIX2 针对该新缺口修复"
+      },
+      "owner": {
+        "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+        "scope": "仅 WP-06-01 v1.3 文档交付接受；技术方案 NOT_APPROVED、资源 NOT_GRANTED、实施授权 NOT_GRANTED（文档验收时点）；其后实施线另行推进（本地、合成、隔离），无生产授权",
+        "target_commit": "d5347d331ade79a0b28475ba07edf1b57a43b35a",
+        "source": "OWNER_DECISION_WO-WP-06-01-DOC-ACCEPTANCE_20261224.md（NON_GIT）；owner-approval 包 WP06_01_OWNER_APPROVAL_DELIVERY_NOTE.md @ origin/review/20261224-wp-06-01-owner-approval",
+        "quote": "接受 `WO-WP-06-01-DOC-ACCEPTANCE` 对应的 `WP-06-01` v1.3 文档交付……接受独立 Reviewer 对上述固定提交作出的 `PASS_WITH_DISCLOSURE` 结论及其全部披露事项。本接受仅代表文档交付接受，不扩大任何资源、实施或运行授权。……WP-06-01: NOT_APPROVED / OWNER_IMPLEMENTATION_AUTHORIZATION: NOT_GRANTED / RUNTIME_VALIDATION: NOT_PERFORMED / G4_REMEDIATED: NOT_ESTABLISHED"
+      },
+      "authorization": {"implementation": "LIMITED", "production": "NOT_AUTHORIZED", "evidence": "OWNER-APPROVAL 交付说明：OWNER_RESOURCE_APPROVAL: NOT_GRANTED；EXTERNAL_RESOURCE_PROVISIONING: NOT_AUTHORIZED；OWNER_IMPLEMENTATION_AUTHORIZATION: NOT_GRANTED（审批准备时点）；技术方案建议 DEFER。实施提交与 WP-06-02 本地验证的发生表明本地实施后来获推进，正式批准仍 NOT_APPROVED"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [{"code": "D-308", "reason": "独立审计存储（append-only/WORM 方向）为 Admin 审计/操作记录的存储层基础（本地实现）"}],
+      "disputes_or_caveats": "披露 D-05：v1.3 未包含 D-15/product.read 兼容性分析（现有审计为单事件 JSONL、参数白名单仅 {document_id}），进入实施设计前需补充映射与改造方案并另行授权；D-06/D-07：v1.3 原始独立 Reviewer 结果文件与 WO_OD_Q3A_06-WP-06-01-PLAN v3 的独立 Owner 接受记录未定位，建议 Owner 补齐；运行验证（V-06-01-*）全部 NOT_VERIFIED，WORM/Object Lock 未运行验证。",
+      "confidence": "high"
+    },
+    {
+      "canonical_id": "WP-06-02",
+      "aliases": ["WO-WP-06-02-LOCAL-ENV-VALIDATION-01（固定提交 3361198）", "WO_OD_Q3A_06 / WP-06-02 审计主体标识与可追溯性（名称沿用）", "WP-06-02-IMPLEMENTATION-READINESS-01", "WP-06-02-VG0-ADMISSION-CHECKLIST-01", "VG-0 execution（8d11ee3）", "VG-0 execution R1（bab467e）", "full-27 execution（f72828a）", "WP-06-02-OWNER-DECISION-CLOSING-01"],
+      "title": "独立审计存储本地隔离非生产环境验证（VG-0 准入 + 27 项用例执行）",
+      "kind": "test",
+      "project_hint": "DSBIT",
+      "summary": "Owner 2026-12-25 决策收尾：指定 LAB_ENVIRONMENT=ENV-WP-06-02-LOCAL-01、VERIFY_ROOT=F:\\DsBit-Validation\\WP-06-02、恢复副本根 H:\\DsBit-Validation-Recovery\\WP-06-02、操作窗口 08:00-12:00（UTC+8）。VG-0 准入通过后执行 27 项用例：26 PASS / 1 FAIL（CF-02 保留 FAIL）；关口结论 VG-1 PASS、VG-2 FAIL、VG-3 PASS、VG-4 PASS_WITH_DISCLOSURE；OVERALL_VERIFICATION: NOT_FULL_PASS。Owner 接受执行报告及证据交付（OWNER_ACCEPTED，固定提交 f72828a）并确认远程推送由 Owner 本人授权。云端 WORM、多主机、物理断电、AP-04/AP-05、D-15 等仍未完成/待决。WP-06-03～WP-06-06 仅为技术方案中的后续规划工作包（缓解 RK-05/RK-13 等），无实施授权与交付。",
+      "app_repo": {"repo": "icpdf-extractor", "branches": [], "commits": [{"sha": "a250c59662bf7880cd1c1b2444f0967557576a7a", "date": "2026-12-24", "subject": "（被验证源码：F:\\DsBit-Validation\\WP-06-02\\src-a250c59）"}]},
+      "review_repo": {
+        "branches": [
+          {"name": "review/20261224-wp-06-02-verification-plan", "head_sha": "3361198e42c150377f04cfb6ca3b755a0e545b02"},
+          {"name": "review/20261225-wp-06-02-vg0-execution", "head_sha": "8d11ee3429896209c23210fd167cbd6371e7b2ff"},
+          {"name": "review/20261225-wp-06-02-vg0-execution-r1", "head_sha": "bab467e07bf6457fefeacd06b664b932a7c38368"},
+          {"name": "review/20261225-wp-06-02-full-27-execution", "head_sha": "f72828ac031e68550d13963b4a86ef087e6ca61e"}
+        ],
+        "packets": ["reviewer_packets/20261224_WP-06-02_LOCAL_ENV_VALIDATION_PLAN/", "reviewer_packets/20261225_WP-06-02_VG0_EXECUTION/", "reviewer_packets/20261225_WP-06-02_VG0_EXECUTION_R1/", "reviewer_packets/20261225_WP-06-02_FULL_27_EXECUTION/（含 VG0_ADMISSION_REPORT.json、WP-06-02_READINESS_ACCEPTANCE_RECORD.md）"]
+      },
+      "executor": {"agent": "Doubao", "evidence": "Owner 决定/验收记录（WP-06-02_OWNER_START_AUTHORIZATION/OWNER_DECISION_RECORD/OWNER_DELIVERY_ACCEPTANCE）存于 Doubao chats 目录；验证根 F:\\DsBit-Validation\\WP-06-02 由 Owner 指定"},
+      "implementation_evidence": "验证环境与 harness 在 F:\\DsBit-Validation\\WP-06-02（backup/baseline/data/evidence/harness/logs/src-a250c59/workspace 等目录，只读列目录确认存在）；VG0_ADMISSION_REPORT 与 27 项用例结果存于 full-27 审核包。",
+      "test_evidence": "27 项用例：26 PASS / 1 FAIL / 0 NOT_RUN；CF-02 安全性通过、可用性未达基准（保留 FAIL）；VG-1 PASS、VG-2 FAIL、VG-3 PASS、VG-4 PASS_WITH_DISCLOSURE；观测披露 TI/FC 在线不回溯校验、PRE 侧可读等继续有效。NOT_RERUN。",
+      "reviewer": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "round": "VG-0 与 27 项执行为 Owner 授权窗口内执行；对执行结果的独立 Reviewer 复核结论未在搜索范围内单独定位（Owner 验收记录引用了执行报告与证据）",
+        "target_commit": "f72828ac031e68550d13963b4a86ef087e6ca61e",
+        "source": "WP-06-02_OWNER_DELIVERY_ACCEPTANCE_20261225.md（NON_GIT: C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\）",
+        "quote": "关口结论：VG-1 PASS、VG-2 FAIL、VG-3 PASS、VG-4 PASS_WITH_DISCLOSURE。……EXECUTION_DELIVERY: OWNER_ACCEPTED / REMOTE_PUSH: OWNER_AUTHORIZED / CF-02: FAIL / VG-2: FAIL / OVERALL_VERIFICATION: NOT_FULL_PASS"
+      },
+      "owner": {
+        "decision": "OWNER_ACCEPTED",
+        "scope": "接受 WP-06-02 全量 27 项验证的执行报告及配套证据交付（f72828a）；不代表 CF-02 已修复、VG-2 转 PASS 或整体验证全量通过；不自动授权后续修复、扩大验证、云端 WORM、多主机、真实断电",
+        "target_commit": "f72828ac031e68550d13963b4a86ef087e6ca61e",
+        "source": "WP-06-02_OWNER_DELIVERY_ACCEPTANCE_20261225.md（NON_GIT）",
+        "quote": "Owner 原话：\"确认。以你刚才的明确说明为准：远程推送由你本人授权，本次交付予以接受。我撤回上一轮关于\"远程推送未经授权\"的阻断意见。此前我没有掌握你的授权事实，不应据此否定交付。\"……**Owner 决定：`OWNER_ACCEPTED`——接受本次执行报告及配套证据交付。**"
+      },
+      "authorization": {"implementation": "GRANTED", "production": "NOT_AUTHORIZED", "evidence": "Owner 决策收尾记录：LAB_ENVIRONMENT/VERIFY_ROOT/RECOVERY_COPY_ROOT/OPERATION_WINDOW 均 OWNER_ASSIGNED；授权边界 D-07：不扩大既有实施授权范围，VG-0 PASS 前不得启动 27 项测试；环境为本地隔离非生产"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [{"code": "D-308", "reason": "审计存储的验证线（隔离环境 27 项验证，1 项 FAIL 未闭合）"}],
+      "disputes_or_caveats": "CF-02/VG-2 FAIL 未修复；AP-04（保留期政策）OPEN/DEFERRED、AP-05（残余风险）待 Owner 决策；WP-06-03～06 仅为规划（NEXT_FUNCTION_FLOW 状态：WP-06-02 于 2026-12-24 状态核对时\"尚未开始\"，25 日获授权执行）。",
+      "confidence": "high"
+    },
+    {
+      "canonical_id": "WO-PRODUCT-READ-REMEDIATION-01",
+      "aliases": ["WP-02（product.read 真实可运行实现）", "WP01（missing document_id 404 test）", "WP00（基线授权核对）"],
+      "title": "product.read 真实实现补救：真实 RS256 JWT/JWKS、PostgreSQL Repository、D-15 审计、本地服务（127.0.0.1）",
+      "kind": "development",
+      "project_hint": "DSBIT",
+      "summary": "Owner 2026-12-24 确认\"确认 WP-02 范围\"授权实施（AUTHORIZED），基线 818bcad、分支 feat/product-read-wp02-20261224：fae09686 首版实现 → Reviewer CHANGES_REQUIRED（两项阻塞：数据库连接未限本机、审计写入失败仍返回成功）→ 1bdefc6 修正 → 复审请求（PRODUCT_READ = NOT_READY 标注为提交时状态）。后续 WP03/WP04 在此之上继续。审查包在远端分支；修正后最终 Reviewer 结论与 Owner 验收未在搜索范围内找到。",
+      "app_repo": {
+        "repo": "icpdf-extractor",
+        "branches": [{"name": "feat/product-read-wp02-20261224", "head_sha": "27e7227ac61a5beb0c6adf73d9284690f4235766", "is_ancestor_of_main": false}],
+        "commits": [
+          {"sha": "fae096862f8e0a9a7fa10eafff41de5ece72e31e", "date": "2026-12-24", "subject": "feat(api): implement WP-02 product.read runtime, JWT/JWKS, PostgreSQL repo, audit and local E2E"},
+          {"sha": "1bdefc67e72ce52889e7fdfc13b8022228887620", "date": "2026-12-24", "subject": "fix(api): enforce loopback test DB and fail-closed success audit"}
+        ]
+      },
+      "review_repo": {
+        "branches": [
+          {"name": "origin/review/20261224-wp02-product-read-implementation", "head_sha": "dc50a74dda1d4b521bbe13be5637c5418f3c84d6"},
+          {"name": "origin/review/20261224-wp02-product-read-rereview-1bdefc6", "head_sha": "8f5a84b051718f87d5bc2ce0146a4fbb978b1c66"},
+          {"name": "origin/review/20261224-wo-product-read-remediation-01", "head_sha": "55ee25143ea58c5e0bbf9fcc0c341e7166ce6279"},
+          {"name": "origin/review/20261224-owner-authorization-wp02-product-read", "head_sha": "dd2366f960a23a73bbd3ad6bb1eb82dc7f4eb51f"}
+        ],
+        "packets": ["reviewer_packets/20261224_OWNER_IMPLEMENTATION_AUTHORIZATION_WP02/", "reviewer_packets/20261224_WP02_PRODUCT_READ_IMPLEMENTATION_REVIEW/", "reviewer_packets/20261224_WP02_PRODUCT_READ_IMPLEMENTATION_REREVIEW/", "reviewer_packets/20261224_WO-PRODUCT-READ-REMEDIATION-01/（WP00_BASELINE_AUTHORIZATION_CHECK）", "reviewer_packets/20261224_WO-PRODUCT-READ-REMEDIATION-01-WP01/"]
+      },
+      "executor": {"agent": "UNKNOWN", "evidence": "实施提交与审核包未署名执行方；Owner 授权记录转录了 Owner 会话确认（\"确认 WP-02 范围\"）"},
+      "implementation_evidence": "src/icpdf/api/：真实 JWT 验证（kid 必填、RSA>=2048、JWKS TTL 60s、刷新冷却 30s、3s deadline、issuer/aud/exp-iat<=300、fail-closed）、PostgreSQL Repository（loopback 限定 + 固定隔离库 icpdf_wp02_test）、D-15 审计（先审计后返回、字段白名单、失败 fail-closed）、server 入口仅绑 127.0.0.1。",
+      "test_evidence": "WP02 复审包：全量套件与 product.read 定向测试输出（WP02_TEST_FULL_SUITE_OUTPUT.txt 等，包内自述）；后续 WP-03 修正轮记录 WP-02 定向 84 passed。NOT_RERUN。",
+      "reviewer": {
+        "decision": "CHANGES_REQUIRED",
+        "round": "首轮（fae0968 @ dc50a74）两项阻塞；修正 1bdefc6 复审已请求，最终结论未在搜索范围内找到",
+        "target_commit": "fae096862f8e0a9a7fa10eafff41de5ece72e31e（首轮）；1bdefc67e72ce52889e7fdfc13b8022228887620（修正）",
+        "source": "reviewer_packets/20261224_WP02_PRODUCT_READ_IMPLEMENTATION_REREVIEW/WP02_REVIEW_INDEX_20261224.md @ origin/review/20261224-wp02-product-read-rereview-1bdefc6",
+        "quote": "包性质 | 针对上一轮 `CHANGES_REQUIRED`（审核包 `dc50a74`）的修正再复核包；不是验收结论……对上一轮两项阻塞项的修正结论（执行侧陈述，待独立复核）：数据库连接未限制为本机……审计写入失败仍返回成功……PRODUCT_READ = NOT_READY"
+      },
+      "owner": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "scope": "实施授权已给出（AUTHORIZED）；对实现交付的最终 Owner 验收未在搜索范围内找到",
+        "target_commit": "dd2366f960a23a73bbd3ad6bb1eb82dc7f4eb51f（授权记录提交）",
+        "source": "reviewer_packets/20261224_OWNER_IMPLEMENTATION_AUTHORIZATION_WP02/OWNER_IMPLEMENTATION_AUTHORIZATION_WP02_PRODUCT_READ_20261224.md @ origin/review/20261224-owner-authorization-wp02-product-read",
+        "quote": "**授权状态：** `AUTHORIZED`……**授权依据：** Owner 于 2026-12-24 确认\"确认 WP-02 范围\"……**明确不授权**：不部署或配置 Keycloak……不连接生产/预发环境、真实数据库或 Morrishk 真实凭据/数据……不进行公网暴露或外部监听（仅 `127.0.0.1` 本地验证）"
+      },
+      "authorization": {"implementation": "GRANTED", "production": "NOT_AUTHORIZED", "evidence": "授权记录 §5 明确排除 Keycloak 部署、生产连接、公网暴露、evidence.read、契约修改"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [
+        {"code": "D-401", "reason": "product.read 真实运行时实现（契约 v3/v4、隔离测试库）"},
+        {"code": "D-403", "reason": "JWKS/RS256 校验实现（Q10d 规则落地）"},
+        {"code": "D-404", "reason": "单产品读取端到端（本地 loopback、合成数据）"}
+      ],
+      "disputes_or_caveats": "测试库角色 icpdf_wp02_test_role 为测试库 owner（披露非生产最小权限）；JWKS 不可用 500 空响应形态为 Owner 未决项；复审最终结论缺失。",
+      "confidence": "medium"
+    },
+    {
+      "canonical_id": "WO-WP-03-PRODUCT-READ-LOCAL-E2E",
+      "aliases": ["WP-03 product.read 本地端到端集成验证", "review/20261224-wp03-product-read-local-e2e（75fceff）/ -rereview（7d97d8f）"],
+      "title": "WP-03 product.read 本地端到端集成验证（独立服务 + 16 场景 + JWT/JWKS 策略 + PG 只读边界）",
+      "kind": "test",
+      "project_hint": "DSBIT",
+      "summary": "tools/wp03_local_e2e.py 可重复脚本：16 个真实 HTTP 场景（14 主服务 + 2 边界）、11 项 JWT/JWKS 策略检查、PostgreSQL 只读事务拒绝写入（SQLSTATE 25006）、D-15 审计校验。Reviewer 对 75fceff（应用提交 f85ec7a）给 CHANGES_REQUIRED（唯一阻塞：D-15 缺请求参数白名单元数据）；修正提交 27e7227 增加 request_parameter_names 固定白名单 [\"document_id\"]；修正后干净 worktree 复跑 WP-02 定向 84 passed、product.read 312 passed、全量 1104 passed/1 failed/21 skipped/2 xfailed。修正后的最终 Reviewer 结论未在搜索范围内找到。",
+      "app_repo": {
+        "repo": "icpdf-extractor",
+        "branches": [{"name": "feat/product-read-wp04-functional-integration-20261224", "head_sha": "96ec641547880910ec3989c3f797d666291e0067", "is_ancestor_of_main": false}],
+        "commits": [
+          {"sha": "f85ec7a54a294a6de08e8af6c23a0665c579aaaf", "date": "2026-12-24", "subject": "test(api): add WP-03 local E2E integration verification and audit client IP"},
+          {"sha": "27e7227ac61a5beb0c6adf73d9284690f4235766", "date": "2026-12-24", "subject": "fix(api): emit allow-listed D-15 request parameter names in audit"}
+        ]
+      },
+      "review_repo": {
+        "branches": [
+          {"name": "origin/review/20261224-wp03-product-read-local-e2e", "head_sha": "75fceff7d8d4dc20989360c597e108e3fe0f3075"},
+          {"name": "origin/review/20261224-wp03-product-read-local-e2e-rereview", "head_sha": "7d97d8f0990007e56f9313c62586125015a602a4"}
+        ],
+        "packets": ["reviewer_packets/20261224_WP03_PRODUCT_READ_LOCAL_E2E_INTEGRATION/", "reviewer_packets/20261224_WP03_PRODUCT_READ_LOCAL_E2E_INTEGRATION_REREVIEW/（含 WP03_REVIEWER_CHANGES_REQUIRED_RESPONSE_20261224.md、OWNER_WP03_TASKBOOK_AND_AUTHORIZATION_RECORD.md、runtime_evidence/）"]
+      },
+      "executor": {"agent": "UNKNOWN", "evidence": "审核包未署名执行方；OWNER_WP03_TASKBOOK_AND_AUTHORIZATION_RECORD 记录 Owner 授权留痕"},
+      "implementation_evidence": "tests/tools 与审计 client_ip 字段（f85ec7a）；白名单常量 ALLOWED_REQUEST_PARAMETER_NAMES = frozenset({\"document_id\"})（27e7227，src/icpdf/api/audit.py）；docs/WP03_PRODUCT_READ_LOCAL_E2E.md。",
+      "test_evidence": "修正后干净 worktree 复跑：WP-02 定向 84 passed；product.read 312 passed；全量 1104 passed, 1 failed（既有 CRLF 快照测试）, 21 skipped, 2 xfailed；runtime_evidence/wp03_e2e_results.json request_parameter_names_fixed_on_all_records=true。NOT_RERUN。",
+      "reviewer": {
+        "decision": "CHANGES_REQUIRED",
+        "round": "75fceff（f85ec7a）→ CHANGES_REQUIRED；27e7227 修正后结论未在搜索范围内找到",
+        "target_commit": "f85ec7a54a294a6de08e8af6c23a0665c579aaaf（被复核）；27e7227ac61a5beb0c6adf73d9284690f4235766（修正）",
+        "source": "reviewer_packets/20261224_WP03_PRODUCT_READ_LOCAL_E2E_INTEGRATION_REREVIEW/WP03_REVIEWER_CHANGES_REQUIRED_RESPONSE_20261224.md @ origin/review/20261224-wp03-product-read-local-e2e-rereview",
+        "quote": "独立 Reviewer 对审核包 `75fceff7d8d4dc20989360c597e108e3fe0f3075`（应用提交 `f85ec7a`）给出 `CHANGES_REQUIRED`，唯一阻塞项为：> WP-03 任务书要求 D-15 审计包含\"request parameters（仅允许的最小字段）\"，但当前实现没有任何请求参数元数据字段……"
+      },
+      "owner": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "scope": "工单任务书与授权记录存在（OWNER_WP03_TASKBOOK_AND_AUTHORIZATION_RECORD）；交付验收结论未在搜索范围内找到",
+        "target_commit": "27e7227ac61a5beb0c6adf73d9284690f4235766",
+        "source": "reviewer_packets/20261224_WP03_PRODUCT_READ_LOCAL_E2E_INTEGRATION_REREVIEW/OWNER_WP03_TASKBOOK_AND_AUTHORIZATION_RECORD.md",
+        "quote": "（工单授权留痕文件存在；本轮未提取其中 Owner 原文，验收结论 NOT_FOUND_IN_SEARCHED_SCOPE）"
+      },
+      "authorization": {"implementation": "GRANTED", "production": "NOT_AUTHORIZED", "evidence": "WP-03 文档披露：仅本机 loopback、合成 JWT/JWKS 材料、隔离 PostgreSQL 合成测试库 icpdf_wp02_test 与本地 JSONL 审计；不包含 Keycloak 部署、生产/预发连接、真实凭据或真实业务数据；\"`PASS_WITH_DISCLOSURE` 或 WP-03 通过均不代表 `product.read` 可生产部署\""},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [
+        {"code": "D-404", "reason": "单产品读取真实 HTTP 端到端（本地 loopback + 合成 JWT/JWKS + 隔离 PG）"},
+        {"code": "D-401", "reason": "Business API 错误码/契约形态端到端校验"}
+      ],
+      "disputes_or_caveats": "修正后最终 Reviewer 结论与 Owner 验收记录缺失；OWNER_ACCEPTANCE 类文件未定位。",
+      "confidence": "medium"
+    },
+    {
+      "canonical_id": "WO-WP-04-PRODUCT-READ-FUNCTIONAL-INTEGRATION",
+      "aliases": ["WP-04", "feat/product-read-wp04-functional-integration-20261224 @ 96ec641"],
+      "title": "WP-04 product.read 业务集成验证（业务场景/边界/客户端/只读证据）",
+      "kind": "test",
+      "project_hint": "DSBIT",
+      "summary": "Owner 消息\"接受工单,授权执行\"（工单 v1 PROPOSED_NOT_APPROVED 由 Owner 接受并授权本地隔离合成环境执行 WP04-01～05）。实施 96ec641：tools/wp04_business_integration.py 15/15 真实 HTTP 业务与错误场景 PASS、边界探针（认证失败不触达仓储）、客户端集成检查、泄露检查（request_parameter_names 固定 [\"document_id\"]）。包内明示本记录不代替独立 Reviewer 复核结论；独立复核结论未在搜索范围内找到。主工作树当前即停在该提交（有未提交测试修改与未跟踪文件，未触碰）。",
+      "app_repo": {
+        "repo": "icpdf-extractor",
+        "branches": [{"name": "feat/product-read-wp04-functional-integration-20261224", "head_sha": "96ec641547880910ec3989c3f797d666291e0067", "is_ancestor_of_main": false}],
+        "commits": [{"sha": "96ec641547880910ec3989c3f797d666291e0067", "date": "2026-12-24", "subject": "feat(product-read): add WP-04 business integration verification"}]
+      },
+      "review_repo": {
+        "branches": [{"name": "origin/review/20261224-wp04-product-read-functional-integration", "head_sha": "ee99e8158d970add5884306ab1ae9b1ca26429d4"}],
+        "packets": ["reviewer_packets/20261224_WP04_PRODUCT_READ_FUNCTIONAL_INTEGRATION/（D01～D09 + WP04_OWNER_AUTHORIZATION_RECORD.md + source_snapshots）"]
+      },
+      "executor": {"agent": "UNKNOWN", "evidence": "包内 Owner 授权记录转录 Owner 消息\"接受工单,授权执行\"（Owner: wuxiaoxian）；执行方未署名"},
+      "implementation_evidence": "tools/wp04_business_integration.py、D02 业务数据映射测试、D03 场景矩阵（WP04-02-01～15 全 PASS）、D04 客户端集成（WP04-03-C01～C06）、D05 只读证据、D09 未决项（跨表冲突 500 形态未在冻结契约定义等）。",
+      "test_evidence": "15/15 PASS（真实 HTTP，合成 Token、隔离合成库、127.0.0.1）；认证失败 TCP 探测计数 0；全用例 sensitive_leak=false。NOT_RERUN。",
+      "reviewer": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "round": "授权记录明确\"不代替独立 Reviewer 复核结论\"；独立复核结论未在搜索范围内找到",
+        "target_commit": "96ec641547880910ec3989c3f797d666291e0067",
+        "source": "reviewer_packets/20261224_WP04_PRODUCT_READ_FUNCTIONAL_INTEGRATION/WP04_OWNER_AUTHORIZATION_RECORD.md @ origin/review/20261224-wp04-product-read-functional-integration",
+        "quote": "- 记录要点：Owner 接受 WP-04 v1 工单范围并授权在本地隔离合成环境执行 WP04-01 至 WP04-05……- 说明：本记录为对当前会话中 Owner 消息与工单边界的留痕，不代替独立 Reviewer 复核结论。"
+      },
+      "owner": {
+        "decision": "BASELINE_ACCEPTED_ONLY",
+        "scope": "Owner 接受工单范围并授权本地隔离合成环境执行（工单接受+实施授权）；交付验收结论未找到",
+        "target_commit": "96ec641547880910ec3989c3f797d666291e0067",
+        "source": "reviewer_packets/20261224_WP04_PRODUCT_READ_FUNCTIONAL_INTEGRATION/WP04_OWNER_AUTHORIZATION_RECORD.md",
+        "quote": "- 用户消息：`接受工单,授权执行`……授权范围明确包含授权范围内的本地代码修改与固定 Git 提交；应用仓库远端推送不包含在授权内；Keycloak、生产/预发接入、真实凭据/数据、冻结契约修改和 API 扩展不在授权内。"
+      },
+      "authorization": {"implementation": "GRANTED", "production": "NOT_AUTHORIZED", "evidence": "授权记录：本地隔离合成环境、远端推送不含在授权内、Keycloak/生产/预发/真实数据/契约修改/API 扩展不在授权内"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [
+        {"code": "D-404", "reason": "单产品读取业务场景矩阵（15/15 PASS，本地合成）"},
+        {"code": "D-401", "reason": "v3 契约 200/401/403/500 形态端到端一致性"}
+      ],
+      "disputes_or_caveats": "主工作树有未提交测试修改与未跟踪文件（aq_product_read_review.patch 等），本轮未触碰；跨表冲突场景 500 契约形态列入 D09 未决项。",
+      "confidence": "medium"
+    },
+    {
+      "canonical_id": "WO-PRODUCT-READ-VERIFICATION-01",
+      "aliases": [],
+      "title": "product.read 实现独立核实（对照 WP-02/WP-03/WP-05 完成度）",
+      "kind": "audit",
+      "project_hint": "DSBIT",
+      "summary": "对 818bcad 基线的静态核实 + 本地合成测试/TestClient 烟测：总体判断 PARTIAL——Handler/v3 模型/错误映射/替身 Scope 校验已实现并通过本地测试；真实 OAuth Client Credentials、真实持久化 Repository、D-15 审计当时未实现，不具备真实可用与交付验收条件。该结论是其后 WP-02 补救实施的依据。",
+      "app_repo": {"repo": "icpdf-extractor", "branches": [], "commits": [{"sha": "818bcadfbf056337df2c2c598c24ac6689415c46", "date": "2026-12-12", "subject": "（核实基线 docs/p0-2-dc-decision-20261125 HEAD）"}]},
+      "review_repo": {
+        "branches": [{"name": "origin/review/20261224-wo-product-read-verification-01", "head_sha": "516f99dba84fcde37059568efcd5a8d4f1295bf2"}],
+        "packets": ["reviewer_packets/20261224_WO-PRODUCT-READ-VERIFICATION-01/（IMPLEMENTATION_VERIFICATION、EXECUTION_RESULTS、REMEDIATION_TASK、SOURCE_INVENTORY、TEST_COVERAGE）"]
+      },
+      "executor": {"agent": "UNKNOWN", "evidence": "核实包未署名"},
+      "implementation_evidence": "逐项核实表：API 路由 PASS、OAuth NOT_IMPLEMENTED（仅 L1 抽象 + 测试替身）、Scope PASS（框架层）、Repository NOT_IMPLEMENTED（真实）/PASS（替身）、D-15 NOT_IMPLEMENTED；v3 契约特别核对全 PASS（identity_status 两字段、document_version null、无 lifecycle_status、403 固定结构、uid/pbk1 空值规则）。",
+      "test_evidence": "本地合成数据测试与 TestClient 烟测（EXECUTION_RESULTS/TEST_COVERAGE 文件）；具体计数未逐条转录。NOT_RERUN。",
+      "reviewer": {
+        "decision": "NOT_ACCEPTED",
+        "round": "核实结论 PARTIAL（非验收）",
+        "target_commit": "818bcadfbf056337df2c2c598c24ac6689415c46",
+        "source": "reviewer_packets/20261224_WO-PRODUCT-READ-VERIFICATION-01/PRODUCT_READ_IMPLEMENTATION_VERIFICATION.md @ origin/review/20261224-wo-product-read-verification-01",
+        "quote": "**总体判断：** `PARTIAL`——`product.read` 的 HTTP Handler、v3 响应模型、v3/v4 错误映射和基于测试替身的 Scope 校验已实现并通过本地测试；**真实 OAuth Client Credentials 校验、真实持久化 Repository、D-15 审计尚未实现，当前不具备真实可用与交付验收条件。**"
+      },
+      "owner": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "scope": "",
+        "target_commit": "818bcadfbf056337df2c2c598c24ac6689415c46",
+        "source": "origin/review/20261224-wo-product-read-verification-01 @ 516f99d 检索",
+        "quote": "（未找到 Owner 对本核实工单的验收记录）"
+      },
+      "authorization": {"implementation": "LIMITED", "production": "NOT_AUTHORIZED", "evidence": "核实性质为静态阅读 + 本地合成测试；\"不能把 TestClient 测试态当作可部署服务或真实 OAuth 调用\""},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [{"code": "D-404", "reason": "PARTIAL 结论为\"真实就绪度曾为 NOT_READY\"类基线描述的直接出处之一"}],
+      "disputes_or_caveats": "结论针对 818bcad 时点；其后 WP-02/03/04 已补齐真实 JWT/PG/审计的本地实现，引用该 PARTIAL 结论时须注明时点。",
+      "confidence": "high"
+    },
+    {
+      "canonical_id": "WO-Q8-AUTH-FRAMEWORK",
+      "aliases": ["Q8 = A RS 侧认证框架", "review/20261212-q8-auth-framework（18afee9）", "补测提交 818bcad"],
+      "title": "product.read RS 侧认证框架（400/401/403 + WWW-Authenticate、抽象 TokenVerifier、fail-closed；按契约 v4）",
+      "kind": "fix",
+      "project_hint": "DSBIT",
+      "summary": "按 P1-2 契约 v4 实现 RS 侧认证框架（2db6ffb，无 JWT 验证、无新依赖）及系列修正（60c7551 HTAB→400 等、f62ff78 外层 OWS、818bcad 补测 AC-5(i) 配对矩阵）；Reviewer 分阶段复核（M1′/M2′/第二阶段 65 处核对）通过后 Owner 决定推送 Codeup（818bcad 为补测后 HEAD）。推送明确不授权部署/对外暴露/Token 验签（Q10c/Q10d 当时 OPEN）/AS/凭证/认证存储/D-15 实现/Morrishk 实际调用。",
+      "app_repo": {
+        "repo": "icpdf-extractor",
+        "branches": [{"name": "docs/p0-2-dc-decision-20261125", "head_sha": "818bcadfbf056337df2c2c598c24ac6689415c46", "is_ancestor_of_main": false}],
+        "commits": [
+          {"sha": "2db6ffb26037b0ce5026e0f117e25b5443a3be57", "date": "2026-12-12", "subject": "feat(api): RS-side auth framework per contract v4 (400/401/403 + WWW-Authenticate, abstract TokenVerifier, fail-closed empty 500 when unconfigured); no JWT verification, no new deps"},
+          {"sha": "60c7551a9f237d6f71ca12bfbe6c8032b8ebfdb3", "date": "2026-12-12", "subject": "fix(api): strict Bearer SP-only separator (HTAB -> 400); ... AC-5(i) coverage for 400 shapes"},
+          {"sha": "f62ff7827f7e5cf14174afe8859905afe958cf6e", "date": "2026-12-12", "subject": "fix(api): strip outer OWS of Authorization field value before Bearer parsing (RFC 9110 5.5); AC-5(i) ..."},
+          {"sha": "818bcadfbf056337df2c2c598c24ac6689415c46", "date": "2026-12-12", "subject": "test(api): AC-5(i) pairs bare Bearer and Bearer-plus-single-SP (no assertion change)"}
+        ]
+      },
+      "review_repo": {
+        "branches": [{"name": "review/20261212-q8-auth-framework", "head_sha": "18afee9ecf5d8f924a01600e4af194abb649f65c"}],
+        "packets": ["reviewer_packets/20261212_Q8_AUTH_FRAMEWORK_2db6ffb/", "reviewer_packets/20261212_Q8_AUTH_FRAMEWORK_818bcad_FOLLOWUP/（OWNER_DECISION_Q8_PUSH_20261212.md 等）"]
+      },
+      "executor": {"agent": "UNKNOWN", "evidence": "Owner 决定记录整理方标注为 Local Handler（AWS Quick），只转录；实施方未署名"},
+      "implementation_evidence": "src/icpdf/api/auth.py/handlers.py 框架层实现；tests/integration/test_product_read_auth_contract.py（AC-5(i) 配对矩阵等）。",
+      "test_evidence": "pytest_output.txt（818bcad FOLLOWUP 包内）；第二阶段\"65 处\"核对 7+14+23+20+1 由 Reviewer 通过。NOT_RERUN。",
+      "reviewer": {
+        "decision": "PASS_WITH_DISCLOSURE",
+        "round": "第四阶段复核（M1′/M2′ + 改名 + 65 处核对），M2′ 附范围说明",
+        "target_commit": "818bcadfbf056337df2c2c598c24ac6689415c46",
+        "source": "reviewer_packets/20261212_Q8_AUTH_FRAMEWORK_818bcad_FOLLOWUP/OWNER_DECISION_Q8_PUSH_20261212.md @ review/20261212-q8-auth-framework（18afee9）",
+        "quote": "- M1′（外层 OWS）通过。……- M2′ 通过，附范围说明：按 AC-9/AC-10 的语义形态分类，已经全部覆盖；……复核记录中**不得**笼统写成\"所有原始输入均已配对\"。- 改名提交通过。- 第二阶段\"65 处\"核对通过（7+14+23+20+1）。- 综合意见：Q8 = A 的 RS 侧认证框架（第二至第四阶段）可以作为 Owner 决定推送 icpdf-extractor 的技术复核依据。- 证据边界：Reviewer 没有独立重算全包 SHA"
+      },
+      "owner": {
+        "decision": "BASELINE_ACCEPTED_ONLY",
+        "scope": "Owner 决定：M2′ 两个未配对原始输入推送前补测；icpdf-extractor 现在推送（快进 2a18577..新 HEAD 5 个提交）；推送不构成部署/对外暴露/验签/AS/凭证/认证存储/D-15/Morrishk 调用授权",
+        "target_commit": "818bcadfbf056337df2c2c598c24ac6689415c46",
+        "source": "reviewer_packets/20261212_Q8_AUTH_FRAMEWORK_818bcad_FOLLOWUP/OWNER_DECISION_Q8_PUSH_20261212.md",
+        "quote": "| M2′ 两个未配对的原始输入 | **推送前补测**，加入配对矩阵 | | icpdf-extractor 推送 | **现在推送**。补测通过后，快进推送 `2a18577..新 HEAD`（5 个提交）。……推送**不构成**以下任何一项的授权：部署、对外暴露、Token 验签（Q10c/Q10d 仍为 OPEN）、AS（Q3a 暂缓）、凭证、认证存储（Q5）、D-15 审计实现、Morrishk 实际调用。"
+      },
+      "authorization": {"implementation": "GRANTED", "production": "NOT_AUTHORIZED", "evidence": "推送授权仅及于代码分支；认证编码授权（Q8）其后生效，验签授权由 Q10d 决定（8884202）后再于 WP-02 实现"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [
+        {"code": "D-401", "reason": "400/401/403 错误形态框架（契约 v4）"},
+        {"code": "D-404", "reason": "认证失败路径框架（fail-closed 500 未配置时）"}
+      ],
+      "disputes_or_caveats": "2db6ffb 阶段无 JWT 验证；真实验签在 WP-02 才实现；818bcad 所在分支 docs/p0-2-dc-decision-20261125 不是 main 后代。",
+      "confidence": "high"
+    },
+    {
+      "canonical_id": "P1-2-PRODUCT-READ-CONTRACT-V4-FREEZE",
+      "aliases": ["review/20261212-p1-2-auth-contract-v4（7d23704）", "PRODUCT_READ_CONTRACT_DRAFT_v4（r4）", "P1-2 Q1 401/403 方向 B"],
+      "title": "product.read 契约 v4 冻结（Owner 裁定 CONTRACT_FROZEN）",
+      "kind": "governance",
+      "project_hint": "DSBIT",
+      "summary": "P1-2 Q1 Owner 决定方向 B（认证失败 401、授权及资源失败 403，RFC 6750 挑战头，走正式契约变更）；v4 草案经 Reviewer 四轮定点复核（v4/r1/r2/r3），r4 两处文字修改 Reviewer 未再最终确认，Owner 2026-12-12 11:11 直接裁定 v4 = CONTRACT_FROZEN（冻结文本 SHA-256 ac0750604f3efec51c7f4f8f9b908c3a3ad297f76a4809e0aa2ab9cf08199171）。v3 原样保留；冻结不授权修改代码；Q10c/Q10d 等当时仍未裁定。冻结分支提交 7d237049b9772f134e90417574fc825e89ecbc0b（origin 有同名分支）。",
+      "app_repo": {"repo": "icpdf-extractor", "branches": [], "commits": []},
+      "review_repo": {
+        "branches": [{"name": "review/20261212-p1-2-auth-contract-v4", "head_sha": "7d237049b9772f134e90417574fc825e89ecbc0b"}],
+        "packets": ["reviewer_packets/20261212_P1-2_AUTH_AND_CONTRACT_v4/（OWNER_DECISION_P1-2_Q1_401_403、OWNER_DECISION_PRODUCT_READ_CONTRACT_v4_FREEZE、v4 草案、证据）"]
+      },
+      "executor": {"agent": "UNKNOWN", "evidence": "整理方 Local Handler（AWS Quick）只转录"},
+      "implementation_evidence": "契约文档（PRODUCT_READ_CONTRACT_DRAFT_v4_20261212.md，冻结文本 SHA-256 登记）；应用侧按 v4 实现始于 Q8 框架（2db6ffb）与 WP-02。",
+      "test_evidence": "Reviewer 四轮定点复核（v4、r1、r2、r3）记录；r4 文字修改未经 Reviewer 最终确认（如实披露）。NOT_RERUN。",
+      "reviewer": {
+        "decision": "PASS_WITH_DISCLOSURE",
+        "round": "四轮定点复核，r3=\"没有发现需要重新设计契约的实质性问题\"",
+        "target_commit": "7d237049b9772f134e90417574fc825e89ecbc0b",
+        "source": "reviewer_packets/20261212_P1-2_AUTH_AND_CONTRACT_v4/OWNER_DECISION_PRODUCT_READ_CONTRACT_v4_FREEZE_20261212.md @ review/20261212-p1-2-auth-contract-v4",
+        "quote": "- Reviewer 共做了四轮定点复核（v4、r1、r2、r3）。对 r3 的结论是\"没有发现需要重新设计契约的实质性问题\"，只提了两处文字修改，r4 已经全部落实。- **r4 的两处文字修改，Reviewer 没有再做最终确认。** Owner 选择直接冻结。本记录如实写明这一点：Reviewer 并没有出具\"v4 文本复核通过\"的最终意见。"
+      },
+      "owner": {
+        "decision": "OWNER_ACCEPTED_WITH_DISCLOSURE",
+        "scope": "product.read 现行契约定为 v4（200 与 v3 相同；400/401/403 形态、WWW-Authenticate realm=dsbit-business-api、§3 规范性约束、AC-1～AC-12）；不构成 Q8 授权、AS/凭证/Token 存储、Q2-Q5/Q9-Q12 裁定、scope 授予、存储授权变化、五道 Gate 总闸通过",
+        "target_commit": "7d237049b9772f134e90417574fc825e89ecbc0b",
+        "source": "reviewer_packets/20261212_P1-2_AUTH_AND_CONTRACT_v4/OWNER_DECISION_PRODUCT_READ_CONTRACT_v4_FREEZE_20261212.md",
+        "quote": "| 裁定结果 | **v4 = CONTRACT_FROZEN** |……从本裁定开始，product.read 的**现行契约是 v4**。现有代码（icpdf-extractor `2a18577`）是按 v3 实现的，没有接入认证，不会返回 400 或 401。v4 冻结**不要求**也**不授权**修改代码。"
+      },
+      "authorization": {"implementation": "NOT_GRANTED", "production": "NOT_AUTHORIZED", "evidence": "裁定 §四：本裁定不构成 Q8 认证代码实现的授权等（Q8 其后单独决定）"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [
+        {"code": "D-401", "reason": "契约冻结基线出处（v3/v4）——与清单\"契约有冻结基线，真实服务待核验\"对应"},
+        {"code": "D-404", "reason": "单产品读取契约冻结出处"}
+      ],
+      "disputes_or_caveats": "契约冻结 ≠ 真实服务就绪：真实端到端为本地 loopback + 合成材料（WP-02/03/04），Keycloak 真实联调未做（D-402）。",
+      "confidence": "high"
+    },
+    {
+      "canonical_id": "WO_OD_Q3A_04",
+      "aliases": ["WO-OD-Q3A-04", "WO-04（Admin API 安全加固）", "WO-04-R1", "review/20261223-od-q3a-04-{implementation(9d85545),r1-artifacts(fbd5deb),final-candidate(2a24990)}"],
+      "title": "Admin API 安全加固（隔离非生产环境 ENV-Q3A-04-ISOLATED-01：网络隔离、mTLS 代理与 RBAC、私钥响应清洗、审计与责任控制、G1～G4）",
+      "kind": "development",
+      "project_hint": "DSBIT",
+      "summary": "Owner 2026-12-23 \"授权实施\"（AUTHORIZED，唯一环境 ENV-Q3A-04-ISOLATED-01，窗口 14:00–18:00，G1～G4 验收边界，T-12 NOT_RUN/EXTERNAL_DEPENDENCY）。首轮 + R-G1～R-G4 修订（dad92fa→87dc34f8）+ WO-04-R1 G4 生命周期闭合；最终候选 2a249906 冻结。按 2026-12-24 WO-NEXT-FUNCTION-FLOW-01 状态核对：独立整体验收 NOT_ACCEPTED（G4 经 R1 闭合自检，待独立复核；后续 reviewer_uploads/20261223_OD_Q3A_04_R1 存在 R1 材料上传记录）；原候选不得原地修改，补救工单 WO_OD_Q3A_06 已 CONTENT_REVIEWED 但实施 NOT_GRANTED。",
+      "app_repo": {"repo": "icpdf-extractor", "branches": [], "commits": []},
+      "review_repo": {
+        "branches": [
+          {"name": "review/20261223-od-q3a-04-implementation", "head_sha": "9d855453348fa743203624f9679276ad26e23cea"},
+          {"name": "review/20261223-od-q3a-04-r1-artifacts", "head_sha": "fbd5debcc798090b6aa49e0a8dfff0a010fb403f"},
+          {"name": "review/20261223-od-q3a-04-final-candidate", "head_sha": "2a249906ae9da06db70b67fe512ea5082c97b320"},
+          {"name": "review/20261223-od-q3a-04-trial-prep", "head_sha": "275b92719a260d4b3fe62cb91ca67d6f0264f9a6（仅远端）"}
+        ],
+        "packets": ["reviewer_packets/20261223_OD_Q3A_04_IMPLEMENTATION_EVIDENCE_REVIEW/（WO_OD_Q3A_04_ADMIN_API_HARDENING、ENV_PREP_AND_VERIFICATION_REPORT、Owner 授权记录、evidence/g4）", "reviewer_uploads/20261223_OD_Q3A_04_R1/（audit_chain、missing_six）", "reviewer_packets/20261223_OD_Q3A_04_FINAL_CANDIDATE/"]
+      },
+      "executor": {"agent": "Doubao", "evidence": "Owner 授权/决定文件位于 Doubao chats 目录；NEXT_FUNCTION_FLOW 提到云主机 od_q3a_04_lab 实验室副本"},
+      "implementation_evidence": "IMPLEMENTATION_EVIDENCE_REVIEW 包：Admin API 加固工单与环境准备验证报告、g4_final_state/g4_recovery_report 证据；最终候选包含 src/config/evidence 快照（冻结审核材料）。",
+      "test_evidence": "G1～G4 证据（隔离环境窗口内采集）；T-12 NOT_RUN/EXTERNAL_DEPENDENCY（不计入完成率）。G4 由 WO-04-R1 闭合自检（审计链重建 seq218 等，见 reviewer_uploads R1）。NOT_RERUN。",
+      "reviewer": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "round": "R1 材料已上传（reviewer_uploads/20261223_OD_Q3A_04_R1）；独立整体验收结论未在搜索范围内找到",
+        "target_commit": "2a249906ae9da06db70b67fe512ea5082c97b320",
+        "source": "reviewer_packets/20261224_WO-NEXT-FUNCTION-FLOW-01/NEXT_FUNCTION_FLOW_STATUS.md @ origin/review/20261224-wo-next-function-flow-01",
+        "quote": "| `WO_OD_Q3A_04` Admin API 安全加固 | `IN_PROGRESS`；独立整体验收 `NOT_ACCEPTED`；最终候选 `2a249906ae9da06db70b67fe512ea5082c97b320` 冻结 | 既有授权仅覆盖 `ENV-Q3A-04-ISOLATED-01` 的 `2026-12-23 14:00–18:00` 操作窗口；当前日期无覆盖本轮的新授权 |"
+      },
+      "owner": {
+        "decision": "BASELINE_ACCEPTED_ONLY",
+        "scope": "Owner 授权实施（隔离非生产环境+窗口）；整体验收/关闭未作出",
+        "target_commit": "87dc34f8f0bb07b79b4a5832d98d93caafeb1f31（R1 收尾前基线）",
+        "source": "OWNER_IMPLEMENTATION_AUTHORIZATION_OD_Q3A_04_20261223.md（NON_GIT: C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\）",
+        "quote": "**授权方式：** Owner 在本轮会话中明确指令\"授权实施\"，并指定唯一环境标识 `ENV-Q3A-04-ISOLATED-01`……**授权状态：** `AUTHORIZED`……| 授权操作窗口（UTC+8） | 2026-12-23 14:00–18:00……| T-12 | `NOT_RUN / EXTERNAL_DEPENDENCY`，不纳入本工单执行授权"
+      },
+      "authorization": {"implementation": "GRANTED", "production": "NOT_AUTHORIZED", "evidence": "授权环境为唯一指定隔离非生产环境；密钥限制仅专用测试密钥；数据仅合成测试数据；授权期限至 G1～G4 证据经独立 Reviewer 复核并提交 Owner 决策为止"},
+      "delivery_state": "REVISION_IN_PROGRESS",
+      "feature_candidates": [{"code": "D-308", "reason": "Admin API 审计与责任控制（隔离环境实现，未整体验收）"}],
+      "disputes_or_caveats": "最终候选冻结后不得原地修改；WO_OD_Q3A_06 补救工单仅内容接受、实施 NOT_GRANTED、LAB_ENVIRONMENT NOT_ASSIGNED；与 Ds Bit Admin（icpdf-extractor admin/）非同一代码库（该线为 Morrishk 侧 Admin API）。",
+      "confidence": "medium"
+    },
+    {
+      "canonical_id": "OD-Q3A-DESIGN-LINE",
+      "aliases": ["OD-Q3A-03 design（review/20261223-od-q3a-03-design @ 8c2e289）", "WO-Q3A-REASSESS-001（20261223_ORY_HYDRA_POC_FINAL_REVIEW_FROZEN 包内 Q3A_AUTHORIZATION_SERVER_OPTIONS_REASSESSMENT 等）", "review/20261223-ory-hydra-poc-frozen（ab79fba）"],
+      "title": "Q3A 授权服务器设计/复评线：OD-Q3A-03 设计、Q3A 选项复评、Ory Hydra PoC 冻结",
+      "kind": "planning",
+      "project_hint": "DSBIT",
+      "summary": "OD-Q3A-03 为设计评审分支；WO-Q3A-REASSESS-001 为 Q3A 授权服务器选项复评材料（Q3A_AUTHORIZATION_SERVER_OPTIONS_REASSESSMENT/DECISION_MATRIX/EVIDENCE_INDEX/OPEN_DEPENDENCIES，位于 ory-hydra-poc-frozen 冻结包）；Ory Hydra PoC 有冻结评审与销毁记录（ORY_HYDRA_POC_DESTRUCTION_RECORD、WO_ORY_HYDRA_POC_OWNER_CLOSEOUT_20261223_SIGNED 于 Doubao chats）。WO-OD-Q3A-04 与 WO-Q3A-REASSESS-001 的 Owner 决策细节主要在 NON_GIT 会话记录；本轮对这两项未逐份提取 Owner 原文。",
+      "app_repo": {"repo": "icpdf-extractor", "branches": [], "commits": []},
+      "review_repo": {
+        "branches": [
+          {"name": "review/20261223-od-q3a-03-design", "head_sha": "8c2e2899c6c8da7d1f809ef9e12f12313c0d60ee"},
+          {"name": "review/20261223-ory-hydra-poc-frozen", "head_sha": "ab79fba3ac7d0cf93ea8e5b8a409043155bf037a"}
+        ],
+        "packets": ["reviewer_packets/20261223_OD_Q3A_03_DESIGN_REVIEW/", "reviewer_packets/20261223_ORY_HYDRA_POC_FINAL_REVIEW_FROZEN/", "reviewer_packets/20261223_OD_Q3A_04_FINAL_CANDIDATE/"]
+      },
+      "executor": {"agent": "Doubao", "evidence": "PoC 销毁记录与 Owner 签署关闭记录位于 Doubao chats 目录"},
+      "implementation_evidence": "设计/复评文档与冻结 PoC 评审材料；无应用代码实施。",
+      "test_evidence": "Ory Hydra PoC 评估报告（ORY_HYDRA_POC_EVAL_REPORT_20261223.md，NON_GIT）；PoC 已销毁（DESTRUCTION_RECORD）。NOT_RERUN。",
+      "reviewer": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "round": "",
+        "target_commit": "ab79fba3ac7d0cf93ea8e5b8a409043155bf037a",
+        "source": "review/20261223-ory-hydra-poc-frozen 分支与 20261223_ORY_HYDRA_POC_FINAL_REVIEW_FROZEN 包（本轮未逐份提取复核结论原文）",
+        "quote": "（本轮未提取；包内含 Q3A_DECISION_MATRIX/EVIDENCE_INDEX/OPEN_DEPENDENCIES）"
+      },
+      "owner": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "scope": "Owner 关闭签署件（WO_ORY_HYDRA_POC_OWNER_CLOSEOUT_20261223_SIGNED.md）存在于 NON_GIT 目录，本轮未逐份转录",
+        "target_commit": "",
+        "source": "NON_GIT: C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\WO_ORY_HYDRA_POC_OWNER_CLOSEOUT_20261223_SIGNED.md（存在性确认，未转录全文）",
+        "quote": "（存在未转录）"
+      },
+      "authorization": {"implementation": "NOT_GRANTED", "production": "NOT_AUTHORIZED", "evidence": "设计/复评性质；PoC 已销毁；Q3A 选型后续由 Q10 系列与 WP-02 实现路线承接（Keycloak 本地部署另列工单）"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [{"code": "D-402", "reason": "OAuth2/OIDC 授权服务器选型与设计线（Keycloak 本地测试基线的前置）"}],
+      "disputes_or_caveats": "本轮未逐份提取 Q3A 线全部 Owner 原文，仅确认文件存在与冻结状态；如需入账请 Owner 指定是否补充转录。",
+      "confidence": "low"
+    },
+    {
+      "canonical_id": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01",
+      "aliases": ["review/20261225-keycloak-local-deploy-01（6721ff73→abae218 R1 整改）"],
+      "title": "Keycloak 本地部署（127.0.0.1:8081，Realm dsbit-business-api，合成 Client，KC-01～KC-14 验收）",
+      "kind": "deployment",
+      "project_hint": "DSBIT",
+      "summary": "本地开发部署：Keycloak 26.8.4 + 本机 JDK 17 + 独立 H2 文件库（F:\\DsBit-Keycloak），仅监听 127.0.0.1:8081；Realm dsbit-business-api、合成 Client dsbit-local-synthetic-client（scope: product.read/evidence.read）、RS256、aud=dsbit-business-api。首版交付 6721ff73 → Reviewer CHANGES_REQUIRED（KCF-01～04）→ R1 整改 abae218，整改后完整验收 14 PASS / 0 FAIL（实施方本机执行）。本地 Issuer 与 Q10c 已决 dev Issuer 存在偏差（已记录待 Owner 确认）。首版交付自述\"尚未收到独立 Reviewer 复核意见与 Owner 验收决定\"；整改后的 Reviewer 结论/Owner 验收未在搜索范围内找到。",
+      "app_repo": {"repo": "icpdf-extractor", "branches": [], "commits": []},
+      "review_repo": {
+        "branches": [{"name": "origin/review/20261225-keycloak-local-deploy-01", "head_sha": "abae2188601660bea2aa4eb02db6931755f76ee1"}],
+        "packets": ["（交付仓库 NON_GIT: C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\DsBit-Keycloak-Local\\，含 README/docs/evidence/scripts/SHA256SUMS，40 文件）"]
+      },
+      "executor": {"agent": "Doubao", "evidence": "交付说明位于 Doubao chats 目录，自述执行环境 local"},
+      "implementation_evidence": "scripts/configure-keycloak.py、acceptance-test.py、common.ps1（stale PID 守卫）；evidence/acceptance_results.json（14 PASS，2026-12-25T05:42:34Z）；Secret 文件 ACL 受限、仓库外保存；敏感扫描 0 命中。",
+      "test_evidence": "KC-01～KC-14：14 PASS / 0 FAIL / 0 NOT_RUN（R1 整改后实施方本机复跑）；KCF-03 守卫测试（无关 PID 未被终止）。NOT_RERUN。",
+      "reviewer": {
+        "decision": "CHANGES_REQUIRED",
+        "round": "首版 6721ff73 复核 → CHANGES_REQUIRED（KCF-01～KCF-04）；R1 整改（abae218）后结论未在搜索范围内找到",
+        "target_commit": "abae2188601660bea2aa4eb02db6931755f76ee1",
+        "source": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01_REMEDIATION_DELIVERY_20261225.md（NON_GIT: C:\\Users\\Administrator\\Doubao\\chats\\2026-12-22\\new-chat\\）",
+        "quote": "## 对应 Reviewer `CHANGES_REQUIRED` 的整改 | KCF-01 (P1) | `configure-keycloak.py` 删除合成 Client 上除 `product.read`、`evidence.read` 外的全部 Optional Client Scope……| KCF-03 (P2) | ……终止 PID 文件对应进程前必须确认其命令行包含 `F:\\DsBit-Keycloak\\app\\keycloak-26.8.4`"
+      },
+      "owner": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "scope": "首版交付时 Owner 验收尚未作出；R1 整改后 Owner 验收未在搜索范围内找到",
+        "target_commit": "abae2188601660bea2aa4eb02db6931755f76ee1",
+        "source": "WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01_DELIVERY_20261225.md（NON_GIT）",
+        "quote": "说明：当前尚未收到独立 Reviewer 复核意见与 Owner 验收决定，本交付状态为\"已提交待复核/待验收\"。……本次交付为 local 本地开发部署，不代表 Ds Bit API 已完成 OAuth2 集成，也不代表 staging/production 部署获授权。"
+      },
+      "authorization": {"implementation": "GRANTED", "production": "NOT_AUTHORIZED", "evidence": "本地开发部署（127.0.0.1 限定）；明确不代表 staging/production 部署获授权"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [{"code": "D-402", "reason": "OAuth2 Client Credentials 本地测试基线（合成 Client、token 获取/audience/scope/过期实测）"}],
+      "disputes_or_caveats": "本地 Issuer 与 Q10c dev Issuer 偏差待 Owner 确认；部署曾出现 H2 迁移失败等已修正披露；管理密码在仓库外 Secret 文件（未读取内容）。",
+      "confidence": "medium"
+    },
+    {
+      "canonical_id": "WO-NEXT-FUNCTION-FLOW-01",
+      "aliases": ["review/20261224-wo-next-function-flow-01（ef0aeda，仅远端）"],
+      "title": "下一功能流程状态核对（READY_TASK_COUNT: 0；WP-06-02 选为下一候选）",
+      "kind": "planning",
+      "project_hint": "DSBIT",
+      "summary": "2026-12-24 只读状态核对：AP-04 OPEN/DEFERRED（草稿 fc9ffea 未外发）、WP-06-01 正式批准受阻、WP-06-01～06 实施授权 NOT_GRANTED、WO_OD_Q3A_04 独立整体验收 NOT_ACCEPTED、WO_OD_Q3A_06 仅内容接受；READY_TASK_COUNT: 0；编制 WO_OD_Q3A_06-WP-06-02-PLAN 草案（WP-06-02 其后于 12-25 获 Owner 授权执行）。未修改源码/配置/测试，未外发任何请求。",
+      "app_repo": {"repo": "icpdf-extractor", "branches": [], "commits": []},
+      "review_repo": {
+        "branches": [{"name": "origin/review/20261224-wo-next-function-flow-01", "head_sha": "ef0aedac6ecd36cef4184a6ebc7b2af432ec53de"}],
+        "packets": ["reviewer_packets/20261224_WO-NEXT-FUNCTION-FLOW-01/（NEXT_FUNCTION_FLOW_EXECUTION_REPORT、REVIEW_PACKET、STATUS、WO_OD_Q3A_06_WP-06-02_AUDIT_SUBJECT_TRACEABILITY_PLAN_DRAFT）"]
+      },
+      "executor": {"agent": "Doubao", "evidence": "执行报告记录审核仓库 clone 位于 Doubao Temp 目录、主项目目录为 Doubao chats"},
+      "implementation_evidence": "只读核对；本报告不以文档准备冒充功能实现（原文）；变更仅新增本审核包文件。",
+      "test_evidence": "不适用（状态核对，未执行测试）。NOT_RERUN。",
+      "reviewer": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "round": "提交 Owner/独立 Reviewer；复核结论未在搜索范围内找到",
+        "target_commit": "ef0aedac6ecd36cef4184a6ebc7b2af432ec53de",
+        "source": "reviewer_packets/20261224_WO-NEXT-FUNCTION-FLOW-01/NEXT_FUNCTION_FLOW_EXECUTION_REPORT.md @ origin/review/20261224-wo-next-function-flow-01",
+        "quote": "- **执行结论：** `COMPLETED_WITH_NO_READY_TASK`；本轮没有符合\"已有明确授权且前置条件满足\"的功能任务可直接执行，未扩大授权，未修改源码/配置/测试或运行环境"
+      },
+      "owner": {
+        "decision": "NOT_FOUND_IN_SEARCHED_SCOPE",
+        "scope": "",
+        "target_commit": "ef0aedac6ecd36cef4184a6ebc7b2af432ec53de",
+        "source": "origin/review/20261224-wo-next-function-flow-01 检索",
+        "quote": "（未找到 Owner 验收记录）"
+      },
+      "authorization": {"implementation": "NOT_GRANTED", "production": "NOT_AUTHORIZED", "evidence": "状态核对确认全部候选任务 BLOCKED/OWNER_DECISION_REQUIRED；AP-04_REQUEST_AUTHORIZATION: NOT_GRANTED；未外发"},
+      "delivery_state": "DELIVERED",
+      "feature_candidates": [],
+      "disputes_or_caveats": "本工单状态快照（12-24）与 12-25 实际发生的 WP-06-02 执行存在时序差，引用时注意。",
+      "confidence": "high"
+    }
+  ],
+  "non_work_order_items": [
+    {
+      "id_or_name": "P0-2（Session B 设计/治理包）",
+      "what": "设计准备（1034338：D-A/D-J 固化与 D-B…D-I 设计候选、75 项授权矩阵 0/75）、准入复核（ac2ae39，权威基线 5dcecd2）、A5 证据（ad270af，A.5 回滚测试 PARTIAL：1f6943f）、closeout（docs/sessionb-p0-2-closeout 27e62b1，干净 600439a5 基线五项复验）、独立复核（docs/sessionb-p0-2-independent-reverification 585025d）。性质为设计/治理包，不是带编号的实施工单。",
+      "status": "P0-2_DESIGN_PREPARATION_COMPLETED；C2 独立复验 PENDING_INDEPENDENT_REVALIDATION；P0-2 BLOCKED；Business API Approval NOT_APPROVED；Contract Freeze NOT_READY（当时；此后 v3/v4 另行冻结）；75 项授权 0/75；D-1 A.5 回滚测试 PARTIAL",
+      "source": "icpdf-extractor 提交 1034338 reviewer/p0_2_design_preparation_20261125/DESIGN_PREPARATION_VERDICT.md；1f6943f/dfcc6bd/f348237（p0-2 归档提交）；morrishk-site-upgrade-review 分支 docs/sessionb-p0-2-closeout、review/p0-2-a5-evidence-20261125、review/p0-2-admission-20261125、docs/p0-2-dc-decision-20261125（818bcad）"
+    },
+    {
+      "id_or_name": "D-15 audit design（Owner 决定 d5eca45）",
+      "what": "D-15 审计与审批角色：Owner 2026-12-02 OWNER_DECIDED——确认当前 Morrishk 首期简化审计方案（Ds Bit 侧存储、调用方/时间/Endpoint/受控参数/结果摘要/IP、Correlation ID、不记录 client_secret/Token/完整 Evidence、12 个月保留）；完整审批角色矩阵保持 OPEN。",
+      "status": "OWNER_DECIDED（范围限定）；Implementation Authorization NOT_GRANTED；Verification PENDING",
+      "source": "morrishk-site-upgrade-review reviewer_packets/20261202_OWNER_DECISION_D15/OWNER_DECISION_D15_20261202.md（提交 d5eca45ad0fe9cf25c8ec59c19900815eb63d894，含于 review/20261212-p1-2-auth-contract-v4 等分支）"
+    },
+    {
+      "id_or_name": "Session B 安全合并（feat/gate6a-audit @ 5dcecd2）",
+      "what": "merge(security): 合并 Session B 安全修复（workbench Host/Origin fail-closed、Origin 精确同源、pillow>=13.0.0 CVE 修复）；Owner 对 SB-04/05/09 作出 ACCEPT_RISK（b759d3c 归档，非 CLOSED）。",
+      "status": "已合并到 feat/gate6a-audit；SB-04/05/09 为 OPEN（Owner ACCEPT_RISK）；该提交不是本地 main（a11131a）祖先",
+      "source": "icpdf-extractor 提交 5dcecd2/b759d3c/5584a6c/631307d（docs(security) 系列）"
+    },
+    {
+      "id_or_name": "Gate 6A 审计与 Batch 2",
+      "what": "Gate 6A 审计证据包（v1.2～v3.3、105 行错误矩阵、语义门槛 58/105=55.24%）与 Batch 2 Gold 并入 main；a11131a 提交信息自称\"Reviewer 已批准\"（执行方自述，独立复核记录在审计包内）。属解析质量审计治理线，非编号工单。",
+      "status": "Batch 2 24 行 Gold 并入本地 main a11131a；审计线后续归档（v3.3 语义门槛 55.24%、V101 拆分等，600439a5）",
+      "source": "icpdf-extractor 提交 a11131a/a633bf4/695bb92/0e0af78/414cad03/62bfc3d8/8bae97c/600439a5"
+    },
+    {
+      "id_or_name": "S2B schema / S2 系列（feat/s2b-schema-d4-d6 @ 60a503c，docs/s2b-*）",
+      "what": "Phase 1.4 S1/S2/S2a/S2b 设计冻结与实现（ruling primitives、boundary lattice、row lattice、schema snapshot、ownership 绑定等）及 G7a/G7b、C0-C6 系列；Phase 1 解析器主线。",
+      "status": "已提交；S2b r21 冻结设计修订（2be4ec2）；docs(s2b) r15/r21 review 分支存在；B0 \"land accepted S2b / A1 / A2 / A3-E0 / A3-E1 slices\"（8779a53）记录已接受切片",
+      "source": "icpdf-extractor 提交 60a503c/9d84975/2be4ec2/8779a53 等与 docs/s2b-r15-review、docs/s2b-r21-review 分支"
+    },
+    {
+      "id_or_name": "WP-05 evidence.read 契约与数据映射",
+      "what": "WO-WP-05-EVIDENCE-READ-CONTRACT-AND-DATA-MAPPING：evidence.read 契约草案、数据映射、存储边界、开放问题（20261224_WP05_EVIDENCE_READ_CONTRACT_AND_DATA_MAPPING 包，origin 分支 8a5928d）。仅契约/映射材料，无 API 实现。",
+      "status": "交付材料存在；evidence.read 首期排除、未实现、需单独授权",
+      "source": "morrishk-site-upgrade-review origin/review/20261224-wp05-evidence-read-contract-and-data-mapping（8a5928d8dbbb87979c46a885d545c5a53a06df15）"
+    },
+    {
+      "id_or_name": "WO-WEB-PRODUCT-QUERY-LOCAL-01（Morrishk 侧本地产品查询）",
+      "aliases_note": "与 D-406 相关但属 Morrishk 站点线（子任务 C 范围）",
+      "what": "Morrishk 本地 /product-finder 闭环（3283f66→0146cee R1）；Ds Bit Provider 未实际启动，mock/合成数据层。",
+      "status": "本地闭环交付；未合并主线；Owner/R1 决定属 Morrishk 线（scratch 见 wo-local01-* 文件）",
+      "source": "review/20261226-wo-web-product-query-local-01-r1（560eda2）；WO-DSB-MORRISHK-LOCAL-STARTUP-GUIDE-01 REVIEW_HANDOFF 固定盘点表"
+    },
+    {
+      "id_or_name": "WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01",
+      "what": "2026-12-28 跨系统端到端集成评估（tracked 包）：结论为 Next.js 新前台无任何链路读取 Ds Bit 真实产品主档或 Evidence，全部停留在 Mock/合成层；真实 Ds Bit Provider 被显式禁用并 fail-closed。",
+      "status": "评估交付包存在（tracked）；其自身 Reviewer/Owner 决定未在搜索范围内找到",
+      "source": "reviewer_packets/20261228_WO-MORRISHK-DSBIT-END-TO-END-INTEGRATION-ASSESSMENT-01/（DELIVERY/DSBIT_PDF_PIPELINE_AUDIT、MORRISHK_FRONTEND_PRODUCT_AUDIT 等）"
+    },
+    {
+      "id_or_name": "AP-04 / AP-05 门槛",
+      "what": "AP-04 审计记录保留政策确认：OPEN/DEFERRED，请求草稿（99db2af/fc9ffea）未外发、外发 NOT_GRANTED；AP-05 残余风险：OPEN/PENDING_OWNER_DECISION。两者为 WP-06-01 正式批准的 Category 门槛。",
+      "status": "均未关闭",
+      "source": "reviewer_packets/20261224_WO-NEXT-FUNCTION-FLOW-01/NEXT_FUNCTION_FLOW_STATUS.md；20261224_WP-06-01_AP04_*_DRAFT 包"
+    }
+  ],
+  "feature_notes": {
+    "D-001": {
+      "implementation_evidence": "admin/src/dsbit_admin/service.py + app.py（文档/版本 API 与 Stage B-1 固定包导入接口，89259ba）；T2-R1 V101 导入 201 + 22 行产物落库；Layer1 DDL documents/document_versions 表（5f6f609 执行）",
+      "test_evidence": "T2-R1 最终套件 97 passed（包内记录）；import_response.json/artifact_verification.json 证据。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_UNVERIFIED（本地、隔离 PG、合成/固定包数据；Reviewer PASS_WITH_DISCLOSURE）",
+      "work_orders": ["WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01", "WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01"],
+      "baseline_claim_consistency": "一致（\"Admin PDF 导入阶段已有交付\"与 T2/R1 交付吻合；边界声明 3 亦确认非全生命周期验收）",
+      "notes": "导入对象为 Stage B-1 固定包与上传 SOURCE_PDF；无批量导入"
+    },
+    "D-002": {
+      "implementation_evidence": "artifact_storage.py：批准存储根内 file_id 服务端生成、原子 hard-link 不覆盖、SHA-256 校验；SOURCE_PDF 与 Parser Run 分离、单版本唯一（T2-R1 审核重点 2）",
+      "test_evidence": "V101 22 行产物 21 VERIFIED + 下载哈希（交付报告 §8）；schema 快照与 ACL 证据。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_UNVERIFIED（本地；原件不可变语义在应用层实现，WORM/对象锁未用）",
+      "work_orders": ["WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01"],
+      "baseline_claim_consistency": "一致（\"T2/R1 已有追溯工作\"；原件 SHA-256 可校验已实测）",
+      "notes": "V101 = TEST_FIXTURE_UNVERIFIED_PROVENANCE（非合成、非已确认真实业务数据）"
+    },
+    "D-003": {
+      "implementation_evidence": "enums.py DERIVED_PDF 类型与登记占位 NOT_PRODUCED_BY_STAGE_B1（89259ba）；Stage B-1 本身不产出 DERIVED_PDF（pipeline audit §1）",
+      "test_evidence": "V101 产物表中 DERIVED_PDF 行为占位、无伪造文件（交付报告 §5.3/§5.4）。NOT_RERUN",
+      "implementation_assessment": "PARTIAL（登记能力有，实际派生 PDF 生成未实现）",
+      "work_orders": ["WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01"],
+      "baseline_claim_consistency": "一致（\"已有登记能力，实际生成待核验\"）",
+      "notes": ""
+    },
+    "D-004": {
+      "implementation_evidence": "icpdf.parser.pipeline.parse_pdf 真实调用（V101：21 页、14 表、1448 candidates；a97fda1 admin parser_runner 集成）；admin validate_pdf_bytes 文件头尾校验",
+      "test_evidence": "Stage B-1 Run 证据（b1-20261227T014629-048ccb）与 PARSER-RUN ar-20261228T065201-18149555；stage_b1 测试 15 passed。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_TESTED（本地真实解析，单 PDF）",
+      "work_orders": ["WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01", "WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01"],
+      "baseline_claim_consistency": "一致（\"部分解析流程已实现\"）",
+      "notes": "元数据含页数/大小/哈希；类型校验仅 PDF 头尾字节"
+    },
+    "D-005": {
+      "implementation_evidence": "service.py 文件指纹重复告警（file_sha256 跨文档比对）与相似 MPN 重复阻断（allow_similar_duplicate 开关）；同哈希重复 PDF 明确未纳入六类产物（T2-R1 排除项）",
+      "test_evidence": "无专门重复识别测试记录在已读证据中。NOT_RERUN",
+      "implementation_assessment": "PARTIAL（指纹告警/相似阻断有；专用 SHA-256 去重拒绝语义待核验）",
+      "work_orders": ["WO-DSB-ADMIN-03", "WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01"],
+      "baseline_claim_consistency": "一致（\"待核验\"）",
+      "notes": "不误覆盖：hard-link 原子写不覆盖既有文件"
+    },
+    "D-006": {
+      "implementation_evidence": "Stage B-1 失败路径（raw/parse/eval/parquet/duckdb FAIL→Manifest FAILED）；admin 失败导入回滚并仅清理本次创建文件（.staging）；隔离候选（quarantined）与人工处理状态（REJECTED/DEFERRED）",
+      "test_evidence": "9 类失败路径测试通过（VALIDATION_REPORT §2）；T2-R1 失败补偿 PG 用例。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_TESTED（本地合成）",
+      "work_orders": ["WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01", "WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01"],
+      "baseline_claim_consistency": "一致（\"已有隔离候选机制\"）",
+      "notes": "重试语义在 PARSER-RUN-AND-REVIEW-01 审核重点中出现（重试与人工处理状态语义）"
+    },
+    "D-101": {
+      "implementation_evidence": "src/icpdf/stage_b1/*（55852f1）七阶段单 PDF E2E；真实 V101 Run；admin 侧 T3 真实 Run（a97fda1）",
+      "test_evidence": "15 项新增测试 passed；修改后回归 807 passed；真实 Run COMPLETED/PASS_WITH_WARNINGS。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_TESTED（本地单 PDF；非生产流水线、无批量）",
+      "work_orders": ["WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01", "WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01"],
+      "baseline_claim_consistency": "部分可证——\"单 PDF E2E 已实现并有测试\"可证；\"已接受（PASS_WITH_DISCLOSURE）\"的 Owner 原文未找到（T2-R1 Owner 决定将其作为已接受固定基线佐证）",
+      "notes": "候选/证据可追溯（1448 evidence 链接）"
+    },
+    "D-102": {
+      "implementation_evidence": "同 D-002（SOURCE_PDF 登记、哈希、来源链）",
+      "test_evidence": "同 D-002。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_UNVERIFIED",
+      "work_orders": ["WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01"],
+      "baseline_claim_consistency": "一致",
+      "notes": ""
+    },
+    "D-103": {
+      "implementation_evidence": "同 D-003",
+      "test_evidence": "同 D-003。NOT_RERUN",
+      "implementation_assessment": "PARTIAL",
+      "work_orders": ["WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01"],
+      "baseline_claim_consistency": "一致",
+      "notes": ""
+    },
+    "D-104": {
+      "implementation_evidence": "PARSE_JSON 产物类型登记（enums.py + 0002 迁移 + v_artifact_trace）；Stage B-1 产出 document/tables/candidates/product JSON",
+      "test_evidence": "V101 产物校验（artifact_verification.json 22 行）。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_UNVERIFIED（登记/校验本地实测；schema 版本字段为 Run 级）",
+      "work_orders": ["WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01"],
+      "baseline_claim_consistency": "一致（\"纳入 R1 六类追溯范围\"）",
+      "notes": ""
+    },
+    "D-105": {
+      "implementation_evidence": "PARSE_PARQUET 登记 + Parquet footer 行数读取（read_parquet_num_rows）；Stage B-1 lake/parameters.parquet、candidates.parquet",
+      "test_evidence": "Stage B-1 E2E 测试覆盖 Parquet 写入与 DuckDB 读取；footer 校验测试。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_TESTED（本地单 run）",
+      "work_orders": ["WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01", "WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01"],
+      "baseline_claim_consistency": "一致",
+      "notes": ""
+    },
+    "D-106": {
+      "implementation_evidence": "实现侧对应产物类型为 QC_REPORT（enums.py 六类之一）；Stage B-1 eval/qc_report.json（PASS_WITH_WARNINGS 保留原值）",
+      "test_evidence": "QC 状态在失败路径测试中验证（QC FAIL→Manifest FAILED）。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_UNVERIFIED（口径注意：清单称 PARSE_REPORT，实现为 QC_REPORT）",
+      "work_orders": ["WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01", "WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01"],
+      "baseline_claim_consistency": "基本一致（名称口径差异：清单 PARSE_REPORT vs 实现 QC_REPORT）",
+      "notes": ""
+    },
+    "D-107": {
+      "implementation_evidence": "Stage B-1 evidence/evidence.json（1448 条，页码/bbox/table/row/cell ID/document_sha256/截图引用）；admin 侧 evidence_manifests 表 + v_parser_run_evidence 视图",
+      "test_evidence": "missing_evidence=0、candidate_evidence_links=1448（Run 证据）；tools/validate_evidence.py。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_TESTED（单 PDF 本地）；六类产物枚举中无独立 EVIDENCE_JSON 类型，追溯经 evidence_manifests 实现",
+      "work_orders": ["WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01", "WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01"],
+      "baseline_claim_consistency": "一致（追溯范围已覆盖；注意枚举口径）",
+      "notes": ""
+    },
+    "D-108": {
+      "implementation_evidence": "六类产物登记/存储/读取/校验/trace（POST /api/admin/stage-b1/import、artifact_verification、v_artifact_trace）",
+      "test_evidence": "97 passed（T2-R1）；22 行 VERIFIED。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_UNVERIFIED（R1 阶段交付；完整生命周期——更新/删除/重解析场景未验收）",
+      "work_orders": ["WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01"],
+      "baseline_claim_consistency": "一致（边界声明 3：阶段性交付，不代表全生命周期验收）",
+      "notes": "document_artifacts app 仍保留 UPDATE 权限（披露 2）"
+    },
+    "D-109": {
+      "implementation_evidence": "run_manifest.json（Stage B-1）+ parser_runs 表 + RUN_MANIFEST 产物类型；同 Run ID 拒绝覆盖",
+      "test_evidence": "Stage B-1 测试断言输入未变与 Run ID 唯一。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_TESTED（本地）",
+      "work_orders": ["WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01", "WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01"],
+      "baseline_claim_consistency": "一致（\"部分已有\"——输入输出清单以 Manifest 形式存在）",
+      "notes": ""
+    },
+    "D-110": {
+      "implementation_evidence": "失败路径可识别可定位（9 类失败测试）；同 Run ID 拒绝覆盖防污染；未见断点续跑/检查点恢复实现",
+      "test_evidence": "失败路径测试通过；无恢复续跑测试。NOT_RERUN",
+      "implementation_assessment": "PARTIAL（失败安全与防污染有；断点恢复未实现）",
+      "work_orders": ["WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01"],
+      "baseline_claim_consistency": "一致（\"有设计方向，实际覆盖待核验\"）",
+      "notes": ""
+    },
+    "D-111": {
+      "implementation_evidence": "CLI 每次仅接收一个 --pdf；无任务队列/批量接口（PARSER-RUN 授权边界亦排除批量解析）",
+      "test_evidence": "不适用（未实现）。NOT_RERUN",
+      "implementation_assessment": "NOT_IMPLEMENTED",
+      "work_orders": [],
+      "baseline_claim_consistency": "一致（\"规模化交付状态待确认\"——当前无批量能力）",
+      "notes": "搜索范围：stage_b1 CLI 参数、admin API 面、10-DOCUMENTS 工单授权边界"
+    },
+    "D-201": {
+      "implementation_evidence": "解析域模型 requested vs normalized MPN 分离（src/icpdf/domain）；admin identity 工作流（CONFIRMED/PENDING、不自动合并，OD-DSB-ADMIN-03 决策：不引入自动低置信度判定）；Layer1 product_identities 表",
+      "test_evidence": "域模型测试（Phase 0/1 系列）；WP-04 identity_status 矩阵测试（brand/mpn 独立状态）。NOT_RERUN",
+      "implementation_assessment": "PARTIAL（规则存在且 tested 于本地；跨源归一一致性/normalizer 版本治理未完整验收）",
+      "work_orders": ["WO-DSB-ADMIN-01（规划）", "WO-WP-04-PRODUCT-READ-FUNCTIONAL-INTEGRATION"],
+      "baseline_claim_consistency": "一致（\"有既定方向\"）",
+      "notes": "normalizer_version 字段存在于 v3 响应"
+    },
+    "D-202": {
+      "implementation_evidence": "候选参数带标准化数值与 unresolved_reason/evidence_ids（V101：87 quarantined）；FormalParameterSet 需证据才 formal（域模型约束）",
+      "test_evidence": "域模型负向测试（formal without evidence 拒绝等）；V101 Run 证据。NOT_RERUN",
+      "implementation_assessment": "PARTIAL（字段级验收未逐项做；0 正式参数 by design）",
+      "work_orders": ["WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01"],
+      "baseline_claim_consistency": "一致（\"部分实现，需按字段验收\"）",
+      "notes": ""
+    },
+    "D-203": {
+      "implementation_evidence": "Evidence JSON：页码/bbox/table/row/cell/document_sha256/截图引用；1448/1448 有效链接；admin v_parser_run_evidence 视图",
+      "test_evidence": "Run 证据 missing_evidence=0；validate_evidence.py 校验。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_TESTED（单 PDF 本地）",
+      "work_orders": ["WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01"],
+      "baseline_claim_consistency": "一致（\"有单 PDF 追溯方向\"——已超出方向，有实测）",
+      "notes": ""
+    },
+    "D-204": {
+      "implementation_evidence": "candidates.json + parser_runs 候选（16 candidates/3 quarantined）；admin 候选审核 API（CONFIRMED/REJECTED/DEFERRED，a97fda1）",
+      "test_evidence": "TEST_REPORT（admin parser run review 测试，包内自述）。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_UNVERIFIED（闭环已提交待独立复核）",
+      "work_orders": ["WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01"],
+      "baseline_claim_consistency": "一致（\"T2/R1 有候选及隔离记录\"）",
+      "notes": ""
+    },
+    "D-205": {
+      "implementation_evidence": "eval_qc.py：完整性/一致性/证据链接检查、QC FAIL→Run FAILED；QC_REPORT 产物",
+      "test_evidence": "QC 失败路径测试；V101 QC=PASS_WITH_WARNINGS（8 partial tables 披露）。NOT_RERUN",
+      "implementation_assessment": "PARTIAL（阶段检查有；整体质量门禁/阈值治理未验收）",
+      "work_orders": ["WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01"],
+      "baseline_claim_consistency": "一致（\"阶段性实现，整体门禁待核验\"）",
+      "notes": ""
+    },
+    "D-206": {
+      "implementation_evidence": "admin 候选人工审核（CONFIRMED/REJECTED/DEFERRED）+ 审计；修订不覆盖原始证据（evidence 不可变链接；原始解析产物只读校验）",
+      "test_evidence": "test_parser_run_review*.py（包内自述，待独立复核）。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_UNVERIFIED（工单审核中）",
+      "work_orders": ["WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01"],
+      "baseline_claim_consistency": "一致（\"实际 Admin 能力待核验\"——能力已实现但未验收）",
+      "notes": ""
+    },
+    "D-207": {
+      "implementation_evidence": "document_versions（version_state）+ normalizer_version + 解析产物版本（parser_version 0.1.0-phase1、Run Manifest）",
+      "test_evidence": "WP-04/R1 测试覆盖版本字段；无专门变更历史审计验收。NOT_RERUN",
+      "implementation_assessment": "PARTIAL（版本化方向已落地数据模型；变更历史完整性待核验）",
+      "work_orders": ["WO-DSB-ADMIN-03", "WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01"],
+      "baseline_claim_consistency": "一致（\"有版本化方向\"）",
+      "notes": ""
+    },
+    "D-208": {
+      "implementation_evidence": "admin enums LifecycleStage L6=已发布 + PUBLISH_CHANGE 审计；Layer1 publications 表；product.read 明确不返回 lifecycle_status（v3 冻结契约）——对外发布门槛未接入 Business API",
+      "test_evidence": "无发布门槛端到端测试。NOT_RERUN",
+      "implementation_assessment": "NOT_IMPLEMENTED（RELEASE_APPROVED 作为对外展示门槛的端到端机制未实现；仅数据模型/生命周期枚举存在）",
+      "work_orders": ["WO-DSB-ADMIN-01（规划 L1～L9）"],
+      "baseline_claim_consistency": "一致（清单将其列为门槛要求而非已交付能力）",
+      "notes": "搜索范围：enums.py、DDL、product.read 模型（extra=forbid 无 lifecycle_status）"
+    },
+    "D-301": {
+      "implementation_evidence": "admin 登录/本地 Auth 门/R1～R5 权限矩阵/模拟 OIDC（144b9a0..2b4ae71）；F-01/F-02 身份隔离与本地认证门修复",
+      "test_evidence": "W1-W8 + F-01～F-05 + R2 双故障测试；Reviewer 复跑 62/76 passed，R2 的 80 passed 为执行方实测（Reviewer 未独立复跑）。NOT_RERUN",
+      "implementation_assessment": "PARTIAL（本地模拟 OIDC；真实 OIDC/Keycloak 未接）",
+      "work_orders": ["WO-DSB-ADMIN-03"],
+      "baseline_claim_consistency": "一致（\"已接受部分本地交付\"=CLOSURE OWNER_ACCEPTED 原文，仅本地/模拟）",
+      "notes": "自定义 PublishEffectPort 守卫契约为保留风险"
+    },
+    "D-302": {
+      "implementation_evidence": "admin 产品/文档列表详情页 + 公开搜索/详情守卫（F-03）+ PG 持久化（6fdf1f3）",
+      "test_evidence": "F-03 R2 双故障测试；97 passed 套件。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_UNVERIFIED（本地合成数据）",
+      "work_orders": ["WO-DSB-ADMIN-03", "WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01"],
+      "baseline_claim_consistency": "一致（\"已有本地 Admin 交付\"）",
+      "notes": "无真实产品主档接入（端到端评估确认 Mock/合成层）"
+    },
+    "D-303": {
+      "implementation_evidence": "SOURCE_PDF 上传表单 + Stage B-1 固定包导入表单 + parser run 触发（89259ba、a97fda1）",
+      "test_evidence": "T2-R1/PARSER-RUN 测试与真实 Run 证据。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_UNVERIFIED（PARSER-RUN 工单尚在审核）",
+      "work_orders": ["WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01", "WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01"],
+      "baseline_claim_consistency": "一致（\"有 T2/R1 相关交付\"）",
+      "notes": ""
+    },
+    "D-304": {
+      "implementation_evidence": "parser_runs 表 + Admin 解析运行页面（a97fda1：run_id、状态、耗时、错误）",
+      "test_evidence": "test_parser_run_review*.py（待独立复核）。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_UNVERIFIED",
+      "work_orders": ["WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01"],
+      "baseline_claim_consistency": "一致（\"部分实现\"）",
+      "notes": ""
+    },
+    "D-305": {
+      "implementation_evidence": "候选/隔离数据登记（T2-R1 22 行）+ 候选审核与隔离展示（a97fda1）",
+      "test_evidence": "包内测试与真实 Run 证据（3 quarantined）。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_UNVERIFIED",
+      "work_orders": ["WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01", "WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01"],
+      "baseline_claim_consistency": "一致（\"有候选与隔离数据\"）",
+      "notes": ""
+    },
+    "D-306": {
+      "implementation_evidence": "候选→正式数据业务路径：文档生命周期 L1～L9 + 身份状态（ADMIN-03）+ Layer1 products/product_identities/product_documents 表；未发现从 Parser 到产品主档的自动导入链路（盘点工单结论 6）",
+      "test_evidence": "生命周期同步测试（R1 F 系列）。NOT_RERUN",
+      "implementation_assessment": "PARTIAL（生命周期模型与表结构就绪；完整候选→正式闭环未验收）",
+      "work_orders": ["WO-DSB-ADMIN-03", "WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01"],
+      "baseline_claim_consistency": "一致（\"阶段性能力，完整生命周期待核验\"）",
+      "notes": "唯一性仅对 CONFIRMED+ACTIVE 生效（OD-DSB-ADMIN-03）"
+    },
+    "D-307": {
+      "implementation_evidence": "未发现 Admin QC/发布状态管理页面或流程实现（enums 有 L5/L6 状态与 reviews/publications 表结构，无管理流）",
+      "test_evidence": "无。NOT_RERUN",
+      "implementation_assessment": "NOT_IMPLEMENTED",
+      "work_orders": [],
+      "baseline_claim_consistency": "一致（\"待核验\"——实际未实现）",
+      "notes": "搜索范围：admin/src 页面与 service、DDL workflow 段"
+    },
+    "D-308": {
+      "implementation_evidence": "admin audit_events（app 仅 SELECT/INSERT）+ AUD-ADM 事件；独立审计存储线（WP-06-01 本地实现 a250c59 + WP-06-02 隔离验证 26/27 PASS）；Q3A-04 Admin API 审计与责任控制（隔离环境，未整体验收）",
+      "test_evidence": "e93cf7a 无列级 UPDATE 权限测试；WP-06-02 27 项验证（CF-02 FAIL 保留）。NOT_RERUN",
+      "implementation_assessment": "PARTIAL（本地审计存储可用性经隔离验证但 1 项 FAIL；完整度待核验）",
+      "work_orders": ["WP-06-01", "WP-06-02", "WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01", "WO_OD_Q3A_04"],
+      "baseline_claim_consistency": "一致（\"完整度待核验\"）",
+      "notes": "D-15 Owner 决定：12 个月保留、不记录 client_secret/Token/完整 Evidence"
+    },
+    "D-401": {
+      "implementation_evidence": "src/icpdf/api：product.read v3 模型 + v4 错误形态（400/401/403/500），契约 v4 = CONTRACT_FROZEN（7d23704，Owner 2026-12-12）；实现 fae09686→96ec641",
+      "test_evidence": "WP-03 16 场景 E2E + WP-04 15/15 业务场景（均 loopback/合成/隔离库）。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_TESTED（本地 loopback；非生产、无 Keycloak 真实联调）",
+      "work_orders": ["P1-2-PRODUCT-READ-CONTRACT-V4-FREEZE", "WO-Q8-AUTH-FRAMEWORK", "WO-PRODUCT-READ-REMEDIATION-01", "WO-WP-03-PRODUCT-READ-LOCAL-E2E", "WO-WP-04-PRODUCT-READ-FUNCTIONAL-INTEGRATION"],
+      "baseline_claim_consistency": "一致（\"契约有冻结基线，真实服务待核验\"）",
+      "notes": "契约冻结 ≠ 真实服务就绪（边界声明 4）"
+    },
+    "D-402": {
+      "implementation_evidence": "Keycloak 本地部署（26.8.4，127.0.0.1:8081，合成 Client，token/audience/scope/过期实测 14 PASS）；API 侧真实 JWT 验证已实现但测试用合成密钥/本地 JWKS，未与该 Keycloak 实例联调",
+      "test_evidence": "KC-01～KC-14 = 14 PASS（整改后实施方本机复跑）；WP-03 JWKS 策略 11 项检查（合成）。NOT_RERUN",
+      "implementation_assessment": "PARTIAL（两端各自本地可用；真实 Client Credentials 端到端未打通）",
+      "work_orders": ["WO-DSBIT-KEYCLOAK-LOCAL-DEPLOY-01", "WO-PRODUCT-READ-REMEDIATION-01"],
+      "baseline_claim_consistency": "一致（\"Keycloak 本地测试基线\"）",
+      "notes": "本地 Issuer 与 Q10c dev Issuer 偏差待确认"
+    },
+    "D-403": {
+      "implementation_evidence": "Q10d 已决（8884202 决策包）+ WP-02 实现：kid 必填、RSA>=2048、TTL 60s、刷新冷却 30s（进程级）、3s deadline、issuer/aud 精确、exp-iat<=300、CLOCK_SKEW=0、fail-closed；无 S4 撤销名单",
+      "test_evidence": "WP-03 JWT/JWKS 策略检查（错误私钥、过期零 leeway、kid 匹配、<2048 排除、503/慢响应 fail-closed）。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_TESTED（本地合成 JWKS；未知 kid 冷却逻辑在策略检查覆盖）",
+      "work_orders": ["WO-PRODUCT-READ-REMEDIATION-01", "WO-WP-03-PRODUCT-READ-LOCAL-E2E"],
+      "baseline_claim_consistency": "一致（\"Q10d 已冻结相关规则\"）",
+      "notes": ""
+    },
+    "D-404": {
+      "implementation_evidence": "product.read 单产品读取：GET /product/read/{document_id}，真实 PG 读取 + 审计 + fail-closed；多文档同身份按 document_id 精确返回（WP04-02-02）",
+      "test_evidence": "WP-04 15/15 PASS；WP-03 16 场景。NOT_RERUN",
+      "implementation_assessment": "IMPLEMENTED_TESTED（本地 loopback + 合成数据 + 隔离测试库；真实端到端未做）",
+      "work_orders": ["WO-PRODUCT-READ-REMEDIATION-01", "WO-WP-03-PRODUCT-READ-LOCAL-E2E", "WO-WP-04-PRODUCT-READ-FUNCTIONAL-INTEGRATION"],
+      "baseline_claim_consistency": "一致（\"契约已冻结；WP-A/Level A 曾标记 NOT_READY\"——NOT_READY 出处：DSBIT_ADMIN_01/02 Owner 验收记录\"product.read = NOT_READY\"、WP02 复审索引\"PRODUCT_READ = NOT_READY\"、WO-PRODUCT-READ-VERIFICATION-01 PARTIAL 结论）",
+      "notes": "NOT_READY 为时点状态（818bcad 基线核实 + ADMIN-01/02 时点）；其后本地实现已落地但真实服务仍待核验"
+    },
+    "D-405": {
+      "implementation_evidence": "WP-05 仅契约草案/数据映射/存储边界材料（origin 分支 8a5928d）；无 evidence.read API 实现；WP-02 授权明确排除 evidence.read",
+      "test_evidence": "不适用。NOT_RERUN",
+      "implementation_assessment": "NOT_IMPLEMENTED（按设计首期排除）",
+      "work_orders": ["WO-WP-05-EVIDENCE-READ-CONTRACT-AND-DATA-MAPPING"],
+      "baseline_claim_consistency": "一致（\"首期排除/需单独授权\"）",
+      "notes": "Boundary：/evidence 硬边界亦在 Admin 规划中排除"
+    },
+    "D-406": {
+      "implementation_evidence": "Admin 本地公开搜索（F-03 守卫）；Business API 搜索/列表未冻结未实现；Morrishk /product-finder 本地闭环（mock，3283f66/0146cee，未合并）",
+      "test_evidence": "ADMIN-03 F-03 测试；WO-WEB-PRODUCT-QUERY-LOCAL-01 属 Morrishk 线。NOT_RERUN",
+      "implementation_assessment": "NOT_IMPLEMENTED（Business API 侧）；Admin 内部搜索为本地能力",
+      "work_orders": ["WO-DSB-ADMIN-03"],
+      "baseline_claim_consistency": "一致（\"首期候选或延后；未冻结前不视为已交付\"）",
+      "notes": ""
+    },
+    "D-407": {
+      "implementation_evidence": "无解析任务公开 API；admin 内部 parser run 触发为后台管理功能（需登录+权限）；10-DOCUMENTS 工单授权边界明确排除批量/任务化",
+      "test_evidence": "不适用。NOT_RERUN",
+      "implementation_assessment": "NOT_IMPLEMENTED（按授权边界）",
+      "work_orders": [],
+      "baseline_claim_consistency": "一致（\"未授权/未冻结\"）",
+      "notes": ""
+    },
+    "D-408": {
+      "implementation_evidence": "product.read 不返回 lifecycle_status；publications 表仅 DDL；无发布状态/版本 API",
+      "test_evidence": "不适用。NOT_RERUN",
+      "implementation_assessment": "NOT_IMPLEMENTED",
+      "work_orders": [],
+      "baseline_claim_consistency": "一致（\"实际服务待核验\"——未实现）",
+      "notes": ""
+    },
+    "D-501": {
+      "implementation_evidence": "lake/ 血缘 Demo（raw/parse/eval 三层）+ Stage B-1 per-run Parquet/DuckDB；duckdb/pyarrow 未进 pyproject 依赖声明（盘点工单核实）；无生产数据模型/导入管道",
+      "test_evidence": "lake 只读校验 2 run 0 失败、DuckDB 查询 Q1-Q4 成功；Stage B-1 duckdb_verification.json。NOT_RERUN",
+      "implementation_assessment": "PARTIAL（Demo/单 run 级；分析平台未建成）",
+      "work_orders": ["WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01", "WO-DSB-PDF-STAGE-B-IMPLEMENTATION-INVENTORY-01"],
+      "baseline_claim_consistency": "一致（\"分阶段方向\"）",
+      "notes": "13_dsbit_duckdb_s3_pipeline 设计包存在（review 仓库，规划）"
+    },
+    "D-502": {
+      "implementation_evidence": "仅 lake/_s3_connectivity_test.py 连通性探测脚本；无 Bucket/Key 管理、上传、元数据、版本保护、幂等、凭证配置模块（盘点工单结论 4）；真实 S3 读写 UNVERIFIED",
+      "test_evidence": "缺凭据退出码 2、不发请求；未连接真实 Bucket。NOT_RERUN",
+      "implementation_assessment": "NOT_IMPLEMENTED（适配层缺失）",
+      "work_orders": ["WO-DSB-PDF-STAGE-B-IMPLEMENTATION-INVENTORY-01"],
+      "baseline_claim_consistency": "一致（\"分阶段方向\"）",
+      "notes": "WP-06-01 方案含对象存储设计但资源/实施未批准"
+    },
+    "D-503": {
+      "implementation_evidence": "无实现；规划材料：13_dsbit_duckdb_s3_pipeline/BENCHMARK_AND_COST_PLANS.md、INVARIANT_AND_NEGATIVE_TEST_MATRIX、OPEN_DECISIONS（review 仓库 tracked）",
+      "test_evidence": "无。NOT_RERUN",
+      "implementation_assessment": "NOT_IMPLEMENTED（规划阶段）",
+      "work_orders": [],
+      "baseline_claim_consistency": "一致（\"规划阶段\"）",
+      "notes": "搜索范围：review 仓库 13_dsbit_duckdb_s3_pipeline 包、10-DOCUMENTS 工单 T2-T6 未授权"
+    },
+    "D-504": {
+      "implementation_evidence": "无实现；同 D-503 规划材料（无 3-5 万级验证记录）",
+      "test_evidence": "无。NOT_RERUN",
+      "implementation_assessment": "NOT_IMPLEMENTED（规划阶段）",
+      "work_orders": [],
+      "baseline_claim_consistency": "一致",
+      "notes": ""
+    },
+    "D-505": {
+      "implementation_evidence": "无实现；BENCHMARK_AND_COST_PLANS.md 含成本/规模估算类规划文本（未验证数字）",
+      "test_evidence": "无。NOT_RERUN",
+      "implementation_assessment": "NOT_IMPLEMENTED（规划阶段）",
+      "work_orders": [],
+      "baseline_claim_consistency": "一致",
+      "notes": ""
+    }
+  },
+  "open_questions_for_owner": [
+    "Stage B-1（WO-DSB-PDF-STAGE-B1-SINGLE-PDF-E2E-VALIDATION-01）Owner 验收\"PASS_WITH_DISCLOSURE\"的原文记录未在本轮搜索范围内找到（交付 ZIP 与 reviewer_packets 副本均在非 Git 目录）；请 Owner 确认验收出处或授权归档。",
+    "WO-DSB-ADMIN-PDF-INGESTION-T2-IMPLEMENTATION-01-R1 的 Owner 验收决定与审核包为 UNTRACKED_LOCAL_FILE（未进入任何提交）；建议明确归档方式。",
+    "WO-DSB-ADMIN-PARSER-RUN-AND-REVIEW-01（a97fda1）已提交独立审核，Reviewer 结论与 Owner 验收均未找到；请确认该工单当前裁定状态。",
+    "WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01：整体工单仍 PROPOSED_NOT_APPROVED，T2～T6 未授权；Layer1 之后是否继续（Admin 持久化改造、10 份 PDF 摄入）待 Owner 指示。",
+    "product.read 线：WP-02/WP-03 修正后的最终 Reviewer 结论与 Owner 交付验收记录未找到；\"真实服务待核验\"状态下是否安排 Keycloak 真实联调（D-402/D-404 端到端）由 Owner 决定。",
+    "feat/dsbit-admin-local-dev-wo03 分支 HEAD（89259ba）已超出 WO-DSB-ADMIN-03 冻结基线（2b4ae71）4 个提交；已接受范围与分支头的差异请确认口径。",
+    "WP-06-02 验证遗留：CF-02 FAIL / VG-2 FAIL 未修复；AP-04（保留期）OPEN/DEFERRED、AP-05 残余风险待 Owner 决策；是否立项修复请指示。",
+    "WO-DSB-ADMIN-PG-STARTUP-AND-PRODUCT-MASTER-VERIFY-01 与 Stage B-1 的交付证据在非 Git 目录（Doubao chats）；建议归档进审核仓库或授权补充盘点。",
+    "Keycloak 本地部署（abae218 整改后）的 Reviewer 复核结论与 Owner 验收未找到；本地 Issuer 与 Q10c dev Issuer 偏差待 Owner 确认登记。",
+    "WO-DSB-MORRISHK-LOCAL-STARTUP-GUIDE-01 的人工测试清单（LOCAL_MANUAL_TEST_CHECKLIST）按设计须 Owner 亲自执行；是否执行请指示。"
+  ]
+}
