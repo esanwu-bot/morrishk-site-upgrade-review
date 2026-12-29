@@ -1,0 +1,14 @@
+
+> morrishk-admin@0.1.0 test E:\workspace\独立站\morrishk-site-foundation-wt\admin
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mE:/workspace/独立站/morrishk-site-foundation-wt/admin[39m
+
+ [32m✓[39m src/api/client.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 09:40:19
+[2m   Duration [22m 3.91s[2m (environment 70%, setup 26%, tests 1%, transform 1%, worker 1%)[22m
+

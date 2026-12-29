@@ -1,0 +1,5055 @@
+commit 5631c958bcb8467c4ccdeb7e4db99d76f7f446f5
+Author:     esan <esan.wu@gmail.com>
+AuthorDate: Tue Dec 29 09:39:44 2026 +0800
+Commit:     esan <esan.wu@gmail.com>
+CommitDate: Tue Dec 29 09:39:44 2026 +0800
+
+    feat(admin): stage1 admin auth api and independent vite spa
+---
+ .gitignore                                |    7 +-
+ admin/.env.example                        |   10 +
+ admin/index.html                          |   13 +
+ admin/package.json                        |   31 +
+ admin/pnpm-lock.yaml                      | 2173 +++++++++++++++++++++++++++++
+ admin/src/App.tsx                         |   19 +
+ admin/src/api/client.test.ts              |  115 ++
+ admin/src/api/client.ts                   |  197 +++
+ admin/src/auth/AuthContext.tsx            |   75 +
+ admin/src/auth/ProtectedRoute.tsx         |   22 +
+ admin/src/layouts/AdminLayout.tsx         |   87 ++
+ admin/src/main.tsx                        |   36 +
+ admin/src/pages/DashboardPage.tsx         |   64 +
+ admin/src/pages/LoginPage.tsx             |  135 ++
+ admin/src/styles.css                      |  204 +++
+ admin/src/test/setup.ts                   |   17 +
+ admin/tsconfig.json                       |   21 +
+ admin/vite.config.ts                      |   47 +
+ components/admin/AdminAccess.php          |   88 ++
+ components/admin/AdminApiContext.php      |   38 +
+ components/admin/AdminApiErrorHandler.php |   86 ++
+ components/admin/AdminApiException.php    |   24 +
+ components/admin/AdminCsrf.php            |   70 +
+ config/admin-api.php                      |  138 ++
+ config/admin-db.php                       |   22 +
+ controllers/admin/AdminApiController.php  |  139 ++
+ controllers/admin/AdminAuthController.php |   99 ++
+ controllers/admin/HealthController.php    |   21 +
+ tests/admin-api/stage1_integration.php    |  439 ++++++
+ tools/admin-api/admin-api.env.example     |   24 +
+ tools/admin-api/setup-test-db.php         |  122 ++
+ tools/admin-api/start-stage1.ps1          |  139 ++
+ web/admin-api/index.php                   |   17 +
+ web/admin-api/router.php                  |   32 +
+ 34 files changed, 4770 insertions(+), 1 deletion(-)
+
+diff --git a/.gitignore b/.gitignore
+index efd2715..8b6103a 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -51,4 +51,9 @@ Thumbs.db
+ *.tsbuildinfo
+ # ---- Codeception 生成物（Phase 2）----
+ /tests/_output/
+-/tests/_support/_generated/
+\ No newline at end of file
++/tests/_support/_generated/
++
++# ---- Independent admin SPA（WO-MORRISHK-ADMIN-01 Stage 1）----
++/admin/node_modules/
++/admin/dist/
++/admin/coverage/
+\ No newline at end of file
+diff --git a/admin/.env.example b/admin/.env.example
+new file mode 100644
+index 0000000..85c136c
+--- /dev/null
++++ b/admin/.env.example
+@@ -0,0 +1,10 @@
++# 独立管理后台（React + Vite SPA）环境变量示例
++# API 基础路径：生产同源反代下保持 /api/admin；本地 Vite 通过 proxy 转发到 8081。
++VITE_ADMIN_API_BASE=/api/admin
++# Vite 本地开发服务器代理目标
++VITE_ADMIN_DEV_API_TARGET=http://127.0.0.1:8081
++# 构建/路由基路径。默认 /，表示独立部署在管理后台域名/端口根路径。
++# 若部署在同一域名的子路径（如 /admin/），请设为 /admin/ 并确保服务器把 /admin 重定向到 /admin/。
++VITE_ADMIN_BASE=/
++# 本地开发端口
++VITE_ADMIN_PORT=5174
+\ No newline at end of file
+diff --git a/admin/index.html b/admin/index.html
+new file mode 100644
+index 0000000..4bd1341
+--- /dev/null
++++ b/admin/index.html
+@@ -0,0 +1,13 @@
++<!doctype html>
++<html lang="zh-CN">
++  <head>
++    <meta charset="UTF-8" />
++    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
++    <meta name="theme-color" content="#0f172a" />
++    <title>Morrishk 管理后台</title>
++  </head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="/src/main.tsx"></script>
++  </body>
++</html>
+\ No newline at end of file
+diff --git a/admin/package.json b/admin/package.json
+new file mode 100644
+index 0000000..446c642
+--- /dev/null
++++ b/admin/package.json
+@@ -0,0 +1,31 @@
++{
++  "name": "morrishk-admin",
++  "private": true,
++  "version": "0.1.0",
++  "type": "module",
++  "scripts": {
++    "dev": "vite",
++    "build": "tsc --noEmit && vite build",
++    "preview": "vite preview",
++    "test": "vitest run",
++    "test:watch": "vitest"
++  },
++  "dependencies": {
++    "@ant-design/icons": "6.3.4",
++    "antd": "6.7.5",
++    "react": "19.3.1",
++    "react-dom": "19.3.1",
++    "react-router-dom": "7.18.8"
++  },
++  "devDependencies": {
++    "@testing-library/jest-dom": "^6.6.3",
++    "@testing-library/react": "^16.3.0",
++    "@types/react": "^19.2.0",
++    "@types/react-dom": "^19.2.0",
++    "@vitejs/plugin-react": "6.4.0",
++    "jsdom": "^26.0.0",
++    "typescript": "^5.9.3",
++    "vite": "8.4.6",
++    "vitest": "5.1.2"
++  }
++}
+\ No newline at end of file
+diff --git a/admin/pnpm-lock.yaml b/admin/pnpm-lock.yaml
+new file mode 100644
+index 0000000..1f27173
+--- /dev/null
++++ b/admin/pnpm-lock.yaml
+@@ -0,0 +1,2173 @@
++lockfileVersion: '9.0'
++
++settings:
++  autoInstallPeers: true
++  excludeLinksFromLockfile: false
++
++importers:
++
++  .:
++    dependencies:
++      '@ant-design/icons':
++        specifier: 6.3.4
++        version: 6.3.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      antd:
++        specifier: 6.7.5
++        version: 6.7.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      react:
++        specifier: 19.3.1
++        version: 19.3.1
++      react-dom:
++        specifier: 19.3.1
++        version: 19.3.1(react@19.3.1)
++      react-router-dom:
++        specifier: 7.18.8
++        version: 7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++    devDependencies:
++      '@testing-library/jest-dom':
++        specifier: ^6.6.3
++        version: 6.10.0(@testing-library/dom@10.4.2)
++      '@testing-library/react':
++        specifier: ^16.3.0
++        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@types/react':
++        specifier: ^19.2.0
++        version: 19.3.4
++      '@types/react-dom':
++        specifier: ^19.2.0
++        version: 19.3.0(@types/react@19.3.4)
++      '@vitejs/plugin-react':
++        specifier: 6.4.0
++        version: 6.4.0(vite@8.4.6)
++      jsdom:
++        specifier: ^26.0.0
++        version: 26.1.0
++      typescript:
++        specifier: ^5.9.3
++        version: 5.9.3
++      vite:
++        specifier: 8.4.6
++        version: 8.4.6
++      vitest:
++        specifier: 5.1.2
++        version: 5.1.2(jsdom@26.1.0)(vite@8.4.6)
++
++packages:
++
++  '@adobe/css-tools@4.5.0':
++    resolution: {integrity: sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q==}
++
++  '@ant-design/colors@8.0.1':
++    resolution: {integrity: sha512-foPVl0+SWIslGUtD/xBr1p9U4AKzPhNYEseXYRRo5QSzGACYZrQbe11AYJbYfAWnWSpGBx6JjBmSeugUsD9vqQ==}
++
++  '@ant-design/cssinjs-utils@2.1.3':
++    resolution: {integrity: sha512-WD/40OgZ+r4GdOwk9G3jZMfZwZFvYLA1JaWCfZ+u7EjprK8Qih5r/SxCI4hCDwx+wOulsc8JyptuNYNYx1EajA==}
++    peerDependencies:
++      react: '>=18'
++      react-dom: '>=18'
++
++  '@ant-design/cssinjs@2.1.2':
++    resolution: {integrity: sha512-2Hy8BnCEH31xPeSLbhhB2ctCPXE2ZnASdi+KbSeS79BNbUhL9hAEe20SkUk+BR8aKTmqb6+FKFruk7w8z0VoRQ==}
++    peerDependencies:
++      react: '>=16.0.0'
++      react-dom: '>=16.0.0'
++
++  '@ant-design/fast-color@3.0.1':
++    resolution: {integrity: sha512-esKJegpW4nckh0o6kV3Tkb7NPIZYbPnnFxmQDUmL08ukXZAvV85TZBr70eGuke/CIArLaP6aw8lt9KILjnWuOw==}
++    engines: {node: '>=8.x'}
++
++  '@ant-design/icons-svg@4.6.0':
++    resolution: {integrity: sha512-PRomU725ABMf/lnQp5HiB7my1kjEbFY0D10N4lXYxK6TIB1gKjIVD5MRThpDaezLgw1D774J8eOeeDB0M6wHrQ==}
++
++  '@ant-design/icons@6.3.4':
++    resolution: {integrity: sha512-kDoUlppczVyCUTFthF6cHmPzMBYqNZQhu9j6EyIX/YIdM9j9CZNZoJUjzVw7/1v1VO8WwVMmPp15r/uwIAS0AQ==}
++    engines: {node: '>=8'}
++    peerDependencies:
++      react: '>=16.0.0'
++      react-dom: '>=16.0.0'
++
++  '@ant-design/react-slick@2.0.0':
++    resolution: {integrity: sha512-HMS9sRoEmZey8LsE/Yo6+klhlzU12PisjrVcydW3So7RdklyEd2qehyU6a7Yp+OYN72mgsYs3NFCyP2lCPFVqg==}
++    peerDependencies:
++      react: ^0.14.0 || ^15.0.1 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
++      react-dom: ^0.14.0 || ^15.0.1 || ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
++
++  '@asamuzakjp/css-color@3.2.0':
++    resolution: {integrity: sha512-K1A6z8tS3XsmCMM86xoWdn7Fkdn9m6RSVtocUrJYIwZnFVkng/PvkEoWtOWmP+Scc6saYWHWZYbndEEXxl24jw==}
++
++  '@babel/code-frame@7.29.20':
++    resolution: {integrity: sha512-ftjFDL2cqMzvvK/x59SijatQjZM4E3T3bPdE7SyLerjEKvoVwQ6KZHGNqadPM75GWCIWNf6oH5HhF+0zP1bVIA==}
++    engines: {node: '>=6.9.0'}
++
++  '@babel/helper-validator-identifier@7.29.20':
++    resolution: {integrity: sha512-k1kpe/n+l8pQW3pgxjRZQbnesfk1DSQpVV7pQ98VEe0EtK4LD79cFg576z6epzA/5WsKv5Gm866TD2tkH2+kvA==}
++    engines: {node: '>=6.9.0'}
++
++  '@babel/runtime@7.29.20':
++    resolution: {integrity: sha512-Q7uQeXR2XfuvErVZpkPQR71QDIuQ7jNCDgERD8JWLWyREcNj3MGHnt8DMstJPlCnwx5SwNcDsg7ZB/5GqcW+LQ==}
++    engines: {node: '>=6.9.0'}
++
++  '@babel/runtime@8.1.8':
++    resolution: {integrity: sha512-Ic76uDp4SBqEaSlti7RZxkC7ncrBzYlSVU3ZuSvvDqk2VKMjYBvFPuAYVLC8gXcky9Y4EBK6bLye4chPwLIyWQ==}
++
++  '@csstools/color-helpers@5.1.0':
++    resolution: {integrity: sha512-S11EXWJyy0Mz5SYvRmY8nJYTFFd1LCNV+7cXyAgQtOOuzb4EsgfqDufL+9esx72/eLhsRdGZwaldu/h+E4t4BA==}
++    engines: {node: '>=18'}
++
++  '@csstools/css-calc@2.1.4':
++    resolution: {integrity: sha512-3N8oaj+0juUw/1H3YwmDDJXCgTB1gKU6Hc/bB502u9zR0q2vd786XJH9QfrKIEgFlZmhZiq6epXl4rHqhzsIgQ==}
++    engines: {node: '>=18'}
++    peerDependencies:
++      '@csstools/css-parser-algorithms': ^3.0.5
++      '@csstools/css-tokenizer': ^3.0.4
++
++  '@csstools/css-color-parser@3.1.0':
++    resolution: {integrity: sha512-nbtKwh3a6xNVIp/VRuXV64yTKnb1IjTAEEh3irzS+HkKjAOYLTGNb9pmVNntZ8iVBHcWDA2Dof0QtPgFI1BaTA==}
++    engines: {node: '>=18'}
++    peerDependencies:
++      '@csstools/css-parser-algorithms': ^3.0.5
++      '@csstools/css-tokenizer': ^3.0.4
++
++  '@csstools/css-parser-algorithms@3.0.5':
++    resolution: {integrity: sha512-DaDeUkXZKjdGhgYaHNJTV9pV7Y9B3b644jCLs9Upc3VeNGg6LWARAT6O+Q+/COo+2gg/bM5rhpMAtf70WqfBdQ==}
++    engines: {node: '>=18'}
++    peerDependencies:
++      '@csstools/css-tokenizer': ^3.0.4
++
++  '@csstools/css-tokenizer@3.0.4':
++    resolution: {integrity: sha512-Vd/9EVDiu6PPJt9yAh6roZP6El1xHrdvIVGjyBsHR0RYwNHgL7FJPyIIW4fANJNG6FtyZfvlRPpFI4ZM/lubvw==}
++    engines: {node: '>=18'}
++
++  '@emotion/hash@0.8.0':
++    resolution: {integrity: sha512-kBJtf7PH6aWwZ6fka3zQ0p6SBYzx4fl1LoZXE2RrnYST9Xljm7WfKJrU4g/Xr3Beg72MLrp1AWNUmuYJTL7Cow==}
++
++  '@emotion/unitless@0.7.5':
++    resolution: {integrity: sha512-OWORNpfjMsSSUBVrRBVGECkhWcULOAJz9ZW8uK9qgxD+87M7jHRcvh/A96XXNhXTLmKcoYSQtBEX7lHMO7YRwg==}
++
++  '@jridgewell/resolve-uri@3.1.3':
++    resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
++    engines: {node: '>=6.0.0'}
++
++  '@jridgewell/sourcemap-codec@1.6.0':
++    resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
++
++  '@jridgewell/trace-mapping@0.3.31':
++    resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
++
++  '@oxc-project/types@0.164.0':
++    resolution: {integrity: sha512-1JjEcP70HexWwqyVcprAljkmeuPuX455ayiUrqnbXEt3NeN/N0+qxCkln3Gywccyd625TfmrqY3nwoLyKO6r6g==}
++
++  '@rc-component/async-validator@6.0.1':
++    resolution: {integrity: sha512-iBVPvOXQl/8HVJ5wkHMxiza/fjMyXLsV6VQlYDJUz+Oz+vmd/O5eQl8vD+pdmeHvv1d2vK8wUrwt8pIOr5L7ow==}
++    engines: {node: '>=14.x'}
++
++  '@rc-component/cascader@1.26.0':
++    resolution: {integrity: sha512-x8n7/LKzdOcuo0+rzmLlMI7mwo2bkOzXS0BST8/X0XyD7NVBdC3xbXvL3/ZH6wsLAWBQAmkmJVrK3DKeDgqDMQ==}
++    peerDependencies:
++      react: '>=18.0.0'
++      react-dom: '>=18.0.0'
++
++  '@rc-component/checkbox@2.0.0':
++    resolution: {integrity: sha512-3CXGPpAR9gsPKeO2N78HAPOzU30UdemD6HGJoWVJOpa6WleaGB5kzZj3v6bdTZab31YuWgY/RxV3VKPctn0DwQ==}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/collapse@1.3.0':
++    resolution: {integrity: sha512-1pFv7V080Y2ba+MlW6R5arBbxz4EipC7YZmbyHT9ecfWtb1FPCBz9aOKKuX5cBBqdpM+jGDSNORuW4OM/QWIcg==}
++    peerDependencies:
++      react: '>=18.0.0'
++      react-dom: '>=18.0.0'
++
++  '@rc-component/color-picker@3.1.1':
++    resolution: {integrity: sha512-OHaCHLHszCegdXmIq2ZRIZBN/EtpT6Wm8SG/gpzLATHbVKc/avvuKi+zlOuk05FTWvgaMmpxAko44uRJ3M+2pg==}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/context@2.0.2':
++    resolution: {integrity: sha512-uiGpAlblCNlziHPwj4S4Iy/oemeuz/hR03mbiEjTCXwsqOIN3BOzsRMyDwpyO5Fm0vIEEJRUf9ZtbRLbhksuTA==}
++    peerDependencies:
++      react: '>=18.0.0'
++      react-dom: '>=18.0.0'
++
++  '@rc-component/dialog@1.10.0':
++    resolution: {integrity: sha512-eDukNlz9vNszAGv7i3zKXdxEd3wgVmNxuJijYt8zvTh17QwTu8KK/bdURRd/lU4qaMzhO1HKKmMrwOnkaw0BvQ==}
++    peerDependencies:
++      react: '>=18.0.0'
++      react-dom: '>=18.0.0'
++
++  '@rc-component/drawer@1.4.4':
++    resolution: {integrity: sha512-UbFpM1rZu8a6dEFoCJrNg4gF+9QBTErie0Uggm/CEK6EfsCfFFvgKK/6VEE8b0jF+3iGKG9TqC8pXBfAYFmmgQ==}
++    peerDependencies:
++      react: '>=18.0.0'
++      react-dom: '>=18.0.0'
++
++  '@rc-component/dropdown@2.0.2':
++    resolution: {integrity: sha512-4qdxObernGD8+TVA87f3N0TrsQJXvogzCBlqVxKwnO6YBcavx10V4AOBe6EDyI/X+cTfLnSuDzLQOKoxgIepmQ==}
++    peerDependencies:
++      react: '>=16.11.0'
++      react-dom: '>=16.11.0'
++
++  '@rc-component/form@1.8.6':
++    resolution: {integrity: sha512-1EXVsSKPZC6kGrIqxVck7kAWM6T65b6et/n5wIcyiaIa41VrDshD0nVLHoBDEIZr2ATQsOP6icb4XQkNFMLBAw==}
++    engines: {node: '>=8.x'}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/image@1.10.1':
++    resolution: {integrity: sha512-7sTn7OPKersX02jCp+iLyE4rjz1A6OS2UJKBJLAL+bdFPSC3wP9DC546ZMVroCeG8n2p2dq8/Jt4latiA1xF9g==}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/input-number@1.8.1':
++    resolution: {integrity: sha512-Tol6NOgw3gdMaquUv1KHid3SQl9SXpZLMsTl6ZoP1ZlftOxhC9Tv6wnd+oqOIfWGYNtRRfbzYwQDDfbjAwBHCw==}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/input@1.4.2':
++    resolution: {integrity: sha512-aB6sGF9uWqSi+C9us/Fk5KG5dOiQbA+5xqGHIO7bDF/FuwZjOa3/P1Xyk255dRnzEJS3qYXa/LJV8ARvgJmNHw==}
++    peerDependencies:
++      react: '>=16.0.0'
++      react-dom: '>=16.0.0'
++
++  '@rc-component/listy@1.5.0':
++    resolution: {integrity: sha512-CaasGzuolTQ7GtE8iA8vDXh5DESb3AsA+3SsxOj1P24q4vRwl83r5aNfa8gEduwfmLnxsOm74MxGhC15Bk1MkA==}
++    peerDependencies:
++      react: '>=18.0.0'
++      react-dom: '>=18.0.0'
++
++  '@rc-component/mentions@1.14.1':
++    resolution: {integrity: sha512-Ra4462KKaiAkwRklJpYZPznWssCf0LjFKIhHaxuha1rwdrTY1UBeYSzfqj7ux7S2/AqjR9k60U5PijFToNma/Q==}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/menu@1.6.3':
++    resolution: {integrity: sha512-EIwGzPgJqIPx4J5FQLGVgP0iKDzatddIb8gOxvUmGzGptB0XPEQ3svGGTLUv107nhBbaHxxhhASWlt2IVXCi7w==}
++    peerDependencies:
++      react: '>=18.0.0'
++      react-dom: '>=18.0.0'
++
++  '@rc-component/mini-decimal@1.1.4':
++    resolution: {integrity: sha512-xiuXcaCwyOWpD8a8scdExFl+bntNphAW8XeenL1ig2en0AAZY0Pcp4pC0dI22qJ+NvxKn9RoNIoRdqYU3BLH4w==}
++    engines: {node: '>=8.x'}
++
++  '@rc-component/motion@1.4.0':
++    resolution: {integrity: sha512-Eg2Wop56M8ZS1KrNhBHZD29gFg+WOT3W+ckncJuuLSGV95EabAyewJH6p28BFJryCSqRsuXRH3/iMiAIY7dtnw==}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/mutate-observer@2.0.2':
++    resolution: {integrity: sha512-j1pZl4KViPS7pRbCj7fKf65H+SyiaE+5i1V7H+YwrF4wK3uTaxo/6PwOoOq1Qgcr0gyyyIR43f2SVyNw3eDHZQ==}
++    engines: {node: '>=8.x'}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/notification@2.1.1':
++    resolution: {integrity: sha512-HD+Gx/HUjivBI6GZtfPVLjvOJZybSEIoE2upnmoVg4w9vZQHMaIPWP6B52cHWOGg+u48HBbO+HnyVNN8AKQxgQ==}
++    engines: {node: '>=8.x'}
++    peerDependencies:
++      react: '>=18.0.0'
++      react-dom: '>=18.0.0'
++
++  '@rc-component/overflow@1.0.2':
++    resolution: {integrity: sha512-aYcp/AQvvsOuxZ7fAdt7cn7g6vMRMadqQBlJmQICwH/PeJ4LLlHSUcxZOsGPevDe5i4jIfVBuab+Odg0qwBmcg==}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/pagination@1.7.0':
++    resolution: {integrity: sha512-bG3H6gNTABAX9wIRjonxld2SU8C4wvpq/8Xgg30oQWsunRTtUeIlM7J+9UvJAC0CXgG9ZFpoiQ+vbyOuXCcveA==}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/picker@1.17.0':
++    resolution: {integrity: sha512-r+fJajCeT2gIVzuOSX+M2jjMglCYLa2b7ESZbD1IYrhOBhnHN3H0rSrbcThi/XRumlz1qWMncnC1WHQTzPolSg==}
++    engines: {node: '>=12.x'}
++    peerDependencies:
++      date-fns: '>= 2.x'
++      dayjs: '>= 1.x'
++      luxon: '>= 3.x'
++      moment: '>= 2.x'
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++    peerDependenciesMeta:
++      date-fns:
++        optional: true
++      dayjs:
++        optional: true
++      luxon:
++        optional: true
++      moment:
++        optional: true
++
++  '@rc-component/portal@2.2.1':
++    resolution: {integrity: sha512-ck+r1kW/JSv0wxPji3KN2ss9K6Z0qqwusw/mf/0JobXhZ8hC2ejZwCJObW/SvDi0uhA0VzmCnx0CaCci95tcmA==}
++    engines: {node: '>=12.x'}
++    peerDependencies:
++      react: '>=18.0.0'
++      react-dom: '>=18.0.0'
++
++  '@rc-component/progress@1.1.0':
++    resolution: {integrity: sha512-4IjvlwckYBxp6kauIkjSGNNXKIpuU5PoBnAIME4fYoQABBt0HAzyM0Sz0EEnaJiifRu3wTOwE5GFy4hzJthBxA==}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/qrcode@2.0.0':
++    resolution: {integrity: sha512-aAv3QhPP1xyafuTZOxub6a54pCeBnN3IwQkpETrBtthq4BL5IgxnCbuoBWPDpdLw1y1j6BgBUCAKV92+yX06Dw==}
++    engines: {node: '>=8.x'}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/rate@1.0.2':
++    resolution: {integrity: sha512-teUQ02Irg6Ho20JdnN7vstX+bPHwSBdVP/63lpGVJVuJPEfbK5sEjJ/rz8Rgfa7FYO2fRPKMUcKMrPcdQakzeQ==}
++    engines: {node: '>=8.x'}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/resize-observer@1.1.2':
++    resolution: {integrity: sha512-t/Bb0W8uvL4PYKAB3YcChC+DlHh0Wt5kM7q/J+0qpVEUMLe7Hk5zuvc9km0hMnTFPSx5Z7Wu/fzCLN6erVLE8Q==}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/segmented@1.4.0':
++    resolution: {integrity: sha512-NZlpKGSplOYlmF5ukUF1fCLr0ns5WfjNoqMlMkf4AHP0iu90wyiP7hn2qZKRHEuRlG4CvEEz/lF9qRiYnLTofQ==}
++    peerDependencies:
++      react: '>=16.0.0'
++      react-dom: '>=16.0.0'
++
++  '@rc-component/select@1.12.1':
++    resolution: {integrity: sha512-zI4wio/kg2PKonD2LZXlKX5grdAjU3ThpReuq3bseMUsEo2XXAAurGUNaXh5GYpoquGf8fJbQlNeB/ewXyQStQ==}
++    engines: {node: '>=8.x'}
++    peerDependencies:
++      react: '*'
++      react-dom: '*'
++
++  '@rc-component/slider@1.2.2':
++    resolution: {integrity: sha512-DrzJRjZVGK6N/zYKAsi6k1g1IwTxVSDUA7SzgzQ5IOJz1nY3kLtq70t0T0Pw5yOYi1LNlt0rzCWaFvZmYsX6Gw==}
++    engines: {node: '>=8.x'}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/steps@1.2.5':
++    resolution: {integrity: sha512-f0K114h0K2V7WaETEAPjwyo+ycL4+8OIz1x8WgqJCymeUJti4yT9eoFU8HMB0VVcvyoJ/iAHyYc9jMs/HtJeaw==}
++    engines: {node: '>=8.x'}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/switch@1.0.4':
++    resolution: {integrity: sha512-tjs5udQJ9VIS379J0SETrZWCfQd+Y0jPVu04Th5x70iQj0xo1VlqM8+fXGV3Ska/0odK172fOhj4OhtF3ho3hg==}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/table@1.12.1':
++    resolution: {integrity: sha512-+Y81jY5LJ0y1YJuyWoEVl7OrvllDyZlJVTU13eDefXeVWf4XHo9ZlLCNYlu2Lj5CWr3Xh5Dw2MA+tBT+chNahQ==}
++    engines: {node: '>=8.x'}
++    peerDependencies:
++      react: '>=18.0.0'
++      react-dom: '>=18.0.0'
++
++  '@rc-component/tabs@2.0.0':
++    resolution: {integrity: sha512-gpknpprmgyPXdDJ4TJ2NIVNbHc+S43bb4G1iAESq5DYCQwT6zGURWE/1uGtCoyQBZ+ySk2Tx+fekpbw9GafvoQ==}
++    engines: {node: '>=8.x'}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/tooltip@1.5.3':
++    resolution: {integrity: sha512-d9vatWsuB5QVLKIZ63xKXRJJluaqSyJF/Ui752k1XEalXExKDCJvKOyoetg7dRssAmiSNoo9DeNjyaz/WlYAtA==}
++    peerDependencies:
++      react: '>=18.0.0'
++      react-dom: '>=18.0.0'
++
++  '@rc-component/tour@2.4.1':
++    resolution: {integrity: sha512-E+4eLtT48an4wZaBHftLx277z4GHAyKn+XsfkEmSD2nFKk4lJdQBayYlsxwCpj4RAIbOx9BBikEI5Bf+K4LlCw==}
++    engines: {node: '>=8.x'}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/tree-select@1.19.0':
++    resolution: {integrity: sha512-LlZTsnShZkSJpOJ7XuLmhSNUqyaYl1OUbdRzdgaqcyZyYydOyWb8GC0wxHMeyL3qau3kNg/r3fo6gqASHQ2uog==}
++    peerDependencies:
++      react: '*'
++      react-dom: '*'
++
++  '@rc-component/tree@1.5.3':
++    resolution: {integrity: sha512-Uk4AFu3FQg+WfeFa+KtfQtuQmgV6Wc+ZQdeJeOpsJyu65bcGAp43PiHlx9xhW06BS+OUyzUc0pvwM9PqFZvB+Q==}
++    engines: {node: '>=10.x'}
++    peerDependencies:
++      react: '*'
++      react-dom: '*'
++
++  '@rc-component/trigger@3.10.1':
++    resolution: {integrity: sha512-mXlDN0IXdtV8Yqqm8195ECCyrbmfvvfKvwVvSlH0+qvKD6BUF8gRhEjSy0FOcD1+CcDRHgTiX99LoxfQrmh3Cw==}
++    engines: {node: '>=8.x'}
++    peerDependencies:
++      react: '>=18.0.0'
++      react-dom: '>=18.0.0'
++
++  '@rc-component/upload@1.1.1':
++    resolution: {integrity: sha512-GvYWSKeaJTOxxC5p6+nOSadzfvXA1h8C/iHFPFZX+szH3JUXrvs+DLiW8YUTBgvMh8m63mJeHrlYlJzAlg+pDA==}
++    peerDependencies:
++      react: '>=16.9.0'
++      react-dom: '>=16.9.0'
++
++  '@rc-component/util@1.14.1':
++    resolution: {integrity: sha512-pyCKpJ+L2EcNspFpKBG10C1dyMv0w9FzcM+gM3FK4h6/NtMZzdimr5iYDR8ptfp4wJj9lnYHg3OTvLVE1EuTbQ==}
++    peerDependencies:
++      react: '>=18.0.0'
++      react-dom: '>=18.0.0'
++
++  '@rc-component/virtual-list@1.6.1':
++    resolution: {integrity: sha512-ji+J6vTZcYLe7v36KtxDpSOMLK3vCeP6EN1CCqbRvnOrYJvFfyw1WBrSS/+Fem1B+7XX0HBdnd+AEyPMtR5FcA==}
++    engines: {node: '>=8.x'}
++    peerDependencies:
++      react: '>=18.0.0'
++      react-dom: '>=18.0.0'
++
++  '@rolldown/binding-android-arm-eabi@1.6.0':
++    resolution: {integrity: sha512-YMjMgmqf/nk+tzo2uKPmggduG4Ep9PU55Q9neFpo1b22ptLEl0+Ojww4pPh9uFaI7En7ylfX/RUh9WU6RBGq6w==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [arm]
++    os: [android]
++
++  '@rolldown/binding-android-arm64@1.6.0':
++    resolution: {integrity: sha512-Arp/Q73KCgnKzor/mYxJe7+Ev3d6aO+hdkK18DdILNRANJ+13MuE5GW6b1msPa56Glselr+WIIMIgvWswbGuMg==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [arm64]
++    os: [android]
++
++  '@rolldown/binding-darwin-arm64@1.6.0':
++    resolution: {integrity: sha512-kUcrlr6013TFzjkM4tcZfPFRERTn2RsGgrOjdxCCPrp1Qnx1DXN3fwAQDAtfO7i2KzpzcnVc90YSeI3/8KHGhQ==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [arm64]
++    os: [darwin]
++
++  '@rolldown/binding-darwin-x64@1.6.0':
++    resolution: {integrity: sha512-3yNPT2FTwiEBdkevHdXKtP8a0Q6voIUrSQFPEoljKSPJYEUZybGKkWM1sOxbkpC7MxGKEfx7QjIZN0Fjd1KQWA==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [x64]
++    os: [darwin]
++
++  '@rolldown/binding-freebsd-x64@1.6.0':
++    resolution: {integrity: sha512-76kz89+iJAc5BsCB9/l1+uD0/OcTAEs2sfYD5chqZzYI8Ndpt8omRYrh5PkXfx7ZGtdLj/0QAPOSvMEKiTnVYA==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [x64]
++    os: [freebsd]
++
++  '@rolldown/binding-linux-arm-gnueabihf@1.6.0':
++    resolution: {integrity: sha512-8cKhSRoBx+lZlsSC2wLmxFYRZTdhFL9i2nbmX7X87yV3q0684LJuV/BGLXfegeLq5UDY4I4aaEiMkx3hRaZhlw==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [arm]
++    os: [linux]
++
++  '@rolldown/binding-linux-arm64-gnu@1.6.0':
++    resolution: {integrity: sha512-UqQU5+Sb1Pz69Owl0aOWPFy0d1n3HAKM5aVATw2nH3IpoZkfMi96p5vJRtjJxEPfPRaA3v5Kdku1ExbeM7lG0A==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [arm64]
++    os: [linux]
++    libc: [glibc]
++
++  '@rolldown/binding-linux-arm64-musl@1.6.0':
++    resolution: {integrity: sha512-i1FzHA/zY03Ri01exOVOjfDEGn2agbJFWcVjUdr13dGHfoLk6L4O/sN/3eyBBhtFJkPamKYols5Z2fIFk7GonA==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [arm64]
++    os: [linux]
++    libc: [musl]
++
++  '@rolldown/binding-linux-ppc64-gnu@1.6.0':
++    resolution: {integrity: sha512-2Yj9aJhXZUXjg832eLgdqx1MFqsLWLC0285bJOPDk8xywNaDMqUo+hDhglwDA0/sj25U0RzB7wGZBxbHGWKxug==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [ppc64]
++    os: [linux]
++    libc: [glibc]
++
++  '@rolldown/binding-linux-s390x-gnu@1.6.0':
++    resolution: {integrity: sha512-t3ULUwmiMOnCY/g7FlqGJMbjiNZ0L0JcwD9LKQfo+UOVgC2EYStbptS7E0CkyquNAv1RuVISfLgjkLyNo9KIlw==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [s390x]
++    os: [linux]
++    libc: [glibc]
++
++  '@rolldown/binding-linux-x64-gnu@1.6.0':
++    resolution: {integrity: sha512-Y9Re7e4aVfA/lfgVMbbMb9+D2d4kZzqnIz1EpfM38anIuz2fE1TkJt+143oXY7qvOk+lyVBxljBXWaWRdUZlCg==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [x64]
++    os: [linux]
++    libc: [glibc]
++
++  '@rolldown/binding-linux-x64-musl@1.6.0':
++    resolution: {integrity: sha512-OxehJv+vK1JmD950aDJ60SdunzRWgXs3CEu0L7TSObEN9KLfK6ivszN2t7U+Yyd5oFK7ltkkfd3IAdio5triJw==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [x64]
++    os: [linux]
++    libc: [musl]
++
++  '@rolldown/binding-openharmony-arm64@1.6.0':
++    resolution: {integrity: sha512-RaxEZO6i52uiwpySyPtHtt+5piyxCGuK+3wKiR79rYpEa8S0/4ckQ4589m8yhRZuRWuZo8JsmfhT/LDF8GbLCA==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [arm64]
++    os: [openharmony]
++
++  '@rolldown/binding-wasm32-wasi@1.6.0':
++    resolution: {integrity: sha512-YNbCfRtylAMEQkflmrQoUXmkmJ1lURu/Fm7SWHw3Pb3ZRhnFiOc4Ma+57/qHGF2tiQfOW/3J7gUk6xHpzw1Maw==}
++    engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
++    cpu: [wasm32]
++
++  '@rolldown/binding-win32-arm64-msvc@1.6.0':
++    resolution: {integrity: sha512-8sFFBSzh/1HOH31mK2lvjVKsWB/nWS8SpxV/WmaJEsvhr2xQ4umPknatY2vDVPlq/L8om65dGZyRDlnz5gwD1Q==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [arm64]
++    os: [win32]
++
++  '@rolldown/binding-win32-x64-msvc@1.6.0':
++    resolution: {integrity: sha512-LQWydeQypYkdXkFeOVqhzvqajAsiVGaUdwOSa4lojwYv17SNCpelIPhLeTiZt3suqe8SEk1toilbAw77g3pRAw==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [x64]
++    os: [win32]
++
++  '@rolldown/pluginutils@1.1.2':
++    resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
++
++  '@testing-library/dom@10.4.2':
++    resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
++    engines: {node: '>=18'}
++
++  '@testing-library/jest-dom@6.10.0':
++    resolution: {integrity: sha512-HQwu0KaB2zyT0iLzBL+8CLyZDL3KlZlZJ+2iyc9uCUnlJVskJU/UlPuVCyIPhtukjPQdT2QNoR5nCP5FqTmmDQ==}
++    engines: {node: '>=22', npm: '>=6', yarn: '>=1'}
++    peerDependencies:
++      '@testing-library/dom': '>=10 <11'
++
++  '@testing-library/react@16.3.3':
++    resolution: {integrity: sha512-Uo193NgQbPMz6lrrhtRQQFcMC6Re/ELLFbbuVL30WDlZxlpZf9/lMHTAVxPRLw1q1iu9OJmR1c2BLiENRstdBg==}
++    engines: {node: '>=18'}
++    peerDependencies:
++      '@testing-library/dom': ^10.0.0
++      '@types/react': ^18.0.0 || ^19.0.0
++      '@types/react-dom': ^18.0.0 || ^19.0.0
++      react: ^18.0.0 || ^19.0.0
++      react-dom: ^18.0.0 || ^19.0.0
++    peerDependenciesMeta:
++      '@types/react':
++        optional: true
++      '@types/react-dom':
++        optional: true
++
++  '@types/aria-query@5.0.4':
++    resolution: {integrity: sha512-rfT93uj5s0PRL7EzccGMs3brplhcrghnDoV26NqKhCAS1hVo+WdNsPvE/yb6ilfr5hi2MEk6d5EWJTKdxg8jVw==}
++
++  '@types/chai@5.2.3':
++    resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
++
++  '@types/deep-eql@4.0.2':
++    resolution: {integrity: sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw==}
++
++  '@types/estree@1.0.11':
++    resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
++
++  '@types/react-dom@19.3.0':
++    resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
++    peerDependencies:
++      '@types/react': ^19.3.0
++
++  '@types/react@19.3.4':
++    resolution: {integrity: sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA==}
++
++  '@vitejs/plugin-react@6.4.0':
++    resolution: {integrity: sha512-U2On1kEbvl6L9okr8m5FMTwYmw/FWRStnoiDDJ0LrQFX7MlwliwaauD8xlBwCRGc+GcqqNdymcKd0fdDpAnbfw==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    peerDependencies:
++      '@rolldown/plugin-babel': ^0.1.7 || ^0.2.0 || ^0.3.0
++      babel-plugin-react-compiler: ^1.0.0
++      oxc-transform-react: '>=0.152.0 <0.165.0'
++      vite: ^8.0.0
++    peerDependenciesMeta:
++      '@rolldown/plugin-babel':
++        optional: true
++      babel-plugin-react-compiler:
++        optional: true
++      oxc-transform-react:
++        optional: true
++
++  '@vitest/mocker@5.1.2':
++    resolution: {integrity: sha512-UGc97wUIy0Ji2+9GxzHEJiOhiwkaukgE7VYcUNnjpX3sWnwQ8XogmNXX4WyOukxYgKb8Nh2XFa7KId0ZjpmVhQ==}
++    peerDependencies:
++      msw: ^2.4.9 || ^3.0.0
++      vite: ^6.0.0 || ^7.0.0 || ^8.0.0
++    peerDependenciesMeta:
++      msw:
++        optional: true
++      vite:
++        optional: true
++
++  '@vitest/spy@5.1.2':
++    resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
++
++  agent-base@7.1.4:
++    resolution: {integrity: sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ==}
++    engines: {node: '>= 14'}
++
++  ansi-regex@5.0.1:
++    resolution: {integrity: sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ==}
++    engines: {node: '>=8'}
++
++  ansi-styles@5.2.0:
++    resolution: {integrity: sha512-Cxwpt2SfTzTtXcfOlzGEee8O+c+MmUgGrNiBcXnuWxuFJHe6a5Hz7qwhwe5OgaSYI0IJvkLqWX1ASG+cJOkEiA==}
++    engines: {node: '>=10'}
++
++  antd@6.7.5:
++    resolution: {integrity: sha512-UFsxUWkFANbD6dQfk5ym4DQqR7v87i0MqhwVhnu/fX8n+6r0vCYYP33tzyuRf8/pxlBdZ00YzzmNr0Q8KWglwg==}
++    peerDependencies:
++      react: '>=18.0.0'
++      react-dom: '>=18.0.0'
++
++  aria-query@5.3.0:
++    resolution: {integrity: sha512-b0P0sZPKtyu8HkeRAfCq0IfURZK+SuwMjY1UXGBU27wpAiTwQAIlq56IbIO+ytk/JjS1fMR14ee5WBBfKi5J6A==}
++
++  aria-query@5.3.2:
++    resolution: {integrity: sha512-COROpnaoap1E2F000S62r6A60uHZnmlvomhfyT2DlTcrY1OrBKn2UhH7qn5wTC9zMvD0AY7csdPSNwKP+7WiQw==}
++    engines: {node: '>= 0.4'}
++
++  assertion-error@2.0.1:
++    resolution: {integrity: sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA==}
++    engines: {node: '>=12'}
++
++  chai@6.3.0:
++    resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
++    engines: {node: '>=18'}
++
++  clsx@2.1.1:
++    resolution: {integrity: sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==}
++    engines: {node: '>=6'}
++
++  compute-scroll-into-view@3.2.2:
++    resolution: {integrity: sha512-X+jf3y2j3TbtxA3fq3/kBNiSnD1QlIChiIQdAc2Yo1LtOc0yjO1TzgxWJf8PwtKPGgSvSfWUlVvrb7vGx1eYWA==}
++
++  cookie@1.1.1:
++    resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
++    engines: {node: '>=18'}
++
++  css.escape@1.5.1:
++    resolution: {integrity: sha512-YUifsXXuknHlUsmlgyY0PKzgPOr7/FjCePfHNt0jxm83wHZi44VDMQ7/fGNkjY3/jV1MC+1CmZbaHzugyeRtpg==}
++
++  cssstyle@4.6.0:
++    resolution: {integrity: sha512-2z+rWdzbbSZv6/rhtvzvqeZQHrBaqgogqt85sqFNbabZOuFbCVFb8kPeEtZjiKkbrm395irpNKiYeFeLiQnFPg==}
++    engines: {node: '>=18'}
++
++  csstype@3.2.4:
++    resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
++
++  data-urls@5.0.0:
++    resolution: {integrity: sha512-ZYP5VBHshaDAiVZxjbRVcFJpc+4xGgT0bK3vzy1HLN8jTO975HEbuYzZJcHoQEY5K1a0z8YayJkyVETa08eNTg==}
++    engines: {node: '>=18'}
++
++  dayjs@1.11.23:
++    resolution: {integrity: sha512-QDTCU0M0MxR3hQfnlDJfwekQiaanm1ubOD231u73WBckQ/fsamwRLiE2GBz6D3a/xF1NgfiDLJjXBa1hYOYTtQ==}
++
++  debug@4.4.3:
++    resolution: {integrity: sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==}
++    engines: {node: '>=6.0'}
++    peerDependencies:
++      supports-color: '*'
++    peerDependenciesMeta:
++      supports-color:
++        optional: true
++
++  decimal.js@10.6.0:
++    resolution: {integrity: sha512-YpgQiITW3JXGntzdUmyUR1V812Hn8T1YVXhCu+wO3OpS4eU9l4YdD3qjyiKdV6mvV29zapkMeD390UVEf2lkUg==}
++
++  dequal@2.0.3:
++    resolution: {integrity: sha512-0je+qPKHEMohvfRTCEo3CrPG6cAzAYgmzKyxRiYSSDkS6eGJdyVJm7WaYA5ECaAD9wLB2T4EEeymA5aFVcYXCA==}
++    engines: {node: '>=6'}
++
++  detect-libc@2.1.2:
++    resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
++    engines: {node: '>=8'}
++
++  dom-accessibility-api@0.5.16:
++    resolution: {integrity: sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg==}
++
++  dom-accessibility-api@0.6.3:
++    resolution: {integrity: sha512-7ZgogeTnjuHbo+ct10G9Ffp0mif17idi0IyWNVA/wcwcm7NPOD/WEHVP3n7n3MhXqxoIYm8d6MuZohYWIZ4T3w==}
++
++  entities@6.0.1:
++    resolution: {integrity: sha512-aN97NXWF6AWBTahfVOIrB/NShkzi5H7F9r1s9mD3cDj4Ko5f2qhhVoYMibXF7GlLveb/D2ioWay8lxI97Ven3g==}
++    engines: {node: '>=0.12'}
++
++  es-module-lexer@2.3.2:
++    resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
++
++  estree-walker@3.0.3:
++    resolution: {integrity: sha512-7RUKfXgSMMkzt6ZuXmqapOurLGPPfgj6l9uRZ7lRGolvk0y2yocc35LdcxKC5PQZdn2DMqioAQ2NoWcrTKmm6g==}
++
++  expect-type@1.4.0:
++    resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
++    engines: {node: '>=12.0.0'}
++
++  fdir@6.5.0:
++    resolution: {integrity: sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==}
++    engines: {node: '>=12.0.0'}
++    peerDependencies:
++      picomatch: ^3 || ^4
++    peerDependenciesMeta:
++      picomatch:
++        optional: true
++
++  fsevents@2.3.3:
++    resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
++    engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
++    os: [darwin]
++
++  html-encoding-sniffer@4.0.0:
++    resolution: {integrity: sha512-Y22oTqIU4uuPgEemfz7NDJz6OeKf12Lsu+QC+s3BVpda64lTiMYCyGwg5ki4vFxkMwQdeZDl2adZoqUgdFuTgQ==}
++    engines: {node: '>=18'}
++
++  http-proxy-agent@7.0.2:
++    resolution: {integrity: sha512-T1gkAiYYDWYx3V5Bmyu7HcfcvL7mUrTWiM6yOfa3PIphViJ/gFPbvidQ+veqSOHci/PxBcDabeUNCzpOODJZig==}
++    engines: {node: '>= 14'}
++
++  https-proxy-agent@7.0.6:
++    resolution: {integrity: sha512-vK9P5/iUfdl95AI+JVyUuIcVtd4ofvtrOr3HNtM2yxC9bnMbEdp3x01OhQNnjb8IJYi38VlTE3mBXwcfvywuSw==}
++    engines: {node: '>= 14'}
++
++  iconv-lite@0.6.3:
++    resolution: {integrity: sha512-4fCk79wshMdzMp2rH06qWrJE4iolqLhCUH+OiuIgU++RB0+94NlDL81atO7GX55uUKueo0txHNtvEyI6D7WdMw==}
++    engines: {node: '>=0.10.0'}
++
++  indent-string@4.0.0:
++    resolution: {integrity: sha512-EdDDZu4A2OyIK7Lr/2zG+w5jmbuk1DVBnEwREQvBzspBJkCEbRa8GxU1lghYcaGJCnRWibjDXlq779X1/y5xwg==}
++    engines: {node: '>=8'}
++
++  is-mobile@5.0.0:
++    resolution: {integrity: sha512-Tz/yndySvLAEXh+Uk8liFCxOwVH6YutuR74utvOcu7I9Di+DwM0mtdPVZNaVvvBUM2OXxne/NhOs1zAO7riusQ==}
++
++  is-potential-custom-element-name@1.0.1:
++    resolution: {integrity: sha512-bCYeRA2rVibKZd+s2625gGnGF/t7DSqDs4dP7CrLA1m7jKWz6pps0LpYLJN8Q64HtmPKJ1hrN3nzPNKFEKOUiQ==}
++
++  js-tokens@4.0.0:
++    resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
++
++  jsdom@26.1.0:
++    resolution: {integrity: sha512-Cvc9WUhxSMEo4McES3P7oK3QaXldCfNWp7pl2NNeiIFlCoLr3kfq9kb1fxftiwk1FLV7CvpvDfonxtzUDeSOPg==}
++    engines: {node: '>=18'}
++    peerDependencies:
++      canvas: ^3.0.0
++    peerDependenciesMeta:
++      canvas:
++        optional: true
++
++  json2mq@0.2.0:
++    resolution: {integrity: sha512-SzoRg7ux5DWTII9J2qkrZrqV1gt+rTaoufMxEzXbS26Uid0NwaJd123HcoB80TgubEppxxIGdNxCx50fEoEWQA==}
++
++  lightningcss-android-arm64@1.33.0:
++    resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [arm64]
++    os: [android]
++
++  lightningcss-darwin-arm64@1.33.0:
++    resolution: {integrity: sha512-Sciaz8eenNTKn9b3t7+xr0ipTp9YxKQY4npwQ3mrRuL0BAVHBLyZxofhaKBAVtzmtRZ/zTyo0/to4B1uWG/Djg==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [arm64]
++    os: [darwin]
++
++  lightningcss-darwin-x64@1.33.0:
++    resolution: {integrity: sha512-Z5UPAxzrjlWNNyGy6i65cJzzvgJ5D3T6wMvs+gWpY9d7qRhANrxqAp6LhxIgZhWEw18RfJTGcRxjuLIBr+m8XQ==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [x64]
++    os: [darwin]
++
++  lightningcss-freebsd-x64@1.33.0:
++    resolution: {integrity: sha512-QQM/Ti/hQajJwCY+RiWuCZ9sdtI/XQk7nDK5vC8kkdwixezOlDgvDx7+RT+QjK6FcFT4MpsuoBnHIo/O3StRRg==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [x64]
++    os: [freebsd]
++
++  lightningcss-linux-arm-gnueabihf@1.33.0:
++    resolution: {integrity: sha512-N7FVBe6iS24MlM6R/4RBTxGhQheZGs7tiQ9U32UtF75NzP5Q7xWPRqLBCKxlRQRk3rY1jCIPLzx7WzOhuUIRLQ==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [arm]
++    os: [linux]
++
++  lightningcss-linux-arm64-gnu@1.33.0:
++    resolution: {integrity: sha512-j2v/itmy4HlNxlc6voKXYgBqNi0Ng2LShg4z7GufpEgs05P+2suBVyi9I6YHq5uoVFx9ETin3eCEhLVyXGQnKg==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [arm64]
++    os: [linux]
++    libc: [glibc]
++
++  lightningcss-linux-arm64-musl@1.33.0:
++    resolution: {integrity: sha512-yiO5ROMuYQgXbC60yjZU5CYSFZGKXL0HFATXt9mHJn1+zW55oCtMI9NfcVhYLMFDL7gV7oBPon/EmMMGg2OvtQ==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [arm64]
++    os: [linux]
++    libc: [musl]
++
++  lightningcss-linux-x64-gnu@1.33.0:
++    resolution: {integrity: sha512-ar+Ju7LmcN0Jo4FpL4hpFybwNG9/3A/Br5KW2n2jyODg3MEZXaDYADdemoNS+BDNfMgKvylJLj4S5tyRActuAg==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [x64]
++    os: [linux]
++    libc: [glibc]
++
++  lightningcss-linux-x64-musl@1.33.0:
++    resolution: {integrity: sha512-RYiYbkokw0trfKqqzfF55lginwEPrD3OJDfTuJzFs1MK6iFnDenaz1fqLLtX4ITG3OktJQXOeTaw1awrBAlZPw==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [x64]
++    os: [linux]
++    libc: [musl]
++
++  lightningcss-win32-arm64-msvc@1.33.0:
++    resolution: {integrity: sha512-1K+MPfLSFVpphzpdbfkhlWk6wBrTObBzS2T6db10PNOZgR9GoVsAWzwNyuhUYYbTp23j+4RrncfujZ4uAzXvwA==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [arm64]
++    os: [win32]
++
++  lightningcss-win32-x64-msvc@1.33.0:
++    resolution: {integrity: sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [x64]
++    os: [win32]
++
++  lightningcss@1.33.0:
++    resolution: {integrity: sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==}
++    engines: {node: '>= 12.0.0'}
++
++  lru-cache@10.4.3:
++    resolution: {integrity: sha512-JNAzZcXrCt42VGLuYz0zfAzDfAvJWW6AfYlDBQyDV5DClI2m5sAmK+OIO7s59XfsRsWHp02jAJrRadPRGTt6SQ==}
++
++  lz-string@1.5.0:
++    resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
++    hasBin: true
++
++  magic-string@1.5.3:
++    resolution: {integrity: sha512-0sEF9Kk18C0lziFk/Dkn8b3q4pCSNp19gNJeWY1FfjMFAjIgq/PgGCq9qzwoTRSVNRkR+lNG0lM7wnsncgmB1w==}
++
++  min-indent@1.0.1:
++    resolution: {integrity: sha512-I9jwMn07Sy/IwOj3zVkVik2JTvgpaykDZEigL6Rx6N9LbMywwUSMtxET+7lVoDLLd3O3IXwJwvuuns8UB/HeAg==}
++    engines: {node: '>=4'}
++
++  ms@2.1.3:
++    resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
++
++  nanoid@3.3.20:
++    resolution: {integrity: sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==}
++    engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
++    hasBin: true
++
++  napi-windows-process-start-time@0.1.0:
++    resolution: {integrity: sha512-zHxhzKsIFu3elch3eFw69WEUGc79DFhbc3nD/WEOzWL/pFFLZRW13EHnuO0c+0YjncE5uCaS9ICHxOBXkb6vPw==}
++    engines: {node: '>=20'}
++    cpu: [x64, arm64]
++    os: [win32]
++
++  nwsapi@2.2.28:
++    resolution: {integrity: sha512-IlVB7OS7qrOsVYlpnFIkETjMwT9jwvmocJmmM+GZU/PAB3uGi9Ezd7vcWhWBUnSc0ya4ppmQITOyP1ez9gg8cg==}
++
++  obug@3.0.0:
++    resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
++    engines: {node: '>=12.20.0'}
++
++  parse5@7.3.0:
++    resolution: {integrity: sha512-IInvU7fabl34qmi9gY8XOVxhYyMyuH2xUNpb2q8/Y+7552KlejkRvqvD19nMoUW/uQGGbqNpA6Tufu5FL5BZgw==}
++
++  picocolors@1.1.1:
++    resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
++
++  picomatch@4.0.7:
++    resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
++    engines: {node: '>=12'}
++
++  postcss@8.5.35:
++    resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
++    engines: {node: ^10 || ^12 || >=14}
++
++  pretty-format@27.5.1:
++    resolution: {integrity: sha512-Qb1gy5OrP5+zDf2Bvnzdl3jsTf1qXVMazbvCoKhtKqVs4/YK4ozX4gKQJJVyNe+cajNPn0KoC0MC3FUmaHWEmQ==}
++    engines: {node: ^10.13.0 || ^12.13.0 || ^14.15.0 || >=15.0.0}
++
++  punycode@2.3.1:
++    resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
++    engines: {node: '>=6'}
++
++  react-dom@19.3.1:
++    resolution: {integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==}
++    peerDependencies:
++      react: ^19.3.1
++
++  react-is@17.0.2:
++    resolution: {integrity: sha512-w2GsyukL62IJnlaff/nRegPQR94C/XXamvMWmSHRJ4y7Ts/4ocGRmTHvOs8PSE6pB3dWOrD/nueuU5sduBsQ4w==}
++
++  react-is@19.3.1:
++    resolution: {integrity: sha512-RRieF6IyxQBkcK6pP8xOHprLTPW6QjRkbGdImtqNme+/hYVwCZkLQLdlZGOhUqXwkS9IEynaGvPJtv6XB/cz0Q==}
++
++  react-router-dom@7.18.8:
++    resolution: {integrity: sha512-tBoMzcF25ShzymD2MtGwU7DZ08PXebgwGbHXS2VZS13Y0Ghm0K0cKxire4/WFaPxcZlpNFJNpa4byabt6l1sAQ==}
++    engines: {node: '>=20.0.0'}
++    peerDependencies:
++      react: '>=18'
++      react-dom: '>=18'
++
++  react-router@7.18.8:
++    resolution: {integrity: sha512-LnPnMZTy6gMR7HWjFAC30coppvwdLOfLgjG0qCkagWg5lc6mwlZngf1UxIW4iONj/DM91q+uttSr4w298Jytsw==}
++    engines: {node: '>=20.0.0'}
++    peerDependencies:
++      '@types/react': '>=18'
++      react: '>=18'
++      react-dom: '>=18'
++    peerDependenciesMeta:
++      '@types/react':
++        optional: true
++      react-dom:
++        optional: true
++
++  react@19.3.1:
++    resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
++    engines: {node: '>=0.10.0'}
++
++  redent@3.0.0:
++    resolution: {integrity: sha512-6tDA8g98We0zd0GvVeMT9arEOnTw9qM03L9cJXaCjrip1OO764RDBLBfrB4cwzNGDj5OA5ioymC9GkizgWJDUg==}
++    engines: {node: '>=8'}
++
++  rolldown@1.6.0:
++    resolution: {integrity: sha512-H0C5vEUKNnSf+RE2ZAx4VHMOX8taWVXwTaQTXVvluKxJyew/IBeyK+WzAIobk4CkV7RGkxb43SVnggpsk4O3MQ==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    hasBin: true
++
++  rrweb-cssom@0.8.0:
++    resolution: {integrity: sha512-guoltQEx+9aMf2gDZ0s62EcV8lsXR+0w8915TC3ITdn2YueuNjdAYh/levpU9nFaoChh9RUS5ZdQMrKfVEN9tw==}
++
++  safer-buffer@2.1.2:
++    resolution: {integrity: sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==}
++
++  saxes@6.0.0:
++    resolution: {integrity: sha512-xAg7SOnEhrm5zI3puOOKyy1OMcMlIJZYNJY7xLBwSze0UjhPLnWfj2GF2EpT0jmzaJKIWKHLsaSSajf35bcYnA==}
++    engines: {node: '>=v12.22.7'}
++
++  scheduler@0.28.0:
++    resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
++
++  scroll-into-view-if-needed@3.2.1:
++    resolution: {integrity: sha512-dgeJvJhSV9MY6hyhtsivbSxHoZVm+lumsWTObtUdAchJflwOGmKKHNkEpU8pVYMomZ8h/yrfzVQkcPlObQNDWQ==}
++
++  set-cookie-parser@2.7.3:
++    resolution: {integrity: sha512-irZHtTqurLna57KQG/s+fzOwv/J6XSH4cs8M/vsrY3uCaQ3S6+QJguAH0WdN47SXlk82voMZ4naWMQf8fdEoIg==}
++
++  source-map-js@1.3.0:
++    resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
++    engines: {node: '>=6.0.0'}
++
++  std-env@4.3.0:
++    resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
++
++  string-convert@0.2.1:
++    resolution: {integrity: sha512-u/1tdPl4yQnPBjnVrmdLo9gtuLvELKsAoRapekWggdiQNvvvum+jYF329d84NAa660KQw7pB2n36KrIKVoXa3A==}
++
++  strip-indent@3.0.0:
++    resolution: {integrity: sha512-laJTa3Jb+VQpaC6DseHhF7dXVqHTfJPCRDaEbid/drOhgitgYku/letMUqOXFoWV0zIIUbjpdH2t+tYj4bQMRQ==}
++    engines: {node: '>=8'}
++
++  stylis@4.4.0:
++    resolution: {integrity: sha512-5Z9ZpRzfuH6l/UAvCPAPUo3665Nk2wLaZU3x+TLHKVzIz33+sbJqbtrYoC3KD4/uVOr2Zp+L0LySezP9OHV9yA==}
++
++  symbol-tree@3.2.4:
++    resolution: {integrity: sha512-9QNk5KwDF+Bvz+PyObkmSYjI5ksVUYtjW7AU22r2NKcfLJcXp96hkDWU3+XndOsUb+AQ9QhfzfCT2O+CNWT5Tw==}
++
++  throttle-debounce@5.0.2:
++    resolution: {integrity: sha512-B71/4oyj61iNH0KeCamLuE2rmKuTO5byTOSVwECM5FA7TiAiAW+UqTKZ9ERueC4qvgSttUhdmq1mXC3kJqGX7A==}
++    engines: {node: '>=12.22'}
++
++  tinybench@6.2.6:
++    resolution: {integrity: sha512-0VTuwLCnhglnPcrN1N4QAE2OIjYP25YJy6/o5YEYG6I9vrJ+z60WX4tLgozOyxo4M5P0XwLO/SnwPfH+mlR/Yg==}
++    engines: {node: '>=20.0.0'}
++
++  tinyexec@1.6.0:
++    resolution: {integrity: sha512-0NVlXz0MHQ2c6UkCEgasj3w0M8hMj3KBF1Gy35yH0yJtOowfcoRj3pei9jZYJz5a4Z4MMLL/S7/5d2Tg0fX4Cw==}
++    engines: {node: '>=18'}
++
++  tinyglobby@0.2.17:
++    resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
++    engines: {node: '>=12.0.0'}
++
++  tldts-core@6.1.86:
++    resolution: {integrity: sha512-Je6p7pkk+KMzMv2XXKmAE3McmolOQFdxkKw0R8EYNr7sELW46JqnNeTX8ybPiQgvg1ymCoF8LXs5fzFaZvJPTA==}
++
++  tldts@6.1.86:
++    resolution: {integrity: sha512-WMi/OQ2axVTf/ykqCQgXiIct+mSQDFdH2fkwhPwgEwvJ1kSzZRiinb0zF2Xb8u4+OqPChmyI6MEu4EezNJz+FQ==}
++    hasBin: true
++
++  tough-cookie@5.1.2:
++    resolution: {integrity: sha512-FVDYdxtnj0G6Qm/DhNPSb8Ju59ULcup3tuJxkFb5K8Bv2pUXILbf0xZWU8PX8Ov19OXljbUyveOFwRMwkXzO+A==}
++    engines: {node: '>=16'}
++
++  tr46@5.1.1:
++    resolution: {integrity: sha512-hdF5ZgjTqgAntKkklYw0R03MG2x/bSzTtkxmIRw/sTNV8YXsCJ1tfLAX23lhxhHJlEf3CRCOCGGWw3vI3GaSPw==}
++    engines: {node: '>=18'}
++
++  typescript@5.9.3:
++    resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==}
++    engines: {node: '>=14.17'}
++    hasBin: true
++
++  vite@8.4.6:
++    resolution: {integrity: sha512-b1z0zEJbkB03Zew5iB1JBhEDjfukt/W8pSMyfe+nkXt6H5Etws8QMNrupnu2+sbvy8zwHmW7He47DrYXSgpdAw==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    hasBin: true
++    peerDependencies:
++      '@types/node': ^20.19.0 || >=22.12.0
++      '@vitejs/devtools': ^0.7.1 || ^0.8.0 || ^0.9.0
++      esbuild: ^0.27.0 || ^0.28.0
++      jiti: '>=1.21.0'
++      less: ^4.0.0
++      sass: ^1.70.0
++      sass-embedded: ^1.70.0
++      stylus: '>=0.54.8'
++      sugarss: ^5.0.0
++      terser: ^5.16.0
++      tsx: ^4.8.1
++      yaml: ^2.4.2
++    peerDependenciesMeta:
++      '@types/node':
++        optional: true
++      '@vitejs/devtools':
++        optional: true
++      esbuild:
++        optional: true
++      jiti:
++        optional: true
++      less:
++        optional: true
++      sass:
++        optional: true
++      sass-embedded:
++        optional: true
++      stylus:
++        optional: true
++      sugarss:
++        optional: true
++      terser:
++        optional: true
++      tsx:
++        optional: true
++      yaml:
++        optional: true
++
++  vitest@5.1.2:
++    resolution: {integrity: sha512-VIa2wXV208WraXUbzH+dQUrGcFpPuaiRA8HlhXS8R6/sy9cynw6OMqGj8fmAlH1hot7huTCtWUE14+FdXU3eLw==}
++    engines: {node: ^22.12.0 || ^24.0.0 || >=26.0.0}
++    hasBin: true
++    peerDependencies:
++      '@edge-runtime/vm': '*'
++      '@opentelemetry/api': ^1.9.0
++      '@types/node': ^22.0.0 || >=24.0.0
++      '@vitest/browser-playwright': 5.1.2
++      '@vitest/browser-preview': 5.1.2
++      '@vitest/browser-webdriverio': ^5.0.0-beta.5 || >=5.0.0
++      '@vitest/coverage-istanbul': 5.1.2
++      '@vitest/coverage-v8': 5.1.2
++      '@vitest/ui': 5.1.2
++      happy-dom: '*'
++      jsdom: '*'
++      vite: ^6.4.0 || ^7.0.0 || ^8.0.0
++    peerDependenciesMeta:
++      '@edge-runtime/vm':
++        optional: true
++      '@opentelemetry/api':
++        optional: true
++      '@types/node':
++        optional: true
++      '@vitest/browser-playwright':
++        optional: true
++      '@vitest/browser-preview':
++        optional: true
++      '@vitest/browser-webdriverio':
++        optional: true
++      '@vitest/coverage-istanbul':
++        optional: true
++      '@vitest/coverage-v8':
++        optional: true
++      '@vitest/ui':
++        optional: true
++      happy-dom:
++        optional: true
++      jsdom:
++        optional: true
++
++  w3c-xmlserializer@5.0.0:
++    resolution: {integrity: sha512-o8qghlI8NZHU1lLPrpi2+Uq7abh4GGPpYANlalzWxyWteJOCsr/P+oPBA49TOLu5FTZO4d3F9MnWJfiMo4BkmA==}
++    engines: {node: '>=18'}
++
++  webidl-conversions@7.0.0:
++    resolution: {integrity: sha512-VwddBukDzu71offAQR975unBIGqfKZpM+8ZX6ySk8nYhVoo5CYaZyzt3YBvYtRtO+aoGlqxPg/B87NGVZ/fu6g==}
++    engines: {node: '>=12'}
++
++  whatwg-encoding@3.1.1:
++    resolution: {integrity: sha512-6qN4hJdMwfYBtE3YBTTHhoeuUrDBPZmbQaxWAqSALV/MeEnR5z1xd8UKud2RAkFoPkmB+hli1TZSnyi84xz1vQ==}
++    engines: {node: '>=18'}
++    deprecated: Use @exodus/bytes instead for a more spec-conformant and faster implementation
++
++  whatwg-mimetype@4.0.0:
++    resolution: {integrity: sha512-QaKxh0eNIi2mE9p2vEdzfagOKHCcj1pJ56EEHGQOVxp8r9/iszLUUV7v89x9O1p/T+NlTM5W7jW6+cz4Fq1YVg==}
++    engines: {node: '>=18'}
++
++  whatwg-url@14.2.0:
++    resolution: {integrity: sha512-De72GdQZzNTUBBChsXueQUnPKDkg/5A5zp7pFDuQAj5UFoENpiACU0wlCvzpAGnTkj++ihpKwKyYewn/XNUbKw==}
++    engines: {node: '>=18'}
++
++  why-is-node-running@3.2.1:
++    resolution: {integrity: sha512-Tb2FUhB4vUsGQlfSquQLYkApkuPAFQXGFzxWKHHumVz2dK+X1RUm/HnID4+TfIGYJ1kTcwOaCk/buYCEJr6YjQ==}
++    engines: {node: '>=20.11'}
++    hasBin: true
++
++  ws@8.23.4:
++    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
++    engines: {node: '>=10.0.0'}
++    peerDependencies:
++      bufferutil: ^4.0.1
++      utf-8-validate: '>=5.0.2'
++    peerDependenciesMeta:
++      bufferutil:
++        optional: true
++      utf-8-validate:
++        optional: true
++
++  xml-name-validator@5.0.0:
++    resolution: {integrity: sha512-EvGK8EJ3DhaHfbRlETOWAS5pO9MZITeauHKJyb8wyajUfQUenkIg2MvLDTZ4T/TgIcm3HU0TFBgWWboAZ30UHg==}
++    engines: {node: '>=18'}
++
++  xmlchars@2.2.0:
++    resolution: {integrity: sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw==}
++
++snapshots:
++
++  '@adobe/css-tools@4.5.0': {}
++
++  '@ant-design/colors@8.0.1':
++    dependencies:
++      '@ant-design/fast-color': 3.0.1
++
++  '@ant-design/cssinjs-utils@2.1.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@ant-design/cssinjs': 2.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@babel/runtime': 7.29.20
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@ant-design/cssinjs@2.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@babel/runtime': 7.29.20
++      '@emotion/hash': 0.8.0
++      '@emotion/unitless': 0.7.5
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      csstype: 3.2.4
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++      stylis: 4.4.0
++
++  '@ant-design/fast-color@3.0.1': {}
++
++  '@ant-design/icons-svg@4.6.0': {}
++
++  '@ant-design/icons@6.3.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@ant-design/colors': 8.0.1
++      '@ant-design/icons-svg': 4.6.0
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@ant-design/react-slick@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@babel/runtime': 7.29.20
++      clsx: 2.1.1
++      json2mq: 0.2.0
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++      throttle-debounce: 5.0.2
++
++  '@asamuzakjp/css-color@3.2.0':
++    dependencies:
++      '@csstools/css-calc': 2.1.4(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)
++      '@csstools/css-color-parser': 3.1.0(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)
++      '@csstools/css-parser-algorithms': 3.0.5(@csstools/css-tokenizer@3.0.4)
++      '@csstools/css-tokenizer': 3.0.4
++      lru-cache: 10.4.3
++
++  '@babel/code-frame@7.29.20':
++    dependencies:
++      '@babel/helper-validator-identifier': 7.29.20
++      js-tokens: 4.0.0
++      picocolors: 1.1.1
++
++  '@babel/helper-validator-identifier@7.29.20': {}
++
++  '@babel/runtime@7.29.20': {}
++
++  '@babel/runtime@8.1.8': {}
++
++  '@csstools/color-helpers@5.1.0': {}
++
++  '@csstools/css-calc@2.1.4(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)':
++    dependencies:
++      '@csstools/css-parser-algorithms': 3.0.5(@csstools/css-tokenizer@3.0.4)
++      '@csstools/css-tokenizer': 3.0.4
++
++  '@csstools/css-color-parser@3.1.0(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)':
++    dependencies:
++      '@csstools/color-helpers': 5.1.0
++      '@csstools/css-calc': 2.1.4(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)
++      '@csstools/css-parser-algorithms': 3.0.5(@csstools/css-tokenizer@3.0.4)
++      '@csstools/css-tokenizer': 3.0.4
++
++  '@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4)':
++    dependencies:
++      '@csstools/css-tokenizer': 3.0.4
++
++  '@csstools/css-tokenizer@3.0.4': {}
++
++  '@emotion/hash@0.8.0': {}
++
++  '@emotion/unitless@0.7.5': {}
++
++  '@jridgewell/resolve-uri@3.1.3': {}
++
++  '@jridgewell/sourcemap-codec@1.6.0': {}
++
++  '@jridgewell/trace-mapping@0.3.31':
++    dependencies:
++      '@jridgewell/resolve-uri': 3.1.3
++      '@jridgewell/sourcemap-codec': 1.6.0
++
++  '@oxc-project/types@0.164.0': {}
++
++  '@rc-component/async-validator@6.0.1':
++    dependencies:
++      '@babel/runtime': 8.1.8
++
++  '@rc-component/cascader@1.26.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/select': 1.12.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/tree': 1.5.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/checkbox@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/collapse@1.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@babel/runtime': 8.1.8
++      '@rc-component/motion': 1.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/color-picker@3.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@ant-design/fast-color': 3.0.1
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/context@2.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/dialog@1.10.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/motion': 1.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/portal': 2.2.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/drawer@1.4.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/motion': 1.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/portal': 2.2.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/dropdown@2.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/trigger': 3.10.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/form@1.8.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/async-validator': 6.0.1
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/image@1.10.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/motion': 1.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/portal': 2.2.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/input-number@1.8.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/mini-decimal': 1.1.4
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/input@1.4.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/resize-observer': 1.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/listy@1.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/motion': 1.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/portal': 2.2.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/resize-observer': 1.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/virtual-list': 1.6.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/mentions@1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/input': 1.4.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/menu': 1.6.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/trigger': 3.10.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/menu@1.6.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/motion': 1.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/overflow': 1.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/trigger': 3.10.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/mini-decimal@1.1.4':
++    dependencies:
++      '@babel/runtime': 7.29.20
++
++  '@rc-component/motion@1.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/mutate-observer@2.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/notification@2.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/motion': 1.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/overflow@1.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@babel/runtime': 8.1.8
++      '@rc-component/resize-observer': 1.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/pagination@1.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/picker@1.17.0(dayjs@1.11.23)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/overflow': 1.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/resize-observer': 1.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/trigger': 3.10.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++    optionalDependencies:
++      dayjs: 1.11.23
++
++  '@rc-component/portal@2.2.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/progress@1.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/qrcode@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@babel/runtime': 7.29.20
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/rate@1.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/resize-observer@1.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/segmented@1.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@babel/runtime': 8.1.8
++      '@rc-component/motion': 1.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/select@1.12.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/overflow': 1.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/trigger': 3.10.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/virtual-list': 1.6.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/slider@1.2.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/steps@1.2.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/switch@1.0.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/table@1.12.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/context': 2.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/resize-observer': 1.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/virtual-list': 1.6.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/tabs@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/dropdown': 2.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/menu': 1.6.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/motion': 1.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/resize-observer': 1.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/tooltip@1.5.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/trigger': 3.10.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/tour@2.4.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/portal': 2.2.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/trigger': 3.10.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/tree-select@1.19.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/select': 1.12.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/tree': 1.5.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/tree@1.5.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/motion': 1.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/virtual-list': 1.6.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/trigger@3.10.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/motion': 1.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/portal': 2.2.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/resize-observer': 1.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/upload@1.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rc-component/util@1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      is-mobile: 5.0.0
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++      react-is: 19.3.1
++
++  '@rc-component/virtual-list@1.6.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@babel/runtime': 8.1.8
++      '@rc-component/resize-observer': 1.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++
++  '@rolldown/binding-android-arm-eabi@1.6.0':
++    optional: true
++
++  '@rolldown/binding-android-arm64@1.6.0':
++    optional: true
++
++  '@rolldown/binding-darwin-arm64@1.6.0':
++    optional: true
++
++  '@rolldown/binding-darwin-x64@1.6.0':
++    optional: true
++
++  '@rolldown/binding-freebsd-x64@1.6.0':
++    optional: true
++
++  '@rolldown/binding-linux-arm-gnueabihf@1.6.0':
++    optional: true
++
++  '@rolldown/binding-linux-arm64-gnu@1.6.0':
++    optional: true
++
++  '@rolldown/binding-linux-arm64-musl@1.6.0':
++    optional: true
++
++  '@rolldown/binding-linux-ppc64-gnu@1.6.0':
++    optional: true
++
++  '@rolldown/binding-linux-s390x-gnu@1.6.0':
++    optional: true
++
++  '@rolldown/binding-linux-x64-gnu@1.6.0':
++    optional: true
++
++  '@rolldown/binding-linux-x64-musl@1.6.0':
++    optional: true
++
++  '@rolldown/binding-openharmony-arm64@1.6.0':
++    optional: true
++
++  '@rolldown/binding-wasm32-wasi@1.6.0':
++    dependencies:
++      '@oxc-project/types': 0.164.0
++    optional: true
++
++  '@rolldown/binding-win32-arm64-msvc@1.6.0':
++    optional: true
++
++  '@rolldown/binding-win32-x64-msvc@1.6.0':
++    optional: true
++
++  '@rolldown/pluginutils@1.1.2': {}
++
++  '@testing-library/dom@10.4.2':
++    dependencies:
++      '@babel/code-frame': 7.29.20
++      '@babel/runtime': 7.29.20
++      '@types/aria-query': 5.0.4
++      aria-query: 5.3.0
++      dom-accessibility-api: 0.5.16
++      lz-string: 1.5.0
++      picocolors: 1.1.1
++      pretty-format: 27.5.1
++
++  '@testing-library/jest-dom@6.10.0(@testing-library/dom@10.4.2)':
++    dependencies:
++      '@adobe/css-tools': 4.5.0
++      '@testing-library/dom': 10.4.2
++      aria-query: 5.3.2
++      css.escape: 1.5.1
++      dom-accessibility-api: 0.6.3
++      picocolors: 1.1.1
++      redent: 3.0.0
++
++  '@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@babel/runtime': 7.29.20
++      '@testing-library/dom': 10.4.2
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++    optionalDependencies:
++      '@types/react': 19.3.4
++      '@types/react-dom': 19.3.0(@types/react@19.3.4)
++
++  '@types/aria-query@5.0.4': {}
++
++  '@types/chai@5.2.3':
++    dependencies:
++      '@types/deep-eql': 4.0.2
++      assertion-error: 2.0.1
++
++  '@types/deep-eql@4.0.2': {}
++
++  '@types/estree@1.0.11': {}
++
++  '@types/react-dom@19.3.0(@types/react@19.3.4)':
++    dependencies:
++      '@types/react': 19.3.4
++
++  '@types/react@19.3.4':
++    dependencies:
++      csstype: 3.2.4
++
++  '@vitejs/plugin-react@6.4.0(vite@8.4.6)':
++    dependencies:
++      '@rolldown/pluginutils': 1.1.2
++      vite: 8.4.6
++
++  '@vitest/mocker@5.1.2(vite@8.4.6)':
++    dependencies:
++      '@jridgewell/trace-mapping': 0.3.31
++      '@vitest/spy': 5.1.2
++      estree-walker: 3.0.3
++      magic-string: 1.5.3
++    optionalDependencies:
++      vite: 8.4.6
++
++  '@vitest/spy@5.1.2': {}
++
++  agent-base@7.1.4: {}
++
++  ansi-regex@5.0.1: {}
++
++  ansi-styles@5.2.0: {}
++
++  antd@6.7.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
++    dependencies:
++      '@ant-design/colors': 8.0.1
++      '@ant-design/cssinjs': 2.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@ant-design/cssinjs-utils': 2.1.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@ant-design/fast-color': 3.0.1
++      '@ant-design/icons': 6.3.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@ant-design/react-slick': 2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@babel/runtime': 7.29.20
++      '@rc-component/cascader': 1.26.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/checkbox': 2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/collapse': 1.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/color-picker': 3.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/dialog': 1.10.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/drawer': 1.4.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/dropdown': 2.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/form': 1.8.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/image': 1.10.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/input': 1.4.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/input-number': 1.8.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/listy': 1.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/mentions': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/menu': 1.6.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/motion': 1.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/mutate-observer': 2.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/notification': 2.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/pagination': 1.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/picker': 1.17.0(dayjs@1.11.23)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/progress': 1.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/qrcode': 2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/rate': 1.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/resize-observer': 1.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/segmented': 1.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/select': 1.12.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/slider': 1.2.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/steps': 1.2.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/switch': 1.0.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/table': 1.12.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/tabs': 2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/tooltip': 1.5.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/tour': 2.4.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/tree': 1.5.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/tree-select': 1.19.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/trigger': 3.10.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/upload': 1.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@rc-component/util': 1.14.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      clsx: 2.1.1
++      dayjs: 1.11.23
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++      scroll-into-view-if-needed: 3.2.1
++    transitivePeerDependencies:
++      - date-fns
++      - luxon
++      - moment
++
++  aria-query@5.3.0:
++    dependencies:
++      dequal: 2.0.3
++
++  aria-query@5.3.2: {}
++
++  assertion-error@2.0.1: {}
++
++  chai@6.3.0: {}
++
++  clsx@2.1.1: {}
++
++  compute-scroll-into-view@3.2.2: {}
++
++  cookie@1.1.1: {}
++
++  css.escape@1.5.1: {}
++
++  cssstyle@4.6.0:
++    dependencies:
++      '@asamuzakjp/css-color': 3.2.0
++      rrweb-cssom: 0.8.0
++
++  csstype@3.2.4: {}
++
++  data-urls@5.0.0:
++    dependencies:
++      whatwg-mimetype: 4.0.0
++      whatwg-url: 14.2.0
++
++  dayjs@1.11.23: {}
++
++  debug@4.4.3:
++    dependencies:
++      ms: 2.1.3
++
++  decimal.js@10.6.0: {}
++
++  dequal@2.0.3: {}
++
++  detect-libc@2.1.2: {}
++
++  dom-accessibility-api@0.5.16: {}
++
++  dom-accessibility-api@0.6.3: {}
++
++  entities@6.0.1: {}
++
++  es-module-lexer@2.3.2: {}
++
++  estree-walker@3.0.3:
++    dependencies:
++      '@types/estree': 1.0.11
++
++  expect-type@1.4.0: {}
++
++  fdir@6.5.0(picomatch@4.0.7):
++    optionalDependencies:
++      picomatch: 4.0.7
++
++  fsevents@2.3.3:
++    optional: true
++
++  html-encoding-sniffer@4.0.0:
++    dependencies:
++      whatwg-encoding: 3.1.1
++
++  http-proxy-agent@7.0.2:
++    dependencies:
++      agent-base: 7.1.4
++      debug: 4.4.3
++    transitivePeerDependencies:
++      - supports-color
++
++  https-proxy-agent@7.0.6:
++    dependencies:
++      agent-base: 7.1.4
++      debug: 4.4.3
++    transitivePeerDependencies:
++      - supports-color
++
++  iconv-lite@0.6.3:
++    dependencies:
++      safer-buffer: 2.1.2
++
++  indent-string@4.0.0: {}
++
++  is-mobile@5.0.0: {}
++
++  is-potential-custom-element-name@1.0.1: {}
++
++  js-tokens@4.0.0: {}
++
++  jsdom@26.1.0:
++    dependencies:
++      cssstyle: 4.6.0
++      data-urls: 5.0.0
++      decimal.js: 10.6.0
++      html-encoding-sniffer: 4.0.0
++      http-proxy-agent: 7.0.2
++      https-proxy-agent: 7.0.6
++      is-potential-custom-element-name: 1.0.1
++      nwsapi: 2.2.28
++      parse5: 7.3.0
++      rrweb-cssom: 0.8.0
++      saxes: 6.0.0
++      symbol-tree: 3.2.4
++      tough-cookie: 5.1.2
++      w3c-xmlserializer: 5.0.0
++      webidl-conversions: 7.0.0
++      whatwg-encoding: 3.1.1
++      whatwg-mimetype: 4.0.0
++      whatwg-url: 14.2.0
++      ws: 8.23.4
++      xml-name-validator: 5.0.0
++    transitivePeerDependencies:
++      - bufferutil
++      - supports-color
++      - utf-8-validate
++
++  json2mq@0.2.0:
++    dependencies:
++      string-convert: 0.2.1
++
++  lightningcss-android-arm64@1.33.0:
++    optional: true
++
++  lightningcss-darwin-arm64@1.33.0:
++    optional: true
++
++  lightningcss-darwin-x64@1.33.0:
++    optional: true
++
++  lightningcss-freebsd-x64@1.33.0:
++    optional: true
++
++  lightningcss-linux-arm-gnueabihf@1.33.0:
++    optional: true
++
++  lightningcss-linux-arm64-gnu@1.33.0:
++    optional: true
++
++  lightningcss-linux-arm64-musl@1.33.0:
++    optional: true
++
++  lightningcss-linux-x64-gnu@1.33.0:
++    optional: true
++
++  lightningcss-linux-x64-musl@1.33.0:
++    optional: true
++
++  lightningcss-win32-arm64-msvc@1.33.0:
++    optional: true
++
++  lightningcss-win32-x64-msvc@1.33.0:
++    optional: true
++
++  lightningcss@1.33.0:
++    dependencies:
++      detect-libc: 2.1.2
++    optionalDependencies:
++      lightningcss-android-arm64: 1.33.0
++      lightningcss-darwin-arm64: 1.33.0
++      lightningcss-darwin-x64: 1.33.0
++      lightningcss-freebsd-x64: 1.33.0
++      lightningcss-linux-arm-gnueabihf: 1.33.0
++      lightningcss-linux-arm64-gnu: 1.33.0
++      lightningcss-linux-arm64-musl: 1.33.0
++      lightningcss-linux-x64-gnu: 1.33.0
++      lightningcss-linux-x64-musl: 1.33.0
++      lightningcss-win32-arm64-msvc: 1.33.0
++      lightningcss-win32-x64-msvc: 1.33.0
++
++  lru-cache@10.4.3: {}
++
++  lz-string@1.5.0: {}
++
++  magic-string@1.5.3:
++    dependencies:
++      '@jridgewell/sourcemap-codec': 1.6.0
++
++  min-indent@1.0.1: {}
++
++  ms@2.1.3: {}
++
++  nanoid@3.3.20: {}
++
++  napi-windows-process-start-time@0.1.0:
++    optional: true
++
++  nwsapi@2.2.28: {}
++
++  obug@3.0.0: {}
++
++  parse5@7.3.0:
++    dependencies:
++      entities: 6.0.1
++
++  picocolors@1.1.1: {}
++
++  picomatch@4.0.7: {}
++
++  postcss@8.5.35:
++    dependencies:
++      nanoid: 3.3.20
++      picocolors: 1.1.1
++      source-map-js: 1.3.0
++
++  pretty-format@27.5.1:
++    dependencies:
++      ansi-regex: 5.0.1
++      ansi-styles: 5.2.0
++      react-is: 17.0.2
++
++  punycode@2.3.1: {}
++
++  react-dom@19.3.1(react@19.3.1):
++    dependencies:
++      react: 19.3.1
++      scheduler: 0.28.0
++
++  react-is@17.0.2: {}
++
++  react-is@19.3.1: {}
++
++  react-router-dom@7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
++    dependencies:
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++      react-router: 7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++    transitivePeerDependencies:
++      - '@types/react'
++
++  react-router@7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
++    dependencies:
++      cookie: 1.1.1
++      react: 19.3.1
++      set-cookie-parser: 2.7.3
++    optionalDependencies:
++      '@types/react': 19.3.4
++      react-dom: 19.3.1(react@19.3.1)
++
++  react@19.3.1: {}
++
++  redent@3.0.0:
++    dependencies:
++      indent-string: 4.0.0
++      strip-indent: 3.0.0
++
++  rolldown@1.6.0:
++    dependencies:
++      '@oxc-project/types': 0.164.0
++      '@rolldown/pluginutils': 1.1.2
++    optionalDependencies:
++      '@rolldown/binding-android-arm-eabi': 1.6.0
++      '@rolldown/binding-android-arm64': 1.6.0
++      '@rolldown/binding-darwin-arm64': 1.6.0
++      '@rolldown/binding-darwin-x64': 1.6.0
++      '@rolldown/binding-freebsd-x64': 1.6.0
++      '@rolldown/binding-linux-arm-gnueabihf': 1.6.0
++      '@rolldown/binding-linux-arm64-gnu': 1.6.0
++      '@rolldown/binding-linux-arm64-musl': 1.6.0
++      '@rolldown/binding-linux-ppc64-gnu': 1.6.0
++      '@rolldown/binding-linux-s390x-gnu': 1.6.0
++      '@rolldown/binding-linux-x64-gnu': 1.6.0
++      '@rolldown/binding-linux-x64-musl': 1.6.0
++      '@rolldown/binding-openharmony-arm64': 1.6.0
++      '@rolldown/binding-wasm32-wasi': 1.6.0
++      '@rolldown/binding-win32-arm64-msvc': 1.6.0
++      '@rolldown/binding-win32-x64-msvc': 1.6.0
++
++  rrweb-cssom@0.8.0: {}
++
++  safer-buffer@2.1.2: {}
++
++  saxes@6.0.0:
++    dependencies:
++      xmlchars: 2.2.0
++
++  scheduler@0.28.0: {}
++
++  scroll-into-view-if-needed@3.2.1:
++    dependencies:
++      compute-scroll-into-view: 3.2.2
++
++  set-cookie-parser@2.7.3: {}
++
++  source-map-js@1.3.0: {}
++
++  std-env@4.3.0: {}
++
++  string-convert@0.2.1: {}
++
++  strip-indent@3.0.0:
++    dependencies:
++      min-indent: 1.0.1
++
++  stylis@4.4.0: {}
++
++  symbol-tree@3.2.4: {}
++
++  throttle-debounce@5.0.2: {}
++
++  tinybench@6.2.6: {}
++
++  tinyexec@1.6.0: {}
++
++  tinyglobby@0.2.17:
++    dependencies:
++      fdir: 6.5.0(picomatch@4.0.7)
++      picomatch: 4.0.7
++
++  tldts-core@6.1.86: {}
++
++  tldts@6.1.86:
++    dependencies:
++      tldts-core: 6.1.86
++
++  tough-cookie@5.1.2:
++    dependencies:
++      tldts: 6.1.86
++
++  tr46@5.1.1:
++    dependencies:
++      punycode: 2.3.1
++
++  typescript@5.9.3: {}
++
++  vite@8.4.6:
++    dependencies:
++      lightningcss: 1.33.0
++      picomatch: 4.0.7
++      postcss: 8.5.35
++      rolldown: 1.6.0
++      tinyglobby: 0.2.17
++    optionalDependencies:
++      fsevents: 2.3.3
++      napi-windows-process-start-time: 0.1.0
++
++  vitest@5.1.2(jsdom@26.1.0)(vite@8.4.6):
++    dependencies:
++      '@types/chai': 5.2.3
++      '@vitest/mocker': 5.1.2(vite@8.4.6)
++      chai: 6.3.0
++      es-module-lexer: 2.3.2
++      expect-type: 1.4.0
++      magic-string: 1.5.3
++      obug: 3.0.0
++      picomatch: 4.0.7
++      std-env: 4.3.0
++      tinybench: 6.2.6
++      tinyexec: 1.6.0
++      tinyglobby: 0.2.17
++      vite: 8.4.6
++      why-is-node-running: 3.2.1
++    optionalDependencies:
++      jsdom: 26.1.0
++    transitivePeerDependencies:
++      - msw
++
++  w3c-xmlserializer@5.0.0:
++    dependencies:
++      xml-name-validator: 5.0.0
++
++  webidl-conversions@7.0.0: {}
++
++  whatwg-encoding@3.1.1:
++    dependencies:
++      iconv-lite: 0.6.3
++
++  whatwg-mimetype@4.0.0: {}
++
++  whatwg-url@14.2.0:
++    dependencies:
++      tr46: 5.1.1
++      webidl-conversions: 7.0.0
++
++  why-is-node-running@3.2.1: {}
++
++  ws@8.23.4: {}
++
++  xml-name-validator@5.0.0: {}
++
++  xmlchars@2.2.0: {}
+diff --git a/admin/src/App.tsx b/admin/src/App.tsx
+new file mode 100644
+index 0000000..c128f7a
+--- /dev/null
++++ b/admin/src/App.tsx
+@@ -0,0 +1,19 @@
++import { Navigate, Route, Routes } from 'react-router-dom';
++import { ProtectedRoute } from './auth/ProtectedRoute';
++import { AdminLayout } from './layouts/AdminLayout';
++import { DashboardPage } from './pages/DashboardPage';
++import { LoginPage } from './pages/LoginPage';
++
++export function App() {
++  return (
++    <Routes>
++      <Route path="/login" element={<LoginPage />} />
++      <Route element={<ProtectedRoute />}>
++        <Route path="/" element={<AdminLayout />}>
++          <Route index element={<DashboardPage />} />
++        </Route>
++      </Route>
++      <Route path="*" element={<Navigate to="/" replace />} />
++    </Routes>
++  );
++}
+\ No newline at end of file
+diff --git a/admin/src/api/client.test.ts b/admin/src/api/client.test.ts
+new file mode 100644
+index 0000000..7c309df
+--- /dev/null
++++ b/admin/src/api/client.test.ts
+@@ -0,0 +1,115 @@
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++import {
++  AdminApiError,
++  describeLoginError,
++  getCurrentAdmin,
++  loginAdmin,
++  logoutAdmin,
++  resetCsrfTokenForTests,
++} from './client';
++
++function jsonResponse(status: number, body: unknown): Response {
++  return new Response(JSON.stringify(body), {
++    status,
++    headers: { 'Content-Type': 'application/json' },
++  });
++}
++
++const admin = {
++  id: '1',
++  username: 'stage1_admin',
++  nickname: 'Stage1 Admin',
++  email: 'stage1_admin@example.test',
++  permissions: ['admin.login'],
++};
++
++describe('admin api client', () => {
++  beforeEach(() => {
++    resetCsrfTokenForTests();
++    vi.restoreAllMocks();
++  });
++
++  it('fetches anonymous CSRF first and sends X-CSRF-Token on login', async () => {
++    const fetchMock = vi
++      .fn()
++      .mockResolvedValueOnce(jsonResponse(200, { code: 0, message: 'ok', data: { csrfToken: 'csrf-anon' } }))
++      .mockResolvedValueOnce(
++        jsonResponse(200, { code: 0, message: 'ok', data: { admin, csrfToken: 'csrf-auth' } }),
++      );
++    vi.stubGlobal('fetch', fetchMock);
++
++    const result = await loginAdmin('stage1_admin', 'Stage1Admin!2026');
++
++    expect(result).toEqual(admin);
++    expect(fetchMock).toHaveBeenCalledTimes(2);
++
++    const [csrfUrl, csrfInit] = fetchMock.mock.calls[0];
++    expect(csrfUrl).toBe('/api/admin/auth/csrf');
++    expect(csrfInit.method).toBe('GET');
++    expect(csrfInit.credentials).toBe('include');
++
++    const [loginUrl, loginInit] = fetchMock.mock.calls[1];
++    expect(loginUrl).toBe('/api/admin/auth/login');
++    expect(loginInit.method).toBe('POST');
++    expect(loginInit.credentials).toBe('include');
++    expect((loginInit.headers as Headers).get('X-CSRF-Token')).toBe('csrf-anon');
++    expect(JSON.parse(loginInit.body as string)).toEqual({
++      username: 'stage1_admin',
++      password: 'Stage1Admin!2026',
++    });
++  });
++
++  it('returns null for /auth/me 401 instead of treating it as a service failure', async () => {
++    const fetchMock = vi.fn().mockResolvedValue(
++      jsonResponse(401, { code: 40101, message: 'Unauthenticated', data: null }),
++    );
++    vi.stubGlobal('fetch', fetchMock);
++
++    await expect(getCurrentAdmin()).resolves.toBeNull();
++    const [url, init] = fetchMock.mock.calls[0];
++    expect(url).toBe('/api/admin/auth/me');
++    expect(init.method).toBe('GET');
++    expect((init.headers as Headers).get('X-CSRF-Token')).toBeNull();
++  });
++
++  it('refreshes CSRF once when logout receives 40302', async () => {
++    const fetchMock = vi
++      .fn()
++      .mockResolvedValueOnce(jsonResponse(200, { code: 0, message: 'ok', data: { csrfToken: 'csrf-1' } }))
++      .mockResolvedValueOnce(jsonResponse(403, { code: 40302, message: 'Invalid or missing CSRF token', data: null }))
++      .mockResolvedValueOnce(jsonResponse(200, { code: 0, message: 'ok', data: { csrfToken: 'csrf-2' } }))
++      .mockResolvedValueOnce(jsonResponse(200, { code: 0, message: 'ok', data: { loggedOut: true } }));
++    vi.stubGlobal('fetch', fetchMock);
++
++    await expect(logoutAdmin()).resolves.toBeUndefined();
++    expect(fetchMock).toHaveBeenCalledTimes(4);
++
++    const firstLogout = fetchMock.mock.calls[1];
++    expect(firstLogout[0]).toBe('/api/admin/auth/logout');
++    expect((firstLogout[1].headers as Headers).get('X-CSRF-Token')).toBe('csrf-1');
++
++    const retryLogout = fetchMock.mock.calls[3];
++    expect(retryLogout[0]).toBe('/api/admin/auth/logout');
++    expect((retryLogout[1].headers as Headers).get('X-CSRF-Token')).toBe('csrf-2');
++  });
++
++  it('treats logout 401 as already logged out', async () => {
++    const fetchMock = vi
++      .fn()
++      .mockResolvedValueOnce(jsonResponse(200, { code: 0, message: 'ok', data: { csrfToken: 'csrf-1' } }))
++      .mockResolvedValueOnce(jsonResponse(401, { code: 40101, message: 'Unauthenticated', data: null }));
++    vi.stubGlobal('fetch', fetchMock);
++
++    await expect(logoutAdmin()).resolves.toBeUndefined();
++  });
++
++  it('maps login errors to user-facing messages', () => {
++    expect(describeLoginError(new AdminApiError('x', 401, 40102))).toBe('用户名或密码错误');
++    expect(describeLoginError(new AdminApiError('x', 403, 40300))).toBe(
++      '当前账号未被授权进入管理后台',
++    );
++    expect(describeLoginError(new AdminApiError('x', 0, 0))).toBe(
++      '无法连接管理 API，请确认服务已启动',
++    );
++  });
++});
+\ No newline at end of file
+diff --git a/admin/src/api/client.ts b/admin/src/api/client.ts
+new file mode 100644
+index 0000000..81ad602
+--- /dev/null
++++ b/admin/src/api/client.ts
+@@ -0,0 +1,197 @@
++export interface AdminUser {
++  id: string;
++  username: string;
++  nickname: string;
++  email: string;
++  permissions: string[];
++}
++
++export interface ApiEnvelope<T> {
++  code: number;
++  message: string;
++  data: T;
++  request_id?: string;
++}
++
++export interface LoginResult {
++  admin: AdminUser;
++  csrfToken: string;
++}
++
++export class AdminApiError extends Error {
++  status: number;
++  code: number;
++
++  constructor(message: string, status: number, code: number) {
++    super(message);
++    this.name = 'AdminApiError';
++    this.status = status;
++    this.code = code;
++  }
++}
++
++let csrfToken: string | null = null;
++
++function apiBase(): string {
++  const configured = import.meta.env.VITE_ADMIN_API_BASE || '/api/admin';
++  return configured.replace(/\/+$/, '');
++}
++
++function setCsrfToken(token: string): void {
++  csrfToken = token;
++}
++
++export function getCsrfToken(): string | null {
++  return csrfToken;
++}
++
++/** 仅供单元测试隔离模块状态。 */
++export function resetCsrfTokenForTests(): void {
++  csrfToken = null;
++}
++
++interface RequestOptions {
++  method?: string;
++  body?: unknown;
++}
++
++async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
++  const method = (options.method || 'GET').toUpperCase();
++  const headers = new Headers({ Accept: 'application/json' });
++
++  if (options.body !== undefined) {
++    headers.set('Content-Type', 'application/json');
++  }
++
++  const isSafeMethod = method === 'GET' || method === 'HEAD' || method === 'OPTIONS';
++  if (!isSafeMethod) {
++    if (!csrfToken) {
++      throw new AdminApiError('CSRF token is not initialized', 403, 40302);
++    }
++    headers.set('X-CSRF-Token', csrfToken);
++  }
++
++  let response: Response;
++  try {
++    response = await fetch(`${apiBase()}${path}`, {
++      method,
++      headers,
++      credentials: 'include',
++      body: options.body === undefined ? undefined : JSON.stringify(options.body),
++    });
++  } catch {
++    throw new AdminApiError('无法连接管理 API，请确认服务已启动', 0, 0);
++  }
++
++  let payload: ApiEnvelope<T> | null = null;
++  try {
++    payload = (await response.json()) as ApiEnvelope<T>;
++  } catch {
++    payload = null;
++  }
++
++  if (!response.ok || payload === null || payload.code !== 0) {
++    const code = payload?.code ?? response.status * 100;
++    const message = payload?.message || `HTTP ${response.status}`;
++    throw new AdminApiError(message, response.status, code);
++  }
++
++  return payload.data;
++}
++
++/**
++ * F-01：匿名获取 CSRF Token，放在独立 GET 接口，不依赖登录态。
++ */
++export async function fetchCsrfToken(): Promise<string> {
++  const data = await request<{ csrfToken: string }>('/auth/csrf', { method: 'GET' });
++  setCsrfToken(data.csrfToken);
++  return data.csrfToken;
++}
++
++export async function loginAdmin(username: string, password: string): Promise<AdminUser> {
++  // 每次登录前重新初始化匿名 CSRF，避免页面长时间停留后使用过期 Token。
++  await fetchCsrfToken();
++  const data = await request<LoginResult>('/auth/login', {
++    method: 'POST',
++    body: { username, password },
++  });
++  setCsrfToken(data.csrfToken);
++  return data.admin;
++}
++
++/**
++ * 返回 null 表示当前没有有效登录会话（HTTP 401），不是服务错误。
++ */
++export async function getCurrentAdmin(): Promise<AdminUser | null> {
++  try {
++    const data = await request<LoginResult>('/auth/me', { method: 'GET' });
++    setCsrfToken(data.csrfToken);
++    return data.admin;
++  } catch (error) {
++    if (error instanceof AdminApiError && error.status === 401) {
++      return null;
++    }
++    throw error;
++  }
++}
++
++export async function logoutAdmin(): Promise<void> {
++  try {
++    if (!csrfToken) {
++      await fetchCsrfToken();
++    }
++    await request('/auth/logout', { method: 'POST', body: {} });
++  } catch (error) {
++    if (error instanceof AdminApiError && error.status === 401) {
++      // 会话已经失效，视为已登出。
++      return;
++    }
++    if (error instanceof AdminApiError && error.code === 40302) {
++      // CSRF Token 过期/丢失时，重新取一次后重试登出（只重试一次）。
++      await fetchCsrfToken();
++      await request('/auth/logout', { method: 'POST', body: {} });
++      return;
++    }
++    throw error;
++  } finally {
++    csrfToken = null;
++  }
++}
++
++export function describeLoginError(error: unknown): string {
++  if (error instanceof AdminApiError) {
++    if (error.status === 0) {
++      return '无法连接管理 API，请确认服务已启动';
++    }
++    if (error.status === 400) {
++      return '请输入管理员账号和密码';
++    }
++    if (error.status === 401) {
++      return '用户名或密码错误';
++    }
++    if (error.status === 403 && error.code === 40300) {
++      return '当前账号未被授权进入管理后台';
++    }
++    if (error.status === 403) {
++      return '请求校验已过期，请重新提交';
++    }
++    if (error.status >= 500) {
++      return '管理 API 暂不可用，请稍后重试';
++    }
++    return error.message || '登录失败，请稍后重试';
++  }
++  return '登录失败，请稍后重试';
++}
++
++export function describeServiceError(error: unknown): string {
++  if (error instanceof AdminApiError) {
++    if (error.status === 0) {
++      return '无法连接管理 API，请确认服务已启动';
++    }
++    if (error.status >= 500) {
++      return '管理 API 暂不可用，请稍后重试';
++    }
++    return error.message || '会话检查失败';
++  }
++  return '会话检查失败';
++}
+\ No newline at end of file
+diff --git a/admin/src/auth/AuthContext.tsx b/admin/src/auth/AuthContext.tsx
+new file mode 100644
+index 0000000..565512e
+--- /dev/null
++++ b/admin/src/auth/AuthContext.tsx
+@@ -0,0 +1,75 @@
++import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
++import {
++  describeServiceError,
++  getCurrentAdmin,
++  loginAdmin,
++  logoutAdmin,
++  type AdminUser,
++} from '../api/client';
++
++interface AuthContextValue {
++  admin: AdminUser | null;
++  loading: boolean;
++  error: string | null;
++  login: (username: string, password: string) => Promise<void>;
++  logout: () => Promise<void>;
++  refresh: () => Promise<void>;
++  clearError: () => void;
++}
++
++const AuthContext = createContext<AuthContextValue | undefined>(undefined);
++
++export function AuthProvider({ children }: { children: ReactNode }) {
++  const [admin, setAdmin] = useState<AdminUser | null>(null);
++  const [loading, setLoading] = useState(true);
++  const [error, setError] = useState<string | null>(null);
++
++  const refresh = useCallback(async () => {
++    setLoading(true);
++    setError(null);
++    try {
++      const current = await getCurrentAdmin();
++      setAdmin(current);
++    } catch (err) {
++      setAdmin(null);
++      setError(describeServiceError(err));
++    } finally {
++      setLoading(false);
++    }
++  }, []);
++
++  useEffect(() => {
++    void refresh();
++  }, [refresh]);
++
++  const login = useCallback(async (username: string, password: string) => {
++    setError(null);
++    const user = await loginAdmin(username, password);
++    setAdmin(user);
++  }, []);
++
++  const logout = useCallback(async () => {
++    try {
++      await logoutAdmin();
++    } finally {
++      setAdmin(null);
++    }
++  }, []);
++
++  const clearError = useCallback(() => setError(null), []);
++
++  const value = useMemo<AuthContextValue>(
++    () => ({ admin, loading, error, login, logout, refresh, clearError }),
++    [admin, loading, error, login, logout, refresh, clearError],
++  );
++
++  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
++}
++
++export function useAuth(): AuthContextValue {
++  const context = useContext(AuthContext);
++  if (!context) {
++    throw new Error('useAuth must be used within AuthProvider');
++  }
++  return context;
++}
+\ No newline at end of file
+diff --git a/admin/src/auth/ProtectedRoute.tsx b/admin/src/auth/ProtectedRoute.tsx
+new file mode 100644
+index 0000000..5169c1d
+--- /dev/null
++++ b/admin/src/auth/ProtectedRoute.tsx
+@@ -0,0 +1,22 @@
++import { Navigate, Outlet, useLocation } from 'react-router-dom';
++import { Spin } from 'antd';
++import { useAuth } from './AuthContext';
++
++export function ProtectedRoute() {
++  const { admin, loading } = useAuth();
++  const location = useLocation();
++
++  if (loading) {
++    return (
++      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
++        <Spin size="large" tip="正在检查管理会话..." />
++      </div>
++    );
++  }
++
++  if (!admin) {
++    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
++  }
++
++  return <Outlet />;
++}
+\ No newline at end of file
+diff --git a/admin/src/layouts/AdminLayout.tsx b/admin/src/layouts/AdminLayout.tsx
+new file mode 100644
+index 0000000..37b23ff
+--- /dev/null
++++ b/admin/src/layouts/AdminLayout.tsx
+@@ -0,0 +1,87 @@
++import { useState } from 'react';
++import { Avatar, Button, Layout, Menu, Space, Tag, Typography } from 'antd';
++import {
++  DashboardOutlined,
++  LogoutOutlined,
++  SafetyCertificateOutlined,
++  ShoppingOutlined,
++  UserOutlined,
++} from '@ant-design/icons';
++import { Outlet, useLocation, useNavigate } from 'react-router-dom';
++import { useAuth } from '../auth/AuthContext';
++
++const { Header, Sider, Content } = Layout;
++
++export function AdminLayout() {
++  const { admin, logout } = useAuth();
++  const navigate = useNavigate();
++  const location = useLocation();
++  const [loggingOut, setLoggingOut] = useState(false);
++
++  const handleLogout = async () => {
++    setLoggingOut(true);
++    try {
++      await logout();
++    } finally {
++      setLoggingOut(false);
++      navigate('/login', { replace: true });
++    }
++  };
++
++  return (
++    <Layout className="admin-shell">
++      <Sider width={224} className="admin-sider" breakpoint="lg" collapsedWidth={72}>
++        <div className="admin-brand">
++          <SafetyCertificateOutlined />
++          <span>Morrishk Admin</span>
++        </div>
++        <Menu
++          theme="dark"
++          mode="inline"
++          selectedKeys={[location.pathname]}
++          items={[
++            {
++              key: '/',
++              icon: <DashboardOutlined />,
++              label: '工作台',
++            },
++            {
++              key: 'products',
++              icon: <ShoppingOutlined />,
++              label: '产品管理（待授权）',
++              disabled: true,
++            },
++          ]}
++        />
++      </Sider>
++      <Layout>
++        <Header className="admin-header">
++          <div>
++            <Typography.Text strong>管理后台</Typography.Text>
++            <Tag color="blue" className="admin-stage-tag">
++              Stage 1
++            </Tag>
++          </div>
++          <Space size="middle">
++            <Space size={8}>
++              <Avatar size="small" icon={<UserOutlined />} />
++              <span className="admin-user-name">
++                {admin?.nickname || admin?.username || '管理员'}
++              </span>
++            </Space>
++            <Button
++              icon={<LogoutOutlined />}
++              loading={loggingOut}
++              onClick={() => void handleLogout()}
++            >
++              退出登录
++            </Button>
++          </Space>
++        </Header>
++        <Content className="admin-content">
++          <Outlet />
++        </Content>
++      </Layout>
++    </Layout>
++  );
++}
+\ No newline at end of file
+diff --git a/admin/src/main.tsx b/admin/src/main.tsx
+new file mode 100644
+index 0000000..53e3170
+--- /dev/null
++++ b/admin/src/main.tsx
+@@ -0,0 +1,36 @@
++import { StrictMode } from 'react';
++import { createRoot } from 'react-dom/client';
++import { App as AntdApp, ConfigProvider } from 'antd';
++import { BrowserRouter } from 'react-router-dom';
++import { App } from './App';
++import { AuthProvider } from './auth/AuthContext';
++import './styles.css';
++
++function routerBasename(): string {
++  const base = import.meta.env.BASE_URL || '/';
++  if (base === '/') {
++    return '';
++  }
++  return base.replace(/\/+$/, '');
++}
++
++createRoot(document.getElementById('root')!).render(
++  <StrictMode>
++    <ConfigProvider
++      theme={{
++        token: {
++          colorPrimary: '#1f5eff',
++          borderRadius: 8,
++        },
++      }}
++    >
++      <AntdApp>
++        <BrowserRouter basename={routerBasename()}>
++          <AuthProvider>
++            <App />
++          </AuthProvider>
++        </BrowserRouter>
++      </AntdApp>
++    </ConfigProvider>
++  </StrictMode>,
++);
+\ No newline at end of file
+diff --git a/admin/src/pages/DashboardPage.tsx b/admin/src/pages/DashboardPage.tsx
+new file mode 100644
+index 0000000..0bb5a0a
+--- /dev/null
++++ b/admin/src/pages/DashboardPage.tsx
+@@ -0,0 +1,64 @@
++import { Alert, Card, Descriptions, Space, Tag, Typography } from 'antd';
++import { CheckCircleOutlined, StopOutlined } from '@ant-design/icons';
++import { useAuth } from '../auth/AuthContext';
++
++export function DashboardPage() {
++  const { admin } = useAuth();
++
++  return (
++    <Space direction="vertical" size="large" className="dashboard-stack">
++      <div>
++        <Typography.Title level={2} className="page-title">
++          管理后台工作台
++        </Typography.Title>
++        <Typography.Paragraph type="secondary" className="page-subtitle">
++          当前仅开放 Stage 1 登录与最小权限框架，不代表产品管理或生产部署已获授权。
++        </Typography.Paragraph>
++      </div>
++
++      <Alert
++        type="success"
++        showIcon
++        icon={<CheckCircleOutlined />}
++        message="已通过管理员服务端白名单校验"
++        description="本次会话由 Yii2 Session + HttpOnly Cookie 建立；所有写请求必须携带当前会话绑定的 CSRF Token。"
++      />
++
++      <Card title="当前管理员" bordered={false}>
++        <Descriptions column={2} size="small">
++          <Descriptions.Item label="账号">{admin?.username || '-'}</Descriptions.Item>
++          <Descriptions.Item label="昵称">{admin?.nickname || '-'}</Descriptions.Item>
++          <Descriptions.Item label="邮箱">{admin?.email || '-'}</Descriptions.Item>
++          <Descriptions.Item label="权限">
++            <Space wrap>
++              {(admin?.permissions || []).map((permission) => (
++                <Tag color="blue" key={permission}>
++                  {permission}
++                </Tag>
++              ))}
++            </Space>
++          </Descriptions.Item>
++        </Descriptions>
++      </Card>
++
++      <div className="dashboard-grid">
++        <Card title="Stage 1 已开放" bordered={false}>
++          <ul className="scope-list">
++            <li>独立管理后台 SPA 基础框架与工作台</li>
++            <li>匿名 CSRF 初始化与登录 CSRF 校验</li>
++            <li>Yii2 Session 登录、会话恢复与退出</li>
++            <li>默认拒绝的管理员白名单服务端校验</li>
++          </ul>
++        </Card>
++        <Card title="本阶段未开放" bordered={false}>
++          <ul className="scope-list scope-list-muted">
++            <li><StopOutlined /> 产品新增、修改、删除（Stage 2 / 后续单独授权）</li>
++            <li><StopOutlined /> 生产环境接入与正式数据库迁移</li>
++            <li><StopOutlined /> 品牌、SEO、Datasheet 等字段扩展</li>
++            <li><StopOutlined /> 图片 / PDF 路径写入</li>
++          </ul>
++        </Card>
++      </div>
++    </Space>
++  );
++}
+\ No newline at end of file
+diff --git a/admin/src/pages/LoginPage.tsx b/admin/src/pages/LoginPage.tsx
+new file mode 100644
+index 0000000..58d5305
+--- /dev/null
++++ b/admin/src/pages/LoginPage.tsx
+@@ -0,0 +1,135 @@
++import { useEffect, useState } from 'react';
++import { Alert, Button, Card, Form, Input, Spin, Typography } from 'antd';
++import { LockOutlined, SafetyCertificateOutlined, UserOutlined } from '@ant-design/icons';
++import { Navigate, useLocation, useNavigate } from 'react-router-dom';
++import { describeLoginError } from '../api/client';
++import { useAuth } from '../auth/AuthContext';
++
++interface LoginFormValues {
++  username: string;
++  password: string;
++}
++
++export function LoginPage() {
++  const { admin, loading, login, error: serviceError, clearError } = useAuth();
++  const navigate = useNavigate();
++  const location = useLocation();
++  const [submitting, setSubmitting] = useState(false);
++  const [formError, setFormError] = useState<string | null>(null);
++
++  useEffect(() => {
++    return () => clearError();
++  }, [clearError]);
++
++  if (loading) {
++    return (
++      <div className="admin-center">
++        <Spin size="large" tip="正在检查管理会话..." />
++      </div>
++    );
++  }
++
++  if (admin) {
++    return <Navigate to="/" replace />;
++  }
++
++  const handleSubmit = async (values: LoginFormValues) => {
++    setSubmitting(true);
++    setFormError(null);
++    try {
++      await login(values.username.trim(), values.password);
++      const state = location.state as { from?: string } | null;
++      const from = state?.from && state.from.startsWith('/') && state.from !== '/login' ? state.from : '/';
++      navigate(from, { replace: true });
++    } catch (err) {
++      setFormError(describeLoginError(err));
++    } finally {
++      setSubmitting(false);
++    }
++  };
++
++  return (
++    <div className="login-page">
++      <div className="login-panel">
++        <div className="login-brand">
++          <div className="login-logo">
++            <SafetyCertificateOutlined />
++          </div>
++          <Typography.Title level={2} className="login-title">
++            Morrishk 管理后台
++          </Typography.Title>
++          <Typography.Paragraph className="login-subtitle">
++            Stage 1 最小认证框架 · 独立 React + Vite SPA
++          </Typography.Paragraph>
++        </div>
++
++        {serviceError && (
++          <Alert
++            type="warning"
++            showIcon
++            className="login-alert"
++            message={serviceError}
++            description="请确认管理 API 已启动，并且当前页面通过同源代理访问 /api/admin。"
++          />
++        )}
++        {formError && (
++          <Alert
++            type="error"
++            showIcon
++            className="login-alert"
++            message={formError}
++          />
++        )}
++
++        <Card className="login-card" bordered={false}>
++          <Form<LoginFormValues>
++            name="admin-login"
++            layout="vertical"
++            requiredMark={false}
++            autoComplete="on"
++            onFinish={handleSubmit}
++          >
++            <Form.Item
++              label="管理员账号"
++              name="username"
++              rules={[{ required: true, message: '请输入管理员账号或邮箱' }]}
++            >
++              <Input
++                size="large"
++                prefix={<UserOutlined />}
++                autoComplete="username"
++                placeholder="管理员账号或邮箱"
++              />
++            </Form.Item>
++            <Form.Item
++              label="密码"
++              name="password"
++              rules={[{ required: true, message: '请输入密码' }]}
++            >
++              <Input.Password
++                size="large"
++                prefix={<LockOutlined />}
++                autoComplete="current-password"
++                placeholder="密码"
++              />
++            </Form.Item>
++            <Button
++              type="primary"
++              htmlType="submit"
++              size="large"
++              block
++              loading={submitting}
++              className="login-submit"
++            >
++              登录管理后台
++            </Button>
++          </Form>
++        </Card>
++
++        <Typography.Paragraph type="secondary" className="login-footnote">
++          仅限已明确授权的管理员账号访问。登录后将建立 HttpOnly Session Cookie，并通过服务端 CSRF Token 保护写请求。
++        </Typography.Paragraph>
++      </div>
++    </div>
++  );
++}
+\ No newline at end of file
+diff --git a/admin/src/styles.css b/admin/src/styles.css
+new file mode 100644
+index 0000000..2978bd6
+--- /dev/null
++++ b/admin/src/styles.css
+@@ -0,0 +1,204 @@
++:root {
++  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
++  color: #0f172a;
++  background: #f4f7fb;
++  font-synthesis: none;
++  text-rendering: optimizeLegibility;
++}
++
++* {
++  box-sizing: border-box;
++}
++
++html,
++body,
++#root {
++  min-height: 100%;
++  margin: 0;
++}
++
++body {
++  min-width: 320px;
++  background: #f4f7fb;
++}
++
++.admin-center {
++  min-height: 100vh;
++  display: grid;
++  place-items: center;
++}
++
++.login-page {
++  min-height: 100vh;
++  display: grid;
++  place-items: center;
++  padding: 32px 16px;
++  background:
++    radial-gradient(circle at 15% 15%, rgba(31, 94, 255, 0.18), transparent 32%),
++    radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.16), transparent 30%),
++    #f4f7fb;
++}
++
++.login-panel {
++  width: min(100%, 440px);
++}
++
++.login-brand {
++  text-align: center;
++  margin-bottom: 20px;
++}
++
++.login-logo {
++  width: 56px;
++  height: 56px;
++  margin: 0 auto 14px;
++  border-radius: 16px;
++  display: grid;
++  place-items: center;
++  font-size: 28px;
++  color: #fff;
++  background: linear-gradient(135deg, #1f5eff, #0ea5e9);
++  box-shadow: 0 12px 28px rgba(31, 94, 255, 0.28);
++}
++
++.login-title.ant-typography {
++  margin: 0 0 6px;
++  font-size: 26px;
++}
++
++.login-subtitle.ant-typography {
++  margin: 0;
++  color: #64748b;
++}
++
++.login-alert {
++  margin-bottom: 16px;
++}
++
++.login-card {
++  border-radius: 16px;
++  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
++}
++
++.login-card .ant-card-body {
++  padding: 28px;
++}
++
++.login-submit {
++  margin-top: 4px;
++  height: 46px;
++  font-weight: 600;
++}
++
++.login-footnote {
++  margin: 16px 4px 0;
++  text-align: center;
++  font-size: 12px;
++  line-height: 1.6;
++}
++
++.admin-shell {
++  min-height: 100vh;
++}
++
++.admin-sider {
++  background: #0f172a !important;
++}
++
++.admin-brand {
++  height: 64px;
++  padding: 0 20px;
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  color: #fff;
++  font-weight: 700;
++  font-size: 16px;
++  letter-spacing: 0.2px;
++  white-space: nowrap;
++  overflow: hidden;
++}
++
++.admin-brand .anticon {
++  color: #60a5fa;
++  font-size: 20px;
++}
++
++.admin-sider.ant-layout-sider-collapsed .admin-brand {
++  justify-content: center;
++  padding: 0;
++}
++
++.admin-sider.ant-layout-sider-collapsed .admin-brand span {
++  display: none;
++}
++
++.admin-header {
++  background: #fff !important;
++  padding: 0 24px !important;
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  border-bottom: 1px solid #e5e7eb;
++}
++
++.admin-stage-tag {
++  margin-left: 8px;
++}
++
++.admin-user-name {
++  color: #334155;
++  font-weight: 500;
++}
++
++.admin-content {
++  padding: 28px;
++  background: #f4f7fb;
++}
++
++.dashboard-stack {
++  width: 100%;
++}
++
++.page-title.ant-typography {
++  margin: 0 0 6px;
++}
++
++.page-subtitle.ant-typography {
++  margin: 0;
++}
++
++.dashboard-grid {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: 16px;
++}
++
++.scope-list {
++  margin: 0;
++  padding-left: 20px;
++  line-height: 2;
++  color: #1e293b;
++}
++
++.scope-list-muted {
++  color: #64748b;
++}
++
++.scope-list-muted .anticon {
++  margin-right: 6px;
++}
++
++@media (max-width: 900px) {
++  .dashboard-grid {
++    grid-template-columns: 1fr;
++  }
++
++  .admin-content {
++    padding: 16px;
++  }
++
++  .admin-user-name {
++    display: none;
++  }
++}
+\ No newline at end of file
+diff --git a/admin/src/test/setup.ts b/admin/src/test/setup.ts
+new file mode 100644
+index 0000000..fc2955b
+--- /dev/null
++++ b/admin/src/test/setup.ts
+@@ -0,0 +1,17 @@
++import '@testing-library/jest-dom/vitest';
++
++if (!window.matchMedia) {
++  Object.defineProperty(window, 'matchMedia', {
++    writable: true,
++    value: (query: string) => ({
++      matches: false,
++      media: query,
++      onchange: null,
++      addListener: () => {},
++      removeListener: () => {},
++      addEventListener: () => {},
++      removeEventListener: () => {},
++      dispatchEvent: () => false,
++    }),
++  });
++}
+\ No newline at end of file
+diff --git a/admin/tsconfig.json b/admin/tsconfig.json
+new file mode 100644
+index 0000000..ab1e061
+--- /dev/null
++++ b/admin/tsconfig.json
+@@ -0,0 +1,21 @@
++{
++  "compilerOptions": {
++    "target": "ES2022",
++    "useDefineForClassFields": true,
++    "lib": ["ES2022", "DOM", "DOM.Iterable"],
++    "allowJs": false,
++    "skipLibCheck": true,
++    "esModuleInterop": true,
++    "allowSyntheticDefaultImports": true,
++    "strict": true,
++    "forceConsistentCasingInFileNames": true,
++    "module": "ESNext",
++    "moduleResolution": "bundler",
++    "resolveJsonModule": true,
++    "isolatedModules": true,
++    "noEmit": true,
++    "jsx": "react-jsx",
++    "types": ["vite/client", "vitest/globals"]
++  },
++  "include": ["src"]
++}
+\ No newline at end of file
+diff --git a/admin/vite.config.ts b/admin/vite.config.ts
+new file mode 100644
+index 0000000..d55f82d
+--- /dev/null
++++ b/admin/vite.config.ts
+@@ -0,0 +1,47 @@
++import { defineConfig } from 'vitest/config';
++import react from '@vitejs/plugin-react';
++import { loadEnv } from 'vite';
++
++export default defineConfig(({ mode }) => {
++  const env = loadEnv(mode, '.', '');
++  const apiTarget =
++    process.env.VITE_ADMIN_DEV_API_TARGET || env.VITE_ADMIN_DEV_API_TARGET || 'http://127.0.0.1:8081';
++  const port = Number(process.env.VITE_ADMIN_PORT || env.VITE_ADMIN_PORT || 5174);
++  const base = process.env.VITE_ADMIN_BASE || env.VITE_ADMIN_BASE || '/';
++
++  return {
++    plugins: [react()],
++    base,
++    server: {
++      host: '127.0.0.1',
++      port,
++      strictPort: true,
++      proxy: {
++        '/api/admin': {
++          target: apiTarget,
++          changeOrigin: false,
++        },
++      },
++    },
++    preview: {
++      host: '127.0.0.1',
++      port: port + 10,
++      strictPort: true,
++      proxy: {
++        '/api/admin': {
++          target: apiTarget,
++          changeOrigin: false,
++        },
++      },
++    },
++    build: {
++      outDir: 'dist',
++      sourcemap: false,
++    },
++    test: {
++      environment: 'jsdom',
++      setupFiles: './src/test/setup.ts',
++      css: false,
++    },
++  };
++});
+\ No newline at end of file
+diff --git a/components/admin/AdminAccess.php b/components/admin/AdminAccess.php
+new file mode 100644
+index 0000000..5faae10
+--- /dev/null
++++ b/components/admin/AdminAccess.php
+@@ -0,0 +1,88 @@
++<?php
++
++namespace app\components\admin;
++
++use Yii;
++
++/**
++ * 默认拒绝的管理员访问策略。
++ *
++ * 不把数据库中的 Role=1 / Role=2 直接推断为管理员权限：
++ * 只有显式列入 MORRISHK_ADMIN_ALLOWED_USER_IDS 的账号，或
++ * （在 Owner 明确 Role 语义并配置后）列入 MORRISHK_ADMIN_ALLOWED_ROLES 的角色才可登录。
++ * 两个白名单均为空时，任何账号都被拒绝。
++ */
++class AdminAccess
++{
++    /**
++     * @param object $identity SnSiiManage 实例
++     * @return bool
++     */
++    public static function isAllowed($identity)
++    {
++        if (!is_object($identity) || !method_exists($identity, 'getId')) {
++            return false;
++        }
++        if (isset($identity->Status) && (int) $identity->Status !== 1) {
++            return false;
++        }
++
++        $id = (string) $identity->getId();
++        if ($id !== '' && in_array($id, self::allowedUserIds(), true)) {
++            return true;
++        }
++
++        $role = isset($identity->Role) ? (string) $identity->Role : '';
++        if ($role !== '' && in_array($role, self::allowedRoles(), true)) {
++            return true;
++        }
++
++        return false;
++    }
++
++    /**
++     * @param object $identity
++     * @return string[]
++     */
++    public static function permissions($identity)
++    {
++        return self::isAllowed($identity) ? ['admin.login'] : [];
++    }
++
++    /**
++     * @return string[]
++     */
++    public static function allowedUserIds()
++    {
++        return self::normalizeList(Yii::$app->params['adminAllowedUserIds'] ?? []);
++    }
++
++    /**
++     * @return string[]
++     */
++    public static function allowedRoles()
++    {
++        return self::normalizeList(Yii::$app->params['adminAllowedRoles'] ?? []);
++    }
++
++    /**
++     * @param mixed $items
++     * @return string[]
++     */
++    private static function normalizeList($items)
++    {
++        if (!is_array($items)) {
++            return [];
++        }
++        $out = [];
++        foreach ($items as $item) {
++            if (is_scalar($item)) {
++                $value = trim((string) $item);
++                if ($value !== '') {
++                    $out[] = $value;
++                }
++            }
++        }
++        return array_values(array_unique($out));
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/AdminApiContext.php b/components/admin/AdminApiContext.php
+new file mode 100644
+index 0000000..e0a0b24
+--- /dev/null
++++ b/components/admin/AdminApiContext.php
+@@ -0,0 +1,38 @@
++<?php
++
++namespace app\components\admin;
++
++use Yii;
++
++/**
++ * 请求上下文：为每个管理 API 响应提供不透明 request_id。
++ */
++class AdminApiContext
++{
++    /** @var string */
++    public $requestId;
++
++    /** @var float */
++    private $startedAt;
++
++    public function init()
++    {
++        $this->requestId = 'adm_' . bin2hex(random_bytes(8));
++        $this->startedAt = microtime(true);
++    }
++
++    public function ensureInitialized()
++    {
++        if ($this->requestId === null) {
++            $this->init();
++        }
++    }
++
++    public function elapsedMs()
++    {
++        if ($this->startedAt === null) {
++            return 0;
++        }
++        return (int) round((microtime(true) - $this->startedAt) * 1000);
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/AdminApiErrorHandler.php b/components/admin/AdminApiErrorHandler.php
+new file mode 100644
+index 0000000..0363b93
+--- /dev/null
++++ b/components/admin/AdminApiErrorHandler.php
+@@ -0,0 +1,86 @@
++<?php
++
++namespace app\components\admin;
++
++use Throwable;
++use Yii;
++use yii\web\HttpException;
++use yii\web\Response;
++
++/**
++ * 统一管理 API 的 JSON 错误输出，不暴露堆栈、SQL 或文件系统路径。
++ */
++class AdminApiErrorHandler extends \yii\web\ErrorHandler
++{
++    public $discardExistingOutput = false;
++
++    protected function renderException($exception)
++    {
++        if (Yii::$app->has('response')) {
++            $response = Yii::$app->getResponse();
++            $response->isSent = false;
++        } else {
++            $response = new Response();
++        }
++
++        $status = 500;
++        $code = 50001;
++        $message = 'Internal server error';
++
++        if ($exception instanceof AdminApiException) {
++            $status = (int) $exception->httpStatus;
++            $code = (int) $exception->errorCode;
++            $message = (string) $exception->getMessage();
++        } elseif ($exception instanceof HttpException) {
++            $status = (int) $exception->statusCode;
++            if ($status === 404) {
++                $code = 40400;
++                $message = 'Not found';
++            } elseif ($status === 405) {
++                $code = 40500;
++                $message = 'Method not allowed';
++            } elseif ($status === 400) {
++                $code = 40000;
++                $message = 'Bad request';
++            } elseif ($status === 401) {
++                $code = 40101;
++                $message = 'Unauthenticated';
++            } elseif ($status === 403) {
++                $code = 40300;
++                $message = 'Forbidden';
++            } else {
++                $code = $status * 100;
++                $message = $status >= 500 ? 'Internal server error' : 'Request failed';
++            }
++        }
++
++        if ($status >= 500) {
++            Yii::error($exception, __METHOD__);
++        }
++
++        /** @var AdminApiContext|null $context */
++        $context = Yii::$app->has('adminContext') ? Yii::$app->get('adminContext') : null;
++        $requestId = '';
++        if ($context !== null) {
++            $context->ensureInitialized();
++            $requestId = $context->requestId;
++        }
++
++        $response->format = Response::FORMAT_JSON;
++        $response->charset = 'UTF-8';
++        $response->statusCode = $status;
++        $response->headers->set('Content-Type', 'application/json; charset=UTF-8');
++        $response->headers->set('Cache-Control', 'no-store');
++        $response->headers->set('X-Content-Type-Options', 'nosniff');
++        if ($requestId !== '') {
++            $response->headers->set('X-Request-Id', $requestId);
++        }
++        $response->data = [
++            'code' => $code,
++            'message' => $message,
++            'data' => null,
++            'request_id' => $requestId,
++        ];
++        $response->send();
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/AdminApiException.php b/components/admin/AdminApiException.php
+new file mode 100644
+index 0000000..21279c3
+--- /dev/null
++++ b/components/admin/AdminApiException.php
+@@ -0,0 +1,24 @@
++<?php
++
++namespace app\components\admin;
++
++use yii\base\UserException;
++
++/**
++ * 管理 API 可控错误：携带明确的 HTTP 状态码与业务错误码。
++ */
++class AdminApiException extends UserException
++{
++    /** @var int */
++    public $httpStatus;
++
++    /** @var int */
++    public $errorCode;
++
++    public function __construct($httpStatus, $errorCode, $message)
++    {
++        $this->httpStatus = (int) $httpStatus;
++        $this->errorCode = (int) $errorCode;
++        parent::__construct((string) $message);
++    }
++}
+\ No newline at end of file
+diff --git a/components/admin/AdminCsrf.php b/components/admin/AdminCsrf.php
+new file mode 100644
+index 0000000..b2480b3
+--- /dev/null
++++ b/components/admin/AdminCsrf.php
+@@ -0,0 +1,70 @@
++<?php
++
++namespace app\components\admin;
++
++use Yii;
++
++/**
++ * 管理 API 的 Session 绑定 CSRF Token。
++ *
++ * - Token 只保存在服务端 Session，不写 Cookie（避免 Cookie 被读取）；
++ * - 匿名访问 GET /api/admin/auth/csrf 可获取 Token；
++ * - 登录成功后轮换 Token；
++ * - 所有非 GET/HEAD/OPTIONS 请求都必须携带 X-CSRF-Token。
++ */
++class AdminCsrf
++{
++    const SESSION_KEY = 'morrishk_admin_csrf_token';
++    const HEADER = 'X-CSRF-Token';
++
++    /**
++     * 返回当前 Session 的 CSRF Token；不存在时懒生成。
++     *
++     * @return string
++     */
++    public static function token()
++    {
++        $session = Yii::$app->getSession();
++        $session->open();
++        $token = $session->get(self::SESSION_KEY);
++        if (!is_string($token) || strlen($token) < 32) {
++            $token = bin2hex(random_bytes(32));
++            $session->set(self::SESSION_KEY, $token);
++        }
++        return $token;
++    }
++
++    /**
++     * 重新生成 CSRF Token，并在同一响应中返回给已认证客户端。
++     *
++     * @return string
++     */
++    public static function rotate()
++    {
++        $session = Yii::$app->getSession();
++        $session->open();
++        $token = bin2hex(random_bytes(32));
++        $session->set(self::SESSION_KEY, $token);
++        return $token;
++    }
++
++    /**
++     * 校验当前请求头的 CSRF Token；缺失或不匹配都返回 false。
++     *
++     * @return bool
++     */
++    public static function validateRequest()
++    {
++        $provided = Yii::$app->getRequest()->getHeaders()->get(self::HEADER, '');
++        if (!is_string($provided) || $provided === '') {
++            return false;
++        }
++        $session = Yii::$app->getSession();
++        $session->open();
++        $expected = $session->get(self::SESSION_KEY);
++        if (!is_string($expected) || strlen($expected) < 32) {
++            return false;
++        }
++        return hash_equals($expected, $provided);
++    }
++}
+\ No newline at end of file
+diff --git a/config/admin-api.php b/config/admin-api.php
+new file mode 100644
+index 0000000..d6af649
+--- /dev/null
++++ b/config/admin-api.php
+@@ -0,0 +1,138 @@
++<?php
++
++use app\components\admin\AdminApiContext;
++use app\components\admin\AdminApiErrorHandler;
++use yii\web\Response;
++
++/**
++ * WO-MORRISHK-ADMIN-01 Stage 1 独立管理 API 配置。
++ *
++ * 与公开的前台 API（/api/v1）完全分离：
++ * - 独立入口 web/admin-api/index.php；
++ * - 独立 Session Cookie（MORRISHK_ADMIN_SESSID）；
++ * - 独立 CSRF Token（X-CSRF-Token，服务端 Session 保存）；
++ * - 不启用 remember-me / 持久身份 Cookie；
++ * - 默认拒绝，管理员白名单由环境变量显式配置。
++ */
++$envBool = static function ($key, $default = false) {
++    $value = getenv($key);
++    if ($value === false || $value === '') {
++        return $default;
++    }
++    return in_array(strtolower(trim((string) $value)), ['1', 'true', 'yes', 'on'], true);
++};
++
++$envList = static function ($key) {
++    $value = getenv($key);
++    if ($value === false || trim((string) $value) === '') {
++        return [];
++    }
++    $items = array_map('trim', explode(',', (string) $value));
++    return array_values(array_unique(array_filter($items, static function ($item) {
++        return $item !== '';
++    })));
++};
++
++$cookieKey = (string) (getenv('MORRISHK_ADMIN_COOKIE_VALIDATION_KEY') ?: '');
++if ($cookieKey === '') {
++    throw new RuntimeException('MORRISHK_ADMIN_COOKIE_VALIDATION_KEY is required for admin-api.');
++}
++
++$cookieSecure = $envBool('MORRISHK_ADMIN_COOKIE_SECURE', false);
++$cookieSameSite = strtolower((string) (getenv('MORRISHK_ADMIN_COOKIE_SAMESITE') ?: 'Lax'));
++if (!in_array($cookieSameSite, ['lax', 'strict'], true)) {
++    // 阶段一为同源部署；不接受 None，避免跨站 Cookie 默认放行。
++    throw new RuntimeException('MORRISHK_ADMIN_COOKIE_SAMESITE must be Lax or Strict.');
++}
++$cookieSameSite = ucfirst($cookieSameSite);
++$cookiePath = (string) (getenv('MORRISHK_ADMIN_COOKIE_PATH') ?: '/api/admin');
++$sessionTimeout = (int) (getenv('MORRISHK_ADMIN_SESSION_TIMEOUT') ?: 1800);
++if ($sessionTimeout < 300 || $sessionTimeout > 86400) {
++    throw new RuntimeException('MORRISHK_ADMIN_SESSION_TIMEOUT must be between 300 and 86400 seconds.');
++}
++
++$allowedUserIds = $envList('MORRISHK_ADMIN_ALLOWED_USER_IDS');
++$allowedRoles = $envList('MORRISHK_ADMIN_ALLOWED_ROLES');
++
++return [
++    'id' => 'morrishk-admin-api',
++    'basePath' => dirname(__DIR__),
++    'controllerNamespace' => 'app\\controllers\\admin',
++    'runtimePath' => dirname(__DIR__) . '/runtime/admin-api',
++    'bootstrap' => [],
++    'aliases' => [
++        '@app' => dirname(__DIR__),
++        '@runtime' => dirname(__DIR__) . '/runtime/admin-api',
++    ],
++    'components' => [
++        'request' => [
++            'enableCookieValidation' => true,
++            'cookieValidationKey' => $cookieKey,
++            'enableCsrfValidation' => false,
++            // 关闭 Yii 默认的 CSRF Cookie，阶段一只使用服务端 Session + X-CSRF-Token。
++            'enableCsrfCookie' => false,
++            'baseUrl' => '/api/admin',
++            'parsers' => [
++                'application/json' => 'yii\\web\\JsonParser',
++            ],
++        ],
++        'response' => [
++            'format' => Response::FORMAT_JSON,
++            'charset' => 'UTF-8',
++        ],
++        'errorHandler' => [
++            'class' => AdminApiErrorHandler::class,
++            'discardExistingOutput' => false,
++        ],
++        'adminContext' => [
++            'class' => AdminApiContext::class,
++        ],
++        'session' => [
++            'class' => 'yii\\web\\Session',
++            'name' => 'MORRISHK_ADMIN_SESSID',
++            'timeout' => $sessionTimeout,
++            'useCookies' => true,
++            'cookieParams' => [
++                'httponly' => true,
++                'secure' => $cookieSecure,
++                'samesite' => $cookieSameSite,
++                'path' => $cookiePath,
++                'lifetime' => 0,
++            ],
++        ],
++        'user' => [
++            'identityClass' => 'app\\modules\\ejadmin\\models\\SnSiiManage',
++            'enableAutoLogin' => false,
++            'loginUrl' => null,
++        ],
++        'db' => require __DIR__ . '/admin-db.php',
++        'urlManager' => [
++            'enablePrettyUrl' => true,
++            'showScriptName' => false,
++            'enableStrictParsing' => true,
++            'suffix' => '',
++            'rules' => [
++                'GET health' => 'health/index',
++                'GET auth/csrf' => 'admin-auth/csrf',
++                'POST auth/login' => 'admin-auth/login',
++                'GET auth/me' => 'admin-auth/me',
++                'POST auth/logout' => 'admin-auth/logout',
++            ],
++        ],
++        'log' => [
++            'targets' => [
++                [
++                    'class' => 'yii\\log\\FileTarget',
++                    'logFile' => '@runtime/admin-api.log',
++                    'levels' => ['error', 'warning'],
++                    'maxFileSize' => 2048,
++                    'maxLogFiles' => 5,
++                ],
++            ],
++        ],
++    ],
++    'params' => [
++        'adminAllowedUserIds' => $allowedUserIds,
++        'adminAllowedRoles' => $allowedRoles,
++    ],
++];
+\ No newline at end of file
+diff --git a/config/admin-db.php b/config/admin-db.php
+new file mode 100644
+index 0000000..3db402a
+--- /dev/null
++++ b/config/admin-db.php
+@@ -0,0 +1,22 @@
++<?php
++
++/**
++ * Stage 1 管理 API 数据库连接配置（独立于公开 API / 旧站配置）。
++ *
++ * 所有连接参数都从环境变量读取，不在仓库中保存凭据。
++ * 本地开发与自动化测试必须指向独立隔离测试库；不得把本配置指向正式库执行迁移。
++ */
++$dsn = getenv('MORRISHK_ADMIN_DB_DSN');
++if ($dsn === false || trim($dsn) === '') {
++    throw new RuntimeException('MORRISHK_ADMIN_DB_DSN is required for admin-api.');
++}
++
++return [
++    'class' => 'yii\db\Connection',
++    'dsn' => trim($dsn),
++    'username' => (string) (getenv('MORRISHK_ADMIN_DB_USERNAME') ?: ''),
++    'password' => (string) (getenv('MORRISHK_ADMIN_DB_PASSWORD') ?: ''),
++    'charset' => 'utf8',
++    'tablePrefix' => 'snsii_',
++    'enableSchemaCache' => false,
++];
+\ No newline at end of file
+diff --git a/controllers/admin/AdminApiController.php b/controllers/admin/AdminApiController.php
+new file mode 100644
+index 0000000..7355713
+--- /dev/null
++++ b/controllers/admin/AdminApiController.php
+@@ -0,0 +1,139 @@
++<?php
++
++namespace app\controllers\admin;
++
++use app\components\admin\AdminAccess;
++use app\components\admin\AdminApiContext;
++use app\components\admin\AdminApiException;
++use app\components\admin\AdminCsrf;
++use Yii;
++use yii\web\Controller;
++use yii\web\Cookie;
++use yii\web\Response;
++
++/**
++ * 管理 API 控制器基类。
++ *
++ * - 仅 JSON 响应，不使用旧站 layout/HTML 错误页；
++ * - 所有非安全方法统一由 AdminCsrf 校验 X-CSRF-Token；
++ * - 只有显式通过 AdminAccess 白名单的已登录管理员才能访问受保护端点。
++ */
++abstract class AdminApiController extends Controller
++{
++    /** @var bool 不使用 Yii 内置表单 CSRF，由 AdminCsrf 统一处理 JSON 头 */
++    public $enableCsrfValidation = false;
++
++    /** @var string|null 不使用旧站 layout */
++    public $layout = false;
++
++    public function beforeAction($action)
++    {
++        if (!parent::beforeAction($action)) {
++            return false;
++        }
++
++        $context = $this->context();
++        $response = Yii::$app->getResponse();
++        $response->format = Response::FORMAT_JSON;
++        $response->charset = 'UTF-8';
++        $response->headers->set('Content-Type', 'application/json; charset=UTF-8');
++        $response->headers->set('X-Request-Id', $context->requestId);
++        $response->headers->set('Cache-Control', 'no-store');
++        $response->headers->set('X-Content-Type-Options', 'nosniff');
++
++        $method = strtoupper((string) Yii::$app->getRequest()->getMethod());
++        if (!in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
++            if (!AdminCsrf::validateRequest()) {
++                throw new AdminApiException(403, 40302, 'Invalid or missing CSRF token');
++            }
++        }
++
++        return true;
++    }
++
++    /**
++     * @return AdminApiContext
++     */
++    protected function context()
++    {
++        /** @var AdminApiContext $context */
++        $context = Yii::$app->get('adminContext');
++        $context->ensureInitialized();
++        return $context;
++    }
++
++    /**
++     * @param mixed $data
++     * @param int $status
++     * @param array|null $meta
++     * @return array
++     */
++    protected function ok($data = null, $status = 200, $meta = null)
++    {
++        Yii::$app->getResponse()->statusCode = (int) $status;
++        $body = [
++            'code' => 0,
++            'message' => 'ok',
++            'data' => $data,
++            'request_id' => $this->context()->requestId,
++        ];
++        if ($meta !== null) {
++            $body['meta'] = $meta;
++        }
++        return $body;
++    }
++
++    /**
++     * 要求已登录且通过默认拒绝白名单校验，否则返回 401/403。
++     *
++     * @return \app\modules\ejadmin\models\SnSiiManage
++     */
++    protected function requireAdmin()
++    {
++        $identity = Yii::$app->user->identity;
++        if ($identity === null || Yii::$app->user->isGuest) {
++            throw new AdminApiException(401, 40101, 'Unauthenticated');
++        }
++        if (!AdminAccess::isAllowed($identity)) {
++            throw new AdminApiException(403, 40300, 'Administrator access denied');
++        }
++        return $identity;
++    }
++
++    /**
++     * 仅输出管理后台所需的公开字段，不返回密码哈希、AuthKey、Session 或内部状态。
++     *
++     * @param object $identity
++     * @return array
++     */
++    protected function adminPayload($identity)
++    {
++        return [
++            'id' => (string) $identity->getId(),
++            'username' => (string) ($identity->UserName ?? ''),
++            'nickname' => (string) ($identity->NickName ?? ''),
++            'email' => (string) ($identity->Email ?? ''),
++            'permissions' => AdminAccess::permissions($identity),
++        ];
++    }
++
++    /**
++     * 登出时主动让浏览器删除管理 Session Cookie。
++     */
++    protected function expireSessionCookie()
++    {
++        $session = Yii::$app->getSession();
++        $cookieParams = $session->cookieParams;
++        $cookie = new Cookie([
++            'name' => $session->getName(),
++            'value' => '',
++            'expire' => time() - 3600,
++            'path' => $cookieParams['path'] ?? '/',
++            'domain' => $cookieParams['domain'] ?? '',
++            'secure' => (bool) ($cookieParams['secure'] ?? false),
++            'httpOnly' => (bool) ($cookieParams['httponly'] ?? true),
++            'sameSite' => $cookieParams['samesite'] ?? null,
++        ]);
++        Yii::$app->getResponse()->getCookies()->add($cookie);
++    }
++}
+\ No newline at end of file
+diff --git a/controllers/admin/AdminAuthController.php b/controllers/admin/AdminAuthController.php
+new file mode 100644
+index 0000000..c4a3671
+--- /dev/null
++++ b/controllers/admin/AdminAuthController.php
+@@ -0,0 +1,99 @@
++<?php
++
++namespace app\controllers\admin;
++
++use app\components\admin\AdminAccess;
++use app\components\admin\AdminApiException;
++use app\components\admin\AdminCsrf;
++use app\modules\ejadmin\models\SnSiiManage;
++use Yii;
++
++/**
++ * /api/admin/auth/* 管理认证控制器。
++ *
++ * 流程：GET csrf（匿名） -> POST login（带 CSRF） -> GET me -> POST logout（带 CSRF）。
++ */
++class AdminAuthController extends AdminApiController
++{
++    /**
++     * GET /api/admin/auth/csrf
++     * 匿名 CSRF 初始化：只返回 Token，不建立登录态、不区分账号是否存在。
++     */
++    public function actionCsrf()
++    {
++        return $this->ok([
++            'csrfToken' => AdminCsrf::token(),
++        ]);
++    }
++
++    /**
++     * POST /api/admin/auth/login
++     * 必须先通过 beforeAction 的 X-CSRF-Token 校验。
++     */
++    public function actionLogin()
++    {
++        $body = Yii::$app->getRequest()->getBodyParams();
++        if (!is_array($body)) {
++            $body = [];
++        }
++
++        $username = isset($body['username']) && is_string($body['username']) ? trim($body['username']) : '';
++        $password = isset($body['password']) && is_string($body['password']) ? $body['password'] : '';
++
++        if ($username === '' || $password === '' || strlen($username) > 100 || strlen($password) > 200) {
++            throw new AdminApiException(400, 40001, 'Invalid request');
++        }
++
++        $user = SnSiiManage::findByUsername($username);
++        if ($user === null || !$user->validatePassword($password)) {
++            // 统一错误消息，不区分账号不存在或密码错误。
++            throw new AdminApiException(401, 40102, 'Invalid username or password');
++        }
++
++        if (!AdminAccess::isAllowed($user)) {
++            throw new AdminApiException(403, 40300, 'Administrator access denied');
++        }
++
++        if (!Yii::$app->user->login($user, 0)) {
++            throw new AdminApiException(500, 50001, 'Internal server error');
++        }
++
++        // 轮换 Session ID 与 CSRF Token，避免 Session Fixation 和旧 Token 复用。
++        Yii::$app->getSession()->regenerateID(true);
++        $csrfToken = AdminCsrf::rotate();
++
++        return $this->ok([
++            'admin' => $this->adminPayload($user),
++            'csrfToken' => $csrfToken,
++        ]);
++    }
++
++    /**
++     * GET /api/admin/auth/me
++     */
++    public function actionMe()
++    {
++        $identity = $this->requireAdmin();
++        return $this->ok([
++            'admin' => $this->adminPayload($identity),
++            'csrfToken' => AdminCsrf::token(),
++        ]);
++    }
++
++    /**
++     * POST /api/admin/auth/logout
++     * 必须携带 X-CSRF-Token；销毁服务端 Session 并让浏览器过期 Cookie。
++     */
++    public function actionLogout()
++    {
++        $this->requireAdmin();
++
++        Yii::$app->user->logout(false);
++        Yii::$app->getSession()->destroy();
++        $this->expireSessionCookie();
++
++        return $this->ok([
++            'loggedOut' => true,
++        ]);
++    }
++}
+\ No newline at end of file
+diff --git a/controllers/admin/HealthController.php b/controllers/admin/HealthController.php
+new file mode 100644
+index 0000000..92e80f8
+--- /dev/null
++++ b/controllers/admin/HealthController.php
+@@ -0,0 +1,21 @@
++<?php
++
++namespace app\controllers\admin;
++
++/**
++ * 管理 API 存活探针：不访问数据库、不建立 Session、不返回敏感配置。
++ */
++class HealthController extends AdminApiController
++{
++    /**
++     * GET /api/admin/health
++     */
++    public function actionIndex()
++    {
++        return $this->ok([
++            'service' => 'morrishk-admin-api',
++            'status' => 'ok',
++            'stage' => 'stage1',
++        ]);
++    }
++}
+\ No newline at end of file
+diff --git a/tests/admin-api/stage1_integration.php b/tests/admin-api/stage1_integration.php
+new file mode 100644
+index 0000000..8ed2fe6
+--- /dev/null
++++ b/tests/admin-api/stage1_integration.php
+@@ -0,0 +1,439 @@
++<?php
++
++/**
++ * WO-MORRISHK-ADMIN-01 Stage 1 管理认证 API 集成测试。
++ *
++ * 运行（PowerShell）：
++ *   php tests/admin-api/stage1_integration.php --env-file=tools/admin-api/.env.local
++ *
++ * 测试会在随机可用端口启动临时 PHP 内置服务器，使用隔离测试库 morrishk_admin_test
++ * 中的合成管理员账号执行真实 HTTP 请求；不修改任何业务源码或 morris 数据库。
++ */
++if (PHP_SAPI !== 'cli') {
++    fwrite(STDERR, "CLI only.\n");
++    exit(1);
++}
++
++$root = dirname(__DIR__, 2);
++$options = getopt('', ['env-file::']);
++if (!empty($options['env-file'])) {
++    $envFile = (string) $options['env-file'];
++    if (!is_file($envFile)) {
++        fwrite(STDERR, "env file not found: {$envFile}\n");
++        exit(1);
++    }
++    foreach (file($envFile, FILE_IGNORE_NEW_LINES) as $line) {
++        $line = trim($line);
++        if ($line === '' || $line[0] === ';' || $line[0] === '#') {
++            continue;
++        }
++        $pos = strpos($line, '=');
++        if ($pos === false) {
++            continue;
++        }
++        putenv(substr($line, 0, $pos) . '=' . substr($line, $pos + 1));
++    }
++}
++
++require $root . '/vendor/autoload.php';
++
++$passed = 0;
++$failed = 0;
++$assertions = [];
++
++function check($condition, $label, $detail = '')
++{
++    global $passed, $failed, $assertions;
++    if ($condition) {
++        $passed++;
++        $assertions[] = "PASS {$label}";
++        echo "PASS {$label}\n";
++    } else {
++        $failed++;
++        $assertions[] = "FAIL {$label}" . ($detail !== '' ? " :: {$detail}" : '');
++        echo "FAIL {$label}" . ($detail !== '' ? " :: {$detail}" : '') . "\n";
++    }
++}
++
++function jsonEncode($value)
++{
++    return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
++}
++
++function startServer($root, $php, $port, array $envOverrides = [])
++{
++    $outLog = $root . '/runtime/admin-api/test-' . $port . '.out.log';
++    $errLog = $root . '/runtime/admin-api/test-' . $port . '.err.log';
++    $env = getenv();
++    foreach ($envOverrides as $key => $value) {
++        $env[$key] = (string) $value;
++    }
++    // 使用相对路径作为 -t / router 参数，避免 Windows cmd/PHP 7.4 proc_open 对非 ASCII 命令行路径解析异常。
++    $command = escapeshellarg($php)
++        . ' -S 127.0.0.1:' . (int) $port
++        . ' -t web/admin-api web/admin-api/router.php';
++    $process = proc_open($command, [
++        0 => ['pipe', 'r'],
++        1 => ['file', $outLog, 'w'],
++        2 => ['file', $errLog, 'w'],
++    ], $pipes, $root, $env);
++    if (!is_resource($process)) {
++        throw new RuntimeException("Could not start test server on port {$port}");
++    }
++    fclose($pipes[0]);
++
++    $base = 'http://127.0.0.1:' . $port;
++    $deadline = microtime(true) + 8.0;
++    $ready = false;
++    while (microtime(true) < $deadline) {
++        $ch = curl_init($base . '/api/admin/health');
++        curl_setopt_array($ch, [
++            CURLOPT_RETURNTRANSFER => true,
++            CURLOPT_TIMEOUT => 2,
++        ]);
++        $raw = curl_exec($ch);
++        $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
++        curl_close($ch);
++        if ($status === 200 && is_string($raw) && strpos($raw, 'morrishk-admin-api') !== false) {
++            $ready = true;
++            break;
++        }
++        usleep(150000);
++    }
++    if (!$ready) {
++        $err = is_file($errLog) ? file_get_contents($errLog) : '';
++        proc_terminate($process);
++        proc_close($process);
++        throw new RuntimeException("Test server {$port} did not become ready. {$err}");
++    }
++    return ['process' => $process, 'port' => $port, 'base' => $base . '/api/admin'];
++}
++
++function stopServer($server)
++{
++    if (!empty($server['process']) && is_resource($server['process'])) {
++        $status = proc_get_status($server['process']);
++        if (!empty($status['running'])) {
++            if (DIRECTORY_SEPARATOR === '\\') {
++                // Windows 下 proc_open 使用 cmd 包装进程，用 taskkill /T 连同 PHP 子进程一起结束。
++                @exec('taskkill /PID ' . (int) $status['pid'] . ' /T /F 2>NUL');
++            } else {
++                proc_terminate($server['process']);
++            }
++        }
++        proc_close($server['process']);
++    }
++}
++
++function apiRequest($base, $method, $path, $jar = null, array $options = [])
++{
++    $ch = curl_init($base . $path);
++    $responseHeaders = [];
++    $requestHeaders = $options['headers'] ?? [];
++    $body = $options['body'] ?? null;
++
++    if ($body !== null) {
++        $requestHeaders[] = 'Content-Type: application/json';
++    }
++
++    $curlOptions = [
++        CURLOPT_CUSTOMREQUEST => strtoupper($method),
++        CURLOPT_RETURNTRANSFER => true,
++        CURLOPT_TIMEOUT => 15,
++        CURLOPT_HTTPHEADER => $requestHeaders,
++        CURLOPT_HEADERFUNCTION => function ($ch, $line) use (&$responseHeaders) {
++            $length = strlen($line);
++            $trimmed = trim($line);
++            if ($trimmed !== '' && strpos($trimmed, ':') !== false) {
++                list($name, $value) = explode(':', $trimmed, 2);
++                $name = strtolower(trim($name));
++                if (!isset($responseHeaders[$name])) {
++                    $responseHeaders[$name] = [];
++                }
++                $responseHeaders[$name][] = trim($value);
++            }
++            return $length;
++        },
++    ];
++    if ($body !== null) {
++        $curlOptions[CURLOPT_POSTFIELDS] = is_string($body) ? $body : jsonEncode($body);
++    }
++    if (isset($options['cookie_header'])) {
++        $curlOptions[CURLOPT_COOKIE] = $options['cookie_header'];
++    } elseif ($jar !== null) {
++        $curlOptions[CURLOPT_COOKIEJAR] = $jar;
++        $curlOptions[CURLOPT_COOKIEFILE] = $jar;
++    }
++    curl_setopt_array($ch, $curlOptions);
++    $raw = curl_exec($ch);
++    $errno = curl_errno($ch);
++    $error = curl_error($ch);
++    $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
++    curl_close($ch);
++
++    $json = is_string($raw) ? json_decode($raw, true) : null;
++    return [
++        'status' => $status,
++        'raw' => is_string($raw) ? $raw : '',
++        'json' => is_array($json) ? $json : null,
++        'headers' => $responseHeaders,
++        'curl_error' => $errno !== 0 ? $error : null,
++    ];
++}
++
++function headerLines($response, $name)
++{
++    $key = strtolower($name);
++    return isset($response['headers'][$key]) ? $response['headers'][$key] : [];
++}
++
++function cookieValues($jar, $name)
++{
++    $values = [];
++    if (!is_file($jar)) {
++        return $values;
++    }
++    foreach (file($jar, FILE_IGNORE_NEW_LINES) as $line) {
++        if ($line === '' || (strpos($line, '#') === 0 && strpos($line, '#HttpOnly_') !== 0)) {
++            continue;
++        }
++        $clean = strpos($line, '#HttpOnly_') === 0 ? substr($line, 10) : $line;
++        $parts = explode("\t", $clean);
++        if (count($parts) >= 7 && $parts[5] === $name) {
++            $values[] = $parts[6];
++        }
++    }
++    return $values;
++}
++
++function jarHasCookie($jar, $name)
++{
++    return count(cookieValues($jar, $name)) > 0;
++}
++
++function newJar($label)
++{
++    // 使用系统临时目录（ASCII 短路径），避免 Windows libcurl 写非 ASCII 路径 cookie jar 失败。
++    $path = tempnam(sys_get_temp_dir(), 'morrishk_admin_' . $label . '_');
++    if ($path === false) {
++        throw new RuntimeException('Could not create temporary cookie jar');
++    }
++    return $path;
++}
++
++function loginWithCsrf($base, $jar, $username, $password)
++{
++    $csrf = apiRequest($base, 'GET', '/auth/csrf', $jar);
++    $token = isset($csrf['json']['data']['csrfToken']) ? $csrf['json']['data']['csrfToken'] : '';
++    return apiRequest($base, 'POST', '/auth/login', $jar, [
++        'body' => ['username' => $username, 'password' => $password],
++        'headers' => ['X-CSRF-Token: ' . $token],
++    ]);
++}
++
++$php = PHP_BINARY;
++$servers = [];
++$jars = [];
++$port = 18081 + (getmypid() % 300);
++
++try {
++    // 服务器 A：按本地 .env.local 默认策略（仅允许 id=1，角色白名单为空）。
++    $server = startServer($root, $php, $port);
++    $servers[] = $server;
++    $base = $server['base'];
++    $jar = newJar('main');
++    $jars[] = $jar;
++
++    // 1. 健康检查与未知路由
++    $health = apiRequest($base, 'GET', '/health');
++    check($health['status'] === 200 && $health['json']['code'] === 0, 'health returns 200 JSON');
++    check(($health['json']['data']['service'] ?? '') === 'morrishk-admin-api', 'health service identifier');
++    check(count(headerLines($health, 'set-cookie')) === 0, 'health does not set cookies');
++    $unknown = apiRequest($base, 'GET', '/unknown');
++    check($unknown['status'] === 404 && $unknown['json']['code'] === 40400, 'unknown /api/admin route returns JSON 404');
++    $outside = apiRequest('http://127.0.0.1:' . $port, 'GET', '/api/v1/health');
++    check($outside['status'] === 404 && $outside['json']['code'] === 40400, 'non-admin path rejected by admin router');
++
++    // 2. 匿名 /auth/me 必须 401
++    $meAnon = apiRequest($base, 'GET', '/auth/me', $jar);
++    check($meAnon['status'] === 401 && $meAnon['json']['code'] === 40101, 'anonymous /auth/me is 401');
++
++    // 3. 匿名 CSRF 初始化（F-01）
++    $csrf1 = apiRequest($base, 'GET', '/auth/csrf', $jar);
++    $token1 = $csrf1['json']['data']['csrfToken'] ?? '';
++    check($csrf1['status'] === 200 && preg_match('/^[a-f0-9]{64}$/', $token1) === 1, 'anonymous CSRF returns 64-hex token');
++    $csrfCookies = implode("\n", headerLines($csrf1, 'set-cookie'));
++    check(stripos($csrfCookies, 'MORRISHK_ADMIN_SESSID=') !== false, 'CSRF initializes admin session cookie');
++    check(stripos($csrfCookies, 'HttpOnly') !== false, 'session cookie is HttpOnly');
++    check(stripos($csrfCookies, 'SameSite=Lax') !== false, 'session cookie SameSite=Lax');
++    check(stripos($csrfCookies, 'Path=/api/admin') !== false, 'session cookie Path=/api/admin');
++    check(stripos($csrfCookies, 'Secure') === false, 'Secure flag absent when local HTTP config disables it');
++    check(stripos($csrfCookies, '_csrf=') === false, 'no Yii default CSRF cookie issued');
++    check(strpos(implode("\n", file($jar)), '#HttpOnly_') !== false, 'cookie jar marks HttpOnly session cookie');
++    $csrf2 = apiRequest($base, 'GET', '/auth/csrf', $jar);
++    check($csrf2['status'] === 200 && ($csrf2['json']['data']['csrfToken'] ?? '') === $token1, 'anonymous CSRF token is stable within session');
++
++    // 4. 登录 CSRF 防护（F-01）
++    $csrfMissing = apiRequest($base, 'POST', '/auth/login', $jar, [
++        'body' => ['username' => 'stage1_admin', 'password' => 'Stage1Admin!2026'],
++    ]);
++    check($csrfMissing['status'] === 403 && $csrfMissing['json']['code'] === 40302, 'login without CSRF is 403/40302');
++    $meAfterMissing = apiRequest($base, 'GET', '/auth/me', $jar);
++    check($meAfterMissing['status'] === 401, 'failed CSRF login does not establish session');
++
++    $csrfWrong = apiRequest($base, 'POST', '/auth/login', $jar, [
++        'body' => ['username' => 'stage1_admin', 'password' => 'Stage1Admin!2026'],
++        'headers' => ['X-CSRF-Token: ' . str_repeat('0', 64)],
++    ]);
++    check($csrfWrong['status'] === 403 && $csrfWrong['json']['code'] === 40302, 'login with wrong CSRF is 403/40302');
++
++    $wrongPass = apiRequest($base, 'POST', '/auth/login', $jar, [
++        'body' => ['username' => 'stage1_admin', 'password' => 'WrongPassword!'],
++        'headers' => ['X-CSRF-Token: ' . $token1],
++    ]);
++    check($wrongPass['status'] === 401 && $wrongPass['json']['code'] === 40102, 'wrong password returns 401/40102');
++    check(strpos($wrongPass['raw'], 'Stage1Admin') === false && strpos($wrongPass['raw'], 'PassWord') === false, 'login error leaks no user/password fields');
++
++    // 5. 默认拒绝白名单：Role=1 不在白名单也必须拒绝
++    $viewer = loginWithCsrf($base, $jar, 'stage1_viewer', 'Stage1Viewer!2026');
++    check($viewer['status'] === 403 && $viewer['json']['code'] === 40300, 'Role=1 account outside allowlist is 403/40300');
++    $meViewer = apiRequest($base, 'GET', '/auth/me', $jar);
++    check($meViewer['status'] === 401, 'denied non-allowlisted login creates no authenticated session');
++
++    $role2 = loginWithCsrf($base, $jar, 'stage1_role2', 'Stage1Role2!2026');
++    check($role2['status'] === 403 && $role2['json']['code'] === 40300, 'Role=2 account rejected when role allowlist is empty');
++    $disabled = loginWithCsrf($base, $jar, 'stage1_disabled', 'Stage1Disabled!2026');
++    check($disabled['status'] === 401 && $disabled['json']['code'] === 40102, 'disabled synthetic account cannot login');
++    $emailOutside = loginWithCsrf($base, $jar, 'stage1_email@example.test', 'Stage1Email!2026');
++    check($emailOutside['status'] === 403 && $emailOutside['json']['code'] === 40300, 'email login resolves identity then allowlist denies');
++
++    // 6. 成功登录：Session 轮换 + CSRF 轮换 + 最小用户字段
++    $oldSession = cookieValues($jar, 'MORRISHK_ADMIN_SESSID');
++    $oldSessionId = count($oldSession) > 0 ? end($oldSession) : '';
++    $login = apiRequest($base, 'POST', '/auth/login', $jar, [
++        'body' => ['username' => 'stage1_admin', 'password' => 'Stage1Admin!2026'],
++        'headers' => ['X-CSRF-Token: ' . $token1],
++    ]);
++    $loginToken = $login['json']['data']['csrfToken'] ?? '';
++    check($login['status'] === 200 && $login['json']['code'] === 0, 'valid allowlisted admin login succeeds');
++    check(($login['json']['data']['admin']['id'] ?? '') === '1' && ($login['json']['data']['admin']['username'] ?? '') === 'stage1_admin', 'login returns admin identity');
++    check(($login['json']['data']['admin']['permissions'] ?? null) === ['admin.login'], 'login returns admin.login permission only');
++    check(strpos($login['raw'], 'PassWord') === false && strpos($login['raw'], 'authKey') === false && strpos($login['raw'], 'password') === false, 'login response leaks no sensitive fields');
++    check($loginToken !== '' && $loginToken !== $token1, 'CSRF token rotates after login');
++    $newSession = cookieValues($jar, 'MORRISHK_ADMIN_SESSID');
++    $newSessionId = count($newSession) > 0 ? end($newSession) : '';
++    check($newSessionId !== '' && $newSessionId !== $oldSessionId, 'Session ID rotates after login');
++    $loginCookies = implode("\n", headerLines($login, 'set-cookie'));
++    check(stripos($loginCookies, 'MORRISHK_ADMIN_SESSID=') !== false && stripos($loginCookies, 'HttpOnly') !== false && stripos($loginCookies, 'Path=/api/admin') !== false, 'login rotates HttpOnly admin session cookie');
++
++    $me = apiRequest($base, 'GET', '/auth/me', $jar);
++    check($me['status'] === 200 && ($me['json']['data']['admin']['id'] ?? '') === '1', '/auth/me returns current admin');
++    check(($me['json']['data']['csrfToken'] ?? '') === $loginToken, '/auth/me returns current session CSRF token');
++
++    // 旧 Session ID 必须失效（Session Fixation 防护）
++    if ($oldSessionId !== '') {
++        $oldSessionMe = apiRequest($base, 'GET', '/auth/me', null, [
++            'cookie_header' => 'MORRISHK_ADMIN_SESSID=' . $oldSessionId,
++        ]);
++        check($oldSessionMe['status'] === 401, 'old pre-login session ID is invalid after rotation');
++    } else {
++        check(false, 'old pre-login session ID captured');
++    }
++
++    // 7. 登出要求 POST + CSRF
++    $logoutNoCsrf = apiRequest($base, 'POST', '/auth/logout', $jar, ['body' => []]);
++    check($logoutNoCsrf['status'] === 403 && $logoutNoCsrf['json']['code'] === 40302, 'logout without CSRF is 403/40302');
++    $logoutWrongCsrf = apiRequest($base, 'POST', '/auth/logout', $jar, [
++        'body' => [],
++        'headers' => ['X-CSRF-Token: ' . $token1],
++    ]);
++    check($logoutWrongCsrf['status'] === 403 && $logoutWrongCsrf['json']['code'] === 40302, 'logout with stale pre-login CSRF is 403/40302');
++    $meStill = apiRequest($base, 'GET', '/auth/me', $jar);
++    check($meStill['status'] === 200, 'failed logout attempts keep valid session');
++
++    $logout = apiRequest($base, 'POST', '/auth/logout', $jar, [
++        'body' => [],
++        'headers' => ['X-CSRF-Token: ' . $loginToken],
++    ]);
++    $logoutCookies = implode("\n", headerLines($logout, 'set-cookie'));
++    check($logout['status'] === 200 && ($logout['json']['data']['loggedOut'] ?? false) === true, 'valid POST logout succeeds');
++    check(stripos($logoutCookies, 'MORRISHK_ADMIN_SESSID=') !== false && (stripos($logoutCookies, 'expires=') !== false || stripos($logoutCookies, 'Max-Age=0') !== false), 'logout expires admin session cookie');
++    $meAfterLogout = apiRequest($base, 'GET', '/auth/me', $jar);
++    check($meAfterLogout['status'] === 401, '/auth/me is 401 after logout');
++    $logoutAgain = apiRequest($base, 'POST', '/auth/logout', $jar, [
++        'body' => [],
++        'headers' => ['X-CSRF-Token: ' . $loginToken],
++    ]);
++    check($logoutAgain['status'] === 401 || $logoutAgain['status'] === 403, 'old session cannot logout again');
++
++    // 8. 请求体校验
++    $csrfFresh = apiRequest($base, 'GET', '/auth/csrf', $jar);
++    $freshToken = $csrfFresh['json']['data']['csrfToken'] ?? '';
++    $badBody = apiRequest($base, 'POST', '/auth/login', $jar, [
++        'body' => '{not-json',
++        'headers' => ['X-CSRF-Token: ' . $freshToken],
++    ]);
++    check($badBody['status'] === 400 && $badBody['json']['code'] === 40000, 'malformed JSON returns JSON 400');
++    $missingFields = apiRequest($base, 'POST', '/auth/login', $jar, [
++        'body' => ['username' => '', 'password' => ''],
++        'headers' => ['X-CSRF-Token: ' . $freshToken],
++    ]);
++    check($missingFields['status'] === 400 && $missingFields['json']['code'] === 40001, 'missing login fields returns 400/40001');
++
++    stopServer(array_pop($servers));
++
++    // 9. 空 allowlist 时默认拒绝任何账号
++    $serverDenyAll = startServer($root, $php, $port + 1, [
++        'MORRISHK_ADMIN_ALLOWED_USER_IDS' => '',
++        'MORRISHK_ADMIN_ALLOWED_ROLES' => '',
++    ]);
++    $servers[] = $serverDenyAll;
++    $jarDeny = newJar('denyall');
++    $jars[] = $jarDeny;
++    $denyLogin = loginWithCsrf($serverDenyAll['base'], $jarDeny, 'stage1_admin', 'Stage1Admin!2026');
++    check($denyLogin['status'] === 403 && $denyLogin['json']['code'] === 40300, 'empty admin allowlists deny every account by default');
++
++    // 10. 显式角色白名单仅允许配置的角色（证明不是按 Role 名称硬编码推断）
++    stopServer(array_pop($servers));
++    $serverRole = startServer($root, $php, $port + 2, [
++        'MORRISHK_ADMIN_ALLOWED_USER_IDS' => '',
++        'MORRISHK_ADMIN_ALLOWED_ROLES' => '2',
++    ]);
++    $servers[] = $serverRole;
++    $jarRole = newJar('role');
++    $jars[] = $jarRole;
++    $role2Allowed = loginWithCsrf($serverRole['base'], $jarRole, 'stage1_role2', 'Stage1Role2!2026');
++    check($role2Allowed['status'] === 200 && ($role2Allowed['json']['data']['admin']['id'] ?? '') === '3', 'configured role allowlist permits matching account');
++    $jarRole2 = newJar('role2');
++    $jars[] = $jarRole2;
++    $role1Denied = loginWithCsrf($serverRole['base'], $jarRole2, 'stage1_admin', 'Stage1Admin!2026');
++    check($role1Denied['status'] === 403 && $role1Denied['json']['code'] === 40300, 'configured role allowlist rejects role not listed');
++
++    // 11. Secure Cookie 配置生效（HTTPS 部署前置检查）
++    stopServer(array_pop($servers));
++    $serverSecure = startServer($root, $php, $port + 3, [
++        'MORRISHK_ADMIN_COOKIE_SECURE' => '1',
++    ]);
++    $servers[] = $serverSecure;
++    $jarSecure = newJar('secure');
++    $jars[] = $jarSecure;
++    $secureCsrf = apiRequest($serverSecure['base'], 'GET', '/auth/csrf', $jarSecure);
++    $secureCookies = implode("\n", headerLines($secureCsrf, 'set-cookie'));
++    check($secureCsrf['status'] === 200 && stripos($secureCookies, 'Secure') !== false, 'MORRISHK_ADMIN_COOKIE_SECURE=1 emits Secure cookie');
++    stopServer(array_pop($servers));
++} catch (Throwable $e) {
++    check(false, 'integration test harness completed', $e->getMessage());
++    echo "\nHARNESS ERROR: " . $e->getMessage() . "\n";
++} finally {
++    foreach ($servers as $server) {
++        stopServer($server);
++    }
++    foreach ($jars as $jar) {
++        if (is_file($jar)) {
++            @unlink($jar);
++        }
++    }
++}
++
++echo "\nSummary: {$passed} passed, {$failed} failed\n";
++exit($failed > 0 ? 1 : 0);
+\ No newline at end of file
+diff --git a/tools/admin-api/admin-api.env.example b/tools/admin-api/admin-api.env.example
+new file mode 100644
+index 0000000..8df617d
+--- /dev/null
++++ b/tools/admin-api/admin-api.env.example
+@@ -0,0 +1,24 @@
++; WO-MORRISHK-ADMIN-01 Stage 1 管理 API 环境变量示例（复制为 .env.local 后填写，不要提交真实凭据）
++; 数据库必须是独立隔离的本地测试库，例如 morrishk_admin_test；禁止指向 morris 或生产库。
++MORRISHK_ADMIN_DB_DSN=mysql:host=127.0.0.1;port=3306;dbname=morrishk_admin_test
++MORRISHK_ADMIN_DB_USERNAME=morrishk_admin_test
++MORRISHK_ADMIN_DB_PASSWORD=change-me-local-test-password
++
++; Cookie 校验密钥（至少 32 字节随机字符串）
++MORRISHK_ADMIN_COOKIE_VALIDATION_KEY=change-me-random-64-hex
++
++; 默认拒绝：只有显式列入白名单的管理员账号（snsii_manage.id）或角色可访问
++; 阶段一建议先只配置单个测试账号 id；角色白名单必须等 Owner 明确 Role=1/2 语义后再配置
++MORRISHK_ADMIN_ALLOWED_USER_IDS=
++MORRISHK_ADMIN_ALLOWED_ROLES=
++
++; 同源部署 Cookie 默认值
++MORRISHK_ADMIN_COOKIE_PATH=/api/admin
++MORRISHK_ADMIN_COOKIE_SAMESITE=Lax
++MORRISHK_ADMIN_COOKIE_SECURE=0
++MORRISHK_ADMIN_SESSION_TIMEOUT=1800
++MORRISHK_ADMIN_DEBUG=0
++
++; 前端本地开发（Vite）需要与本地 API 联调时设置
++VITE_ADMIN_API_BASE=/api/admin
++VITE_ADMIN_DEV_API_TARGET=http://127.0.0.1:8081
+\ No newline at end of file
+diff --git a/tools/admin-api/setup-test-db.php b/tools/admin-api/setup-test-db.php
+new file mode 100644
+index 0000000..da6c92a
+--- /dev/null
++++ b/tools/admin-api/setup-test-db.php
+@@ -0,0 +1,122 @@
++<?php
++
++/**
++ * WO-MORRISHK-ADMIN-01 Stage 1 本地隔离测试数据库初始化脚本。
++ *
++ * 用途：仅在本机 MySQL 创建独立测试库 morrishk_admin_test，并写入合成管理员账号；
++ * 绝不连接或修改现有 morris 库、生产库或 morrishk_demo。
++ *
++ * 运行示例（PowerShell）：
++ *   $env:MORRISHK_MYSQL_ROOT_USER='root'; $env:MORRISHK_MYSQL_ROOT_PASSWORD='...';
++ *   $env:MORRISHK_ADMIN_DB_PASSWORD='...';
++ *   php tools/admin-api/setup-test-db.php
++ */
++if (PHP_SAPI !== 'cli') {
++    fwrite(STDERR, "CLI only.\n");
++    exit(1);
++}
++
++$dbName = 'morrishk_admin_test';
++$dbUser = 'morrishk_admin_test';
++$rootUser = getenv('MORRISHK_MYSQL_ROOT_USER') ?: '';
++$rootPassword = getenv('MORRISHK_MYSQL_ROOT_PASSWORD');
++if ($rootPassword === false) {
++    $rootPassword = '';
++}
++$appPassword = getenv('MORRISHK_ADMIN_DB_PASSWORD') ?: '';
++$host = getenv('MORRISHK_MYSQL_HOST') ?: '127.0.0.1';
++$port = (int) (getenv('MORRISHK_MYSQL_PORT') ?: 3306);
++
++if ($rootUser === '') {
++    fwrite(STDERR, "MORRISHK_MYSQL_ROOT_USER is required.\n");
++    exit(1);
++}
++if (strlen($appPassword) < 12) {
++    fwrite(STDERR, "MORRISHK_ADMIN_DB_PASSWORD must be at least 12 characters.\n");
++    exit(1);
++}
++if (!preg_match('/^[A-Za-z0-9_]+$/', $dbName) || substr($dbName, -5) !== '_test') {
++    fwrite(STDERR, "Unsafe database name.\n");
++    exit(1);
++}
++
++try {
++    $pdo = new PDO(
++        'mysql:host=' . $host . ';port=' . $port . ';charset=utf8mb4',
++        $rootUser,
++        $rootPassword,
++        [
++            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
++            PDO::ATTR_EMULATE_PREPARES => false,
++        ]
++    );
++
++    // 只允许创建/初始化固定测试库；如果误配到 morris 等库，脚本会在这里失败。
++    $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
++    $pdo->exec("USE `{$dbName}`");
++
++    $pdo->exec("CREATE TABLE IF NOT EXISTS `snsii_manage` (
++        `id` int(11) NOT NULL AUTO_INCREMENT,
++        `UserName` varchar(100) NOT NULL,
++        `PassWord` varchar(255) NOT NULL,
++        `Email` varchar(190) NOT NULL DEFAULT '',
++        `NickName` varchar(100) NOT NULL DEFAULT '',
++        `NavList` text,
++        `Avatar` varchar(255) NOT NULL DEFAULT '',
++        `Role` int(11) NOT NULL DEFAULT 0,
++        `Status` int(11) NOT NULL DEFAULT 0,
++        PRIMARY KEY (`id`),
++        UNIQUE KEY `uq_snsii_manage_UserName` (`UserName`)
++    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Synthetic Stage 1 admin test fixture, not production data'");
++
++    $accounts = [
++        [1, 'stage1_admin', 'Stage1Admin!2026', 'stage1_admin@example.test', 'Stage1 Admin', 1, 1],
++        [2, 'stage1_viewer', 'Stage1Viewer!2026', 'stage1_viewer@example.test', 'Stage1 Viewer', 1, 1],
++        [3, 'stage1_role2', 'Stage1Role2!2026', 'stage1_role2@example.test', 'Stage1 Role2', 2, 1],
++        [4, 'stage1_disabled', 'Stage1Disabled!2026', 'stage1_disabled@example.test', 'Stage1 Disabled', 1, 0],
++        [5, 'stage1_email', 'Stage1Email!2026', 'stage1_email@example.test', 'Stage1 Email', 1, 1],
++    ];
++
++    $stmt = $pdo->prepare("INSERT INTO `snsii_manage`
++        (`id`, `UserName`, `PassWord`, `Email`, `NickName`, `NavList`, `Avatar`, `Role`, `Status`)
++        VALUES (:id, :username, :password, :email, :nickname, '', '', :role, :status)
++        ON DUPLICATE KEY UPDATE
++            `UserName` = VALUES(`UserName`),
++            `PassWord` = VALUES(`PassWord`),
++            `Email` = VALUES(`Email`),
++            `NickName` = VALUES(`NickName`),
++            `Role` = VALUES(`Role`),
++            `Status` = VALUES(`Status`)");
++
++    foreach ($accounts as $account) {
++        $stmt->execute([
++            ':id' => $account[0],
++            ':username' => $account[1],
++            ':password' => password_hash($account[2], PASSWORD_DEFAULT),
++            ':email' => $account[3],
++            ':nickname' => $account[4],
++            ':role' => $account[5],
++            ':status' => $account[6],
++        ]);
++    }
++
++    foreach (['127.0.0.1', 'localhost'] as $userHost) {
++        $quotedHost = $pdo->quote($userHost);
++        $quotedPassword = $pdo->quote($appPassword);
++        $pdo->exec("CREATE USER IF NOT EXISTS '{$dbUser}'@{$quotedHost} IDENTIFIED BY {$quotedPassword}");
++        $pdo->exec("ALTER USER '{$dbUser}'@{$quotedHost} IDENTIFIED BY {$quotedPassword}");
++        // 最小权限：Stage 1 只读认证表，不允许应用账号修改测试库。
++        $pdo->exec("REVOKE ALL PRIVILEGES, GRANT OPTION FROM '{$dbUser}'@{$quotedHost}");
++        $pdo->exec("GRANT SELECT ON `{$dbName}`.`snsii_manage` TO '{$dbUser}'@{$quotedHost}");
++    }
++    $pdo->exec('FLUSH PRIVILEGES');
++
++    $count = (int) $pdo->query("SELECT COUNT(*) FROM `{$dbName}`.`snsii_manage`")->fetchColumn();
++    echo "OK: isolated test database {$dbName} ready; synthetic accounts={$count}; db user={$dbUser}; SELECT-only on {$dbName}.snsii_manage.\n";
++    foreach ($accounts as $account) {
++        echo "  synthetic fixture: id={$account[0]} username={$account[1]} role={$account[5]} status={$account[6]}\n";
++    }
++} catch (Throwable $e) {
++    fwrite(STDERR, "FAILED: " . $e->getMessage() . "\n");
++    exit(1);
++}
+\ No newline at end of file
+diff --git a/tools/admin-api/start-stage1.ps1 b/tools/admin-api/start-stage1.ps1
+new file mode 100644
+index 0000000..d6ed3e0
+--- /dev/null
++++ b/tools/admin-api/start-stage1.ps1
+@@ -0,0 +1,139 @@
++﻿param(
++    [switch]$Stop,
++    [switch]$ApiOnly,
++    [switch]$FrontendOnly,
++    [int]$ApiPort = 8081,
++    [int]$FrontendPort = 5174,
++    [string]$PhpPath = 'D:\phpstudy_pro\Extensions\php\php7.4.3nts\php.exe'
++)
++
++$ErrorActionPreference = 'Stop'
++
++$Root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
++$RuntimeDir = Join-Path $Root 'runtime\admin-api'
++$EnvFile = Join-Path $PSScriptRoot '.env.local'
++$ApiPidFile = Join-Path $RuntimeDir 'dev-server.pid'
++$FrontendPidFile = Join-Path $RuntimeDir 'frontend-dev.pid'
++
++if (-not (Test-Path -LiteralPath $RuntimeDir)) {
++    New-Item -ItemType Directory -Path $RuntimeDir -Force | Out-Null
++}
++
++function Stop-TrackedProcess {
++    param([string]$PidFile, [string]$Label)
++    if (-not (Test-Path -LiteralPath $PidFile)) {
++        Write-Host "$Label : no tracked pid file."
++        return
++    }
++    $raw = Get-Content -LiteralPath $PidFile -ErrorAction SilentlyContinue | Select-Object -First 1
++    if ($raw -match '^\d+$') {
++        $trackedPid = [int]$raw
++        $proc = Get-Process -Id $trackedPid -ErrorAction SilentlyContinue
++        if ($null -ne $proc) {
++            & taskkill.exe /PID $trackedPid /T /F 2>$null | Out-Null
++            Write-Host "$Label : stopped pid $trackedPid."
++        } else {
++            Write-Host "$Label : pid $trackedPid already stopped."
++        }
++    }
++    Remove-Item -LiteralPath $PidFile -Force -ErrorAction SilentlyContinue
++}
++
++if ($Stop) {
++    Stop-TrackedProcess -PidFile $FrontendPidFile -Label 'Admin frontend'
++    Stop-TrackedProcess -PidFile $ApiPidFile -Label 'Admin API'
++    exit 0
++}
++
++function Test-PortListening {
++    param([int]$Port)
++    $conn = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
++    return ($null -ne $conn)
++}
++
++function Wait-HttpReady {
++    param([string]$Url, [int]$TimeoutSeconds = 15)
++    $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
++    while ((Get-Date) -lt $deadline) {
++        try {
++            $resp = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 2
++            if ($resp.StatusCode -eq 200) {
++                return $true
++            }
++        } catch {
++            Start-Sleep -Milliseconds 300
++        }
++    }
++    return $false
++}
++
++if (-not (Test-Path -LiteralPath $EnvFile)) {
++    throw "Missing $EnvFile. Copy tools\admin-api\admin-api.env.example to tools\admin-api\.env.local and fill local test settings first."
++}
++
++# 仅加载到当前 PowerShell 进程，不写入用户/系统环境变量。
++Get-Content -LiteralPath $EnvFile | ForEach-Object {
++    $line = $_.Trim()
++    if ($line -eq '' -or $line.StartsWith(';') -or $line.StartsWith('#')) {
++        return
++    }
++    $idx = $line.IndexOf('=')
++    if ($idx -gt 0) {
++        $key = $line.Substring(0, $idx).Trim()
++        $value = $line.Substring($idx + 1).Trim()
++        [Environment]::SetEnvironmentVariable($key, $value, 'Process')
++    }
++}
++
++if (-not $ApiOnly) {
++    $nodeCmd = Get-Command node -ErrorAction SilentlyContinue
++    if ($null -eq $nodeCmd) {
++        throw 'node not found in PATH.'
++    }
++    $viteEntry = Join-Path $Root 'admin\node_modules\vite\bin\vite.js'
++    if (-not (Test-Path -LiteralPath $viteEntry)) {
++        throw "Missing $viteEntry. Run pnpm install in admin\ first."
++    }
++    if (Test-PortListening -Port $FrontendPort) {
++        throw "Frontend port $FrontendPort is already in use. Use -Stop or choose another -FrontendPort."
++    }
++    $env:VITE_ADMIN_DEV_API_TARGET = "http://127.0.0.1:$ApiPort"
++    $env:VITE_ADMIN_PORT = "$FrontendPort"
++    $frontendOut = Join-Path $RuntimeDir 'frontend-dev.out.log'
++    $frontendErr = Join-Path $RuntimeDir 'frontend-dev.err.log'
++    $frontendProc = Start-Process -FilePath $nodeCmd.Source -ArgumentList @($viteEntry, '--host', '127.0.0.1') -WorkingDirectory (Join-Path $Root 'admin') -PassThru -WindowStyle Hidden -RedirectStandardOutput $frontendOut -RedirectStandardError $frontendErr
++    Set-Content -LiteralPath $FrontendPidFile -Value $frontendProc.Id -Encoding ASCII
++    Write-Host "Admin frontend starting: http://127.0.0.1:$FrontendPort/ (pid $($frontendProc.Id))"
++}
++
++if (-not $FrontendOnly) {
++    if (-not (Test-Path -LiteralPath $PhpPath)) {
++        throw "PHP not found: $PhpPath. Pass -PhpPath with your local php.exe path."
++    }
++    if (Test-PortListening -Port $ApiPort) {
++        throw "Admin API port $ApiPort is already in use. Use -Stop or choose another -ApiPort."
++    }
++    $apiOut = Join-Path $RuntimeDir 'dev-server.out.log'
++    $apiErr = Join-Path $RuntimeDir 'dev-server.err.log'
++    $apiProc = Start-Process -FilePath $PhpPath -ArgumentList @('-S', "127.0.0.1:$ApiPort", '-t', (Join-Path $Root 'web\admin-api'), (Join-Path $Root 'web\admin-api\router.php')) -WorkingDirectory $Root -PassThru -WindowStyle Hidden -RedirectStandardOutput $apiOut -RedirectStandardError $apiErr
++    Set-Content -LiteralPath $ApiPidFile -Value $apiProc.Id -Encoding ASCII
++    Write-Host "Admin API starting: http://127.0.0.1:$ApiPort/api/admin/ (pid $($apiProc.Id))"
++}
++
++if (-not $FrontendOnly) {
++    if (-not (Wait-HttpReady -Url "http://127.0.0.1:$ApiPort/api/admin/health" -TimeoutSeconds 15)) {
++        throw "Admin API did not become ready on port $ApiPort. Check runtime\admin-api\dev-server.err.log"
++    }
++    Write-Host 'Admin API health check: OK'
++}
++
++if (-not $ApiOnly) {
++    if (-not (Wait-HttpReady -Url "http://127.0.0.1:$FrontendPort/" -TimeoutSeconds 20)) {
++        throw "Admin frontend did not become ready on port $FrontendPort. Check runtime\admin-api\frontend-dev.err.log"
++    }
++    Write-Host "Admin frontend ready: http://127.0.0.1:$FrontendPort/"
++}
++
++Write-Host ''
++Write-Host 'Local synthetic Stage 1 login: stage1_admin / Stage1Admin!2026'
++Write-Host 'Stop tracked services: powershell -ExecutionPolicy Bypass -File tools\admin-api\start-stage1.ps1 -Stop'
+\ No newline at end of file
+diff --git a/web/admin-api/index.php b/web/admin-api/index.php
+new file mode 100644
+index 0000000..2b4d2e5
+--- /dev/null
++++ b/web/admin-api/index.php
+@@ -0,0 +1,17 @@
++<?php
++
++/**
++ * WO-MORRISHK-ADMIN-01 Stage 1 管理 API 入口（独立于 web/api 与旧站 web/index.php）。
++ *
++ * 本地开发：php -S 127.0.0.1:8081 -t web/admin-api web/admin-api/router.php
++ * 生产/测试环境：由同源反向代理把 /api/admin/* 转发到本入口，不直接暴露管理 API 到公网。
++ */
++defined('YII_DEBUG') or define('YII_DEBUG', getenv('MORRISHK_ADMIN_DEBUG') === '1');
++defined('YII_ENV') or define('YII_ENV', 'prod');
++
++require dirname(__DIR__, 2) . '/vendor/autoload.php';
++require dirname(__DIR__, 2) . '/vendor/yiisoft/yii2/Yii.php';
++
++$config = require dirname(__DIR__, 2) . '/config/admin-api.php';
++
++(new yii\web\Application($config))->run();
+\ No newline at end of file
+diff --git a/web/admin-api/router.php b/web/admin-api/router.php
+new file mode 100644
+index 0000000..b1cd7bc
+--- /dev/null
++++ b/web/admin-api/router.php
+@@ -0,0 +1,32 @@
++<?php
++
++/**
++ * 本地开发用 router（PHP 内置服务器）：
++ *   php -S 127.0.0.1:8081 -t web/admin-api web/admin-api/router.php
++ *
++ * 只接受 /api/admin 前缀的请求；其他路径返回 JSON 404，不暴露目录列表或其他入口。
++ */
++$uriPath = parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH);
++
++if (!is_string($uriPath) || $uriPath !== '/api/admin') {
++    if (!is_string($uriPath) || strpos($uriPath, '/api/admin/') !== 0) {
++        http_response_code(404);
++        header('Content-Type: application/json; charset=UTF-8');
++        header('Cache-Control: no-store');
++        header('X-Content-Type-Options: nosniff');
++        echo json_encode([
++            'code' => 40400,
++            'message' => 'Not found',
++            'data' => null,
++            'request_id' => '',
++        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
++        return true;
++    }
++}
++
++$_SERVER['SCRIPT_NAME'] = '/api/admin/index.php';
++$_SERVER['SCRIPT_FILENAME'] = __DIR__ . '/index.php';
++isset($_SERVER['PHP_SELF']) || $_SERVER['PHP_SELF'] = '/api/admin/index.php';
++
++require __DIR__ . '/index.php';
++return true;
+\ No newline at end of file
