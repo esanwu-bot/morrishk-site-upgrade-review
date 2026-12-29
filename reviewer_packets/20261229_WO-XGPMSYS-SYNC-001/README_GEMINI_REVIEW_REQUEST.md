@@ -39,7 +39,7 @@
 | `verification/QUOTE_VERIFICATION_FINDINGS.md` | 补充查明说明（补充提交）：引用核验统计与对报告 §4 的影响、WP-06-01 分支头差异查明结果、38 与 31 条工单口径对账、仍未闭合事项 |
 | `verification/CORRECTION_PREVIEW_20261229.md`、`verification/correction_preview_20261229.json` | 修正预览 v2（Owner 第一轮交叉核实 F-01～F-04 + WP-06-01 错配；A-2 已定为“已完成”，授权拆分为审核仓库 PATCH / xgPmSys PATCH 两层） |
 | `verification/OWNER_DECISION_CONFIRMATION_20261229.md` | Owner 决定确认记录（事后补充归档，非原始签署文件，不倒签日期） |
-| `verification/REVIEW_REPO_PATCH_CHANGELIST_20261229.md`、`verification/REVIEW_REPO_PATCH_DIFF_20261229.diff` | 审核仓库 PATCH 变更清单、diff 与 SHA256（待 Owner 授权后提交推送） |
+| `verification/REVIEW_REPO_PATCH_CHANGELIST_20261229.md`、`verification/REVIEW_REPO_PATCH_DIFF_20261229.diff` | 审核仓库 PATCH 变更清单、diff 与 SHA256——已随 `8094a57` 提交推送（diff 为 `29e217b`→`8094a57` 的提交前差异快照，作为历史材料保留原样） |
 | `verification/plan_preview_before_write.json` | 写入前的只读计划预演（应新建 38 条、更新 128 个功能点） |
 | `verification/plan_recheck_after_sync.json` | 写入后再次只读预演：38 条工单与 128 个功能点全部 `unchanged`，证明重复执行不会产生重复数据 |
 | `tools/` | 同步与校验脚本（`xgpm_sync.py` validate/plan/apply/verify、`xgpm_client.py`、`verify_inventory.py`、`verify_quotes.py`、`verify_quotes2.py`（逐条引用核验，生成 `quote_hits.json`）、`build_dataset.py`、`build_report.py`、`show_lines.py`），供独立复跑核对逻辑 |
@@ -62,9 +62,11 @@
 
 - 首次提交（`f59ec51`）时，Handler 在会话中人工定点核对了自动未定位项中的 20 处并通报为“逐字命中”，但该人工核对结果没有写入任何结构化文件；`quote_check_D_I.json` 只有自动匹配结果。
 - 补充提交以 `verification/quote_hits.json` 覆盖全部 114 条引用（含 Morrishk 组），结论见 `QUOTE_VERIFICATION_FINDINGS.md`：数据集中 17 条 `OWNER_ACCEPTED*` 的 owner 引用全部能在出处找到对应内容，但只有 4 条是逐字原文，其余为缩写、带标签或跨行拼接；报告 §4 的「Reviewer 原文 18/38、Owner 原文 28/38」口径是“引用非空”，不等于逐字命中。
-- WP-06-01 的分支头差异已查明为盘点抄录错误，且错配行已写入两条工单描述，修正待授权（见 `QUOTE_VERIFICATION_FINDINGS.md` §3）。
+- WP-06-01 的分支头差异已查明为盘点抄录错误，且错配行已写入两条工单描述。**2026-12-29 修正状态**：审核仓库数据集已修正（`8094a57`）；xgPmSys 数据库写入仍**未授权、未执行**（见 `QUOTE_VERIFICATION_FINDINGS.md` §3、`correction_preview_20261229.json` C-05）。
 
 执行披露：`verify_report.json` 由修正后的校验脚本生成——校验脚本 `xgpm_sync.py` 的 `verify` 子命令在首次运行时因自身缺陷（功能点 id 映射写错）崩溃，未产出结果；修正后重跑得到本文件。写入本身由 `apply` 子命令完成，不经过该校验代码；`sync_result.json` 的 `summary.errors` 为 0。
+
+**修正状态（2026-12-29，`8094a57`）**：C-01～C-05 的数据修正已在审核仓库完成并推送（Stage B-1 接受与 status=已完成、Morrishk 阶段接受记录补正、WP-06-02 口径、角色后缀统一、WP-06-01 分支行更正；变更明细见 `verification/REVIEW_REPO_PATCH_CHANGELIST_20261229.md`）；Stage B-1 / Stage 2-B / Stage 2-C R5 的 Owner 接受确认记录（事后补档、带标注）见 `verification/OWNER_DECISION_CONFIRMATION_20261229.md`。**xgPmSys PATCH 仍未授权、未执行**——审核包中的修正值尚未写入 xgPmSys 数据库，`export/after_20261229/` 快照仍为同步原始状态。
 
 ## 3. 请重点核查
 

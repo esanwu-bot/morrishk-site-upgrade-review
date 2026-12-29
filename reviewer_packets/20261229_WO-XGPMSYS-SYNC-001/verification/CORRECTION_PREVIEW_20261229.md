@@ -2,9 +2,9 @@
 
 - **版本**：v2。v1 基于第一轮交叉核实（F-01～F-04）编制；本版纳入 Owner 第二轮复核决定。
 - **第二轮复核结论**：修正预览层面 `PASS_WITH_DISCLOSURE`（Owner 2026-12-29）；A-2 采纳、授权拆分采纳、Gemini 复核省略、补档须标注事后确认性质。
-- **性质**：审核仓库 PATCH 的本地修改已就绪（dataset.json / README / FINDINGS + 本版新增文件），**未提交、未推送**；xgPmSys PATCH **未授权、不写库**；基线 `29e217b` 未动。
+- **性质**：审核仓库 PATCH **已提交并推送**：`29e217b` → `8094a573199854073ff0d2b7ab0fc526c714b96a`（2026-12-29，仅 review 分支，main 未动，远端头与本地一致）；本文件随后续“文档状态补正”提交更新。xgPmSys PATCH **未授权、未执行、不写库**。
 - **结构化版本**：同目录 `correction_preview_20261229.json`（v2）
-- **变更材料**：`REVIEW_REPO_PATCH_CHANGELIST_20261229.md`、`REVIEW_REPO_PATCH_DIFF_20261229.diff`
+- **变更材料**：`REVIEW_REPO_PATCH_CHANGELIST_20261229.md`、`REVIEW_REPO_PATCH_DIFF_20261229.diff`（**提交前差异快照**：基线 `29e217b` → 工作树，对应提交结果 `8094a57`；作为历史材料保留原样，不随状态补正更新）
 
 ## 0. 角色记录（Owner 2026-12-29 确认口径）
 
@@ -13,7 +13,7 @@
 | GLM 5.4 | WO-XGPMSYS-SYNC-001 盘点及审核包整理（Zcode Handler 流程） | 盘点与两轮推送完成（f59ec51 → 29e217b）；本轮产出修正预览 v2 + 审核仓库 PATCH 材料 |
 | 豆包 | xgPmSys MCP 评估与开发 | 独立工作线，与本次同步盘点不混线 |
 | Gemini | 独立只读复核方 | **本轮省略**（Owner 2026-12-29 决定：不为增加审核流程而增加审核）；后续以 Owner 对修订包、差异和证据的核实作为本轮复核依据 |
-| Owner（吴晓贤） | 决策与验收 | 第一轮交叉核实（F-01～F-04）+ 第二轮复核（PASS_WITH_DISCLOSURE）+ 采纳决定（D-1～D-5，见 §6） |
+| Owner（吴晓贤） | 决策与验收 | 第一轮交叉核实（F-01～F-04）+ 第二轮复核（PASS_WITH_DISCLOSURE）+ 采纳决定（D-1～D-5）+ 第三轮复核（数据修正通过；文档状态补正 CHANGES_REQUIRED，已补正） |
 | xgPmSys | 项目管理系统 | 本轮不执行修正 PATCH |
 
 历史工单的 `executor_agent` 字段（如 Doubao）为历史实施事实，与同步任务执行角色是两个概念，**不改动**。
@@ -91,8 +91,8 @@
 | 授权层 | 内容 | 状态 |
 | --- | --- | --- |
 | 决策内容确认 | C-01～C-05 事实与修正口径 | **已确认**（第二轮 PASS_WITH_DISCLOSURE + D-1～D-5） |
-| 审核仓库 PATCH | dataset/README/FINDINGS 修改 + 新增本预览 v2/决定确认记录/变更清单；仅审核分支、不动 main；LF 归一化 + SHA256SUMS 重算后提交推送 | **待授权**——材料已备妥（变更清单 + diff + SHA256） |
-| xgPmSys PATCH | 5 个工单实质内容 + 4 个功能点 remarks + 38 条 note 后缀；追加式记录、source_status 不动 | **未授权**——需 live 只读核对 + 字段级 before/after 复核后单独授权 |
+| 审核仓库 PATCH | dataset/README/FINDINGS 修改 + 新增本预览 v2/决定确认记录/变更清单；仅审核分支、不动 main | **已执行：COMMITTED_AND_PUSHED @ `8094a573199854073ff0d2b7ab0fc526c714b96a`**（2026-12-29；LF 归一化复核通过、SHA256SUMS 重算 49 行、密钥扫描无真实凭据、推送后远端头与本地一致） |
+| xgPmSys PATCH | 5 个工单实质内容 + 4 个功能点 remarks + 38 条 note 后缀；追加式记录、source_status 不动 | **NOT_GRANTED——未授权、未执行**；需 live 只读核对（不可由审核仓库快照代替）+ 字段级 before/after 复核后单独授权 |
 
 ## 8. PATCH 政策要求（沿用）
 
@@ -107,7 +107,8 @@
 - 全部修改由 `apply_review_repo_patch.py` 逐处断言命中（每处预期 1 次、不符即中止）、幂等可复跑、末尾残留检查 0。
 - 路径级明细：`correction_patch_paths.json`（随变更清单归档）。
 
-## 10. 待 Owner 决定
+## 10. 执行状态与待 Owner 决定
 
-- **A-6a（唯一待授权项）**：是否授权**审核仓库 PATCH**（提交并推送 `review/20261229-wo-xgpmsys-sync-001` 分支；材料：变更清单、diff、SHA256）？
-- A-6b：xgPmSys PATCH 另行确认——授权后先 live 只读核对，再按已批准 before/after 执行；无授权不写库。
+- **A-6a 审核仓库 PATCH：已执行**。提交 `8094a573199854073ff0d2b7ab0fc526c714b96a`（基线 `29e217b`，10 个文件：3 修改 + 6 新增 + SHA256SUMS 重算 49 行），已推送 `origin/review/20261229-wo-xgpmsys-sync-001`，main 未动。第三轮复核确认数据修正逐项通过（含 93 条路径与两版 dataset 差异吻合、旧后缀残留 0、agent_D.json 原件未改写）。
+- 第三轮复核（CHANGES_REQUIRED）指出的提交后文档状态不一致，已由后续“仅文档状态补正”提交修复（见变更清单 §6），不触碰 dataset.json 的 93 条数据路径、不触碰 main、不触碰 xgPmSys。
+- **A-6b xgPmSys PATCH：NOT_GRANTED，未授权、未执行**。授权后先做 live 只读核对（不可由审核仓库快照代替；需要账号口令时先停下询问），再按已批准 before/after 定点更新；无授权不写库。

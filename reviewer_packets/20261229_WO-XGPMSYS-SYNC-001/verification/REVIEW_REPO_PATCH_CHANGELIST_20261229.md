@@ -1,8 +1,8 @@
 # 审核仓库 PATCH 变更清单 — WO-XGPMSYS-SYNC-001 修正（2026-12-29）
 
-- **授权状态**：**待 Owner 授权**。本清单描述的修改已在本地 worktree 就绪，**未提交、未推送**；基线 `29e217b` 未动；xgPmSys 未写入。
+- **执行状态**：**COMMITTED_AND_PUSHED @ `8094a573199854073ff0d2b7ab0fc526c714b96a`**（基线 `29e217b` → `8094a57`，仅推送 `review/20261229-wo-xgpmsys-sync-001` 分支，main 未动，推送后远端头与本地一致；10 个文件：3 修改 + 6 新增 + SHA256SUMS 重算 49 行）。第三轮复核确认：数据修正逐项通过、93 条路径与两版 dataset 差异吻合、旧后缀残留 0、`agent_D.json` 原件未改写。xgPmSys PATCH **未授权、未执行**。
 - **工作现场**：独立 worktree `E:/workspace/.scratch/morrishk-xgpmsys-sync-001-review`，分支 `review/20261229-wo-xgpmsys-sync-001`。
-- **依据**：Owner 第二轮复核决定（D-1～D-5，见 `CORRECTION_PREVIEW_20261229.md` §6 与 `OWNER_DECISION_CONFIRMATION_20261229.md`）。
+- **依据**：Owner 第二轮复核决定（D-1～D-5，见 `CORRECTION_PREVIEW_20261229.md` §6 与 `OWNER_DECISION_CONFIRMATION_20261229.md`）+ 第三轮复核（CHANGES_REQUIRED，仅文档状态补正，见 §6）。
 
 ## 1. 变更文件总表
 
@@ -15,9 +15,11 @@
 | `verification/correction_preview_20261229.json` | 新增 | 修正预览 v2（结构化） | — | `f20ce21bc16e04d0ca09a20598cdb464a72bd3a694c868cce914412f49bdfd8c` |
 | `verification/OWNER_DECISION_CONFIRMATION_20261229.md` | 新增 | Owner 决定确认记录（事后补档，带标注） | — | `d2b7cecb9aba266ae8ca1706d3d0762b7b21e30385740c23f2f16780aeffef90` |
 | `verification/correction_patch_paths.json` | 新增 | dataset 变更路径级明细（93 条） | — | `c29bfeb300be70ec8f16eff824fa97264a2c889527ba5a31cfb3fd0861649760` |
-| `verification/REVIEW_REPO_PATCH_DIFF_20261229.diff` | 新增 | 三个被修改文件的完整 git diff（608 行） | — | `1bd97e706d0f4cfce1f6f86cd6e106de1854f4050a0b076f7da323de9bde9fc6` |
-| `verification/REVIEW_REPO_PATCH_CHANGELIST_20261229.md` | 新增 | 本清单 | — | （提交前随 SHA256SUMS 一并重算） |
-| `SHA256SUMS.txt` | 提交时重算 | 全包哈希清单 | — | 提交前统一重算（LF 归一化后） |
+| `verification/REVIEW_REPO_PATCH_DIFF_20261229.diff` | 新增 | 三个被修改文件的完整 git diff（608 行）；**提交前差异快照（`29e217b` → 工作树），对应提交结果 `8094a57`，作为历史材料保留原样，不随文档状态补正更新** | — | `1bd97e706d0f4cfce1f6f86cd6e106de1854f4050a0b076f7da323de9bde9fc6` |
+| `verification/REVIEW_REPO_PATCH_CHANGELIST_20261229.md` | 新增 | 本清单（§1～§5 记录 `8094a57` 内容；§6 为文档状态补正提交记录） | — | 见 §6 |
+| `SHA256SUMS.txt` | 重算 | 全包哈希清单 | — | 已在 `8094a57` 重算（49 行，LF 归一化）；随文档状态补正提交再次更新 |
+
+§1 表中各文件的 after 哈希为 `8094a57` 提交时点的工作树内容；其中 4 个文件（README、FINDINGS、修正预览 v2 MD/JSON）随文档状态补正提交再次变更，最新哈希见 §6 与最新版 `SHA256SUMS.txt`。
 
 所有文件已按仓库约定归一化为 LF 行尾。
 
@@ -72,12 +74,12 @@
 2. L6 执行方：豆包角色 → GLM 5.4（经 Zcode Handler 流程）
 3. §5 第 1 条标记已闭合（划线保留原文）、第 2 条指向修正预览 C-05
 
-## 4. 授权后执行步骤（预览，未执行）
+## 4. 执行结果（原“授权后执行步骤”，已于 2026-12-29 执行完毕）
 
-1. LF 归一化复核 → 重算全包 `SHA256SUMS.txt`
-2. `git add` 仅本清单 §1 所列文件 → 逐个核对 blob 哈希与清单一致、无密钥
-3. 按仓库惯例提交信息风格 commit → 仅推送 `review/20261229-wo-xgpmsys-sync-001` 分支（不动 main）
-4. 回执：推送前后分支头、`git status -sb`、commit 列表
+1. LF 归一化复核：通过（全包无 CRLF 残留）→ `SHA256SUMS.txt` 重算 49 行
+2. `git add` 仅 §1 所列 10 个文件；暂存区无其他文件；密钥扫描 28 处命中均为描述性文字，无真实凭据
+3. 提交 `8094a573199854073ff0d2b7ab0fc526c714b96a`（"Apply owner-confirmed corrections (C-01..C-05) to WO-XGPMSYS-SYNC-001 packet with decision record and patch changelist"）→ 仅推送 `review/20261229-wo-xgpmsys-sync-001` 分支，`29e217b..8094a57`；main 未动（仍在 `acab047`）
+4. 推送后 fetch 复核：远端头与本地头一致；worktree 干净
 
 ## 5. 明确不触碰
 
@@ -85,3 +87,20 @@
 - `export/`、`sync_result.json`、`verify_report.json`、`XGPMSYS_SYNC_REPORT.md`、`SYNC_POLICY.md`、`tools/`（除新增外不改）
 - `main` 分支、主工作树中他人未提交内容
 - xgPmSys 数据库（另一授权层，未授权）
+
+## 6. 后续提交：文档状态补正（第三轮复核 CHANGES_REQUIRED 的最小修复）
+
+第三轮复核确认 C-01～C-05 数据修正通过，但指出 `8094a57` 提交后部分文档仍带“待授权 / 未提交、未推送”旧状态描述。本节记录仅文档状态补正的后续提交（**不触碰 dataset.json 的 93 条数据路径、不重跑数据导入、不动 main、不触碰 xgPmSys 数据库**；`REVIEW_REPO_PATCH_DIFF_20261229.diff` 作为提交前差异快照保留原样，不随本提交更新）。
+
+变更文件（5 + SHA256SUMS）：
+
+| 文件 | 补正内容 | SHA256（本补正提交时点） |
+| --- | --- | --- |
+| `README_GEMINI_REVIEW_REQUEST.md` | 文件表 diff 行、WP-06-01 已知缺口条目改为已提交状态；新增“修正状态（2026-12-29，8094a57）”段落：审核仓库 C-01～C-05 已完成、xgPmSys PATCH 未授权未执行 | `e1717c4cb742f6353a3f812ac4f2e70ba1565cb73583d6a92a72eaf13248c498` |
+| `verification/QUOTE_VERIFICATION_FINDINGS.md` | 标题改为“已随 29e217b 归档推送”；§3、§5 第 2 条明确：审核包修正已完成（8094a57）、xgPmSys 仍待单独授权 | `b071816f336140defd9fab3b8d49a272fa812cc51e39fef99ec120d13ef48886` |
+| `verification/CORRECTION_PREVIEW_20261229.md` | 性质、§0、§7、§10 状态更新：审核仓库 PATCH = COMMITTED_AND_PUSHED @ 8094a57；xgPmSys PATCH = NOT_GRANTED；diff 标注为提交前差异快照 | `c36d48887211ad58f83807b8320e8906ade3718cfdb55ca4885fd29e38848405` |
+| `verification/correction_preview_20261229.json` | `state` 改 POST_COMMIT；`authorization_layers` 两层状态更新（COMMITTED_AND_PUSHED @ 8094a57 / NOT_GRANTED） | `99759d9cdbf76fb25e9edc4b22a1c4303817f6b1c0fe78bde42f817e21bce6b7` |
+| `verification/REVIEW_REPO_PATCH_CHANGELIST_20261229.md` | 本节（§6）及 §1/§4 状态补正；本文件自身哈希见随本提交重算的 `SHA256SUMS.txt` | （见 SHA256SUMS.txt） |
+| `SHA256SUMS.txt` | 随本提交重算 | （清单不含自身） |
+
+验证记录：`dataset.json` 与 `8094a57` 提交内容逐字节一致（本补正提交不改数据集）；全包 LF 归一化复核通过。

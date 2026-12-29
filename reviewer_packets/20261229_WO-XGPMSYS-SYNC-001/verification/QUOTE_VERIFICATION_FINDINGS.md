@@ -1,4 +1,4 @@
-# WO-XGPMSYS-SYNC-001 原文引用核验与补充查明（本地补充，未提交/未推送）
+# WO-XGPMSYS-SYNC-001 原文引用核验与补充查明（补充核验记录，已随 `29e217b` 归档推送）
 
 | 项 | 值 |
 |---|---|
@@ -56,7 +56,7 @@ agent_I 的 11 条 `NOT_FOUND`：9 条是 `WO-INT-02`～`WO-INT-10` 的 owner �
 - 盘点 `agent_D.json` 的 `WP-06-01.review_repo.branches` 同时列了 `review/20261224-wp-06-01-formal-approval-decision-prep` 与 `review/20261224-wp-06-01-owner-approval`，两条的 `head_sha` 都填成了 `e884f22964a2…`。
 - 实际：`e884f22` 是 `…-formal-approval-decision-prep` 的头；`…-owner-approval` 的头是 `e6d33a5e03a7…`（该分支在 main 之上只有两个提交：`8d93be2` 17:36、`e6d33a5` 17:51，均为 2026-12-24）。两者互不为祖先，不是分支被改写；本地对该远端分支的 reflog 只有一次 fetch、从未指向 `e884f22`。
 - **结论：盘点记录的抄录错误（把上一行分支的头复制到了下一行），不是分支变更，也不是工具假警报。**
-- 影响范围：`commit_sha` 字段未受影响（WP-06-01 固定提交为 `d5347d3…`，即 `review/20261223-wp-06-01-audit-storage-plan` 分支头，已核验）。但错配的「`origin/review/20261224-wp-06-01-owner-approval @ e884f22964…`」作为分支清单行写入了 **WP-06-01** 与 **WO-WP-06-01-IMPLEMENTATION-01** 两条工单的 `description`。修正需要对 xgPmSys 写入（更正数据集后经同步引擎 `update` 路径 PATCH），**本轮未执行，待授权**。
+- 影响范围：`commit_sha` 字段未受影响（WP-06-01 固定提交为 `d5347d3…`，即 `review/20261223-wp-06-01-audit-storage-plan` 分支头，已核验）。但错配的「`origin/review/20261224-wp-06-01-owner-approval @ e884f22964…`」作为分支清单行写入了 **WP-06-01** 与 **WO-WP-06-01-IMPLEMENTATION-01** 两条工单的 `description`。修正需要对 xgPmSys 写入（更正数据集后经同步引擎 `update` 路径 PATCH），**本轮未执行，待授权**。（2026-12-29 更新：审核仓库数据集已随 `8094a57` 修正；xgPmSys 写入仍待单独授权。）
 
 ## 4. 38 条与 31 条的口径
 
@@ -69,6 +69,6 @@ agent_I 的 11 条 `NOT_FOUND`：9 条是 `WO-INT-02`～`WO-INT-10` 的 owner �
 ## 5. 仍未闭合
 
 1. ~~本文件、`quote_hits.json`、`verify_quotes2.py` 均未进入审核仓库；是否追加提交推送待决定。~~ 已闭合：三者已随 `29e217b` 进入审核仓库。
-2. WP-06-01 / WO-WP-06-01-IMPLEMENTATION-01 描述中的分支头错配：数据集修正值（`owner-approval @ e6d33a5e…`）已在 `correction_preview_20261229.json`（C-05）中给出，审核仓库 PATCH 待授权、xgPmSys 写入需单独授权。
+2. WP-06-01 / WO-WP-06-01-IMPLEMENTATION-01 描述中的分支头错配：审核仓库数据集已修正（`8094a57`，修正值 `owner-approval @ e6d33a5e…`）；xgPmSys 数据库写入仍**未授权、未执行**，需单独授权。
 3. 13 条非逐字的 Owner 引用若要作为验收依据，建议 Owner 直接打开出处确认，不以数据集 `quote` 字段为原文。
 4. 引用字段含字面 `\n`、标签文字的问题属数据集转录格式，是否回修由 Owner 决定。
