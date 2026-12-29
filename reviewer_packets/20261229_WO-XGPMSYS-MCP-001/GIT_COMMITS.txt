@@ -1,0 +1,6 @@
+baseline: 713d3ac07078d93a1ff9f4dd5a391fb2719c770b
+implementation: 213be8e90f234c97b31ffed93f98a4a9a7969bae
+final: a515bb0dd40e15ad4283bde262e021b6ac497338
+
+a515bb0 (HEAD -> main) docs(mcp): 记录固定提交 SHA 与文件 SHA-256 清单
+213be8e feat(mcp): 增加 xgPmSys Agent MCP Server 与受控幂等同步

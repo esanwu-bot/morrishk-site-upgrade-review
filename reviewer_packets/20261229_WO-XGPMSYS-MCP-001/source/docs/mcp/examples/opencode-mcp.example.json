@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "xgpmsys": {
+      "type": "local",
+      "command": [
+        "E:\\workspace\\xgPmSys\\.venv\\Scripts\\python.exe",
+        "E:\\workspace\\xgPmSys\\mcp_server\\server.py"
+      ],
+      "environment": {
+        "XGPMS_API_BASE_URL": "http://127.0.0.1:8000",
+        "XGPMS_MCP_READ_USERNAME": "mcp_reader",
+        "XGPMS_MCP_READ_PASSWORD": "REPLACE_WITH_XGPMS_MCP_READ_PASSWORD",
+        "XGPMS_MCP_WRITE_USERNAME": "mcp_writer",
+        "XGPMS_MCP_WRITE_PASSWORD": "REPLACE_WITH_XGPMS_MCP_WRITE_PASSWORD",
+        "XGPMS_MCP_ENABLE_WRITE": "0",
+        "XGPMS_MCP_CLIENT_ID": "opencode-local-agent",
+        "XGPMS_MCP_AUDIT_LOG": "E:\\workspace\\xgPmSys\\logs\\mcp_opencode_audit.jsonl"
+      },
+      "enabled": true
+    }
+  }
+}

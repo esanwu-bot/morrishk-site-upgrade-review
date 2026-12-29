@@ -1,0 +1,77 @@
+{
+  "ok": true,
+  "agent_runtime": "opencode 1.18.25",
+  "model": "opencode/big-pickle",
+  "session_id": "ses_d3e14adbbffesHhcN0xflDGxDM",
+  "mcp_transport": "stdio via xgPmSys local config",
+  "tool_calls": [
+    {
+      "tool": "xgpmsys_project_list",
+      "status": "completed",
+      "input": {},
+      "output_preview": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"code\": \"MORRISHK_DSBIT\",\n      \"name\": \"Morrishk + Ds Bit 产品数据系统\",\n      \"description\": \"统一管理 Morrishk 独立站、Ds Bit 产品数据与 PDF 解析系统、Morrishk-Ds Bit 对接三个模块的功能点与开发工单。\",\n      \"owner_id\": 1,\n      \"owner_name\": \"系统管理员\",\n      \"status\": \"进行中\",\n      \"progress\": 15"
+    },
+    {
+      "tool": "xgpmsys_module_list",
+      "status": "completed",
+      "input": {
+        "project_id": 1
+      },
+      "output_preview": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"project_id\": 1,\n      \"project_name\": \"Morrishk + Ds Bit 产品数据系统\",\n      \"code\": \"MORRISHK_SITE\",\n      \"name\": \"Morrishk 独立站\",\n      \"description\": \"Morrishk 独立站前台功能清单（来源：Morrishk 独立站功能清单.md）\",\n      \"sort_order\": 10,\n      \"status\": \"启用\",\n      \"function_c"
+    },
+    {
+      "tool": "xgpmsys_feature_get",
+      "status": "completed",
+      "input": {
+        "function_code": "M-303"
+      },
+      "output_preview": "{\n  \"id\": 22,\n  \"project_id\": 1,\n  \"project_name\": \"Morrishk + Ds Bit 产品数据系统\",\n  \"module_id\": 1,\n  \"module_name\": \"Morrishk 独立站\",\n  \"function_code\": \"M-303\",\n  \"name\": \"产品新增\",\n  \"description\": null,\n  \"priority\": \"P2\",\n  \"status\": \"已实现\",\n  \"in_contract\": true,\n  \"acceptance_criteria\": \"有权限账号新增，列表/详情"
+    },
+    {
+      "tool": "xgpmsys_workorder_list",
+      "status": "completed",
+      "input": {
+        "project_id": 1
+      },
+      "output_preview": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"work_order_no\": \"WO-20261229-0001\",\n      \"project_id\": 1,\n      \"project_name\": \"Morrishk + Ds Bit 产品数据系统\",\n      \"module_id\": 1,\n      \"module_name\": \"Morrishk 独立站\",\n      \"title\": \"MCP 联调隔离测试工单\",\n      \"type\": \"测试\",\n      \"priority\": \"P2\",\n      \"executo"
+    }
+  ],
+  "final_text": "四项只读 MCP 调用均已完成，结果一致（未调用写入工具、未修改文件）：\n\n- **项目名称**：Morrishk + Ds Bit 产品数据系统（编码 `MORRISHK_DSBIT`，ID 1）\n- **模块数量**：3 个（与 `project_list` 的 `module_count=3` 一致；`module_list` 返回 `total=3`）\n- **M-303**：功能名称「产品新增」，状态「已实现」\n- **项目 1 工单数量**：1 个（`WO-20261229-0001`「MCP 联调隔离测试工单」，状态「待验收」；`workorder_list` 返回 `total=1`，与 `work_order_count=1` 一致）",
+  "audit_entries": [
+    {
+      "ts": "2026-12-29T21:08:46+08:00",
+      "tool": "project_list",
+      "mode": "read",
+      "status": "ok",
+      "client_id": "opencode-agent-test"
+    },
+    {
+      "ts": "2026-12-29T21:09:32+08:00",
+      "tool": "project_list",
+      "mode": "read",
+      "status": "ok",
+      "client_id": "opencode-agent-test"
+    },
+    {
+      "ts": "2026-12-29T21:09:33+08:00",
+      "tool": "module_list",
+      "mode": "read",
+      "status": "ok",
+      "client_id": "opencode-agent-test"
+    },
+    {
+      "ts": "2026-12-29T21:09:33+08:00",
+      "tool": "feature_get",
+      "mode": "read",
+      "status": "ok",
+      "client_id": "opencode-agent-test"
+    },
+    {
+      "ts": "2026-12-29T21:09:33+08:00",
+      "tool": "workorder_list",
+      "mode": "read",
+      "status": "ok",
+      "client_id": "opencode-agent-test"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "source": "manual-example-sync",
+  "agent": "example-agent",
+  "items": [
+    {
+      "entity": "function_point",
+      "project_code": "MORRISHK_DSBIT",
+      "module_code": "MORRISHK_SITE",
+      "function_code": "MCP-EXAMPLE-001",
+      "name": "示例同步功能点",
+      "description": "仅用于说明同步 payload 结构，导入前请替换为真实功能点",
+      "priority": "P2",
+      "source_status": "来源清单中的原始状态文本",
+      "evaluation_status": "待测试",
+      "acceptance_criteria": "预览无冲突后由有权限账号执行幂等导入",
+      "in_contract": true,
+      "source_file": "Morrishk独立站功能清单.md",
+      "source_section": "示例章节",
+      "remarks": "示例数据",
+      "evidence": {
+        "url": "http://127.0.0.1:8000/docs",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "note": "示例证据记录",
+        "captured_at": "2026-12-29T12:00:00+08:00"
+      }
+    }
+  ]
+}

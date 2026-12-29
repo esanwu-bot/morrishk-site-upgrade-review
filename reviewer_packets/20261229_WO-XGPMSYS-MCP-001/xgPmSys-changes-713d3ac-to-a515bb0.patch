@@ -1,0 +1,4120 @@
+diff --git a/.env.example b/.env.example
+index 526778863d06b2c5fa544e720466e665219bf086..e4fe48bc2d4414a5e0d21e74c8efff3cc45c77d0 100644
+--- a/.env.example
++++ b/.env.example
+@@ -3,4 +3,17 @@ XGPMS_DATABASE_URL=mysql+pymysql://root:root@127.0.0.1:3306/xgpmsys?charset=utf8
+ XGPMS_SECRET_KEY=change-me-in-production
+ XGPMS_TOKEN_EXPIRE_MINUTES=720
+ XGPMS_DEFAULT_PASSWORD=XgPm@2026
+-XGPMS_MAX_UPLOAD_BYTES=20971520
+\ No newline at end of file
++XGPMS_MAX_UPLOAD_BYTES=20971520
++# MCP 服务账号（init_db.py 幂等创建，仅本地使用；请勿提交真实 .env）
++XGPMS_MCP_READER_PASSWORD=CHANGE_ME_MCP_READER_PASSWORD
++XGPMS_MCP_WRITER_PASSWORD=CHANGE_ME_MCP_WRITER_PASSWORD
++# MCP Server 连接本机 xgPmSys REST API 的配置
++XGPMS_API_BASE_URL=http://127.0.0.1:8000
++XGPMS_MCP_READ_USERNAME=mcp_reader
++XGPMS_MCP_READ_PASSWORD=CHANGE_ME_MCP_READER_PASSWORD
++XGPMS_MCP_WRITE_USERNAME=mcp_writer
++XGPMS_MCP_WRITE_PASSWORD=CHANGE_ME_MCP_WRITER_PASSWORD
++# 默认关闭写入工具；仅在需要 sync_import 时设为 1
++XGPMS_MCP_ENABLE_WRITE=0
++XGPMS_MCP_CLIENT_ID=xgpmsys-local-agent
++XGPMS_MCP_AUDIT_LOG=logs/mcp_audit.jsonl
+\ No newline at end of file
+diff --git a/.gitignore b/.gitignore
+index 2d5b0a8d6d04f44aca37e449f12c246e8ee69728..346c0b8b47eba9b21cae9847787e1ae7200bb886 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -14,6 +14,8 @@ uploads/*
+ 
+ # Test artifacts
+ tests/_uploads/
++logs/
++.agents/
+ 
+ # Editors / OS
+ .idea/
+diff --git a/README.md b/README.md
+index 57af1807814c331f2fd991a39a143dfed3b72cf5..9bc2e4c021c5ff28950b86c7834cfd60e24bdc62 100644
+--- a/README.md
++++ b/README.md
+@@ -33,7 +33,7 @@ cd E:\workspace\xgPmSys
+ 或双击 `start.bat`。启动脚本会依次执行（均为幂等操作）：
+ 
+ 1. 如缺少 `.venv` 则创建并安装 `requirements.txt`；
+-2. `scripts\init_db.py`：创建 `xgpmsys` 数据库、12 张表、角色、默认账号和系统配置；
++2. `scripts\init_db.py`：创建 `xgpmsys` 数据库、14 张表、角色（含 `mcp_reader` / `mcp_writer`）、默认账号和系统配置；
+ 3. `scripts\import_seed.py`：导入 `docs/seed/` 下三份清单；
+ 4. 启动 Uvicorn：`http://127.0.0.1:8000/`，API 文档：`http://127.0.0.1:8000/docs`。
+ 
+@@ -78,6 +78,10 @@ cd E:\workspace\xgPmSys
+ | `work_order_attachment` | 工单附件/交付包/测试报告 | 保存原始文件名、本地存储路径、大小、SHA-256、分类、说明 |
+ | `project_member` | 项目成员 | `(project_id, user_id)` 唯一，项目内角色 |
+ | `system_config` | 系统配置 | 键值对 |
++| `mcp_sync_batch` | MCP 同步批次 | 幂等键唯一、来源/执行方/客户端、计数、请求 SHA-256、响应摘要 |
++| `mcp_sync_item` | MCP 同步条目 | 每条功能点的动作、变更字段、前后快照、来源/评估状态、证据 URL/SHA-256 |
++
++> MCP 同步相关表仅记录受控同步批次与证据；不修改 Owner 验收状态，不允许导入 `已验收` 或 `owner_confirmed`。
+ 
+ ### 核心枚举
+ 
+@@ -175,6 +179,8 @@ cd E:\workspace\xgPmSys
+ | POST | `/api/work-orders/{id}/logs` | developer+ | 添加处理记录 |
+ | POST/GET | `/api/work-orders/{id}/attachments` | 读：登录；写：developer+ | 附件列表/上传 |
+ | GET | `/api/attachments/{id}/download` | 登录 | 下载附件 |
++| POST | `/api/mcp/sync/preview` | `mcp_reader` / `mcp_writer` / `manager` / `admin` | MCP 同步只读预览（不写库） |
++| POST | `/api/mcp/sync/import` | `mcp_writer` / `admin` | MCP 同步幂等导入（批次级事务、冲突 409 整批回滚） |
+ 
+ ### 关键业务规则
+ 
+@@ -184,6 +190,7 @@ cd E:\workspace\xgPmSys
+ - Owner 验收状态变更时服务端记录 `owner_accepted_at`（验收通过/带披露通过/不通过），重置为未提交/待验收时清空。
+ - 工单日志记录：`created`、`status_changed`、`owner_acceptance_changed`、`functions_linked`、`updated`、`attachment_added`、用户评论 `comment`。
+ - 附件上传大小默认 20MB，可配置 `XGPMS_MAX_UPLOAD_BYTES`；存储目录 `uploads/<work_order_id>/`，下载时做路径越界校验。
++- MCP 同步只允许导入 `function_point`，按 `(project_id, function_code)` 匹配；`source + agent + 规范化 items` 生成 SHA-256 幂等键，重复请求回放原批次；`owner_confirmed` / `owner_acceptance_*` 等字段被请求模型拒绝，`evaluation_status=已验收` 被阻断。
+ 
+ ---
+ 
+@@ -195,21 +202,25 @@ E:\workspace\xgPmSys
+ │  ├─ main.py              # FastAPI 入口：路由注册、静态资源、异常处理
+ │  ├─ config.py            # 环境配置
+ │  ├─ database.py          # SQLAlchemy engine / Session / Base
+-│  ├─ models.py            # 12 张表 ORM 模型
++│  ├─ models.py            # 14 张表 ORM 模型（含 MCP 同步批次/条目）
+ │  ├─ constants.py         # 状态、优先级、角色、权限、进度权重
+ │  ├─ schemas.py           # Pydantic 请求模型
+ │  ├─ security.py          # PBKDF2 密码、HMAC-SHA256 签名 Token
+ │  ├─ deps.py              # 认证与角色依赖
+ │  ├─ services.py          # 进度、序列化、日志、编号、校验服务
+-│  ├─ routers/             # auth / projects / modules / functions / work_orders / users / meta
++│  ├─ mcp_sync.py          # MCP 同步预览/导入/幂等/证据服务
++│  ├─ routers/             # auth / projects / modules / functions / work_orders / users / meta / mcp
+ │  ├─ static/              # index.html + app.css + app.js（管理后台 SPA）
+ │  └─ templates/           # 预留目录
++├─ mcp_server/             # 独立 MCP Server（FastMCP stdio，经 REST API 访问）
+ ├─ docs/seed/              # 三份原始清单 Markdown + import_report.json
++├─ docs/mcp/               # MCP 现状评估、架构、工具、安装、Agent 配置、测试报告与证据
+ ├─ scripts/
+ │  ├─ init_db.py           # 建库、建表、角色、默认账号、配置
+ │  ├─ seed_parser.py       # 三份 pandoc 清单解析与状态映射
+-│  └─ import_seed.py       # 幂等导入与导入报告
+-├─ sql/schema.sql          # MySQL 5.7 表结构导出
++│  ├─ import_seed.py       # 幂等导入与导入报告
++│  └─ mcp_smoke_client.py  # 官方 MCP SDK stdio 客户端端到端联调
++├─ sql/schema.sql          # MySQL 5.7 表结构导出（14 表）
+ ├─ tests/                  # pytest + TestClient 自动化测试（使用独立 xgpmsys_test 库）
+ ├─ uploads/                # 附件本地存储目录
+ ├─ .env / .env.example     # 本地配置样例
+@@ -234,17 +245,36 @@ cd E:\workspace\xgPmSys
+ 
+ ### 已执行验收
+ 
+-- MySQL 5.7.26：`xgpmsys` 建库成功，12 张表均为 `InnoDB + utf8mb4_unicode_ci`。
++- MySQL 5.7.26：`xgpmsys` 建库成功，14 张表均为 `InnoDB + utf8mb4_unicode_ci`。
+ - 种子导入：128 个功能点完整入库（34 / 46 / 48），原编号、原始状态、验收要点完整保留，`已验收=0`。
+-- 后端测试：`8 passed`（pytest）。
+-- 浏览器实际操作验收（本地 `127.0.0.1:8010`，admin 登录）：登录 → 项目概览 → 功能点管理（128 条）→ 项目详情 → 新建工单并选择关联功能点 M-303 → 工单详情展示开发状态/Owner 验收/处理记录/附件区块，创建成功；测试工单已清理，主库保持 0 工单初始状态。
++- 后端测试：`16 passed`（pytest；含 API、MCP 同步权限/幂等/冲突与 MCP 安全单元测试），日志见 `tests/pytest_output.txt`。
++- MCP 端到端联调：官方 MCP Python SDK stdio 客户端对隔离库 `xgpmsys_mcp_it`（API `http://127.0.0.1:8011`）完成 8 个工具发现与调用，30 项断言全部通过；结果见 `docs/mcp/evidence/mcp_smoke_result.json`，审计日志见 `logs/mcp_smoke_audit.jsonl`。写入联调只在隔离库执行，主库历史业务数据未改动。
++- 主库 `xgpmsys` 新增 2 张 MCP 同步表、2 个角色与 2 个服务账号；未改动既有项目/模块/功能点/工单历史数据。
++
++---
++
++## 8. MCP 接入
++
++详见 [`docs/mcp/README.md`](docs/mcp/README.md)。核心约定：
++
++- 固定链路：`Agent（ZCode / Gemini 等）→ MCP Server（stdio）→ xgPmSys REST API → MySQL`，MCP 不直接操作 MySQL。
++- 8 个工具：`project_list`、`module_list`、`feature_list`、`feature_get`、`workorder_list`、`workorder_get`、`sync_preview`（只读）；`sync_import`（写入，需 `XGPMS_MCP_ENABLE_WRITE=1` 且读写账号分离）。
++- 启动：
++
++```powershell
++E:\workspace\xgPmSys\.venv\Scripts\python.exe E:\workspace\xgPmSys\mcp_server\server.py
++```
++
++- Agent 配置示例见 `docs/mcp/agent-config.example.json`；真实本地测试账号密码从 `.env` 读取，`.agents/mcp.json` 已忽略、不提交。
++- 安全边界：仅允许回环 API 地址；不提供任意 SQL、文件读写或代码执行工具；审计 JSONL 递归脱敏；不允许 Agent 修改 Owner 验收结论。
+ 
+ ---
+ 
+-## 8. 边界与说明
++## 9. 边界与说明
+ 
+ - 本系统不包含：甘特图、工时统计、自动派单、审批流、消息通知、生产部署与远程推送。
+ - 本项目为 `xgPmSys` 独立本地应用，`xgpmsys` 库与其他既有数据库（如 `morrishk_admin_test`、`morris`）完全隔离，不修改任何既有数据库或账号权限。
+ - `.env` 为本地开发配置（MySQL root/root、默认密钥），不应直接用于生产；生产化需单独配置最低权限数据库账号、强随机 `XGPMS_SECRET_KEY`、HTTPS 与反向代理。
+ - 附件当前存本地 `uploads/`，尚未接入对象存储；删除工单时会同步清理对应附件文件。
+-- 当前主库 `work_order` 为 0 条，首次使用由用户按实际开发流程在界面中创建工单。
++- 主库当前含历史工单（38 条，初始化前既有数据），未在本次 MCP 工单中修改或清理。
++- MCP 工单（WO-XGPMSYS-MCP-001）仅本地提交，不执行远程 Push、生产部署或公网开放；本地 `8011` 联调服务为临时隔离服务，交付后已停止。
+diff --git a/app/config.py b/app/config.py
+index 4ed7de1f719427b0d82715a359dc8fd800afce32..67fe9a67bfdc6b9c727dc89dd98499d0e9c5efa4 100644
+--- a/app/config.py
++++ b/app/config.py
+@@ -18,6 +18,8 @@ class Settings:
+     upload_dir: Path = Path(os.getenv("XGPMS_UPLOAD_DIR", str(BASE_DIR / "uploads")))
+     max_upload_bytes: int = int(os.getenv("XGPMS_MAX_UPLOAD_BYTES", str(20 * 1024 * 1024)))
+     default_password: str = os.getenv("XGPMS_DEFAULT_PASSWORD", "XgPm@2026")
++    mcp_reader_password: str = os.getenv("XGPMS_MCP_READER_PASSWORD", "change-me-mcp-reader-password")
++    mcp_writer_password: str = os.getenv("XGPMS_MCP_WRITER_PASSWORD", "change-me-mcp-writer-password")
+     cookie_name: str = "xgpmsys_token"
+ 
+ 
+diff --git a/app/constants.py b/app/constants.py
+index 08e99a38958f8582d2d4b725e75b3d441ec11f3d..66e9f983e3fcea0ae468a3c43bd5e245717abab0 100644
+--- a/app/constants.py
++++ b/app/constants.py
+@@ -31,10 +31,14 @@ ROLE_DEFINITIONS = {
+     "manager": "项目经理",
+     "developer": "开发/执行",
+     "viewer": "只读成员",
++    "mcp_reader": "MCP 只读接入",
++    "mcp_writer": "MCP 同步写入",
+ }
+ ROLE_PERMISSIONS = {
+     "admin": ["*"],
+     "manager": ["project.manage", "function.manage", "work_order.manage", "work_order.execute", "user.read"],
+     "developer": ["work_order.execute", "user.read"],
+     "viewer": ["user.read"],
++    "mcp_reader": ["mcp.read"],
++    "mcp_writer": ["mcp.read", "mcp.sync_import"],
+ }
+\ No newline at end of file
+diff --git a/app/main.py b/app/main.py
+index fc821b95646fde0cca3aeb27bec93d8ef30b54ac..167b1edd197ef39b3cff5d166244a52b506a2023 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
+ from sqlalchemy.exc import IntegrityError
+ 
+ from .config import settings
+-from .routers import auth, functions, meta, modules, projects, users, work_orders
++from .routers import auth, functions, mcp, meta, modules, projects, users, work_orders
+ 
+ BASE_DIR = Path(__file__).resolve().parent
+ STATIC_DIR = BASE_DIR / "static"
+@@ -21,6 +21,7 @@ app.include_router(modules.router)
+ app.include_router(functions.router)
+ app.include_router(work_orders.router)
+ app.include_router(users.router)
++app.include_router(mcp.router)
+ 
+ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+ 
+diff --git a/app/mcp_sync.py b/app/mcp_sync.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..945c90e75bb357056b5d710cf614c1d400acb246
+--- /dev/null
++++ b/app/mcp_sync.py
+@@ -0,0 +1,624 @@
++"""MCP 受控同步：预览与幂等导入功能点。
++
++约束：
++- 不直接更改工单的 Owner 验收状态（owner_acceptance_status / owner_accepted_at）；
++- 不允许把功能点 evaluation_status 设置为“已验收”；
++- 不修改 owner_confirmed；
++- 仅操作已存在的项目与模块；项目/模块不存在时标记冲突；
++- 相同请求指纹重复导入直接回放原批次，不重复写入业务数据和证据明细。
++"""
++from __future__ import annotations
++
++import hashlib
++import json
++from datetime import datetime, timezone
++from typing import Any
++
++from fastapi import HTTPException
++from sqlalchemy import func
++from sqlalchemy.orm import Session
++
++from .constants import FUNCTION_STATUSES, PRIORITIES
++from .models import (
++    FunctionPoint,
++    McpSyncBatch,
++    McpSyncItem,
++    Project,
++    ProjectModule,
++    SysUser,
++)
++from .schemas import McpSyncItem as McpSyncItemSchema
++from .schemas import McpSyncRequest
++from .services import iso, recalculate_project_progress
++
++SYNC_FIELD_MAP = [
++    ("name", "name"),
++    ("description", "description"),
++    ("priority", "priority"),
++    ("evaluation_status", "status"),
++    ("acceptance_criteria", "acceptance_criteria"),
++    ("current_version", "current_version"),
++    ("in_contract", "in_contract"),
++    ("remarks", "remarks"),
++    ("source_status", "source_status"),
++    ("source_file", "source_file"),
++    ("source_section", "source_section"),
++]
++
++SNAPSHOT_FIELDS = [
++    "id",
++    "project_id",
++    "module_id",
++    "function_code",
++    "name",
++    "description",
++    "priority",
++    "status",
++    "in_contract",
++    "acceptance_criteria",
++    "current_version",
++    "remarks",
++    "source_status",
++    "source_file",
++    "source_section",
++    "owner_confirmed",
++    "sort_order",
++]
++
++
++def _iso_datetime(value: datetime | None) -> str | None:
++    if value is None:
++        return None
++    return value.replace(tzinfo=None).isoformat()
++
++
++def _naive_utc(value: datetime | None) -> datetime | None:
++    if value is None:
++        return None
++    if value.tzinfo is not None:
++        return value.astimezone(timezone.utc).replace(tzinfo=None)
++    return value
++
++
++def _evidence_dict(item: McpSyncItemSchema) -> dict[str, Any] | None:
++    if not item.evidence:
++        return None
++    ev = item.evidence
++    data: dict[str, Any] = {}
++    if ev.url is not None:
++        data["url"] = ev.url
++    if ev.sha256 is not None:
++        data["sha256"] = ev.sha256.lower()
++    if ev.note is not None:
++        data["note"] = ev.note
++    if ev.captured_at is not None:
++        data["captured_at"] = _iso_datetime(_naive_utc(ev.captured_at))
++    return data or None
++
++
++def _normalized_item(item: McpSyncItemSchema) -> dict[str, Any]:
++    data = item.model_dump(mode="json", exclude_unset=True)
++    data["entity"] = item.entity
++    data["project_code"] = item.project_code.strip().upper()
++    data["module_code"] = item.module_code.strip().upper()
++    data["function_code"] = item.function_code.strip()
++    if "evidence" in data and data["evidence"] is not None:
++        ev = data["evidence"]
++        data["evidence"] = ev
++    return data
++
++
++def compute_idempotency_key(payload: McpSyncRequest) -> tuple[str, str]:
++    """返回 (idempotency_key, canonical_json)。顺序无关地规范化 items。"""
++    source = payload.source.strip()
++    if not source:
++        raise HTTPException(status_code=400, detail="source 不能为空")
++    agent = payload.agent.strip() if payload.agent else None
++    normalized_items = [_normalized_item(item) for item in payload.items]
++    normalized_items.sort(
++        key=lambda x: (
++            x.get("project_code", ""),
++            x.get("module_code", ""),
++            x.get("function_code", ""),
++            json.dumps(x, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
++        )
++    )
++    canonical = json.dumps(
++        {"source": source, "agent": agent, "items": normalized_items},
++        ensure_ascii=False,
++        sort_keys=True,
++        separators=(",", ":"),
++    )
++    return hashlib.sha256(canonical.encode("utf-8")).hexdigest(), canonical
++
++
++def _snapshot(fp: FunctionPoint | None, *, synthetic: dict[str, Any] | None = None) -> dict[str, Any] | None:
++    if fp is None:
++        return synthetic
++    return {field: getattr(fp, field) for field in SNAPSHOT_FIELDS if hasattr(fp, field)}
++
++
++def _public_item(item: dict[str, Any]) -> dict[str, Any]:
++    return {k: v for k, v in item.items() if not k.startswith("_")}
++
++
++def _evidence_from_item_row(row: McpSyncItem) -> dict[str, Any] | None:
++    data: dict[str, Any] = {}
++    if row.evidence_url is not None:
++        data["url"] = row.evidence_url
++    if row.evidence_sha256 is not None:
++        data["sha256"] = row.evidence_sha256
++    if row.evidence_note is not None:
++        data["note"] = row.evidence_note
++    if row.evidence_captured_at is not None:
++        data["captured_at"] = _iso_datetime(row.evidence_captured_at)
++    return data or None
++
++
++def _store_evidence_fields(row: McpSyncItem, item_schema: McpSyncItemSchema, source: str):
++    row.source = source
++    row.source_status = item_schema.source_status
++    row.evaluation_status = item_schema.evaluation_status
++    ev = _evidence_dict(item_schema)
++    if ev:
++        row.evidence_url = ev.get("url")
++        row.evidence_sha256 = ev.get("sha256")
++        row.evidence_note = ev.get("note")
++        if ev.get("captured_at"):
++            row.evidence_captured_at = datetime.fromisoformat(ev["captured_at"])
++
++
++def _lookup_project(db: Session, code: str) -> Project | None:
++    return db.query(Project).filter(Project.code == code).first()
++
++
++def _lookup_module(db: Session, project_id: int, code: str) -> ProjectModule | None:
++    return (
++        db.query(ProjectModule)
++        .filter(ProjectModule.project_id == project_id, ProjectModule.code == code)
++        .first()
++    )
++
++
++def plan_sync(db: Session, payload: McpSyncRequest) -> dict[str, Any]:
++    """只读生成同步计划；不写入数据库。"""
++    idempotency_key, _ = compute_idempotency_key(payload)
++    source = payload.source.strip()
++    agent = payload.agent.strip() if payload.agent else None
++
++    normalized = [_normalized_item(item) for item in payload.items]
++    key_counts: dict[tuple[str, str], int] = {}
++    for data in normalized:
++        key = (data["project_code"], data["function_code"])
++        key_counts[key] = key_counts.get(key, 0) + 1
++
++    project_cache: dict[str, Project | None] = {}
++    module_cache: dict[tuple[int, str], ProjectModule | None] = {}
++    next_sort_cache: dict[int, int] = {}
++
++    public_items: list[dict[str, Any]] = []
++    internal_items: list[dict[str, Any]] = []
++    summary = {"total": len(payload.items), "insert": 0, "update": 0, "skip": 0, "conflict": 0}
++
++    def add_public(idx: int, data: dict[str, Any], action: str, fp_id: int | None,
++                   changes: dict[str, Any] | None = None, conflict_reason: str | None = None):
++        public_items.append(
++            {
++                "index": idx,
++                "entity": "function_point",
++                "project_code": data["project_code"],
++                "module_code": data["module_code"],
++                "function_code": data["function_code"],
++                "action": action,
++                "function_point_id": fp_id,
++                "changes": changes or {},
++                "conflict_reason": conflict_reason,
++                "evidence": data.get("evidence"),
++            }
++        )
++
++    for idx, (item, data) in enumerate(zip(payload.items, normalized)):
++        project_code = data["project_code"]
++        module_code = data["module_code"]
++        function_code = data["function_code"]
++        evidence = data.get("evidence")
++
++        def conflict(reason: str, fp_id: int | None = None):
++            summary["conflict"] += 1
++            add_public(idx, data, "conflict", fp_id, conflict_reason=reason)
++            internal_items.append({"action": "conflict", "reason": reason, "function_point_id": fp_id})
++
++        if not project_code or not module_code or not function_code:
++            conflict("project_code、module_code、function_code 均不能为空")
++            continue
++        if key_counts.get((project_code, function_code), 0) > 1:
++            conflict("同一请求内存在重复的 project_code + function_code")
++            continue
++
++        if project_code not in project_cache:
++            project_cache[project_code] = _lookup_project(db, project_code)
++        project = project_cache[project_code]
++        if not project:
++            conflict(f"项目编号不存在：{project_code}")
++            continue
++
++        mkey = (project.id, module_code)
++        if mkey not in module_cache:
++            module_cache[mkey] = _lookup_module(db, project.id, module_code)
++        module = module_cache[mkey]
++        if not module:
++            conflict(f"模块编号不存在或不属于项目 {project_code}：{module_code}")
++            continue
++
++        fp = (
++            db.query(FunctionPoint)
++            .filter(FunctionPoint.project_id == project.id, FunctionPoint.function_code == function_code)
++            .first()
++        )
++
++        # 评估状态与优先级校验（同步禁止自动设置“已验收”）
++        if "evaluation_status" in item.model_fields_set and item.evaluation_status is not None:
++            if item.evaluation_status == "已验收":
++                conflict("不允许通过同步将功能点置为已验收（Owner 验收只能由 Owner 决定）", fp.id if fp else None)
++                continue
++            if item.evaluation_status not in FUNCTION_STATUSES:
++                conflict(f"evaluation_status 非法：{item.evaluation_status}", fp.id if fp else None)
++                continue
++        elif "evaluation_status" in item.model_fields_set and item.evaluation_status is None:
++            conflict("evaluation_status 显式提供时不能为 null", fp.id if fp else None)
++            continue
++
++        if "priority" in item.model_fields_set and item.priority is not None:
++            if item.priority not in PRIORITIES:
++                conflict(f"priority 非法：{item.priority}", fp.id if fp else None)
++                continue
++        elif "priority" in item.model_fields_set and item.priority is None:
++            conflict("priority 显式提供时不能为 null", fp.id if fp else None)
++            continue
++
++        if fp is None:
++            # 新增
++            name = item.name.strip() if item.name else ""
++            if not name:
++                conflict("新增功能点必须提供非空 name")
++                continue
++            sort_order = next_sort_cache.get(module.id)
++            if sort_order is None:
++                max_sort = (
++                    db.query(func.max(FunctionPoint.sort_order))
++                    .filter(FunctionPoint.module_id == module.id)
++                    .scalar()
++                )
++                sort_order = int(max_sort or 0) + 1
++            next_sort_cache[module.id] = sort_order + 1
++            insert_data = {
++                "project_id": project.id,
++                "module_id": module.id,
++                "function_code": function_code,
++                "name": name,
++                "description": item.description,
++                "priority": item.priority or "P2",
++                "status": item.evaluation_status or "未实现",
++                "in_contract": item.in_contract,
++                "acceptance_criteria": item.acceptance_criteria,
++                "current_version": item.current_version,
++                "remarks": item.remarks,
++                "source_status": item.source_status,
++                "source_file": item.source_file,
++                "source_section": item.source_section,
++                "owner_confirmed": False,
++                "sort_order": sort_order,
++            }
++            after_synthetic = _snapshot(None, synthetic=insert_data)
++            summary["insert"] += 1
++            add_public(idx, data, "insert", None, changes={k: {"before": None, "after": v} for k, v in insert_data.items() if k not in ("project_id", "module_id", "function_code", "owner_confirmed", "sort_order")})
++            internal_items.append(
++                {
++                    "action": "insert",
++                    "item_schema": item,
++                    "item_index": idx,
++                    "project_code": project_code,
++                    "module_code": module_code,
++                    "function_code": function_code,
++                    "project_id": project.id,
++                    "module_id": module.id,
++                    "insert_data": insert_data,
++                    "before": None,
++                    "after": after_synthetic,
++                }
++            )
++            continue
++
++        # 更新：仅处理请求中显式提供的字段；不触碰 owner_confirmed
++        update_map: dict[str, Any] = {}
++        changes: dict[str, Any] = {}
++        conflict_reason: str | None = None
++        before = _snapshot(fp)
++        for input_name, attr_name in SYNC_FIELD_MAP:
++            if input_name not in item.model_fields_set:
++                continue
++            raw_value = getattr(item, input_name)
++            if input_name == "name":
++                new_value = raw_value.strip() if isinstance(raw_value, str) else ""
++                if not new_value:
++                    conflict_reason = "name 显式提供时不能为空"
++                    break
++            elif input_name == "priority":
++                new_value = raw_value
++                if new_value not in PRIORITIES:
++                    conflict_reason = f"priority 非法：{new_value}"
++                    break
++            elif input_name == "evaluation_status":
++                new_value = raw_value
++                if new_value == "已验收":
++                    conflict_reason = "不允许通过同步将功能点置为已验收（Owner 验收只能由 Owner 决定）"
++                    break
++                if new_value not in FUNCTION_STATUSES:
++                    conflict_reason = f"evaluation_status 非法：{new_value}"
++                    break
++            else:
++                new_value = raw_value
++            old_value = getattr(fp, attr_name)
++            if old_value != new_value:
++                update_map[attr_name] = new_value
++                changes[input_name] = {"before": iso(old_value) if hasattr(old_value, "isoformat") else old_value, "after": new_value}
++
++        if conflict_reason:
++            conflict(conflict_reason, fp.id)
++            continue
++
++        if not update_map:
++            summary["skip"] += 1
++            add_public(idx, data, "skip", fp.id, changes={})
++            internal_items.append(
++                {
++                    "action": "skip",
++                    "item_schema": item,
++                    "item_index": idx,
++                    "project_code": project_code,
++                    "module_code": module_code,
++                    "function_code": function_code,
++                    "function_point_id": fp.id,
++                    "project_id": project.id,
++                    "before": before,
++                    "after": before,
++                }
++            )
++            continue
++
++        after_synthetic = dict(before or {})
++        after_synthetic.update(update_map)
++        summary["update"] += 1
++        add_public(idx, data, "update", fp.id, changes=changes)
++        internal_items.append(
++            {
++                "action": "update",
++                "item_schema": item,
++                "item_index": idx,
++                "project_code": project_code,
++                "module_code": module_code,
++                "function_code": function_code,
++                "function_point_id": fp.id,
++                "project_id": project.id,
++                "update_map": update_map,
++                "before": before,
++                "after": after_synthetic,
++            }
++        )
++
++    return {
++        "preview": True,
++        "source": source,
++        "agent": agent,
++        "idempotency_key": idempotency_key,
++        "summary": summary,
++        "items": public_items,
++        "_internal_items": internal_items,
++    }
++
++
++def public_plan(plan: dict[str, Any]) -> dict[str, Any]:
++    return {k: (v if k != "items" else [_public_item(i) for i in v]) for k, v in plan.items() if not k.startswith("_")}
++
++
++def _generate_batch_no(db: Session) -> str:
++    prefix = f"SYNC-{datetime.now().strftime('%Y%m%d')}-"
++    last = (
++        db.query(McpSyncBatch.batch_no)
++        .filter(McpSyncBatch.batch_no.like(prefix + "%"))
++        .order_by(McpSyncBatch.batch_no.desc())
++        .first()
++    )
++    seq = 1
++    if last:
++        try:
++            seq = int(str(last[0]).rsplit("-", 1)[1]) + 1
++        except Exception:
++            seq = int(db.query(func.count(McpSyncBatch.id)).filter(McpSyncBatch.batch_no.like(prefix + "%")).scalar() or 0) + 1
++    return f"{prefix}{seq:04d}"
++
++
++def batch_to_dict(db: Session, batch: McpSyncBatch, *, replayed: bool) -> dict[str, Any]:
++    rows = (
++        db.query(McpSyncItem)
++        .filter(McpSyncItem.batch_id == batch.id)
++        .order_by(McpSyncItem.item_index, McpSyncItem.id)
++        .all()
++    )
++    items = []
++    for row in rows:
++        try:
++            changes = json.loads(row.changed_fields_json) if row.changed_fields_json else {}
++        except Exception:
++            changes = {}
++        items.append(
++            {
++                "index": row.item_index,
++                "entity": row.entity_type,
++                "project_code": row.project_code,
++                "module_code": row.module_code,
++                "function_code": row.function_code,
++                "action": row.action,
++                "function_point_id": row.function_point_id,
++                "changes": changes,
++                "conflict_reason": None if row.action != "conflict" else (row.evidence_note or "同步冲突"),
++                "evidence": _evidence_from_item_row(row),
++            }
++        )
++    return {
++        "preview": False,
++        "batch_no": batch.batch_no,
++        "idempotency_key": batch.idempotency_key,
++        "source": batch.source,
++        "agent": batch.agent,
++        "client_id": batch.client_id,
++        "operator_name": batch.operator_name,
++        "replayed": replayed,
++        "summary": {
++            "total": batch.item_count,
++            "insert": batch.inserted_count,
++            "update": batch.updated_count,
++            "skip": batch.skipped_count,
++            "conflict": batch.conflict_count,
++        },
++        "items": items,
++        "created_at": iso(batch.created_at),
++    }
++
++
++def import_sync(
++    db: Session,
++    payload: McpSyncRequest,
++    user: SysUser,
++    client_id: str | None = None,
++) -> dict[str, Any]:
++    """受控幂等导入；冲突或异常时完整回滚。"""
++    idempotency_key, canonical = compute_idempotency_key(payload)
++    source = payload.source.strip()
++    agent = payload.agent.strip() if payload.agent else None
++
++    existing = db.query(McpSyncBatch).filter(McpSyncBatch.idempotency_key == idempotency_key).first()
++    if existing:
++        return batch_to_dict(db, existing, replayed=True)
++
++    plan = plan_sync(db, payload)
++    if plan["summary"]["conflict"] > 0:
++        conflicts = [i for i in plan["items"] if i["action"] == "conflict"]
++        raise HTTPException(
++            status_code=409,
++            detail={
++                "message": "同步存在冲突或校验失败，未写入任何数据",
++                "summary": plan["summary"],
++                "conflicts": conflicts,
++            },
++        )
++
++    try:
++        batch_no = _generate_batch_no(db)
++        batch = McpSyncBatch(
++            batch_no=batch_no,
++            idempotency_key=idempotency_key,
++            source=source,
++            agent=agent,
++            client_id=client_id,
++            operator_id=user.id,
++            operator_name=user.display_name,
++            item_count=plan["summary"]["total"],
++            inserted_count=plan["summary"]["insert"],
++            updated_count=plan["summary"]["update"],
++            skipped_count=plan["summary"]["skip"],
++            conflict_count=0,
++            request_sha256=idempotency_key,
++            summary_json=json.dumps(
++                {"summary": plan["summary"], "source": source, "agent": agent},
++                ensure_ascii=False,
++            ),
++        )
++        db.add(batch)
++        db.flush()
++
++        affected_projects: set[int] = set()
++        item_rows: list[McpSyncItem] = []
++
++        for internal in plan["_internal_items"]:
++            item_schema: McpSyncItemSchema = internal["item_schema"]
++            action = internal["action"]
++            fp_id: int | None = internal.get("function_point_id")
++            before = internal.get("before")
++            after = internal.get("after")
++
++            if action == "insert":
++                insert_data = internal["insert_data"]
++                fp = FunctionPoint(**insert_data)
++                db.add(fp)
++                db.flush()
++                fp_id = fp.id
++                affected_projects.add(fp.project_id)
++                after = _snapshot(fp)
++            elif action == "update":
++                fp = db.get(FunctionPoint, internal["function_point_id"])
++                if not fp:
++                    raise HTTPException(status_code=409, detail=f"功能点已不存在：{internal['function_point_id']}")
++                before = _snapshot(fp)
++                for attr, value in internal["update_map"].items():
++                    setattr(fp, attr, value)
++                db.flush()
++                after = _snapshot(fp)
++                affected_projects.add(fp.project_id)
++            else:
++                fp = db.get(FunctionPoint, fp_id) if fp_id else None
++                before = _snapshot(fp)
++                after = before
++
++            row = McpSyncItem(
++                batch_id=batch.id,
++                item_index=internal["item_index"],
++                entity_type="function_point",
++                project_code=internal["project_code"],
++                module_code=internal["module_code"],
++                function_code=internal["function_code"],
++                function_point_id=fp_id,
++                action=action,
++                changed_fields_json=json.dumps(
++                    _public_item_by_action(internal, action), ensure_ascii=False
++                ),
++                before_json=json.dumps(before, ensure_ascii=False) if before is not None else None,
++                after_json=json.dumps(after, ensure_ascii=False) if after is not None else None,
++            )
++            _store_evidence_fields(row, item_schema, source)
++            db.add(row)
++            item_rows.append(row)
++
++        for project_id in affected_projects:
++            recalculate_project_progress(db, project_id)
++
++        db.commit()
++        db.refresh(batch)
++        return batch_to_dict(db, batch, replayed=False)
++    except HTTPException:
++        db.rollback()
++        raise
++    except Exception:
++        db.rollback()
++        raise
++
++
++def _public_item_by_action(internal: dict[str, Any], action: str) -> dict[str, Any]:
++    item_schema: McpSyncItemSchema = internal["item_schema"]
++    if action == "insert":
++        insert_data = internal["insert_data"]
++        return {
++            k: {"before": None, "after": v}
++            for k, v in insert_data.items()
++            if k not in ("project_id", "module_id", "function_code", "owner_confirmed", "sort_order")
++        }
++    if action == "update":
++        changes: dict[str, Any] = {}
++        for input_name, attr_name in SYNC_FIELD_MAP:
++            if attr_name in internal["update_map"]:
++                changes[input_name] = {
++                    "before": (internal.get("before") or {}).get(attr_name),
++                    "after": internal["update_map"][attr_name],
++                }
++        return changes
++    return {}
+\ No newline at end of file
+diff --git a/app/models.py b/app/models.py
+index 740d22475e27274e6fc54fcec521d39c52128a6d..87f7651130e1b344384da0fe892a53cb8b1adb3f 100644
+--- a/app/models.py
++++ b/app/models.py
+@@ -266,3 +266,71 @@ class SystemConfig(Base):
+     config_value = Column(Text, nullable=True)
+     description = Column(String(255), nullable=True)
+     updated_at = Column(DateTime, nullable=False, default=now, onupdate=now)
++
++
++class McpSyncBatch(Base):
++    """MCP 受控同步批次：保存幂等键、调用方与批次结果，不改变工单 Owner 验收结论。"""
++
++    __tablename__ = "mcp_sync_batch"
++    __table_args__ = (
++        Index("ix_mcp_sync_batch_source", "source"),
++        TABLE_ARGS,
++    )
++
++    id = Column(BigInteger, primary_key=True, autoincrement=True)
++    batch_no = Column(String(64), nullable=False, unique=True)
++    idempotency_key = Column(String(64), nullable=False, unique=True)
++    source = Column(String(128), nullable=False)
++    agent = Column(String(128), nullable=True)
++    client_id = Column(String(128), nullable=True)
++    operator_id = Column(BigInteger, ForeignKey("sys_user.id", ondelete="SET NULL"), nullable=True)
++    operator_name = Column(String(128), nullable=True)
++    item_count = Column(Integer, nullable=False, default=0)
++    inserted_count = Column(Integer, nullable=False, default=0)
++    updated_count = Column(Integer, nullable=False, default=0)
++    skipped_count = Column(Integer, nullable=False, default=0)
++    conflict_count = Column(Integer, nullable=False, default=0)
++    request_sha256 = Column(String(64), nullable=False)
++    summary_json = Column(Text, nullable=True)
++    created_at = Column(DateTime, nullable=False, default=now)
++
++    items = relationship(
++        "McpSyncItem",
++        back_populates="batch",
++        cascade="all, delete-orphan",
++        order_by="McpSyncItem.item_index",
++    )
++
++
++class McpSyncItem(Base):
++    """MCP 同步明细：保留数据来源、原始状态、评估状态、证据与前后快照。"""
++
++    __tablename__ = "mcp_sync_item"
++    __table_args__ = (
++        Index("ix_mcp_sync_item_batch", "batch_id"),
++        Index("ix_mcp_sync_item_function_code", "project_code", "function_code"),
++        TABLE_ARGS,
++    )
++
++    id = Column(BigInteger, primary_key=True, autoincrement=True)
++    batch_id = Column(BigInteger, ForeignKey("mcp_sync_batch.id", ondelete="CASCADE"), nullable=False)
++    item_index = Column(Integer, nullable=False, default=0)
++    entity_type = Column(String(32), nullable=False, default="function_point")
++    project_code = Column(String(64), nullable=False)
++    module_code = Column(String(64), nullable=False)
++    function_code = Column(String(64), nullable=False)
++    function_point_id = Column(BigInteger, ForeignKey("function_point.id", ondelete="SET NULL"), nullable=True)
++    action = Column(String(16), nullable=False)
++    changed_fields_json = Column(Text, nullable=True)
++    before_json = Column(Text, nullable=True)
++    after_json = Column(Text, nullable=True)
++    source = Column(String(128), nullable=False)
++    source_status = Column(String(512), nullable=True)
++    evaluation_status = Column(String(32), nullable=True)
++    evidence_url = Column(String(1024), nullable=True)
++    evidence_sha256 = Column(String(64), nullable=True)
++    evidence_note = Column(Text, nullable=True)
++    evidence_captured_at = Column(DateTime, nullable=True)
++    created_at = Column(DateTime, nullable=False, default=now)
++
++    batch = relationship("McpSyncBatch", back_populates="items")
+diff --git a/app/routers/mcp.py b/app/routers/mcp.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..74aed5f9e6d70f1bbd85e40fba2e1e140b97208c
+--- /dev/null
++++ b/app/routers/mcp.py
+@@ -0,0 +1,36 @@
++from fastapi import APIRouter, Depends, Request
++from sqlalchemy.orm import Session
++
++from ..database import get_db
++from ..deps import require_roles
++from ..mcp_sync import import_sync, plan_sync, public_plan
++from ..models import SysUser
++from ..schemas import McpSyncRequest
++
++router = APIRouter(prefix="/api/mcp", tags=["mcp"])
++
++require_mcp_preview = require_roles("mcp_reader", "mcp_writer", "manager")
++require_mcp_import = require_roles("mcp_writer")
++
++
++@router.post("/sync/preview")
++def preview_sync(
++    payload: McpSyncRequest,
++    user: SysUser = Depends(require_mcp_preview),
++    db: Session = Depends(get_db),
++):
++    """只读预览同步结果，不写入业务数据、同步批次或证据明细。"""
++    plan = plan_sync(db, payload)
++    return public_plan(plan)
++
++
++@router.post("/sync/import")
++def import_sync_endpoint(
++    payload: McpSyncRequest,
++    request: Request,
++    user: SysUser = Depends(require_mcp_import),
++    db: Session = Depends(get_db),
++):
++    """幂等导入同步数据；仅 admin / mcp_writer 可调用，冲突时完整回滚。"""
++    client_id = (request.headers.get("X-MCP-Client-Id") or "").strip()[:128] or None
++    return import_sync(db, payload, user=user, client_id=client_id)
+\ No newline at end of file
+diff --git a/app/schemas.py b/app/schemas.py
+index e1886886f4f636bf1fcbe1542ef4e63b4a3b1546..230053b2aa04b7107327ee4a349ed64cc36756d5 100644
+--- a/app/schemas.py
++++ b/app/schemas.py
+@@ -1,5 +1,5 @@
+-from datetime import date
+-from typing import Optional
++from datetime import date, datetime
++from typing import Literal, Optional
+ 
+ from pydantic import BaseModel, ConfigDict, Field
+ 
+@@ -144,4 +144,50 @@ class ProjectMemberCreate(BaseModel):
+ 
+ 
+ class ProjectMemberUpdate(BaseModel):
+-    project_role: str = Field(min_length=1, max_length=64)
+\ No newline at end of file
++    project_role: str = Field(min_length=1, max_length=64)
++
++
++class McpSyncEvidence(BaseModel):
++    """MCP 同步证据对象；只记录证据位置与校验值，不承载文件本体的任意读写。"""
++
++    model_config = ConfigDict(extra="forbid")
++
++    url: Optional[str] = Field(default=None, max_length=1024)
++    sha256: Optional[str] = Field(default=None, pattern=r"^[0-9a-fA-F]{64}$")
++    note: Optional[str] = None
++    captured_at: Optional[datetime] = None
++
++
++class McpSyncItem(BaseModel):
++    """受控同步的功能点条目。
++
++    禁止附带 owner_confirmed / owner_acceptance_* 等 Owner 决策字段；
++    同步不得将功能点 evaluation_status 置为“已验收”。
++    """
++
++    model_config = ConfigDict(extra="forbid")
++
++    entity: Literal["function_point"] = "function_point"
++    project_code: str = Field(min_length=1, max_length=64)
++    module_code: str = Field(min_length=1, max_length=64)
++    function_code: str = Field(min_length=1, max_length=64)
++    name: Optional[str] = Field(default=None, max_length=255)
++    description: Optional[str] = None
++    priority: Optional[str] = Field(default=None, max_length=16)
++    source_status: Optional[str] = Field(default=None, max_length=512)
++    evaluation_status: Optional[str] = Field(default=None, max_length=32)
++    acceptance_criteria: Optional[str] = None
++    current_version: Optional[str] = Field(default=None, max_length=64)
++    in_contract: Optional[bool] = None
++    source_file: Optional[str] = Field(default=None, max_length=255)
++    source_section: Optional[str] = Field(default=None, max_length=191)
++    remarks: Optional[str] = None
++    evidence: Optional[McpSyncEvidence] = None
++
++
++class McpSyncRequest(BaseModel):
++    model_config = ConfigDict(extra="forbid")
++
++    source: str = Field(min_length=1, max_length=128)
++    agent: Optional[str] = Field(default=None, max_length=128)
++    items: list[McpSyncItem] = Field(min_length=1, max_length=500)
+\ No newline at end of file
+diff --git a/docs/mcp/01-current-state-assessment.md b/docs/mcp/01-current-state-assessment.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e5e3ab56442a1a08c7523d91175d398b3472e311
+--- /dev/null
++++ b/docs/mcp/01-current-state-assessment.md
+@@ -0,0 +1,103 @@
++# 1. xgPmSys 现状评估报告（MCP 接入前盘点）
++
++- 工单：`WO-XGPMSYS-MCP-001`
++- 盘点基线：Git 提交 `713d3ac07078d93a1ff9f4dd5a391fb2719c770b`（`main`）
++- 盘点日期：2026-12-29
++- 方法：只读阅读仓库源码、SQL 结构与本地运行配置；未修改 Morrishk、Ds Bit 源码或数据库，未修改 xgPmSys 历史业务数据。
++
++## 1.1 系统与运行环境
++
++| 项目 | 现状 |
++| --- | --- |
++| 框架 | FastAPI + SQLAlchemy + PyMySQL |
++| 数据库 | MySQL 5.7.26，主机 `127.0.0.1:3306` |
++| 主库 | `xgpmsys`（InnoDB / utf8mb4_unicode_ci） |
++| 测试库 | `xgpmsys_test`（pytest 使用） |
++| 隔离集成库 | `xgpmsys_mcp_it`（本轮 MCP 写入联调使用） |
++| 默认本地服务 | `http://127.0.0.1:8000` |
++| 认证方式 | 登录返回 HMAC-SHA256 签名 Token；支持 HttpOnly Cookie `xgpmsys_token` 与 `Authorization: Bearer` |
++| 前端 | 原生 HTML/CSS/JS 单页应用，由 FastAPI 静态托管 |
++
++## 1.2 REST API 盘点（接入前）
++
++FastAPI OpenAPI 共 26 个路径（24 个业务 API 路径 + `/` + `/favicon.ico`），覆盖：
++
++- 健康检查、登录/登出/当前用户、枚举与角色权限说明；
++- 项目 CRUD、项目成员、模块 CRUD；
++- 功能点列表/详情/新增/编辑/删除（含项目、模块、状态、优先级、合同范围、关键词过滤）；
++- 工单列表/详情/新增/编辑/删除、处理日志、附件上传下载；
++- 用户与角色管理。
++
++**已有能力可复用**：项目/模块/功能点/工单查询接口均已存在，且带有统一角色校验和标准响应结构，可直接作为 MCP 只读工具的底层接口，无需新建读取接口。
++
++**接入前缺口**：
++
++1. 没有受控的 Agent 同步预览接口与幂等导入接口；
++2. 没有 MCP 专用只读/写入服务账号与角色，原有 `developer` 可写工单，权限粒度过大；
++3. 没有同步批次与逐条证据持久化表；
++4. 没有 MCP Server 进程与 Agent 侧工具封装、审计脱敏、写入开关、读写凭据分离；
++5. 后端 `get_current_user` 读取身份时 **优先 Cookie，其次 Bearer**：同一 `httpx.Client` 先登录只读账号再登录写入账号时，Cookie 会覆盖写入 Bearer。MCP 客户端因此必须按读/写分离独立 HTTP 客户端并在登录后清空 Cookie（未修改 `app/deps.py`，避免影响既有 Web 登录行为）。
++
++## 1.3 鉴权与权限现状
++
++- 密码：PBKDF2-SHA256 加盐哈希存储于 `sys_user.password_hash`。
++- Token：`app/security.py` 使用 HMAC-SHA256 签名，前端既可用 Cookie 也可用 Bearer。
++- 角色（接入前）：`admin`、`manager`、`developer`、`viewer`。
++- 权限代码集中在 `app/constants.py`，角色权限采用固定映射；`require_roles` 对 `admin` 自动放行。
++- 原有写权限边界：项目管理允许 `manager`；工单写操作允许 `developer`；用户管理仅 `admin`。没有“只能同步功能点、不能操作工单 Owner 验收”的窄权限角色。
++
++**本轮新增角色与账号**（仅 `scripts/init_db.py` 幂等创建）：
++
++| 用户名 | 角色 | 权限 |
++| --- | --- | --- |
++| `mcp_reader` | `mcp_reader` | 只读查询 + 同步预览 |
++| `mcp_writer` | `mcp_writer` | 只读查询 + 同步预览 + 同步导入（仅 `admin` 与 `mcp_writer` 可调用导入） |
++
++说明：账号密码来自 `.env` 环境变量，不在文档中记录明文；`viewer` 仍不能预览/导入，`manager` 可预览但不能导入，`mcp_reader` 不能导入。
++
++## 1.4 数据模型与约束
++
++接入前 12 张表：`sys_user`、`sys_role`、`sys_user_role`、`project`、`project_module`、`function_point`、`work_order`、`work_order_function`、`work_order_log`、`work_order_attachment`、`project_member`、`system_config`。
++
++关键约束：
++
++- `project.code` 全局唯一；
++- `project_module(project_id, code)` 唯一；
++- `function_point(project_id, function_code)` 唯一，`function_point.module_id` 外键；
++- `work_order` 工单号 `WO-YYYYMMDD-0001` 自动生成；`owner_acceptance_status` 与开发 `status` 分离；
++- `work_order_function(work_order_id, function_point_id)` 唯一。
++
++本轮新增 2 张表（共 14 表）：
++
++| 表 | 用途 |
++| --- | --- |
++| `mcp_sync_batch` | 同步批次头：`batch_no`、`idempotency_key` 唯一、`source`、`agent`、`client_id`、操作人、计数、`request_sha256`、`summary_json`、时间戳 |
++| `mcp_sync_item` | 同步条目：`batch_id` 外键、条目序号、功能点定位、`action`、`changed_fields_json`、`before_json`、`after_json`、来源/评估状态、证据 `url/sha256/note/captured_at` |
++
++## 1.5 事务与幂等现状
++
++- 现有业务写接口在单个 SQLAlchemy Session 中完成写入并 `commit()`；
++- `scripts/import_seed.py` 具备初始化导入的幂等性（按功能编号跳过，支持 `--refresh-source`），但它面向文件种子导入，不是通用 Agent 同步接口；
++- 现有系统没有请求级幂等键、冲突整批回滚、同步前后快照与证据审计。
++
++**设计结论**：
++
++1. 复用现有 REST API 读取能力，不重构既有业务路由；
++2. 仅新增 2 个必要 REST 接口：`POST /api/mcp/sync/preview`（只读）与 `POST /api/mcp/sync/import`（写入）；
++3. 新增 `mcp_sync_batch` / `mcp_sync_item` 与 `mcp_reader` / `mcp_writer` 角色及服务账号；
++4. MCP Server 独立进程（stdio），通过 httpx 调用 REST API，不连接 MySQL；
++5. 同步只处理 `function_point` 元数据与证据，严格禁止修改 `owner_confirmed`、工单 `owner_acceptance_status`，禁止写入 `evaluation_status=已验收`。
++
++## 1.6 是否足够支撑 MCP
++
++**结论：部分足够，需要补充受控同步接口与专用账号后可支撑。**
++
++- 查询类工具所需 REST 接口全部已有，可直接复用；
++- 写入类工具缺少最小权限、幂等、证据与 Owner 验收隔离机制，若不补充而直接暴露现有功能点写接口，Agent 可修改不属于同步范围的字段，且无请求级幂等与同步证据；
++- 本轮按最小变更补齐上述缺口，未做无关重构。
++
++## 1.7 接入前主库数据基线
++
++- 项目 1（`MORRISHK_DSBIT`）、模块 3、功能点 128（34 / 46 / 48）、工单 38；
++- 角色 4、用户 4；
++- **本轮实施后主库**：表 14、角色 6、用户 6；项目 1、模块 3、功能点 128、工单 38 保持不变；`mcp_sync_batch=0`、`mcp_sync_item=0`（未在主库执行写入联调）。
+diff --git a/docs/mcp/02-architecture.md b/docs/mcp/02-architecture.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f6d26fcda8ddfea45b14054e91ff51e16df5b7bb
+--- /dev/null
++++ b/docs/mcp/02-architecture.md
+@@ -0,0 +1,171 @@
++# 2. xgPmSys MCP 架构设计
++
++## 2.1 总体架构
++
++```text
++┌────────────────────┐
++│ Agent 运行时        │  ZCode / Gemini / opencode 等（MCP Client / Host）
++└─────────┬──────────┘
++          │ MCP over stdio（JSON-RPC）
++┌─────────▼──────────┐
++│ xgPmSys MCP Server │  mcp_server/server.py（FastMCP 1.30.0 / mcp>=1.9,<2）
++│  - 8 个固定工具     │
++│  - 本地脱敏审计      │
++│  - 读写凭据分离      │
++│  - 写入开关预检      │
++└─────────┬──────────┘
++          │ HTTPS 本地回环 HTTP（httpx）
++┌─────────▼──────────┐
++│ xgPmSys REST API   │  FastAPI
++│  - 鉴权 / 角色      │
++│  - 参数校验         │
++│  - 事务 / 回滚      │
++│  - 幂等 / 证据      │
++└─────────┬──────────┘
++          │ SQLAlchemy / PyMySQL
++┌─────────▼──────────┐
++│ MySQL 5.7 xgpmsys  │  业务表 + mcp_sync_batch + mcp_sync_item
++└────────────────────┘
++```
++
++**硬约束**：MCP Server 不导入数据库驱动、不读取数据库连接串、不直接操作 MySQL；所有业务读写都经 REST API。
++
++## 2.2 组件职责
++
++| 组件 | 文件 | 职责 |
++| --- | --- | --- |
++| MCP Server | `mcp_server/server.py` | 暴露 8 个工具；统一审计包装 `_run_tool`；启动时读配置、禁止向 stdout 打印日志 |
++| 配置 | `mcp_server/config.py` | 从环境变量/.env 读取配置；校验 API Base URL 仅允许 `127.0.0.1` / `localhost` / `::1` |
++| API 客户端 | `mcp_server/api_client.py` | 读/写两个独立 `httpx.Client` 与会话；登录后清空 Cookie 并只用 Bearer；写操作前预检开关/账号/读写分离；401 自动重新登录一次；403 转为 `PermissionDenied` |
++| 审计 | `mcp_server/audit.py` | 本地 JSONL，记录 `ts/request_id/client_id/tool/mode/status/duration_ms/params/error`；敏感键脱敏、URL 查询串遮蔽、错误文本中密码/token 等脱敏、长字符串截断 |
++| 同步服务 | `app/mcp_sync.py` | 只读规划 `plan_sync`、幂等键计算、冲突检测、事务导入 `import_sync`、批次回放、证据保存、项目进度重算 |
++| 同步路由 | `app/routers/mcp.py` | `POST /api/mcp/sync/preview`、`POST /api/mcp/sync/import`；分别绑定角色依赖 |
++| 数据模型 | `app/models.py`、`app/schemas.py` | `McpSyncBatch`、`McpSyncItem` ORM；`McpSyncRequest` / `McpSyncItem` / `McpSyncEvidence` Pydantic 模型，`extra="forbid"` |
++
++## 2.3 认证与权限设计
++
++### 2.3.1 身份认证
++
++- MCP Server 分别使用只读服务账号（`mcp_reader`）与写入服务账号（`mcp_writer`）调用 `/api/auth/login` 获取 Bearer Token；
++- 读/写使用独立 `httpx.Client` 和独立 Cookie 容器，避免后端“Cookie 优先”造成身份串用；
++- 登录响应返回后显式清空 Cookie，统一使用 `Authorization: Bearer`；
++- 每次导入请求附带 `X-MCP-Client-Id`（来自 `XGPMS_MCP_CLIENT_ID`）与 `X-MCP-Tool`，批次记录 `client_id` 作为来源审计。
++
++### 2.3.2 读写权限分离
++
++| 能力 | 允许角色 | MCP 侧附加条件 |
++| --- | --- | --- |
++| 只读查询（项目/模块/功能点/工单） | 任意已登录账号 | 使用 `mcp_reader` 凭据 |
++| `sync_preview` | `mcp_reader`、`mcp_writer`、`manager`、`admin` | 使用只读凭据调用 |
++| `sync_import` | `mcp_writer`、`admin` | `XGPMS_MCP_ENABLE_WRITE=1`；写入用户名与只读用户名不同；写入凭据非空；登录后角色包含 `mcp_writer` 或 `admin` |
++
++写入预检在发起 HTTP 请求前完成；不满足时记录 `status=denied` 并直接抛错，不调用 REST API。
++
++### 2.3.3 网络边界
++
++- `XGPMS_API_BASE_URL` 仅允许 loopback 地址，配置非回环地址时 MCP Server 启动即失败；
++- MCP Server 使用 stdio 传输，不监听端口；不得无保护暴露到公网；
++- REST API 默认绑定 `127.0.0.1`。
++
++## 2.4 同步接口设计
++
++### 2.4.1 请求模型
++
++`McpSyncRequest`：
++
++- `source`（必填，非空字符串）
++- `agent`（可选）
++- `items`（1–500 条 `McpSyncItem`）
++
++`McpSyncItem` 仅允许：
++
++`entity`（仅 `function_point`）、`project_code`、`module_code`、`function_code`、可选 `name`、`description`、`priority`、`source_status`、`evaluation_status`、`acceptance_criteria`、`current_version`、`in_contract`、`source_file`、`source_section`、`remarks`、`evidence`。
++
++`extra="forbid"`：传入 `owner_confirmed`、`owner_acceptance_status`、`owner_accepted_at` 等未知字段直接返回 422，无法通过同步修改 Owner 结论。
++
++`evaluation_status` 允许值：`未实现` / `开发中` / `待测试` / `已实现` / `暂停`；显式传入 `已验收` 在预览阶段记为 `conflict`，导入返回 409。
++
++### 2.4.2 预览：`POST /api/mcp/sync/preview`
++
++- 只读：不写业务表、不写批次/条目表、不刷新任何时间戳；
++- 先校验项目/模块/功能点定位及字段合法性；
++- 返回：
++
++```json
++{
++  "preview": true,
++  "source": "…",
++  "agent": "…",
++  "idempotency_key": "…",
++  "summary": {"total": 1, "insert": 0, "update": 0, "skip": 0, "conflict": 0},
++  "items": [
++    {"index": 0, "entity": "function_point", "project_code": "…", "module_code": "…", "function_code": "…", "action": "insert|update|skip|conflict", "function_point_id": null, "changes": {}, "conflict_reason": null}
++  ]
++}
++```
++
++### 2.4.3 导入：`POST /api/mcp/sync/import`
++
++1. 计算幂等键：`SHA-256(source + "\n" + agent + "\n" + canonical_json(items))`，其中 `items` 按规范化 JSON 排序，`source` 去空格；`source` 为空返回 400；
++2. 查 `mcp_sync_batch.idempotency_key`：存在则直接返回原批次 `replayed=true`，不新增批次/证据，不再次写业务表；
++3. 重新规划 `plan_sync`；若 `conflict > 0`，返回 HTTP 409，`detail` 包含 `message`、`summary`、`conflicts`，不写任何数据；
++4. 创建批次 → 逐条插入/更新 `function_point`（跳过则不改）→ 写 `mcp_sync_item`（含前后快照与证据字段）→ 重算受影响项目进度 → 单事务 `commit()`；
++5. 任一条目异常或 HTTPException：`rollback()` 整批回滚；
++6. 返回：`preview=false`、`batch_no`、`idempotency_key`、`source`、`agent`、`client_id`、`operator_name`、`replayed`、`summary`、`items`、`created_at`。
++
++内容无变化但来源/证据不同：`action=skip`，仍按新请求幂等键创建批次并保留来源与证据，不改动业务字段。
++
++### 2.4.4 匹配与定位规则
++
++- 项目按 `project.code`，模块按 `(project_id, module.code)`，功能点按 `(project_id, function_code)` 匹配；
++- 项目或模块不存在：冲突；
++- 同一请求中重复功能点定位：冲突；
++- 更新只处理请求中显式提供的字段；
++- 新增功能点强制 `owner_confirmed=False`、`status/evaluation_status` 按请求校验、`sort_order` 自动排在模块末尾。
++
++### 2.4.5 Owner 验收隔离
++
++- 同步不修改工单表任何字段，包括 `owner_acceptance_status`、`owner_accepted_at`；
++- 同步不修改 `function_point.owner_confirmed`；
++- 同步禁止 `evaluation_status="已验收"`；
++- 预览/导入不会自动创建工单。
++
++## 2.5 审计与日志
++
++- MCP Server 侧：本地 JSONL，路径由 `XGPMS_MCP_AUDIT_LOG` 指定（默认 `logs/mcp_audit.jsonl`）；
++- 字段：时间戳、请求 ID、客户端 ID、工具名、读/写模式、状态（`ok`/`denied`/`error`）、耗时、参数摘要、错误；
++- 脱敏规则：
++  - 键名命中 `password/passwd/pwd/token/secret/authorization/cookie/credential/api_key/private_key/access_key` → `***`；
++  - URL 字段查询串整体替换为 `?[REDACTED]`；
++  - 错误文本中的 `password=…` 等键值对遮蔽，任意 `?…` 查询串遮蔽；
++  - 字符串超过 600 字符截断；数组超过 80 项截断；对象深度超过 8 截断；
++  - 同步导入的审计参数只记录 `source`、`agent`、条数与条目前 50 项的定位字段，不记录完整 payload；
++- 审计写入失败只输出到 stderr，绝不污染 MCP stdout 协议流；
++- 服务端侧：导入批次与条目表持久化来源、评估状态、证据与前后快照。
++
++## 2.6 错误与状态码
++
++| 场景 | REST 返回 | MCP 表现 |
++| --- | --- | --- |
++| 未登录/Token 失效 | 401 | API 客户端重新登录一次后重试 |
++| 角色不足 | 403 | 抛 `PermissionDenied`，审计 `denied` |
++| 请求模型非法（含携带 Owner 字段） | 422 | 工具抛校验错误，审计 `error` |
++| `source` 空白 | 400 | 工具报错，审计 `error` |
++| 同步冲突 / 设置 `已验收` | 409 | 工具报错，整批未写入，审计 `error` |
++| 写入开关关闭/读写未分离 | 未发起 HTTP | 抛 `PermissionDenied`，审计 `denied` |
++| 非回环 API 地址 | 启动失败 | 进程启动即报错，不提供服务 |
++
++## 2.7 与现有系统的关系
++
++- 未改动 Morrishk、Ds Bit 的任何源码或数据库；
++- 未改动 xgPmSys 既有业务路由的鉴权实现 `app/deps.py`；
++- 仅新增 MCP 同步路由、模型、服务、角色/账号、两张审计表、独立 `mcp_server/` 包与测试；
++- `scripts/init_db.py` 幂等扩展，可安全在已有主库执行（只新增 MCP 表/角色/账号/配置，不动历史业务数据）。
++
++## 2.8 已知限制与后续建议
++
++1. 仅实现 stdio 传输，适合本机 Agent；未提供公网/远程传输（符合工单安全边界）。
++2. 同步范围仅 `function_point`，不含项目、模块、工单创建（符合工单边界）。
++3. 每个 MCP Server 进程内读/写 Token 各自缓存，401 时自动重登一次；无外部会话存储。
++4. 审计日志为本地文件，不提供集中日志采集与轮转；生产化需另行设计（本工单禁止生产部署）。
++5. 幂等键只由 `source + agent + canonical(items)` 决定：相同内容与来源返回原批次，即使服务器状态已变化也不重新应用；调用方需变更 `source`/`agent` 或内容才能生成新批次（符合“重复导入不产生重复数据”的要求）。
+diff --git a/docs/mcp/03-tools.md b/docs/mcp/03-tools.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a12484d1b8ac5433f10edaf01af46798cdbbd91b
+--- /dev/null
++++ b/docs/mcp/03-tools.md
+@@ -0,0 +1,159 @@
++# 3. MCP 工具说明
++
++MCP Server 名称：`xgPmSys`；传输：`stdio`；协议版本：`2025-11-25`；SDK：`mcp==1.30.0`（`requirements.txt` 约束 `mcp>=1.9,<2`）。
++
++工具名称精确如下（共 8 个），**不提供任意 SQL、任意文件读写、任意代码执行、Owner 验收修改或自动创建业务开发工单工具**。
++
++| 工具 | 模式 | 底层 REST | 权限/前置条件 |
++| --- | --- | --- | --- |
++| `project_list` | 只读 | `GET /api/projects` | `mcp_reader` 登录 |
++| `module_list` | 只读 | `GET /api/projects/{id}/modules`（不传 `project_id` 时逐项目汇总） | `mcp_reader` |
++| `feature_list` | 只读 | `GET /api/function-points` | `mcp_reader` |
++| `feature_get` | 只读 | `GET /api/function-points/{id}` 或列表精确匹配编号 | `mcp_reader` |
++| `workorder_list` | 只读 | `GET /api/work-orders` | `mcp_reader` |
++| `workorder_get` | 只读 | `GET /api/work-orders/{id}` 或列表精确匹配工单号 | `mcp_reader` |
++| `sync_preview` | 只读（不写库） | `POST /api/mcp/sync/preview` | `mcp_reader`；REST 允许 `mcp_reader/mcp_writer/manager/admin` |
++| `sync_import` | 写入 | `POST /api/mcp/sync/import` | `XGPMS_MCP_ENABLE_WRITE=1`、写入账号≠只读账号、写入账号角色含 `mcp_writer` 或 `admin`、REST 允许 `mcp_writer/admin` |
++
++---
++
++## 3.1 `project_list`
++
++- 参数：无。
++- 返回：项目列表（含项目编号、名称、状态、进度、模块数、功能点数、工单数等；由 REST `/api/projects` 返回）。
++- 典型调用：`project_list()`
++
++## 3.2 `module_list`
++
++- 参数：
++  - `project_id: int | null`（可选，正整数；不传时汇总所有项目模块）
++- 返回：`{items: [...], total: N}`；传 `project_id` 时返回该项目模块列表。
++- 校验：`project_id < 1` 抛 `ValueError`。
++
++## 3.3 `feature_list`
++
++- 参数：
++  - `project_id: int | null`
++  - `module_id: int | null`
++  - `status: str | null`（`未实现/开发中/待测试/已实现/已验收/暂停`）
++  - `priority: str | null`（`P0–P3`）
++  - `in_contract: str | null`（`true/false/unknown`）
++  - `keyword: str | null`
++  - `limit: int = 200`
++  - `offset: int = 0`
++- 返回：功能点分页列表；仅传递非空参数给 REST。
++
++## 3.4 `feature_get`
++
++- 参数（二选一）：
++  - `function_point_id: int | null`
++  - `function_code: str | null`，可搭配 `project_id: int | null`
++- 行为：
++  - 提供 ID：直接调用详情接口；`<1` 报错；
++  - 仅提供编号：先按关键字查询（`limit=1000`），再按 `function_code == 编号` 精确过滤；无匹配报错；匹配多个项目时报错并要求提供 `project_id` 或改用 ID。
++- 返回：功能点详情（含关联工单摘要）。
++
++## 3.5 `workorder_list`
++
++- 参数：
++  - `project_id`、`module_id`（int）
++  - `status`（待处理/进行中/待审核/待验收/已完成/阻塞/取消）
++  - `type`（开发/修复/优化/测试/部署）
++  - `priority`（P0–P3）
++  - `owner_acceptance_status`（NOT_SUBMITTED/PENDING/OWNER_ACCEPTED/OWNER_ACCEPTED_WITH_DISCLOSURE/OWNER_REJECTED）
++  - `function_id`（int）
++  - `keyword`、`limit=100`、`offset=0`
++- 返回：工单分页列表（含 Owner 验收状态字段，只读）。
++
++## 3.6 `workorder_get`
++
++- 参数（二选一）：
++  - `work_order_id: int | null`
++  - `work_order_no: str | null`（精确匹配 `WO-YYYYMMDD-0001`）
++- 行为：按 ID 直接查询；按编号时先 `keyword` 搜索（`limit=500`）再精确匹配 `work_order_no`，未找到报错。
++- 返回：工单详情（关联功能点、处理日志、附件记录）。
++
++## 3.7 `sync_preview`
++
++- 输入：`McpSyncRequest` 对象（见下）。
++- 行为：只读调用 `POST /api/mcp/sync/preview`；不写业务表、批次表、证据表。
++- 返回：`preview=true`、`source`、`agent`、`idempotency_key`、`summary{total,insert,update,skip,conflict}`、`items[]`（含 `action`、`changes`、`conflict_reason`）。
++
++### 同步 payload 字段
++
++```json
++{
++  "source": "string（必填，非空）",
++  "agent": "string（可选）",
++  "items": [
++    {
++      "entity": "function_point",
++      "project_code": "必须已存在",
++      "module_code": "必须已存在且属于该项目",
++      "function_code": "项目内匹配键；新增时作为新编号",
++      "name": "可选",
++      "description": "可选",
++      "priority": "可选 P0/P1/P2/P3",
++      "source_status": "可选，原始状态文本",
++      "evaluation_status": "可选：未实现/开发中/待测试/已实现/暂停（禁止已验收）",
++      "acceptance_criteria": "可选",
++      "current_version": "可选",
++      "in_contract": "可选 bool",
++      "source_file": "可选",
++      "source_section": "可选",
++      "remarks": "可选",
++      "evidence": {
++        "url": "可选",
++        "sha256": "可选",
++        "note": "可选",
++        "captured_at": "可选"
++      }
++    }
++  ]
++}
++```
++
++- `extra="forbid"`：`owner_confirmed`、`owner_acceptance_status`、`owner_accepted_at` 等字段会被 422 拒绝；
++- `source` 只有空白时 REST 返回 400；
++- 请求中重复功能点定位、项目/模块不存在、`evaluation_status="已验收"` 均为 `conflict`；
++- 更新仅修改请求显式给出的字段；不触碰 `owner_confirmed`；
++- 完整示例见 [`examples/sync-payload.example.json`](examples/sync-payload.example.json)。
++
++## 3.8 `sync_import`
++
++- 输入：与 `sync_preview` 相同的 `McpSyncRequest`。
++- 前置条件（MCP 侧）：`XGPMS_MCP_ENABLE_WRITE=1`；写入用户名与只读用户名不同；写入密码非空；登录后角色含 `mcp_writer`/`admin`。
++- 行为：
++  - 相同幂等键（`SHA-256(source + agent + 规范化 items)`）已存在 → 直接返回原批次，`replayed=true`，不新增/不重复写入；
++  - 无变化但来源/证据不同 → `skip`，记录新批次来源与证据；
++  - 任一冲突 → REST 返回 409，整批不写入；
++  - 成功 → 批次 + 条目证据 + 功能点更新在同一事务提交，然后重算项目进度。
++- 返回：`preview=false`、`batch_no`、`idempotency_key`、`source`、`agent`、`client_id`、`operator_name`、`replayed`、`summary`、`items`、`created_at`。
++
++## 3.9 错误信息约定
++
++- MCP 工具异常会以 `Error executing tool <tool>: <message>` 形式返回给 Agent；
++- 常见消息：
++  - `MCP 写入工具未授权：XGPMS_MCP_ENABLE_WRITE 未启用`
++  - `MCP 读写凭据未分离：写入账号不能与只读账号相同`
++  - `MCP 写入账号缺少 mcp_writer 权限（当前角色：[...]）`
++  - `REST API 返回错误（HTTP 409）：{...冲突详情...}`
++  - `必须提供 function_point_id 或 function_code` / `必须提供 work_order_id 或 work_order_no`
++
++## 3.10 调用示例（MCP 客户端视角）
++
++```json
++{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}
++```
++
++工具调用参数示例：
++
++```json
++{"name":"feature_get","arguments":{"function_code":"M-303"}}
++```
++
++```json
++{"name":"sync_preview","arguments":{"payload":{"source":"manual-sync","agent":"demo-agent","items":[{"entity":"function_point","project_code":"MORRISHK_DSBIT","module_code":"MORRISHK_SITE","function_code":"MCP-EXAMPLE-001","name":"示例功能点","evaluation_status":"待测试"}]}}}
++```
++
++> 注意：实际 MCP 工具参数结构由 SDK 根据 `sync_preview(payload: McpSyncRequest)` 生成，参数名为 `payload`；请以 `tools/list` 返回的 `inputSchema` 为准。
+diff --git a/docs/mcp/04-install-and-run.md b/docs/mcp/04-install-and-run.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9003f6c7dde930c15e7eb426fc25401293d6cf3f
+--- /dev/null
++++ b/docs/mcp/04-install-and-run.md
+@@ -0,0 +1,115 @@
++# 4. MCP Server 安装和启动说明
++
++## 4.1 前置条件
++
++- Windows + PowerShell 7（或任意可运行 Python 3.13 的本机环境）
++- 项目目录：`E:\workspace\xgPmSys`（如路径不同，替换命令中的绝对路径）
++- Python 虚拟环境：`E:\workspace\xgPmSys\.venv`
++- MySQL 5.7 已在本机运行（默认 `127.0.0.1:3306`）
++- xgPmSys REST API 已在本机回环地址启动（默认 `http://127.0.0.1:8000`）
++- 依赖安装：MCP 依赖已写入 `requirements.txt`（`mcp>=1.9,<2`），安装命令：
++
++```powershell
++cd E:\workspace\xgPmSys
++.\.venv\Scripts\python.exe -m pip install -r requirements.txt
++```
++
++> 本工单不执行生产部署、公网开放或远程 Push；仅本地使用。
++
++## 4.2 环境变量配置
++
++从 `.env.example` 复制 `.env`（已有 `.env` 则直接编辑），至少确认以下配置。**不要把真实 `.env` 提交到 Git，也不要在文档/工单中写真实密码。**
++
++| 变量 | 用途 | 示例/说明 |
++| --- | --- | --- |
++| `XGPMS_DATABASE_URL` | 后端数据库（仅后端使用，MCP Server 不读取） | `mysql+pymysql://root:root@127.0.0.1:3306/xgpmsys?charset=utf8mb4` |
++| `XGPMS_MCP_READER_PASSWORD` | `scripts/init_db.py` 创建/校准 `mcp_reader` 账号的密码 | 替换为本地强密码 |
++| `XGPMS_MCP_WRITER_PASSWORD` | `scripts/init_db.py` 创建/校准 `mcp_writer` 账号的密码 | 替换为本地强密码，且与只读密码不同 |
++| `XGPMS_API_BASE_URL` | MCP Server 访问的 REST 地址 | 仅允许 `http://127.0.0.1:8000` / `localhost` / `::1` |
++| `XGPMS_MCP_READ_USERNAME` | MCP 只读账号 | 默认 `mcp_reader` |
++| `XGPMS_MCP_READ_PASSWORD` | MCP 只读账号密码 | **与 `XGPMS_MCP_READER_PASSWORD` 保持一致** |
++| `XGPMS_MCP_WRITE_USERNAME` | MCP 写入账号 | 默认 `mcp_writer` |
++| `XGPMS_MCP_WRITE_PASSWORD` | MCP 写入账号密码 | **与 `XGPMS_MCP_WRITER_PASSWORD` 保持一致**；不能与只读账号/密码相同 |
++| `XGPMS_MCP_ENABLE_WRITE` | 写入总开关 | 默认 `0`（关闭）；仅需要 `sync_import` 时设 `1` |
++| `XGPMS_MCP_CLIENT_ID` | 写入批次记录的客户端标识 | 如 `zcode-local-agent` |
++| `XGPMS_MCP_AUDIT_LOG` | 审计日志路径（相对项目根或绝对路径） | 默认 `logs/mcp_audit.jsonl` |
++| `XGPMS_MCP_HTTP_TIMEOUT` | 可选，HTTP 超时秒数 | 默认 `20` |
++
++## 4.3 初始化/升级数据库（幂等）
++
++对主库 `xgpmsys` 执行（不会改动既有项目/模块/功能点/工单数据）：
++
++```powershell
++cd E:\workspace\xgPmSys
++.\.venv\Scripts\python.exe scripts\init_db.py
++```
++
++脚本会幂等补齐：
++
++- 新增表 `mcp_sync_batch`、`mcp_sync_item`（表总数 14）；
++- 角色 `mcp_reader`、`mcp_writer`；
++- 账号 `mcp_reader`、`mcp_writer`（密码来自 `XGPMS_MCP_*ER_PASSWORD` 环境变量）；
++- 配置项 `mcp_sync_enabled`。
++
++> 如果只想联调、不想在主库产生测试数据，请像本轮一样使用独立隔离库（例如 `xgpmsys_mcp_it`）并设置 `XGPMS_DATABASE_URL` 指向它，再跑 `init_db.py` 与 `import_seed.py`。
++
++## 4.4 启动 xgPmSys REST API
++
++```powershell
++cd E:\workspace\xgPmSys
++.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
++```
++
++健康检查：
++
++```powershell
++Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8000/api/health
++```
++
++（也可直接执行项目根目录 `start.ps1`，它会幂等初始化、导入种子并启动 8000 服务。）
++
++## 4.5 启动 MCP Server
++
++MCP Server 使用 **stdio** 传输，通常由 Agent 宿主作为子进程启动；也可在终端做启动自检：
++
++```powershell
++cd E:\workspace\xgPmSys
++.\.venv\Scripts\python.exe E:\workspace\xgPmSys\mcp_server\server.py
++```
++
++- 正常时在 stderr 打印：`[xgPmSys MCP] stdio server starting; api=http://127.0.0.1:8000; read_user=mcp_reader; write_enabled=False`，随后等待 stdin 的 MCP JSON-RPC 消息；
++- stdout 仅用于 MCP 协议，不要向 stdout 输出日志或调试信息；
++- 若 `XGPMS_API_BASE_URL` 不是回环地址，启动立即报错退出；
++- 按 `Ctrl+C` 结束。
++
++## 4.6 使用官方 SDK 客户端做联调（推荐验证方式）
++
++准备一个隔离 API 服务（端口 8011）+ 隔离库 `xgpmsys_mcp_it` 后执行：
++
++```powershell
++cd E:\workspace\xgPmSys
++.\.venv\Scripts\python.exe scripts\mcp_smoke_client.py `
++  --api-base-url http://127.0.0.1:8011 `
++  --output docs\mcp\evidence\mcp_smoke_result.json
++```
++
++脚本会以官方 `mcp` Python SDK stdio 客户端启动 `mcp_server/server.py`，读取本地 `.env` 中的 MCP 服务账号密码，完成 8 个工具发现、只读查询、预览、首次导入、重复导入幂等回放、更新、REST/MCP 一致性、关闭写入开关拒绝写入、审计脱敏共 30 项断言。
++
++> 该脚本会向目标 API 所连接的数据库写入测试功能点 `MCP-IT-001` 与测试工单 `WO-20261229-0001`；**不要对生产库或未经授权的主库执行**。
++
++## 4.7 关闭写入 / 开启写入
++
++- 默认关闭：`.env` 中 `XGPMS_MCP_ENABLE_WRITE=0`。此时所有只读工具和 `sync_preview` 可用，`sync_import` 在 MCP 侧直接拒绝并审计 `denied`；
++- 需要导入时：设置 `XGPMS_MCP_ENABLE_WRITE=1`，并确认读写账号不同、写账号密码已配置；建议只在隔离环境或明确授权的本地同步场景开启；
++- 修改 `.env` 后需重新启动 MCP Server 进程（配置在进程启动时加载）。
++
++## 4.8 常见问题
++
++| 现象 | 处理 |
++| --- | --- |
++| 启动报 `XGPMS_API_BASE_URL 仅允许本机回环地址` | 将 `XGPMS_API_BASE_URL` 改为 `http://127.0.0.1:PORT`（或 `localhost`/`::1`） |
++| 调用返回 `MCP 只读服务账号未配置` / `身份认证失败` | 检查 `.env` 中 `XGPMS_MCP_READ_USERNAME/PASSWORD` 与 `init_db.py` 使用的 `XGPMS_MCP_READER_PASSWORD` 一致，且数据库已执行初始化 |
++| 返回 `MCP 写入工具未授权` | 确认 `XGPMS_MCP_ENABLE_WRITE=1` 并重启 MCP Server |
++| 返回 `REST API 拒绝访问（HTTP 403）` | 检查账号角色：写入需 `mcp_writer`（或 `admin`），预览需 `mcp_reader/mcp_writer/manager/admin` |
++| Agent 未发现 MCP Server | 检查 Agent 配置中 `command` 是否为 Python 绝对路径、`args` 是否为 `server.py` 绝对路径、cwd 是否项目根；查看 MCP Server stderr |
++| 重启后写入仍被拒绝 | `.env` 是启动时读取；确认启动 MCP Server 的宿主环境传入的 `XGPMS_MCP_ENABLE_WRITE` 已更新 |
+\ No newline at end of file
+diff --git a/docs/mcp/05-agent-config.md b/docs/mcp/05-agent-config.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e3f3db15c927980689fdd50453e7198d9c56015c
+--- /dev/null
++++ b/docs/mcp/05-agent-config.md
+@@ -0,0 +1,111 @@
++# 5. Agent 连接配置说明与示例
++
++MCP Server 统一入口：
++
++```text
++程序：E:\workspace\xgPmSys\.venv\Scripts\python.exe
++参数：E:\workspace\xgPmSys\mcp_server\server.py
++传输：stdio
++```
++
++> 下列所有示例中的密码均为占位符 `REPLACE_WITH_...`；请从本机 `.env` 读取对应变量后填入 Agent 宿主的本地配置。含真实密码的本地配置文件（如 `.agents/mcp.json`、`logs/opencode.xgpmsys.mcp.json`）已加入 `.gitignore`，不得提交到 Git。
++
++## 5.1 ZCode 配置
++
++ZCode 支持标准 `mcpServers` 映射，可从项目 `.zcode/config.json` 或 fallback `.agents/mcp.json` 读取。最小示例（占位符）：
++
++```json
++{
++  "mcpServers": {
++    "xgpmsys": {
++      "command": "E:\\workspace\\xgPmSys\\.venv\\Scripts\\python.exe",
++      "args": ["E:\\workspace\\xgPmSys\\mcp_server\\server.py"],
++      "env": {
++        "XGPMS_API_BASE_URL": "http://127.0.0.1:8000",
++        "XGPMS_MCP_READ_USERNAME": "mcp_reader",
++        "XGPMS_MCP_READ_PASSWORD": "REPLACE_WITH_XGPMS_MCP_READ_PASSWORD",
++        "XGPMS_MCP_WRITE_USERNAME": "mcp_writer",
++        "XGPMS_MCP_WRITE_PASSWORD": "REPLACE_WITH_XGPMS_MCP_WRITE_PASSWORD",
++        "XGPMS_MCP_ENABLE_WRITE": "0",
++        "XGPMS_MCP_CLIENT_ID": "zcode-local-agent",
++        "XGPMS_MCP_AUDIT_LOG": "E:\\workspace\\xgPmSys\\logs\\mcp_zcode_audit.jsonl"
++      }
++    }
++  }
++}
++```
++
++要点：
++
++- 建议只读使用时设 `XGPMS_MCP_ENABLE_WRITE=0`；需要导入时再改 `1` 并重启 ZCode/重新加载 MCP；
++- 同机联调时本项目创建过 `.agents/mcp.json`（指向隔离 API `8011`、写入开启），该文件仅在本地有效且被忽略；
++- 本机实测限制：ZCode CLI 0.18.3 已能读取该格式配置，但 headless 模式在本机因没有可用模型选择（`Select a model before sending a message`）和编码套餐授权，未完成 ZCode 自有模型调用；见测试报告第 5 节披露。
++
++## 5.2 opencode 配置（本轮真实 Agent 联调已验证）
++
++`opencode` 1.18.25 使用项目配置或 `OPENCODE_CONFIG` 指向的 JSON。示例：
++
++```json
++{
++  "$schema": "https://opencode.ai/config.json",
++  "mcp": {
++    "xgpmsys": {
++      "type": "local",
++      "command": [
++        "E:\\workspace\\xgPmSys\\.venv\\Scripts\\python.exe",
++        "E:\\workspace\\xgPmSys\\mcp_server\\server.py"
++      ],
++      "environment": {
++        "XGPMS_API_BASE_URL": "http://127.0.0.1:8000",
++        "XGPMS_MCP_READ_USERNAME": "mcp_reader",
++        "XGPMS_MCP_READ_PASSWORD": "REPLACE_WITH_XGPMS_MCP_READ_PASSWORD",
++        "XGPMS_MCP_WRITE_USERNAME": "mcp_writer",
++        "XGPMS_MCP_WRITE_PASSWORD": "REPLACE_WITH_XGPMS_MCP_WRITE_PASSWORD",
++        "XGPMS_MCP_ENABLE_WRITE": "0",
++        "XGPMS_MCP_CLIENT_ID": "opencode-local-agent",
++        "XGPMS_MCP_AUDIT_LOG": "E:\\workspace\\xgPmSys\\logs\\mcp_opencode_audit.jsonl"
++      },
++      "enabled": true
++    }
++  }
++}
++```
++
++本机设置 `OPENCODE_CONFIG` 指向该文件后，`opencode mcp list` 应显示：
++
++```text
++✓ xgpmsys connected
++```
++
++本轮真实联调使用的模型为 `opencode/big-pickle`，示例命令：
++
++```powershell
++$env:OPENCODE_CONFIG = "E:\workspace\xgPmSys\logs\opencode.xgpmsys.mcp.json"
++opencode run --model "opencode/big-pickle" --auto `
++  "仅调用 xgpmsys MCP 工具查询项目列表与功能点 M-303，不要修改数据"
++```
++
++实际结果见 `evidence/real_agent_opencode_result.json`。
++
++完整示例文件：[`examples/opencode-mcp.example.json`](examples/opencode-mcp.example.json)。
++
++## 5.3 Gemini / 其他 MCP 客户端
++
++Gemini 侧需要使用支持 MCP 的宿主/客户端（如 Gemini CLI 或 opencode 的 Google provider），将 MCP Server 配置为本地 stdio 进程，参数同上：
++
++- command：`E:\workspace\xgPmSys\.venv\Scripts\python.exe`
++- args：`["E:\workspace\xgPmSys\mcp_server\server.py"]`
++- env：`XGPMS_API_BASE_URL`、读写账号与密码、`XGPMS_MCP_ENABLE_WRITE`、`XGPMS_MCP_CLIENT_ID`、`XGPMS_MCP_AUDIT_LOG`
++
++注意：
++
++- 若使用 opencode 的 Google provider，其环境变量名通常为 `GOOGLE_GENERATIVE_AI_API_KEY`；本机现有 `GEMINI_API_KEY` 被 Google 上游判定无效，因此本轮未完成 Gemini 模型调用；
++- 通用原则：任何 MCP Host 均通过子进程 stdin/stdout 与 MCP Server 通信；不要把服务暴露为公网 HTTP/SSE。
++
++## 5.4 Agent 使用建议
++
++1. 只读查询优先：`project_list` → `module_list` → `feature_list` / `feature_get`，工单用 `workorder_list` / `workorder_get`；
++2. 同步前必须先调用 `sync_preview`，检查 `summary.conflict=0` 后再调用 `sync_import`；
++3. 不要伪造 Owner 验收结论：同步不能传 `owner_confirmed` / `owner_acceptance_*` / `evaluation_status=已验收`；
++4. 导入请求保持 `source`、`agent` 和 `items` 稳定以获得幂等回放；需要产生新批次时再修改 `source`、`agent` 或内容；
++5. 查看审计日志（脱敏后）可确认调用记录与拒绝记录：`logs/mcp_audit.jsonl`（或按 `XGPMS_MCP_AUDIT_LOG` 配置）。
+\ No newline at end of file
+diff --git a/docs/mcp/06-test-report.md b/docs/mcp/06-test-report.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9bd59e5887fcda5c06be628ffeb15d7eaef31662
+--- /dev/null
++++ b/docs/mcp/06-test-report.md
+@@ -0,0 +1,105 @@
++# 6. 测试报告
++
++- 工单：`WO-XGPMSYS-MCP-001`
++- 测试日期：2026-12-29
++- 环境：Windows（PC-20260409SKMJ）、Python 3.13 `.venv`、MySQL 5.7.26
++- 测试数据库：`xgpmsys_test`（pytest）、隔离集成库 `xgpmsys_mcp_it`（MCP 写入联调）；主库 `xgpmsys` 未执行写入联调
++
++## 6.1 自动化测试
++
++命令：
++
++```powershell
++cd E:\workspace\xgPmSys
++.\.venv\Scripts\python.exe -m pytest -q
++```
++
++结果（最终状态）：**`16 passed, 1 warning in 338.18s`**，输出保存于 `tests/pytest_output.txt`。
++
++| 测试文件 | 数量 | 覆盖内容 |
++| --- | ---: | --- |
++| `tests/test_api.py` | 8 | 既有系统：健康检查、认证、只读权限拒绝、项目/模块/功能点 CRUD 与进度、工单生命周期、Owner 验收与开发状态分离、日志/附件 SHA-256、种子解析 |
++| `tests/test_mcp_sync.py` | 4 | `sync/preview` 只读与预览字段；角色边界（viewer 不能预览/导入、manager 可预览不能导入、mcp_reader 不能导入、mcp_writer 可导入）；重复导入幂等回放与不重复写入；冲突 409 整批回滚、禁止 `已验收`、禁止 Extra Owner 字段、Owner 验收状态不变 |
++| `tests/test_mcp_security.py` | 4 | 审计脱敏（敏感键、URL 查询串、错误文本、长字符串截断）；审计 JSONL 落盘不含明文密码；非回环 API 配置拒绝；关闭写入开关/读写账号相同/写密码为空在发起 HTTP 前即拒绝 |
++
++唯一 warning 为既有依赖提示：`StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.`，不影响测试结果。
++
++## 6.2 官方 MCP SDK 客户端端到端联调
++
++- 客户端：`scripts/mcp_smoke_client.py`（官方 `mcp` Python SDK stdio 客户端，真实子进程启动 `mcp_server/server.py`，非直接函数调用）
++- 目标隔离 API：`http://127.0.0.1:8011`（数据库 `xgpmsys_mcp_it`）
++- 结果文件：`docs/mcp/evidence/mcp_smoke_result.json`
++- 结果：`ok=true`，**30 项断言全部通过**；覆盖：
++
++| 测试要求 | 验证结果 |
++| --- | --- |
++| MCP 正常启动 | 通过；stdio 子进程启动成功，stderr 仅输出启动信息 |
++| Agent 能发现工具 | 通过；`tools/list` 返回精确 8 个工具：`project_list`、`module_list`、`feature_list`、`feature_get`、`workorder_list`、`workorder_get`、`sync_preview`、`sync_import` |
++| 项目/功能点/工单查询正确 | 通过；`project_list` 返回项目 id=1；`module_list` 返回 3 模块；`feature_list` 种子功能点 128；`feature_get` 按编号 `M-303` 和按 ID 查询一致；REST 创建隔离工单后 `workorder_list/get` 按 ID、编号均正确 |
++| 同步预览正确且不写库 | 通过；`sync_preview` 返回 `insert=1`，预览后功能点总数仍 128 |
++| 首次导入正确 | 通过；`sync_import` 新增 `MCP-IT-001`（id=129），批次号 `SYNC-20261229-0001`，状态 `待测试`，`owner_confirmed=false` |
++| 重复导入不产生重复数据 | 通过；相同请求第二次调用 `replayed=true` 回放原批次 `SYNC-20261229-0001`，`MCP-IT-001` 数量保持 1 |
++| 更新同步正确 | 通过；更新描述与状态为 `已实现` 后生成新批次，功能点状态同步为 `已实现` |
++| 未授权写入被拒绝 | 通过；关闭写开关的第二个 MCP Server 调用 `sync_import` 返回 `MCP 写入工具未授权：XGPMS_MCP_ENABLE_WRITE 未启用`，审计状态 `denied`，隔离库数据未变化 |
++| MCP 与 REST 数据一致 | 通过；`project_list` 对比 `GET /api/projects`、`feature_get` 对比 `GET /api/function-points/{id}`、`workorder_get` 对比 `GET /api/work-orders/{id}` 一致 |
++| 故障/越权隔离 | 通过；测试通过 REST 创建隔离工单 `WO-20261229-0001` 时 Owner 验收状态保持 `PENDING`，MCP 未修改该状态 |
++| 审计脱敏 | 通过；记录 20 条 `ok` + 1 条 `denied`；URL 查询串中的敏感标记未出现在日志；服务账号密码未出现在日志；8 个工具均有调用记录 |
++
++证据：
++
++- `evidence/mcp_smoke_result.json`（30 断言，ok=true）
++- `evidence/mcp_smoke_audit.sanitized.jsonl`（20 条 `ok` 调用审计）
++- `evidence/mcp_smoke_unauth_audit.sanitized.jsonl`（1 条 `denied` 审计）
++
++## 6.3 真实 Agent 连接与工具调用联调
++
++### 已完成：真实 Agent 运行时 opencode
++
++- 运行时：`opencode 1.18.25`（真实 LLM Agent CLI，非仅协议脚本）
++- 模型：`opencode/big-pickle`
++- MCP 连接方式：本地 `opencode` 配置（临时 `OPENCODE_CONFIG` 文件，位于被忽略的 `logs/` 下）以 stdio 启动 `mcp_server/server.py`，`opencode mcp list` 显示 `✓ xgpmsys connected`
++- 真实调用（只读，未开启写入）：`project_list`、`module_list(project_id=1)`、`feature_get(function_code="M-303")`、`workorder_list(project_id=1)`
++- 结果：4 个工具全部 `status=completed`；Agent 输出的汇总结论与 REST/MCP 数据一致：
++  - 项目：`Morrishk + Ds Bit 产品数据系统`（`MORRISHK_DSBIT`，id=1）
++  - 模块数量：3
++  - `M-303`：`产品新增`，状态 `已实现`
++  - 项目 1 工单数量：1（隔离库中的 `WO-20261229-0001`）
++- 审计：`evidence/opencode_agent_audit.sanitized.jsonl` 记录 5 条 `ok`（含前一次单工具探测 `project_list` + 本轮 4 个工具），`client_id=opencode-agent-test`
++- 证据：`evidence/real_agent_opencode_result.json`
++
++### 未完成：ZCode / Gemini 自有模型实测（如实披露）
++
++1. 本机安装 ZCode CLI `0.18.3`（`C:\Users\Administrator\AppData\Local\Programs\ZCode\resources\glm\zcode.cjs`）；已创建项目本地 `.agents/mcp.json`（标准 `mcpServers`，指向隔离 API 8011，含本地测试账号密码，已 gitignore）。
++2. 直接运行 ZCode CLI headless 报 `Select a model before sending a message`；尝试用临时 provider config 注入 `defaultModelSelection`（未改用户原始配置）仍被 CLI 忽略；本机 ZCode coding plan 缓存显示 `coding_plan_not_entitled` / `coding_plan_not_connected`。**因此未完成 ZCode 自有模型发起的 MCP 工具调用**，不能声称 ZCode 实测通过。
++3. opencode 的 Google Gemini provider 因本机 `GEMINI_API_KEY` 被 Google 判定无效（`API key not valid`），**未完成 Gemini 模型调用**；opencode 的 `opencode-go` / `kimi-for-coding` 凭据也已过期/无效，最终以免费模型 `opencode/big-pickle` 完成真实 Agent 联调。
++4. 结论：MCP 协议层（官方 SDK 客户端）与真实 Agent 运行时（opencode + 模型）均完成真实连接与工具调用；ZCode、Gemini 的连接配置已给出，但两者自有模型实测需在本机完成可用登录/API Key 配置后再验证。
++
++## 6.4 数据库与权限边界验证
++
++| 库 | 表数 | 项目 | 模块 | 功能点 | 工单 | 角色 | 用户 | 同步批次 | 同步条目 |
++| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
++| 主库 `xgpmsys` | 14 | 1 | 3 | 128 | 38 | 6 | 6 | 0 | 0 |
++| 隔离 `xgpmsys_mcp_it` | 14 | 1 | 3 | 129 | 1 | 6 | 6 | 2 | 2 |
++
++- 主库 `xgpmsys`：仅由 `init_db.py` 幂等新增 2 张表、2 个角色、2 个服务账号、`mcp_sync_enabled` 配置；项目/模块/功能点/工单计数与初始化前一致（1 / 3 / 128 / 38）；未执行任何导入或工单写入；
++- 隔离库 `xgpmsys_mcp_it`：初始重建后 1 项目/3 模块/128 功能点/0 工单；smoke 联调后新增 `MCP-IT-001`（129）、测试工单 `WO-20261229-0001`（Owner 验收 `PENDING`）、2 个同步批次/2 个同步条目；
++- 未修改 Morrishk、Ds Bit 源码或数据库；未修改 xgPmSys 既有业务路由的鉴权实现；未改动历史项目/功能点/工单数据。
++
++## 6.5 安全要求逐项核对
++
++| 要求 | 落实与证据 |
++| --- | --- |
++| MCP 身份认证 | MCP API 客户端以服务账号登录获取 Bearer；401 重登一次；审计记录 client_id；测试覆盖身份认证失败拒绝 |
++| 读写权限分离 | 读/写独立 httpx Client 与会话；写操作要求两个账号不同、写账号含 `mcp_writer`/`admin`；测试 `test_mcp_security.py` 覆盖未分离拒绝 |
++| 写入参数校验与幂等保护 | `McpSyncRequest` `extra=forbid`；只允许 `function_point`；重复定位/缺失项目模块/置为 `已验收` 均为冲突；相同幂等键回放原批次；冲突 409 整批回滚；`test_mcp_sync.py` + smoke 断言覆盖 |
++| 记录调用日志并脱敏 | `mcp_server/audit.py` JSONL；敏感键/查询串/错误文本脱敏、截断；`test_mcp_security.py` 与 smoke 脱敏断言覆盖；证据文件已脱敏归档 |
++| 保留来源、原始状态、评估状态与证据 | `mcp_sync_batch` 记录 source/agent/client_id/operator/请求 SHA；`mcp_sync_item` 记录 source/source_status/evaluation_status/evidence_url/sha256/note/captured_at 及前后快照 |
++| 不允许 Agent 自动改变 Owner 验收结论 | 请求模型 forbid Owner 字段；同步只处理 `function_point` 且不写 `owner_confirmed`；禁止 `evaluation_status=已验收`；工单验收字段不触碰；测试覆盖 Owner 验收不变 |
++| 不得无保护暴露公网 | `XGPMS_API_BASE_URL` 强制回环；MCP stdio 无网络监听；测试 `test_mcp_config_rejects_non_loopback_api`；服务仅绑定 `127.0.0.1` |
++
++## 6.6 遗留与披露
++
++1. **ZCode / Gemini 自有模型未实测**：如上；不影响 MCP 服务可被发现、可被标准客户端调用的事实，但如验收要求必须由 ZCode/Gemini 本身调用，需要本机提供可用模型/API Key 后补测。
++2. **主库表/账号变更**：主库新增 2 表（`mcp_sync_batch`、`mcp_sync_item`）、2 角色、2 服务账号、1 配置项；历史业务数据未变。工作单要求不得修改 xgPmSys 历史业务数据，本次仅新增 schema/账号以支撑 MCP。
++3. **隔离服务清理**：交付前停止临时隔离 Uvicorn（`127.0.0.1:8011`，PID 记录于 `logs/uvicorn_it.pid`）；隔离库 `xgpmsys_mcp_it` 保留联调状态用于复核。
++4. **未执行远程 Push、生产部署、公网开放**：仅本地 Git 提交（见 `COMMIT.txt`）。
+\ No newline at end of file
+diff --git a/docs/mcp/COMMIT.txt b/docs/mcp/COMMIT.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..0710b7c263a8fb26dd8746ed4a6e63330f1160bc
+--- /dev/null
++++ b/docs/mcp/COMMIT.txt
+@@ -0,0 +1,4 @@
++工单：WO-XGPMSYS-MCP-001
++基线提交：713d3ac07078d93a1ff9f4dd5a391fb2719c770b
++实现与交付文档提交：213be8e90f234c97b31ffed93f98a4a9a7969bae
++说明：本工单仅本地 Git 提交，未执行远程 Push、生产部署或公网开放。
+diff --git a/docs/mcp/README.md b/docs/mcp/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f348a02466ce99c322a650ea7a2cfd21d8804aee
+--- /dev/null
++++ b/docs/mcp/README.md
+@@ -0,0 +1,37 @@
++# WO-XGPMSYS-MCP-001 交付文档索引
++
++工单：`WO-XGPMSYS-MCP-001` — xgPmSys Agent MCP 接入评估与开发
++架构：`Agent（ZCode / Gemini / opencode 等）→ MCP Server（stdio）→ xgPmSys REST API → MySQL`
++MCP Server 不直接访问 MySQL；业务校验、权限、事务、幂等与数据写入均由 xgPmSys REST API 完成。
++
++## 交付物清单
++
++| 交付物 | 文件 |
++| --- | --- |
++| 现状评估报告 | [`01-current-state-assessment.md`](01-current-state-assessment.md) |
++| MCP 架构设计文档 | [`02-architecture.md`](02-architecture.md) |
++| MCP 工具说明 | [`03-tools.md`](03-tools.md) |
++| 安装和启动说明 | [`04-install-and-run.md`](04-install-and-run.md) |
++| Agent 连接配置说明与示例 | [`05-agent-config.md`](05-agent-config.md)、[`agent-config.example.json`](agent-config.example.json)、[`examples/opencode-mcp.example.json`](examples/opencode-mcp.example.json) |
++| 同步 payload 示例 | [`examples/sync-payload.example.json`](examples/sync-payload.example.json) |
++| 测试报告 | [`06-test-report.md`](06-test-report.md) |
++| 测试与联调证据 | [`evidence/mcp_smoke_result.json`](evidence/mcp_smoke_result.json)、[`evidence/real_agent_opencode_result.json`](evidence/real_agent_opencode_result.json)、`evidence/*.sanitized.jsonl` |
++| MCP Server 源码 | `mcp_server/server.py`、`config.py`、`audit.py`、`api_client.py`、`__init__.py` |
++| 后端同步实现源码 | `app/mcp_sync.py`、`app/routers/mcp.py`、`app/models.py`、`app/schemas.py`、`app/constants.py`、`app/config.py`、`app/main.py` |
++| 数据库结构 | [`../../sql/schema.sql`](../../sql/schema.sql)（14 表，含 `mcp_sync_batch`、`mcp_sync_item`） |
++| SHA-256 清单 | [`SHA256SUMS.txt`](SHA256SUMS.txt) |
++| 固定提交 SHA | [`COMMIT.txt`](COMMIT.txt) |
++
++## 结果摘要
++
++- 自动化测试：`16 passed`（含既有 API 测试 8 项、MCP 同步测试 4 项、MCP 安全单元测试 4 项），日志见 `../../tests/pytest_output.txt`。
++- 官方 MCP Python SDK stdio 客户端端到端联调：8 个工具全部发现并调用，`30` 项断言通过，`ok=true`；覆盖查询、预览不写库、首次导入、重复导入幂等回放、更新、REST/MCP 一致性、关闭写入开关时拒绝写入、审计脱敏。
++- 真实第三方 Agent 联调：`opencode 1.18.25` 以 `opencode/big-pickle` 模型通过 stdio 连接 MCP，真实调用 `project_list`、`module_list`、`feature_get`、`workorder_list` 四个只读工具并得到一致结果；审计日志 5 条 `ok`（见 `evidence/real_agent_opencode_result.json`）。
++- 写入联调只在隔离数据库 `xgpmsys_mcp_it` 执行；主库 `xgpmsys` 只新增 2 张同步表、2 个角色和 2 个服务账号，项目/模块/功能点/工单计数保持 `1 / 3 / 128 / 38`，未修改历史业务数据。
++
++## 必须披露的边界
++
++1. ZCode CLI 0.18.3 已识别并加载本地 `.agents/mcp.json` 的配置格式，但其 headless 模式在本机因未选择可用模型（`Select a model before sending a message`）且无可用编码套餐授权，未能由 ZCode 自有模型发起工具调用；Gemini 环境变量中的 API Key 被上游判定无效。因此「ZCode/Gemini 自有模型实测调用」未完成；由真实 Agent 运行时 `opencode` 完成真实工具调用联调，并由官方 MCP SDK 客户端完成全工具协议联调。
++2. 本地 `.agents/mcp.json`、`logs/opencode.xgpmsys.mcp.json` 包含本地测试账号密码，均已由 `.gitignore` 忽略，不进入 Git；文档中只使用占位符。
++3. 临时隔离 API 服务 `127.0.0.1:8011` 在交付前停止；本地 `.env` 默认 `XGPMS_MCP_ENABLE_WRITE=0`。
++4. 本工单只做本地 Git 提交，未执行远程 Push、生产部署或公网开放。
+diff --git a/docs/mcp/SHA256SUMS.txt b/docs/mcp/SHA256SUMS.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..e03f80752d19697b8208ab6a9f262d0a67d72e61
+--- /dev/null
++++ b/docs/mcp/SHA256SUMS.txt
+@@ -0,0 +1,39 @@
++ccc56d05b89b8d4bcd498e273ad7bc490228a7fa8c2ebe5ee5ad70f3fd04946f  .env.example
++e020f41da826f24137158378589ea7b23824d608e55ccadf026b75555253d2a2  .gitignore
++aa0eecd7a40a9c99b54802abe5f3532ddb38ba1cdbd14ab257dc44d37f2dc216  README.md
++6f86fea9851d434f5059643de81f8ebb8090e0660a6cce887a9f230401d47922  app/config.py
++55a2cbaeed83e6a11b5288358f2bafdddb336b8094c9c4c8d1c672f88ec1a7e8  app/constants.py
++cf65a79467a1239a72c9c40cf3e7654d69bbf20a946f2955b6440647732aea34  app/main.py
++e74b08d78a14675d3cf4596d6995266817d28fbae1b369c7dbff0e1024991ac2  app/mcp_sync.py
++5c717b4b70fd80570c7a7f126bf03d7af48b13eb898bddb52bdaeff8751c2a9e  app/models.py
++00f0796f0ef07a0f18a78355457561bd617ae852f05318cbb11203780c29a83d  app/routers/mcp.py
++df9bf83bcbc2b28bb07465a2149de45cef752ca81e4902ac006a09cb7961b9b2  app/schemas.py
++3e8fced498fe64dbcb5ea38e7420e86aa55da2c0a7b30e24a8d114c58b3f7828  docs/mcp/01-current-state-assessment.md
++4b9e36aecfcc4ea194e75ca12438c5b3e8b3c755910a3853e22febcb5b6494b3  docs/mcp/02-architecture.md
++cf9e176365d20b1e805845cd015c7f775fbfb4adc12d7043cdc5fc65a2f4e397  docs/mcp/03-tools.md
++4927a86828c794c796a89ed9a8bd8e8e5b2239b050f0ce54421a589509c87cf0  docs/mcp/04-install-and-run.md
++17c4f66db0d8ef31b6fa2e1f9c75918157b1feed3fa04e136f09371cfbfaea68  docs/mcp/05-agent-config.md
++88d6c17004cabfadce8794bb55bbd3f73bf774ab038ed638cc3df16297b36f82  docs/mcp/06-test-report.md
++ce3effe11225dff0d9c867b3ad0a9684040ef362fcf82c3622a92f379670b0f6  docs/mcp/COMMIT.txt
++bd56afdb28076bc22796c563f98b307754e940325f604583c8ecd5f57475645f  docs/mcp/README.md
++82013b63aac1b6326b3478a1b4ac72da4835220e4d8006e57e2d647194e03a83  docs/mcp/agent-config.example.json
++3f1af6694616ac2f13eb0355a58cea3c822e0aef45e33b635461daec19141f9d  docs/mcp/evidence/mcp_smoke_audit.sanitized.jsonl
++38acf1d05e22a08380044f087341b52e0342e179a4b8c2683a464bdc007a54f6  docs/mcp/evidence/mcp_smoke_result.json
++2a85717e9b3647311d6491eae4b38b0c0ba3dbf10b0353d01ada19b1f85cdf8c  docs/mcp/evidence/mcp_smoke_unauth_audit.sanitized.jsonl
++a4910c0f7340787f9474950a84a6ad05c56b0450903c845999636ce66734b285  docs/mcp/evidence/opencode_agent_audit.sanitized.jsonl
++5c73fb919bd02da2f81ed653e229689acf33102d5841da7105aa36487cbed957  docs/mcp/evidence/real_agent_opencode_result.json
++4540a542e34c9bd8cd6a982414b566be291817481a6e4df3a21e962c602b1639  docs/mcp/examples/opencode-mcp.example.json
++24eed2682ec4d89d7e4d8564c3301c23887c5d3cd12f3b9e6197ce897b137954  docs/mcp/examples/sync-payload.example.json
++1cafc267540b126134d60e6c934003977312a7ab5f6ae94ffdaeea9773d51e4c  mcp_server/__init__.py
++310823a76876d01b3635ed72644b983180eb120c872dba4c6e0b47c750e7f28d  mcp_server/api_client.py
++8913fe20c83c5da1f56f05168f9b1e3a8182c7588413dd55a4798fe2a8f75e34  mcp_server/audit.py
++21a081703e669f024ce6d8948db3f237e02b34116aad1ab16a7be9b17b20fdea  mcp_server/config.py
++07879dd6deb58cfb83f789cf755a9548160620fda43a68328aeb987da7cc3710  mcp_server/server.py
++f0ea58a61a722357898bc0255ff4a2d95087e761dbbbffe74d6d028eb1a68e55  requirements.txt
++a47220dc2b04010b6d3feaa9ecc6fe1305dad27b5f78c87e0a7958f33cc2b196  scripts/init_db.py
++d7bced97f9dabdc5a9b22dfdbe068243f73374398cf88d45b0a669aafb796131  scripts/mcp_smoke_client.py
++4cd3a2cac00940317509effe9cd8d36f530ead29f6672b7d7c8368a05af523b0  sql/schema.sql
++968bb24b6345f3159555a934567151e0416aa7425232b2b945e55564128e7155  tests/conftest.py
++ad48d415bd813a67aca40a9b7cb95440a6773dd8f649ba811277e818171b9dd1  tests/pytest_output.txt
++ea906c08aab8a902e8dbe062ea3ff8be86c2de1a71215a2bdba62689249f8fd4  tests/test_mcp_security.py
++7b908a10f66ec34e0d434f457e77d117f79c4defbe8c971f73f278e6fba911d1  tests/test_mcp_sync.py
+diff --git a/docs/mcp/agent-config.example.json b/docs/mcp/agent-config.example.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..86cfde17816ab37ecab5a5d7de0d497f5ebc43ce
+--- /dev/null
++++ b/docs/mcp/agent-config.example.json
+@@ -0,0 +1,20 @@
++{
++  "mcpServers": {
++    "xgpmsys": {
++      "command": "E:\\workspace\\xgPmSys\\.venv\\Scripts\\python.exe",
++      "args": [
++        "E:\\workspace\\xgPmSys\\mcp_server\\server.py"
++      ],
++      "env": {
++        "XGPMS_API_BASE_URL": "http://127.0.0.1:8000",
++        "XGPMS_MCP_READ_USERNAME": "mcp_reader",
++        "XGPMS_MCP_READ_PASSWORD": "REPLACE_WITH_XGPMS_MCP_READ_PASSWORD",
++        "XGPMS_MCP_WRITE_USERNAME": "mcp_writer",
++        "XGPMS_MCP_WRITE_PASSWORD": "REPLACE_WITH_XGPMS_MCP_WRITE_PASSWORD",
++        "XGPMS_MCP_ENABLE_WRITE": "0",
++        "XGPMS_MCP_CLIENT_ID": "zcode-local-agent",
++        "XGPMS_MCP_AUDIT_LOG": "E:\\workspace\\xgPmSys\\logs\\mcp_zcode_audit.jsonl"
++      }
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/docs/mcp/evidence/mcp_smoke_audit.sanitized.jsonl b/docs/mcp/evidence/mcp_smoke_audit.sanitized.jsonl
+new file mode 100644
+index 0000000000000000000000000000000000000000..1878e4d39355f5efc4b4f3ac17006b909690021b
+--- /dev/null
++++ b/docs/mcp/evidence/mcp_smoke_audit.sanitized.jsonl
+@@ -0,0 +1,20 @@
++{"ts": "2026-12-29T20:50:17+08:00", "request_id": "94e41f13a7b04898", "client_id": "mcp-smoke-client", "tool": "project_list", "mode": "read", "status": "ok", "duration_ms": 335.44, "params": {}, "error": null}
++{"ts": "2026-12-29T20:50:17+08:00", "request_id": "cc95c530551044ae", "client_id": "mcp-smoke-client", "tool": "module_list", "mode": "read", "status": "ok", "duration_ms": 24.55, "params": {"project_id": 1}, "error": null}
++{"ts": "2026-12-29T20:50:17+08:00", "request_id": "b89d90d06bf84347", "client_id": "mcp-smoke-client", "tool": "module_list", "mode": "read", "status": "ok", "duration_ms": 32.51, "params": {"project_id": null}, "error": null}
++{"ts": "2026-12-29T20:50:17+08:00", "request_id": "de30e64c7cf54d31", "client_id": "mcp-smoke-client", "tool": "feature_list", "mode": "read", "status": "ok", "duration_ms": 48.56, "params": {"project_id": 1, "limit": 5, "offset": 0}, "error": null}
++{"ts": "2026-12-29T20:50:17+08:00", "request_id": "ae447cf8aa2b4fc6", "client_id": "mcp-smoke-client", "tool": "feature_get", "mode": "read", "status": "ok", "duration_ms": 64.68, "params": {"function_point_id": null, "function_code": "M-303", "project_id": 1}, "error": null}
++{"ts": "2026-12-29T20:50:17+08:00", "request_id": "54a1f92a4f124a71", "client_id": "mcp-smoke-client", "tool": "feature_get", "mode": "read", "status": "ok", "duration_ms": 14.19, "params": {"function_point_id": 22, "function_code": null, "project_id": null}, "error": null}
++{"ts": "2026-12-29T20:50:17+08:00", "request_id": "60a238299f154a7f", "client_id": "mcp-smoke-client", "tool": "sync_preview", "mode": "read", "status": "ok", "duration_ms": 30.32, "params": {"source": "mcp-it-source-v1", "agent": "mcp-smoke-agent", "item_count": 1, "items": [{"project_code": "MORRISHK_DSBIT", "module_code": "MORRISHK_SITE", "function_code": "MCP-IT-001"}]}, "error": null}
++{"ts": "2026-12-29T20:50:17+08:00", "request_id": "a98713f9c457471c", "client_id": "mcp-smoke-client", "tool": "feature_list", "mode": "read", "status": "ok", "duration_ms": 26.54, "params": {"keyword": "MCP-IT-001", "limit": 200, "offset": 0}, "error": null}
++{"ts": "2026-12-29T20:50:18+08:00", "request_id": "d2c472280fd54464", "client_id": "mcp-smoke-client", "tool": "sync_import", "mode": "write", "status": "ok", "duration_ms": 405.33, "params": {"source": "mcp-it-source-v1", "agent": "mcp-smoke-agent", "item_count": 1, "items": [{"project_code": "MORRISHK_DSBIT", "module_code": "MORRISHK_SITE", "function_code": "MCP-IT-001"}]}, "error": null}
++{"ts": "2026-12-29T20:50:18+08:00", "request_id": "b1ba036232b343b7", "client_id": "mcp-smoke-client", "tool": "sync_import", "mode": "write", "status": "ok", "duration_ms": 18.24, "params": {"source": "mcp-it-source-v1", "agent": "mcp-smoke-agent", "item_count": 1, "items": [{"project_code": "MORRISHK_DSBIT", "module_code": "MORRISHK_SITE", "function_code": "MCP-IT-001"}]}, "error": null}
++{"ts": "2026-12-29T20:50:18+08:00", "request_id": "c34501a9917a45b7", "client_id": "mcp-smoke-client", "tool": "feature_get", "mode": "read", "status": "ok", "duration_ms": 17.79, "params": {"function_point_id": 129, "function_code": null, "project_id": null}, "error": null}
++{"ts": "2026-12-29T20:50:18+08:00", "request_id": "bd608fa62eb44fc1", "client_id": "mcp-smoke-client", "tool": "feature_list", "mode": "read", "status": "ok", "duration_ms": 24.01, "params": {"keyword": "MCP-IT-001", "limit": 200, "offset": 0}, "error": null}
++{"ts": "2026-12-29T20:50:18+08:00", "request_id": "0ff26cf1983347a0", "client_id": "mcp-smoke-client", "tool": "sync_preview", "mode": "read", "status": "ok", "duration_ms": 20.85, "params": {"source": "mcp-it-source-v2", "agent": "mcp-smoke-agent", "item_count": 1, "items": [{"project_code": "MORRISHK_DSBIT", "module_code": "MORRISHK_SITE", "function_code": "MCP-IT-001"}]}, "error": null}
++{"ts": "2026-12-29T20:50:18+08:00", "request_id": "8c355d0111a54b64", "client_id": "mcp-smoke-client", "tool": "sync_import", "mode": "write", "status": "ok", "duration_ms": 154.17, "params": {"source": "mcp-it-source-v2", "agent": "mcp-smoke-agent", "item_count": 1, "items": [{"project_code": "MORRISHK_DSBIT", "module_code": "MORRISHK_SITE", "function_code": "MCP-IT-001"}]}, "error": null}
++{"ts": "2026-12-29T20:50:18+08:00", "request_id": "ca35e2494cc6453b", "client_id": "mcp-smoke-client", "tool": "feature_get", "mode": "read", "status": "ok", "duration_ms": 56.44, "params": {"function_point_id": 129, "function_code": null, "project_id": null}, "error": null}
++{"ts": "2026-12-29T20:50:18+08:00", "request_id": "09ebb31a5fe9460c", "client_id": "mcp-smoke-client", "tool": "workorder_list", "mode": "read", "status": "ok", "duration_ms": 41.31, "params": {"function_id": 129, "limit": 100, "offset": 0}, "error": null}
++{"ts": "2026-12-29T20:50:18+08:00", "request_id": "315491dbadce487d", "client_id": "mcp-smoke-client", "tool": "workorder_get", "mode": "read", "status": "ok", "duration_ms": 26.59, "params": {"work_order_id": 1, "work_order_no": null}, "error": null}
++{"ts": "2026-12-29T20:50:18+08:00", "request_id": "049a2c7f51ab4fae", "client_id": "mcp-smoke-client", "tool": "workorder_get", "mode": "read", "status": "ok", "duration_ms": 60.5, "params": {"work_order_id": null, "work_order_no": "WO-20261229-0001"}, "error": null}
++{"ts": "2026-12-29T20:50:18+08:00", "request_id": "05a946e769a64c5a", "client_id": "mcp-smoke-client", "tool": "project_list", "mode": "read", "status": "ok", "duration_ms": 17.51, "params": {}, "error": null}
++{"ts": "2026-12-29T20:50:18+08:00", "request_id": "223426b39db64c0c", "client_id": "mcp-smoke-client", "tool": "feature_get", "mode": "read", "status": "ok", "duration_ms": 14.46, "params": {"function_point_id": 129, "function_code": null, "project_id": null}, "error": null}
+diff --git a/docs/mcp/evidence/mcp_smoke_result.json b/docs/mcp/evidence/mcp_smoke_result.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..305db5874cd91b1c8652485f07af2f23a27b1bc8
+--- /dev/null
++++ b/docs/mcp/evidence/mcp_smoke_result.json
+@@ -0,0 +1,293 @@
++{
++  "started_at": "2026-12-29T20:50:14+08:00",
++  "api_base_url": "http://127.0.0.1:8011",
++  "steps": [
++    {
++      "name": "list_tools",
++      "detail": [
++        "project_list",
++        "module_list",
++        "feature_list",
++        "feature_get",
++        "workorder_list",
++        "workorder_get",
++        "sync_preview",
++        "sync_import"
++      ]
++    },
++    {
++      "name": "sync_preview",
++      "detail": {
++        "total": 1,
++        "insert": 1,
++        "update": 0,
++        "skip": 0,
++        "conflict": 0
++      }
++    },
++    {
++      "name": "sync_import_first",
++      "detail": {
++        "batch_no": "SYNC-20261229-0001",
++        "summary": {
++          "total": 1,
++          "insert": 1,
++          "update": 0,
++          "skip": 0,
++          "conflict": 0
++        },
++        "function_point_id": 129
++      }
++    },
++    {
++      "name": "sync_import_update",
++      "detail": {
++        "batch_no": "SYNC-20261229-0002",
++        "summary": {
++          "total": 1,
++          "insert": 0,
++          "update": 1,
++          "skip": 0,
++          "conflict": 0
++        }
++      }
++    },
++    {
++      "name": "consistency",
++      "detail": "project_list / feature_get / workorder_get 与 REST API 完全一致"
++    }
++  ],
++  "assertions": [
++    {
++      "name": "MCP 启动并列出 8 个工具",
++      "passed": true,
++      "detail": [
++        "project_list",
++        "module_list",
++        "feature_list",
++        "feature_get",
++        "workorder_list",
++        "workorder_get",
++        "sync_preview",
++        "sync_import"
++      ]
++    },
++    {
++      "name": "project_list 返回项目",
++      "passed": true,
++      "detail": 1
++    },
++    {
++      "name": "module_list 返回 3 个模块",
++      "passed": true,
++      "detail": 3
++    },
++    {
++      "name": "module_list 不传 project_id 汇总所有模块",
++      "passed": true,
++      "detail": 3
++    },
++    {
++      "name": "feature_list 种子功能点总数 128",
++      "passed": true,
++      "detail": {
++        "total": 128,
++        "len": 5
++      }
++    },
++    {
++      "name": "feature_get 按编号查询 M-303",
++      "passed": true,
++      "detail": 22
++    },
++    {
++      "name": "feature_get 按 ID 查询一致",
++      "passed": true,
++      "detail": null
++    },
++    {
++      "name": "sync_preview 预览新增 MCP-IT-001",
++      "passed": true,
++      "detail": {
++        "total": 1,
++        "insert": 1,
++        "update": 0,
++        "skip": 0,
++        "conflict": 0
++      }
++    },
++    {
++      "name": "sync_preview 不写入",
++      "passed": true,
++      "detail": null
++    },
++    {
++      "name": "sync_import 首次写入新增",
++      "passed": true,
++      "detail": {
++        "total": 1,
++        "insert": 1,
++        "update": 0,
++        "skip": 0,
++        "conflict": 0
++      }
++    },
++    {
++      "name": "sync_import 返回功能点 ID",
++      "passed": true,
++      "detail": 129
++    },
++    {
++      "name": "重复 sync_import 回放原批次",
++      "passed": true,
++      "detail": "SYNC-20261229-0001"
++    },
++    {
++      "name": "新增功能点落库且状态正确",
++      "passed": true,
++      "detail": "待测试"
++    },
++    {
++      "name": "重复导入不产生重复功能点",
++      "passed": true,
++      "detail": 1
++    },
++    {
++      "name": "sync_preview 预览更新",
++      "passed": true,
++      "detail": {
++        "total": 1,
++        "insert": 0,
++        "update": 1,
++        "skip": 0,
++        "conflict": 0
++      }
++    },
++    {
++      "name": "sync_import 更新成功且为新批次",
++      "passed": true,
++      "detail": {
++        "total": 1,
++        "insert": 0,
++        "update": 1,
++        "skip": 0,
++        "conflict": 0
++      }
++    },
++    {
++      "name": "更新后功能点状态同步",
++      "passed": true,
++      "detail": "已实现"
++    },
++    {
++      "name": "REST 创建隔离测试工单",
++      "passed": true,
++      "detail": "{\"id\":1,\"work_order_no\":\"WO-20261229-0001\",\"project_id\":1,\"project_name\":\"Morrishk + Ds Bit 产品数据系统\",\"module_id\":1,\"module_name\":\"Morrishk 独立站\",\"title\":\"MCP 联调隔离测试工单\",\"type\":\"测试\",\"priority\":\"P2\",\"executor_agent\":null,\"owner_id\":null,\"owner_name\":null,\"status\":\"待验收\",\"owner_acceptance_status\":\"PENDING\""
++    },
++    {
++      "name": "workorder_list 关联功能点查询正确",
++      "passed": true,
++      "detail": 1
++    },
++    {
++      "name": "workorder_get 按 ID 查询正确",
++      "passed": true,
++      "detail": "WO-20261229-0001"
++    },
++    {
++      "name": "workorder_get 按编号查询正确",
++      "passed": true,
++      "detail": 1
++    },
++    {
++      "name": "MCP project_list 与 REST /api/projects 一致",
++      "passed": true,
++      "detail": null
++    },
++    {
++      "name": "MCP feature_get 与 REST /api/function-points/{id} 一致",
++      "passed": true,
++      "detail": null
++    },
++    {
++      "name": "MCP workorder_get 与 REST /api/work-orders/{id} 一致",
++      "passed": true,
++      "detail": null
++    },
++    {
++      "name": "未授权 sync_import 被拒绝",
++      "passed": true,
++      "detail": "Error executing tool sync_import: MCP 写入工具未授权：XGPMS_MCP_ENABLE_WRITE 未启用"
++    },
++    {
++      "name": "未授权写入后数据未变化",
++      "passed": true,
++      "detail": null
++    },
++    {
++      "name": "审计日志记录工具调用",
++      "passed": true,
++      "detail": [
++        "feature_get",
++        "feature_list",
++        "module_list",
++        "project_list",
++        "sync_import",
++        "sync_preview",
++        "workorder_get",
++        "workorder_list"
++      ]
++    },
++    {
++      "name": "审计日志 URL 查询串已脱敏",
++      "passed": true,
++      "detail": null
++    },
++    {
++      "name": "审计日志不包含服务账号密码",
++      "passed": true,
++      "detail": null
++    },
++    {
++      "name": "未授权写入审计状态 denied",
++      "passed": true,
++      "detail": [
++        "denied"
++      ]
++    }
++  ],
++  "tools": [
++    "project_list",
++    "module_list",
++    "feature_list",
++    "feature_get",
++    "workorder_list",
++    "workorder_get",
++    "sync_preview",
++    "sync_import"
++  ],
++  "audit": {
++    "calls": 20,
++    "statuses": {
++      "ok": 20
++    },
++    "unauthorized_status": [
++      "denied"
++    ],
++    "redaction_checked": true
++  },
++  "server_info": {
++    "name": "xgPmSys",
++    "version": "1.30.0",
++    "protocolVersion": "2025-11-25"
++  },
++  "project_id": 1,
++  "work_order": {
++    "id": 1,
++    "work_order_no": "WO-20261229-0001",
++    "owner_acceptance_status": "PENDING"
++  },
++  "unauthorized_write_error": "Error executing tool sync_import: MCP 写入工具未授权：XGPMS_MCP_ENABLE_WRITE 未启用",
++  "finished_at": "2026-12-29T20:50:22+08:00",
++  "ok": true
++}
+\ No newline at end of file
+diff --git a/docs/mcp/evidence/mcp_smoke_unauth_audit.sanitized.jsonl b/docs/mcp/evidence/mcp_smoke_unauth_audit.sanitized.jsonl
+new file mode 100644
+index 0000000000000000000000000000000000000000..a348f34e3b9504b69579c04db56a5cfa2ab68105
+--- /dev/null
++++ b/docs/mcp/evidence/mcp_smoke_unauth_audit.sanitized.jsonl
+@@ -0,0 +1 @@
++{"ts": "2026-12-29T20:50:21+08:00", "request_id": "78e37178af7c4d0c", "client_id": "mcp-smoke-unauth-client", "tool": "sync_import", "mode": "write", "status": "denied", "duration_ms": 0.02, "params": {"source": "mcp-it-should-not-write", "agent": "mcp-smoke-unauth-agent", "item_count": 1, "items": [{"project_code": "MORRISHK_DSBIT", "module_code": "MORRISHK_SITE", "function_code": "MCP-IT-001"}]}, "error": "MCP 写入工具未授权：XGPMS_MCP_ENABLE_WRITE 未启用"}
+diff --git a/docs/mcp/evidence/opencode_agent_audit.sanitized.jsonl b/docs/mcp/evidence/opencode_agent_audit.sanitized.jsonl
+new file mode 100644
+index 0000000000000000000000000000000000000000..230e68c85bf1991fa60d961b499a68d8b8526208
+--- /dev/null
++++ b/docs/mcp/evidence/opencode_agent_audit.sanitized.jsonl
+@@ -0,0 +1,5 @@
++{"ts": "2026-12-29T21:08:46+08:00", "request_id": "f21bf540b0484857", "client_id": "opencode-agent-test", "tool": "project_list", "mode": "read", "status": "ok", "duration_ms": 557.55, "params": {}, "error": null}
++{"ts": "2026-12-29T21:09:32+08:00", "request_id": "4415ddc9c30440b9", "client_id": "opencode-agent-test", "tool": "project_list", "mode": "read", "status": "ok", "duration_ms": 526.62, "params": {}, "error": null}
++{"ts": "2026-12-29T21:09:33+08:00", "request_id": "6ce90919c4514297", "client_id": "opencode-agent-test", "tool": "module_list", "mode": "read", "status": "ok", "duration_ms": 82.31, "params": {"project_id": 1}, "error": null}
++{"ts": "2026-12-29T21:09:33+08:00", "request_id": "84f238f9c2654c8f", "client_id": "opencode-agent-test", "tool": "feature_get", "mode": "read", "status": "ok", "duration_ms": 105.6, "params": {"function_point_id": null, "function_code": "M-303", "project_id": null}, "error": null}
++{"ts": "2026-12-29T21:09:33+08:00", "request_id": "26207afb1106433a", "client_id": "opencode-agent-test", "tool": "workorder_list", "mode": "read", "status": "ok", "duration_ms": 46.37, "params": {"project_id": 1, "limit": 100, "offset": 0}, "error": null}
+diff --git a/docs/mcp/evidence/real_agent_opencode_result.json b/docs/mcp/evidence/real_agent_opencode_result.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d7d35b1e5a7a10880a4d1f011bbbcd4a85f276b
+--- /dev/null
++++ b/docs/mcp/evidence/real_agent_opencode_result.json
+@@ -0,0 +1,77 @@
++{
++  "ok": true,
++  "agent_runtime": "opencode 1.18.25",
++  "model": "opencode/big-pickle",
++  "session_id": "ses_d3e14adbbffesHhcN0xflDGxDM",
++  "mcp_transport": "stdio via xgPmSys local config",
++  "tool_calls": [
++    {
++      "tool": "xgpmsys_project_list",
++      "status": "completed",
++      "input": {},
++      "output_preview": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"code\": \"MORRISHK_DSBIT\",\n      \"name\": \"Morrishk + Ds Bit 产品数据系统\",\n      \"description\": \"统一管理 Morrishk 独立站、Ds Bit 产品数据与 PDF 解析系统、Morrishk-Ds Bit 对接三个模块的功能点与开发工单。\",\n      \"owner_id\": 1,\n      \"owner_name\": \"系统管理员\",\n      \"status\": \"进行中\",\n      \"progress\": 15"
++    },
++    {
++      "tool": "xgpmsys_module_list",
++      "status": "completed",
++      "input": {
++        "project_id": 1
++      },
++      "output_preview": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"project_id\": 1,\n      \"project_name\": \"Morrishk + Ds Bit 产品数据系统\",\n      \"code\": \"MORRISHK_SITE\",\n      \"name\": \"Morrishk 独立站\",\n      \"description\": \"Morrishk 独立站前台功能清单（来源：Morrishk 独立站功能清单.md）\",\n      \"sort_order\": 10,\n      \"status\": \"启用\",\n      \"function_c"
++    },
++    {
++      "tool": "xgpmsys_feature_get",
++      "status": "completed",
++      "input": {
++        "function_code": "M-303"
++      },
++      "output_preview": "{\n  \"id\": 22,\n  \"project_id\": 1,\n  \"project_name\": \"Morrishk + Ds Bit 产品数据系统\",\n  \"module_id\": 1,\n  \"module_name\": \"Morrishk 独立站\",\n  \"function_code\": \"M-303\",\n  \"name\": \"产品新增\",\n  \"description\": null,\n  \"priority\": \"P2\",\n  \"status\": \"已实现\",\n  \"in_contract\": true,\n  \"acceptance_criteria\": \"有权限账号新增，列表/详情"
++    },
++    {
++      "tool": "xgpmsys_workorder_list",
++      "status": "completed",
++      "input": {
++        "project_id": 1
++      },
++      "output_preview": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"work_order_no\": \"WO-20261229-0001\",\n      \"project_id\": 1,\n      \"project_name\": \"Morrishk + Ds Bit 产品数据系统\",\n      \"module_id\": 1,\n      \"module_name\": \"Morrishk 独立站\",\n      \"title\": \"MCP 联调隔离测试工单\",\n      \"type\": \"测试\",\n      \"priority\": \"P2\",\n      \"executo"
++    }
++  ],
++  "final_text": "四项只读 MCP 调用均已完成，结果一致（未调用写入工具、未修改文件）：\n\n- **项目名称**：Morrishk + Ds Bit 产品数据系统（编码 `MORRISHK_DSBIT`，ID 1）\n- **模块数量**：3 个（与 `project_list` 的 `module_count=3` 一致；`module_list` 返回 `total=3`）\n- **M-303**：功能名称「产品新增」，状态「已实现」\n- **项目 1 工单数量**：1 个（`WO-20261229-0001`「MCP 联调隔离测试工单」，状态「待验收」；`workorder_list` 返回 `total=1`，与 `work_order_count=1` 一致）",
++  "audit_entries": [
++    {
++      "ts": "2026-12-29T21:08:46+08:00",
++      "tool": "project_list",
++      "mode": "read",
++      "status": "ok",
++      "client_id": "opencode-agent-test"
++    },
++    {
++      "ts": "2026-12-29T21:09:32+08:00",
++      "tool": "project_list",
++      "mode": "read",
++      "status": "ok",
++      "client_id": "opencode-agent-test"
++    },
++    {
++      "ts": "2026-12-29T21:09:33+08:00",
++      "tool": "module_list",
++      "mode": "read",
++      "status": "ok",
++      "client_id": "opencode-agent-test"
++    },
++    {
++      "ts": "2026-12-29T21:09:33+08:00",
++      "tool": "feature_get",
++      "mode": "read",
++      "status": "ok",
++      "client_id": "opencode-agent-test"
++    },
++    {
++      "ts": "2026-12-29T21:09:33+08:00",
++      "tool": "workorder_list",
++      "mode": "read",
++      "status": "ok",
++      "client_id": "opencode-agent-test"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/docs/mcp/examples/opencode-mcp.example.json b/docs/mcp/examples/opencode-mcp.example.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..41ef33145a0f8f037d37da1f4cecec7b69b98fee
+--- /dev/null
++++ b/docs/mcp/examples/opencode-mcp.example.json
+@@ -0,0 +1,23 @@
++{
++  "$schema": "https://opencode.ai/config.json",
++  "mcp": {
++    "xgpmsys": {
++      "type": "local",
++      "command": [
++        "E:\\workspace\\xgPmSys\\.venv\\Scripts\\python.exe",
++        "E:\\workspace\\xgPmSys\\mcp_server\\server.py"
++      ],
++      "environment": {
++        "XGPMS_API_BASE_URL": "http://127.0.0.1:8000",
++        "XGPMS_MCP_READ_USERNAME": "mcp_reader",
++        "XGPMS_MCP_READ_PASSWORD": "REPLACE_WITH_XGPMS_MCP_READ_PASSWORD",
++        "XGPMS_MCP_WRITE_USERNAME": "mcp_writer",
++        "XGPMS_MCP_WRITE_PASSWORD": "REPLACE_WITH_XGPMS_MCP_WRITE_PASSWORD",
++        "XGPMS_MCP_ENABLE_WRITE": "0",
++        "XGPMS_MCP_CLIENT_ID": "opencode-local-agent",
++        "XGPMS_MCP_AUDIT_LOG": "E:\\workspace\\xgPmSys\\logs\\mcp_opencode_audit.jsonl"
++      },
++      "enabled": true
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/docs/mcp/examples/sync-payload.example.json b/docs/mcp/examples/sync-payload.example.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d442a5b1a7d48b43361bb4e7fb6313a946ba071e
+--- /dev/null
++++ b/docs/mcp/examples/sync-payload.example.json
+@@ -0,0 +1,28 @@
++{
++  "source": "manual-example-sync",
++  "agent": "example-agent",
++  "items": [
++    {
++      "entity": "function_point",
++      "project_code": "MORRISHK_DSBIT",
++      "module_code": "MORRISHK_SITE",
++      "function_code": "MCP-EXAMPLE-001",
++      "name": "示例同步功能点",
++      "description": "仅用于说明同步 payload 结构，导入前请替换为真实功能点",
++      "priority": "P2",
++      "source_status": "来源清单中的原始状态文本",
++      "evaluation_status": "待测试",
++      "acceptance_criteria": "预览无冲突后由有权限账号执行幂等导入",
++      "in_contract": true,
++      "source_file": "Morrishk独立站功能清单.md",
++      "source_section": "示例章节",
++      "remarks": "示例数据",
++      "evidence": {
++        "url": "http://127.0.0.1:8000/docs",
++        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
++        "note": "示例证据记录",
++        "captured_at": "2026-12-29T12:00:00+08:00"
++      }
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/mcp_server/__init__.py b/mcp_server/__init__.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..2eeed2fe7978f820252c8bc84d3bb2e4fe1e9b37
+--- /dev/null
++++ b/mcp_server/__init__.py
+@@ -0,0 +1 @@
++"""xgPmSys MCP Server 包。"""
+\ No newline at end of file
+diff --git a/mcp_server/api_client.py b/mcp_server/api_client.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..5fe1f0f88c8e54f3544ae01261949d56b3d962cb
+--- /dev/null
++++ b/mcp_server/api_client.py
+@@ -0,0 +1,139 @@
++"""MCP Server -> xgPmSys REST API 客户端（只读/写入凭据分离）。"""
++from __future__ import annotations
++
++import json
++from dataclasses import dataclass, field
++from typing import Any
++
++import httpx
++
++from .config import McpSettings
++
++
++class PermissionDenied(PermissionError):
++    """MCP 工具或 REST API 权限拒绝。"""
++
++
++class XgPmApiError(RuntimeError):
++    """REST API 返回业务错误。"""
++
++
++@dataclass
++class _Session:
++    kind: str
++    username: str
++    password: str
++    token: str | None = None
++    roles: list[str] = field(default_factory=list)
++
++
++class XgPmApiClient:
++    def __init__(self, settings: McpSettings):
++        self.settings = settings
++        # 读写使用独立 httpx 客户端与 Cookie 容器，避免登录 Cookie 覆盖 Bearer 身份
++        self._http = {
++            "read": httpx.Client(base_url=settings.api_base_url, timeout=settings.http_timeout),
++            "write": httpx.Client(base_url=settings.api_base_url, timeout=settings.http_timeout),
++        }
++        self._sessions = {
++            "read": _Session("read", settings.read_username, settings.read_password),
++            "write": _Session("write", settings.write_username, settings.write_password),
++        }
++
++    def close(self) -> None:
++        for client in self._http.values():
++            client.close()
++
++    @staticmethod
++    def _detail(resp: httpx.Response) -> str:
++        try:
++            data = resp.json()
++            if isinstance(data, dict) and "detail" in data:
++                detail = data["detail"]
++                text = detail if isinstance(detail, str) else json.dumps(detail, ensure_ascii=False)
++                return text[:800]
++            return json.dumps(data, ensure_ascii=False)[:800]
++        except Exception:
++            return (resp.text or "").strip()[:800] or resp.reason_phrase
++
++    def _login(self, kind: str) -> None:
++        session = self._sessions[kind]
++        label = "只读" if kind == "read" else "写入"
++        if kind == "write":
++            self._preflight_write()
++        if not session.username or not session.password:
++            raise PermissionDenied(f"MCP {label}服务账号未配置：请设置用户名与密码环境变量")
++        http = self._http[kind]
++        resp = http.post(
++            "/api/auth/login",
++            json={"username": session.username, "password": session.password},
++        )
++        # 登录响应会下发 HttpOnly Cookie；MCP 统一使用 Bearer Token，显式清空 Cookie
++        http.cookies.clear()
++        if resp.status_code in (401, 403):
++            raise PermissionDenied(f"MCP {label}身份认证失败（HTTP {resp.status_code}）：{self._detail(resp)}")
++        if resp.status_code >= 400:
++            raise XgPmApiError(f"REST API 登录失败（HTTP {resp.status_code}）：{self._detail(resp)}")
++        try:
++            data = resp.json()
++            token = data["access_token"]
++            roles = list(data.get("user", {}).get("roles") or [])
++        except Exception as exc:
++            raise XgPmApiError(f"REST API 登录响应格式异常：{exc}") from exc
++        session.token = token
++        session.roles = roles
++        if kind == "write" and not ({"mcp_writer", "admin"} & set(roles)):
++            session.token = None
++            raise PermissionDenied(f"MCP 写入账号缺少 mcp_writer 权限（当前角色：{roles}）")
++
++    def _preflight_write(self) -> None:
++        if not self.settings.enable_write:
++            raise PermissionDenied("MCP 写入工具未授权：XGPMS_MCP_ENABLE_WRITE 未启用")
++        if not self.settings.write_username or not self.settings.write_password:
++            raise PermissionDenied("MCP 写入服务账号未配置：请设置 XGPMS_MCP_WRITE_USERNAME / XGPMS_MCP_WRITE_PASSWORD")
++        if self.settings.write_username == self.settings.read_username:
++            raise PermissionDenied("MCP 读写凭据未分离：写入账号不能与只读账号相同")
++
++    def request(
++        self,
++        kind: str,
++        method: str,
++        path: str,
++        *,
++        params: dict[str, Any] | None = None,
++        json_body: dict[str, Any] | None = None,
++        tool: str | None = None,
++    ) -> Any:
++        if kind not in ("read", "write"):
++            raise ValueError(f"未知 credentials kind: {kind}")
++        if kind == "write":
++            self._preflight_write()
++        http = self._http[kind]
++        session = self._sessions[kind]
++        if not session.token:
++            self._login(kind)
++
++        def do_request() -> httpx.Response:
++            headers = {
++                "Authorization": f"Bearer {session.token}",
++                "X-MCP-Client-Id": self.settings.client_id,
++            }
++            if tool:
++                headers["X-MCP-Tool"] = tool
++            return http.request(method, path, params=params, json=json_body, headers=headers)
++
++        resp = do_request()
++        if resp.status_code == 401:
++            session.token = None
++            self._login(kind)
++            resp = do_request()
++        if resp.status_code == 403:
++            raise PermissionDenied(f"REST API 拒绝访问（HTTP 403）：{self._detail(resp)}")
++        if resp.status_code >= 400:
++            raise XgPmApiError(f"REST API 返回错误（HTTP {resp.status_code}）：{self._detail(resp)}")
++        if not resp.content:
++            return None
++        try:
++            return resp.json()
++        except Exception as exc:
++            raise XgPmApiError(f"REST API 响应不是合法 JSON：{exc}") from exc
+\ No newline at end of file
+diff --git a/mcp_server/audit.py b/mcp_server/audit.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..b93022e06edc89bf404204b91a5156ebe65801f4
+--- /dev/null
++++ b/mcp_server/audit.py
+@@ -0,0 +1,85 @@
++"""MCP 调用审计日志：写入本地 JSONL，并对敏感字段做脱敏。"""
++from __future__ import annotations
++
++import json
++import re
++import sys
++from datetime import datetime
++from pathlib import Path
++from typing import Any
++
++SENSITIVE_KEY_RE = re.compile(
++    r"(password|passwd|pwd|token|secret|authorization|cookie|credential|api[_-]?key|private[_-]?key|access[_-]?key)",
++    re.IGNORECASE,
++)
++URL_KEY_RE = re.compile(r"(url|uri)$", re.IGNORECASE)
++QUERY_RE = re.compile(r"\?[^\s\"'<>]+")
++SECRET_PAIR_RE = re.compile(
++    r"(?i)\b(password|passwd|pwd|token|secret|authorization|cookie|credential|api[_-]?key|private[_-]?key|access[_-]?key)\s*[=:]\s*[^\s,;\"'}]+"
++)
++
++
++def _redact_string(value: str, *, url_field: bool = False, max_len: int = 600) -> str:
++    if url_field and "?" in value:
++        base, _query = value.split("?", 1)
++        value = f"{base}?[REDACTED]"
++    value = SECRET_PAIR_RE.sub(lambda m: f"{m.group(1)}=***", value)
++    value = QUERY_RE.sub("?[REDACTED]", value)
++    if len(value) > max_len:
++        value = value[:max_len] + "...[truncated]"
++    return value
++
++
++def redact(value: Any, *, key: str | None = None, depth: int = 0) -> Any:
++    """递归脱敏；密码/令牌/密钥替换为 ***，URL 查询串整体遮蔽，长字符串截断。"""
++    if key and SENSITIVE_KEY_RE.search(key):
++        return "***"
++    if depth > 8:
++        return "[truncated-depth]"
++    if isinstance(value, dict):
++        return {str(k): redact(v, key=str(k), depth=depth + 1) for k, v in value.items()}
++    if isinstance(value, (list, tuple, set)):
++        items = list(value)
++        if len(items) > 80:
++            items = items[:80] + ["...[truncated-items]"]
++        return [redact(v, key=key, depth=depth + 1) for v in items]
++    if isinstance(value, str):
++        return _redact_string(value, url_field=bool(key and URL_KEY_RE.search(key)))
++    if isinstance(value, (int, float, bool)) or value is None:
++        return value
++    return _redact_string(str(value))
++
++
++class AuditLogger:
++    def __init__(self, path: Path, client_id: str):
++        self.path = Path(path)
++        self.client_id = client_id
++
++    def log(
++        self,
++        *,
++        tool: str,
++        mode: str,
++        params: Any,
++        status: str,
++        request_id: str,
++        duration_ms: float,
++        error: str | None = None,
++    ) -> None:
++        entry = {
++            "ts": datetime.now().astimezone().isoformat(timespec="seconds"),
++            "request_id": request_id,
++            "client_id": self.client_id,
++            "tool": tool,
++            "mode": mode,
++            "status": status,
++            "duration_ms": round(duration_ms, 2),
++            "params": redact(params),
++            "error": _redact_string(str(error)) if error else None,
++        }
++        try:
++            self.path.parent.mkdir(parents=True, exist_ok=True)
++            with self.path.open("a", encoding="utf-8") as fh:
++                fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
++        except Exception as exc:  # 审计日志写入失败时输出到 stderr，绝不污染 MCP stdout
++            print(f"[xgPmSys MCP] audit log write failed: {exc}", file=sys.stderr)
+\ No newline at end of file
+diff --git a/mcp_server/config.py b/mcp_server/config.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..4365a4227ebdbbe06532218f4e6dba75251c7063
+--- /dev/null
++++ b/mcp_server/config.py
+@@ -0,0 +1,62 @@
++"""MCP Server 本地配置。"""
++from __future__ import annotations
++
++import os
++from dataclasses import dataclass
++from pathlib import Path
++from urllib.parse import urlparse
++
++from dotenv import load_dotenv
++
++ROOT = Path(__file__).resolve().parent.parent
++load_dotenv(ROOT / ".env")
++
++LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
++
++
++def _as_bool(value: str | None, default: bool = False) -> bool:
++    if value is None:
++        return default
++    return value.strip().lower() in ("1", "true", "yes", "on")
++
++
++@dataclass(frozen=True)
++class McpSettings:
++    api_base_url: str
++    read_username: str
++    read_password: str
++    write_username: str
++    write_password: str
++    enable_write: bool
++    client_id: str
++    audit_log_path: Path
++    http_timeout: float = 20.0
++
++    @classmethod
++    def from_env(cls) -> "McpSettings":
++        base_url = os.getenv("XGPMS_API_BASE_URL", "http://127.0.0.1:8000").strip().rstrip("/")
++        parsed = urlparse(base_url)
++        if parsed.scheme not in ("http", "https") or not parsed.hostname:
++            raise ValueError(f"XGPMS_API_BASE_URL 非法：{base_url}")
++        if parsed.hostname not in LOOPBACK_HOSTS:
++            raise ValueError(
++                "XGPMS_API_BASE_URL 仅允许本机回环地址（127.0.0.1 / localhost / ::1）；"
++                "禁止将本机 xgPmSys 服务无保护暴露到公网"
++            )
++
++        audit_path_raw = os.getenv("XGPMS_MCP_AUDIT_LOG", "logs/mcp_audit.jsonl").strip()
++        audit_path = Path(audit_path_raw)
++        if not audit_path.is_absolute():
++            audit_path = ROOT / audit_path
++
++        return cls(
++            api_base_url=base_url,
++            read_username=os.getenv("XGPMS_MCP_READ_USERNAME", "mcp_reader").strip(),
++            read_password=os.getenv("XGPMS_MCP_READ_PASSWORD", ""),
++            write_username=os.getenv("XGPMS_MCP_WRITE_USERNAME", "mcp_writer").strip(),
++            write_password=os.getenv("XGPMS_MCP_WRITE_PASSWORD", ""),
++            enable_write=_as_bool(os.getenv("XGPMS_MCP_ENABLE_WRITE"), False),
++            client_id=os.getenv("XGPMS_MCP_CLIENT_ID", "xgpmsys-local-agent").strip() or "xgpmsys-local-agent",
++            audit_log_path=audit_path,
++            http_timeout=float(os.getenv("XGPMS_MCP_HTTP_TIMEOUT", "20")),
++        )
+\ No newline at end of file
+diff --git a/mcp_server/server.py b/mcp_server/server.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..a15898d28d4c9c4ef75cfebccc693a023c32b9b5
+--- /dev/null
++++ b/mcp_server/server.py
+@@ -0,0 +1,362 @@
++"""xgPmSys MCP Server（stdio）。
++
++启动方式：
++    E:\\workspace\\xgPmSys\\.venv\\Scripts\\python.exe E:\\workspace\\xgPmSys\\mcp_server\\server.py
++
++协议：Zcode / Gemini 等 Agent -> MCP Server (stdio) -> xgPmSys REST API -> MySQL
++MCP Server 不直接连接或操作 MySQL；只通过 REST API 完成鉴权、校验、事务和写入。
++"""
++from __future__ import annotations
++
++import sys
++import time
++import uuid
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parent.parent
++if str(ROOT) not in sys.path:
++    sys.path.insert(0, str(ROOT))
++
++from mcp.server.fastmcp import FastMCP  # noqa: E402
++
++from app.schemas import McpSyncRequest  # noqa: E402
++from mcp_server.api_client import PermissionDenied, XgPmApiClient  # noqa: E402
++from mcp_server.audit import AuditLogger  # noqa: E402
++from mcp_server.config import McpSettings  # noqa: E402
++
++settings = McpSettings.from_env()
++api = XgPmApiClient(settings)
++audit = AuditLogger(settings.audit_log_path, settings.client_id)
++
++mcp = FastMCP(
++    "xgPmSys",
++    instructions=(
++        "贤戈项目管理系统 xgPmSys 的受控 MCP 接入。只读工具查询项目/模块/功能点/工单；"
++        "同步工具仅做受控预览与幂等导入。所有工具通过 xgPmSys REST API 访问数据，"
++        "不提供任意 SQL、任意文件读写、代码执行、Owner 验收状态修改或自动创建业务开发工单。"
++    ),
++    log_level="WARNING",
++)
++
++
++async def _run_tool(tool: str, mode: str, params: dict, func):
++    request_id = uuid.uuid4().hex[:16]
++    started = time.perf_counter()
++    try:
++        result = func()
++        audit.log(
++            tool=tool,
++            mode=mode,
++            params=params,
++            status="ok",
++            request_id=request_id,
++            duration_ms=(time.perf_counter() - started) * 1000,
++        )
++        return result
++    except PermissionDenied as exc:
++        audit.log(
++            tool=tool,
++            mode=mode,
++            params=params,
++            status="denied",
++            request_id=request_id,
++            duration_ms=(time.perf_counter() - started) * 1000,
++            error=str(exc),
++        )
++        raise
++    except Exception as exc:
++        audit.log(
++            tool=tool,
++            mode=mode,
++            params=params,
++            status="error",
++            request_id=request_id,
++            duration_ms=(time.perf_counter() - started) * 1000,
++            error=str(exc),
++        )
++        raise
++
++
++def _sync_audit_summary(payload: McpSyncRequest) -> dict:
++    return {
++        "source": payload.source,
++        "agent": payload.agent,
++        "item_count": len(payload.items),
++        "items": [
++            {
++                "project_code": i.project_code,
++                "module_code": i.module_code,
++                "function_code": i.function_code,
++            }
++            for i in payload.items[:50]
++        ],
++    }
++
++
++@mcp.tool(description="查询项目列表（只读）。返回项目编号、名称、状态、进度、模块数、功能点数与工单数。")
++async def project_list() -> dict:
++    return await _run_tool(
++        "project_list",
++        "read",
++        {},
++        lambda: api.request("read", "GET", "/api/projects", tool="project_list"),
++    )
++
++
++@mcp.tool(description="查询模块列表（只读）。可选 project_id；不传时汇总所有项目的模块。")
++async def module_list(project_id: int | None = None) -> dict:
++    if project_id is not None and project_id < 1:
++        raise ValueError("project_id 必须为正整数")
++
++    def fetch():
++        if project_id is not None:
++            return api.request(
++                "read", "GET", f"/api/projects/{project_id}/modules", tool="module_list"
++            )
++        projects = api.request("read", "GET", "/api/projects", tool="module_list").get("items", [])
++        items = []
++        for project in projects:
++            data = api.request(
++                "read", "GET", f"/api/projects/{project['id']}/modules", tool="module_list"
++            )
++            items.extend(data.get("items", []))
++        return {"items": items, "total": len(items)}
++
++    return await _run_tool("module_list", "read", {"project_id": project_id}, fetch)
++
++
++@mcp.tool(
++    description=(
++        "查询功能点列表（只读）。支持 project_id、module_id、status、priority、"
++        "in_contract(true/false/unknown)、keyword、limit、offset 过滤。"
++    )
++)
++async def feature_list(
++    project_id: int | None = None,
++    module_id: int | None = None,
++    status: str | None = None,
++    priority: str | None = None,
++    in_contract: str | None = None,
++    keyword: str | None = None,
++    limit: int = 200,
++    offset: int = 0,
++) -> dict:
++    params = {
++        k: v
++        for k, v in {
++            "project_id": project_id,
++            "module_id": module_id,
++            "status": status,
++            "priority": priority,
++            "in_contract": in_contract,
++            "keyword": keyword,
++            "limit": limit,
++            "offset": offset,
++        }.items()
++        if v is not None
++    }
++    return await _run_tool(
++        "feature_list",
++        "read",
++        params,
++        lambda: api.request(
++            "read", "GET", "/api/function-points", params=params, tool="feature_list"
++        ),
++    )
++
++
++@mcp.tool(
++    description=(
++        "查询功能点详情（只读）。提供 function_point_id，或提供 function_code（可搭配 project_id 精确匹配）。"
++        "详情包含关联工单摘要。"
++    )
++)
++async def feature_get(
++    function_point_id: int | None = None,
++    function_code: str | None = None,
++    project_id: int | None = None,
++) -> dict:
++    audit_params = {
++        "function_point_id": function_point_id,
++        "function_code": function_code,
++        "project_id": project_id,
++    }
++    if function_point_id is None and not (function_code and function_code.strip()):
++        raise ValueError("必须提供 function_point_id 或 function_code")
++
++    def fetch():
++        if function_point_id is not None:
++            if function_point_id < 1:
++                raise ValueError("function_point_id 必须为正整数")
++            return api.request(
++                "read",
++                "GET",
++                f"/api/function-points/{function_point_id}",
++                tool="feature_get",
++            )
++        code = function_code.strip()
++        params = {"keyword": code, "limit": 1000}
++        if project_id is not None:
++            params["project_id"] = project_id
++        data = api.request(
++            "read", "GET", "/api/function-points", params=params, tool="feature_get"
++        )
++        matches = [
++            item
++            for item in data.get("items", [])
++            if item.get("function_code") == code and (project_id is None or item.get("project_id") == project_id)
++        ]
++        if not matches:
++            raise ValueError(f"未找到功能点：{code}")
++        if len(matches) > 1:
++            raise ValueError(f"功能编号 {code} 匹配到多个项目，请提供 project_id 或改用 function_point_id")
++        fp_id = matches[0]["id"]
++        return api.request(
++            "read", "GET", f"/api/function-points/{fp_id}", tool="feature_get"
++        )
++
++    return await _run_tool("feature_get", "read", audit_params, fetch)
++
++
++@mcp.tool(
++    description=(
++        "查询工单列表（只读）。支持 project_id、module_id、status、type、priority、"
++        "owner_acceptance_status、function_id、keyword、limit、offset 过滤。"
++    )
++)
++async def workorder_list(
++    project_id: int | None = None,
++    module_id: int | None = None,
++    status: str | None = None,
++    type: str | None = None,
++    priority: str | None = None,
++    owner_acceptance_status: str | None = None,
++    function_id: int | None = None,
++    keyword: str | None = None,
++    limit: int = 100,
++    offset: int = 0,
++) -> dict:
++    params = {
++        k: v
++        for k, v in {
++            "project_id": project_id,
++            "module_id": module_id,
++            "status": status,
++            "type": type,
++            "priority": priority,
++            "owner_acceptance_status": owner_acceptance_status,
++            "function_id": function_id,
++            "keyword": keyword,
++            "limit": limit,
++            "offset": offset,
++        }.items()
++        if v is not None
++    }
++    return await _run_tool(
++        "workorder_list",
++        "read",
++        params,
++        lambda: api.request(
++            "read", "GET", "/api/work-orders", params=params, tool="workorder_list"
++        ),
++    )
++
++
++@mcp.tool(
++    description=(
++        "查询工单详情（只读）。提供 work_order_id，或提供 work_order_no 精确查询；"
++        "详情包含关联功能点、处理日志与附件记录。"
++    )
++)
++async def workorder_get(
++    work_order_id: int | None = None,
++    work_order_no: str | None = None,
++) -> dict:
++    audit_params = {"work_order_id": work_order_id, "work_order_no": work_order_no}
++    if work_order_id is None and not (work_order_no and work_order_no.strip()):
++        raise ValueError("必须提供 work_order_id 或 work_order_no")
++
++    def fetch():
++        if work_order_id is not None:
++            if work_order_id < 1:
++                raise ValueError("work_order_id 必须为正整数")
++            return api.request(
++                "read", "GET", f"/api/work-orders/{work_order_id}", tool="workorder_get"
++            )
++        no = work_order_no.strip()
++        data = api.request(
++            "read",
++            "GET",
++            "/api/work-orders",
++            params={"keyword": no, "limit": 500},
++            tool="workorder_get",
++        )
++        matches = [item for item in data.get("items", []) if item.get("work_order_no") == no]
++        if not matches:
++            raise ValueError(f"未找到工单：{no}")
++        return api.request(
++            "read", "GET", f"/api/work-orders/{matches[0]['id']}", tool="workorder_get"
++        )
++
++    return await _run_tool("workorder_get", "read", audit_params, fetch)
++
++
++@mcp.tool(
++    description=(
++        "预览功能点同步（只读，不写入任何数据）。请求体包含 source、可选 agent 与 items；"
++        "items 每项包含 project_code、module_code、function_code 及要同步的字段，可选 evidence。"
++        "返回 insert/update/skip/conflict 计划。禁止设置 evaluation_status=已验收，禁止携带 Owner 验收字段。"
++    )
++)
++async def sync_preview(payload: McpSyncRequest) -> dict:
++    body = payload.model_dump(mode="json", exclude_unset=True)
++    return await _run_tool(
++        "sync_preview",
++        "read",
++        _sync_audit_summary(payload),
++        lambda: api.request(
++            "read",
++            "POST",
++            "/api/mcp/sync/preview",
++            json_body=body,
++            tool="sync_preview",
++        ),
++    )
++
++
++@mcp.tool(
++    description=(
++        "幂等导入功能点同步数据（写入）。需要独立 mcp_writer 凭据与 XGPMS_MCP_ENABLE_WRITE=1；"
++        "相同请求重复调用返回原批次 replayed=true。请求体格式与 sync_preview 相同。"
++        "只允许新增/更新功能点元数据与证据，不修改工单 Owner 验收结论，不允许置为已验收。"
++    )
++)
++async def sync_import(payload: McpSyncRequest) -> dict:
++    body = payload.model_dump(mode="json", exclude_unset=True)
++    return await _run_tool(
++        "sync_import",
++        "write",
++        _sync_audit_summary(payload),
++        lambda: api.request(
++            "write",
++            "POST",
++            "/api/mcp/sync/import",
++            json_body=body,
++            tool="sync_import",
++        ),
++    )
++
++
++def main() -> None:
++    import sys as _sys
++
++    print(
++        f"[xgPmSys MCP] stdio server starting; api={settings.api_base_url}; "
++        f"read_user={settings.read_username}; write_enabled={settings.enable_write}",
++        file=_sys.stderr,
++    )
++    mcp.run(transport="stdio")
++
++
++if __name__ == "__main__":
++    main()
+\ No newline at end of file
+diff --git a/requirements.txt b/requirements.txt
+index fc2864bb12bee10c6b4783da15fb2805c7df9079..0b0a92e188d873580a37be22e54c3fb410cd1d49 100644
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -7,4 +7,5 @@ python-dotenv>=1.0
+ jinja2>=3.1
+ pytest>=8.0
+ httpx>=0.27
+-cryptography>=42.0
+\ No newline at end of file
++cryptography>=42.0
++mcp>=1.9,<2
+\ No newline at end of file
+diff --git a/scripts/init_db.py b/scripts/init_db.py
+index 598ee5e5bc550dd54d8be0caf3ff6dc8e443b107..c89df410baa10a7f0cb59a984f9aaebbd881a699 100644
+--- a/scripts/init_db.py
++++ b/scripts/init_db.py
+@@ -52,17 +52,19 @@ def seed_rbac_and_config():
+                 roles_by_code[code] = role
+ 
+         default_users = [
+-            ("admin", "系统管理员", "admin@xgpmsys.local", ["admin"]),
+-            ("manager", "项目经理", "manager@xgpmsys.local", ["manager"]),
+-            ("developer", "开发工程师", "developer@xgpmsys.local", ["developer"]),
+-            ("viewer", "只读成员", "viewer@xgpmsys.local", ["viewer"]),
++            ("admin", "系统管理员", "admin@xgpmsys.local", ["admin"], settings.default_password),
++            ("manager", "项目经理", "manager@xgpmsys.local", ["manager"], settings.default_password),
++            ("developer", "开发工程师", "developer@xgpmsys.local", ["developer"], settings.default_password),
++            ("viewer", "只读成员", "viewer@xgpmsys.local", ["viewer"], settings.default_password),
++            ("mcp_reader", "MCP 只读服务账号", "mcp_reader@xgpmsys.local", ["mcp_reader"], settings.mcp_reader_password),
++            ("mcp_writer", "MCP 同步写入账号", "mcp_writer@xgpmsys.local", ["mcp_writer"], settings.mcp_writer_password),
+         ]
+-        for username, display_name, email, role_codes in default_users:
++        for username, display_name, email, role_codes, password in default_users:
+             user = db.query(SysUser).filter(SysUser.username == username).first()
+             if not user:
+                 user = SysUser(
+                     username=username,
+-                    password_hash=hash_password(settings.default_password),
++                    password_hash=hash_password(password),
+                     display_name=display_name,
+                     email=email,
+                     status=1,
+@@ -80,6 +82,7 @@ def seed_rbac_and_config():
+             "schema_version": ("1.0.0", "数据库结构版本"),
+             "seed_project_code": ("MORRISHK_DSBIT", "初始项目编号"),
+             "owner_acceptance_separated": ("true", "Owner 验收状态与 Agent 开发状态分离"),
++            "mcp_sync_enabled": ("true", "启用 MCP 受控同步接口（仅补充必要 API）"),
+         }
+         for key, (value, description) in configs.items():
+             row = db.query(SystemConfig).filter(SystemConfig.config_key == key).first()
+@@ -95,8 +98,8 @@ def main():
+     Base.metadata.create_all(bind=engine)
+     seed_rbac_and_config()
+     print(f"[ok] database={db_name} tables={len(Base.metadata.tables)}")
+-    print("[ok] roles=admin,manager,developer,viewer")
+-    print(f"[ok] users=admin,manager,developer,viewer (default password from XGPMS_DEFAULT_PASSWORD)")
++    print("[ok] roles=" + ",".join(ROLE_DEFINITIONS.keys()))
++    print("[ok] users=admin,manager,developer,viewer,mcp_reader,mcp_writer (passwords from .env)")
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/scripts/mcp_smoke_client.py b/scripts/mcp_smoke_client.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0f681baf017c50bd30875d3bcf146ba792565f9f
+--- /dev/null
++++ b/scripts/mcp_smoke_client.py
+@@ -0,0 +1,340 @@
++"""使用官方 MCP Python SDK 作为真实 stdio 客户端，对 xgPmSys MCP Server 做端到端联调。
++
++前置：
++1. xgPmSys REST API 已启动（XGPMS_API_BASE_URL 指向该服务）；
++2. 使用隔离集成数据库（例如 xgpmsys_mcp_it），不要对生产/历史主库执行写入联调。
++
++运行：
++    .venv\\Scripts\\python.exe scripts\\mcp_smoke_client.py --api-base-url http://127.0.0.1:8011 \
++        --output docs/mcp/evidence/mcp_smoke_result.json
++"""
++from __future__ import annotations
++
++import argparse
++import asyncio
++import json
++import os
++import sys
++import uuid
++from datetime import datetime
++from pathlib import Path
++
++import httpx
++from mcp import ClientSession, StdioServerParameters
++from mcp.client.stdio import stdio_client
++
++ROOT = Path(__file__).resolve().parent.parent
++PYTHON = ROOT / ".venv" / "Scripts" / "python.exe"
++SERVER = ROOT / "mcp_server" / "server.py"
++READ_USER = "mcp_reader"
++READ_PW = "XgPmMcpRead@2026"
++WRITE_USER = "mcp_writer"
++WRITE_PW = "XgPmMcpWrite@2026"
++MANAGER_USER = "manager"
++MANAGER_PW = "XgPm@2026"
++
++EXPECTED_TOOLS = [
++    "project_list",
++    "module_list",
++    "feature_list",
++    "feature_get",
++    "workorder_list",
++    "workorder_get",
++    "sync_preview",
++    "sync_import",
++]
++
++
++def _parse_tool_result(result) -> dict:
++    if getattr(result, "structuredContent", None):
++        data = result.structuredContent
++        if isinstance(data, dict) and set(data.keys()) == {"result"} and isinstance(data["result"], dict):
++            return data["result"]
++        return data
++    texts = []
++    for item in getattr(result, "content", []) or []:
++        text = getattr(item, "text", None)
++        if text:
++            texts.append(text)
++    if not texts:
++        raise AssertionError("工具结果为空")
++    return json.loads(texts[0])
++
++
++async def call_tool(session: ClientSession, name: str, args: dict | None = None) -> dict:
++    result = await session.call_tool(name, args or {})
++    if result.isError:
++        text = " ".join(getattr(c, "text", "") for c in result.content)
++        raise AssertionError(f"MCP 工具 {name} 返回错误：{text}")
++    return _parse_tool_result(result)
++
++
++async def call_tool_expect_error(session: ClientSession, name: str, args: dict | None = None) -> str:
++    result = await session.call_tool(name, args or {})
++    text = " ".join(getattr(c, "text", "") for c in result.content)
++    if not result.isError:
++        raise AssertionError(f"期望 MCP 工具 {name} 被拒绝，但调用成功：{text[:300]}")
++    return text
++
++
++def _server_params(api_base_url: str, *, enable_write: bool, client_id: str, audit_log: Path) -> StdioServerParameters:
++    env = os.environ.copy()
++    env.update(
++        {
++            "XGPMS_API_BASE_URL": api_base_url,
++            "XGPMS_MCP_READ_USERNAME": READ_USER,
++            "XGPMS_MCP_READ_PASSWORD": READ_PW,
++            "XGPMS_MCP_WRITE_USERNAME": WRITE_USER,
++            "XGPMS_MCP_WRITE_PASSWORD": WRITE_PW,
++            "XGPMS_MCP_ENABLE_WRITE": "1" if enable_write else "0",
++            "XGPMS_MCP_CLIENT_ID": client_id,
++            "XGPMS_MCP_AUDIT_LOG": str(audit_log),
++            "PYTHONIOENCODING": "utf-8",
++        }
++    )
++    return StdioServerParameters(
++        command=str(PYTHON),
++        args=[str(SERVER)],
++        env=env,
++        cwd=str(ROOT),
++    )
++
++
++def _rest_login(http: httpx.Client, username: str, password: str) -> str:
++    r = http.post("/api/auth/login", json={"username": username, "password": password})
++    http.cookies.clear()
++    if r.status_code != 200:
++        raise AssertionError(f"REST 登录失败 {username}: {r.status_code} {r.text}")
++    return r.json()["access_token"]
++
++
++def _sync_payload(source: str, agent: str, *, description: str, evaluation_status: str, include_evidence: bool = True) -> dict:
++    item = {
++        "project_code": "MORRISHK_DSBIT",
++        "module_code": "MORRISHK_SITE",
++        "function_code": "MCP-IT-001",
++        "name": "MCP 联调验证功能点",
++        "description": description,
++        "priority": "P1",
++        "evaluation_status": evaluation_status,
++        "source_status": "MCP 端到端联调评估状态",
++        "acceptance_criteria": "可通过 MCP 查询，重复导入不产生重复数据",
++        "in_contract": True,
++    }
++    if include_evidence:
++        item["evidence"] = {
++            "url": "https://example.invalid/evidence/mcp-it-report.md?token=SHOULD_BE_REDACTED",
++            "sha256": "b" * 64,
++            "note": "MCP 端到端联调证据",
++            "captured_at": "2026-12-29T12:00:00+08:00",
++        }
++    return {"source": source, "agent": agent, "items": [item]}
++
++
++async def run(args) -> dict:
++    api_base_url = args.api_base_url.rstrip("/")
++    audit_log = Path(args.audit_log or (ROOT / "logs" / "mcp_smoke_audit.jsonl"))
++    if audit_log.exists():
++        audit_log.unlink()
++    unauth_audit_log = Path(args.unauth_audit_log or (ROOT / "logs" / "mcp_smoke_unauth_audit.jsonl"))
++    if unauth_audit_log.exists():
++        unauth_audit_log.unlink()
++
++    http = httpx.Client(base_url=api_base_url, timeout=20.0)
++    manager_token = _rest_login(http, MANAGER_USER, MANAGER_PW)
++    reader_token = _rest_login(http, READ_USER, READ_PW)
++    manager_headers = {"Authorization": f"Bearer {manager_token}"}
++    reader_headers = {"Authorization": f"Bearer {reader_token}"}
++
++    report: dict = {
++        "started_at": datetime.now().astimezone().isoformat(timespec="seconds"),
++        "api_base_url": api_base_url,
++        "steps": [],
++        "assertions": [],
++        "tools": [],
++        "audit": {},
++    }
++
++    def record(name: str, detail):
++        report["steps"].append({"name": name, "detail": detail})
++
++    def check(name: str, condition: bool, detail=None):
++        report["assertions"].append({"name": name, "passed": bool(condition), "detail": detail})
++        if not condition:
++            raise AssertionError(f"断言失败：{name} detail={detail}")
++
++    smry = _sync_payload("mcp-it-source-v1", "mcp-smoke-agent", description="首次通过 MCP 导入", evaluation_status="待测试")
++    updated = _sync_payload("mcp-it-source-v2", "mcp-smoke-agent", description="通过 MCP 更新描述", evaluation_status="已实现")
++
++    async with stdio_client(
++        _server_params(api_base_url, enable_write=True, client_id="mcp-smoke-client", audit_log=audit_log)
++    ) as (read_stream, write_stream):
++        async with ClientSession(read_stream, write_stream) as session:
++            init = await session.initialize()
++            report["server_info"] = {
++                "name": getattr(init.serverInfo, "name", None),
++                "version": getattr(init.serverInfo, "version", None),
++                "protocolVersion": getattr(init, "protocolVersion", None),
++            }
++            tools_result = await session.list_tools()
++            tools = [t.name for t in tools_result.tools]
++            report["tools"] = tools
++            check("MCP 启动并列出 8 个工具", tools == EXPECTED_TOOLS, tools)
++            record("list_tools", tools)
++
++            # 1. 只读工具：项目 / 模块 / 功能点
++            projects = await call_tool(session, "project_list")
++            check("project_list 返回项目", projects.get("total") == 1 and projects["items"][0]["code"] == "MORRISHK_DSBIT", projects.get("total"))
++            project_id = projects["items"][0]["id"]
++            report["project_id"] = project_id
++
++            modules = await call_tool(session, "module_list", {"project_id": project_id})
++            check("module_list 返回 3 个模块", modules.get("total") == 3, modules.get("total"))
++            all_modules = await call_tool(session, "module_list")
++            check("module_list 不传 project_id 汇总所有模块", all_modules.get("total") == 3, all_modules.get("total"))
++
++            features = await call_tool(session, "feature_list", {"project_id": project_id, "limit": 5})
++            check("feature_list 种子功能点总数 128", features.get("total") == 128 and len(features["items"]) == 5, {"total": features.get("total"), "len": len(features["items"])})
++
++            m303 = await call_tool(session, "feature_get", {"function_code": "M-303", "project_id": project_id})
++            check("feature_get 按编号查询 M-303", m303.get("function_code") == "M-303", m303.get("id"))
++            m303_by_id = await call_tool(session, "feature_get", {"function_point_id": m303["id"]})
++            check("feature_get 按 ID 查询一致", m303_by_id.get("id") == m303["id"])
++
++            # 2. 同步预览（只读）
++            preview = await call_tool(session, "sync_preview", {"payload": smry})
++            check("sync_preview 预览新增 MCP-IT-001", preview["summary"] == {"total": 1, "insert": 1, "update": 0, "skip": 0, "conflict": 0}, preview["summary"])
++            check("sync_preview 不写入", (await call_tool(session, "feature_list", {"keyword": "MCP-IT-001"})).get("total") == 0)
++            record("sync_preview", preview["summary"])
++
++            # 3. 幂等导入
++            imported = await call_tool(session, "sync_import", {"payload": smry})
++            check("sync_import 首次写入新增", imported["summary"]["insert"] == 1 and imported["replayed"] is False, imported["summary"])
++            fp_id = imported["items"][0]["function_point_id"]
++            check("sync_import 返回功能点 ID", bool(fp_id), fp_id)
++            batch_no = imported["batch_no"]
++            record("sync_import_first", {"batch_no": batch_no, "summary": imported["summary"], "function_point_id": fp_id})
++
++            replayed = await call_tool(session, "sync_import", {"payload": smry})
++            check("重复 sync_import 回放原批次", replayed["replayed"] is True and replayed["batch_no"] == batch_no, replayed.get("batch_no"))
++            fp_after_insert = await call_tool(session, "feature_get", {"function_point_id": fp_id})
++            check("新增功能点落库且状态正确", fp_after_insert["status"] == "待测试" and fp_after_insert["description"] == "首次通过 MCP 导入" and fp_after_insert["owner_confirmed"] is False, fp_after_insert.get("status"))
++            listed = await call_tool(session, "feature_list", {"keyword": "MCP-IT-001"})
++            check("重复导入不产生重复功能点", listed.get("total") == 1, listed.get("total"))
++
++            # 4. 更新同步
++            preview_update = await call_tool(session, "sync_preview", {"payload": updated})
++            check("sync_preview 预览更新", preview_update["summary"]["update"] == 1, preview_update["summary"])
++            imported_update = await call_tool(session, "sync_import", {"payload": updated})
++            check("sync_import 更新成功且为新批次", imported_update["summary"]["update"] == 1 and imported_update["batch_no"] != batch_no, imported_update["summary"])
++            fp_after_update = await call_tool(session, "feature_get", {"function_point_id": fp_id})
++            check("更新后功能点状态同步", fp_after_update["status"] == "已实现" and fp_after_update["description"] == "通过 MCP 更新描述", fp_after_update.get("status"))
++            record("sync_import_update", {"batch_no": imported_update["batch_no"], "summary": imported_update["summary"]})
++
++            # 5. 工单查询：通过 REST 创建一条隔离测试工单（Owner 待验收），再用 MCP 查询
++            wo_resp = http.post(
++                "/api/work-orders",
++                headers=manager_headers,
++                json={
++                    "project_id": project_id,
++                    "module_id": fp_after_update["module_id"],
++                    "title": "MCP 联调隔离测试工单",
++                    "description": "仅用于隔离集成库 MCP 查询验证",
++                    "type": "测试",
++                    "priority": "P2",
++                    "status": "待验收",
++                    "owner_acceptance_status": "PENDING",
++                    "function_ids": [fp_id],
++                },
++            )
++            check("REST 创建隔离测试工单", wo_resp.status_code == 200, wo_resp.text[:300])
++            wo = wo_resp.json()
++            wo_id = wo["id"]
++            wo_no = wo["work_order_no"]
++
++            wo_list = await call_tool(session, "workorder_list", {"function_id": fp_id})
++            check("workorder_list 关联功能点查询正确", wo_list.get("total") == 1 and wo_list["items"][0]["id"] == wo_id, wo_list.get("total"))
++            wo_detail = await call_tool(session, "workorder_get", {"work_order_id": wo_id})
++            check("workorder_get 按 ID 查询正确", wo_detail.get("work_order_no") == wo_no and wo_detail.get("owner_acceptance_status") == "PENDING", wo_detail.get("work_order_no"))
++            wo_by_no = await call_tool(session, "workorder_get", {"work_order_no": wo_no})
++            check("workorder_get 按编号查询正确", wo_by_no.get("id") == wo_id, wo_by_no.get("id"))
++            report["work_order"] = {"id": wo_id, "work_order_no": wo_no, "owner_acceptance_status": wo_detail["owner_acceptance_status"]}
++
++            # 6. MCP 与 REST 数据一致（在工单创建/关联后重新读取，确保同一时点）
++            projects_now = await call_tool(session, "project_list")
++            rest_projects = http.get("/api/projects", headers=reader_headers).json()
++            check("MCP project_list 与 REST /api/projects 一致", projects_now == rest_projects)
++            fp_now = await call_tool(session, "feature_get", {"function_point_id": fp_id})
++            rest_fp = http.get(f"/api/function-points/{fp_id}", headers=reader_headers).json()
++            check("MCP feature_get 与 REST /api/function-points/{id} 一致", fp_now == rest_fp)
++            rest_wo = http.get(f"/api/work-orders/{wo_id}", headers=reader_headers).json()
++            check("MCP workorder_get 与 REST /api/work-orders/{id} 一致", wo_detail == rest_wo)
++            record("consistency", "project_list / feature_get / workorder_get 与 REST API 完全一致")
++
++    # 7. 未授权写入被拒绝：关闭写入开关的 MCP Server 调用 sync_import
++    async with stdio_client(
++        _server_params(api_base_url, enable_write=False, client_id="mcp-smoke-unauth-client", audit_log=unauth_audit_log)
++    ) as (read_stream, write_stream):
++        async with ClientSession(read_stream, write_stream) as session:
++            await session.initialize()
++            err_text = await call_tool_expect_error(
++                session,
++                "sync_import",
++                {
++                    "payload": _sync_payload(
++                        "mcp-it-should-not-write",
++                        "mcp-smoke-unauth-agent",
++                        description="不应写入",
++                        evaluation_status="待测试",
++                    )
++                },
++            )
++            check("未授权 sync_import 被拒绝", "未授权" in err_text or "未启用" in err_text, err_text[:300])
++            report["unauthorized_write_error"] = err_text[:300]
++
++    fp_final = http.get(f"/api/function-points/{fp_id}", headers=reader_headers).json()
++    check("未授权写入后数据未变化", fp_final["description"] == "通过 MCP 更新描述" and fp_final["status"] == "已实现")
++
++    # 8. 审计日志与脱敏检查
++    audit_lines = [json.loads(line) for line in audit_log.read_text(encoding="utf-8").splitlines() if line.strip()]
++    audit_tools = [row["tool"] for row in audit_lines]
++    check("审计日志记录工具调用", all(t in audit_tools for t in ("project_list", "feature_get", "sync_preview", "sync_import", "workorder_list", "workorder_get")), sorted(set(audit_tools)))
++    raw_audit = audit_log.read_text(encoding="utf-8")
++    check("审计日志 URL 查询串已脱敏", "SHOULD_BE_REDACTED" not in raw_audit)
++    check("审计日志不包含服务账号密码", READ_PW not in raw_audit and WRITE_PW not in raw_audit)
++    unauth_raw = unauth_audit_log.read_text(encoding="utf-8")
++    unauth_lines = [json.loads(line) for line in unauth_raw.splitlines() if line.strip()]
++    check("未授权写入审计状态 denied", any(row["tool"] == "sync_import" and row["status"] == "denied" for row in unauth_lines), [row["status"] for row in unauth_lines])
++    report["audit"] = {
++        "calls": len(audit_lines),
++        "statuses": {s: sum(1 for row in audit_lines if row["status"] == s) for s in sorted({row["status"] for row in audit_lines})},
++        "unauthorized_status": [row["status"] for row in unauth_lines],
++        "redaction_checked": True,
++    }
++
++    report["finished_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
++    report["ok"] = True
++    http.close()
++    return report
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--api-base-url", default="http://127.0.0.1:8011")
++    parser.add_argument("--output", default=str(ROOT / "docs" / "mcp" / "evidence" / "mcp_smoke_result.json"))
++    parser.add_argument("--audit-log", default=None)
++    parser.add_argument("--unauth-audit-log", default=None)
++    args = parser.parse_args()
++    try:
++        report = asyncio.run(run(args))
++    except Exception as exc:
++        print(f"[mcp-smoke] FAILED: {exc}", file=sys.stderr)
++        raise
++    out = Path(args.output)
++    out.parent.mkdir(parents=True, exist_ok=True)
++    out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
++    print(json.dumps({"ok": True, "assertions": len(report["assertions"]), "tools": report["tools"], "output": str(out)}, ensure_ascii=False))
++
++
++if __name__ == "__main__":
++    main()
+\ No newline at end of file
+diff --git a/sql/schema.sql b/sql/schema.sql
+index c39070432aae5566ec102fe9841f6fd2b7af7f89..9aadd4e6fdeb693b246b348b1b5006c0f4396f3e 100644
+--- a/sql/schema.sql
++++ b/sql/schema.sql
+@@ -1,7 +1,14 @@
+ 
+-CREATE DATABASE /*!32312 IF NOT EXISTS*/ `xgpmsys` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci */;
+-
+-USE `xgpmsys`;
++/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
++/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
++/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
++/*!40101 SET NAMES utf8mb4 */;
++/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
++/*!40103 SET TIME_ZONE='+00:00' */;
++/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
++/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
++/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
++/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+ /*!40101 SET @saved_cs_client     = @@character_set_client */;
+ /*!40101 SET character_set_client = utf8 */;
+ CREATE TABLE `function_point` (
+@@ -33,6 +40,64 @@ CREATE TABLE `function_point` (
+ /*!40101 SET character_set_client = @saved_cs_client */;
+ /*!40101 SET @saved_cs_client     = @@character_set_client */;
+ /*!40101 SET character_set_client = utf8 */;
++CREATE TABLE `mcp_sync_batch` (
++  `id` bigint(20) NOT NULL AUTO_INCREMENT,
++  `batch_no` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
++  `idempotency_key` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
++  `source` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
++  `agent` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
++  `client_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
++  `operator_id` bigint(20) DEFAULT NULL,
++  `operator_name` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
++  `item_count` int(11) NOT NULL,
++  `inserted_count` int(11) NOT NULL,
++  `updated_count` int(11) NOT NULL,
++  `skipped_count` int(11) NOT NULL,
++  `conflict_count` int(11) NOT NULL,
++  `request_sha256` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
++  `summary_json` text COLLATE utf8mb4_unicode_ci,
++  `created_at` datetime NOT NULL,
++  PRIMARY KEY (`id`),
++  UNIQUE KEY `batch_no` (`batch_no`),
++  UNIQUE KEY `idempotency_key` (`idempotency_key`),
++  KEY `operator_id` (`operator_id`),
++  KEY `ix_mcp_sync_batch_source` (`source`),
++  CONSTRAINT `mcp_sync_batch_ibfk_1` FOREIGN KEY (`operator_id`) REFERENCES `sys_user` (`id`) ON DELETE SET NULL
++) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
++/*!40101 SET character_set_client = @saved_cs_client */;
++/*!40101 SET @saved_cs_client     = @@character_set_client */;
++/*!40101 SET character_set_client = utf8 */;
++CREATE TABLE `mcp_sync_item` (
++  `id` bigint(20) NOT NULL AUTO_INCREMENT,
++  `batch_id` bigint(20) NOT NULL,
++  `item_index` int(11) NOT NULL,
++  `entity_type` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
++  `project_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
++  `module_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
++  `function_code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
++  `function_point_id` bigint(20) DEFAULT NULL,
++  `action` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
++  `changed_fields_json` text COLLATE utf8mb4_unicode_ci,
++  `before_json` text COLLATE utf8mb4_unicode_ci,
++  `after_json` text COLLATE utf8mb4_unicode_ci,
++  `source` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
++  `source_status` varchar(512) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
++  `evaluation_status` varchar(32) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
++  `evidence_url` varchar(1024) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
++  `evidence_sha256` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
++  `evidence_note` text COLLATE utf8mb4_unicode_ci,
++  `evidence_captured_at` datetime DEFAULT NULL,
++  `created_at` datetime NOT NULL,
++  PRIMARY KEY (`id`),
++  KEY `function_point_id` (`function_point_id`),
++  KEY `ix_mcp_sync_item_function_code` (`project_code`,`function_code`),
++  KEY `ix_mcp_sync_item_batch` (`batch_id`),
++  CONSTRAINT `mcp_sync_item_ibfk_1` FOREIGN KEY (`batch_id`) REFERENCES `mcp_sync_batch` (`id`) ON DELETE CASCADE,
++  CONSTRAINT `mcp_sync_item_ibfk_2` FOREIGN KEY (`function_point_id`) REFERENCES `function_point` (`id`) ON DELETE SET NULL
++) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
++/*!40101 SET character_set_client = @saved_cs_client */;
++/*!40101 SET @saved_cs_client     = @@character_set_client */;
++/*!40101 SET character_set_client = utf8 */;
+ CREATE TABLE `project` (
+   `id` bigint(20) NOT NULL AUTO_INCREMENT,
+   `code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+@@ -94,7 +159,7 @@ CREATE TABLE `sys_role` (
+   `updated_at` datetime NOT NULL,
+   PRIMARY KEY (`id`),
+   UNIQUE KEY `code` (`code`)
+-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
++) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+ /*!40101 SET character_set_client = @saved_cs_client */;
+ /*!40101 SET @saved_cs_client     = @@character_set_client */;
+ /*!40101 SET character_set_client = utf8 */;
+@@ -111,7 +176,7 @@ CREATE TABLE `sys_user` (
+   `updated_at` datetime NOT NULL,
+   PRIMARY KEY (`id`),
+   UNIQUE KEY `username` (`username`)
+-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
++) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+ /*!40101 SET character_set_client = @saved_cs_client */;
+ /*!40101 SET @saved_cs_client     = @@character_set_client */;
+ /*!40101 SET character_set_client = utf8 */;
+@@ -125,7 +190,7 @@ CREATE TABLE `sys_user_role` (
+   KEY `role_id` (`role_id`),
+   CONSTRAINT `sys_user_role_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `sys_user` (`id`) ON DELETE CASCADE,
+   CONSTRAINT `sys_user_role_ibfk_2` FOREIGN KEY (`role_id`) REFERENCES `sys_role` (`id`) ON DELETE CASCADE
+-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
++) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+ /*!40101 SET character_set_client = @saved_cs_client */;
+ /*!40101 SET @saved_cs_client     = @@character_set_client */;
+ /*!40101 SET character_set_client = utf8 */;
+@@ -137,7 +202,7 @@ CREATE TABLE `system_config` (
+   `updated_at` datetime NOT NULL,
+   PRIMARY KEY (`id`),
+   UNIQUE KEY `config_key` (`config_key`)
+-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
++) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+ /*!40101 SET character_set_client = @saved_cs_client */;
+ /*!40101 SET @saved_cs_client     = @@character_set_client */;
+ /*!40101 SET character_set_client = utf8 */;
+@@ -177,7 +242,7 @@ CREATE TABLE `work_order` (
+   CONSTRAINT `work_order_ibfk_2` FOREIGN KEY (`module_id`) REFERENCES `project_module` (`id`) ON DELETE SET NULL,
+   CONSTRAINT `work_order_ibfk_3` FOREIGN KEY (`owner_id`) REFERENCES `sys_user` (`id`) ON DELETE SET NULL,
+   CONSTRAINT `work_order_ibfk_4` FOREIGN KEY (`created_by`) REFERENCES `sys_user` (`id`) ON DELETE SET NULL
+-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
++) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+ /*!40101 SET character_set_client = @saved_cs_client */;
+ /*!40101 SET @saved_cs_client     = @@character_set_client */;
+ /*!40101 SET character_set_client = utf8 */;
+@@ -212,7 +277,7 @@ CREATE TABLE `work_order_function` (
+   KEY `function_point_id` (`function_point_id`),
+   CONSTRAINT `work_order_function_ibfk_1` FOREIGN KEY (`work_order_id`) REFERENCES `work_order` (`id`) ON DELETE CASCADE,
+   CONSTRAINT `work_order_function_ibfk_2` FOREIGN KEY (`function_point_id`) REFERENCES `function_point` (`id`) ON DELETE CASCADE
+-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
++) ENGINE=InnoDB AUTO_INCREMENT=216 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+ /*!40101 SET character_set_client = @saved_cs_client */;
+ /*!40101 SET @saved_cs_client     = @@character_set_client */;
+ /*!40101 SET character_set_client = utf8 */;
+@@ -231,5 +296,14 @@ CREATE TABLE `work_order_log` (
+   KEY `operator_id` (`operator_id`),
+   CONSTRAINT `work_order_log_ibfk_1` FOREIGN KEY (`work_order_id`) REFERENCES `work_order` (`id`) ON DELETE CASCADE,
+   CONSTRAINT `work_order_log_ibfk_2` FOREIGN KEY (`operator_id`) REFERENCES `sys_user` (`id`) ON DELETE SET NULL
+-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
++) ENGINE=InnoDB AUTO_INCREMENT=85 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+ /*!40101 SET character_set_client = @saved_cs_client */;
++/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
++
++/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
++/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
++/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
++/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
++/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
++/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
++/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+diff --git a/tests/conftest.py b/tests/conftest.py
+index 4b740780b017de59e8c37fa2165618d6043a8709..9ade3dfd65cef9ddf8e9245c0e7f015e24f2dee6 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -14,6 +14,8 @@ TEST_UPLOAD_DIR = ROOT / "tests" / "_uploads"
+ os.environ["XGPMS_DATABASE_URL"] = "mysql+pymysql://root:root@127.0.0.1:3306/xgpmsys_test?charset=utf8mb4"
+ os.environ["XGPMS_UPLOAD_DIR"] = str(TEST_UPLOAD_DIR)
+ os.environ["XGPMS_DEFAULT_PASSWORD"] = "XgPm@2026"
++os.environ["XGPMS_MCP_READER_PASSWORD"] = "test-mcp-reader-pw"
++os.environ["XGPMS_MCP_WRITER_PASSWORD"] = "test-mcp-writer-pw"
+ 
+ from sqlalchemy import text  # noqa: E402
+ 
+diff --git a/tests/pytest_output.txt b/tests/pytest_output.txt
+index bf53eecf07b0e90906e939a7317242a7800c41e2..7009246083e6232d5cc5e8fb8639641395a420d9 100644
+--- a/tests/pytest_output.txt
++++ b/tests/pytest_output.txt
+@@ -1,8 +1,8 @@
+-........                                                                 [100%]
++................                                                         [100%]
+ ============================== warnings summary ===============================
+ .venv\Lib\site-packages\fastapi\testclient.py:1
+   E:\workspace\xgPmSys\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+     from starlette.testclient import TestClient as TestClient  # noqa
+ 
+ -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+-8 passed, 1 warning in 60.33s (0:01:00)
++16 passed, 1 warning in 338.18s (0:05:38)
+diff --git a/tests/test_mcp_security.py b/tests/test_mcp_security.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..5c1c571ec60f09b863c5df13c74f71adb217e1e3
+--- /dev/null
++++ b/tests/test_mcp_security.py
+@@ -0,0 +1,99 @@
++import json
++from pathlib import Path
++
++import pytest
++
++from mcp_server.audit import AuditLogger, redact
++from mcp_server.api_client import PermissionDenied, XgPmApiClient
++from mcp_server.config import McpSettings
++
++
++def test_redact_sensitive_fields_and_url_query():
++    raw = {
++        "password": "plain-password",
++        "nested": {
++            "access_token": "tok-123",
++            "api_key": "key-456",
++            "note": "safe",
++        },
++        "evidence": {"url": "https://example.invalid/report.md?token=secret&sig=abc"},
++        "items": [{"function_code": "M-303", "secret": "x"}],
++        "long_text": "a" * 700,
++    }
++    redacted = redact(raw)
++    assert redacted["password"] == "***"
++    assert redacted["nested"]["access_token"] == "***"
++    assert redacted["nested"]["api_key"] == "***"
++    assert redacted["nested"]["note"] == "safe"
++    assert redacted["evidence"]["url"] == "https://example.invalid/report.md?[REDACTED]"
++    assert redacted["items"][0]["secret"] == "***"
++    assert redacted["items"][0]["function_code"] == "M-303"
++    assert redacted["long_text"].endswith("...[truncated]")
++    serialized = json.dumps(redacted, ensure_ascii=False)
++    for secret in ("plain-password", "tok-123", "key-456", "token=secret", "sig=abc"):
++        assert secret not in serialized
++
++
++def test_audit_logger_writes_redacted_jsonl(tmp_path: Path):
++    log_path = tmp_path / "audit.jsonl"
++    logger = AuditLogger(log_path, "test-client")
++    logger.log(
++        tool="sync_import",
++        mode="write",
++        params={"source": "s", "password": "pw", "evidence": {"url": "http://x/y?token=abc"}},
++        status="denied",
++        request_id="req1",
++        duration_ms=1.234,
++        error="denied password=pw",
++    )
++    lines = log_path.read_text(encoding="utf-8").splitlines()
++    assert len(lines) == 1
++    row = json.loads(lines[0])
++    assert row["tool"] == "sync_import"
++    assert row["status"] == "denied"
++    assert row["params"]["password"] == "***"
++    assert row["params"]["evidence"]["url"] == "http://x/y?[REDACTED]"
++    assert "pw" not in json.dumps(row, ensure_ascii=False)
++    assert "token=abc" not in json.dumps(row, ensure_ascii=False)
++
++
++def _settings(**overrides):
++    base = dict(
++        api_base_url="http://127.0.0.1:8999",
++        read_username="mcp_reader",
++        read_password="read-pw",
++        write_username="mcp_writer",
++        write_password="write-pw",
++        enable_write=True,
++        client_id="test-client",
++        audit_log_path=Path("logs/test_audit.jsonl"),
++        http_timeout=1.0,
++    )
++    base.update(overrides)
++    return McpSettings(**base)
++
++
++def test_mcp_config_rejects_non_loopback_api(monkeypatch):
++    monkeypatch.setenv("XGPMS_API_BASE_URL", "http://example.com:8000")
++    with pytest.raises(ValueError, match="回环地址"):
++        McpSettings.from_env()
++
++
++def test_mcp_write_preflight_guards(monkeypatch):
++    # 关闭写入开关：在发起任何 HTTP 请求前即拒绝
++    client = XgPmApiClient(_settings(enable_write=False))
++    with pytest.raises(PermissionDenied, match="未授权"):
++        client.request("write", "POST", "/api/mcp/sync/import", json_body={})
++    client.close()
++
++    # 读写账号相同：拒绝写入
++    client = XgPmApiClient(_settings(write_username="mcp_reader", enable_write=True))
++    with pytest.raises(PermissionDenied, match="读写凭据未分离"):
++        client.request("write", "POST", "/api/mcp/sync/import", json_body={})
++    client.close()
++
++    # 写账号密码为空：拒绝写入
++    client = XgPmApiClient(_settings(write_password="", enable_write=True))
++    with pytest.raises(PermissionDenied, match="未配置"):
++        client.request("write", "POST", "/api/mcp/sync/import", json_body={})
++    client.close()
+\ No newline at end of file
+diff --git a/tests/test_mcp_sync.py b/tests/test_mcp_sync.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..15379c91a4736847bccfd92bff679956b46c8515
+--- /dev/null
++++ b/tests/test_mcp_sync.py
+@@ -0,0 +1,287 @@
++import json
++
++from sqlalchemy import func
++
++from app.database import SessionLocal
++from app.models import FunctionPoint, McpSyncBatch, McpSyncItem, WorkOrder
++
++from .conftest import login
++
++READER_PW = "test-mcp-reader-pw"
++WRITER_PW = "test-mcp-writer-pw"
++
++
++def _sync_payload(**overrides):
++    item = {
++        "project_code": "TEST_PROJECT",
++        "module_code": "MOD_A",
++        "function_code": "T-002",
++        "evaluation_status": "已实现",
++        "source_status": "评估：Stage 2-C R5 已实现",
++        "evidence": {
++            "url": "https://example.invalid/evidence/report.md?token=secret#section",
++            "sha256": "a" * 64,
++            "note": "独立评估证据",
++            "captured_at": "2026-12-29T10:00:00+08:00",
++        },
++    }
++    item.update(overrides)
++    return {"source": "mcp-test-source", "agent": "pytest-agent", "items": [item]}
++
++
++def test_mcp_service_accounts_seeded(client):
++    r = client.post("/api/auth/login", json={"username": "mcp_reader", "password": READER_PW})
++    assert r.status_code == 200, r.text
++    assert r.json()["user"]["roles"] == ["mcp_reader"]
++    client.cookies.clear()
++    r = client.post("/api/auth/login", json={"username": "mcp_writer", "password": WRITER_PW})
++    assert r.status_code == 200, r.text
++    assert r.json()["user"]["roles"] == ["mcp_writer"]
++
++
++def test_sync_preview_is_readonly_and_import_is_idempotent(client):
++    login(client, "mcp_reader", READER_PW)
++    payload = _sync_payload()
++    r = client.post("/api/mcp/sync/preview", json=payload)
++    assert r.status_code == 200, r.text
++    preview = r.json()
++    assert preview["preview"] is True
++    assert "_internal_items" not in preview
++    assert preview["summary"] == {"total": 1, "insert": 0, "update": 1, "skip": 0, "conflict": 0}
++    item = preview["items"][0]
++    assert item["action"] == "update"
++    assert item["function_point_id"] == 2
++    assert item["changes"]["evaluation_status"] == {"before": "开发中", "after": "已实现"}
++    assert item["evidence"]["sha256"] == "a" * 64
++
++    db = SessionLocal()
++    try:
++        assert db.get(FunctionPoint, 2).status == "开发中"
++        assert db.query(McpSyncBatch).count() == 0
++        assert db.query(McpSyncItem).count() == 0
++    finally:
++        db.close()
++
++    # 只读预览角色不能写入
++    assert client.post("/api/mcp/sync/import", json=payload).status_code == 403
++
++    client.cookies.clear()
++    login(client, "mcp_writer", WRITER_PW)
++    r = client.post("/api/mcp/sync/import", json=payload, headers={"X-MCP-Client-Id": "pytest-client"})
++    assert r.status_code == 200, r.text
++    imported = r.json()
++    assert imported["replayed"] is False
++    assert imported["batch_no"].startswith("SYNC-")
++    assert imported["client_id"] == "pytest-client"
++    assert imported["summary"] == {"total": 1, "insert": 0, "update": 1, "skip": 0, "conflict": 0}
++    assert imported["items"][0]["action"] == "update"
++
++    db = SessionLocal()
++    try:
++        fp = db.get(FunctionPoint, 2)
++        assert fp.status == "已实现"
++        assert fp.source_status == "评估：Stage 2-C R5 已实现"
++        assert fp.owner_confirmed is False
++        batch = db.query(McpSyncBatch).one()
++        assert batch.idempotency_key == preview["idempotency_key"]
++        assert batch.request_sha256 == preview["idempotency_key"]
++        item_row = db.query(McpSyncItem).one()
++        assert item_row.action == "update"
++        assert item_row.evidence_url.startswith("https://example.invalid/")
++        assert item_row.evidence_sha256 == "a" * 64
++        assert item_row.evaluation_status == "已实现"
++        assert item_row.source_status == "评估：Stage 2-C R5 已实现"
++        before = json.loads(item_row.before_json)
++        after = json.loads(item_row.after_json)
++        assert before["status"] == "开发中" and after["status"] == "已实现"
++    finally:
++        db.close()
++
++    # 完全相同请求重复导入：回放原批次，不新增批次/明细，也不重复写入
++    r2 = client.post("/api/mcp/sync/import", json=payload)
++    assert r2.status_code == 200, r2.text
++    replay = r2.json()
++    assert replay["replayed"] is True
++    assert replay["batch_no"] == imported["batch_no"]
++    assert replay["summary"]["update"] == 1
++    db = SessionLocal()
++    try:
++        assert db.query(McpSyncBatch).count() == 1
++        assert db.query(McpSyncItem).count() == 1
++    finally:
++        db.close()
++
++    # 新 source 但内容未变：幂等键不同，计划为 skip，不重复写业务数据
++    payload_skip = dict(payload)
++    payload_skip["source"] = "mcp-test-source-2"
++    r3 = client.post("/api/mcp/sync/import", json=payload_skip)
++    assert r3.status_code == 200, r3.text
++    skip_result = r3.json()
++    assert skip_result["replayed"] is False
++    assert skip_result["summary"]["skip"] == 1
++    assert skip_result["items"][0]["action"] == "skip"
++    db = SessionLocal()
++    try:
++        assert db.query(FunctionPoint).filter(FunctionPoint.function_code == "T-002").count() == 1
++        assert db.query(McpSyncBatch).count() == 2
++    finally:
++        db.close()
++
++
++def test_sync_insert_and_replay_no_duplicates(client):
++    login(client, "mcp_writer", WRITER_PW)
++    payload = {
++        "source": "mcp-test-insert",
++        "agent": "pytest-agent",
++        "items": [
++            {
++                "project_code": "TEST_PROJECT",
++                "module_code": "MOD_A",
++                "function_code": "SYNC-NEW-001",
++                "name": "同步新增功能",
++                "description": "通过 MCP 受控同步新增",
++                "priority": "P1",
++                "evaluation_status": "待测试",
++                "acceptance_criteria": "同步后可查询且幂等",
++                "in_contract": True,
++                "evidence": {"url": "https://example.invalid/e/1", "note": "首次评估"},
++            }
++        ],
++    }
++    r = client.post("/api/mcp/sync/preview", json=payload)
++    assert r.status_code == 200
++    assert r.json()["summary"]["insert"] == 1
++    assert r.json()["items"][0]["function_point_id"] is None
++
++    r = client.post("/api/mcp/sync/import", json=payload)
++    assert r.status_code == 200, r.text
++    created = r.json()
++    assert created["summary"]["insert"] == 1
++    new_id = created["items"][0]["function_point_id"]
++    assert new_id
++
++    r2 = client.post("/api/mcp/sync/import", json=payload)
++    assert r2.status_code == 200
++    assert r2.json()["replayed"] is True
++    assert r2.json()["batch_no"] == created["batch_no"]
++
++    db = SessionLocal()
++    try:
++        rows = db.query(FunctionPoint).filter(FunctionPoint.function_code == "SYNC-NEW-001").all()
++        assert len(rows) == 1
++        fp = rows[0]
++        assert fp.id == new_id
++        assert fp.status == "待测试"
++        assert fp.owner_confirmed is False
++        assert fp.source_file is None
++        assert db.query(McpSyncBatch).filter(McpSyncBatch.source == "mcp-test-insert").count() == 1
++    finally:
++        db.close()
++
++
++def test_sync_permissions_conflicts_and_owner_acceptance_untouched(client):
++    payload = _sync_payload()
++
++    # viewer 无预览权限
++    login(client, "viewer")
++    assert client.post("/api/mcp/sync/preview", json=payload).status_code == 403
++
++    # manager 可预览但不可 sync_import（写入仅 admin / mcp_writer）
++    client.cookies.clear()
++    login(client, "manager")
++    assert client.post("/api/mcp/sync/preview", json=payload).status_code == 200
++    # 先创建工单并设置 Owner 待验收，后续同步不得改变
++    r = client.post(
++        "/api/work-orders",
++        json={
++            "project_id": 1,
++            "module_id": 1,
++            "title": "Owner 验收隔离测试工单",
++            "function_ids": [1],
++            "status": "待验收",
++            "owner_acceptance_status": "PENDING",
++        },
++    )
++    assert r.status_code == 200, r.text
++    work_order_id = r.json()["id"]
++    assert client.post("/api/mcp/sync/import", json=payload).status_code == 403
++    client.cookies.clear()
++
++    # 未授权写入被拒绝：mcp_writer 关闭/未启用由 MCP Server 负责；API 层用 viewer 明确拒绝
++    login(client, "viewer")
++    assert client.post("/api/mcp/sync/import", json=payload).status_code == 403
++    client.cookies.clear()
++
++    login(client, "mcp_writer", WRITER_PW)
++    # extra 字段（Owner 验收字段）被 schema 拒绝
++    bad_extra = _sync_payload(owner_acceptance_status="OWNER_ACCEPTED")
++    assert client.post("/api/mcp/sync/preview", json=bad_extra).status_code == 422
++    assert client.post("/api/mcp/sync/import", json=bad_extra).status_code == 422
++
++    # 禁止自动设为已验收：预览 conflict，导入 409 且不写入任何数据
++    accepted_payload = _sync_payload(evaluation_status="已验收")
++    r = client.post("/api/mcp/sync/preview", json=accepted_payload)
++    assert r.status_code == 200
++    assert r.json()["summary"]["conflict"] == 1
++    assert "已验收" in r.json()["items"][0]["conflict_reason"]
++    r = client.post("/api/mcp/sync/import", json=accepted_payload)
++    assert r.status_code == 409
++    assert r.json()["detail"]["summary"]["conflict"] == 1
++
++    # 混合批次：一个可插入 + 一个冲突 -> 整批 409，不得部分写入
++    mixed = {
++        "source": "mcp-test-mixed",
++        "agent": "pytest-agent",
++        "items": [
++            {
++                "project_code": "TEST_PROJECT",
++                "module_code": "MOD_A",
++                "function_code": "MIX-SHOULD-NOT-INSERT",
++                "name": "不应写入",
++            },
++            {
++                "project_code": "TEST_PROJECT",
++                "module_code": "MOD_A",
++                "function_code": "T-001",
++                "evaluation_status": "已验收",
++            },
++        ],
++    }
++    assert client.post("/api/mcp/sync/import", json=mixed).status_code == 409
++    db = SessionLocal()
++    try:
++        assert db.query(FunctionPoint).filter(FunctionPoint.function_code == "MIX-SHOULD-NOT-INSERT").count() == 0
++        assert db.get(FunctionPoint, 1).status == "未实现"
++        assert db.query(McpSyncBatch).filter(McpSyncBatch.source == "mcp-test-mixed").count() == 0
++    finally:
++        db.close()
++
++    # 未知项目 / 模块 -> conflict，导入 409
++    unknown = {
++        "source": "mcp-test-unknown",
++        "items": [
++            {
++                "project_code": "NO_SUCH_PROJECT",
++                "module_code": "MOD_A",
++                "function_code": "X-1",
++                "name": "x",
++            }
++        ],
++    }
++    r = client.post("/api/mcp/sync/preview", json=unknown)
++    assert r.status_code == 200 and r.json()["summary"]["conflict"] == 1
++    assert client.post("/api/mcp/sync/import", json=unknown).status_code == 409
++
++    # 正常同步更新功能点后，工单 Owner 验收状态保持不变
++    r = client.post("/api/mcp/sync/import", json=_sync_payload())
++    assert r.status_code == 200, r.text
++    db = SessionLocal()
++    try:
++        wo = db.get(WorkOrder, work_order_id)
++        assert wo.owner_acceptance_status == "PENDING"
++        assert wo.status == "待验收"
++        assert db.get(FunctionPoint, 2).status == "已实现"
++        assert db.get(FunctionPoint, 2).owner_confirmed is False
++        assert db.query(func.count(McpSyncBatch.id)).scalar() >= 1
++    finally:
++        db.close()
+\ No newline at end of file

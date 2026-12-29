@@ -1,0 +1,4 @@
+工单：WO-XGPMSYS-MCP-001
+基线提交：713d3ac07078d93a1ff9f4dd5a391fb2719c770b
+实现与交付文档提交：213be8e90f234c97b31ffed93f98a4a9a7969bae
+说明：本工单仅本地 Git 提交，未执行远程 Push、生产部署或公网开放。

@@ -1,0 +1,48 @@
+{
+  "captured_at": "2026-12-29T21:26:21+08:00",
+  "databases": {
+    "xgpmsys": {
+      "project": 1,
+      "project_module": 3,
+      "function_point": 128,
+      "work_order": 38,
+      "sys_role": 6,
+      "sys_user": 6,
+      "mcp_sync_batch": 0,
+      "mcp_sync_item": 0,
+      "tables": 14
+    },
+    "xgpmsys_test": {
+      "project": null,
+      "project_module": null,
+      "function_point": null,
+      "work_order": null,
+      "sys_role": null,
+      "sys_user": null,
+      "mcp_sync_batch": null,
+      "mcp_sync_item": null,
+      "tables": 0
+    },
+    "xgpmsys_mcp_it": {
+      "project": 1,
+      "project_module": 3,
+      "function_point": 129,
+      "work_order": 1,
+      "sys_role": 6,
+      "sys_user": 6,
+      "mcp_sync_batch": 2,
+      "mcp_sync_item": 2,
+      "tables": 14
+    }
+  },
+  "local_env_safe": {
+    "XGPMS_DATABASE_URL": "mysql+pymysql://root:root@127.0.0.1:3306/xgpmsys?charset=utf8mb4",
+    "XGPMS_API_BASE_URL": "http://127.0.0.1:8000",
+    "XGPMS_MCP_READ_USERNAME": "mcp_reader",
+    "XGPMS_MCP_WRITE_USERNAME": "mcp_writer",
+    "XGPMS_MCP_ENABLE_WRITE": "0",
+    "XGPMS_MCP_CLIENT_ID": "xgpmsys-local-agent",
+    "XGPMS_MCP_AUDIT_LOG": "logs/mcp_audit.jsonl"
+  },
+  "port_8011_listening": false
+}
