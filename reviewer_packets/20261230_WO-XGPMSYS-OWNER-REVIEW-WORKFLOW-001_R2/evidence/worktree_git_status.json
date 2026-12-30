@@ -1,0 +1,217 @@
+{
+  "generated_at": "2026-12-30T13:39:28",
+  "git_head": "8b6e17e4943f2521aaff36b5ef973b524106bf97",
+  "branch": "main",
+  "git_status_porcelain": [
+    " M README.md",
+    " M app/constants.py",
+    " M app/deps.py",
+    " M app/main.py",
+    " M app/models.py",
+    " M app/routers/meta.py",
+    " M app/routers/projects.py",
+    " M app/routers/users.py",
+    " M app/routers/work_orders.py",
+    " M app/schemas.py",
+    " M app/services.py",
+    " M app/static/app.css",
+    " M app/static/app.js",
+    " M app/static/index.html",
+    " M docs/seed/import_report.json",
+    " M scripts/init_db.py",
+    " M tests/conftest.py",
+    " M tests/test_api.py",
+    " M tests/test_mcp_sync.py",
+    "?? app/routers/owner_review.py",
+    "?? docs/owner-review/",
+    "?? scripts/migrate_owner_review_workflow.py",
+    "?? tests/test_owner_review.py"
+  ],
+  "tracked_modified": [
+    "README.md",
+    "app/constants.py",
+    "app/deps.py",
+    "app/main.py",
+    "app/models.py",
+    "app/routers/meta.py",
+    "app/routers/projects.py",
+    "app/routers/users.py",
+    "app/routers/work_orders.py",
+    "app/schemas.py",
+    "app/services.py",
+    "app/static/app.css",
+    "app/static/app.js",
+    "app/static/index.html",
+    "docs/seed/import_report.json",
+    "scripts/init_db.py",
+    "tests/conftest.py",
+    "tests/test_api.py",
+    "tests/test_mcp_sync.py"
+  ],
+  "untracked": [
+    "app/routers/owner_review.py",
+    "docs/owner-review/",
+    "scripts/migrate_owner_review_workflow.py",
+    "tests/test_owner_review.py"
+  ],
+  "worktree_code_patch": {
+    "path": "docs/owner-review/evidence/worktree_code.patch",
+    "sha256": "65c805ad7ab2220d5d2f58a9169de8e2e802485837e52130bddf74ba48eae16b",
+    "size_bytes": 120928,
+    "excludes": [
+      "docs/seed/import_report.json"
+    ],
+    "note": "未提交工作区补丁，仅含已跟踪文件差异；新增未跟踪文件见 modified 清单中的 ?? 项及其 SHA-256"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "git_status": "M",
+      "sha256": "6c1575d7a5770f837e4bf8d8fec20226dd9ad8a76d66857555354373c0bc57ff",
+      "size_bytes": 22824
+    },
+    {
+      "path": "app/constants.py",
+      "git_status": "M",
+      "sha256": "7fa03093ab3def50cb3f7975c1244ca82e3a5268d8962a7a97780487225ab483",
+      "size_bytes": 3640
+    },
+    {
+      "path": "app/deps.py",
+      "git_status": "M",
+      "sha256": "d4fdf88660ea220352415ea1c65298ac3be1979b5e95f50ed588931bffb4f3c2",
+      "size_bytes": 2803
+    },
+    {
+      "path": "app/main.py",
+      "git_status": "M",
+      "sha256": "a145f32e683022ef3704dedbe552b447507a4c3c85f0bc8e50b33af209cd13f1",
+      "size_bytes": 1622
+    },
+    {
+      "path": "app/models.py",
+      "git_status": "M",
+      "sha256": "a9d176c3a8fe7789b17aef7fa216aff86525bd823dfb4c58e63d4ea4e77378b2",
+      "size_bytes": 17190
+    },
+    {
+      "path": "app/routers/meta.py",
+      "git_status": "M",
+      "sha256": "1e75b8f76ee2700d742cbbbe238213bb806bbcec3e3be82f0f7dd0589b93ee16",
+      "size_bytes": 4560
+    },
+    {
+      "path": "app/routers/projects.py",
+      "git_status": "M",
+      "sha256": "3a8df38970c7ae4944c68248cbacb70388e0e4d4d37d3a229fa3e82b78f7fb8b",
+      "size_bytes": 5969
+    },
+    {
+      "path": "app/routers/users.py",
+      "git_status": "M",
+      "sha256": "e61babd4e23ac2d0fe3da4aed280f0ddf23367836754cdad0372e96b73bd520c",
+      "size_bytes": 3461
+    },
+    {
+      "path": "app/routers/work_orders.py",
+      "git_status": "M",
+      "sha256": "675a2dd1c7abffd5b3dcbd25115cfed82c665b7d14e15728a7ecb3900385d1bf",
+      "size_bytes": 14512
+    },
+    {
+      "path": "app/schemas.py",
+      "git_status": "M",
+      "sha256": "095dee9f482cfb465cc1716bd84aad3420fd224ef049ef8795e53f2f08a2c720",
+      "size_bytes": 7772
+    },
+    {
+      "path": "app/services.py",
+      "git_status": "M",
+      "sha256": "fdd83b0d0ffd22ce0371b259f51f2ce1fadd51de3d90e233479507d7905c5dcc",
+      "size_bytes": 28543
+    },
+    {
+      "path": "app/static/app.css",
+      "git_status": "M",
+      "sha256": "42f39e644a87a9dd39a52a75bcf7e2d6c7baeda76d037e27d0885d1f434819ab",
+      "size_bytes": 19381
+    },
+    {
+      "path": "app/static/app.js",
+      "git_status": "M",
+      "sha256": "f88b52b6565d561293ce18a15c912ac72b69f130088128d4163ec4e533827f3c",
+      "size_bytes": 101200
+    },
+    {
+      "path": "app/static/index.html",
+      "git_status": "M",
+      "sha256": "5477a1fa93b67f4e6b2dd0b1077e6fef2c97bf1ab44650325b40031fe05d5516",
+      "size_bytes": 4444
+    },
+    {
+      "path": "docs/seed/import_report.json",
+      "git_status": "M",
+      "sha256": "8a74fd349d05007bdec9659e3c871e86b982ac2522932f121d5acfd140a437bf",
+      "size_bytes": 8373
+    },
+    {
+      "path": "scripts/init_db.py",
+      "git_status": "M",
+      "sha256": "5f532736fb75db50b7d821c8610b7c49f81abfc73c5af16c10515bbee78e80f4",
+      "size_bytes": 7243
+    },
+    {
+      "path": "tests/conftest.py",
+      "git_status": "M",
+      "sha256": "faaf2be0fa4cc9a92687ed27dc68a103161862d5dd59e76ffe3fce7e17554606",
+      "size_bytes": 4390
+    },
+    {
+      "path": "tests/test_api.py",
+      "git_status": "M",
+      "sha256": "a4bd06a6c3664457bc5fcc6454036736ad68ac35e087a8a05d87355ae6a06feb",
+      "size_bytes": 12575
+    },
+    {
+      "path": "tests/test_mcp_sync.py",
+      "git_status": "M",
+      "sha256": "f09d2183fc0b72c233e0d1404d12c2a65996ec936f9d3b2e4151b070d7eb7e95",
+      "size_bytes": 16370
+    },
+    {
+      "path": "app/routers/owner_review.py",
+      "git_status": "??",
+      "sha256": "e456aaef5c90e3ab453e58828bec99fce6febc622b1efd1665e939b92410500a",
+      "size_bytes": 1657
+    },
+    {
+      "path": "scripts/migrate_owner_review_workflow.py",
+      "git_status": "??",
+      "sha256": "a146b0256334052d75d5a58d751d2991a8d4aa6329bc696e5bf47f1107391c7b",
+      "size_bytes": 15097
+    },
+    {
+      "path": "tests/test_owner_review.py",
+      "git_status": "??",
+      "sha256": "df1684ba3b641ce1441f7b850a534ba7f0f36c40fca7c3df93d667130ceef14a",
+      "size_bytes": 33654
+    }
+  ],
+  "start_ps1": {
+    "sha256": "132c09b2171bd14419f7d0c3391896cab6f89c09ce758b64f7fd6c14e2ab1768",
+    "git_status": "",
+    "note": "工作区清洁，本工作单未修改"
+  },
+  "docs_seed_import_report": {
+    "sha256": "8a74fd349d05007bdec9659e3c871e86b982ac2522932f121d5acfd140a437bf",
+    "git_status": "M docs/seed/import_report.json",
+    "note": "既有未提交修改，本工作单未触碰；不计入本工作单补丁"
+  },
+  "authorization_boundary": {
+    "implementation": "AUTHORIZED (local source + tests + migration script only)",
+    "main_db_migration_executed_by_this_work_order": false,
+    "git_commit": "NOT_GRANTED",
+    "git_push": "NOT_GRANTED",
+    "deploy": "NOT_GRANTED"
+  }
+}

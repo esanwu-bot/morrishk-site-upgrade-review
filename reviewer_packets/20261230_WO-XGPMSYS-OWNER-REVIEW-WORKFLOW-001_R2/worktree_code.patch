@@ -1,0 +1,2242 @@
+diff --git a/README.md b/README.md
+index 9bc2e4c..b8a26d8 100644
+--- a/README.md
++++ b/README.md
+@@ -33,10 +33,16 @@ cd E:\workspace\xgPmSys
+ 或双击 `start.bat`。启动脚本会依次执行（均为幂等操作）：
+ 
+ 1. 如缺少 `.venv` 则创建并安装 `requirements.txt`；
+-2. `scripts\init_db.py`：创建 `xgpmsys` 数据库、14 张表、角色（含 `mcp_reader` / `mcp_writer`）、默认账号和系统配置；
++2. `scripts\init_db.py`：全新空库时创建 `xgpmsys` 数据库、16 张表（含 Owner 审核记录/历史两张表）、角色（含 `reviewer` / `mcp_reader` / `mcp_writer`）、默认账号和系统配置；**已有数据库普通启动不会执行 `create_all` 新增审核表，也不会写入 `reviewer` 角色或 cutoff**，这些变更只能由显式迁移脚本创建；
+ 3. `scripts\import_seed.py`：导入 `docs/seed/` 下三份清单；
+ 4. 启动 Uvicorn：`http://127.0.0.1:8000/`，API 文档：`http://127.0.0.1:8000/docs`。
+ 
++> 已有数据库升级（不重建、不改动历史工单）请使用幂等迁移脚本，并显式指定隔离测试库验证后再由 Owner 单独授权迁移主库：
++>
++> ```powershell
++> .\.venv\Scripts\python.exe scripts\migrate_owner_review_workflow.py --database-url "mysql+pymysql://root:root@127.0.0.1:3306/xgpmsys_test?charset=utf8mb4"
++> ```
++
+ ### 手动分步执行
+ 
+ ```powershell
+@@ -67,7 +73,7 @@ cd E:\workspace\xgPmSys
+ | 表 | 用途 | 关键点 |
+ | --- | --- | --- |
+ | `sys_user` | 用户与登录信息 | PBKDF2-SHA256 密码哈希，状态 1/0，最近登录时间 |
+-| `sys_role` | 角色 | `admin` / `manager` / `developer` / `viewer` |
++| `sys_role` | 角色 | `admin` / `manager` / `developer` / `viewer` / `reviewer`（独立审核员，不自动授权） |
+ | `sys_user_role` | 用户角色关系 | 唯一约束 `(user_id, role_id)` |
+ | `project` | 项目 | 编号唯一、负责人、状态、进度、起止日期 |
+ | `project_module` | 项目模块 | `(project_id, code)` 唯一；允许 0 个功能点 |
+@@ -80,6 +86,8 @@ cd E:\workspace\xgPmSys
+ | `system_config` | 系统配置 | 键值对 |
+ | `mcp_sync_batch` | MCP 同步批次 | 幂等键唯一、来源/执行方/客户端、计数、请求 SHA-256、响应摘要 |
+ | `mcp_sync_item` | MCP 同步条目 | 每条功能点的动作、变更字段、前后快照、来源/评估状态、证据 URL/SHA-256 |
++| `work_order_review_record` | Reviewer 审核记录（只追加） | 审核人 ID/姓名快照、四种审核结论、意见、证据引用 JSON、时间 |
++| `work_order_review_history` | Owner 审核状态历史（只追加） | 提交/审核/Owner 决策的动作、前后状态、操作者类型/ID/姓名、理由、证据引用 JSON、时间 |
+ 
+ > MCP 同步相关表仅记录受控同步批次与证据；不修改 Owner 验收状态，不允许导入 `已验收` 或 `owner_confirmed`。
+ 
+@@ -89,7 +97,12 @@ cd E:\workspace\xgPmSys
+ - 优先级：`P0 / P1 / P2 / P3`
+ - 工单类型：`开发 / 修复 / 优化 / 测试 / 部署`
+ - 工单开发状态：`待处理 / 进行中 / 待审核 / 待验收 / 已完成 / 阻塞 / 取消`
+-- Owner 验收状态（独立字段）：`NOT_SUBMITTED / PENDING / OWNER_ACCEPTED / OWNER_ACCEPTED_WITH_DISCLOSURE / OWNER_REJECTED`
++- Owner 验收状态（独立权威字段 `work_order.owner_acceptance_status`）：
++  - 新流程：`NOT_SUBMITTED / PENDING_REVIEW / REVIEW_CHANGES_REQUIRED / PENDING_OWNER_DECISION / OWNER_ACCEPTED / OWNER_ACCEPTED_WITH_DISCLOSURE / OWNER_REJECTED / OWNER_DEFERRED`
++  - 历史兼容：`PENDING` 仅用于已导入的 38 张历史工单（`id <= owner_review_legacy_cutoff_id`，只读隔离，不迁移、不补造审核记录）
++  - 安全兜底：已有工单但缺少 `owner_review_legacy_cutoff_id` 配置时采用 fail-closed，全部工单按历史只读处理（`cutoff=-1`）；配置值为负数、空值或无法解析时同样返回 `-1`，不会退化为 `0`。`scripts/init_db.py` 仅在全新空库初始化路径写入 `cutoff=0`，已有数据库普通启动不写 cutoff、不创建新表或 reviewer 角色。
++- Reviewer 审核结论：`PASS / PASS_WITH_DISCLOSURE / CHANGES_REQUIRED / FAIL`
++- Owner 决策：`ACCEPT / ACCEPT_WITH_DISCLOSURE / REJECT / DEFER`
+ - 项目状态：`规划中 / 进行中 / 暂停 / 已完成 / 已归档`；模块状态：`启用 / 停用`
+ - 进度权重（仅平台统计辅助口径）：未实现 0、开发中 30、待测试 60、已实现 80、已验收 100、暂停 0。
+ 
+@@ -143,10 +156,10 @@ cd E:\workspace\xgPmSys
+ 
+ - **登录 / 退出**：HttpOnly Cookie 会话（`xgpmsys_token`），同时支持 `Authorization: Bearer`。
+ - **项目概览**：项目/模块/功能点/工单统计，功能点状态分布，项目进度，工单状态与 Owner 验收独立统计，模块功能概览。
+-- **项目与模块**：项目列表、新建/编辑项目、项目详情、成员管理、模块新增/编辑/删除（有功能点的模块禁止删除）、项目工单列表。
+-- **功能点**：按项目/模块/状态/优先级/合同范围/关键词筛选；新增/编辑/详情；详情展示来源文件、章节、原始状态全文、验收要点与关联工单；支持从功能点直接新建关联工单。
+-- **开发工单**：筛选、新建（多选关联功能点、按项目自动过滤）、详情、编辑；开发状态与 Owner 验收独立操作；交付信息（分支、推送 SHA、测试结果、Reviewer 结果）；处理记录时间线与手动备注；附件/测试报告/交付包上传下载并记录 SHA-256。
+-- **用户与角色**：用户列表、角色权限说明；仅管理员可新建/编辑用户、分配角色、启停账号、重置密码。
++- **项目与模块**：项目列表分页（默认每页 20 条，可切换 10/20/50/100 条）；新建/编辑项目、项目详情、成员管理、模块新增/编辑/删除（有功能点的模块禁止删除）、项目工单列表。
++- **功能点**：按项目/模块/状态/优先级/合同范围/关键词筛选；列表分页（默认每页 20 条，可切换 10/20/50/100 条并保留筛选条件）；新增/编辑/详情；详情展示来源文件、章节、原始状态全文、验收要点与关联工单；支持从功能点直接新建关联工单。
++- **开发工单**：筛选与列表分页（默认每页 20 条，可切换 10/20/50/100 条并保留筛选条件）、新建（多选关联功能点、按项目自动过滤）、详情、编辑；开发状态与 Owner 验收独立操作；交付信息（分支、推送 SHA、测试结果、Reviewer 结果）；处理记录时间线与手动备注；附件/测试报告/交付包上传下载并记录 SHA-256。
++- **用户与角色**：用户列表分页（默认每页 20 条，可切换 10/20/50/100 条）、角色权限说明；仅管理员可新建/编辑用户、分配角色、启停账号、重置密码。
+ 
+ 界面按钮按角色权限显隐，**后端接口同时校验权限**，只读账号直接访问 URL 或调用写接口仍返回 403。
+ 
+@@ -174,8 +187,11 @@ cd E:\workspace\xgPmSys
+ | GET | `/api/function-points` `/api/function-points/{id}` | 登录 | 功能点筛选列表/详情（含关联工单） |
+ | POST/PATCH/DELETE | `/api/function-points` `/api/function-points/{id}` | manager+ | 功能点管理（已关联工单不可删） |
+ | GET | `/api/work-orders` `/api/work-orders/{id}` | 登录 | 工单筛选列表/详情（含日志、附件） |
+-| POST/PATCH | `/api/work-orders` `/api/work-orders/{id}` | developer+ | 新建/编辑工单；状态变更与 Owner 验收变更自动记日志 |
+-| DELETE | `/api/work-orders/{id}` | admin | 删除工单（仅管理员） |
++| POST/PATCH | `/api/work-orders` `/api/work-orders/{id}` | developer+ | 新建/编辑工单；**禁止直接写入 Owner/Reviewer 字段**（返回 400），仅允许修改开发/交付字段 |
++| POST | `/api/work-orders/{id}/owner-review/submit` | 贡献者（admin/manager/developer，非 MCP） | 提交或重新提交交付：`NOT_SUBMITTED`/`REVIEW_CHANGES_REQUIRED` → `PENDING_REVIEW` |
++| POST | `/api/work-orders/{id}/owner-review/reviews` | 仅 `reviewer` 角色（且不能是 MCP 服务账号） | 登记 Reviewer 结论：PASS* → `PENDING_OWNER_DECISION`；CHANGES_REQUIRED/FAIL → `REVIEW_CHANGES_REQUIRED` |
++| POST | `/api/work-orders/{id}/owner-review/decisions` | 仅项目 `Project.owner_id` 对应启用用户 | Owner 决策：ACCEPT* / REJECT / DEFER；仅可从 `PENDING_OWNER_DECISION` 或 `OWNER_DEFERRED` 进入 |
++| DELETE | `/api/work-orders/{id}` | admin | 删除无审核流水的工单；存在审核记录/历史的工单返回 409，不允许级联删除审计流水 |
+ | POST | `/api/work-orders/{id}/logs` | developer+ | 添加处理记录 |
+ | POST/GET | `/api/work-orders/{id}/attachments` | 读：登录；写：developer+ | 附件列表/上传 |
+ | GET | `/api/attachments/{id}/download` | 登录 | 下载附件 |
+@@ -187,8 +203,10 @@ cd E:\workspace\xgPmSys
+ - 功能编号在项目内唯一；模块编号在项目内唯一；项目编号全局唯一；工单号自动生成 `WO-YYYYMMDD-0001`。
+ - 创建/编辑工单时校验关联功能点存在且属于工单所属项目。
+ - 工单状态变为 `已完成` 且未填实际完成日期时自动补当天日期。
+-- Owner 验收状态变更时服务端记录 `owner_accepted_at`（验收通过/带披露通过/不通过），重置为未提交/待验收时清空。
+-- 工单日志记录：`created`、`status_changed`、`owner_acceptance_changed`、`functions_linked`、`updated`、`attachment_added`、用户评论 `comment`。
++- Owner 审核状态只能通过三个专用 API 流转；每次状态变更在单一事务内锁定工单行、校验身份/当前状态、更新状态并写入历史/审核记录，失败整体回滚。状态或记录不允许唯一/重复流转时返回 409，权限不足返回 403。
++- `OWNER_DEFERRED` 可继续被 Owner 决策；`OWNER_ACCEPTED`、`OWNER_ACCEPTED_WITH_DISCLOSURE`、`OWNER_REJECTED` 为终态，第一版不自动重开；Reviewer 结论不能直接产生 Owner 接受结果；本状态机不推导 `APPROVED` / `IMPLEMENTATION_AUTHORIZED` / `EFFECTIVE`。
++- 每次 Owner/Reviewer 决策保存操作者 ID、姓名快照、时间和理由；历史 38 张工单只读隔离（`owner_review_legacy=true`），新流程入口全部禁用。
++- 工单日志记录：`created`、`status_changed`、`functions_linked`、`updated`、`attachment_added`、用户评论 `comment`；Owner 审核状态流转记录在 `work_order_review_history`，不再写入通用 `owner_acceptance_changed`。
+ - 附件上传大小默认 20MB，可配置 `XGPMS_MAX_UPLOAD_BYTES`；存储目录 `uploads/<work_order_id>/`，下载时做路径越界校验。
+ - MCP 同步只允许导入 `function_point`，按 `(project_id, function_code)` 匹配；`source + agent + 规范化 items` 生成 SHA-256 幂等键，重复请求回放原批次；`owner_confirmed` / `owner_acceptance_*` 等字段被请求模型拒绝，`evaluation_status=已验收` 被阻断。
+ 
+@@ -237,19 +255,21 @@ E:\workspace\xgPmSys
+ 
+ ```powershell
+ cd E:\workspace\xgPmSys
+-.\.venv\Scripts\python.exe -m pytest -q tests\test_api.py
++.\.venv\Scripts\python.exe -m pytest -q
+ ```
+ 
+ - 测试使用独立数据库 `xgpmsys_test`（不会触碰主库 `xgpmsys`）与 `tests/_uploads` 上传目录。
+-- 覆盖：健康检查、认证、只读账号权限拒绝、角色边界、项目/模块/功能点 CRUD 与进度计算、工单完整生命周期、Owner 验收与开发状态分离、日志、附件上传下载与 SHA-256、筛选查询、校验错误、用户管理、三份清单解析结果。
++- 覆盖：健康检查、认证、只读账号权限拒绝、角色边界、项目/模块/功能点 CRUD 与进度计算、工单完整生命周期、日志、附件上传下载与 SHA-256、筛选查询、校验错误、用户管理、三份清单解析结果。
++- Owner 审核工作流测试（`tests/test_owner_review.py`）：三个专用接口完整流转、D-01~D-05 权限与字段隔离、非法流转 409、状态与审计记录同事务回滚、并发终态决策串行化、历史工单只读隔离、缺失/负数/非法/空值 cutoff 均 fail-closed、MCP 双角色不能审核、存在审核流水的工单删除返回 409、已有库 `init_db.py` 不隐式建审核表/写 reviewer 角色/cutoff、迁移脚本重复执行与历史数据指纹不变、迁移结构/非法 cutoff 拒绝、DDL 前已有表预检（列/PK/索引/完整外键集合）。
++- 最新自动化测试：`26 passed, 1 warning in 315.28s`（R2），日志见 `logs/pytest_owner_review_workflow.txt`；交付证据目录 `docs/owner-review/evidence/`。
+ 
+ ### 已执行验收
+ 
+-- MySQL 5.7.26：`xgpmsys` 建库成功，14 张表均为 `InnoDB + utf8mb4_unicode_ci`。
++- MySQL 5.7.26：`xgpmsys` 建库成功；含 Owner 审核两张新表共 16 张表均为 `InnoDB + utf8mb4_unicode_ci`。
+ - 种子导入：128 个功能点完整入库（34 / 46 / 48），原编号、原始状态、验收要点完整保留，`已验收=0`。
+-- 后端测试：`16 passed`（pytest；含 API、MCP 同步权限/幂等/冲突与 MCP 安全单元测试），日志见 `tests/pytest_output.txt`。
++- 后端测试：最新 Owner 审核工作单 R2 修复 `26 passed`；此前 MCP/API 基线 `16 passed`（日志见 `tests/pytest_output.txt`）。
+ - MCP 端到端联调：官方 MCP Python SDK stdio 客户端对隔离库 `xgpmsys_mcp_it`（API `http://127.0.0.1:8011`）完成 8 个工具发现与调用，30 项断言全部通过；结果见 `docs/mcp/evidence/mcp_smoke_result.json`，审计日志见 `logs/mcp_smoke_audit.jsonl`。写入联调只在隔离库执行，主库历史业务数据未改动。
+-- 主库 `xgpmsys` 新增 2 张 MCP 同步表、2 个角色与 2 个服务账号；未改动既有项目/模块/功能点/工单历史数据。
++- 主库 `xgpmsys` 含历史工单（38 条）及 MCP 同步相关表/角色/服务账号；未见任何历史工单字段或日志被本工作单改动。Owner 审核工作单的主库迁移执行仍为 `NOT_GRANTED`，详见 `docs/owner-review/evidence/main_db_readonly_check.json`。
+ 
+ ---
+ 
+@@ -275,6 +295,7 @@ E:\workspace\xgPmSys\.venv\Scripts\python.exe E:\workspace\xgPmSys\mcp_server\se
+ - 本系统不包含：甘特图、工时统计、自动派单、审批流、消息通知、生产部署与远程推送。
+ - 本项目为 `xgPmSys` 独立本地应用，`xgpmsys` 库与其他既有数据库（如 `morrishk_admin_test`、`morris`）完全隔离，不修改任何既有数据库或账号权限。
+ - `.env` 为本地开发配置（MySQL root/root、默认密钥），不应直接用于生产；生产化需单独配置最低权限数据库账号、强随机 `XGPMS_SECRET_KEY`、HTTPS 与反向代理。
+-- 附件当前存本地 `uploads/`，尚未接入对象存储；删除工单时会同步清理对应附件文件。
++- 审核表外键 `work_order_id` 使用 `ON DELETE RESTRICT`，删除工单接口在存在审核记录/历史时返回 409，确保审核流水只追加不可被级联清除。
++- 附件当前存本地 `uploads/`，尚未接入对象存储；删除工单时会同步清理对应附件文件（仅限无审核流水的工单）。
+ - 主库当前含历史工单（38 条，初始化前既有数据），未在本次 MCP 工单中修改或清理。
+ - MCP 工单（WO-XGPMSYS-MCP-001）仅本地提交，不执行远程 Push、生产部署或公网开放；本地 `8011` 联调服务为临时隔离服务，交付后已停止。
+diff --git a/app/constants.py b/app/constants.py
+index 66e9f98..c4deafa 100644
+--- a/app/constants.py
++++ b/app/constants.py
+@@ -4,20 +4,78 @@ PROJECT_STATUSES = ["规划中", "进行中", "暂停", "已完成", "已归档"
+ MODULE_STATUSES = ["启用", "停用"]
+ WORK_ORDER_TYPES = ["开发", "修复", "优化", "测试", "部署"]
+ WORK_ORDER_STATUSES = ["待处理", "进行中", "待审核", "待验收", "已完成", "阻塞", "取消"]
+-OWNER_ACCEPTANCE_STATUSES = [
++
++# Owner 审核 / 决策状态机（与工单开发状态完全独立）
++OWNER_REVIEW_STATUSES = [
+     "NOT_SUBMITTED",
+-    "PENDING",
++    "PENDING_REVIEW",
++    "REVIEW_CHANGES_REQUIRED",
++    "PENDING_OWNER_DECISION",
+     "OWNER_ACCEPTED",
+     "OWNER_ACCEPTED_WITH_DISCLOSURE",
+     "OWNER_REJECTED",
++    "OWNER_DEFERRED",
+ ]
++# 历史导入状态：只用于只读展示与兼容筛选，不进入新流程状态机
++LEGACY_OWNER_REVIEW_STATUSES = ["PENDING"]
++OWNER_ACCEPTANCE_STATUSES = OWNER_REVIEW_STATUSES + LEGACY_OWNER_REVIEW_STATUSES
+ OWNER_ACCEPTANCE_LABELS = {
+-    "NOT_SUBMITTED": "未提交验收",
+-    "PENDING": "待 Owner 验收",
+-    "OWNER_ACCEPTED": "Owner 已验收",
+-    "OWNER_ACCEPTED_WITH_DISCLOSURE": "Owner 带披露验收",
+-    "OWNER_REJECTED": "Owner 验收不通过",
++    "NOT_SUBMITTED": "未提交交付",
++    "PENDING_REVIEW": "等待审核",
++    "REVIEW_CHANGES_REQUIRED": "审核要求整改",
++    "PENDING_OWNER_DECISION": "等待 Owner 决策",
++    "OWNER_ACCEPTED": "Owner 已接受",
++    "OWNER_ACCEPTED_WITH_DISCLOSURE": "Owner 附披露接受",
++    "OWNER_REJECTED": "Owner 不接受",
++    "OWNER_DEFERRED": "Owner 暂缓决定",
++    "PENDING": "历史待 Owner 验收（导入记录）",
+ }
++
++REVIEWER_CONCLUSIONS = [
++    "PASS",
++    "PASS_WITH_DISCLOSURE",
++    "CHANGES_REQUIRED",
++    "FAIL",
++]
++REVIEWER_CONCLUSION_LABELS = {
++    "PASS": "PASS（通过）",
++    "PASS_WITH_DISCLOSURE": "PASS_WITH_DISCLOSURE（带披露通过）",
++    "CHANGES_REQUIRED": "CHANGES_REQUIRED（要求整改）",
++    "FAIL": "FAIL（不通过）",
++}
++REVIEWER_CONCLUSION_TO_OWNER_STATUS = {
++    "PASS": "PENDING_OWNER_DECISION",
++    "PASS_WITH_DISCLOSURE": "PENDING_OWNER_DECISION",
++    "CHANGES_REQUIRED": "REVIEW_CHANGES_REQUIRED",
++    "FAIL": "REVIEW_CHANGES_REQUIRED",
++}
++
++OWNER_DECISIONS = ["ACCEPT", "ACCEPT_WITH_DISCLOSURE", "REJECT", "DEFER"]
++OWNER_DECISION_LABELS = {
++    "ACCEPT": "接受",
++    "ACCEPT_WITH_DISCLOSURE": "附披露接受",
++    "REJECT": "拒绝",
++    "DEFER": "暂缓",
++}
++OWNER_DECISION_TO_STATUS = {
++    "ACCEPT": "OWNER_ACCEPTED",
++    "ACCEPT_WITH_DISCLOSURE": "OWNER_ACCEPTED_WITH_DISCLOSURE",
++    "REJECT": "OWNER_REJECTED",
++    "DEFER": "OWNER_DEFERRED",
++}
++# 兼容调用方使用状态码直接作为决策动作
++OWNER_DECISION_TO_STATUS.update(
++    {
++        "OWNER_ACCEPTED": "OWNER_ACCEPTED",
++        "OWNER_ACCEPTED_WITH_DISCLOSURE": "OWNER_ACCEPTED_WITH_DISCLOSURE",
++        "OWNER_REJECTED": "OWNER_REJECTED",
++        "OWNER_DEFERRED": "OWNER_DEFERRED",
++    }
++)
++
++OWNER_REVIEW_LEGACY_CUTOFF_KEY = "owner_review_legacy_cutoff_id"
++OWNER_REVIEW_ACTIONS = ["delivery_submitted", "reviewer_reviewed", "owner_decided"]
++
+ FUNCTION_STATUS_WEIGHTS = {
+     "未实现": 0,
+     "开发中": 30,
+@@ -30,6 +88,7 @@ ROLE_DEFINITIONS = {
+     "admin": "系统管理员",
+     "manager": "项目经理",
+     "developer": "开发/执行",
++    "reviewer": "独立审核员",
+     "viewer": "只读成员",
+     "mcp_reader": "MCP 只读接入",
+     "mcp_writer": "MCP 同步写入",
+@@ -38,6 +97,7 @@ ROLE_PERMISSIONS = {
+     "admin": ["*"],
+     "manager": ["project.manage", "function.manage", "work_order.manage", "work_order.execute", "user.read"],
+     "developer": ["work_order.execute", "user.read"],
++    "reviewer": ["work_order.review", "user.read"],
+     "viewer": ["user.read"],
+     "mcp_reader": ["mcp.read"],
+     "mcp_writer": ["mcp.read", "mcp.sync_import"],
+diff --git a/app/deps.py b/app/deps.py
+index f331ae4..c2df727 100644
+--- a/app/deps.py
++++ b/app/deps.py
+@@ -51,6 +51,19 @@ def require_roles(*allowed_roles: str):
+     return dependency
+ 
+ 
++def require_reviewer(user: SysUser = Depends(get_current_user), db: Session = Depends(get_db)) -> SysUser:
++    """仅明确拥有 reviewer 角色的账号可登记审核结果；admin 不自动放行。
++
++    MCP 服务账号（mcp_reader / mcp_writer）即使同时被分配 reviewer 角色也禁止审核。
++    """
++    roles = set(get_user_role_codes(db, user.id))
++    if roles.intersection({"mcp_reader", "mcp_writer"}):
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="MCP 服务账号不能登记审核结果")
++    if "reviewer" not in roles:
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="仅已授权的 Reviewer 账号可登记审核结果")
++    return user
++
++
+ require_manager = require_roles("manager")
+ require_contributor = require_roles("manager", "developer")
+ require_admin = require_roles("admin")
+\ No newline at end of file
+diff --git a/app/main.py b/app/main.py
+index 167b1ed..3b3bba6 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
+ from sqlalchemy.exc import IntegrityError
+ 
+ from .config import settings
+-from .routers import auth, functions, mcp, meta, modules, projects, users, work_orders
++from .routers import auth, functions, mcp, meta, modules, owner_review, projects, users, work_orders
+ 
+ BASE_DIR = Path(__file__).resolve().parent
+ STATIC_DIR = BASE_DIR / "static"
+@@ -20,6 +20,7 @@ app.include_router(projects.router)
+ app.include_router(modules.router)
+ app.include_router(functions.router)
+ app.include_router(work_orders.router)
++app.include_router(owner_review.router)
+ app.include_router(users.router)
+ app.include_router(mcp.router)
+ 
+@@ -38,7 +39,7 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
+ 
+ @app.get("/")
+ def index():
+-    return FileResponse(STATIC_DIR / "index.html")
++    return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-cache"})
+ 
+ 
+ @app.get("/favicon.ico")
+diff --git a/app/models.py b/app/models.py
+index 87f7651..1ef232e 100644
+--- a/app/models.py
++++ b/app/models.py
+@@ -185,6 +185,18 @@ class WorkOrder(Base):
+     function_links = relationship("WorkOrderFunction", back_populates="work_order", cascade="all, delete-orphan")
+     logs = relationship("WorkOrderLog", back_populates="work_order", cascade="all, delete-orphan", order_by="WorkOrderLog.id.desc()")
+     attachments = relationship("WorkOrderAttachment", back_populates="work_order", cascade="all, delete-orphan", order_by="WorkOrderAttachment.id.desc()")
++    reviews = relationship(
++        "WorkOrderReviewRecord",
++        back_populates="work_order",
++        passive_deletes=True,
++        order_by="WorkOrderReviewRecord.id.asc()",
++    )
++    review_history = relationship(
++        "WorkOrderReviewHistory",
++        back_populates="work_order",
++        passive_deletes=True,
++        order_by="WorkOrderReviewHistory.id.asc()",
++    )
+ 
+ 
+ class WorkOrderFunction(Base):
+@@ -220,6 +232,51 @@ class WorkOrderLog(Base):
+     work_order = relationship("WorkOrder", back_populates="logs")
+ 
+ 
++class WorkOrderReviewRecord(Base):
++    """Reviewer 审核记录：只追加，不提供普通更新或删除接口。"""
++
++    __tablename__ = "work_order_review_record"
++    __table_args__ = (
++        Index("ix_wo_review_record_work_order", "work_order_id", "created_at"),
++        TABLE_ARGS,
++    )
++
++    id = Column(BigInteger, primary_key=True, autoincrement=True)
++    work_order_id = Column(BigInteger, ForeignKey("work_order.id", ondelete="RESTRICT"), nullable=False)
++    reviewer_id = Column(BigInteger, ForeignKey("sys_user.id", ondelete="SET NULL"), nullable=True)
++    reviewer_name = Column(String(128), nullable=False)
++    conclusion = Column(String(32), nullable=False)
++    comment = Column(Text, nullable=True)
++    evidence_refs_json = Column(Text, nullable=True)
++    created_at = Column(DateTime, nullable=False, default=now)
++
++    work_order = relationship("WorkOrder", back_populates="reviews")
++
++
++class WorkOrderReviewHistory(Base):
++    """Owner 审核状态历史：保存提交、审核、Owner 决策的完整变更流水。"""
++
++    __tablename__ = "work_order_review_history"
++    __table_args__ = (
++        Index("ix_wo_review_history_work_order", "work_order_id", "created_at"),
++        TABLE_ARGS,
++    )
++
++    id = Column(BigInteger, primary_key=True, autoincrement=True)
++    work_order_id = Column(BigInteger, ForeignKey("work_order.id", ondelete="RESTRICT"), nullable=False)
++    action = Column(String(32), nullable=False)
++    from_status = Column(String(64), nullable=True)
++    to_status = Column(String(64), nullable=True)
++    actor_type = Column(String(16), nullable=False)
++    operator_id = Column(BigInteger, ForeignKey("sys_user.id", ondelete="SET NULL"), nullable=True)
++    operator_name = Column(String(128), nullable=False)
++    reason = Column(Text, nullable=True)
++    evidence_refs_json = Column(Text, nullable=True)
++    created_at = Column(DateTime, nullable=False, default=now)
++
++    work_order = relationship("WorkOrder", back_populates="review_history")
++
++
+ class WorkOrderAttachment(Base):
+     __tablename__ = "work_order_attachment"
+     __table_args__ = (TABLE_ARGS,)
+diff --git a/app/routers/meta.py b/app/routers/meta.py
+index 1788646..f96aaac 100644
+--- a/app/routers/meta.py
++++ b/app/routers/meta.py
+@@ -4,11 +4,17 @@ from sqlalchemy.orm import Session
+ 
+ from ..constants import (
+     FUNCTION_STATUSES,
++    LEGACY_OWNER_REVIEW_STATUSES,
+     MODULE_STATUSES,
+     OWNER_ACCEPTANCE_LABELS,
+     OWNER_ACCEPTANCE_STATUSES,
++    OWNER_DECISIONS,
++    OWNER_DECISION_LABELS,
++    OWNER_REVIEW_STATUSES,
+     PRIORITIES,
+     PROJECT_STATUSES,
++    REVIEWER_CONCLUSION_LABELS,
++    REVIEWER_CONCLUSIONS,
+     ROLE_DEFINITIONS,
+     ROLE_PERMISSIONS,
+     WORK_ORDER_STATUSES,
+@@ -17,7 +23,7 @@ from ..constants import (
+ from ..database import get_db
+ from ..deps import get_current_user, get_user_role_codes
+ from ..models import FunctionPoint, Project, ProjectModule, SysUser, WorkOrder
+-from ..services import module_dict, project_summary, work_order_summary
++from ..services import get_owner_review_legacy_cutoff, module_dict, project_summary, work_order_summary
+ 
+ router = APIRouter(prefix="/api", tags=["meta"])
+ 
+@@ -39,7 +45,13 @@ def meta_options(user: SysUser = Depends(get_current_user), db: Session = Depend
+         "work_order_types": WORK_ORDER_TYPES,
+         "work_order_statuses": WORK_ORDER_STATUSES,
+         "owner_acceptance_statuses": OWNER_ACCEPTANCE_STATUSES,
++        "owner_review_statuses": OWNER_REVIEW_STATUSES,
++        "legacy_owner_review_statuses": LEGACY_OWNER_REVIEW_STATUSES,
+         "owner_acceptance_labels": OWNER_ACCEPTANCE_LABELS,
++        "reviewer_conclusions": REVIEWER_CONCLUSIONS,
++        "reviewer_conclusion_labels": REVIEWER_CONCLUSION_LABELS,
++        "owner_decisions": OWNER_DECISIONS,
++        "owner_decision_labels": OWNER_DECISION_LABELS,
+         "role_definitions": ROLE_DEFINITIONS,
+         "role_permissions": ROLE_PERMISSIONS,
+         "current_roles": roles,
+@@ -67,6 +79,15 @@ def dashboard(user: SysUser = Depends(get_current_user), db: Session = Depends(g
+     projects = db.query(Project).order_by(Project.id).all()
+     modules = db.query(ProjectModule).order_by(ProjectModule.project_id, ProjectModule.sort_order, ProjectModule.id).all()
+     recent = db.query(WorkOrder).order_by(WorkOrder.updated_at.desc(), WorkOrder.id.desc()).limit(8).all()
++    legacy_cutoff = get_owner_review_legacy_cutoff(db)
++    if legacy_cutoff < 0:
++        legacy_count = int(work_order_count)
++    elif legacy_cutoff > 0:
++        legacy_count = int(
++            db.query(func.count(WorkOrder.id)).filter(WorkOrder.id <= legacy_cutoff).scalar() or 0
++        )
++    else:
++        legacy_count = 0
+     return {
+         "stats": {
+             "project_count": int(project_count),
+@@ -78,9 +99,11 @@ def dashboard(user: SysUser = Depends(get_current_user), db: Session = Depends(g
+             "owner_acceptance_counts": {
+                 status: int(count) for status, count in owner_rows
+             },
++            "owner_review_legacy_count": legacy_count,
+         },
+         "owner_acceptance_labels": OWNER_ACCEPTANCE_LABELS,
++        "owner_review_legacy_cutoff_id": legacy_cutoff,
+         "projects": [project_summary(db, row) for row in projects],
+         "modules": [module_dict(db, row) for row in modules],
+-        "recent_work_orders": [work_order_summary(row) for row in recent],
++        "recent_work_orders": [work_order_summary(row, legacy_cutoff) for row in recent],
+     }
+\ No newline at end of file
+diff --git a/app/routers/projects.py b/app/routers/projects.py
+index 01967e0..8e2910c 100644
+--- a/app/routers/projects.py
++++ b/app/routers/projects.py
+@@ -12,9 +12,27 @@ router = APIRouter(prefix="/api", tags=["projects"])
+ 
+ 
+ @router.get("/projects")
+-def list_projects(user: SysUser = Depends(get_current_user), db: Session = Depends(get_db)):
+-    rows = db.query(Project).order_by(Project.id).all()
+-    return {"items": [project_summary(db, row) for row in rows], "total": len(rows)}
++def list_projects(
++    limit: int | None = None,
++    offset: int = 0,
++    user: SysUser = Depends(get_current_user),
++    db: Session = Depends(get_db),
++):
++    query = db.query(Project)
++    total = query.count()
++    offset = max(0, int(offset))
++    if limit is None:
++        rows = query.order_by(Project.id).offset(offset).all()
++        effective_limit = total
++    else:
++        effective_limit = max(1, min(int(limit), 1000))
++        rows = query.order_by(Project.id).offset(offset).limit(effective_limit).all()
++    return {
++        "items": [project_summary(db, row) for row in rows],
++        "total": total,
++        "limit": effective_limit,
++        "offset": offset,
++    }
+ 
+ 
+ @router.post("/projects")
+diff --git a/app/routers/users.py b/app/routers/users.py
+index d12fd44..6d6a319 100644
+--- a/app/routers/users.py
++++ b/app/routers/users.py
+@@ -26,9 +26,27 @@ def _assign_roles(db: Session, user_id: int, role_codes: list[str]):
+ 
+ 
+ @router.get("/users")
+-def list_users(user: SysUser = Depends(get_current_user), db: Session = Depends(get_db)):
+-    rows = db.query(SysUser).order_by(SysUser.id).all()
+-    return {"items": [user_dict(db, row) for row in rows], "total": len(rows)}
++def list_users(
++    limit: int | None = None,
++    offset: int = 0,
++    user: SysUser = Depends(get_current_user),
++    db: Session = Depends(get_db),
++):
++    query = db.query(SysUser)
++    total = query.count()
++    offset = max(0, int(offset))
++    if limit is None:
++        rows = query.order_by(SysUser.id).offset(offset).all()
++        effective_limit = total
++    else:
++        effective_limit = max(1, min(int(limit), 1000))
++        rows = query.order_by(SysUser.id).offset(offset).limit(effective_limit).all()
++    return {
++        "items": [user_dict(db, row) for row in rows],
++        "total": total,
++        "limit": effective_limit,
++        "offset": offset,
++    }
+ 
+ 
+ @router.get("/roles")
+diff --git a/app/routers/work_orders.py b/app/routers/work_orders.py
+index 166a027..3e8df6c 100644
+--- a/app/routers/work_orders.py
++++ b/app/routers/work_orders.py
+@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
+ 
+ from ..config import settings
+ from ..constants import (
+-    OWNER_ACCEPTANCE_STATUSES,
+     PRIORITIES,
+     WORK_ORDER_STATUSES,
+     WORK_ORDER_TYPES,
+@@ -26,12 +25,15 @@ from ..models import (
+     WorkOrderAttachment,
+     WorkOrderFunction,
+     WorkOrderLog,
++    WorkOrderReviewHistory,
++    WorkOrderReviewRecord,
+ )
+ from ..schemas import WorkOrderCreate, WorkOrderLogCreate, WorkOrderUpdate
+ from ..services import (
+     add_work_order_log,
+     attachment_dict,
+     generate_work_order_no,
++    get_owner_review_legacy_cutoff,
+     log_dict,
+     validate_choice,
+     validate_function_ids,
+@@ -41,6 +43,23 @@ from ..services import (
+ 
+ router = APIRouter(prefix="/api", tags=["work-orders"])
+ 
++FORBIDDEN_OWNER_REVIEW_FIELDS = (
++    "owner_acceptance_status",
++    "owner_acceptance_note",
++    "owner_accepted_at",
++    "reviewer_result",
++)
++
++
++def _reject_owner_review_fields(payload):
++    supplied = set(getattr(payload, "model_fields_set", set()))
++    forbidden = sorted(supplied.intersection(FORBIDDEN_OWNER_REVIEW_FIELDS))
++    if forbidden:
++        raise HTTPException(
++            status_code=400,
++            detail="Owner/Reviewer 字段禁止通过通用工单接口写入，请使用专用 Owner 审核接口",
++        )
++
+ 
+ def _get_work_order_or_404(db: Session, work_order_id: int) -> WorkOrder:
+     row = db.get(WorkOrder, work_order_id)
+@@ -96,7 +115,13 @@ def list_work_orders(
+     limit = max(1, min(int(limit), 500))
+     offset = max(0, int(offset))
+     rows = query.order_by(WorkOrder.updated_at.desc(), WorkOrder.id.desc()).offset(offset).limit(limit).all()
+-    return {"items": [work_order_summary(row) for row in rows], "total": total, "limit": limit, "offset": offset}
++    legacy_cutoff = get_owner_review_legacy_cutoff(db)
++    return {
++        "items": [work_order_summary(row, legacy_cutoff) for row in rows],
++        "total": total,
++        "limit": limit,
++        "offset": offset,
++    }
+ 
+ 
+ @router.post("/work-orders")
+@@ -112,10 +137,10 @@ def create_work_order(
+         module = db.get(ProjectModule, payload.module_id)
+         if not module or module.project_id != project.id:
+             raise HTTPException(status_code=400, detail="模块不存在或不属于该项目")
++    _reject_owner_review_fields(payload)
+     validate_choice(payload.type, WORK_ORDER_TYPES, "工单类型")
+     validate_choice(payload.priority, PRIORITIES, "优先级")
+     validate_choice(payload.status, WORK_ORDER_STATUSES, "工单状态")
+-    validate_choice(payload.owner_acceptance_status, OWNER_ACCEPTANCE_STATUSES, "Owner 验收状态")
+     if not payload.title or not payload.title.strip():
+         raise HTTPException(status_code=400, detail="工单标题不能为空")
+     if payload.owner_id and not db.get(SysUser, payload.owner_id):
+@@ -138,13 +163,12 @@ def create_work_order(
+         implementation_branch=payload.implementation_branch,
+         commit_sha=payload.commit_sha,
+         test_result=payload.test_result,
+-        reviewer_result=payload.reviewer_result,
+-        owner_acceptance_status=payload.owner_acceptance_status,
+-        owner_acceptance_note=payload.owner_acceptance_note,
++        reviewer_result=None,
++        owner_acceptance_status="NOT_SUBMITTED",
++        owner_acceptance_note=None,
++        owner_accepted_at=None,
+         created_by=user.id,
+     )
+-    if payload.owner_acceptance_status not in ("NOT_SUBMITTED", "PENDING"):
+-        wo.owner_accepted_at = datetime.now()
+     db.add(wo)
+     db.flush()
+     for fp in functions:
+@@ -159,13 +183,13 @@ def create_work_order(
+     )
+     db.commit()
+     db.refresh(wo)
+-    return work_order_detail(db, wo)
++    return work_order_detail(db, wo, user)
+ 
+ 
+ @router.get("/work-orders/{work_order_id}")
+ def get_work_order(work_order_id: int, user: SysUser = Depends(get_current_user), db: Session = Depends(get_db)):
+     wo = _get_work_order_or_404(db, work_order_id)
+-    return work_order_detail(db, wo)
++    return work_order_detail(db, wo, user)
+ 
+ 
+ @router.patch("/work-orders/{work_order_id}")
+@@ -175,6 +199,7 @@ def update_work_order(
+     user: SysUser = Depends(require_contributor),
+     db: Session = Depends(get_db),
+ ):
++    _reject_owner_review_fields(payload)
+     wo = _get_work_order_or_404(db, work_order_id)
+     data = payload.model_dump(exclude_unset=True)
+     function_ids = data.pop("function_ids", None)
+@@ -191,7 +216,6 @@ def update_work_order(
+         ("type", "工单类型"),
+         ("priority", "优先级"),
+         ("status", "工单状态"),
+-        ("owner_acceptance_status", "Owner 验收状态"),
+     ):
+         if required_field in data and not data[required_field]:
+             raise HTTPException(status_code=400, detail=f"{field_label}不能为空")
+@@ -201,13 +225,10 @@ def update_work_order(
+         validate_choice(data["priority"], PRIORITIES, "优先级")
+     if "status" in data and data["status"] is not None:
+         validate_choice(data["status"], WORK_ORDER_STATUSES, "工单状态")
+-    if "owner_acceptance_status" in data and data["owner_acceptance_status"] is not None:
+-        validate_choice(data["owner_acceptance_status"], OWNER_ACCEPTANCE_STATUSES, "Owner 验收状态")
+     if "owner_id" in data and data["owner_id"] is not None and not db.get(SysUser, data["owner_id"]):
+         raise HTTPException(status_code=400, detail="工单负责人不存在")
+ 
+     old_status = wo.status
+-    old_owner_status = wo.owner_acceptance_status
+     old_values = {key: getattr(wo, key) for key in data.keys()}
+ 
+     for key, value in data.items():
+@@ -228,17 +249,7 @@ def update_work_order(
+         if wo.status == "已完成" and not wo.actual_end_date:
+             wo.actual_end_date = date.today()
+ 
+-    if wo.owner_acceptance_status != old_owner_status:
+-        accepted = wo.owner_acceptance_status in (
+-            "OWNER_ACCEPTED",
+-            "OWNER_ACCEPTED_WITH_DISCLOSURE",
+-            "OWNER_REJECTED",
+-        )
+-        wo.owner_accepted_at = datetime.now() if accepted else None
+-        note = wo.owner_acceptance_note or f"Owner 验收状态由「{old_owner_status}」变更为「{wo.owner_acceptance_status}」"
+-        add_work_order_log(db, wo.id, user, "owner_acceptance_changed", note=note)
+-
+-    other_changed = [key for key in changed if key not in ("status", "owner_acceptance_status")]
++    other_changed = [key for key in changed if key != "status"]
+     if other_changed:
+         add_work_order_log(
+             db,
+@@ -264,7 +275,7 @@ def update_work_order(
+ 
+     db.commit()
+     db.refresh(wo)
+-    return work_order_detail(db, wo)
++    return work_order_detail(db, wo, user)
+ 
+ 
+ @router.delete("/work-orders/{work_order_id}")
+@@ -274,6 +285,23 @@ def delete_work_order(
+     db: Session = Depends(get_db),
+ ):
+     wo = _get_work_order_or_404(db, work_order_id)
++    has_review_record = (
++        db.query(WorkOrderReviewRecord.id)
++        .filter(WorkOrderReviewRecord.work_order_id == wo.id)
++        .first()
++        is not None
++    )
++    has_review_history = (
++        db.query(WorkOrderReviewHistory.id)
++        .filter(WorkOrderReviewHistory.work_order_id == wo.id)
++        .first()
++        is not None
++    )
++    if has_review_record or has_review_history:
++        raise HTTPException(
++            status_code=409,
++            detail="工单存在审核记录或审核历史，审核流水只追加不可删除，禁止删除该工单",
++        )
+     upload_root = settings.upload_dir.resolve()
+     for attachment in list(wo.attachments):
+         target = (settings.upload_dir / attachment.storage_path).resolve()
+diff --git a/app/schemas.py b/app/schemas.py
+index 230053b..02e4c9a 100644
+--- a/app/schemas.py
++++ b/app/schemas.py
+@@ -1,5 +1,5 @@
+ from datetime import date, datetime
+-from typing import Literal, Optional
++from typing import Any, Literal, Optional
+ 
+ from pydantic import BaseModel, ConfigDict, Field
+ 
+@@ -138,6 +138,34 @@ class WorkOrderLogCreate(BaseModel):
+     action: str = Field(default="comment", max_length=64)
+ 
+ 
++class OwnerReviewSubmit(BaseModel):
++    """执行方提交 / 重新提交交付材料。"""
++
++    note: Optional[str] = Field(default=None, max_length=512)
++    implementation_branch: Optional[str] = Field(default=None, max_length=255)
++    commit_sha: Optional[str] = Field(default=None, max_length=64)
++    test_result: Optional[str] = None
++    evidence_refs: list[dict[str, Any] | str] = Field(default_factory=list)
++
++
++class OwnerReviewCreate(BaseModel):
++    """Reviewer 登记审核结论；结论只影响审核状态，不直接产生 Owner 接受结果。"""
++
++    conclusion: str = Field(min_length=1, max_length=32)
++    comment: Optional[str] = None
++    evidence_refs: list[dict[str, Any] | str] = Field(default_factory=list)
++
++
++class OwnerReviewDecisionCreate(BaseModel):
++    """Owner 决策请求。ACCEPT_WITH_DISCLOSURE 必须带披露说明，REJECT/DEFER 必须带理由。"""
++
++    decision: str = Field(min_length=1, max_length=64)
++    reason: Optional[str] = Field(default=None, max_length=512)
++    disclosure: Optional[str] = Field(default=None, max_length=512)
++    note: Optional[str] = Field(default=None, max_length=512)
++    evidence_refs: list[dict[str, Any] | str] = Field(default_factory=list)
++
++
+ class ProjectMemberCreate(BaseModel):
+     user_id: int
+     project_role: str = Field(default="成员", max_length=64)
+diff --git a/app/services.py b/app/services.py
+index f4861f1..4b1324c 100644
+--- a/app/services.py
++++ b/app/services.py
+@@ -1,3 +1,4 @@
++import json
+ from datetime import date, datetime
+ from decimal import Decimal
+ 
+@@ -8,11 +9,17 @@ from sqlalchemy.orm import Session
+ from .constants import (
+     FUNCTION_STATUS_WEIGHTS,
+     FUNCTION_STATUSES,
++    LEGACY_OWNER_REVIEW_STATUSES,
+     MODULE_STATUSES,
+     OWNER_ACCEPTANCE_LABELS,
+     OWNER_ACCEPTANCE_STATUSES,
++    OWNER_DECISION_TO_STATUS,
++    OWNER_REVIEW_LEGACY_CUTOFF_KEY,
++    OWNER_REVIEW_STATUSES,
+     PRIORITIES,
+     PROJECT_STATUSES,
++    REVIEWER_CONCLUSION_TO_OWNER_STATUS,
++    REVIEWER_CONCLUSIONS,
+     WORK_ORDER_STATUSES,
+     WORK_ORDER_TYPES,
+ )
+@@ -25,10 +32,13 @@ from .models import (
+     SysRole,
+     SysUser,
+     SysUserRole,
++    SystemConfig,
+     WorkOrder,
+     WorkOrderAttachment,
+     WorkOrderFunction,
+     WorkOrderLog,
++    WorkOrderReviewHistory,
++    WorkOrderReviewRecord,
+ )
+ 
+ 
+@@ -205,7 +215,350 @@ def work_order_function_brief(wo: WorkOrder) -> list[dict]:
+     ]
+ 
+ 
+-def work_order_summary(wo: WorkOrder) -> dict:
++def get_owner_review_legacy_cutoff(db: Session) -> int:
++    """读取固定的历史工单边界（fail-closed）。
++
++    - 配置存在且为非负整数：返回配置值（0 表示全新空库，>0 表示固定 MAX(id) 边界）。
++    - 配置缺失且库内没有工单：返回 0，允许全新库直接使用新流程。
++    - 配置缺失但库内已有工单，或配置为空值/负数/非法字符串：返回 -1，
++      fail-closed，所有工单均按历史只读隔离，直到修正配置或执行迁移。
++    """
++    row = db.query(SystemConfig).filter(SystemConfig.config_key == OWNER_REVIEW_LEGACY_CUTOFF_KEY).first()
++    if not row or row.config_value is None:
++        existing = db.query(func.count(WorkOrder.id)).scalar() or 0
++        return -1 if int(existing) > 0 else 0
++    raw = str(row.config_value).strip()
++    if not raw:
++        return -1
++    try:
++        value = int(raw)
++    except (TypeError, ValueError):
++        return -1
++    return -1 if value < 0 else value
++
++
++def is_owner_review_legacy(work_order_id: int, legacy_cutoff: int) -> bool:
++    if legacy_cutoff < 0:
++        return True
++    return legacy_cutoff > 0 and int(work_order_id) <= int(legacy_cutoff)
++
++
++def normalize_evidence_refs(refs: list | None) -> str | None:
++    if not refs:
++        return None
++    return json.dumps(refs, ensure_ascii=False, separators=(",", ":"))
++
++
++def parse_evidence_refs(raw: str | None) -> list:
++    if not raw:
++        return []
++    try:
++        value = json.loads(raw)
++    except (TypeError, ValueError):
++        return []
++    return value if isinstance(value, list) else []
++
++
++def review_record_dict(row: WorkOrderReviewRecord) -> dict:
++    return {
++        "id": row.id,
++        "work_order_id": row.work_order_id,
++        "reviewer_id": row.reviewer_id,
++        "reviewer_name": row.reviewer_name,
++        "conclusion": row.conclusion,
++        "comment": row.comment,
++        "evidence_refs": parse_evidence_refs(row.evidence_refs_json),
++        "created_at": iso(row.created_at),
++    }
++
++
++def review_history_dict(row: WorkOrderReviewHistory) -> dict:
++    return {
++        "id": row.id,
++        "work_order_id": row.work_order_id,
++        "action": row.action,
++        "from_status": row.from_status,
++        "to_status": row.to_status,
++        "actor_type": row.actor_type,
++        "operator_id": row.operator_id,
++        "operator_name": row.operator_name,
++        "reason": row.reason,
++        "evidence_refs": parse_evidence_refs(row.evidence_refs_json),
++        "created_at": iso(row.created_at),
++    }
++
++
++def add_owner_review_history(
++    db: Session,
++    work_order_id: int,
++    *,
++    action: str,
++    from_status: str | None,
++    to_status: str,
++    actor_type: str,
++    operator: SysUser | None,
++    reason: str | None = None,
++    evidence_refs: list | None = None,
++) -> WorkOrderReviewHistory:
++    row = WorkOrderReviewHistory(
++        work_order_id=work_order_id,
++        action=action,
++        from_status=from_status,
++        to_status=to_status,
++        actor_type=actor_type,
++        operator_id=operator.id if operator else None,
++        operator_name=operator.display_name if operator else "system",
++        reason=reason,
++        evidence_refs_json=normalize_evidence_refs(evidence_refs),
++        created_at=datetime.now(),
++    )
++    db.add(row)
++    return row
++
++
++def owner_roles(db: Session, user: SysUser | None) -> set[str]:
++    if user is None:
++        return set()
++    return set(get_user_role_codes(db, user.id))
++
++
++def can_submit_delivery(db: Session, wo: WorkOrder, user: SysUser | None, legacy_cutoff: int) -> bool:
++    if user is None or is_owner_review_legacy(wo.id, legacy_cutoff):
++        return False
++    roles = owner_roles(db, user)
++    if roles.intersection({"mcp_reader", "mcp_writer"}):
++        return False
++    if not roles.intersection({"admin", "manager", "developer"}):
++        return False
++    return wo.owner_acceptance_status in ("NOT_SUBMITTED", "REVIEW_CHANGES_REQUIRED")
++
++
++def can_review_work_order(db: Session, wo: WorkOrder, user: SysUser | None, legacy_cutoff: int) -> bool:
++    if user is None or is_owner_review_legacy(wo.id, legacy_cutoff):
++        return False
++    if wo.owner_acceptance_status != "PENDING_REVIEW":
++        return False
++    roles = owner_roles(db, user)
++    if roles.intersection({"mcp_reader", "mcp_writer"}):
++        return False
++    return "reviewer" in roles
++
++
++def assert_owner_can_decide(db: Session, wo: WorkOrder, user: SysUser | None) -> SysUser:
++    """Owner 唯一身份依据：当前项目 project.owner_id 对应的启用用户。admin 角色本身不放行。"""
++    if user is None:
++        raise HTTPException(status_code=403, detail="未登录，不能执行 Owner 决策")
++    roles = owner_roles(db, user)
++    if roles.intersection({"mcp_reader", "mcp_writer"}):
++        raise HTTPException(status_code=403, detail="MCP 服务账号不能执行 Owner 决策")
++    project = db.get(Project, wo.project_id)
++    if not project or project.owner_id is None:
++        raise HTTPException(status_code=403, detail="项目 Owner 未配置，不能执行 Owner 决策")
++    owner = db.get(SysUser, project.owner_id)
++    if not owner or int(owner.status) != 1:
++        raise HTTPException(status_code=403, detail="项目 Owner 不存在或已停用，不能执行 Owner 决策")
++    if int(user.id) != int(project.owner_id):
++        raise HTTPException(status_code=403, detail="仅当前项目 Owner 可执行 Owner 决策")
++    return owner
++
++
++def can_owner_decide(db: Session, wo: WorkOrder, user: SysUser | None, legacy_cutoff: int) -> bool:
++    if user is None or is_owner_review_legacy(wo.id, legacy_cutoff):
++        return False
++    if wo.owner_acceptance_status not in ("PENDING_OWNER_DECISION", "OWNER_DEFERRED"):
++        return False
++    try:
++        assert_owner_can_decide(db, wo, user)
++    except HTTPException:
++        return False
++    return True
++
++
++def _assert_not_legacy(legacy_cutoff: int, wo: WorkOrder):
++    if is_owner_review_legacy(wo.id, legacy_cutoff):
++        raise HTTPException(status_code=409, detail="历史导入工单只读隔离，不进入新的 Owner 审核流程")
++
++
++def _assert_owner_review_state(wo: WorkOrder, allowed: tuple[str, ...], message: str):
++    if wo.owner_acceptance_status not in allowed:
++        raise HTTPException(
++            status_code=409,
++            detail=f"{message}：当前 Owner 状态为 {wo.owner_acceptance_status}",
++        )
++
++
++def _load_locked_work_order(db: Session, work_order_id: int) -> WorkOrder:
++    wo = db.query(WorkOrder).filter(WorkOrder.id == work_order_id).with_for_update().first()
++    if not wo:
++        raise HTTPException(status_code=404, detail="工单不存在")
++    return wo
++
++
++def _run_owner_review_transaction(db: Session, operation):
++    try:
++        result = operation()
++        db.commit()
++        return result
++    except HTTPException:
++        db.rollback()
++        raise
++    except Exception:
++        db.rollback()
++        raise HTTPException(status_code=500, detail="Owner 审核操作失败，事务已回滚")
++
++
++def submit_owner_review_delivery(db: Session, work_order_id: int, user: SysUser, payload) -> WorkOrder:
++    """提交/重新提交交付材料，并在同一事务内推进状态与写入历史。"""
++    def operation():
++        wo = _load_locked_work_order(db, work_order_id)
++        legacy_cutoff = get_owner_review_legacy_cutoff(db)
++        _assert_not_legacy(legacy_cutoff, wo)
++        _assert_owner_review_state(
++            wo,
++            ("NOT_SUBMITTED", "REVIEW_CHANGES_REQUIRED"),
++            "当前状态不允许提交交付",
++        )
++        old_status = wo.owner_acceptance_status
++        if payload is not None:
++            if payload.implementation_branch is not None:
++                wo.implementation_branch = payload.implementation_branch
++            if payload.commit_sha is not None:
++                wo.commit_sha = payload.commit_sha
++            if payload.test_result is not None:
++                wo.test_result = payload.test_result
++            note = (payload.note or "").strip() or "提交交付材料"
++            evidence_refs = list(payload.evidence_refs or [])
++        else:
++            note = "提交交付材料"
++            evidence_refs = []
++        wo.owner_acceptance_status = "PENDING_REVIEW"
++        wo.owner_accepted_at = None
++        add_owner_review_history(
++            db,
++            wo.id,
++            action="delivery_submitted",
++            from_status=old_status,
++            to_status="PENDING_REVIEW",
++            actor_type="submitter",
++            operator=user,
++            reason=note,
++            evidence_refs=evidence_refs,
++        )
++        return wo
++
++    return _run_owner_review_transaction(db, operation)
++
++
++def create_owner_review_result(db: Session, work_order_id: int, user: SysUser, payload) -> WorkOrder:
++    """Reviewer 登记审核结论；结论只推进状态，不产生 Owner 接受结果。"""
++    def operation():
++        wo = _load_locked_work_order(db, work_order_id)
++        legacy_cutoff = get_owner_review_legacy_cutoff(db)
++        _assert_not_legacy(legacy_cutoff, wo)
++        _assert_owner_review_state(wo, ("PENDING_REVIEW",), "当前状态不允许登记审核结论")
++        conclusion = (payload.conclusion or "").strip().upper()
++        validate_choice(conclusion, REVIEWER_CONCLUSIONS, "Reviewer 审核结论")
++        old_status = wo.owner_acceptance_status
++        new_status = REVIEWER_CONCLUSION_TO_OWNER_STATUS[conclusion]
++        comment = (payload.comment or "").strip() or None
++        evidence_refs = list(payload.evidence_refs or [])
++        db.add(
++            WorkOrderReviewRecord(
++                work_order_id=wo.id,
++                reviewer_id=user.id,
++                reviewer_name=user.display_name,
++                conclusion=conclusion,
++                comment=comment,
++                evidence_refs_json=normalize_evidence_refs(evidence_refs),
++                created_at=datetime.now(),
++            )
++        )
++        wo.owner_acceptance_status = new_status
++        wo.owner_accepted_at = None
++        add_owner_review_history(
++            db,
++            wo.id,
++            action="reviewer_reviewed",
++            from_status=old_status,
++            to_status=new_status,
++            actor_type="reviewer",
++            operator=user,
++            reason=comment or f"Reviewer 结论：{conclusion}",
++            evidence_refs=evidence_refs,
++        )
++        return wo
++
++    return _run_owner_review_transaction(db, operation)
++
++
++def create_owner_review_decision(db: Session, work_order_id: int, user: SysUser, payload) -> WorkOrder:
++    """Owner 作出决策，并在同一事务内更新状态与写入历史。"""
++    def operation():
++        wo = _load_locked_work_order(db, work_order_id)
++        # 权限优先：非项目 Owner 一律 403，不暴露状态细节
++        assert_owner_can_decide(db, wo, user)
++        legacy_cutoff = get_owner_review_legacy_cutoff(db)
++        _assert_not_legacy(legacy_cutoff, wo)
++        _assert_owner_review_state(
++            wo,
++            ("PENDING_OWNER_DECISION", "OWNER_DEFERRED"),
++            "当前状态不允许 Owner 决策",
++        )
++        raw_decision = (payload.decision or "").strip().upper()
++        if raw_decision == "ACCEPTED":
++            raw_decision = "ACCEPT"
++        if raw_decision not in OWNER_DECISION_TO_STATUS:
++            raise HTTPException(status_code=400, detail=f"Owner 决策非法：{payload.decision}")
++        decision_key = raw_decision
++        if decision_key.startswith("OWNER_"):
++            decision_key = {
++                "OWNER_ACCEPTED": "ACCEPT",
++                "OWNER_ACCEPTED_WITH_DISCLOSURE": "ACCEPT_WITH_DISCLOSURE",
++                "OWNER_REJECTED": "REJECT",
++                "OWNER_DEFERRED": "DEFER",
++            }[decision_key]
++        new_status = OWNER_DECISION_TO_STATUS[raw_decision]
++        reason = (payload.reason or "").strip()
++        disclosure = (payload.disclosure or "").strip()
++        note = (payload.note or "").strip()
++        if decision_key == "ACCEPT_WITH_DISCLOSURE":
++            if not (disclosure or reason or note):
++                raise HTTPException(status_code=400, detail="附披露接受必须填写披露事项")
++            note_text = disclosure or reason or note
++            if reason and disclosure and reason != disclosure:
++                note_text = f"{disclosure}；{reason}"
++        elif decision_key in ("REJECT", "DEFER"):
++            if not (reason or note):
++                raise HTTPException(status_code=400, detail="拒绝或暂缓决定必须填写理由")
++            note_text = reason or note
++        else:
++            note_text = reason or note or "Owner 接受交付"
++        evidence_refs = list(payload.evidence_refs or [])
++        old_status = wo.owner_acceptance_status
++        wo.owner_acceptance_status = new_status
++        wo.owner_acceptance_note = note_text[:512]
++        wo.owner_accepted_at = datetime.now() if new_status in (
++            "OWNER_ACCEPTED",
++            "OWNER_ACCEPTED_WITH_DISCLOSURE",
++            "OWNER_REJECTED",
++        ) else None
++        add_owner_review_history(
++            db,
++            wo.id,
++            action="owner_decided",
++            from_status=old_status,
++            to_status=new_status,
++            actor_type="owner",
++            operator=user,
++            reason=note_text,
++            evidence_refs=evidence_refs,
++        )
++        return wo
++
++    return _run_owner_review_transaction(db, operation)
++
++
++def work_order_summary(wo: WorkOrder, legacy_cutoff: int = 0) -> dict:
+     return {
+         "id": wo.id,
+         "work_order_no": wo.work_order_no,
+@@ -221,7 +574,9 @@ def work_order_summary(wo: WorkOrder) -> dict:
+         "owner_name": wo.owner.display_name if wo.owner else None,
+         "status": wo.status,
+         "owner_acceptance_status": wo.owner_acceptance_status,
++        "owner_review_status": wo.owner_acceptance_status,
+         "owner_acceptance_label": OWNER_ACCEPTANCE_LABELS.get(wo.owner_acceptance_status, wo.owner_acceptance_status),
++        "owner_review_legacy": is_owner_review_legacy(wo.id, legacy_cutoff),
+         "plan_start_date": iso(wo.plan_start_date),
+         "plan_end_date": iso(wo.plan_end_date),
+         "actual_end_date": iso(wo.actual_end_date),
+@@ -264,8 +619,32 @@ def attachment_dict(row: WorkOrderAttachment) -> dict:
+     }
+ 
+ 
+-def work_order_detail(db: Session, wo: WorkOrder) -> dict:
+-    data = work_order_summary(wo)
++def work_order_detail(db: Session, wo: WorkOrder, user: SysUser | None = None) -> dict:
++    legacy_cutoff = get_owner_review_legacy_cutoff(db)
++    data = work_order_summary(wo, legacy_cutoff)
++    reviews = (
++        db.query(WorkOrderReviewRecord)
++        .filter(WorkOrderReviewRecord.work_order_id == wo.id)
++        .order_by(WorkOrderReviewRecord.id.asc())
++        .all()
++    )
++    history = (
++        db.query(WorkOrderReviewHistory)
++        .filter(WorkOrderReviewHistory.work_order_id == wo.id)
++        .order_by(WorkOrderReviewHistory.id.asc())
++        .all()
++    )
++    review_list = [review_record_dict(row) for row in reviews]
++    history_list = [review_history_dict(row) for row in history]
++    permissions = {
++        "can_submit_delivery": can_submit_delivery(db, wo, user, legacy_cutoff),
++        "can_review": can_review_work_order(db, wo, user, legacy_cutoff),
++        "can_owner_decide": can_owner_decide(db, wo, user, legacy_cutoff),
++    }
++    latest_owner_decision = next(
++        (item for item in reversed(history_list) if item["action"] == "owner_decided"),
++        None,
++    )
+     data.update(
+         {
+             "description": wo.description,
+@@ -278,6 +657,15 @@ def work_order_detail(db: Session, wo: WorkOrder) -> dict:
+             "creator_name": wo.creator.display_name if wo.creator else None,
+             "logs": [log_dict(row) for row in wo.logs],
+             "attachments": [attachment_dict(row) for row in wo.attachments],
++            "reviews": review_list,
++            "review_records": review_list,
++            "review_history": history_list,
++            "owner_review_history": history_list,
++            "latest_owner_decision": latest_owner_decision,
++            "owner_review_permissions": permissions,
++            "can_submit_delivery": permissions["can_submit_delivery"],
++            "can_review": permissions["can_review"],
++            "can_owner_decide": permissions["can_owner_decide"],
+         }
+     )
+     return data
+diff --git a/app/static/app.css b/app/static/app.css
+index 5c4e18e..b24a287 100644
+--- a/app/static/app.css
++++ b/app/static/app.css
+@@ -197,6 +197,17 @@ button, input, select, textarea { font-family: inherit; font-size: 14px; }
+ .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+ .status-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 9px; background: #f7f9fc; border: 1px solid var(--line); font-size: 12px; }
+ .status-chip b { font-size: 13px; }
++.clickable-chip { color: inherit; text-decoration: none; cursor: pointer; transition: 0.15s; }
++.clickable-chip:hover { border-color: var(--primary); background: var(--primary-soft); text-decoration: none; }
++
++/* Owner review workflow */
++.review-list { display: flex; flex-direction: column; gap: 10px; }
++.review-item { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; background: #fff; }
++.review-history-list { display: flex; flex-direction: column; gap: 0; }
++.review-history-item { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-bottom: 1px dashed #e6eaf2; }
++.review-history-item:last-child { border-bottom: none; }
++.evidence-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
++.evidence-chip { font-size: 11.5px; color: #475467; background: var(--gray-soft); border-radius: 6px; padding: 3px 7px; word-break: break-all; }
+ 
+ /* Tables */
+ .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+@@ -216,6 +227,18 @@ tbody tr:hover { background: #fafcff; }
+ .empty-state strong { display: block; color: #475467; margin-bottom: 4px; }
+ .loading { padding: 40px; text-align: center; color: var(--muted); }
+ 
++/* Pagination */
++.pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
++.pager-info { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
++.pager-size { display: inline-flex; align-items: center; gap: 6px; }
++.pager-size select { border: 1px solid #d5dbe8; border-radius: 7px; padding: 5px 8px; background: #fff; font-size: 12px; color: #344054; }
++.pager-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
++.pager-btn { min-width: 32px; height: 30px; padding: 0 10px; border: 1px solid #d5dbe8; border-radius: 7px; background: #fff; color: #344054; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.15s; }
++.pager-btn:hover:not(:disabled):not(.active) { border-color: #b9c3d8; background: #f8faff; }
++.pager-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(39,84,216,0.22); cursor: default; }
++.pager-btn:disabled { opacity: 0.45; cursor: not-allowed; }
++.pager-ellipsis { color: var(--muted); padding: 0 2px; font-size: 12px; }
++
+ /* Project cards */
+ .project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+ .project-card { display: flex; flex-direction: column; gap: 12px; }
+diff --git a/app/static/app.js b/app/static/app.js
+index aa1980c..362fbdb 100644
+--- a/app/static/app.js
++++ b/app/static/app.js
+@@ -118,10 +118,20 @@ const WO_STATUS_CLASS = {
+ };
+ const OWNER_CLASS = {
+   NOT_SUBMITTED: "gray",
+-  PENDING: "amber",
++  PENDING_REVIEW: "amber",
++  REVIEW_CHANGES_REQUIRED: "red",
++  PENDING_OWNER_DECISION: "blue",
+   OWNER_ACCEPTED: "green",
+   OWNER_ACCEPTED_WITH_DISCLOSURE: "teal",
+   OWNER_REJECTED: "red",
++  OWNER_DEFERRED: "purple",
++  PENDING: "gray",
++};
++const REVIEWER_CLASS = {
++  PASS: "green",
++  PASS_WITH_DISCLOSURE: "teal",
++  CHANGES_REQUIRED: "amber",
++  FAIL: "red",
+ };
+ const PRIORITY_CLASS = { P0: "red", P1: "amber", P2: "blue", P3: "gray" };
+ 
+@@ -133,7 +143,19 @@ function woStatusBadge(status) {
+ }
+ function ownerBadge(status) {
+   const labels = (state.meta && state.meta.owner_acceptance_labels) || {};
+-  return badge(labels[status] || status || "未提交验收", OWNER_CLASS[status] || "gray");
++  return badge(labels[status] || status || "未提交交付", OWNER_CLASS[status] || "gray");
++}
++function reviewerConclusionBadge(conclusion) {
++  const labels = (state.meta && state.meta.reviewer_conclusion_labels) || {};
++  return badge(labels[conclusion] || conclusion || "—", REVIEWER_CLASS[conclusion] || "gray");
++}
++function evidenceRefsHtml(refs) {
++  if (!Array.isArray(refs) || !refs.length) return `<span class="cell-sub">无证据引用</span>`;
++  return `<div class="evidence-list">${refs.map((ref) => {
++    if (typeof ref === "string") return `<span class="evidence-chip">${esc(ref)}</span>`;
++    const text = ref.url || ref.path || ref.value || ref.sha256 || JSON.stringify(ref);
++    return `<span class="evidence-chip">${esc(text)}</span>`;
++  }).join("")}</div>`;
+ }
+ function priorityBadge(p) {
+   return badge(p || "P2", PRIORITY_CLASS[p] || "gray");
+@@ -174,6 +196,81 @@ function go(hash) {
+   else location.hash = hash;
+ }
+ 
++/* ============ Shared pagination ============ */
++const PAGE_SIZES = [10, 20, 50, 100];
++const DEFAULT_PAGE_SIZE = 20;
++
++function parsePositiveInt(value, fallback) {
++  const n = Number.parseInt(value, 10);
++  return Number.isFinite(n) && n > 0 ? n : fallback;
++}
++
++function parsePageParams(params) {
++  const requestedPage = parsePositiveInt(params.get("page"), 1);
++  const rawPageSize = Number.parseInt(params.get("page_size"), 10);
++  const pageSize = PAGE_SIZES.includes(rawPageSize) ? rawPageSize : DEFAULT_PAGE_SIZE;
++  return { requestedPage, pageSize };
++}
++
++function pageNumbers(current, totalPages) {
++  if (totalPages <= 7) return Array.from({ length: totalPages }, (_, i) => i + 1);
++  const pages = [1];
++  if (current > 3) pages.push("…");
++  for (let i = Math.max(2, current - 1); i <= Math.min(totalPages - 1, current + 1); i++) pages.push(i);
++  if (current < totalPages - 2) pages.push("…");
++  pages.push(totalPages);
++  return pages;
++}
++
++function listHash(basePath, filters, pageNo, pageSize) {
++  const p = new URLSearchParams();
++  Object.entries(filters || {}).forEach(([k, v]) => { if (v) p.set(k, v); });
++  if (pageNo > 1) p.set("page", String(pageNo));
++  if (pageSize !== DEFAULT_PAGE_SIZE) p.set("page_size", String(pageSize));
++  const qs = p.toString();
++  return `#/${basePath}${qs ? "?" + qs : ""}`;
++}
++
++function buildPagerHtml(prefix, pageNo, totalPages, total, pageSize, startIndex, endIndex) {
++  if (!total) return "";
++  return `
++      <div class="pager" id="${prefix}-pager">
++        <div class="pager-info">
++          第 ${startIndex}–${endIndex} 条，共 ${total} 条 · 第 ${pageNo} / ${totalPages} 页
++          <label class="pager-size">每页
++            <select id="${prefix}-page-size" aria-label="每页条数">${PAGE_SIZES.map((n) => `<option value="${n}" ${n === pageSize ? "selected" : ""}>${n}</option>`).join("")}</select> 条
++          </label>
++        </div>
++        <div class="pager-controls">
++          <button type="button" class="pager-btn" data-page="${pageNo - 1}" ${pageNo <= 1 ? "disabled" : ""}>上一页</button>
++          ${pageNumbers(pageNo, totalPages).map((p) => p === "…"
++            ? `<span class="pager-ellipsis">…</span>`
++            : `<button type="button" class="pager-btn ${p === pageNo ? "active" : ""}" data-page="${p}" ${p === pageNo ? 'aria-current="page"' : ""}>${p}</button>`).join("")}
++          <button type="button" class="pager-btn" data-page="${pageNo + 1}" ${pageNo >= totalPages ? "disabled" : ""}>下一页</button>
++        </div>
++      </div>`;
++}
++
++function bindPager(prefix, pageNo, totalPages, buildHash) {
++  const pager = $(`#${prefix}-pager`);
++  if (!pager) return;
++  pager.addEventListener("click", (e) => {
++    const btn = e.target.closest("button[data-page]");
++    if (!btn || btn.disabled) return;
++    const targetPage = Number(btn.dataset.page);
++    if (!Number.isInteger(targetPage) || targetPage < 1 || targetPage > totalPages || targetPage === pageNo) return;
++    go(buildHash(targetPage));
++  });
++  const sizeSel = $(`#${prefix}-page-size`);
++  if (sizeSel) {
++    sizeSel.addEventListener("change", (e) => {
++      const nextSize = Number(e.target.value);
++      if (!PAGE_SIZES.includes(nextSize)) return;
++      go(buildHash(1, nextSize));
++    });
++  }
++}
++
+ function getProjectModules(projectId, force = false) {
+   const key = String(projectId);
+   if (!force && state.modulesByProject[key]) return Promise.resolve(state.modulesByProject[key]);
+@@ -215,7 +312,7 @@ async function enterApp() {
+   await renderRoute();
+ }
+ 
+-const ROLE_LABELS = { admin: "系统管理员", manager: "项目经理", developer: "开发/执行", viewer: "只读成员" };
++const ROLE_LABELS = { admin: "系统管理员", manager: "项目经理", developer: "开发/执行", reviewer: "独立审核员", viewer: "只读成员", mcp_reader: "MCP 只读接入", mcp_writer: "MCP 同步写入" };
+ 
+ async function bootstrap() {
+   try {
+@@ -291,13 +388,13 @@ async function renderRoute() {
+   try {
+     if (section === "dashboard") await renderDashboard(page);
+     else if (section === "projects" && parts[1]) await renderProjectDetail(page, Number(parts[1]));
+-    else if (section === "projects") await renderProjects(page);
++    else if (section === "projects") await renderProjects(page, params);
+     else if (section === "functions" && parts[1]) await renderFunctionDetail(page, Number(parts[1]));
+     else if (section === "functions") await renderFunctions(page, params);
+     else if (section === "work-orders" && parts[1] === "new") await renderWorkOrderForm(page, params);
+     else if (section === "work-orders" && parts[1]) await renderWorkOrderDetail(page, Number(parts[1]));
+     else if (section === "work-orders") await renderWorkOrders(page, params);
+-    else if (section === "users") await renderUsers(page);
++    else if (section === "users") await renderUsers(page, params);
+     else page.innerHTML = `<div class="card empty-state"><strong>页面不存在</strong>请从左侧导航选择功能。</div>`;
+   } catch (err) {
+     if (err.status === 401) return showLogin();
+@@ -341,10 +438,10 @@ async function renderDashboard(page) {
+       <div class="card">
+         <div class="card-title-row"><div><h3 class="card-title">工单状态与 Owner 验收</h3><div class="card-sub">开发状态与 Owner 验收状态分开统计</div></div><a class="btn primary small" href="#/work-orders/new" ${!canContribute() ? "disabled" : ""}>新建工单</a></div>
+         <div class="chips" style="margin-bottom:14px">
+-          ${woOrder.map((st) => `<span class="status-chip">${woStatusBadge(st)}<b>${s.work_order_status_counts[st] || 0}</b></span>`).join("")}
++          ${woOrder.map((st) => `<a class="status-chip clickable-chip" href="#/work-orders?status=${encodeURIComponent(st)}">${woStatusBadge(st)}<b>${s.work_order_status_counts[st] || 0}</b></a>`).join("")}
+         </div>
+         <div class="chips">
+-          ${state.meta.owner_acceptance_statuses.map((st) => `<span class="status-chip">${ownerBadge(st)}<b>${s.owner_acceptance_counts[st] || 0}</b></span>`).join("")}
++          ${state.meta.owner_acceptance_statuses.map((st) => `<a class="status-chip clickable-chip" href="#/work-orders?owner_acceptance_status=${encodeURIComponent(st)}">${ownerBadge(st)}<b>${s.owner_acceptance_counts[st] || 0}</b></a>`).join("")}
+         </div>
+         <div style="margin-top:16px">
+           <div class="card-sub" style="margin-bottom:8px">最近更新工单</div>
+@@ -387,15 +484,35 @@ function projectFormHtml(p = {}) {
+   </form>`;
+ }
+ 
+-async function renderProjects(page) {
+-  await refreshProjects();
+-  const rows = state.projects;
++async function renderProjects(page, params) {
++  const filters = {};
++  const { requestedPage, pageSize } = parsePageParams(params);
++  const fetchPage = (targetPage) =>
++    api(`/api/projects?limit=${pageSize}&offset=${(targetPage - 1) * pageSize}`);
++  let pageNo = requestedPage;
++  const [initialData] = await Promise.all([fetchPage(pageNo), refreshProjects()]);
++  let data = initialData;
++  let total = Number(data.total) || 0;
++  let totalPages = Math.max(1, Math.ceil(total / pageSize));
++  if (pageNo > totalPages) {
++    pageNo = totalPages;
++    data = await fetchPage(pageNo);
++    total = Number(data.total) || 0;
++    totalPages = Math.max(1, Math.ceil(total / pageSize));
++    history.replaceState(null, "", listHash("projects", filters, pageNo, pageSize));
++  }
++  const rows = data.items || [];
++  const startIndex = total ? (pageNo - 1) * pageSize + 1 : 0;
++  const endIndex = Math.min(total, pageNo * pageSize);
++  const pagerHtml = buildPagerHtml("project", pageNo, totalPages, total, pageSize, startIndex, endIndex);
++
+   page.innerHTML = `
+     <div class="page-head">
+       <div><h1>项目与模块</h1><p>项目 → 模块 → 功能点 → 工单，所有项目统一在一个平台管理。</p></div>
+       ${canManage() ? `<button class="btn primary" id="new-project-btn">＋ 新建项目</button>` : ""}
+     </div>
+     <div class="card">
++      <div class="card-title-row"><div><h3 class="card-title">项目列表</h3><div class="card-sub">共 ${total} 个项目，当前显示第 ${startIndex}–${endIndex} 条（第 ${pageNo} / ${totalPages} 页）</div></div></div>
+       <div class="table-wrap" style="border:none">
+         <table>
+           <thead><tr><th>项目</th><th>负责人</th><th>状态</th><th>进度</th><th>模块 / 功能点 / 工单</th><th>操作</th></tr></thead>
+@@ -410,8 +527,10 @@ async function renderProjects(page) {
+             </tr>`).join("") || `<tr><td colspan="6"><div class="empty-state"><strong>还没有项目</strong>点击右上角「新建项目」开始。</div></td></tr>`}
+           </tbody>
+         </table>
+-      </div>
++      </div>${pagerHtml}
+     </div>`;
++  bindPager("project", pageNo, totalPages, (targetPage, targetSize = pageSize) =>
++    listHash("projects", filters, targetPage, targetSize));
+   const newBtn = $("#new-project-btn");
+   if (newBtn) {
+     newBtn.onclick = () => {
+@@ -703,26 +822,43 @@ function bindFunctionForm(root, fp = null) {
+ }
+ 
+ async function renderFunctions(page, params) {
+-  const projectId = params.get("project_id") || "";
+-  const moduleId = params.get("module_id") || "";
+-  const status = params.get("status") || "";
+-  const priority = params.get("priority") || "";
+-  const inContract = params.get("in_contract") || "";
+-  const keyword = params.get("keyword") || "";
++  const filters = {
++    project_id: params.get("project_id") || "",
++    module_id: params.get("module_id") || "",
++    status: params.get("status") || "",
++    priority: params.get("priority") || "",
++    in_contract: params.get("in_contract") || "",
++    keyword: params.get("keyword") || "",
++  };
++  const { project_id: projectId, module_id: moduleId, status, priority, in_contract: inContract, keyword } = filters;
++  const { requestedPage, pageSize } = parsePageParams(params);
+ 
+   if (!state.projects.length) await refreshProjects();
+-  const qs = new URLSearchParams();
+-  if (projectId) qs.set("project_id", projectId);
+-  if (moduleId) qs.set("module_id", moduleId);
+-  if (status) qs.set("status", status);
+-  if (priority) qs.set("priority", priority);
+-  if (inContract) qs.set("in_contract", inContract);
+-  if (keyword) qs.set("keyword", keyword);
+-  qs.set("limit", "1000");
+-  const [data, modules] = await Promise.all([
+-    api(`/api/function-points?${qs.toString()}`),
++  const fetchPage = (targetPage) => {
++    const qs = new URLSearchParams();
++    Object.entries(filters).forEach(([k, v]) => { if (v) qs.set(k, v); });
++    qs.set("limit", String(pageSize));
++    qs.set("offset", String((targetPage - 1) * pageSize));
++    return api(`/api/function-points?${qs.toString()}`);
++  };
++  let pageNo = requestedPage;
++  const [initialData, modules] = await Promise.all([
++    fetchPage(pageNo),
+     projectId ? getProjectModules(projectId, true) : Promise.resolve([]),
+   ]);
++  let data = initialData;
++  let total = Number(data.total) || 0;
++  let totalPages = Math.max(1, Math.ceil(total / pageSize));
++  if (pageNo > totalPages) {
++    pageNo = totalPages;
++    data = await fetchPage(pageNo);
++    total = Number(data.total) || 0;
++    totalPages = Math.max(1, Math.ceil(total / pageSize));
++    history.replaceState(null, "", listHash("functions", filters, pageNo, pageSize));
++  }
++  const startIndex = total ? (pageNo - 1) * pageSize + 1 : 0;
++  const endIndex = Math.min(total, pageNo * pageSize);
++  const pagerHtml = buildPagerHtml("fp", pageNo, totalPages, total, pageSize, startIndex, endIndex);
+ 
+   page.innerHTML = `
+     <div class="page-head">
+@@ -747,7 +883,7 @@ async function renderFunctions(page, params) {
+       </form>
+     </div>
+     <div class="card">
+-      <div class="card-title-row"><div><h3 class="card-title">功能点列表</h3><div class="card-sub">共 ${data.total} 个，当前显示 ${data.items.length} 个</div></div></div>
++      <div class="card-title-row"><div><h3 class="card-title">功能点列表</h3><div class="card-sub">共 ${total} 个，当前显示第 ${startIndex}–${endIndex} 条（第 ${pageNo} / ${totalPages} 页）</div></div></div>
+       <div class="table-wrap" style="border:none">
+         <table>
+           <thead><tr><th>编号</th><th>功能名称</th><th>模块</th><th>状态</th><th>优先级</th><th>合同范围</th><th>版本</th><th>关联工单</th><th>操作</th></tr></thead>
+@@ -765,7 +901,7 @@ async function renderFunctions(page, params) {
+             </tr>`).join("") || `<tr><td colspan="9"><div class="empty-state"><strong>没有符合条件的功能点</strong>调整筛选条件或新增功能点。</div></td></tr>`}
+           </tbody>
+         </table>
+-      </div>
++      </div>${pagerHtml}
+     </div>`;
+ 
+   const filterForm = $("#fp-filter");
+@@ -783,10 +919,14 @@ async function renderFunctions(page, params) {
+     const fd = Object.fromEntries(new FormData(filterForm).entries());
+     const p = new URLSearchParams();
+     Object.entries(fd).forEach(([k, v]) => { if (v) p.set(k, v); });
++    if (pageSize !== DEFAULT_PAGE_SIZE) p.set("page_size", String(pageSize));
+     location.hash = `#/functions${p.toString() ? "?" + p.toString() : ""}`;
+   });
+   $("#fp-reset").onclick = () => { location.hash = "#/functions"; };
+ 
++  bindPager("fp", pageNo, totalPages, (targetPage, targetSize = pageSize) =>
++    listHash("functions", filters, targetPage, targetSize));
++
+   const newBtn = $("#new-fp-btn");
+   if (newBtn) {
+     newBtn.onclick = () => {
+@@ -875,20 +1015,37 @@ function fnCheckboxHtml(functions, checkedIds = [], search = "") {
+ }
+ 
+ async function renderWorkOrders(page, params) {
+-  const projectId = params.get("project_id") || "";
+-  const status = params.get("status") || "";
+-  const owner = params.get("owner_acceptance_status") || "";
+-  const type = params.get("type") || "";
+-  const keyword = params.get("keyword") || "";
++  const filters = {
++    project_id: params.get("project_id") || "",
++    status: params.get("status") || "",
++    owner_acceptance_status: params.get("owner_acceptance_status") || "",
++    type: params.get("type") || "",
++    keyword: params.get("keyword") || "",
++  };
++  const { project_id: projectId, status, owner_acceptance_status: owner, type, keyword } = filters;
++  const { requestedPage, pageSize } = parsePageParams(params);
+   if (!state.projects.length) await refreshProjects();
+-  const qs = new URLSearchParams();
+-  if (projectId) qs.set("project_id", projectId);
+-  if (status) qs.set("status", status);
+-  if (owner) qs.set("owner_acceptance_status", owner);
+-  if (type) qs.set("type", type);
+-  if (keyword) qs.set("keyword", keyword);
+-  qs.set("limit", "500");
+-  const data = await api(`/api/work-orders?${qs.toString()}`);
++  const fetchPage = (targetPage) => {
++    const qs = new URLSearchParams();
++    Object.entries(filters).forEach(([k, v]) => { if (v) qs.set(k, v); });
++    qs.set("limit", String(pageSize));
++    qs.set("offset", String((targetPage - 1) * pageSize));
++    return api(`/api/work-orders?${qs.toString()}`);
++  };
++  let pageNo = requestedPage;
++  let data = await fetchPage(pageNo);
++  let total = Number(data.total) || 0;
++  let totalPages = Math.max(1, Math.ceil(total / pageSize));
++  if (pageNo > totalPages) {
++    pageNo = totalPages;
++    data = await fetchPage(pageNo);
++    total = Number(data.total) || 0;
++    totalPages = Math.max(1, Math.ceil(total / pageSize));
++    history.replaceState(null, "", listHash("work-orders", filters, pageNo, pageSize));
++  }
++  const startIndex = total ? (pageNo - 1) * pageSize + 1 : 0;
++  const endIndex = Math.min(total, pageNo * pageSize);
++  const pagerHtml = buildPagerHtml("wo", pageNo, totalPages, total, pageSize, startIndex, endIndex);
+   const labels = state.meta.owner_acceptance_labels;
+ 
+   page.innerHTML = `
+@@ -900,7 +1057,7 @@ async function renderWorkOrders(page, params) {
+       <form id="wo-filter" class="filter-row">
+         <label class="filter-item"><span>项目</span><select name="project_id">${projectSelectHtml(projectId, true)}</select></label>
+         <label class="filter-item"><span>开发状态</span><select name="status"><option value="">全部状态</option>${optionsHtml(state.meta.work_order_statuses, status)}</select></label>
+-        <label class="filter-item"><span>Owner 验收</span><select name="owner_acceptance_status"><option value="">全部</option>${optionsHtml(state.meta.owner_acceptance_statuses, owner, labels)}</select></label>
++        <label class="filter-item"><span>Owner 审核 / 决策</span><select name="owner_acceptance_status"><option value="">全部</option>${optionsHtml(state.meta.owner_acceptance_statuses, owner, labels)}</select></label>
+         <label class="filter-item"><span>类型</span><select name="type"><option value="">全部类型</option>${optionsHtml(state.meta.work_order_types, type)}</select></label>
+         <label class="filter-item" style="flex:1;min-width:180px"><span>关键词</span><input name="keyword" value="${esc(keyword)}" placeholder="工单号 / 标题 / Agent / SHA" /></label>
+         <button class="btn primary" type="submit">筛选</button>
+@@ -908,17 +1065,17 @@ async function renderWorkOrders(page, params) {
+       </form>
+     </div>
+     <div class="card">
+-      <div class="card-title-row"><div><h3 class="card-title">工单列表</h3><div class="card-sub">共 ${data.total} 个，当前显示 ${data.items.length} 个</div></div></div>
++      <div class="card-title-row"><div><h3 class="card-title">工单列表</h3><div class="card-sub">共 ${total} 个，当前显示第 ${startIndex}–${endIndex} 条（第 ${pageNo} / ${totalPages} 页）</div></div></div>
+       <div class="table-wrap" style="border:none">
+         <table>
+-          <thead><tr><th>工单</th><th>项目 / 模块</th><th>类型</th><th>开发状态</th><th>Owner 验收</th><th>负责人 / 执行 Agent</th><th>提交 SHA</th><th>更新时间</th><th>操作</th></tr></thead>
++          <thead><tr><th>工单</th><th>项目 / 模块</th><th>类型</th><th>开发状态</th><th>Owner 审核 / 决策</th><th>负责人 / 执行 Agent</th><th>提交 SHA</th><th>更新时间</th><th>操作</th></tr></thead>
+           <tbody>
+             ${data.items.map((wo) => `<tr>
+               <td><a class="mono" href="#/work-orders/${wo.id}">${esc(wo.work_order_no)}</a><div class="cell-main">${esc(wo.title)}</div><div class="cell-sub">${(wo.functions || []).map((f) => esc(f.function_code)).join(", ") || "未关联功能点"}</div></td>
+               <td>${esc(wo.project_name || "—")}<div class="cell-sub">${esc(wo.module_name || "不限模块")}</div></td>
+               <td>${badge(wo.type, "gray")}</td>
+               <td>${woStatusBadge(wo.status)}</td>
+-              <td>${ownerBadge(wo.owner_acceptance_status)}</td>
++              <td>${ownerBadge(wo.owner_acceptance_status)}${wo.owner_review_legacy ? `<div class="cell-sub">历史导入 · 只读</div>` : ""}</td>
+               <td>${esc(wo.owner_name || "—")}<div class="cell-sub">${esc(wo.executor_agent || "—")}</div></td>
+               <td>${wo.commit_sha ? `<span class="mono">${esc(wo.commit_sha.slice(0, 12))}</span>` : "—"}</td>
+               <td>${fmtDateTime(wo.updated_at)}</td>
+@@ -926,7 +1083,7 @@ async function renderWorkOrders(page, params) {
+             </tr>`).join("") || `<tr><td colspan="9"><div class="empty-state"><strong>暂无工单</strong>${canContribute() ? "点击「新建工单」登记开发任务。" : "当前账号为只读权限。"}</div></td></tr>`}
+           </tbody>
+         </table>
+-      </div>
++      </div>${pagerHtml}
+     </div>`;
+ 
+   const form = $("#wo-filter");
+@@ -934,9 +1091,12 @@ async function renderWorkOrders(page, params) {
+     e.preventDefault();
+     const p = new URLSearchParams();
+     Object.entries(Object.fromEntries(new FormData(form).entries())).forEach(([k, v]) => { if (v) p.set(k, v); });
++    if (pageSize !== DEFAULT_PAGE_SIZE) p.set("page_size", String(pageSize));
+     location.hash = `#/work-orders${p.toString() ? "?" + p.toString() : ""}`;
+   });
+   $("#wo-reset").onclick = () => { location.hash = "#/work-orders"; };
++  bindPager("wo", pageNo, totalPages, (targetPage, targetSize = pageSize) =>
++    listHash("work-orders", filters, targetPage, targetSize));
+ }
+ 
+ async function renderWorkOrderForm(page, params) {
+@@ -1042,7 +1202,6 @@ function woGeneralEditHtml(wo, modules, functions) {
+     <label class="field"><span>实际完成</span><input type="date" name="actual_end_date" value="${esc(wo.actual_end_date || "")}" /></label>
+     <label class="field"><span>实施分支</span><input name="implementation_branch" value="${esc(wo.implementation_branch || "")}" /></label>
+     <label class="field"><span>提交 SHA</span><input name="commit_sha" value="${esc(wo.commit_sha || "")}" /></label>
+-    <label class="field"><span>Reviewer 结果</span><input name="reviewer_result" value="${esc(wo.reviewer_result || "")}" /></label>
+     <div class="field full"><span>任务描述</span><textarea name="description">${esc(wo.description || "")}</textarea></div>
+     <div class="field full"><span>测试结果</span><textarea name="test_result">${esc(wo.test_result || "")}</textarea></div>
+     <div class="field full"><span>关联功能点</span><div class="checks" id="wo-edit-fp-checks">${fnCheckboxHtml(functions, checked)}</div></div>
+@@ -1057,7 +1216,41 @@ async function renderWorkOrderDetail(page, workOrderId) {
+   const functions = await getProjectFunctions(wo.project_id);
+   const logs = wo.logs || [];
+   const attachments = wo.attachments || [];
+-  const labels = state.meta.owner_acceptance_labels;
++  const reviews = wo.reviews || [];
++  const reviewHistory = wo.review_history || [];
++  const perms = wo.owner_review_permissions || {};
++  const legacy = !!wo.owner_review_legacy;
++  const labels = state.meta.owner_acceptance_labels || {};
++  const latestDecision = wo.latest_owner_decision;
++  const canSubmit = !!perms.can_submit_delivery;
++  const canReview = !!perms.can_review;
++  const canDecide = !!perms.can_owner_decide;
++
++  const actionLabels = {
++    delivery_submitted: "提交交付",
++    reviewer_reviewed: "Reviewer 审核",
++    owner_decided: "Owner 决策",
++  };
++  const historyHtml = reviewHistory.map((h) => `<div class="review-history-item">
++    <div class="log-time">${fmtDateTime(h.created_at)}</div>
++    <div>
++      <div class="log-meta">${esc(h.operator_name || "—")} · ${esc(actionLabels[h.action] || h.action)}${h.from_status ? ` · ${esc(labels[h.from_status] || h.from_status)} → ${esc(labels[h.to_status] || h.to_status)}` : ""}</div>
++      <div class="log-note">${esc(h.reason || "")}</div>
++      ${(h.evidence_refs || []).length ? evidenceRefsHtml(h.evidence_refs) : ""}
++    </div>
++  </div>`).join("");
++
++  const reviewsHtml = reviews.length ? reviews.map((r) => `<div class="review-item">
++    <div class="card-title-row" style="margin-bottom:6px">
++      <div><strong>${esc(r.reviewer_name || "Reviewer")}</strong> <span class="cell-sub">· ${fmtDateTime(r.created_at)}</span></div>
++      ${reviewerConclusionBadge(r.conclusion)}
++    </div>
++    <div class="log-note">${esc(r.comment || "（无审核意见）")}</div>
++    ${evidenceRefsHtml(r.evidence_refs)}
++  </div>`).join("") : `<div class="empty-state">暂无 Reviewer 审核记录</div>`;
++
++  const legacyReviewerHtml = legacy ? `<div class="section-note" style="margin-bottom:10px">历史导入工单：以下 Reviewer 结果仅为原自由文本，不代表结构化审核记录。</div>
++    <div class="detail-value" style="margin-bottom:10px">${esc(wo.reviewer_result || "—")}</div>` : "";
+ 
+   page.innerHTML = `
+     <div class="breadcrumb"><a href="#/work-orders">开发工单</a> / <span class="mono">${esc(wo.work_order_no)}</span></div>
+@@ -1065,7 +1258,7 @@ async function renderWorkOrderDetail(page, workOrderId) {
+       <div>
+         <h1>${esc(wo.title)}</h1>
+         <p><span class="mono">${esc(wo.work_order_no)}</span> · ${esc(wo.project_name || "")} ${wo.module_name ? "/ " + esc(wo.module_name) : ""} · 创建人 ${esc(wo.creator_name || "—")} · ${fmtDateTime(wo.created_at)}</p>
+-        <div class="chips" style="margin-top:8px">${woStatusBadge(wo.status)}${ownerBadge(wo.owner_acceptance_status)}${badge(wo.type, "gray")}${priorityBadge(wo.priority)}</div>
++        <div class="chips" style="margin-top:8px">${woStatusBadge(wo.status)}${ownerBadge(wo.owner_acceptance_status)}${badge(wo.type, "gray")}${priorityBadge(wo.priority)}${legacy ? badge("历史导入 · 只读", "gray") : ""}</div>
+       </div>
+       <div class="actions">
+         ${canContribute() ? `<button class="btn ghost" id="edit-wo-btn">编辑工单</button>` : ""}
+@@ -1093,32 +1286,52 @@ async function renderWorkOrderDetail(page, workOrderId) {
+       </div>
+ 
+       <div class="card">
+-        <div class="card-title-row"><h3 class="card-title">交付与审核信息</h3>${canContribute() ? `<button class="btn ghost small" id="edit-delivery-btn">编辑交付信息</button>` : ""}</div>
++        <div class="card-title-row"><div><h3 class="card-title">开发进度</h3><div class="card-sub">开发状态由执行方维护；Owner 审核状态独立记录，互不覆盖</div></div>
++          ${canContribute() ? `<button class="btn ghost small" id="edit-delivery-btn">编辑交付信息</button>` : ""}
++        </div>
+         <div class="detail-grid">
++          <div class="detail-item"><span class="detail-label">开发状态</span><span class="detail-value">${woStatusBadge(wo.status)}</span></div>
++          <div class="detail-item"><span class="detail-label">执行 Agent</span><span class="detail-value">${esc(wo.executor_agent || "—")}</span></div>
+           <div class="detail-item"><span class="detail-label">实施分支</span><span class="detail-value mono">${esc(wo.implementation_branch || "—")}</span></div>
+           <div class="detail-item"><span class="detail-label">提交 SHA</span><span class="detail-value mono">${esc(wo.commit_sha || "—")}</span></div>
+           <div class="detail-item full"><span class="detail-label">测试结果</span><span class="detail-value">${nl2br(wo.test_result)}</span></div>
+-          <div class="detail-item full"><span class="detail-label">Reviewer 结果</span><span class="detail-value">${esc(wo.reviewer_result || "—")}</span></div>
+         </div>
+-        <div class="section-note" style="margin-top:14px">交付信息用于记录固定提交、测试日志、复核结论与交付包位置；可在附件区上传交付包、测试报告。</div>
++        ${canSubmit ? `<div style="margin-top:14px"><button class="btn primary" id="submit-delivery-btn">${wo.owner_acceptance_status === "REVIEW_CHANGES_REQUIRED" ? "重新提交交付" : "提交交付"}</button><span class="cell-sub" style="margin-left:8px">提交后进入 Reviewer 审核</span></div>` : ""}
++        ${legacy ? `<div class="section-note" style="margin-top:12px">历史导入工单只读隔离，不进入新的 Owner 审核流程。</div>` : ""}
+       </div>
+     </div>
+ 
+-    <div class="card owner-box">
+-      <div class="card-title-row">
+-        <div><h3 class="card-title">Owner 验收（独立状态）</h3><div class="card-sub">Owner 验收状态与 Agent 开发状态分开记录，互不覆盖</div></div>
+-        ${canContribute() ? `<button class="btn ghost small" id="owner-accept-btn">更新 Owner 验收</button>` : ""}
++    <div class="grid-2">
++      <div class="card">
++        <div class="card-title-row"><div><h3 class="card-title">Reviewer 审核（${reviews.length}）</h3><div class="card-sub">Reviewer 结论只影响审核状态，不等于 Owner 决策</div></div>
++          ${canReview ? `<button class="btn primary small" id="review-submit-btn">登记审核结论</button>` : ""}
++        </div>
++        ${legacy ? legacyReviewerHtml : ""}
++        <div class="review-list">${reviewsHtml}</div>
+       </div>
+-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+-        <span class="badge owner-badge-big ${OWNER_CLASS[wo.owner_acceptance_status] || "gray"}">${esc(labels[wo.owner_acceptance_status] || wo.owner_acceptance_status)}</span>
+-        <span class="cell-sub">验收时间：${fmtDateTime(wo.owner_accepted_at)}</span>
++
++      <div class="card owner-box">
++        <div class="card-title-row"><div><h3 class="card-title">Owner 决策</h3><div class="card-sub">仅当前项目 Owner 可执行决策；接受交付不自动推导其他业务授权</div></div>
++          ${canDecide ? `<button class="btn primary small" id="owner-decision-btn">执行 Owner 决策</button>` : ""}
++        </div>
++        ${legacy ? `<div class="section-note" style="margin-bottom:10px">历史导入工单：现有 Owner 状态与备注只读保留，不重新认定、不补造历史。</div>` : ""}
++        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
++          <span class="badge owner-badge-big ${OWNER_CLASS[wo.owner_acceptance_status] || "gray"}">${esc(labels[wo.owner_acceptance_status] || wo.owner_acceptance_status)}</span>
++          <span class="cell-sub">Owner 决策时间：${fmtDateTime(wo.owner_accepted_at)}</span>
++        </div>
++        <div class="detail-value">${latestDecision ? `决策人：${esc(latestDecision.operator_name || "—")} · ${fmtDateTime(latestDecision.created_at)}<br/>理由 / 披露：${esc(latestDecision.reason || "—")}` : (wo.owner_acceptance_note ? esc(wo.owner_acceptance_note) : "暂无 Owner 决策记录")}</div>
++        ${legacy ? `<div class="detail-value" style="margin-top:8px"><span class="cell-sub">历史备注：</span>${esc(wo.owner_acceptance_note || "—")}</div>` : ""}
++        ${!legacy && !canDecide ? `<div class="section-note" style="margin-top:10px">当前账号不是项目 Owner，或当前状态不允许 Owner 决策。</div>` : ""}
++        <div style="margin-top:14px">
++          <div class="card-sub" style="margin-bottom:6px">Owner 审核状态历史</div>
++          <div class="review-history-list">${historyHtml || `<div class="empty-state">暂无状态历史</div>`}</div>
++        </div>
+       </div>
+-      <div class="detail-value">${nl2br(wo.owner_acceptance_note)}</div>
+     </div>
+ 
+     <div class="grid-2">
+       <div class="card">
+-        <div class="card-title-row"><div><h3 class="card-title">处理记录（${logs.length}）</h3><div class="card-sub">工单创建、状态变更、验收、交付与评论记录</div></div></div>
++        <div class="card-title-row"><div><h3 class="card-title">处理记录（${logs.length}）</h3><div class="card-sub">工单创建、开发状态变更、交付与评论记录（通用日志）</div></div></div>
+         ${canContribute() ? `<form id="log-form" style="display:flex;gap:8px;margin-bottom:14px">
+           <input name="note" placeholder="添加处理记录 / 备注..." style="flex:1;border:1px solid #d5dbe8;border-radius:8px;padding:9px 10px" required />
+           <button class="btn primary" type="submit">添加记录</button>
+@@ -1151,12 +1364,15 @@ async function renderWorkOrderDetail(page, workOrderId) {
+       </div>
+     </div>`;
+ 
++  const parseEvidenceInput = (value) => String(value || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
++
+   if (canContribute()) {
+-    $("#change-status-btn").onclick = () => {
++    const changeStatusBtn = $("#change-status-btn");
++    if (changeStatusBtn) changeStatusBtn.onclick = () => {
+       const { root, close } = openModal("变更开发状态", `<form id="status-form" class="form-grid">
+         <label class="field full"><span>当前开发状态</span><input value="${esc(wo.status)}" disabled /></label>
+         <label class="field full"><span>变更为 *</span><select name="status">${optionsHtml(state.meta.work_order_statuses, wo.status)}</select></label>
+-        <div class="full section-note">这里只修改 Agent 开发状态，不修改 Owner 验收状态；状态变更会自动写入工单处理记录。</div>
++        <div class="full section-note">这里只修改开发状态，不修改 Owner 审核 / 决策状态；状态变更会自动写入工单处理记录。</div>
+         <div class="full modal-actions"><button type="button" class="btn ghost" id="cancel-status">取消</button><button class="btn primary" type="submit">确认变更</button></div>
+       </form>`);
+       $("#cancel-status", root).onclick = close;
+@@ -1170,25 +1386,8 @@ async function renderWorkOrderDetail(page, workOrderId) {
+       });
+     };
+ 
+-    $("#owner-accept-btn").onclick = () => {
+-      const { root, close } = openModal("更新 Owner 验收", `<form id="owner-form" class="form-grid">
+-        <label class="field full"><span>Owner 验收状态 *</span><select name="owner_acceptance_status">${optionsHtml(state.meta.owner_acceptance_statuses, wo.owner_acceptance_status, labels)}</select></label>
+-        <label class="field full"><span>验收备注 / 披露事项</span><textarea name="owner_acceptance_note">${esc(wo.owner_acceptance_note || "")}</textarea></label>
+-        <div class="full section-note">Owner 验收状态独立于开发状态保存；验收通过时间由服务端记录。</div>
+-        <div class="full modal-actions"><button type="button" class="btn ghost" id="cancel-owner">取消</button><button class="btn primary" type="submit">保存验收结论</button></div>
+-      </form>`);
+-      $("#cancel-owner", root).onclick = close;
+-      $("#owner-form", root).addEventListener("submit", async (e) => {
+-        e.preventDefault();
+-        const raw = Object.fromEntries(new FormData(e.target).entries());
+-        try {
+-          await api(`/api/work-orders/${wo.id}`, { method: "PATCH", body: { owner_acceptance_status: raw.owner_acceptance_status, owner_acceptance_note: raw.owner_acceptance_note || null } });
+-          close(); toast("Owner 验收状态已更新", "success"); renderRoute();
+-        } catch (err) { toast(err.message, "error"); }
+-      });
+-    };
+-
+-    $("#edit-wo-btn").onclick = () => {
++    const editBtn = $("#edit-wo-btn");
++    if (editBtn) editBtn.onclick = () => {
+       const { root, close } = openModal("编辑工单", woGeneralEditHtml(wo, modules, functions), true);
+       $("#cancel-wo-edit", root).onclick = close;
+       $("#wo-edit-form", root).addEventListener("submit", async (e) => {
+@@ -1205,7 +1404,6 @@ async function renderWorkOrderDetail(page, workOrderId) {
+           actual_end_date: raw.actual_end_date || null,
+           implementation_branch: raw.implementation_branch || null,
+           commit_sha: raw.commit_sha || null,
+-          reviewer_result: raw.reviewer_result || null,
+           description: raw.description || null,
+           test_result: raw.test_result || null,
+           function_ids: $$('input[name="function_ids"]:checked', root).map((el) => Number(el.value)),
+@@ -1217,13 +1415,14 @@ async function renderWorkOrderDetail(page, workOrderId) {
+       });
+     };
+ 
+-    $("#edit-delivery-btn").onclick = () => {
++    const editDeliveryBtn = $("#edit-delivery-btn");
++    if (editDeliveryBtn) editDeliveryBtn.onclick = () => {
+       const { root, close } = openModal("编辑交付信息", `<form id="delivery-form" class="form-grid">
+         <label class="field"><span>实施分支</span><input name="implementation_branch" value="${esc(wo.implementation_branch || "")}" /></label>
+         <label class="field"><span>提交 SHA</span><input name="commit_sha" value="${esc(wo.commit_sha || "")}" /></label>
+         <label class="field"><span>实际完成日期</span><input type="date" name="actual_end_date" value="${esc(wo.actual_end_date || "")}" /></label>
+-        <label class="field"><span>Reviewer 结果</span><input name="reviewer_result" value="${esc(wo.reviewer_result || "")}" placeholder="例如 PASS / PASS_WITH_DISCLOSURE / FAIL" /></label>
+         <label class="field full"><span>测试结果</span><textarea name="test_result" placeholder="测试摘要、日志路径、回归结果">${esc(wo.test_result || "")}</textarea></label>
++        <div class="full section-note">Reviewer 结论与 Owner 决策已拆分到详情页独立区域，需通过专用接口登记。</div>
+         <div class="full modal-actions"><button type="button" class="btn ghost" id="cancel-delivery">取消</button><button class="btn primary" type="submit">保存交付信息</button></div>
+       </form>`);
+       $("#cancel-delivery", root).onclick = close;
+@@ -1234,7 +1433,6 @@ async function renderWorkOrderDetail(page, workOrderId) {
+           implementation_branch: raw.implementation_branch || null,
+           commit_sha: raw.commit_sha || null,
+           actual_end_date: raw.actual_end_date || null,
+-          reviewer_result: raw.reviewer_result || null,
+           test_result: raw.test_result || null,
+         };
+         try {
+@@ -1244,7 +1442,8 @@ async function renderWorkOrderDetail(page, workOrderId) {
+       });
+     };
+ 
+-    $("#log-form").addEventListener("submit", async (e) => {
++    const logForm = $("#log-form");
++    if (logForm) logForm.addEventListener("submit", async (e) => {
+       e.preventDefault();
+       const note = new FormData(e.target).get("note").trim();
+       if (!note) return;
+@@ -1254,7 +1453,8 @@ async function renderWorkOrderDetail(page, workOrderId) {
+       } catch (err) { toast(err.message, "error"); }
+     });
+ 
+-    $("#upload-form").addEventListener("submit", async (e) => {
++    const uploadForm = $("#upload-form");
++    if (uploadForm) uploadForm.addEventListener("submit", async (e) => {
+       e.preventDefault();
+       const fd = new FormData(e.target);
+       if (!fd.get("file") || !fd.get("file").name) return toast("请选择文件", "error");
+@@ -1264,13 +1464,116 @@ async function renderWorkOrderDetail(page, workOrderId) {
+       } catch (err) { toast(err.message, "error"); }
+     });
+   }
++
++  const submitBtn = $("#submit-delivery-btn");
++  if (submitBtn) submitBtn.onclick = () => {
++    const { root, close } = openModal("提交交付", `<form id="submit-delivery-form" class="form-grid">
++      <label class="field"><span>实施分支</span><input name="implementation_branch" value="${esc(wo.implementation_branch || "")}" /></label>
++      <label class="field"><span>提交 SHA</span><input name="commit_sha" value="${esc(wo.commit_sha || "")}" /></label>
++      <label class="field full"><span>交付说明</span><textarea name="note" placeholder="本次提交范围、固定提交、测试摘要"></textarea></label>
++      <label class="field full"><span>测试结果</span><textarea name="test_result">${esc(wo.test_result || "")}</textarea></label>
++      <label class="field full"><span>证据引用（每行一条：审核包链接、路径、SHA-256 等）</span><textarea name="evidence_refs"></textarea></label>
++      <div class="full section-note">提交后 Owner 状态变为“等待审核”，由具备 reviewer 角色的账号登记审核结论。</div>
++      <div class="full modal-actions"><button type="button" class="btn ghost" id="cancel-submit-delivery">取消</button><button class="btn primary" type="submit">提交交付</button></div>
++    </form>`);
++    $("#cancel-submit-delivery", root).onclick = close;
++    $("#submit-delivery-form", root).addEventListener("submit", async (e) => {
++      e.preventDefault();
++      const raw = Object.fromEntries(new FormData(e.target).entries());
++      const body = {
++        implementation_branch: raw.implementation_branch || null,
++        commit_sha: raw.commit_sha || null,
++        test_result: raw.test_result || null,
++        note: raw.note || null,
++        evidence_refs: parseEvidenceInput(raw.evidence_refs),
++      };
++      try {
++        await api(`/api/work-orders/${wo.id}/owner-review/submit`, { method: "POST", body });
++        close(); toast("交付已提交，等待 Reviewer 审核", "success"); renderRoute();
++      } catch (err) { toast(err.message, "error"); }
++    });
++  };
++
++  const reviewBtn = $("#review-submit-btn");
++  if (reviewBtn) reviewBtn.onclick = () => {
++    const conclusions = state.meta.reviewer_conclusions || [];
++    const cLabels = state.meta.reviewer_conclusion_labels || {};
++    const { root, close } = openModal("登记 Reviewer 审核结论", `<form id="review-form" class="form-grid">
++      <label class="field full"><span>审核结论 *</span><select name="conclusion">${optionsHtml(conclusions, conclusions[0] || "", cLabels)}</select></label>
++      <label class="field full"><span>审核意见</span><textarea name="comment" placeholder="发现的问题、披露事项或通过说明"></textarea></label>
++      <label class="field full"><span>证据引用（每行一条：审核报告、提交 SHA、链接等）</span><textarea name="evidence_refs"></textarea></label>
++      <div class="full section-note">PASS / PASS_WITH_DISCLOSURE 只推进到“等待 Owner 决策”，不会自动变为 Owner 已接受。</div>
++      <div class="full modal-actions"><button type="button" class="btn ghost" id="cancel-review">取消</button><button class="btn primary" type="submit">提交审核结论</button></div>
++    </form>`);
++    $("#cancel-review", root).onclick = close;
++    $("#review-form", root).addEventListener("submit", async (e) => {
++      e.preventDefault();
++      const raw = Object.fromEntries(new FormData(e.target).entries());
++      try {
++        await api(`/api/work-orders/${wo.id}/owner-review/reviews`, {
++          method: "POST",
++          body: { conclusion: raw.conclusion, comment: raw.comment || null, evidence_refs: parseEvidenceInput(raw.evidence_refs) },
++        });
++        close(); toast("Reviewer 审核结论已登记", "success"); renderRoute();
++      } catch (err) { toast(err.message, "error"); }
++    });
++  };
++
++  const decisionBtn = $("#owner-decision-btn");
++  if (decisionBtn) decisionBtn.onclick = () => {
++    const decisions = state.meta.owner_decisions || [];
++    const dLabels = state.meta.owner_decision_labels || {};
++    const { root, close } = openModal("执行 Owner 决策", `<form id="owner-decision-form" class="form-grid">
++      <label class="field full"><span>Owner 决策 *</span><select name="decision">${optionsHtml(decisions, decisions[0] || "", dLabels)}</select></label>
++      <label class="field full"><span>理由</span><textarea name="reason" placeholder="接受、拒绝或暂缓的理由"></textarea></label>
++      <label class="field full"><span>披露事项（附披露接受时必填）</span><textarea name="disclosure" placeholder="需保留的披露、未验证项或使用限制"></textarea></label>
++      <label class="field full"><span>证据引用（每行一条）</span><textarea name="evidence_refs"></textarea></label>
++      <div class="full section-note">Owner 决策由服务端按当前项目 owner_id 校验身份；接受交付不自动产生 APPROVED、IMPLEMENTATION_AUTHORIZED 或 EFFECTIVE。</div>
++      <div class="full modal-actions"><button type="button" class="btn ghost" id="cancel-owner-decision">取消</button><button class="btn primary" type="submit">确认 Owner 决策</button></div>
++    </form>`);
++    $("#cancel-owner-decision", root).onclick = close;
++    $("#owner-decision-form", root).addEventListener("submit", async (e) => {
++      e.preventDefault();
++      const raw = Object.fromEntries(new FormData(e.target).entries());
++      try {
++        await api(`/api/work-orders/${wo.id}/owner-review/decisions`, {
++          method: "POST",
++          body: {
++            decision: raw.decision,
++            reason: raw.reason || null,
++            disclosure: raw.disclosure || null,
++            evidence_refs: parseEvidenceInput(raw.evidence_refs),
++          },
++        });
++        close(); toast("Owner 决策已记录", "success"); renderRoute();
++      } catch (err) { toast(err.message, "error"); }
++    });
++  };
+ }
+ 
+ /* ============ Users ============ */
+-async function renderUsers(page) {
+-  await refreshUsers();
++async function renderUsers(page, params) {
++  const filters = {};
++  const { requestedPage, pageSize } = parsePageParams(params);
++  const fetchPage = (targetPage) =>
++    api(`/api/users?limit=${pageSize}&offset=${(targetPage - 1) * pageSize}`);
++  let pageNo = requestedPage;
++  const [initialData] = await Promise.all([fetchPage(pageNo), refreshUsers()]);
++  let data = initialData;
++  let total = Number(data.total) || 0;
++  let totalPages = Math.max(1, Math.ceil(total / pageSize));
++  if (pageNo > totalPages) {
++    pageNo = totalPages;
++    data = await fetchPage(pageNo);
++    total = Number(data.total) || 0;
++    totalPages = Math.max(1, Math.ceil(total / pageSize));
++    history.replaceState(null, "", listHash("users", filters, pageNo, pageSize));
++  }
++  const rows = data.items || [];
++  const startIndex = total ? (pageNo - 1) * pageSize + 1 : 0;
++  const endIndex = Math.min(total, pageNo * pageSize);
++  const pagerHtml = buildPagerHtml("user", pageNo, totalPages, total, pageSize, startIndex, endIndex);
+   const roleCodes = Object.keys(state.meta.role_definitions);
+-  const roles = state.users;
+   const roleEditHtml = (u) => `<form id="user-form" class="form-grid">
+     <label class="field"><span>用户名</span><input name="username" value="${esc(u.username || "")}" ${u.id ? "disabled" : ""} required /></label>
+     <label class="field"><span>显示名称 *</span><input name="display_name" value="${esc(u.display_name || "")}" required /></label>
+@@ -1292,12 +1595,12 @@ async function renderUsers(page) {
+       ${isAdmin() ? `<button class="btn primary" id="new-user-btn">＋ 新建用户</button>` : ""}
+     </div>
+     <div class="card">
+-      <div class="card-title-row"><div><h3 class="card-title">用户列表</h3><div class="card-sub">共 ${roles.length} 个用户</div></div></div>
++      <div class="card-title-row"><div><h3 class="card-title">用户列表</h3><div class="card-sub">共 ${total} 个用户，当前显示第 ${startIndex}–${endIndex} 条（第 ${pageNo} / ${totalPages} 页）</div></div></div>
+       <div class="table-wrap" style="border:none">
+         <table>
+           <thead><tr><th>用户名</th><th>显示名称</th><th>角色</th><th>邮箱 / 手机</th><th>状态</th><th>最近登录</th><th>操作</th></tr></thead>
+           <tbody>
+-            ${roles.map((u) => `<tr>
++            ${rows.map((u) => `<tr>
+               <td class="mono">${esc(u.username)}</td>
+               <td class="cell-main">${esc(u.display_name)}</td>
+               <td><div class="chips">${(u.roles || []).map((r) => badge(ROLE_LABELS[r] || r, r === "admin" ? "purple" : r === "manager" ? "blue" : r === "developer" ? "green" : "gray")).join("")}</div></td>
+@@ -1305,10 +1608,10 @@ async function renderUsers(page) {
+               <td>${u.status === 1 ? badge("启用", "green") : badge("停用", "red")}</td>
+               <td>${fmtDateTime(u.last_login_at)}</td>
+               <td>${isAdmin() ? `<button class="btn ghost small edit-user-btn" data-id="${u.id}">编辑</button>` : "—"}</td>
+-            </tr>`).join("")}
++            </tr>`).join("") || `<tr><td colspan="7"><div class="empty-state">暂无用户</div></td></tr>`}
+           </tbody>
+         </table>
+-      </div>
++      </div>${pagerHtml}
+     </div>
+     <div class="card">
+       <div class="card-title-row"><div><h3 class="card-title">角色权限说明</h3><div class="card-sub">后端接口权限以角色为准，只读成员无法通过直接调用接口写入</div></div></div>
+@@ -1322,6 +1625,8 @@ async function renderUsers(page) {
+       </div>
+     </div>`;
+ 
++  bindPager("user", pageNo, totalPages, (targetPage, targetSize = pageSize) =>
++    listHash("users", filters, targetPage, targetSize));
+   const newBtn = $("#new-user-btn");
+   if (newBtn) {
+     newBtn.onclick = () => {
+@@ -1345,7 +1650,7 @@ async function renderUsers(page) {
+   }
+   $$(".edit-user-btn").forEach((btn) => {
+     btn.onclick = () => {
+-      const u = roles.find((x) => x.id === Number(btn.dataset.id));
++      const u = rows.find((x) => x.id === Number(btn.dataset.id));
+       const { root, close } = openModal("编辑用户", roleEditHtml(u));
+       $("#cancel-user", root).onclick = close;
+       $("#user-form", root).addEventListener("submit", async (e) => {
+diff --git a/app/static/index.html b/app/static/index.html
+index e067969..5277e46 100644
+--- a/app/static/index.html
++++ b/app/static/index.html
+@@ -4,7 +4,7 @@
+   <meta charset="UTF-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+   <title>贤戈项目管理系统 · xgPmSys</title>
+-  <link rel="stylesheet" href="/static/app.css" />
++  <link rel="stylesheet" href="/static/app.css?v=20261230-pagination" />
+ </head>
+ <body>
+   <div id="login-view" class="login-wrap">
+@@ -92,6 +92,6 @@
+ 
+   <div id="modal-root"></div>
+   <div id="toast-root" class="toast-root"></div>
+-  <script src="/static/app.js"></script>
++  <script src="/static/app.js?v=20261230-pagination"></script>
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/scripts/init_db.py b/scripts/init_db.py
+index 2c3c1af..225670e 100644
+--- a/scripts/init_db.py
++++ b/scripts/init_db.py
+@@ -11,11 +11,11 @@ ROOT = Path(__file__).resolve().parent.parent
+ if str(ROOT) not in sys.path:
+     sys.path.insert(0, str(ROOT))
+ 
+-from sqlalchemy import create_engine, text
++from sqlalchemy import create_engine, inspect, text
+ from sqlalchemy.engine import make_url
+ 
+ from app.config import settings
+-from app.constants import ROLE_DEFINITIONS
++from app.constants import OWNER_REVIEW_LEGACY_CUTOFF_KEY, ROLE_DEFINITIONS
+ from app.database import Base, SessionLocal, engine
+ from app.models import SysRole, SysUser, SysUserRole, SystemConfig
+ from app.security import hash_password
+@@ -57,12 +57,16 @@ def _validate_mcp_service_passwords():
+         raise RuntimeError("MCP 服务账号密码必须分离：XGPMS_MCP_READER_PASSWORD 不能等于 XGPMS_MCP_WRITER_PASSWORD")
+ 
+ 
+-def seed_rbac_and_config():
++def seed_rbac_and_config(include_reviewer: bool = False):
+     _validate_mcp_service_passwords()
+     db = SessionLocal()
+     try:
+         roles_by_code = {r.code: r for r in db.query(SysRole).all()}
+         for code, name in ROLE_DEFINITIONS.items():
++            # 已有数据库的普通启动初始化不写入本工作单新增的 reviewer 角色；
++            # reviewer 角色仅由全新空库初始化或显式迁移脚本创建。
++            if code == "reviewer" and not include_reviewer:
++                continue
+             if code not in roles_by_code:
+                 role = SysRole(code=code, name=name, description=f"系统内置角色：{name}")
+                 db.add(role)
+@@ -113,10 +117,37 @@ def seed_rbac_and_config():
+ 
+ def main():
+     db_name = ensure_database()
+-    Base.metadata.create_all(bind=engine)
+-    seed_rbac_and_config()
+-    print(f"[ok] database={db_name} tables={len(Base.metadata.tables)}")
+-    print("[ok] roles=" + ",".join(ROLE_DEFINITIONS.keys()))
++    with engine.connect() as conn:
++        existing_tables = set(inspect(conn).get_table_names())
++    is_fresh_empty_db = len(existing_tables) == 0
++    if is_fresh_empty_db:
++        # 全新空库可一次性初始化全部表（含 Owner 审核两张表）、角色与 cutoff=0
++        Base.metadata.create_all(bind=engine)
++        seed_rbac_and_config(include_reviewer=True)
++        db = SessionLocal()
++        try:
++            cutoff = db.query(SystemConfig).filter(SystemConfig.config_key == OWNER_REVIEW_LEGACY_CUTOFF_KEY).first()
++            if cutoff is None:
++                db.add(
++                    SystemConfig(
++                        config_key=OWNER_REVIEW_LEGACY_CUTOFF_KEY,
++                        config_value="0",
++                        description="Owner 审核流程历史工单只读边界：全新空库为 0；已有旧库须由迁移脚本固定 MAX(work_order.id)",
++                    )
++                )
++                db.commit()
++        finally:
++            db.close()
++        print(f"[ok] database={db_name} fresh_empty_init tables={len(Base.metadata.tables)}")
++    else:
++        # 已有数据库普通启动：禁止 Base.metadata.create_all 隐式创建新审核表，
++        # 禁止写入 reviewer 角色或 cutoff；新表/角色/cutoff 只能由显式迁移脚本创建。
++        seed_rbac_and_config(include_reviewer=False)
++        print(
++            f"[ok] database={db_name} existing_tables={len(existing_tables)} "
++            "skip_create_all=1 skip_reviewer_role=1 (Owner 审核迁移需显式执行 scripts/migrate_owner_review_workflow.py)"
++        )
++    print("[ok] roles=" + ",".join(c for c in ROLE_DEFINITIONS.keys() if c != "reviewer") + " (reviewer only on fresh/migration)")
+     print("[ok] users=admin,manager,developer,viewer,mcp_reader,mcp_writer (passwords from .env)")
+ 
+ 
+diff --git a/tests/conftest.py b/tests/conftest.py
+index 6f511d5..a890fa2 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -40,11 +40,20 @@ def reset_database():
+         Base.metadata.drop_all(bind=conn)
+         Base.metadata.create_all(bind=conn)
+         conn.execute(text("SET FOREIGN_KEY_CHECKS=1"))
+-    seed_rbac_and_config()
++    seed_rbac_and_config(include_reviewer=True)
+     db = SessionLocal()
+     try:
+         cfg = db.query(SystemConfig).filter(SystemConfig.config_key == "mcp_sync_enabled").first()
+         cfg.config_value = "true"
++        # 模拟全新空库经 init_db 初始化后的固定边界 cutoff=0
++        if not db.query(SystemConfig).filter(SystemConfig.config_key == "owner_review_legacy_cutoff_id").first():
++            db.add(
++                SystemConfig(
++                    config_key="owner_review_legacy_cutoff_id",
++                    config_value="0",
++                    description="pytest 全新测试库边界",
++                )
++            )
+         db.commit()
+         admin = db.query(SysUser).filter(SysUser.username == "admin").first()
+         project = Project(code="TEST_PROJECT", name="测试项目", owner_id=admin.id, status="进行中", progress=0)
+diff --git a/tests/test_api.py b/tests/test_api.py
+index 9795f1a..4b4d3f7 100644
+--- a/tests/test_api.py
++++ b/tests/test_api.py
+@@ -161,14 +161,12 @@ def test_work_order_full_lifecycle_logs_attachments(client):
+     assert r.json()["owner_acceptance_status"] == "NOT_SUBMITTED"
+     assert any(l["action"] == "status_changed" for l in r.json()["logs"])
+ 
+-    # owner acceptance separate
++    # 通用 PATCH 不允许直接修改 Owner 验收状态
+     r = client.patch(f"/api/work-orders/{wid}", json={"owner_acceptance_status": "OWNER_ACCEPTED_WITH_DISCLOSURE", "owner_acceptance_note": "带披露验收"})
+-    assert r.status_code == 200
+-    wo = r.json()
+-    assert wo["status"] == "进行中"
+-    assert wo["owner_acceptance_status"] == "OWNER_ACCEPTED_WITH_DISCLOSURE"
+-    assert wo["owner_accepted_at"] is not None
+-    assert any(l["action"] == "owner_acceptance_changed" for l in wo["logs"])
++    assert r.status_code == 400
++    wo = client.get(f"/api/work-orders/{wid}").json()
++    assert wo["owner_acceptance_status"] == "NOT_SUBMITTED"
++    assert wo["owner_accepted_at"] is None
+ 
+     # complete work order sets actual_end_date
+     r = client.patch(f"/api/work-orders/{wid}", json={"status": "已完成"})
+@@ -198,7 +196,7 @@ def test_work_order_full_lifecycle_logs_attachments(client):
+ 
+     # filters
+     assert client.get(f"/api/work-orders?function_id=2").json()["total"] == 1
+-    assert client.get("/api/work-orders?owner_acceptance_status=OWNER_ACCEPTED_WITH_DISCLOSURE").json()["total"] == 1
++    assert client.get("/api/work-orders?owner_acceptance_status=NOT_SUBMITTED").json()["total"] == 1
+     assert client.get("/api/function-points/1").json()["linked_work_order_count"] == 1
+     assert client.get("/api/function-points/2").json()["linked_work_orders"][0]["id"] == wid
+ 
+diff --git a/tests/test_mcp_sync.py b/tests/test_mcp_sync.py
+index eda7555..3e297e5 100644
+--- a/tests/test_mcp_sync.py
++++ b/tests/test_mcp_sync.py
+@@ -195,7 +195,7 @@ def test_sync_permissions_conflicts_and_owner_acceptance_untouched(client):
+     client.cookies.clear()
+     login(client, "manager")
+     assert client.post("/api/mcp/sync/preview", json=payload).status_code == 200
+-    # 先创建工单并设置 Owner 待验收，后续同步不得改变
++    # 先创建工单（默认 NOT_SUBMITTED），后续同步不得改变 Owner 审核状态
+     r = client.post(
+         "/api/work-orders",
+         json={
+@@ -204,7 +204,6 @@ def test_sync_permissions_conflicts_and_owner_acceptance_untouched(client):
+             "title": "Owner 验收隔离测试工单",
+             "function_ids": [1],
+             "status": "待验收",
+-            "owner_acceptance_status": "PENDING",
+         },
+     )
+     assert r.status_code == 200, r.text
+@@ -283,7 +282,7 @@ def test_sync_permissions_conflicts_and_owner_acceptance_untouched(client):
+     db = SessionLocal()
+     try:
+         wo = db.get(WorkOrder, work_order_id)
+-        assert wo.owner_acceptance_status == "PENDING"
++        assert wo.owner_acceptance_status == "NOT_SUBMITTED"
+         assert wo.status == "待验收"
+         assert db.get(FunctionPoint, 2).status == "已实现"
+         assert db.get(FunctionPoint, 2).owner_confirmed is False
