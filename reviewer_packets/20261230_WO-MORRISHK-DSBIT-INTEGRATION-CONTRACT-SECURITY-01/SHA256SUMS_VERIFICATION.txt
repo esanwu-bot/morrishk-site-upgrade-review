@@ -1,0 +1,21 @@
+# Root SHA256SUMS Verification
+
+Verification method: independent recomputation with Get-FileHash -Algorithm SHA256 over files listed in root SHA256SUMS.txt
+Package: E:\workspace\.scratch\morrishk-dsbit-integration-contract-security-01-review\reviewer_packets\20261230_WO-MORRISHK-DSBIT-INTEGRATION-CONTRACT-SECURITY-01
+Result: 13/13 PASS; FAIL=0
+
+| Result | File | Recomputed SHA-256 |
+|---|---|---|
+| PASS | REVIEW_REQUEST.md | f0687ae9c9b513b6b380deeeb33671606746a32979501ecb1c36e0e6eb7e9d1f |
+| PASS | DELIVERY/01-data-ownership-and-authority.md | c39e00f72973a4928d2940c998bc3778db99a0f6e5df03685a2610db21649c8c |
+| PASS | DELIVERY/02-product-document-parser-data-model.md | 58095877a05a0bfcae8955a35197375e809d0946a084e78759ffb770fa69e480 |
+| PASS | DELIVERY/03-business-api-contract-draft.md | 48d06bb41e01f4d210a99d921a826ddc7163e7676322332ef4da09c04d4df85f |
+| PASS | DELIVERY/04-oauth-scope-security-matrix.md | 39792d3ea703f7ab2a83ff2667d4943ea2468dd751a18d7517a9a0472409530e |
+| PASS | DELIVERY/05-six-artifacts-access-contract.md | 74004a2862c2fb5733de52e2ef39abac874a8b26ff980434cc8e2fa5d64e67c9 |
+| PASS | DELIVERY/06-business-state-machine-and-formal-release.md | a65623cb180ef860d5594bc552fe6498e37f88fe613fb363d2e630b60b73b2c8 |
+| PASS | DELIVERY/07-error-cache-consistency-model.md | 9adb0eef860dbb7d7921431e8ad067a2d609c70c48152465a43c8c09c25e4b29 |
+| PASS | DELIVERY/08-morrishk-frontend-admin-contract.md | 469fe47d3c886076bd384ac72afb5375743be3279559ad062b577ee3cf89e097 |
+| PASS | DELIVERY/09-owner-decisions-and-followup-workorders.md | 63f98ddd0c8c266d7f518e90bb9ce35d0a788c033fb6f4be3c575cf3c118af97 |
+| PASS | DELIVERY/REVIEW_REQUEST.md | 9103602dc924076e2809e3bdb52bc4c79e155cd815a1207b65c3d43a17d3da1d |
+| PASS | DELIVERY/SHA256SUMS.txt | 217f68dc4799ed73d7c285c4c3ae23a4fd94e4f8e8983ea977ecb2d18b85c01c |
+| PASS | DELIVERY/SHA256SUMS_VERIFICATION.txt | cbcbdcded4a0b049050f062a317601b84ffed4cece053532cab8832b4c4eb524 |
