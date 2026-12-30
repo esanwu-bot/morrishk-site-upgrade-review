@@ -1,0 +1,108 @@
+{
+  "readonly": true,
+  "database": "xgpmsys",
+  "mysql_version": "5.7.26",
+  "table_count": 16,
+  "tables": [
+    "function_point",
+    "mcp_sync_batch",
+    "mcp_sync_item",
+    "project",
+    "project_member",
+    "project_module",
+    "sys_role",
+    "sys_user",
+    "sys_user_role",
+    "system_config",
+    "work_order",
+    "work_order_attachment",
+    "work_order_function",
+    "work_order_log",
+    "work_order_review_history",
+    "work_order_review_record"
+  ],
+  "new_review_tables_present": [
+    "work_order_review_history",
+    "work_order_review_record"
+  ],
+  "work_order_count": 38,
+  "work_order_max_id": 40,
+  "owner_acceptance_status_counts": {
+    "NOT_SUBMITTED": 6,
+    "OWNER_ACCEPTED": 8,
+    "OWNER_ACCEPTED_WITH_DISCLOSURE": 4,
+    "PENDING": 20
+  },
+  "work_order_log_count": 76,
+  "mcp_sync_batch_count": 0,
+  "mcp_sync_item_count": 0,
+  "owner_acceptance_note_nonempty": 38,
+  "reviewer_result_nonempty": 38,
+  "owner_accepted_at_nonempty": 12,
+  "system_config": {
+    "app_name": "xgPmSys 贤戈项目管理系统",
+    "mcp_sync_enabled": "false",
+    "owner_acceptance_separated": "true",
+    "schema_version": "1.0.0",
+    "seed_project_code": "MORRISHK_DSBIT"
+  },
+  "role_user_counts": {
+    "admin": 1,
+    "developer": 1,
+    "manager": 1,
+    "mcp_reader": 1,
+    "mcp_writer": 1,
+    "reviewer": 0,
+    "viewer": 1
+  },
+  "users": [
+    {
+      "id": 1,
+      "username": "admin",
+      "display_name": "系统管理员",
+      "status": 1
+    },
+    {
+      "id": 2,
+      "username": "manager",
+      "display_name": "项目经理",
+      "status": 1
+    },
+    {
+      "id": 3,
+      "username": "developer",
+      "display_name": "开发工程师",
+      "status": 1
+    },
+    {
+      "id": 4,
+      "username": "viewer",
+      "display_name": "只读成员",
+      "status": 1
+    },
+    {
+      "id": 5,
+      "username": "mcp_reader",
+      "display_name": "MCP 只读服务账号",
+      "status": 1
+    },
+    {
+      "id": 6,
+      "username": "mcp_writer",
+      "display_name": "MCP 同步写入账号",
+      "status": 1
+    }
+  ],
+  "projects": [
+    {
+      "id": 1,
+      "code": "MORRISHK_DSBIT",
+      "name": "Morrishk + Ds Bit 产品数据系统",
+      "owner_id": 1,
+      "owner_username": "admin",
+      "owner_display_name": "系统管理员",
+      "owner_status": 1
+    }
+  ],
+  "legacy_cutoff_configured": false
+}
