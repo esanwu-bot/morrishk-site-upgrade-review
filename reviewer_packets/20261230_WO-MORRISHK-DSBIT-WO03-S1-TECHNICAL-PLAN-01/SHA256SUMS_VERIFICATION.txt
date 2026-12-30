@@ -1,0 +1,16 @@
+WO-MORRISHK-DSBIT-WO03-S1 — 独立复核包 SHA-256 复算记录
+
+复算时间：2026-12-30（Asia/Shanghai）
+复算环境：Windows 本地环境；PowerShell Get-FileHash -Algorithm SHA256
+
+1. DELIVERY/SHA256SUMS（3 项：2 份交付文档 + DELIVERY/REVIEW_REQUEST.md）
+   WO-MORRISHK-DSBIT-WO03-S1_TECHNICAL_PLAN.md: OK（与本地 S1 交付目录原文件哈希一致）
+   WO-MORRISHK-DSBIT-WO03-S1_CHANGE_LIST.md: OK（与本地 S1 交付目录原文件哈希一致）
+   REVIEW_REQUEST.md: OK
+
+2. 审核包根 SHA256SUMS.txt（5 项：根 REVIEW_REQUEST.md + DELIVERY 4 文件）
+   根 REVIEW_REQUEST.md 与 DELIVERY 全部 4 文件的 SHA-256 已逐项复算并写入 SHA256SUMS.txt；全部与复算值一致。
+
+3. 原样性说明
+   DELIVERY/ 内两份 S1 交付文档由本地 S1 交付目录原样复制，未修改字节；DELIVERY/SHA256SUMS 与根 SHA256SUMS.txt 全部通过复算。
+   本包仅新增审核文档，未修改 Ds Bit、Morrishk 或任何业务源码/数据库/配置。
