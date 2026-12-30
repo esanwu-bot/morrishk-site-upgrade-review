@@ -1,0 +1,14 @@
+# Delivery SHA256SUMS Verification
+
+Verification method: independent recomputation over DELIVERY files using SHA-256
+Package: E:\workspace\.scratch\wo-morrishk-dsbit-wo03-final-contract-candidate-01-delivery
+Result: 6/6 PASS; FAIL=0
+
+| Result | File | Recomputed SHA-256 |
+|---|---|---|
+| PASS | D01-D14_OWNER_DECISION_RECORD.md | d2a10e79d961e1be4f8ce8869a2d824de7e49b383aa7244e1130796f5808f1c1 |
+| PASS | WO02_CLARIFICATION_R02.md | 96723026f63a85f2b7f6f03bddf0d208fa76e0fd2d5a5f881dd9d33a53c9b23b |
+| PASS | WO03_FINAL_CONTRACT_CANDIDATE_API01-04.md | 4851dbfc654a41ef7224d8bc5bbf9672e5dcbdb180c91e575594eac7d5024ef4 |
+| PASS | WO03_CONTRACT_TEST_ACCEPTANCE_MATRIX.md | eeb24311ac181e07da3bc3acd819e375a1a7d7626976eb158bfefed83024ddc9 |
+| PASS | CHANGE_LOG_R02.md | e7d9fa9504b4abef9a72cba016a44dac67afb0aa3ca3b28644c7c366d90251d6 |
+| PASS | REVIEW_REQUEST.md | cf5e430d73d779aefa33a49a55f8ce1750d14417b3687c6c82eeefff4cfa4bb6 |
