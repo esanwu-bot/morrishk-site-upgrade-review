@@ -1,0 +1,11 @@
+OK REVIEW_REQUEST.md
+OK DELIVERY/01-current-baseline-inventory.md
+OK DELIVERY/02-product-document-data-model.md
+OK DELIVERY/03-six-artifacts-traceability-matrix.md
+OK DELIVERY/04-candidate-evidence-review-flow.md
+OK DELIVERY/05-morrishk-frontend-admin-integration.md
+OK DELIVERY/06-business-api-gap-matrix.md
+OK DELIVERY/07-e2e-acceptance-plan.md
+OK DELIVERY/08-follow-up-work-orders.md
+OK DELIVERY/09-evidence-sha256.txt
+RESULT: 10 files checked; all_ok=True; verified_at=2026-12-30 (Asia/Shanghai)
