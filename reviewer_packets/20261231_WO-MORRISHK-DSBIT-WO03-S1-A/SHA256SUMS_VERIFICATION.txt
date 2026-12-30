@@ -1,0 +1,27 @@
+WO-MORRISHK-DSBIT-WO03-S1-A — 独立复核包 SHA-256 复算记录
+
+复算时间：2026-12-31（Asia/Shanghai）
+复算环境：Windows 本地环境；PowerShell Get-FileHash -Algorithm SHA256
+
+1. DELIVERY/SHA256SUMS（14 项：8 份报告 + S1-A_SOURCE_DIFF.patch + 5 个辅助证据文件；不含 SHA256SUMS 自身与 S1-A_SHA256_RECOMPUTE.txt）
+   复算结果：14/14 OK，0 MISMATCH。
+   说明：DELIVERY 内所有文件均由本地 R2 交付目录
+   E:\workspace\.scratch\wo-morrishk-dsbit-wo03-s1a-delivery-01 原样复制，未修改字节；
+   复制后逐项复算与 DELIVERY/SHA256SUMS 一致。
+
+2. 审核包根 SHA256SUMS.txt（17 项：根 REVIEW_REQUEST.md + DELIVERY/ 16 个文件）
+   复算结果：17/17 OK，0 MISMATCH。
+   根清单包含 DELIVERY/SHA256SUMS、DELIVERY/S1-A_SHA256_RECOMPUTE.txt 与全部 14 个被清单文件。
+
+3. R2 最终提交对应关系
+   R1 提交：a9ed788c1ea46af8f203140715a7cb58eb2de5a9
+   R2 提交：69237f892211a1ed3936ebff4049fc19244018b3
+   审核分支：review/20261231-wo-morrishk-dsbit-wo03-s1-a
+   审核分支基线：316bd8ecaea396646564a29e55ce8932a39ef7e1（前序 S1 R1 审核分支提交）
+
+4. 边界说明
+   本包仅新增 S1-A R2 审核包文件并推送到独立审核分支；未修改
+   Ds Bit/Morrishk 业务源码、数据库、配置、已验收迁移、R03 合同或前序审核分支；
+   未执行任何数据库/DDL/DML/ACL/真实认证测试；全部数据库依赖验证仍为 NOT_EXECUTED。
+   S1-A 状态保持 COMPLETED_PENDING_OWNER_REVIEW；Owner 接受 PENDING；
+   S1-B1、S1-B2、S1-C、S1-D、S2～S5 全部 NOT_GRANTED。
