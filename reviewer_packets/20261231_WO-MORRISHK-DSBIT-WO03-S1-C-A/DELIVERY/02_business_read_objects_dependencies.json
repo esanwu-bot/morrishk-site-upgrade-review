@@ -1,0 +1,1264 @@
+{
+  "all_business_whitelists_match": true,
+  "business_objects": {
+    "document_versions": {
+      "columns": [
+        {
+          "column_default": null,
+          "column_name": "version_id",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 1,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "document_id",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 2,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "document_version",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 3,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "file_sha256",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 4,
+          "udt_name": "text"
+        },
+        {
+          "column_default": "'REGISTERED'::text",
+          "column_name": "version_state",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 5,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "note",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 6,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "source_file",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 7,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "source_file_size_bytes",
+          "data_type": "bigint",
+          "is_nullable": "YES",
+          "ordinal_position": 8,
+          "udt_name": "int8"
+        },
+        {
+          "column_default": "'NOT_RUN'::text",
+          "column_name": "parse_status",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 9,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "qc_status",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 10,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "evidence_count",
+          "data_type": "integer",
+          "is_nullable": "YES",
+          "ordinal_position": 11,
+          "udt_name": "int4"
+        },
+        {
+          "column_default": null,
+          "column_name": "current_parser_run_id",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 12,
+          "udt_name": "text"
+        },
+        {
+          "column_default": "now()",
+          "column_name": "registered_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO",
+          "ordinal_position": 13,
+          "udt_name": "timestamptz"
+        },
+        {
+          "column_default": "now()",
+          "column_name": "changed_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO",
+          "ordinal_position": 14,
+          "udt_name": "timestamptz"
+        },
+        {
+          "column_default": null,
+          "column_name": "changed_by",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 15,
+          "udt_name": "text"
+        },
+        {
+          "column_default": "false",
+          "column_name": "is_archived",
+          "data_type": "boolean",
+          "is_nullable": "NO",
+          "ordinal_position": 16,
+          "udt_name": "bool"
+        }
+      ],
+      "constraints": [
+        {
+          "conname": "document_versions_current_parser_run_fk",
+          "contype": "f",
+          "convalidated": true,
+          "def": "FOREIGN KEY (version_id, current_parser_run_id) REFERENCES dsbit_admin.parser_runs(version_id, parser_run_id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED"
+        },
+        {
+          "conname": "document_versions_doc_version_id_unique",
+          "contype": "u",
+          "convalidated": true,
+          "def": "UNIQUE (document_id, version_id)"
+        },
+        {
+          "conname": "document_versions_doc_version_unique",
+          "contype": "u",
+          "convalidated": true,
+          "def": "UNIQUE (document_id, document_version)"
+        },
+        {
+          "conname": "document_versions_document_id_fkey",
+          "contype": "f",
+          "convalidated": true,
+          "def": "FOREIGN KEY (document_id) REFERENCES dsbit_admin.documents(document_id) ON DELETE RESTRICT"
+        },
+        {
+          "conname": "document_versions_document_version_nonempty",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK ((length(btrim(document_version)) > 0))"
+        },
+        {
+          "conname": "document_versions_evidence_count_nonneg",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK (((evidence_count IS NULL) OR (evidence_count >= 0)))"
+        },
+        {
+          "conname": "document_versions_parse_status_check",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK ((parse_status = ANY (ARRAY['NOT_RUN'::text, 'COMPLETED'::text, 'FAILED'::text])))"
+        },
+        {
+          "conname": "document_versions_pkey",
+          "contype": "p",
+          "convalidated": true,
+          "def": "PRIMARY KEY (version_id)"
+        },
+        {
+          "conname": "document_versions_qc_status_check",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK (((qc_status IS NULL) OR (qc_status = ANY (ARRAY['PASS'::text, 'PASS_WITH_WARNINGS'::text, 'FAIL'::text]))))"
+        },
+        {
+          "conname": "document_versions_sha256_format",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK ((file_sha256 ~ '^[0-9a-f]{64}$'::text))"
+        },
+        {
+          "conname": "document_versions_source_file_nonempty",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK (((source_file IS NULL) OR (length(btrim(source_file)) > 0)))"
+        },
+        {
+          "conname": "document_versions_source_size_nonneg",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK (((source_file_size_bytes IS NULL) OR (source_file_size_bytes >= 0)))"
+        },
+        {
+          "conname": "document_versions_version_sha_unique",
+          "contype": "u",
+          "convalidated": true,
+          "def": "UNIQUE (version_id, file_sha256)"
+        },
+        {
+          "conname": "document_versions_version_state_check",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK ((version_state = ANY (ARRAY['REGISTERED'::text, 'VALID'::text, 'SUPERSEDED'::text, 'WITHDRAWN'::text, 'INVALIDATED'::text])))"
+        }
+      ],
+      "extra_existing_columns_not_read": [],
+      "indexes": [
+        {
+          "indexdef": "CREATE UNIQUE INDEX document_versions_doc_version_id_unique ON dsbit_admin.document_versions USING btree (document_id, version_id)",
+          "indexname": "document_versions_doc_version_id_unique"
+        },
+        {
+          "indexdef": "CREATE UNIQUE INDEX document_versions_doc_version_unique ON dsbit_admin.document_versions USING btree (document_id, document_version)",
+          "indexname": "document_versions_doc_version_unique"
+        },
+        {
+          "indexdef": "CREATE INDEX document_versions_document_id_idx ON dsbit_admin.document_versions USING btree (document_id)",
+          "indexname": "document_versions_document_id_idx"
+        },
+        {
+          "indexdef": "CREATE INDEX document_versions_file_sha256_idx ON dsbit_admin.document_versions USING btree (file_sha256)",
+          "indexname": "document_versions_file_sha256_idx"
+        },
+        {
+          "indexdef": "CREATE INDEX document_versions_parse_status_idx ON dsbit_admin.document_versions USING btree (parse_status)",
+          "indexname": "document_versions_parse_status_idx"
+        },
+        {
+          "indexdef": "CREATE UNIQUE INDEX document_versions_pkey ON dsbit_admin.document_versions USING btree (version_id)",
+          "indexname": "document_versions_pkey"
+        },
+        {
+          "indexdef": "CREATE UNIQUE INDEX document_versions_version_sha_unique ON dsbit_admin.document_versions USING btree (version_id, file_sha256)",
+          "indexname": "document_versions_version_sha_unique"
+        }
+      ],
+      "missing_whitelist_columns": [],
+      "owner": "dsbit_wo03_s1b1_owner",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "row_count": 7,
+      "table_acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "triggers": [],
+      "whitelist_columns": [
+        "version_id",
+        "document_id",
+        "document_version",
+        "file_sha256",
+        "version_state",
+        "is_archived",
+        "note",
+        "source_file",
+        "source_file_size_bytes",
+        "parse_status",
+        "qc_status",
+        "evidence_count",
+        "current_parser_run_id",
+        "registered_at",
+        "changed_at",
+        "changed_by"
+      ],
+      "whitelist_matches_existing": true
+    },
+    "documents": {
+      "columns": [
+        {
+          "column_default": null,
+          "column_name": "document_id",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 1,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "title",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 2,
+          "udt_name": "text"
+        },
+        {
+          "column_default": "'DATASHEET_SYNTHETIC'::text",
+          "column_name": "source_type",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 3,
+          "udt_name": "text"
+        },
+        {
+          "column_default": "'SYNTHETIC_TEST_DATA'::text",
+          "column_name": "data_origin",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 4,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "synthetic_notice",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 5,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "current_version_id",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 6,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "created_by",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 7,
+          "udt_name": "text"
+        },
+        {
+          "column_default": "now()",
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO",
+          "ordinal_position": 8,
+          "udt_name": "timestamptz"
+        },
+        {
+          "column_default": "now()",
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO",
+          "ordinal_position": 9,
+          "udt_name": "timestamptz"
+        }
+      ],
+      "constraints": [
+        {
+          "conname": "documents_current_version_fk",
+          "contype": "f",
+          "convalidated": true,
+          "def": "FOREIGN KEY (document_id, current_version_id) REFERENCES dsbit_admin.document_versions(document_id, version_id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED"
+        },
+        {
+          "conname": "documents_data_origin_check",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK ((data_origin = ANY (ARRAY['SYNTHETIC_TEST_DATA'::text, 'REAL_BUSINESS_DATA'::text, 'TEST_FIXTURE_UNVERIFIED_PROVENANCE'::text])))"
+        },
+        {
+          "conname": "documents_document_id_nonempty",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK ((length(btrim(document_id)) > 0))"
+        },
+        {
+          "conname": "documents_pkey",
+          "contype": "p",
+          "convalidated": true,
+          "def": "PRIMARY KEY (document_id)"
+        },
+        {
+          "conname": "documents_source_type_nonempty",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK ((length(btrim(source_type)) > 0))"
+        },
+        {
+          "conname": "documents_title_nonempty",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK ((length(btrim(title)) > 0))"
+        }
+      ],
+      "extra_existing_columns_not_read": [],
+      "indexes": [
+        {
+          "indexdef": "CREATE UNIQUE INDEX documents_pkey ON dsbit_admin.documents USING btree (document_id)",
+          "indexname": "documents_pkey"
+        },
+        {
+          "indexdef": "CREATE INDEX documents_source_type_idx ON dsbit_admin.documents USING btree (source_type)",
+          "indexname": "documents_source_type_idx"
+        },
+        {
+          "indexdef": "CREATE INDEX documents_updated_at_idx ON dsbit_admin.documents USING btree (updated_at DESC)",
+          "indexname": "documents_updated_at_idx"
+        }
+      ],
+      "missing_whitelist_columns": [],
+      "owner": "dsbit_wo03_s1b1_owner",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "row_count": 5,
+      "table_acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "triggers": [],
+      "whitelist_columns": [
+        "document_id",
+        "title",
+        "source_type",
+        "data_origin",
+        "synthetic_notice",
+        "current_version_id",
+        "created_by",
+        "created_at",
+        "updated_at"
+      ],
+      "whitelist_matches_existing": true
+    },
+    "product_documents": {
+      "columns": [
+        {
+          "column_default": null,
+          "column_name": "link_id",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 1,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "product_id",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 2,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "document_id",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 3,
+          "udt_name": "text"
+        },
+        {
+          "column_default": "'SUPPORTING'::text",
+          "column_name": "relation_role",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 4,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "linked_by",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 5,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "reason",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 6,
+          "udt_name": "text"
+        },
+        {
+          "column_default": "now()",
+          "column_name": "linked_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO",
+          "ordinal_position": 7,
+          "udt_name": "timestamptz"
+        },
+        {
+          "column_default": null,
+          "column_name": "unlinked_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES",
+          "ordinal_position": 8,
+          "udt_name": "timestamptz"
+        },
+        {
+          "column_default": null,
+          "column_name": "unlinked_by",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 9,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "unlink_reason",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 10,
+          "udt_name": "text"
+        }
+      ],
+      "constraints": [
+        {
+          "conname": "product_documents_document_id_fkey",
+          "contype": "f",
+          "convalidated": true,
+          "def": "FOREIGN KEY (document_id) REFERENCES dsbit_admin.documents(document_id) ON DELETE RESTRICT"
+        },
+        {
+          "conname": "product_documents_pkey",
+          "contype": "p",
+          "convalidated": true,
+          "def": "PRIMARY KEY (link_id)"
+        },
+        {
+          "conname": "product_documents_primary_reason_check",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK (((relation_role <> 'PRIMARY'::text) OR (length(btrim(COALESCE(reason, ''::text))) > 0)))"
+        },
+        {
+          "conname": "product_documents_product_id_fkey",
+          "contype": "f",
+          "convalidated": true,
+          "def": "FOREIGN KEY (product_id) REFERENCES dsbit_admin.products(product_id) ON DELETE RESTRICT"
+        },
+        {
+          "conname": "product_documents_role_check",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK ((relation_role = ANY (ARRAY['PRIMARY'::text, 'SUPPORTING'::text])))"
+        },
+        {
+          "conname": "product_documents_unlink_fields_chk",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK ((((unlinked_at IS NULL) AND (unlinked_by IS NULL) AND (unlink_reason IS NULL)) OR ((unlinked_at IS NOT NULL) AND (unlinked_by IS NOT NULL) AND (btrim(unlinked_by) <> ''::text) AND (unlink_reason IS NOT NULL) AND (btrim(unlink_reason) <> ''::text))))"
+        }
+      ],
+      "extra_existing_columns_not_read": [],
+      "indexes": [
+        {
+          "indexdef": "CREATE INDEX product_documents_active_order_idx ON dsbit_admin.product_documents USING btree (product_id, relation_role, linked_at DESC, document_id) WHERE (unlinked_at IS NULL)",
+          "indexname": "product_documents_active_order_idx"
+        },
+        {
+          "indexdef": "CREATE UNIQUE INDEX product_documents_active_primary_uq ON dsbit_admin.product_documents USING btree (product_id) WHERE ((relation_role = 'PRIMARY'::text) AND (unlinked_at IS NULL))",
+          "indexname": "product_documents_active_primary_uq"
+        },
+        {
+          "indexdef": "CREATE UNIQUE INDEX product_documents_active_triple_uq ON dsbit_admin.product_documents USING btree (product_id, document_id, relation_role) WHERE (unlinked_at IS NULL)",
+          "indexname": "product_documents_active_triple_uq"
+        },
+        {
+          "indexdef": "CREATE INDEX product_documents_document_idx ON dsbit_admin.product_documents USING btree (document_id)",
+          "indexname": "product_documents_document_idx"
+        },
+        {
+          "indexdef": "CREATE UNIQUE INDEX product_documents_pkey ON dsbit_admin.product_documents USING btree (link_id)",
+          "indexname": "product_documents_pkey"
+        },
+        {
+          "indexdef": "CREATE INDEX product_documents_product_idx ON dsbit_admin.product_documents USING btree (product_id)",
+          "indexname": "product_documents_product_idx"
+        }
+      ],
+      "missing_whitelist_columns": [],
+      "owner": "dsbit_wo03_s1b1_owner",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "row_count": 3,
+      "table_acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "triggers": [
+        {
+          "def": "CREATE TRIGGER product_documents_unlink_immutable_trg BEFORE UPDATE ON dsbit_admin.product_documents FOR EACH ROW EXECUTE FUNCTION dsbit_admin.product_documents_unlink_immutable_fn()",
+          "tgenabled": "O",
+          "tgname": "product_documents_unlink_immutable_trg"
+        }
+      ],
+      "whitelist_columns": [
+        "link_id",
+        "product_id",
+        "document_id",
+        "relation_role",
+        "linked_by",
+        "reason",
+        "linked_at",
+        "unlinked_at",
+        "unlinked_by",
+        "unlink_reason"
+      ],
+      "whitelist_matches_existing": true
+    },
+    "product_identities": {
+      "columns": [
+        {
+          "column_default": null,
+          "column_name": "identity_id",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 1,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "product_id",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 2,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "mpn_raw",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 3,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "brand_raw",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 4,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "mpn_norm",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 5,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "brand_norm",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 6,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "normalizer_version",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 7,
+          "udt_name": "text"
+        },
+        {
+          "column_default": "'RAW'::text",
+          "column_name": "identity_state",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 8,
+          "udt_name": "text"
+        },
+        {
+          "column_default": "true",
+          "column_name": "active",
+          "data_type": "boolean",
+          "is_nullable": "NO",
+          "ordinal_position": 9,
+          "udt_name": "bool"
+        },
+        {
+          "column_default": null,
+          "column_name": "product_business_key",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 10,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "confirmed_by",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 11,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "confirmed_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES",
+          "ordinal_position": 12,
+          "udt_name": "timestamptz"
+        },
+        {
+          "column_default": null,
+          "column_name": "change_reason",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 13,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "conflict_note",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 14,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "source_document_id",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 15,
+          "udt_name": "text"
+        },
+        {
+          "column_default": "now()",
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO",
+          "ordinal_position": 16,
+          "udt_name": "timestamptz"
+        },
+        {
+          "column_default": "now()",
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO",
+          "ordinal_position": 17,
+          "udt_name": "timestamptz"
+        }
+      ],
+      "constraints": [
+        {
+          "conname": "product_identities_mpn_nonempty",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK ((length(btrim(mpn_raw)) > 0))"
+        },
+        {
+          "conname": "product_identities_pkey",
+          "contype": "p",
+          "convalidated": true,
+          "def": "PRIMARY KEY (identity_id)"
+        },
+        {
+          "conname": "product_identities_product_id_fkey",
+          "contype": "f",
+          "convalidated": true,
+          "def": "FOREIGN KEY (product_id) REFERENCES dsbit_admin.products(product_id) ON DELETE RESTRICT"
+        },
+        {
+          "conname": "product_identities_source_document_id_fkey",
+          "contype": "f",
+          "convalidated": true,
+          "def": "FOREIGN KEY (source_document_id) REFERENCES dsbit_admin.documents(document_id) ON DELETE RESTRICT"
+        },
+        {
+          "conname": "product_identities_state_check",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK ((identity_state = ANY (ARRAY['RAW'::text, 'PENDING_BRAND'::text, 'PENDING_CONFLICT'::text, 'INVALID'::text, 'PENDING_REVIEW'::text, 'CONFIRMED'::text])))"
+        }
+      ],
+      "extra_existing_columns_not_read": [
+        "product_business_key"
+      ],
+      "indexes": [
+        {
+          "indexdef": "CREATE UNIQUE INDEX product_identities_business_key_uq ON dsbit_admin.product_identities USING btree (product_business_key) WHERE (product_business_key IS NOT NULL)",
+          "indexname": "product_identities_business_key_uq"
+        },
+        {
+          "indexdef": "CREATE UNIQUE INDEX product_identities_confirmed_brand_mpn_uq ON dsbit_admin.product_identities USING btree (COALESCE(brand_norm, ''::text), mpn_norm) WHERE ((identity_state = 'CONFIRMED'::text) AND (active = true))",
+          "indexname": "product_identities_confirmed_brand_mpn_uq"
+        },
+        {
+          "indexdef": "CREATE UNIQUE INDEX product_identities_pkey ON dsbit_admin.product_identities USING btree (identity_id)",
+          "indexname": "product_identities_pkey"
+        },
+        {
+          "indexdef": "CREATE INDEX product_identities_product_idx ON dsbit_admin.product_identities USING btree (product_id)",
+          "indexname": "product_identities_product_idx"
+        }
+      ],
+      "missing_whitelist_columns": [],
+      "owner": "dsbit_wo03_s1b1_owner",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "row_count": 2,
+      "table_acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "triggers": [],
+      "whitelist_columns": [
+        "identity_id",
+        "product_id",
+        "mpn_raw",
+        "brand_raw",
+        "mpn_norm",
+        "brand_norm",
+        "normalizer_version",
+        "identity_state",
+        "active",
+        "confirmed_by",
+        "confirmed_at",
+        "change_reason",
+        "conflict_note",
+        "source_document_id",
+        "created_at",
+        "updated_at"
+      ],
+      "whitelist_matches_existing": true
+    },
+    "products": {
+      "columns": [
+        {
+          "column_default": null,
+          "column_name": "product_id",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 1,
+          "udt_name": "text"
+        },
+        {
+          "column_default": "'L1'::text",
+          "column_name": "lifecycle_stage",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 2,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "product_label",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 3,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "description",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 4,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "current_identity_id",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 5,
+          "udt_name": "text"
+        },
+        {
+          "column_default": "1",
+          "column_name": "row_version",
+          "data_type": "integer",
+          "is_nullable": "NO",
+          "ordinal_position": 6,
+          "udt_name": "int4"
+        },
+        {
+          "column_default": null,
+          "column_name": "withdrawal_kind",
+          "data_type": "text",
+          "is_nullable": "YES",
+          "ordinal_position": 7,
+          "udt_name": "text"
+        },
+        {
+          "column_default": "false",
+          "column_name": "allow_withdrawn_restore",
+          "data_type": "boolean",
+          "is_nullable": "NO",
+          "ordinal_position": 8,
+          "udt_name": "bool"
+        },
+        {
+          "column_default": "'NONE'::text",
+          "column_name": "last_publication_sync",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 9,
+          "udt_name": "text"
+        },
+        {
+          "column_default": "'default'::text",
+          "column_name": "scope",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 10,
+          "udt_name": "text"
+        },
+        {
+          "column_default": null,
+          "column_name": "created_by",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 11,
+          "udt_name": "text"
+        },
+        {
+          "column_default": "now()",
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO",
+          "ordinal_position": 12,
+          "udt_name": "timestamptz"
+        },
+        {
+          "column_default": "now()",
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO",
+          "ordinal_position": 13,
+          "udt_name": "timestamptz"
+        },
+        {
+          "column_default": null,
+          "column_name": "product_business_key",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 14,
+          "udt_name": "text"
+        },
+        {
+          "column_default": "1",
+          "column_name": "data_version",
+          "data_type": "bigint",
+          "is_nullable": "NO",
+          "ordinal_position": 15,
+          "udt_name": "int8"
+        }
+      ],
+      "constraints": [
+        {
+          "conname": "products_current_identity_fk",
+          "contype": "f",
+          "convalidated": true,
+          "def": "FOREIGN KEY (current_identity_id) REFERENCES dsbit_admin.product_identities(identity_id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED"
+        },
+        {
+          "conname": "products_data_version_positive_chk",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK ((data_version >= 1))"
+        },
+        {
+          "conname": "products_label_nonempty",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK ((length(btrim(product_label)) > 0))"
+        },
+        {
+          "conname": "products_pbk_format_chk",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK (((product_business_key IS NULL) OR (product_business_key ~ '^prd_[0-7][0-9A-HJKMNP-TV-Z]{25}$'::text)))"
+        },
+        {
+          "conname": "products_pkey",
+          "contype": "p",
+          "convalidated": true,
+          "def": "PRIMARY KEY (product_id)"
+        },
+        {
+          "conname": "products_row_version_positive",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK ((row_version >= 1))"
+        },
+        {
+          "conname": "products_stage_check",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK ((lifecycle_stage = ANY (ARRAY['L1'::text, 'L2'::text, 'L3'::text, 'L4'::text, 'L5'::text, 'L6'::text, 'L7'::text, 'L8'::text, 'L9'::text])))"
+        },
+        {
+          "conname": "products_sync_check",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK ((last_publication_sync = ANY (ARRAY['NONE'::text, 'SYNCED'::text, 'MISMATCH'::text, 'PENDING'::text])))"
+        },
+        {
+          "conname": "products_withdrawal_kind_check",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK (((withdrawal_kind IS NULL) OR (withdrawal_kind = ANY (ARRAY['OPERATOR_HOLD'::text, 'PERMANENT_RECALL'::text]))))"
+        }
+      ],
+      "extra_existing_columns_not_read": [],
+      "indexes": [
+        {
+          "indexdef": "CREATE UNIQUE INDEX products_pkey ON dsbit_admin.products USING btree (product_id)",
+          "indexname": "products_pkey"
+        },
+        {
+          "indexdef": "CREATE UNIQUE INDEX products_product_business_key_uq ON dsbit_admin.products USING btree (product_business_key) WHERE (product_business_key IS NOT NULL)",
+          "indexname": "products_product_business_key_uq"
+        }
+      ],
+      "missing_whitelist_columns": [],
+      "owner": "dsbit_wo03_s1b1_owner",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "row_count": 3,
+      "table_acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "triggers": [
+        {
+          "def": "CREATE TRIGGER products_pbk_immutable_trg BEFORE UPDATE ON dsbit_admin.products FOR EACH ROW EXECUTE FUNCTION dsbit_admin.products_pbk_immutable_fn()",
+          "tgenabled": "O",
+          "tgname": "products_pbk_immutable_trg"
+        },
+        {
+          "def": "CREATE TRIGGER products_pbk_required_on_insert_trg BEFORE INSERT ON dsbit_admin.products FOR EACH ROW EXECUTE FUNCTION dsbit_admin.products_pbk_required_on_insert_fn()",
+          "tgenabled": "O",
+          "tgname": "products_pbk_required_on_insert_trg"
+        }
+      ],
+      "whitelist_columns": [
+        "product_id",
+        "lifecycle_stage",
+        "product_label",
+        "description",
+        "current_identity_id",
+        "product_business_key",
+        "data_version",
+        "row_version",
+        "withdrawal_kind",
+        "allow_withdrawn_restore",
+        "last_publication_sync",
+        "scope",
+        "created_by",
+        "created_at",
+        "updated_at"
+      ],
+      "whitelist_matches_existing": true
+    }
+  },
+  "expected_direct_tables": [
+    "products",
+    "product_identities",
+    "documents",
+    "document_versions",
+    "product_documents"
+  ],
+  "non_table_dependencies": {
+    "functions_referenced_by_business_read": [],
+    "note": "PostgresCatalogReader issues explicit-column SELECTs only against the five dsbit_admin tables; no view/function/sequence reference appears in business_read source.",
+    "sequences_referenced_by_business_read": [],
+    "views_referenced_by_business_read": []
+  },
+  "phase": "S1-C-A",
+  "recorded_at": "2026-12-31T01:10:45.182548+00:00",
+  "source": {
+    "direct_tables_from_source": [
+      "document_versions",
+      "documents",
+      "product_documents",
+      "product_identities",
+      "products"
+    ],
+    "path": "E:\\workspace\\.scratch\\dsbit-admin-wo03-s1a\\admin\\src\\dsbit_admin\\business_read\\postgres_reader.py",
+    "references_in_other_business_read_modules": [],
+    "references_in_postgres_reader": [
+      "dsbit_admin.document_versions",
+      "dsbit_admin.documents",
+      "dsbit_admin.product_documents",
+      "dsbit_admin.product_identities",
+      "dsbit_admin.products"
+    ],
+    "sha256": "11f37c01907a3ddb26ca10f87380c3a0ddc77c89a63b50d06a73d8e5ec9f291a"
+  },
+  "target_database": "dsbit_wo03_s1b1_test"
+}

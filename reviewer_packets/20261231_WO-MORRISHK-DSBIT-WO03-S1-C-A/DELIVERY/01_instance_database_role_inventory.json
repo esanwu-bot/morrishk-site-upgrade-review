@@ -1,0 +1,622 @@
+{
+  "current_role_attributes": {
+    "oid": 44368,
+    "rolbypassrls": false,
+    "rolcanlogin": true,
+    "rolconfig": null,
+    "rolconnlimit": -1,
+    "rolcreatedb": false,
+    "rolcreaterole": false,
+    "rolinherit": true,
+    "rolname": "dsbit_wo03_s1b1_owner",
+    "rolreplication": false,
+    "rolsuper": false,
+    "rolvaliduntil": null
+  },
+  "database": {
+    "acl": [
+      {
+        "grantee": "PUBLIC",
+        "is_grantable": false,
+        "privilege_type": "CONNECT"
+      },
+      {
+        "grantee": "PUBLIC",
+        "is_grantable": false,
+        "privilege_type": "TEMPORARY"
+      },
+      {
+        "grantee": "dsbit_wo03_s1b1_owner",
+        "is_grantable": false,
+        "privilege_type": "CONNECT"
+      },
+      {
+        "grantee": "dsbit_wo03_s1b1_owner",
+        "is_grantable": false,
+        "privilege_type": "CREATE"
+      },
+      {
+        "grantee": "dsbit_wo03_s1b1_owner",
+        "is_grantable": false,
+        "privilege_type": "TEMPORARY"
+      }
+    ],
+    "acl_is_null": true,
+    "acl_text": null,
+    "datallowconn": true,
+    "datcollate": "C",
+    "datconnlimit": -1,
+    "datctype": "C",
+    "datdba": 44368,
+    "datistemplate": false,
+    "datname": "dsbit_wo03_s1b1_test",
+    "encoding": "UTF8",
+    "oid": 44369,
+    "owner": "dsbit_wo03_s1b1_owner"
+  },
+  "default_acls": [],
+  "instance": {
+    "db": "dsbit_wo03_s1b1_test",
+    "port": 5432,
+    "search_path": "\"$user\", public",
+    "server_addr": "127.0.0.1/32",
+    "server_encoding": "UTF8",
+    "server_version": "16.10",
+    "server_version_num": "160010",
+    "session_usr": "dsbit_wo03_s1b1_owner",
+    "timezone": "Asia/Shanghai",
+    "usr": "dsbit_wo03_s1b1_owner",
+    "version_string": "PostgreSQL 16.10, compiled by Visual C++ build 1944, 64-bit"
+  },
+  "key_roles": [
+    {
+      "oid": 43910,
+      "rolbypassrls": false,
+      "rolcanlogin": true,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": false,
+      "rolname": "dsbit_admin_app",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 43909,
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": false,
+      "rolname": "dsbit_admin_owner",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 43911,
+      "rolbypassrls": false,
+      "rolcanlogin": true,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": false,
+      "rolname": "dsbit_admin_ro",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 44368,
+      "rolbypassrls": false,
+      "rolcanlogin": true,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "dsbit_wo03_s1b1_owner",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 36277,
+      "rolbypassrls": false,
+      "rolcanlogin": true,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "icpdf_wp02_test_role",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 10,
+      "rolbypassrls": true,
+      "rolcanlogin": true,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": true,
+      "rolcreaterole": true,
+      "rolinherit": true,
+      "rolname": "postgres",
+      "rolreplication": true,
+      "rolsuper": true,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 28428,
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "tradeprocure_app",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    }
+  ],
+  "memberships": [
+    {
+      "admin_option": false,
+      "grantor_name": "postgres",
+      "inherit_option": true,
+      "member_name": "pg_monitor",
+      "role_name": "pg_read_all_settings",
+      "set_option": true
+    },
+    {
+      "admin_option": false,
+      "grantor_name": "postgres",
+      "inherit_option": true,
+      "member_name": "pg_monitor",
+      "role_name": "pg_read_all_stats",
+      "set_option": true
+    },
+    {
+      "admin_option": false,
+      "grantor_name": "postgres",
+      "inherit_option": true,
+      "member_name": "pg_monitor",
+      "role_name": "pg_stat_scan_tables",
+      "set_option": true
+    }
+  ],
+  "object_counts": {
+    "dsbit_admin_schema_exists": true,
+    "functions": 3,
+    "product_read_schema_exists": false,
+    "sequences": 0,
+    "tables": 17,
+    "views": 3
+  },
+  "other_schema_tables": [],
+  "phase": "S1-C-A",
+  "read_only_enforced": true,
+  "recorded_at": "2026-12-31T01:10:45.182548+00:00",
+  "roles": [
+    {
+      "oid": 43910,
+      "rolbypassrls": false,
+      "rolcanlogin": true,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": false,
+      "rolname": "dsbit_admin_app",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 43909,
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": false,
+      "rolname": "dsbit_admin_owner",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 43911,
+      "rolbypassrls": false,
+      "rolcanlogin": true,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": false,
+      "rolname": "dsbit_admin_ro",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 44368,
+      "rolbypassrls": false,
+      "rolcanlogin": true,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "dsbit_wo03_s1b1_owner",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 36277,
+      "rolbypassrls": false,
+      "rolcanlogin": true,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "icpdf_wp02_test_role",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 4544,
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "pg_checkpoint",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 6304,
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "pg_create_subscription",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 6171,
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "pg_database_owner",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 4571,
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "pg_execute_server_program",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 3373,
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "pg_monitor",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 6181,
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "pg_read_all_data",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 3374,
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "pg_read_all_settings",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 3375,
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "pg_read_all_stats",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 4569,
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "pg_read_server_files",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 4200,
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "pg_signal_backend",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 3377,
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "pg_stat_scan_tables",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 4550,
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "pg_use_reserved_connections",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 6182,
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "pg_write_all_data",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 4570,
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "pg_write_server_files",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 10,
+      "rolbypassrls": true,
+      "rolcanlogin": true,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": true,
+      "rolcreaterole": true,
+      "rolinherit": true,
+      "rolname": "postgres",
+      "rolreplication": true,
+      "rolsuper": true,
+      "rolvaliduntil": null
+    },
+    {
+      "oid": 28428,
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolconfig": null,
+      "rolconnlimit": -1,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolinherit": true,
+      "rolname": "tradeprocure_app",
+      "rolreplication": false,
+      "rolsuper": false,
+      "rolvaliduntil": null
+    }
+  ],
+  "schema_migrations": [
+    {
+      "applied_at": "2026-12-31 08:57:55.228903+08",
+      "applied_by": "dsbit_wo03_s1b1_owner",
+      "description": "S1 PBK expand migration",
+      "version": "0004A_s1_pbk_expand"
+    },
+    {
+      "applied_at": "2026-12-31 08:57:55.228903+08",
+      "applied_by": "dsbit_wo03_s1b1_owner",
+      "description": "S1 PBK NOT NULL enforcement migration",
+      "version": "0004B_s1_pbk_enforce"
+    },
+    {
+      "applied_at": "2026-12-31 08:57:55.228903+08",
+      "applied_by": "dsbit_wo03_s1b1_owner",
+      "description": "S1 version and link foundation migration",
+      "version": "0005_s1_version_link_foundation"
+    }
+  ],
+  "schemas": [
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "CREATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "USAGE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "nspname": "dsbit_admin",
+      "oid": 44370,
+      "owner": "dsbit_wo03_s1b1_owner"
+    },
+    {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "USAGE"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "CREATE"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "USAGE"
+        }
+      ],
+      "acl_is_null": false,
+      "acl_text": "{postgres=UC/postgres,=U/postgres}",
+      "nspname": "information_schema",
+      "oid": 14643,
+      "owner": "postgres"
+    },
+    {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "USAGE"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "CREATE"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "USAGE"
+        }
+      ],
+      "acl_is_null": false,
+      "acl_text": "{postgres=UC/postgres,=U/postgres}",
+      "nspname": "pg_catalog",
+      "oid": 11,
+      "owner": "postgres"
+    },
+    {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "USAGE"
+        },
+        {
+          "grantee": "pg_database_owner",
+          "is_grantable": false,
+          "privilege_type": "CREATE"
+        },
+        {
+          "grantee": "pg_database_owner",
+          "is_grantable": false,
+          "privilege_type": "USAGE"
+        }
+      ],
+      "acl_is_null": false,
+      "acl_text": "{pg_database_owner=UC/pg_database_owner,=U/pg_database_owner}",
+      "nspname": "public",
+      "oid": 2200,
+      "owner": "pg_database_owner"
+    }
+  ],
+  "target_role": {
+    "exists": false,
+    "name": "dsbit_business_read"
+  }
+}

@@ -1,0 +1,1448 @@
+{
+  "default_acls": [],
+  "existing_role_effective_privileges": [
+    {
+      "has_schema_create": false,
+      "has_schema_usage": false,
+      "role": "dsbit_admin_app",
+      "tables": {
+        "document_versions": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "documents": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "product_documents": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "product_identities": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "products": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        }
+      }
+    },
+    {
+      "has_schema_create": false,
+      "has_schema_usage": false,
+      "role": "dsbit_admin_owner",
+      "tables": {
+        "document_versions": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "documents": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "product_documents": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "product_identities": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "products": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        }
+      }
+    },
+    {
+      "has_schema_create": false,
+      "has_schema_usage": false,
+      "role": "dsbit_admin_ro",
+      "tables": {
+        "document_versions": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "documents": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "product_documents": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "product_identities": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "products": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        }
+      }
+    },
+    {
+      "has_schema_create": true,
+      "has_schema_usage": true,
+      "role": "dsbit_wo03_s1b1_owner",
+      "tables": {
+        "document_versions": {
+          "delete": true,
+          "insert": true,
+          "select": true,
+          "update": true
+        },
+        "documents": {
+          "delete": true,
+          "insert": true,
+          "select": true,
+          "update": true
+        },
+        "product_documents": {
+          "delete": true,
+          "insert": true,
+          "select": true,
+          "update": true
+        },
+        "product_identities": {
+          "delete": true,
+          "insert": true,
+          "select": true,
+          "update": true
+        },
+        "products": {
+          "delete": true,
+          "insert": true,
+          "select": true,
+          "update": true
+        }
+      }
+    },
+    {
+      "has_schema_create": false,
+      "has_schema_usage": false,
+      "role": "icpdf_wp02_test_role",
+      "tables": {
+        "document_versions": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "documents": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "product_documents": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "product_identities": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "products": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        }
+      }
+    },
+    {
+      "has_schema_create": true,
+      "has_schema_usage": true,
+      "role": "postgres",
+      "tables": {
+        "document_versions": {
+          "delete": true,
+          "insert": true,
+          "select": true,
+          "update": true
+        },
+        "documents": {
+          "delete": true,
+          "insert": true,
+          "select": true,
+          "update": true
+        },
+        "product_documents": {
+          "delete": true,
+          "insert": true,
+          "select": true,
+          "update": true
+        },
+        "product_identities": {
+          "delete": true,
+          "insert": true,
+          "select": true,
+          "update": true
+        },
+        "products": {
+          "delete": true,
+          "insert": true,
+          "select": true,
+          "update": true
+        }
+      }
+    },
+    {
+      "has_schema_create": false,
+      "has_schema_usage": false,
+      "role": "tradeprocure_app",
+      "tables": {
+        "document_versions": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "documents": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "product_documents": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "product_identities": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        },
+        "products": {
+          "delete": false,
+          "insert": false,
+          "select": false,
+          "update": false
+        }
+      }
+    }
+  ],
+  "function_inventory_and_acls": [
+    {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "EXECUTE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "EXECUTE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "prokind": "f",
+      "proname": "product_documents_unlink_immutable_fn",
+      "prosecdef": false,
+      "signature": "dsbit_admin.product_documents_unlink_immutable_fn()"
+    },
+    {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "EXECUTE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "EXECUTE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "prokind": "f",
+      "proname": "products_pbk_immutable_fn",
+      "prosecdef": false,
+      "signature": "dsbit_admin.products_pbk_immutable_fn()"
+    },
+    {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "EXECUTE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "EXECUTE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "prokind": "f",
+      "proname": "products_pbk_required_on_insert_fn",
+      "prosecdef": false,
+      "signature": "dsbit_admin.products_pbk_required_on_insert_fn()"
+    }
+  ],
+  "memberships": [
+    {
+      "admin_option": false,
+      "grantor_name": "postgres",
+      "inherit_option": true,
+      "member_name": "pg_monitor",
+      "role_name": "pg_read_all_settings",
+      "set_option": true
+    },
+    {
+      "admin_option": false,
+      "grantor_name": "postgres",
+      "inherit_option": true,
+      "member_name": "pg_monitor",
+      "role_name": "pg_read_all_stats",
+      "set_option": true
+    },
+    {
+      "admin_option": false,
+      "grantor_name": "postgres",
+      "inherit_option": true,
+      "member_name": "pg_monitor",
+      "role_name": "pg_stat_scan_tables",
+      "set_option": true
+    }
+  ],
+  "phase": "S1-C-A",
+  "public_acl_summary": {
+    "database": [
+      {
+        "grantee": "PUBLIC",
+        "is_grantable": false,
+        "privilege_type": "CONNECT"
+      },
+      {
+        "grantee": "PUBLIC",
+        "is_grantable": false,
+        "privilege_type": "TEMPORARY"
+      }
+    ],
+    "functions": {
+      "dsbit_admin.product_documents_unlink_immutable_fn()": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "EXECUTE"
+        }
+      ],
+      "dsbit_admin.products_pbk_immutable_fn()": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "EXECUTE"
+        }
+      ],
+      "dsbit_admin.products_pbk_required_on_insert_fn()": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "EXECUTE"
+        }
+      ]
+    },
+    "relations": {
+      "artifact_reviews": [],
+      "audit_events": [],
+      "document_artifacts": [],
+      "document_versions": [],
+      "documents": [],
+      "evidence_manifests": [],
+      "idempotency_keys": [],
+      "integration_tasks": [],
+      "parser_runs": [],
+      "product_documents": [],
+      "product_identities": [],
+      "products": [],
+      "publications": [],
+      "reviews": [],
+      "schema_migrations": [],
+      "state_transitions": [],
+      "users": [],
+      "v_artifact_trace": [],
+      "v_document_version_trace": [],
+      "v_parser_run_evidence": []
+    },
+    "schemas": {
+      "dsbit_admin": [],
+      "information_schema": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "USAGE"
+        }
+      ],
+      "pg_catalog": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "USAGE"
+        }
+      ],
+      "public": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "USAGE"
+        }
+      ]
+    }
+  },
+  "recorded_at": "2026-12-31T01:10:45.182548+00:00",
+  "relation_inventory_and_acls": [
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "r",
+      "relname": "artifact_reviews",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "r",
+      "relname": "audit_events",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "r",
+      "relname": "document_artifacts",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "r",
+      "relname": "document_versions",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "r",
+      "relname": "documents",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "r",
+      "relname": "evidence_manifests",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "r",
+      "relname": "idempotency_keys",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "r",
+      "relname": "integration_tasks",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "r",
+      "relname": "parser_runs",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "r",
+      "relname": "product_documents",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "r",
+      "relname": "product_identities",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "r",
+      "relname": "products",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "r",
+      "relname": "publications",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "r",
+      "relname": "reviews",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "r",
+      "relname": "schema_migrations",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "r",
+      "relname": "state_transitions",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "r",
+      "relname": "users",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "v",
+      "relname": "v_artifact_trace",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "v",
+      "relname": "v_document_version_trace",
+      "relrowsecurity": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "owner": "dsbit_wo03_s1b1_owner",
+      "relforcerowsecurity": false,
+      "relkind": "v",
+      "relname": "v_parser_run_evidence",
+      "relrowsecurity": false
+    }
+  ],
+  "schema_acls": {
+    "dsbit_admin": {
+      "acl": [
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "CREATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "USAGE"
+        }
+      ],
+      "acl_is_null": true,
+      "owner": "dsbit_wo03_s1b1_owner"
+    },
+    "information_schema": {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "USAGE"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "CREATE"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "USAGE"
+        }
+      ],
+      "acl_is_null": false,
+      "owner": "postgres"
+    },
+    "pg_catalog": {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "USAGE"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "CREATE"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "USAGE"
+        }
+      ],
+      "acl_is_null": false,
+      "owner": "postgres"
+    },
+    "public": {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "USAGE"
+        },
+        {
+          "grantee": "pg_database_owner",
+          "is_grantable": false,
+          "privilege_type": "CREATE"
+        },
+        {
+          "grantee": "pg_database_owner",
+          "is_grantable": false,
+          "privilege_type": "USAGE"
+        }
+      ],
+      "acl_is_null": false,
+      "owner": "pg_database_owner"
+    }
+  },
+  "target_database": "dsbit_wo03_s1b1_test",
+  "target_role": {
+    "exists": false,
+    "name": "dsbit_business_read"
+  }
+}
