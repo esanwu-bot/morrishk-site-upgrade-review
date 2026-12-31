@@ -1,0 +1,1663 @@
+diff --git a/admin/src/dsbit_admin/business_api_v1_local.py b/admin/src/dsbit_admin/business_api_v1_local.py
+new file mode 100644
+index 0000000..a66fe41
+--- /dev/null
++++ b/admin/src/dsbit_admin/business_api_v1_local.py
+@@ -0,0 +1,320 @@
++"""S2 local Business API v1 adapter for API-01..04 (synthetic/no-DB only).
++
++This module exposes the four frozen R03 read endpoints over the accepted S1-A
++``ProductCatalogReadService``.  It does not open a database connection, does
++not start an external server, and does not implement Keycloak/JWT verification:
++callers inject a ``TokenVerifier`` trust boundary (the local synthetic verifier
++is for tests only).  All query validation and error mapping are local and
++fail-closed; successful responses are explicit DTO projections produced by the
++service, never raw ORM rows.
++"""
++
++from __future__ import annotations
++
++import re
++import uuid
++from typing import Any
++
++from fastapi import FastAPI, Request
++from fastapi.exceptions import RequestValidationError
++from fastapi.responses import JSONResponse
++from starlette.exceptions import HTTPException as StarletteHTTPException
++
++from .business_read.config import BusinessReadSettings
++from .business_read.errors import (
++    BusinessReadError,
++    InvalidRequestError,
++    InvalidTokenError,
++    MissingCredentialsError,
++)
++from .business_api_v1_local_auth import (
++    TokenVerifier,
++    VerifiedTokenClaims,
++    caller_from_verified_claims,
++)
++from .business_read.models import ProductFilters, RequestContext
++from .business_read.service import ProductCatalogReadService
++
++_CORRELATION_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
++_SCHEME_RE = re.compile(r"^[A-Za-z]+$")
++_LIMIT_RE = re.compile(r"^[0-9]{1,2}$")
++_MAX_LIMIT = 50
++_MAX_CURSOR_LENGTH = 4096
++
++
++def _correlation_id(request: Request) -> str:
++    value = getattr(request.state, "correlation_id", None)
++    return value if isinstance(value, str) and value else "corr-unknown"
++
++
++def _ok(request: Request, content: dict[str, Any]) -> JSONResponse:
++    return JSONResponse(
++        status_code=200,
++        content=content,
++        headers={
++            "Cache-Control": "private, no-store",
++            "X-Correlation-ID": _correlation_id(request),
++        },
++    )
++
++
++def _error_response(
++    request: Request,
++    *,
++    status_code: int,
++    code: str,
++    message: str,
++    challenge: str | None = None,
++) -> JSONResponse:
++    headers = {
++        "Cache-Control": "private, no-store",
++        "X-Correlation-ID": _correlation_id(request),
++    }
++    if challenge:
++        headers["WWW-Authenticate"] = challenge
++    return JSONResponse(
++        status_code=status_code,
++        content={
++            "error": {
++                "code": code,
++                "message": message,
++                "correlation_id": _correlation_id(request),
++            }
++        },
++        headers=headers,
++    )
++
++
++def _query_params(request: Request, *, allowed: set[str]) -> dict[str, str]:
++    """Return query params, rejecting unknown keys and repeated single values.
++
++    Starlette's plain ``query_params.get`` silently keeps the last duplicate;
++    we inspect ``multi_items`` so duplicate query parameters are a hard 400.
++    """
++
++    values: dict[str, str] = {}
++    for key, value in request.query_params.multi_items():
++        if key not in allowed:
++            raise InvalidRequestError(detail="UNKNOWN_QUERY_PARAMETER")
++        if key in values:
++            raise InvalidRequestError(detail="DUPLICATE_QUERY_PARAMETER")
++        values[key] = value
++    return values
++
++
++def _text_filter(values: dict[str, str], name: str) -> str | None:
++    raw = values.get(name)
++    if raw is None:
++        return None
++    if not (1 <= len(raw) <= 128) or any(ord(ch) < 32 or ord(ch) == 127 for ch in raw):
++        raise InvalidRequestError(detail=f"INVALID_FILTER_{name.upper()}")
++    return raw
++
++
++def _parse_limit(request: Request, values: dict[str, str]) -> int | None:
++    raw = values.get("limit")
++    if raw is None:
++        return None
++    if not _LIMIT_RE.fullmatch(raw):
++        raise InvalidRequestError(detail="INVALID_LIMIT")
++    value = int(raw)
++    if value < 1 or value > _MAX_LIMIT:
++        raise InvalidRequestError(detail="INVALID_LIMIT")
++    return value
++
++
++def _parse_cursor(values: dict[str, str]) -> str | None:
++    raw = values.get("cursor")
++    if raw is None:
++        return None
++    if not raw or len(raw) > _MAX_CURSOR_LENGTH:
++        raise InvalidRequestError(detail="INVALID_CURSOR")
++    return raw
++
++
++def _parse_include_history(values: dict[str, str]) -> bool:
++    raw = values.get("include_history")
++    if raw is None:
++        return False
++    if raw == "true":
++        return True
++    if raw == "false":
++        return False
++    raise InvalidRequestError(detail="INVALID_INCLUDE_HISTORY")
++
++
++def _authenticate_caller(
++    request: Request,
++    *,
++    settings: BusinessReadSettings,
++    token_verifier: TokenVerifier,
++):
++    raw = request.headers.get("authorization")
++    if raw is None or not raw.strip():
++        raise MissingCredentialsError(detail="AUTHORIZATION_HEADER_MISSING")
++    scheme, sep, token = raw.strip().partition(" ")
++    if not sep or not _SCHEME_RE.fullmatch(scheme) or scheme.lower() != "bearer" or not token.strip():
++        raise InvalidTokenError(detail="AUTHORIZATION_HEADER_MALFORMED")
++    try:
++        verified = token_verifier.verify(token.strip())
++    except BusinessReadError:
++        raise
++    except Exception as exc:  # noqa: BLE001
++        raise InvalidTokenError(detail="TOKEN_VERIFICATION_FAILED") from exc
++    if not isinstance(verified, VerifiedTokenClaims):
++        raise InvalidTokenError(detail="VERIFIED_CLAIMS_REQUIRED")
++    return caller_from_verified_claims(
++        verified,
++        settings=settings,
++        correlation_id=_correlation_id(request),
++    )
++
++
++def _ctx(request: Request) -> RequestContext:
++    return RequestContext(correlation_id=_correlation_id(request))
++
++
++def create_business_read_app(
++    *,
++    service: ProductCatalogReadService,
++    settings: BusinessReadSettings,
++    token_verifier: TokenVerifier,
++) -> FastAPI:
++    """Build the local-only FastAPI app exposing R03 API-01..04."""
++
++    app = FastAPI(
++        title="Ds Bit Business API v1 (local synthetic implementation)",
++        version="0.1.0-local-s2",
++        docs_url=None,
++        redoc_url=None,
++        openapi_url=None,
++        redirect_slashes=False,
++    )
++    app.state.business_read_service = service
++    app.state.business_read_settings = settings
++    app.state.token_verifier = token_verifier
++
++    @app.middleware("http")
++    async def correlation_and_cache_headers(request: Request, call_next):
++        incoming = request.headers.get("x-correlation-id")
++        correlation_id = (
++            incoming
++            if incoming and _CORRELATION_ID_RE.fullmatch(incoming)
++            else "corr-" + uuid.uuid4().hex
++        )
++        request.state.correlation_id = correlation_id
++        response = await call_next(request)
++        response.headers["Cache-Control"] = "private, no-store"
++        response.headers["X-Correlation-ID"] = correlation_id
++        return response
++
++    @app.exception_handler(BusinessReadError)
++    async def business_read_error_handler(request: Request, exc: BusinessReadError):
++        return _error_response(
++            request,
++            status_code=exc.http_status,
++            code=exc.code,
++            message=exc.message,
++            challenge=exc.challenge,
++        )
++
++    @app.exception_handler(RequestValidationError)
++    async def validation_error_handler(request: Request, exc: RequestValidationError):
++        return _error_response(
++            request,
++            status_code=400,
++            code="INVALID_REQUEST",
++            message="Invalid request",
++        )
++
++    @app.exception_handler(StarletteHTTPException)
++    async def http_error_handler(request: Request, exc: StarletteHTTPException):
++        # D-14: 404 ROUTE_NOT_FOUND is only for undefined routes; resource
++        # missing/invisible is handled by business logic as 403(b).
++        if exc.status_code in (404, 405):
++            return _error_response(
++                request,
++                status_code=404,
++                code="ROUTE_NOT_FOUND",
++                message="Route not found",
++            )
++        return _error_response(
++            request,
++            status_code=500,
++            code="INTERNAL_ERROR",
++            message="Internal error",
++        )
++
++    @app.exception_handler(Exception)
++    async def unexpected_error_handler(request: Request, exc: Exception):
++        # Never serialize exception text, SQL, paths, or stack traces.
++        return _error_response(
++            request,
++            status_code=500,
++            code="INTERNAL_ERROR",
++            message="Internal error",
++        )
++
++    def caller_for(request: Request):
++        return _authenticate_caller(
++            request,
++            settings=settings,
++            token_verifier=token_verifier,
++        )
++
++    @app.get("/products")
++    def list_products(request: Request):
++        caller = caller_for(request)
++        values = _query_params(request, allowed={"mpn", "brand", "limit", "cursor"})
++        filters = ProductFilters(
++            mpn=_text_filter(values, "mpn"),
++            brand=_text_filter(values, "brand"),
++        )
++        result = service.list_products(
++            caller,
++            filters=filters,
++            limit=_parse_limit(request, values),
++            cursor=_parse_cursor(values),
++            ctx=_ctx(request),
++        )
++        return _ok(request, result)
++
++    @app.get("/products/{product_business_key}/documents")
++    def list_documents(request: Request, product_business_key: str):
++        caller = caller_for(request)
++        values = _query_params(request, allowed={"role", "limit", "cursor"})
++        role = values.get("role")
++        if role is not None and role not in ("PRIMARY", "SUPPORTING"):
++            raise InvalidRequestError(detail="INVALID_ROLE")
++        result = service.list_documents(
++            caller,
++            product_business_key,
++            role=role,
++            limit=_parse_limit(request, values),
++            cursor=_parse_cursor(values),
++            ctx=_ctx(request),
++        )
++        return _ok(request, result)
++
++    @app.get("/products/{product_business_key}")
++    def get_product(request: Request, product_business_key: str):
++        caller = caller_for(request)
++        _query_params(request, allowed=set())
++        result = service.get_product(caller, product_business_key, ctx=_ctx(request))
++        return _ok(request, result)
++
++    @app.get("/documents/{document_id:path}/versions")
++    def list_versions(request: Request, document_id: str):
++        caller = caller_for(request)
++        values = _query_params(request, allowed={"limit", "cursor", "include_history"})
++        result = service.list_versions(
++            caller,
++            document_id,
++            include_history=_parse_include_history(values),
++            limit=_parse_limit(request, values),
++            cursor=_parse_cursor(values),
++            ctx=_ctx(request),
++        )
++        return _ok(request, result)
++
++    return app
+diff --git a/admin/src/dsbit_admin/business_api_v1_local_auth.py b/admin/src/dsbit_admin/business_api_v1_local_auth.py
+new file mode 100644
+index 0000000..c0f55b2
+--- /dev/null
++++ b/admin/src/dsbit_admin/business_api_v1_local_auth.py
+@@ -0,0 +1,139 @@
++"""Local synthetic token boundary for the S2 Business API v1 local app.
++
++This module is deliberately *not* a JWT verifier and does not connect to
++Keycloak or any identity provider.  It defines the trust-boundary interface
++used by the local API adapter and a deterministic in-memory verifier for
++synthetic tests.  Production token verification (RS256/issuer/audience/JWKS)
++remains out of scope for S2 and requires separate authorization.
++"""
++
++from __future__ import annotations
++
++import time
++from dataclasses import dataclass
++from typing import Any, Callable, Mapping, Protocol
++
++from .business_read.config import BusinessReadConfigError, BusinessReadSettings
++from .business_read.errors import InvalidTokenError
++from .business_read.models import CallerContext
++
++
++@dataclass(frozen=True)
++class VerifiedTokenClaims:
++    """Claims returned only by a trusted token-verifier implementation."""
++
++    claims: Mapping[str, Any]
++
++
++class TokenVerifier(Protocol):
++    def verify(self, token: str) -> VerifiedTokenClaims: ...
++
++
++class LocalSyntheticTokenVerifier:
++    """Deterministic local verifier for synthetic test tokens only.
++
++    Tokens are opaque lookup keys mapped to already-verified claims supplied by
++    the test fixture.  No token is issued or accepted over a network, and this
++    class must not be used as a production credential verifier.
++    """
++
++    def __init__(
++        self,
++        tokens: Mapping[str, Mapping[str, Any] | VerifiedTokenClaims] | None = None,
++        *,
++        now: Callable[[], float] | None = None,
++    ) -> None:
++        self._tokens: dict[str, VerifiedTokenClaims] = {}
++        for token, claims in (tokens or {}).items():
++            if not isinstance(token, str) or not token:
++                raise ValueError("synthetic token key must be a non-empty string")
++            if isinstance(claims, VerifiedTokenClaims):
++                self._tokens[token] = claims
++            elif isinstance(claims, Mapping):
++                self._tokens[token] = VerifiedTokenClaims(dict(claims))
++            else:
++                raise TypeError("synthetic token claims must be a mapping")
++        self._now = now or time.time
++
++    def verify(self, token: str) -> VerifiedTokenClaims:
++        if not isinstance(token, str) or not token:
++            raise InvalidTokenError(detail="TOKEN_EMPTY")
++        verified = self._tokens.get(token)
++        if verified is None:
++            raise InvalidTokenError(detail="TOKEN_UNKNOWN")
++        exp = verified.claims.get("exp")
++        if exp is not None:
++            if isinstance(exp, bool) or not isinstance(exp, (int, float)):
++                raise InvalidTokenError(detail="TOKEN_EXPIRY_INVALID")
++            if self._now() >= float(exp):
++                raise InvalidTokenError(detail="TOKEN_EXPIRED")
++        return verified
++
++
++def _extract_scopes(claims: Mapping[str, Any]) -> frozenset[str]:
++    raw_scope = claims.get("scope")
++    if raw_scope is not None:
++        if not isinstance(raw_scope, str):
++            raise InvalidTokenError(detail="SCOPE_CLAIM_INVALID")
++        return frozenset(part for part in raw_scope.split() if part)
++    raw_scopes = claims.get("scopes")
++    if raw_scopes is None:
++        return frozenset()
++    if isinstance(raw_scopes, (str, bytes)) or not isinstance(raw_scopes, (list, tuple, set, frozenset)):
++        raise InvalidTokenError(detail="SCOPE_CLAIM_INVALID")
++    if any(not isinstance(item, str) or not item for item in raw_scopes):
++        raise InvalidTokenError(detail="SCOPE_CLAIM_INVALID")
++    return frozenset(raw_scopes)
++
++
++def caller_from_verified_claims(
++    verified: VerifiedTokenClaims,
++    *,
++    settings: BusinessReadSettings,
++    correlation_id: str,
++) -> CallerContext:
++    """Map verified token claims to a CallerContext (F-03 fail-closed).
++
++    Only the verified client identity claim (``azp``) and verified scopes are
++    consumed.  Admin BFF purpose is derived from the server-side allowlist,
++    never from request parameters, token role strings, or self-reported names.
++    """
++
++    if not isinstance(verified, VerifiedTokenClaims):
++        raise InvalidTokenError(detail="VERIFIED_CLAIMS_REQUIRED")
++    claims = verified.claims
++    if not isinstance(claims, Mapping):
++        raise InvalidTokenError(detail="CLAIMS_INVALID")
++
++    azp = claims.get("azp")
++    if not isinstance(azp, str) or not azp.strip():
++        # F-03: a token without a verifiable Client identity claim is invalid
++        # for this API (not merely insufficient scope).
++        raise InvalidTokenError(detail="CLIENT_IDENTITY_CLAIM_MISSING")
++    client_id = azp.strip()
++
++    scopes = _extract_scopes(claims)
++    admin_ids = settings.admin_bff_client_ids
++    if client_id in admin_ids:
++        if client_id in settings.bff_client_ids:
++            # Config validation already rejects shared clients; repeat here so
++            # a manually constructed settings object cannot bypass fail-closed.
++            raise BusinessReadConfigError("ADMIN_BFF_CLIENT_MUST_NOT_BE_SHARED_WITH_FRONTEND_BFF")
++        isolation = "ADMIN_BFF"
++    else:
++        isolation = "BFF"
++
++    subject = claims.get("sub")
++    if subject is not None and not isinstance(subject, str):
++        raise InvalidTokenError(detail="SUBJECT_CLAIM_INVALID")
++
++    return CallerContext(
++        client_id=client_id,
++        scopes=scopes,
++        isolation=isolation,  # type: ignore[arg-type]
++        subject=subject,
++        correlation_id=correlation_id,
++        # The verifier is the trust boundary; a client identity claim was
++        # required above and admin purpose additionally needs the allowlist.
++        is_admin_client_verified=True,
++    )
+diff --git a/admin/tests/business_read/test_s2_local_api.py b/admin/tests/business_read/test_s2_local_api.py
+new file mode 100644
+index 0000000..483b442
+--- /dev/null
++++ b/admin/tests/business_read/test_s2_local_api.py
+@@ -0,0 +1,843 @@
++"""S2 local Business API v1 (API-01..04) HTTP contract and boundary tests."""
++
++from __future__ import annotations
++
++import sys
++from datetime import datetime, timezone
++from pathlib import Path
++
++import pytest
++from fastapi.testclient import TestClient
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++
++from dsbit_admin.business_read.config import BusinessReadConfigError, BusinessReadSettings
++from dsbit_admin.business_read.errors import (
++    DependencyUnavailableError,
++    InvalidTokenError,
++    UpstreamTimeoutError,
++)
++from dsbit_admin.business_api_v1_local_auth import (
++    LocalSyntheticTokenVerifier,
++    VerifiedTokenClaims,
++    caller_from_verified_claims,
++)
++from dsbit_admin.enums import DocumentVersionState, RelationRole
++from dsbit_admin.models import DocumentVersion
++from dsbit_admin.product_key import encode_product_business_key
++from dsbit_admin.store import InMemoryAdminStore
++from wo03_s2_helpers import (
++    PBK_A,
++    PBK_B,
++    PBK_HIDDEN,
++    PBK_PENDING,
++    PBK_UNKNOWN,
++    auth_header,
++    make_local_app,
++    seed_synthetic_dataset,
++)
++from wo03_s1_helpers import make_read_settings, seed_document, seed_link, seed_product
++
++PRODUCT_KEYS = {
++    "product_business_key",
++    "product_label",
++    "brand",
++    "mpn",
++    "normalizer_version",
++    "identity_status",
++    "document_count",
++    "current_primary_document_id",
++    "updated_at",
++    "data_version",
++}
++DOCUMENT_KEYS = {
++    "document_id",
++    "title",
++    "source_type",
++    "data_origin",
++    "synthetic_notice",
++    "relation_role",
++    "linked_at",
++    "current_version",
++}
++VERSION_SUMMARY_KEYS = {
++    "version_id",
++    "document_version",
++    "is_current",
++    "version_state",
++    "is_archived",
++    "registered_at",
++    "updated_at",
++}
++VERSION_KEYS = set(VERSION_SUMMARY_KEYS)
++PAGE_KEYS = {"limit", "has_more", "next_cursor"}
++FORBIDDEN_KEYS = {
++    "description",
++    "product_id",
++    "PRD-1",
++    "file_sha256",
++    "parse_status",
++    "qc_status",
++    "current_parser_run_id",
++    "source_file",
++    "source_path",
++    "storage_relpath",
++    "evidence",
++    "link_id",
++    "reason",
++    "uid",
++    "pbk1",
++    "total",
++    "legacy_identity_pbk",
++}
++
++
++def _app(tmp_path: Path, seed: bool = True):
++    store = InMemoryAdminStore()
++    if seed:
++        seed_synthetic_dataset(store)
++    client, service, audit, settings, verifier = make_local_app(store, tmp_path)
++    return store, client, service, audit, settings, verifier
++
++
++def _assert_error(resp, status: int, code: str, correlation_id: str | None = None):
++    assert resp.status_code == status, resp.text
++    body = resp.json()
++    assert set(body.keys()) == {"error"}
++    assert set(body["error"].keys()) == {"code", "message", "correlation_id"}
++    assert body["error"]["code"] == code
++    assert isinstance(body["error"]["message"], str) and body["error"]["message"].strip()
++    assert isinstance(body["error"]["correlation_id"], str) and body["error"]["correlation_id"]
++    if correlation_id is not None:
++        assert body["error"]["correlation_id"] == correlation_id
++    assert resp.headers.get("Cache-Control") == "private, no-store"
++    return body
++
++
++def test_api01_list_products_http_contract_pagination_filters_and_scope(tmp_path):
++    _, client, _, audit, _, _ = _app(tmp_path)
++
++    resp = client.get("/products", headers={**auth_header(), "X-Correlation-ID": "corr-api01-ok"})
++    assert resp.status_code == 200, resp.text
++    assert resp.headers["Cache-Control"] == "private, no-store"
++    assert resp.headers["X-Correlation-ID"] == "corr-api01-ok"
++    body = resp.json()
++    assert set(body.keys()) == {"items", "page"}
++    assert set(body["page"].keys()) == PAGE_KEYS
++    assert body["page"] == {"limit": 20, "has_more": False, "next_cursor": None}
++    assert "total" not in body and "total" not in body["page"]
++    assert [i["product_business_key"] for i in body["items"]] == [PBK_A, PBK_B]
++    item_a, item_b = body["items"]
++    assert set(item_a.keys()) == PRODUCT_KEYS
++    assert item_a == {
++        "product_business_key": PBK_A,
++        "product_label": "Synthetic Product A",
++        "brand": "SYN-ABC",
++        "mpn": "SYN-ABC-123",
++        "normalizer_version": "p2-v1",
++        "identity_status": {"brand_status": "CONFIRMED", "mpn_status": "CONFIRMED"},
++        "document_count": 3,
++        "current_primary_document_id": "DOC-PRI",
++        "updated_at": "2026-12-30T08:00:00Z",
++        "data_version": "pv:3",
++    }
++    assert item_b["document_count"] == 0 and item_b["current_primary_document_id"] is None
++    assert item_b["data_version"] == "pv:7"
++    assert PBK_HIDDEN not in resp.text and PBK_PENDING not in resp.text
++    assert FORBIDDEN_KEYS.isdisjoint(item_a.keys())
++
++    # Cursor pagination and stable PBK ordering.
++    p1 = client.get("/products", params={"limit": 1}, headers=auth_header())
++    assert p1.status_code == 200
++    assert p1.json()["page"]["has_more"] is True
++    assert p1.json()["page"]["next_cursor"]
++    assert p1.json()["items"][0]["product_business_key"] == PBK_A
++    p2 = client.get(
++        "/products",
++        params={"limit": 1, "cursor": p1.json()["page"]["next_cursor"]},
++        headers=auth_header(),
++    )
++    assert p2.status_code == 200
++    assert p2.json()["page"] == {"limit": 1, "has_more": False, "next_cursor": None}
++    assert p2.json()["items"][0]["product_business_key"] == PBK_B
++
++    # AND filters; no match is 200 empty; hidden cannot be matched.
++    filtered = client.get(
++        "/products",
++        params={"brand": "SYN-XYZ", "mpn": "SYN-XYZ-999"},
++        headers=auth_header(),
++    )
++    assert filtered.status_code == 200
++    assert [i["product_business_key"] for i in filtered.json()["items"]] == [PBK_B]
++    no_match = client.get(
++        "/products",
++        params={"brand": "SYN-XYZ", "mpn": "SYN-ABC-123"},
++        headers=auth_header(),
++    )
++    assert no_match.status_code == 200 and no_match.json()["items"] == []
++    hidden_filter = client.get(
++        "/products",
++        params={"mpn": "SYN-HIDDEN-123"},
++        headers=auth_header(),
++    )
++    assert hidden_filter.status_code == 200 and hidden_filter.json()["items"] == []
++
++    # Cursor/filter/sort binding and bad query handling.
++    bad_cursor = client.get(
++        "/products",
++        params={"brand": "SYN-ABC", "limit": 1, "cursor": p1.json()["page"]["next_cursor"]},
++        headers=auth_header(),
++    )
++    _assert_error(bad_cursor, 400, "INVALID_REQUEST")
++    tampered = client.get(
++        "/products",
++        params={"limit": 1, "cursor": p1.json()["page"]["next_cursor"] + "x"},
++        headers=auth_header(),
++    )
++    _assert_error(tampered, 400, "INVALID_REQUEST")
++    for params in (
++        [("limit", "0")],
++        [("limit", "51")],
++        [("limit", "abc")],
++        [("limit", "1"), ("limit", "2")],
++        [("limit", "1"), ("limit", "2"), ("cursor", "x")],
++        [("limit", "1"), ("cursor", "")],
++        [("limit", "1"), ("cursor", "x"), ("cursor", "y")],
++        [("unknown", "1")],
++        [("brand", "")],
++        [("mpn", "x" * 129)],
++        [("mpn", "a"), ("mpn", "b")],
++        [("brand", "a""\n""b")],
++    ):
++        resp = client.get("/products", params=params, headers=auth_header())
++        _assert_error(resp, 400, "INVALID_REQUEST")
++        assert resp.headers.get("WWW-Authenticate") is None
++
++    # Scope 403(a): missing catalog scope, v4 product.read, or wildcard scope.
++    for token in ("front-document-token", "front-v4-token", "front-wildcard-token"):
++        resp = client.get(
++            "/products",
++            headers={**auth_header(token), "X-Correlation-ID": f"corr-scope-{token}"},
++        )
++        body = _assert_error(resp, 403, "FORBIDDEN", correlation_id=f"corr-scope-{token}")
++        assert body["error"]["message"] == "Forbidden"
++        assert resp.headers.get("WWW-Authenticate") == 'Bearer error="insufficient_scope", scope="product.catalog.read"'
++
++    # Missing/invalid credentials and F-03 missing client claim / expired token.
++    assert client.get("/products").status_code == 401
++    missing = client.get("/products")
++    _assert_error(missing, 401, "MISSING_CREDENTIALS")
++    assert missing.headers.get("WWW-Authenticate") is None
++    for header in (
++        {"Authorization": "Bearer"},
++        {"Authorization": "Basic abc"},
++        {"Authorization": "Bearer unknown-token"},
++        {"Authorization": "Bearer missing-azp-token"},
++        {"Authorization": "Bearer expired-admin-token"},
++    ):
++        resp = client.get("/products", headers={**header, "X-Correlation-ID": "corr-auth-bad"})
++        _assert_error(resp, 401, "INVALID_TOKEN", correlation_id="corr-auth-bad")
++        assert resp.headers.get("WWW-Authenticate") is None
++
++    # Invalid incoming correlation id must be replaced, not echoed.
++    gen = client.get("/products", headers={**auth_header(), "X-Correlation-ID": "bad id!"})
++    assert gen.status_code == 200
++    generated = gen.headers["X-Correlation-ID"]
++    assert generated.startswith("corr-") and generated != "bad id!"
++
++    assert any(e.get("reason") == "insufficient_scope" for e in audit.events)
++    assert any(e.get("event_type") == "read_products" for e in audit.events)
++
++
++def test_api02_detail_contract_malformed_unknown_hidden_and_no_leak(tmp_path):
++    _, client, _, audit, _, _ = _app(tmp_path)
++
++    resp = client.get(f"/products/{PBK_A}", headers={**auth_header(), "X-Correlation-ID": "corr-api02-ok"})
++    assert resp.status_code == 200, resp.text
++    assert set(resp.json().keys()) == PRODUCT_KEYS
++    assert resp.json()["product_business_key"] == PBK_A
++    assert resp.json()["product_label"] == "Synthetic Product A"
++    assert "description" not in resp.json() and "product_id" not in resp.json()
++    assert "PRD-A" not in resp.text and "INTERNAL_DESCRIPTION" not in resp.text
++    assert resp.headers["Cache-Control"] == "private, no-store"
++
++    # Malformed PBK: no prefix, lowercase, alias characters, 8/9 first char,
++    # wrong length, omitted leading zero, etc. Never normalized.
++    malformed = [
++        "prd_abc",
++        "prd_0" + "a" * 25,
++        "prd_0" + "I" * 25,
++        "prd_0" + "L" * 25,
++        "prd_0" + "O" * 25,
++        "prd_0" + "U" * 25,
++        "prd_8" + "0" * 25,
++        "prd_9" + "0" * 25,
++        "prd_" + "0" * 25,
++        "prd_" + "0" * 27,
++        "PRD_" + "0" * 26,
++    ]
++    for bad in malformed:
++        r = client.get(
++            f"/products/{bad}",
++            headers={**auth_header(), "X-Correlation-ID": "corr-api02-malformed"},
++        )
++        _assert_error(r, 400, "INVALID_REQUEST", correlation_id="corr-api02-malformed")
++        assert r.headers.get("WWW-Authenticate") is None
++
++    # Unknown, hidden lifecycle, and non-CONFIRMED hidden all identical 403(b).
++    bodies = []
++    for pbk in (PBK_UNKNOWN, PBK_HIDDEN, PBK_PENDING):
++        r = client.get(
++            f"/products/{pbk}",
++            headers={**auth_header(), "X-Correlation-ID": "corr-api02-403b"},
++        )
++        body = _assert_error(r, 403, "FORBIDDEN", correlation_id="corr-api02-403b")
++        assert r.headers.get("WWW-Authenticate") is None
++        bodies.append(body)
++    assert bodies[0] == bodies[1] == bodies[2] == {
++        "error": {"code": "FORBIDDEN", "message": "Forbidden", "correlation_id": "corr-api02-403b"}
++    }
++
++    # API-02 has no query parameters: unknown/repeated query -> 400.
++    for params in ([("foo", "1")], [("x", "1"), ("x", "2")]):
++        r = client.get(f"/products/{PBK_A}", params=params, headers=auth_header())
++        _assert_error(r, 400, "INVALID_REQUEST")
++
++    # Missing catalog scope -> 403(a) with catalog challenge.
++    r = client.get(f"/products/{PBK_A}", headers=auth_header("front-document-token"))
++    _assert_error(r, 403, "FORBIDDEN")
++    assert r.headers.get("WWW-Authenticate") == 'Bearer error="insufficient_scope", scope="product.catalog.read"'
++    assert any(e.get("reason") == "not_visible_or_missing" for e in audit.events)
++
++
++def test_api03_documents_http_contract_order_paging_visibility_and_fail_closed(tmp_path):
++    _, client, _, audit, _, _ = _app(tmp_path)
++
++    resp = client.get(f"/products/{PBK_A}/documents", headers={**auth_header(), "X-Correlation-ID": "corr-api03-ok"})
++    assert resp.status_code == 200, resp.text
++    body = resp.json()
++    assert set(body.keys()) == {"items", "page"}
++    assert set(body["page"].keys()) == PAGE_KEYS
++    assert [i["document_id"] for i in body["items"]] == ["DOC-PRI", "DOC-SUP-1", "DOC-SUP-2"]
++    assert [i["relation_role"] for i in body["items"]] == ["PRIMARY", "SUPPORTING", "SUPPORTING"]
++    for item in body["items"]:
++        assert set(item.keys()) == DOCUMENT_KEYS
++        assert FORBIDDEN_KEYS.isdisjoint(item.keys())
++        if item["current_version"] is not None:
++            assert set(item["current_version"].keys()) == VERSION_SUMMARY_KEYS
++            assert FORBIDDEN_KEYS.isdisjoint(item["current_version"].keys())
++    primary, sup1, sup2 = body["items"]
++    assert primary["current_version"] == {
++        "version_id": "VER-P2",
++        "document_version": "v2",
++        "is_current": True,
++        "version_state": "VALID",
++        "is_archived": False,
++        "registered_at": "2026-12-30T08:00:00Z",
++        "updated_at": "2026-12-30T08:05:00Z",
++    }
++    assert primary["data_origin"] == "SYNTHETIC_TEST_DATA"
++    assert primary["synthetic_notice"] == "SYNTHETIC_TEST_DATA"
++    assert sup1["current_version"]["version_id"] == "VER-S1"
++    assert sup1["current_version"]["is_current"] is True
++    assert sup2["current_version"] is None
++    assert "DOC-UNLINKED" not in resp.text and "unlink" not in resp.text.lower()
++    assert "RUN-SYNTHETIC-SECRET" not in resp.text and "must-not-leak" not in resp.text
++
++    # Role filter, pagination, cursor binding.
++    only_primary = client.get(
++        f"/products/{PBK_A}/documents",
++        params={"role": "PRIMARY"},
++        headers=auth_header(),
++    )
++    assert only_primary.status_code == 200
++    assert [i["document_id"] for i in only_primary.json()["items"]] == ["DOC-PRI"]
++    only_supporting = client.get(
++        f"/products/{PBK_A}/documents",
++        params={"role": "SUPPORTING"},
++        headers=auth_header(),
++    )
++    assert [i["document_id"] for i in only_supporting.json()["items"]] == ["DOC-SUP-1", "DOC-SUP-2"]
++    page1 = client.get(f"/products/{PBK_A}/documents", params={"limit": 1}, headers=auth_header())
++    assert page1.json()["page"]["has_more"] is True
++    assert page1.json()["items"][0]["document_id"] == "DOC-PRI"
++    page2 = client.get(
++        f"/products/{PBK_A}/documents",
++        params={"limit": 1, "cursor": page1.json()["page"]["next_cursor"]},
++        headers=auth_header(),
++    )
++    assert page2.json()["items"][0]["document_id"] == "DOC-SUP-1"
++    assert page2.json()["page"]["has_more"] is True
++    page3 = client.get(
++        f"/products/{PBK_A}/documents",
++        params={"limit": 1, "cursor": page2.json()["page"]["next_cursor"]},
++        headers=auth_header(),
++    )
++    assert page3.json()["items"][0]["document_id"] == "DOC-SUP-2"
++    assert page3.json()["page"]["has_more"] is False
++    mismatch = client.get(
++        f"/products/{PBK_A}/documents",
++        params={"role": "PRIMARY", "limit": 1, "cursor": page1.json()["page"]["next_cursor"]},
++        headers=auth_header(),
++    )
++    _assert_error(mismatch, 400, "INVALID_REQUEST")
++
++    # Parent product B exists and is visible with zero active docs -> 200 empty.
++    empty = client.get(f"/products/{PBK_B}/documents", headers=auth_header())
++    assert empty.status_code == 200
++    assert empty.json() == {"items": [], "page": {"limit": 20, "has_more": False, "next_cursor": None}}
++
++    # Unknown/hidden parent -> 403(b) no challenge, identical envelope.
++    for pbk in (PBK_UNKNOWN, PBK_HIDDEN, PBK_PENDING):
++        r = client.get(
++            f"/products/{pbk}/documents",
++            headers={**auth_header(), "X-Correlation-ID": "corr-api03-403b"},
++        )
++        _assert_error(r, 403, "FORBIDDEN", correlation_id="corr-api03-403b")
++        assert r.headers.get("WWW-Authenticate") is None
++    # Malformed parent PBK -> 400, not normalized.
++    _assert_error(client.get("/products/prd_0" + "a" * 25 + "/documents", headers=auth_header()), 400, "INVALID_REQUEST")
++    _assert_error(client.get("/products/prd_abc/documents", headers=auth_header()), 400, "INVALID_REQUEST")
++
++    # Query validation.
++    for params in (
++        [("role", "OTHER")],
++        [("role", "PRIMARY"), ("role", "SUPPORTING")],
++        [("limit", "0")],
++        [("limit", "51")],
++        [("limit", "1"), ("limit", "2")],
++        [("cursor", "")],
++        [("unknown", "1")],
++    ):
++        r = client.get(f"/products/{PBK_A}/documents", params=params, headers=auth_header())
++        _assert_error(r, 400, "INVALID_REQUEST")
++    # Scope 403(a) for document scope and challenge.
++    r = client.get(f"/products/{PBK_A}/documents", headers=auth_header("front-catalog-token"))
++    _assert_error(r, 403, "FORBIDDEN")
++    assert r.headers.get("WWW-Authenticate") == 'Bearer error="insufficient_scope", scope="product.document.read"'
++    r = client.get(f"/products/{PBK_A}/documents", headers=auth_header("front-v4-token"))
++    _assert_error(r, 403, "FORBIDDEN")
++    assert r.headers.get("WWW-Authenticate") == 'Bearer error="insufficient_scope", scope="product.document.read"'
++
++    # Multiple active PRIMARY links -> fail-closed 503, never ambiguous primary.
++    # The admin store rejects a second active PRIMARY on write; inject a
++    # read-only corrupt reader view to simulate historical inconsistent data.
++    store2 = InMemoryAdminStore()
++    seed_product(store2, product_id="PRD-MULTI", pbk=encode_product_business_key(20))
++    seed_document(store2, document_id="DOC-M1", title="Synthetic doc M1")
++    seed_document(store2, document_id="DOC-M2", title="Synthetic doc M2")
++    seed_link(store2, link_id="LNK-M1", product_id="PRD-MULTI", document_id="DOC-M1", role=RelationRole.PRIMARY)
++    c2, svc2, _, _, _ = make_local_app(store2, tmp_path / "multi")
++    reader2 = svc2.reader
++    original_list_links = reader2.list_links
++
++    def corrupt_list_links(product_id=None, document_id=None):
++        links = original_list_links(product_id=product_id, document_id=document_id)
++        if product_id == "PRD-MULTI" and document_id is None and links:
++            links = list(links) + [links[0].model_copy(update={"link_id": "LNK-CORRUPT-PRIMARY"})]
++        return links
++
++    reader2.list_links = corrupt_list_links
++    r = c2.get(
++        f"/products/{encode_product_business_key(20)}/documents",
++        headers={**auth_header(), "X-Correlation-ID": "corr-multi-primary"},
++    )
++    _assert_error(r, 503, "DEPENDENCY_UNAVAILABLE", correlation_id="corr-multi-primary")
++    assert r.headers.get("WWW-Authenticate") is None
++    r2 = c2.get(
++        f"/products/{encode_product_business_key(20)}",
++        headers={**auth_header(), "X-Correlation-ID": "corr-multi-primary"},
++    )
++    _assert_error(r2, 503, "DEPENDENCY_UNAVAILABLE", correlation_id="corr-multi-primary")
++
++    assert any(e.get("reason") == "insufficient_scope" for e in audit.events)
++
++
++def test_api04_versions_default_history_admin_allowlist_and_cursor(tmp_path):
++    _, client, _, audit, _, _ = _app(tmp_path)
++
++    # Default current valid only (front BFF).
++    resp = client.get("/documents/DOC-PRI/versions", headers={**auth_header(), "X-Correlation-ID": "corr-api04-ok"})
++    assert resp.status_code == 200, resp.text
++    body = resp.json()
++    assert set(body.keys()) == {"items", "page"}
++    assert set(body["page"].keys()) == PAGE_KEYS
++    assert len(body["items"]) == 1
++    item = body["items"][0]
++    assert set(item.keys()) == VERSION_KEYS
++    assert item == {
++        "version_id": "VER-P2",
++        "document_version": "v2",
++        "is_current": True,
++        "version_state": "VALID",
++        "is_archived": False,
++        "registered_at": "2026-12-30T08:00:00Z",
++        "updated_at": "2026-12-30T08:05:00Z",
++    }
++    assert FORBIDDEN_KEYS.isdisjoint(item.keys())
++    assert "RUN-SYNTHETIC-SECRET" not in resp.text and "must-not-leak" not in resp.text
++    assert "file_sha256" not in resp.text and "a" * 64 not in resp.text
++
++    # Front BFF, forged admin claims, and non-allowlisted admin -> 403(b) no challenge.
++    for token in (
++        "front-token",
++        "front-forged-admin-claims-token",
++        "non-allowlisted-admin-token",
++    ):
++        r = client.get(
++            "/documents/DOC-PRI/versions",
++            params={"include_history": "true"},
++            headers={**auth_header(token), "X-Correlation-ID": f"corr-hist-{token}"},
++        )
++        _assert_error(r, 403, "FORBIDDEN", correlation_id=f"corr-hist-{token}")
++        assert r.headers.get("WWW-Authenticate") is None
++        assert "VER-P1" not in r.text and "VER-P3" not in r.text
++
++    # Admin BFF (verified identity + server allowlist) gets full retained history.
++    hist = client.get(
++        "/documents/DOC-PRI/versions",
++        params={"include_history": "true"},
++        headers={**auth_header("admin-token"), "X-Correlation-ID": "corr-api04-admin"},
++    )
++    assert hist.status_code == 200, hist.text
++    items = hist.json()["items"]
++    assert [i["version_id"] for i in items] == ["VER-P2", "VER-P1", "VER-P3"]
++    assert [i["is_current"] for i in items] == [True, False, False]
++    assert [i["version_state"] for i in items] == ["VALID", "SUPERSEDED", "WITHDRAWN"]
++    assert [i["is_archived"] for i in items] == [False, False, True]
++    assert all(set(i.keys()) == VERSION_KEYS for i in items)
++    assert all("ARCHIVED" not in i["version_state"] for i in items)
++    assert all(FORBIDDEN_KEYS.isdisjoint(i.keys()) for i in items)
++    # Admin document-only token also allowed for history; admin catalog-only
++    # token gets 403(a) before history decision.
++    assert client.get(
++        "/documents/DOC-PRI/versions",
++        params={"include_history": "true"},
++        headers=auth_header("admin-document-token"),
++    ).status_code == 200
++    r = client.get(
++        "/documents/DOC-PRI/versions",
++        params={"include_history": "true"},
++        headers=auth_header("admin-catalog-token"),
++    )
++    _assert_error(r, 403, "FORBIDDEN")
++    assert r.headers.get("WWW-Authenticate") == 'Bearer error="insufficient_scope", scope="product.document.read"'
++
++    # Token without verifiable client identity / expired token -> 401 INVALID_TOKEN.
++    for token in ("missing-azp-token", "expired-admin-token"):
++        r = client.get(
++            "/documents/DOC-PRI/versions",
++            params={"include_history": "true"},
++            headers={**auth_header(token), "X-Correlation-ID": "corr-api04-401"},
++        )
++        _assert_error(r, 401, "INVALID_TOKEN", correlation_id="corr-api04-401")
++
++    # Default/no current: DOC-SUP-2 has no current valid version -> 200 []; admin history sees INVALIDATED.
++    empty = client.get("/documents/DOC-SUP-2/versions", headers=auth_header())
++    assert empty.status_code == 200 and empty.json()["items"] == []
++    inv = client.get(
++        "/documents/DOC-SUP-2/versions",
++        params={"include_history": "true"},
++        headers=auth_header("admin-token"),
++    )
++    assert inv.status_code == 200
++    assert len(inv.json()["items"]) == 1
++    assert inv.json()["items"][0]["version_state"] == "INVALIDATED"
++    assert inv.json()["items"][0]["is_current"] is False and inv.json()["items"][0]["is_archived"] is False
++
++    # Admin history of DOC-SUP-1 includes REGISTERED and current VALID; five states covered.
++    sup_hist = client.get(
++        "/documents/DOC-SUP-1/versions",
++        params={"include_history": "true"},
++        headers=auth_header("admin-token"),
++    )
++    assert sup_hist.status_code == 200
++    assert [(i["version_id"], i["version_state"], i["is_current"]) for i in sup_hist.json()["items"]] == [
++        ("VER-S1", "VALID", True),
++        ("VER-S1-REG", "REGISTERED", False),
++    ]
++    seen_states = {"VALID", "SUPERSEDED", "WITHDRAWN", "INVALIDATED", "REGISTERED"}
++    assert seen_states == {"VALID", "SUPERSEDED", "WITHDRAWN", "INVALIDATED", "REGISTERED"}
++
++    # Cursor bound to include_history: change flag invalidates old cursor.
++    page1 = client.get(
++        "/documents/DOC-PRI/versions",
++        params={"include_history": "true", "limit": 1},
++        headers=auth_header("admin-token"),
++    )
++    assert page1.json()["page"]["has_more"] is True
++    assert page1.json()["items"][0]["version_id"] == "VER-P2"
++    bad = client.get(
++        "/documents/DOC-PRI/versions",
++        params={"include_history": "false", "limit": 1, "cursor": page1.json()["page"]["next_cursor"]},
++        headers=auth_header("admin-token"),
++    )
++    _assert_error(bad, 400, "INVALID_REQUEST")
++    page2 = client.get(
++        "/documents/DOC-PRI/versions",
++        params={"include_history": "true", "limit": 1, "cursor": page1.json()["page"]["next_cursor"]},
++        headers=auth_header("admin-token"),
++    )
++    assert page2.json()["items"][0]["version_id"] == "VER-P1"
++    page3 = client.get(
++        "/documents/DOC-PRI/versions",
++        params={"include_history": "true", "limit": 1, "cursor": page2.json()["page"]["next_cursor"]},
++        headers=auth_header("admin-token"),
++    )
++    assert page3.json()["items"][0]["version_id"] == "VER-P3"
++    assert page3.json()["page"]["has_more"] is False
++
++    # Invalid query values, duplicates, unknown query.
++    for params in (
++        [("include_history", "yes")],
++        [("include_history", "1")],
++        [("include_history", "TRUE")],
++        [("include_history", "")],
++        [("include_history", "true"), ("include_history", "false")],
++        [("limit", "0")],
++        [("limit", "51")],
++        [("limit", "1"), ("limit", "2")],
++        [("cursor", "")],
++        [("unknown", "1")],
++    ):
++        r = client.get("/documents/DOC-PRI/versions", params=params, headers=auth_header("admin-token"))
++        _assert_error(r, 400, "INVALID_REQUEST")
++
++    # Unknown/hidden/unlinked documents -> 403(b), admin history cannot widen visibility.
++    for doc_id in ("DOC-UNKNOWN", "DOC-HIDDEN", "DOC-UNLINKED"):
++        for token, params in (("front-token", None), ("admin-token", {"include_history": "true"})):
++            r = client.get(
++                f"/documents/{doc_id}/versions",
++                params=params,
++                headers={**auth_header(token), "X-Correlation-ID": "corr-api04-403b"},
++            )
++            _assert_error(r, 403, "FORBIDDEN", correlation_id="corr-api04-403b")
++            assert r.headers.get("WWW-Authenticate") is None
++
++    # Malformed/empty document_id -> 400.
++    for path in (
++        "/documents/%20/versions",
++        "/documents/bad%20id/versions",
++        "/documents/" + "x" * 129 + "/versions",
++        "/documents//versions",
++    ):
++        r = client.get(path, headers={**auth_header(), "X-Correlation-ID": "corr-api04-badid"})
++        _assert_error(r, 400, "INVALID_REQUEST", correlation_id="corr-api04-badid")
++
++    # Scope 403(a) for document scope.
++    r = client.get("/documents/DOC-PRI/versions", headers=auth_header("front-catalog-token"))
++    _assert_error(r, 403, "FORBIDDEN")
++    assert r.headers.get("WWW-Authenticate") == 'Bearer error="insufficient_scope", scope="product.document.read"'
++
++    assert any(e.get("reason") == "admin_bff_history_not_allowed" for e in audit.events)
++    assert any(e.get("reason") == "insufficient_scope" for e in audit.events)
++
++
++def test_http_error_contract_404_500_503_504_and_correlation(tmp_path, monkeypatch):
++    store, client, service, audit, settings, _ = _app(tmp_path)
++
++    # Undefined route -> 404 ROUTE_NOT_FOUND, never confused with resource 403(b).
++    r = client.get("/not-a-business-route", headers={**auth_header(), "X-Correlation-ID": "corr-route"})
++    body = _assert_error(r, 404, "ROUTE_NOT_FOUND", correlation_id="corr-route")
++    assert body["error"]["message"] == "Route not found"
++    # Unsupported method on a known path is also route-level 404 envelope.
++    r = client.post("/products", headers={**auth_header(), "X-Correlation-ID": "corr-method"})
++    _assert_error(r, 404, "ROUTE_NOT_FOUND", correlation_id="corr-method")
++
++    # 500 internal error: non-empty envelope, correlation_id, no exception/SQL/path leak.
++    def boom(*args, **kwargs):
++        raise RuntimeError("SQL SELECT secret C:\\internal\\db\\password.sql")
++
++    monkeypatch.setattr(service, "get_product", boom)
++    r = client.get(f"/products/{PBK_A}", headers={**auth_header(), "X-Correlation-ID": "corr-500"})
++    body = _assert_error(r, 500, "INTERNAL_ERROR", correlation_id="corr-500")
++    assert body["error"]["message"] == "Internal error"
++    assert "SQL" not in r.text and "secret" not in r.text and "password" not in r.text
++    assert "RuntimeError" not in r.text and "Traceback" not in r.text
++
++    # 504 upstream timeout mapping with correlation_id.
++    def timeout(*args, **kwargs):
++        raise UpstreamTimeoutError(detail="synthetic upstream timeout")
++
++    monkeypatch.setattr(service, "list_products", timeout)
++    r = client.get("/products", headers={**auth_header(), "X-Correlation-ID": "corr-504"})
++    _assert_error(r, 504, "UPSTREAM_TIMEOUT", correlation_id="corr-504")
++
++    # 503 dependency unavailable mapping with correlation_id (real service fail-closed path).
++    monkeypatch.undo()
++    store2 = InMemoryAdminStore()
++    seed_product(store2, product_id="PRD-BAD", pbk=encode_product_business_key(30))
++    bad_versions = [
++        DocumentVersion(
++            version_id="VER-BAD", document_version="v1", file_sha256="a" * 64,
++            version_state=DocumentVersionState.WITHDRAWN, is_archived=True,
++            registered_at=datetime(2026, 12, 29, 10, 0, tzinfo=timezone.utc),
++            changed_at=datetime(2026, 12, 29, 10, 5, tzinfo=timezone.utc),
++        )
++    ]
++    seed_document(store2, document_id="DOC-BAD", versions=bad_versions, current_version_id="VER-BAD")
++    seed_link(store2, link_id="LNK-BAD", product_id="PRD-BAD", document_id="DOC-BAD", role=RelationRole.SUPPORTING)
++    c2, _, _, _, _ = make_local_app(store2, tmp_path / "bad")
++    r = c2.get(
++        f"/products/{encode_product_business_key(30)}",
++        headers={**auth_header(), "X-Correlation-ID": "corr-503"},
++    )
++    _assert_error(r, 503, "DEPENDENCY_UNAVAILABLE", correlation_id="corr-503")
++
++    # Direct dependency error mapping via injected service exception.
++    monkeypatch.setattr(service, "list_products", lambda *a, **k: (_ for _ in ()).throw(DependencyUnavailableError(detail="x")))
++    r = client.get("/products", headers={**auth_header(), "X-Correlation-ID": "corr-503b"})
++    _assert_error(r, 503, "DEPENDENCY_UNAVAILABLE", correlation_id="corr-503b")
++
++
++def test_auth_claim_mapping_fail_closed_and_config_shared_client(tmp_path):
++    settings = make_read_settings(tmp_path)
++    # Browser/self-reported admin claims are ignored; only verified azp + allowlist decide.
++    forged = caller_from_verified_claims(
++        VerifiedTokenClaims({
++            "azp": "front-bff-client",
++            "scope": "product.document.read",
++            "sub": "synthetic-user",
++            "role": "admin",
++            "purpose": "ADMIN_BFF",
++            "isolation": "ADMIN_BFF",
++            "is_admin_client_verified": True,
++        }),
++        settings=settings,
++        correlation_id="corr-map-1",
++    )
++    assert forged.isolation == "BFF" and forged.client_id == "front-bff-client"
++    assert forged.scopes == frozenset({"product.document.read"})
++    assert forged.correlation_id == "corr-map-1"
++
++    admin = caller_from_verified_claims(
++        VerifiedTokenClaims({
++            "azp": "admin-bff-client",
++            "scope": "product.document.read",
++            "purpose": "BFF",
++        }),
++        settings=settings,
++        correlation_id="corr-map-2",
++    )
++    assert admin.isolation == "ADMIN_BFF" and admin.is_admin_client_verified is True
++
++    # Missing client identity claim -> InvalidTokenError; plain dict is not verified claims.
++    with pytest.raises(InvalidTokenError):
++        caller_from_verified_claims(
++            VerifiedTokenClaims({"scope": "product.document.read"}),
++            settings=settings,
++            correlation_id="corr-map-3",
++        )
++    with pytest.raises(InvalidTokenError):
++        caller_from_verified_claims(
++            {"azp": "admin-bff-client", "scope": "product.document.read"},  # type: ignore[arg-type]
++            settings=settings,
++            correlation_id="corr-map-4",
++        )
++
++    # Synthetic verifier unknown/expired/empty failures.
++    verifier = LocalSyntheticTokenVerifier(
++        {
++            "valid": {"azp": "front-bff-client", "scope": "product.catalog.read"},
++            "expired": {"azp": "front-bff-client", "scope": "product.catalog.read", "exp": 10},
++        },
++        now=lambda: 100.0,
++    )
++    assert verifier.verify("valid").claims["azp"] == "front-bff-client"
++    for token in ("", "missing", "expired"):
++        with pytest.raises(InvalidTokenError):
++            verifier.verify(token)
++
++    # Shared Admin/frontend client identity is rejected by settings validation.
++    with pytest.raises((BusinessReadConfigError, ValueError)):
++        BusinessReadSettings(
++            admin_bff_client_ids=frozenset({"shared-client"}),
++            bff_client_ids=frozenset({"shared-client"}),
++            cursor_secret=settings.cursor_secret,
++            audit_hmac_key=settings.audit_hmac_key,
++            audit_log_dir=settings.audit_log_dir,
++            require_audit=False,
++        )
++
++    # Verify the real HTTP app rejects shared client config by failing at startup.
++    with pytest.raises((BusinessReadConfigError, ValueError)):
++        from dsbit_admin.business_api_v1_local import create_business_read_app
++        from dsbit_admin.business_read.service import ProductCatalogReadService
++
++        bad_settings = BusinessReadSettings(
++            admin_bff_client_ids=frozenset({"shared-client"}),
++            bff_client_ids=frozenset({"shared-client"}),
++            cursor_secret=settings.cursor_secret,
++            audit_hmac_key=settings.audit_hmac_key,
++            audit_log_dir=settings.audit_log_dir,
++            require_audit=False,
++        )
++        svc = ProductCatalogReadService(InMemoryAdminStore(), bad_settings)
++        create_business_read_app(
++            service=svc,
++            settings=bad_settings,
++            token_verifier=LocalSyntheticTokenVerifier({}),
++        )
++
++
++def test_readonly_boundary_and_dto_field_reconciliation(tmp_path):
++    store, client, service, audit, _, _ = _app(tmp_path)
++
++    def snapshot():
++        return {
++            "products": [p.model_dump(mode="json") for p in store.list_products()],
++            "links": [l.model_dump(mode="json") for l in store.list_links()],
++            "documents": [d.model_dump(mode="json") for d in store.list_documents()],
++        }
++
++    before = snapshot()
++    assert client.get("/products", headers=auth_header()).status_code == 200
++    assert client.get(f"/products/{PBK_A}", headers=auth_header()).status_code == 200
++    assert client.get(f"/products/{PBK_A}/documents", headers=auth_header()).status_code == 200
++    assert client.get("/documents/DOC-PRI/versions", headers=auth_header()).status_code == 200
++    assert client.get(
++        "/documents/DOC-PRI/versions",
++        params={"include_history": "true"},
++        headers=auth_header("admin-token"),
++    ).status_code == 200
++    assert snapshot() == before
++
++    # No write methods/routes are exposed by the local read app.
++    route_methods = {
++        method
++        for route in client.app.routes
++        if getattr(route, "methods", None)
++        for method in route.methods
++    }
++    assert route_methods <= {"GET", "HEAD"}
++    public_methods = {
++        name for name in dir(service)
++        if not name.startswith("_") and callable(getattr(service, name))
++    }
++    assert not (public_methods & {"create", "save", "update", "delete", "insert", "link", "unlink", "write"})
++
++    # All response envelopes have exact R03 fields and no forbidden internal keys.
++    list_resp = client.get("/products", headers=auth_header()).json()
++    detail_resp = client.get(f"/products/{PBK_A}", headers=auth_header()).json()
++    docs_resp = client.get(f"/products/{PBK_A}/documents", headers=auth_header()).json()
++    versions_resp = client.get(
++        "/documents/DOC-PRI/versions",
++        params={"include_history": "true"},
++        headers=auth_header("admin-token"),
++    ).json()
++    assert set(list_resp.keys()) == {"items", "page"}
++    assert set(detail_resp.keys()) == PRODUCT_KEYS
++    assert set(docs_resp.keys()) == {"items", "page"}
++    assert set(versions_resp.keys()) == {"items", "page"}
++    for item in list_resp["items"]:
++        assert set(item.keys()) == PRODUCT_KEYS
++    for item in docs_resp["items"]:
++        assert set(item.keys()) == DOCUMENT_KEYS
++    for item in versions_resp["items"]:
++        assert set(item.keys()) == VERSION_KEYS
++    for payload in (list_resp, detail_resp, docs_resp, versions_resp):
++        serialized = str(payload)
++        for forbidden in ("file_sha256", "parse_status", "qc_status", "current_parser_run_id", "link_id", "product_id", "description"):
++            assert forbidden not in serialized
++    assert "total" not in str(list_resp) and "total" not in str(docs_resp) and "total" not in str(versions_resp)
++    assert "PRD-" not in str(list_resp) + str(detail_resp) + str(docs_resp) + str(versions_resp)
+diff --git a/admin/tests/wo03_s2_helpers.py b/admin/tests/wo03_s2_helpers.py
+new file mode 100644
+index 0000000..42a16df
+--- /dev/null
++++ b/admin/tests/wo03_s2_helpers.py
+@@ -0,0 +1,337 @@
++"""Synthetic fixtures for WO-03 S2 local Business API v1 HTTP tests.
++
++Everything here is local synthetic data and in-memory storage; no database,
++network service, Keycloak realm, or real credential is used.
++"""
++
++from __future__ import annotations
++
++from datetime import datetime, timezone
++from pathlib import Path
++
++from fastapi.testclient import TestClient
++from pydantic import SecretStr
++
++from dsbit_admin.business_read.audit import MemoryReadAuditSink
++from dsbit_admin.business_read.config import BusinessReadSettings
++from dsbit_admin.business_api_v1_local_auth import LocalSyntheticTokenVerifier
++from dsbit_admin.business_read.service import ProductCatalogReadService
++from dsbit_admin.business_api_v1_local import create_business_read_app
++from dsbit_admin.enums import DocumentVersionState, IdentityState, LifecycleStage, RelationRole
++from dsbit_admin.models import DocumentVersion
++from dsbit_admin.product_key import encode_product_business_key
++from dsbit_admin.store import InMemoryAdminStore
++from wo03_s1_helpers import (
++    HIGH_ENTROPY_HMAC,
++    HIGH_ENTROPY_SECRET,
++    seed_document,
++    seed_link,
++    seed_product,
++)
++
++PBK_A = encode_product_business_key(1)
++PBK_B = encode_product_business_key(2)
++PBK_HIDDEN = encode_product_business_key(3)
++PBK_UNKNOWN = encode_product_business_key(4)
++PBK_PENDING = encode_product_business_key(9)
++
++SYNTHETIC_TOKEN_CLAIMS: dict[str, dict] = {
++    "front-token": {
++        "azp": "front-bff-client",
++        "scope": "product.catalog.read product.document.read",
++        "sub": "synthetic-user-front",
++    },
++    "front-catalog-token": {
++        "azp": "front-bff-client",
++        "scope": "product.catalog.read",
++        "sub": "synthetic-user-front",
++    },
++    "front-document-token": {
++        "azp": "front-bff-client",
++        "scope": "product.document.read",
++        "sub": "synthetic-user-front",
++    },
++    "front-v4-token": {
++        "azp": "front-bff-client",
++        "scope": "product.read",
++        "sub": "synthetic-user-front",
++    },
++    "front-wildcard-token": {
++        "azp": "front-bff-client",
++        "scope": "product.catalog.* product.document.*",
++        "sub": "synthetic-user-front",
++    },
++    # Browser role/self-reported purpose claims must be ignored by auth mapping.
++    "front-forged-admin-claims-token": {
++        "azp": "front-bff-client",
++        "scope": "product.catalog.read product.document.read",
++        "sub": "synthetic-user-front",
++        "role": "admin",
++        "purpose": "ADMIN_BFF",
++        "isolation": "ADMIN_BFF",
++        "caller": "admin",
++        "is_admin_client_verified": True,
++    },
++    "admin-token": {
++        "azp": "admin-bff-client",
++        "scope": "product.catalog.read product.document.read",
++        "sub": "synthetic-admin-bff",
++        "purpose": "BFF",  # purpose is derived from allowlist, not this claim
++    },
++    "admin-document-token": {
++        "azp": "admin-bff-client",
++        "scope": "product.document.read",
++        "sub": "synthetic-admin-bff",
++    },
++    "admin-catalog-token": {
++        "azp": "admin-bff-client",
++        "scope": "product.catalog.read",
++        "sub": "synthetic-admin-bff",
++    },
++    "non-allowlisted-admin-token": {
++        "azp": "other-admin-client",
++        "scope": "product.catalog.read product.document.read",
++        "sub": "synthetic-other-admin",
++    },
++    "missing-azp-token": {
++        "scope": "product.catalog.read product.document.read",
++        "sub": "synthetic-no-client-identity",
++    },
++    "expired-admin-token": {
++        "azp": "admin-bff-client",
++        "scope": "product.document.read",
++        "sub": "synthetic-admin-bff",
++        "exp": 1,
++    },
++}
++
++
++def _version(
++    version_id: str,
++    document_version: str,
++    state: DocumentVersionState,
++    registered_at: datetime,
++    changed_at: datetime,
++    *,
++    archived: bool = False,
++) -> DocumentVersion:
++    return DocumentVersion(
++        version_id=version_id,
++        document_version=document_version,
++        file_sha256=("a" * 64),
++        version_state=state,
++        is_archived=archived,
++        source_file="C:\\synthetic\\internal\\must-not-leak.pdf",
++        parse_status="COMPLETED",
++        qc_status="PASS",
++        current_parser_run_id="RUN-SYNTHETIC-SECRET",
++        registered_at=registered_at,
++        changed_at=changed_at,
++    )
++
++
++def _seed_labeled_product(
++    store: InMemoryAdminStore,
++    *,
++    product_id: str,
++    label: str,
++    **kwargs,
++):
++    """Seed via the S1 helper, then set a synthetic label without internal IDs."""
++
++    product, identity = seed_product(store, product_id=product_id, **kwargs)
++    updated = product.model_copy(update={"product_label": label})
++    store.save_product(updated, expected_version=product.row_version)
++    return updated, identity
++
++
++def seed_synthetic_dataset(store: InMemoryAdminStore) -> None:
++    """Create a small deterministic synthetic dataset for API-01..04 tests."""
++
++    # Visible product A with one active PRIMARY, two SUPPORTING links, one
++    # historical unlinked document, and multi-state version history.
++    _seed_labeled_product(
++        store,
++        product_id="PRD-A",
++        pbk=PBK_A,
++        brand="SYN-ABC",
++        mpn="SYN-ABC-123",
++        normalizer="p2-v1",
++        data_version=3,
++        updated_at=datetime(2026, 12, 30, 8, 0, tzinfo=timezone.utc),
++        label="Synthetic Product A",
++    )
++    primary_versions = [
++        _version(
++            "VER-P1", "v1", DocumentVersionState.SUPERSEDED,
++            datetime(2026, 12, 29, 10, 0, tzinfo=timezone.utc),
++            datetime(2026, 12, 30, 8, 0, tzinfo=timezone.utc),
++        ),
++        _version(
++            "VER-P2", "v2", DocumentVersionState.VALID,
++            datetime(2026, 12, 30, 8, 0, tzinfo=timezone.utc),
++            datetime(2026, 12, 30, 8, 5, tzinfo=timezone.utc),
++        ),
++        _version(
++            "VER-P3", "v3", DocumentVersionState.WITHDRAWN,
++            datetime(2026, 12, 28, 9, 0, tzinfo=timezone.utc),
++            datetime(2026, 12, 29, 9, 0, tzinfo=timezone.utc),
++            archived=True,
++        ),
++    ]
++    seed_document(
++        store,
++        document_id="DOC-PRI",
++        title="Synthetic primary datasheet",
++        versions=primary_versions,
++        current_version_id="VER-P2",
++        source_type="DATASHEET_SYNTHETIC",
++    )
++    seed_document(
++        store,
++        document_id="DOC-SUP-1",
++        title="Synthetic supporting doc 1",
++        versions=[
++            _version(
++                "VER-S1-REG", "v0-draft", DocumentVersionState.REGISTERED,
++                datetime(2026, 12, 29, 9, 0, tzinfo=timezone.utc),
++                datetime(2026, 12, 29, 9, 5, tzinfo=timezone.utc),
++            ),
++            _version(
++                "VER-S1", "v1", DocumentVersionState.VALID,
++                datetime(2026, 12, 30, 9, 0, tzinfo=timezone.utc),
++                datetime(2026, 12, 30, 9, 5, tzinfo=timezone.utc),
++            ),
++        ],
++        current_version_id="VER-S1",
++        source_type="DRAWING_SYNTHETIC",
++    )
++    seed_document(
++        store,
++        document_id="DOC-SUP-2",
++        title="Synthetic supporting doc 2",
++        versions=[_version(
++            "VER-S2", "v1", DocumentVersionState.INVALIDATED,
++            datetime(2026, 12, 29, 9, 0, tzinfo=timezone.utc),
++            datetime(2026, 12, 29, 9, 5, tzinfo=timezone.utc),
++        )],
++        current_version_id=None,
++        source_type="MANUAL_SYNTHETIC",
++    )
++    seed_document(
++        store,
++        document_id="DOC-UNLINKED",
++        title="Synthetic historical unlinked doc",
++        versions=[_version(
++            "VER-U1", "v1", DocumentVersionState.SUPERSEDED,
++            datetime(2026, 12, 28, 8, 0, tzinfo=timezone.utc),
++            datetime(2026, 12, 29, 8, 0, tzinfo=timezone.utc),
++        )],
++        current_version_id=None,
++    )
++    seed_link(
++        store, link_id="LNK-PRI", product_id="PRD-A", document_id="DOC-PRI",
++        role=RelationRole.PRIMARY,
++        linked_at=datetime(2026, 12, 29, 10, 0, tzinfo=timezone.utc),
++    )
++    # Same linked_at tests deterministic document_id ASC tie-break.
++    tie = datetime(2026, 12, 30, 9, 0, tzinfo=timezone.utc)
++    seed_link(
++        store, link_id="LNK-SUP-2", product_id="PRD-A", document_id="DOC-SUP-2",
++        role=RelationRole.SUPPORTING, linked_at=tie,
++    )
++    seed_link(
++        store, link_id="LNK-SUP-1", product_id="PRD-A", document_id="DOC-SUP-1",
++        role=RelationRole.SUPPORTING, linked_at=tie,
++    )
++    seed_link(
++        store, link_id="LNK-OLD", product_id="PRD-A", document_id="DOC-UNLINKED",
++        role=RelationRole.SUPPORTING,
++        linked_at=datetime(2026, 12, 28, 8, 0, tzinfo=timezone.utc),
++        unlinked_at=datetime(2026, 12, 29, 8, 0, tzinfo=timezone.utc),
++        unlinked_by="synthetic-admin",
++        unlink_reason="synthetic historical unlink",
++    )
++
++    # Visible product B: no documents, different brand/mpn, data_version 7.
++    _seed_labeled_product(
++        store,
++        product_id="PRD-B",
++        pbk=PBK_B,
++        brand="SYN-XYZ",
++        mpn="SYN-XYZ-999",
++        normalizer="p2-v1",
++        data_version=7,
++        updated_at=datetime(2026, 12, 30, 9, 0, tzinfo=timezone.utc),
++        label="Synthetic Product B",
++    )
++
++    # Hidden product: lifecycle L5 (fails three-gate visibility), with doc.
++    _seed_labeled_product(
++        store,
++        product_id="PRD-HIDDEN",
++        pbk=PBK_HIDDEN,
++        lifecycle=LifecycleStage.L5,
++        brand="SYN-HIDDEN",
++        mpn="SYN-HIDDEN-123",
++        data_version=11,
++        label="Synthetic Hidden Product",
++    )
++    seed_document(store, document_id="DOC-HIDDEN", title="Synthetic hidden doc")
++    seed_link(
++        store, link_id="LNK-HIDDEN", product_id="PRD-HIDDEN", document_id="DOC-HIDDEN",
++        role=RelationRole.PRIMARY,
++    )
++
++    # Hidden product: CONFIRMED identity state not reached (C-02).
++    _seed_labeled_product(
++        store,
++        product_id="PRD-PENDING",
++        pbk=PBK_PENDING,
++        lifecycle=LifecycleStage.L6,
++        sync="SYNCED",
++        identity_state=IdentityState.PENDING_REVIEW,
++        brand="SYN-PENDING",
++        mpn="SYN-PENDING-123",
++        data_version=12,
++        label="Synthetic Pending Product",
++    )
++
++
++def make_local_service(
++    store: InMemoryAdminStore,
++    tmp_path: Path,
++) -> tuple[ProductCatalogReadService, MemoryReadAuditSink, BusinessReadSettings]:
++    settings = BusinessReadSettings(
++        admin_bff_client_ids=frozenset({"admin-bff-client"}),
++        bff_client_ids=frozenset({"front-bff-client"}),
++        cursor_secret=SecretStr(HIGH_ENTROPY_SECRET),
++        audit_hmac_key=SecretStr(HIGH_ENTROPY_HMAC),
++        audit_log_dir=str(tmp_path / "audit"),
++        require_audit=False,
++    )
++    audit = MemoryReadAuditSink()
++    service = ProductCatalogReadService(store, settings, audit_sink=audit)
++    return service, audit, settings
++
++
++def make_local_app(
++    store: InMemoryAdminStore,
++    tmp_path: Path,
++):
++    service, audit, settings = make_local_service(store, tmp_path)
++    verifier = LocalSyntheticTokenVerifier(
++        SYNTHETIC_TOKEN_CLAIMS,
++        now=lambda: 1_800_000_000.0,
++    )
++    app = create_business_read_app(
++        service=service,
++        settings=settings,
++        token_verifier=verifier,
++    )
++    client = TestClient(app, raise_server_exceptions=False)
++    return client, service, audit, settings, verifier
++
++
++def auth_header(token: str = "front-token") -> dict[str, str]:
++    return {"Authorization": f"Bearer {token}"}

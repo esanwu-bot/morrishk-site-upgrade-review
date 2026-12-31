@@ -1,0 +1,17 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- D:\Program Files (x86)\python\python.exe
+cachedir: .pytest_cache
+rootdir: E:\workspace\.scratch\dsbit-admin-wo03-s2-api01-04\admin
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 7 items
+
+tests/business_read/test_s2_local_api.py::test_api01_list_products_http_contract_pagination_filters_and_scope PASSED [ 14%]
+tests/business_read/test_s2_local_api.py::test_api02_detail_contract_malformed_unknown_hidden_and_no_leak PASSED [ 28%]
+tests/business_read/test_s2_local_api.py::test_api03_documents_http_contract_order_paging_visibility_and_fail_closed PASSED [ 42%]
+tests/business_read/test_s2_local_api.py::test_api04_versions_default_history_admin_allowlist_and_cursor PASSED [ 57%]
+tests/business_read/test_s2_local_api.py::test_http_error_contract_404_500_503_504_and_correlation PASSED [ 71%]
+tests/business_read/test_s2_local_api.py::test_auth_claim_mapping_fail_closed_and_config_shared_client PASSED [ 85%]
+tests/business_read/test_s2_local_api.py::test_readonly_boundary_and_dto_field_reconciliation PASSED [100%]
+
+======================== 7 passed, 1 warning in 1.60s =========================
