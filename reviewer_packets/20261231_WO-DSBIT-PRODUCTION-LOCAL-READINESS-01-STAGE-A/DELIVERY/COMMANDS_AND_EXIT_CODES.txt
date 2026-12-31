@@ -1,0 +1,50 @@
+COMMANDS AND EXIT CODES — WO-DSBIT-PRODUCTION-LOCAL-READINESS-01 STAGE A
+调查日期：2026-12-31（Asia/Shanghai）
+环境：Windows / PowerShell 7.6.4；Python：D:\Program Files (x86)\python\python.exe；psql：D:\Program Files (x86)\PostgreSQL\16\bin\psql.exe
+说明：阶段 A 为只读调查；未修改源代码、数据库、配置或解析数据；未调用登录接口；未访问生产/云服务器。
+
+1. 基线与环境只读检查
+   - git -C E:\workspace\.scratch\dsbit-production-pilot-local rev-parse HEAD
+     -> exit 0；f9bce6c441eca15ff4f361c5c4df682691fe320b
+   - git -C E:\workspace\.scratch\dsbit-production-pilot-local status --short
+     -> exit 0；空（工作区干净）
+   - git -C E:\workspace\icpdf-extractor-stage-b1 rev-parse HEAD
+     -> exit 0；55852f126d50971c67c42f0c2613ae585217adfd
+   - git -C E:\workspace\icpdf-extractor-stage-b1 status --short
+     -> exit 0；空（工作区干净）
+   - Get-NetTCPConnection -State Listen 检查 8091/8092/8093/18092
+     -> exit 0；无监听
+   - psql -w -d "host=127.0.0.1 port=5432 dbname=dsbit_production_pilot_local user=postgres" 只读查询
+     -> exit 0；parser_runs=10 / artifact_reviews=0 / document_artifacts=203；规范 Run ar-20261231T095042-fb9cf4ce 存在
+
+2. A1 Results 接口性能基准（只读）
+   - Python 运行 a1_benchmark/bench_results.py（uvicorn 127.0.0.1:18092 in-process + urllib HTTP GET 7 次；FastAPI 依赖覆盖固定只读 Principal R5，不登录、不写 session/audit）
+     -> exit 0；7 次均 HTTP 200；响应体均为 259321 bytes；中位耗时 12547.145 ms（min 12213.926 / max 13181.087 / mean 12547.000）
+     -> 输出：a1_benchmark/results_http_benchmark.json；a1_benchmark/results_breakdown.json；logs/a1_benchmark_run.log
+   - 插桩单次直接服务调用（运行时包装实例方法，不改源码）
+     -> total_service_ms=11830.825；store.get_latest_artifact_review count=190 total=11218.528ms（94.8%）；json.dumps=6.316ms
+   - Python 运行 a1_benchmark/bench_batch_alt.py（只读 5 次批量 list_artifact_reviews 与 list_artifacts）
+     -> exit 0；batch_list_artifact_reviews 中位=68.733 ms（reviews_rows=0）；list_artifacts 中位=65.297 ms（21 行）
+     -> 输出：a1_benchmark/batch_alt_measurement.json
+
+3. A2 PDF 只读探测（输出仅写入独立证据目录）
+   - 环境：PYTHONPATH=E:\workspace\icpdf-extractor-stage-b1\src；PYTHONUTF8=1；TEMP/TMP 指向证据目录 work\tmp
+   - python -m icpdf.cli stage-b1 --pdf E:\workspace\IcPdfParser\data\pdfs\BT-MSPAUDSINK__Bluetooth_20_26_20MSP430_QSG.pdf --mpn READINESS-BT --out ...\a2_pdf_probe\runs --run-id readiness-bt
+     -> exit 1；run_status=FAILED，failed_stage=parse，error.code=PARSE_EMPTY（"parser returned zero candidates (empty parse result)"）；tables=0/candidates=0
+   - python -m icpdf.cli stage-b1 --pdf E:\workspace\IcPdfParser\data\pdfs\32F8104-CNR__32F8104.pdf --mpn READINESS-32F8104 --out ...\a2_pdf_probe\runs --run-id readiness-32f8104
+     -> exit 1；run_status=FAILED，failed_stage=duckdb，error.code=DUCKDB_VERIFICATION_FAILED（parameter_run_identity: result 0 != expected 1）；parse PASS（1 表/6 candidates）、domain PASS（0 隔离参数/3 跳过组）、evidence PASS（6/COMPLETE）、eval PASS_WITH_WARNINGS、parquet PASS、duckdb FAIL
+   - python -m icpdf.cli stage-b1 --pdf E:\workspace\IcPdfParser\data\pdfs\74FCT16244CTPVCTG4__cy74fct16244t.pdf --mpn READINESS-74FCT --out ...\a2_pdf_probe\runs --run-id readiness-74fct
+     -> exit 0；run_status=COMPLETED，failed_stage=null，QC=PASS_WITH_WARNINGS；8 页/14 表/426 candidates/426 evidence/28 隔离参数/0 正式参数；DuckDB 全通过
+   - python a2_pdf_probe/inspect_pdf_structures.py（PyMuPDF 结构统计 + Parser 摘要，不输出正文）
+     -> exit 0；a2_pdf_probe/pdf_structure_and_parser_summary.json
+   - python a2_pdf_probe/check_admin_plan.py（只读调用 Admin build_parser_run_plan 指向新探测 run 与 PDF 哈希）
+     -> exit 0；输出 a2_pdf_probe/admin_plan_error_probe.json：readiness-bt -> PARSER_RUN_UNEXPECTED_PDF（path=parse/readiness-bt-parse/source.pdf）；readiness-32f8104 -> plan OK（run_status=FAILED/failed_stage=duckdb）；readiness-74fct -> plan OK（COMPLETED）
+
+4. 阶段 A 结束边界复核
+   - git status --short（两个业务/解析器 worktree）-> 均为空
+   - 端口 8091/8092/8093/18092 监听检查 -> 无监听
+   - 试点库只读行数复查 -> parser_runs=10 / artifact_reviews=0 / document_artifacts=203（未变化）
+   - 本地证据 SHA-256 清单：LOCAL_READINESS_STAGE_A_SHA256SUMS.txt（44 文件）
+
+5. 审核包校验
+   - 包根与 DELIVERY/ 的 SHA-256 清单与复算记录见本包 SHA256SUMS*.txt

@@ -1,0 +1,150 @@
+{
+  "run_id": "readiness-32f8104-parse",
+  "document_id": "doc-abaceb57e042",
+  "candidates": [
+    {
+      "candidate_id": "doc-abaceb57e042:p001-t01-r01-c00",
+      "document_id": "doc-abaceb57e042",
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r01",
+      "cell_id": "p001-t01-r01-c00",
+      "page_number": 1,
+      "bbox": [
+        97.4980411529541,
+        470.8603942871094,
+        163.53540802001953,
+        480.385400390625
+      ],
+      "raw_text": "LOW PASS\nFILTER",
+      "normalized_value": null,
+      "unit": null,
+      "column_role": "symbol",
+      "role_source": "heuristic",
+      "role_header_cell_id": "p001-t01-h00-c00",
+      "candidate_type": "symbol",
+      "extraction_method": "table_detector",
+      "source_text_type": "native_pdf_text",
+      "reconstruction_status": "partial"
+    },
+    {
+      "candidate_id": "doc-abaceb57e042:p001-t01-r01-c01",
+      "document_id": "doc-abaceb57e042",
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r01",
+      "cell_id": "p001-t01-r01-c01",
+      "page_number": 1,
+      "bbox": [
+        163.53540802001953,
+        470.8603942871094,
+        240.03652954101562,
+        480.385400390625
+      ],
+      "raw_text": "SUMMER",
+      "normalized_value": null,
+      "unit": null,
+      "column_role": "value",
+      "role_source": "header_text",
+      "role_header_cell_id": "p001-t01-h00-c01",
+      "candidate_type": "value",
+      "extraction_method": "table_detector",
+      "source_text_type": "native_pdf_text",
+      "reconstruction_status": "partial"
+    },
+    {
+      "candidate_id": "doc-abaceb57e042:p001-t01-r01-c02",
+      "document_id": "doc-abaceb57e042",
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r01",
+      "cell_id": "p001-t01-r01-c02",
+      "page_number": 1,
+      "bbox": [
+        240.03652954101562,
+        470.8603942871094,
+        288.6564287458147,
+        480.385400390625
+      ],
+      "raw_text": "LOW PASS\nFILTER",
+      "normalized_value": null,
+      "unit": null,
+      "column_role": "value",
+      "role_source": "header_text",
+      "role_header_cell_id": "p001-t01-h00-c02",
+      "candidate_type": "value",
+      "extraction_method": "table_detector",
+      "source_text_type": "native_pdf_text",
+      "reconstruction_status": "partial"
+    },
+    {
+      "candidate_id": "doc-abaceb57e042:p001-t01-r02-c02",
+      "document_id": "doc-abaceb57e042",
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r02",
+      "cell_id": "p001-t01-r02-c02",
+      "page_number": 1,
+      "bbox": [
+        240.03652954101562,
+        493.531005859375,
+        288.6564287458147,
+        519.5763854980469
+      ],
+      "raw_text": "HIGH PASS\nFILTER",
+      "normalized_value": null,
+      "unit": null,
+      "column_role": "value",
+      "role_source": "header_text",
+      "role_header_cell_id": "p001-t01-h00-c02",
+      "candidate_type": "value",
+      "extraction_method": "table_detector",
+      "source_text_type": "native_pdf_text",
+      "reconstruction_status": "partial"
+    },
+    {
+      "candidate_id": "doc-abaceb57e042:p001-t01-r03-c00",
+      "document_id": "doc-abaceb57e042",
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r03",
+      "cell_id": "p001-t01-r03-c00",
+      "page_number": 1,
+      "bbox": [
+        97.4980411529541,
+        510.05140380859376,
+        163.53540802001953,
+        519.5763854980469
+      ],
+      "raw_text": "HIGH PASS\nFILTER",
+      "normalized_value": null,
+      "unit": null,
+      "column_role": "symbol",
+      "role_source": "heuristic",
+      "role_header_cell_id": "p001-t01-h00-c00",
+      "candidate_type": "symbol",
+      "extraction_method": "table_detector",
+      "source_text_type": "native_pdf_text",
+      "reconstruction_status": "partial"
+    },
+    {
+      "candidate_id": "doc-abaceb57e042:p001-t01-r03-c01",
+      "document_id": "doc-abaceb57e042",
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r03",
+      "cell_id": "p001-t01-r03-c01",
+      "page_number": 1,
+      "bbox": [
+        163.53540802001953,
+        510.05140380859376,
+        240.03652954101562,
+        519.5763854980469
+      ],
+      "raw_text": "VARIABLE\nATTENUATOR",
+      "normalized_value": null,
+      "unit": null,
+      "column_role": "value",
+      "role_source": "header_text",
+      "role_header_cell_id": "p001-t01-h00-c01",
+      "candidate_type": "value",
+      "extraction_method": "table_detector",
+      "source_text_type": "native_pdf_text",
+      "reconstruction_status": "partial"
+    }
+  ]
+}

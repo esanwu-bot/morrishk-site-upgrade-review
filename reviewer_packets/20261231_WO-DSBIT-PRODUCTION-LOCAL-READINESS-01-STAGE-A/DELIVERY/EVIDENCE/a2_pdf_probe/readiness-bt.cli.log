@@ -1,0 +1,30 @@
+{
+  "run_id": "readiness-bt",
+  "run_dir": "E:\\workspace\\.scratch\\wo-dsbit-production-local-readiness-01\\a2_pdf_probe\\runs\\readiness-bt",
+  "run_status": "FAILED",
+  "qc_status": "FAIL",
+  "failed_stage": "parse",
+  "error": {
+    "stage": "parse",
+    "code": "PARSE_EMPTY",
+    "message": "parser returned zero candidates (empty parse result)"
+  },
+  "stages": {
+    "raw": "PASS",
+    "parse": "FAIL",
+    "domain": "SKIPPED",
+    "evidence": "SKIPPED",
+    "eval": "SKIPPED",
+    "parquet": "SKIPPED",
+    "duckdb": "SKIPPED"
+  },
+  "manifest_path": "E:\\workspace\\.scratch\\wo-dsbit-production-local-readiness-01\\a2_pdf_probe\\runs\\readiness-bt\\run_manifest.json",
+  "page_count": null,
+  "table_count": null,
+  "candidate_count": null,
+  "evidence_count": null,
+  "quarantined_parameter_count": null,
+  "formal_parameter_count": null,
+  "parquet": null,
+  "duckdb": null
+}

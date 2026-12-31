@@ -1,0 +1,106 @@
+{
+  "schema": "stage-b1/duckdb-verification/v1",
+  "run_id": "readiness-32f8104",
+  "source_sha256": "abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221",
+  "parser_run_id": "readiness-32f8104-parse",
+  "parser_version": "0.1.0-phase1",
+  "parser_fingerprint": "1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4",
+  "generated_at": "2026-12-31T10:39:39Z",
+  "engine": "duckdb",
+  "engine_version": "2.0.0",
+  "mode": "in_memory_read_only_parquet",
+  "files": [
+    "lake/candidates.parquet",
+    "lake/parameters.parquet"
+  ],
+  "queries": [
+    {
+      "id": "candidate_row_count",
+      "sql": "SELECT count(*) FROM read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01/a2_pdf_probe/runs/readiness-32f8104/lake/candidates.parquet')",
+      "result": 6,
+      "expected": 6,
+      "passed": true
+    },
+    {
+      "id": "candidate_unique_ids",
+      "sql": "SELECT count(DISTINCT candidate_id) FROM read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01/a2_pdf_probe/runs/readiness-32f8104/lake/candidates.parquet')",
+      "result": 6,
+      "expected": 6,
+      "passed": true
+    },
+    {
+      "id": "parameter_row_count",
+      "sql": "SELECT count(*) FROM read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01/a2_pdf_probe/runs/readiness-32f8104/lake/parameters.parquet')",
+      "result": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "id": "parameter_unique_ids",
+      "sql": "SELECT count(DISTINCT parameter_id) FROM read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01/a2_pdf_probe/runs/readiness-32f8104/lake/parameters.parquet')",
+      "result": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "id": "candidate_run_identity",
+      "sql": "SELECT count(*) FROM (SELECT DISTINCT run_id, source_sha256, parser_version, parser_fingerprint FROM read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01/a2_pdf_probe/runs/readiness-32f8104/lake/candidates.parquet'))",
+      "result": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "id": "parameter_run_identity",
+      "sql": "SELECT count(*) FROM (SELECT DISTINCT run_id, source_sha256, parser_version, parser_fingerprint FROM read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01/a2_pdf_probe/runs/readiness-32f8104/lake/parameters.parquet'))",
+      "result": 0,
+      "expected": 1,
+      "passed": false
+    },
+    {
+      "id": "candidate_missing_evidence_id",
+      "sql": "SELECT count(*) FROM read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01/a2_pdf_probe/runs/readiness-32f8104/lake/candidates.parquet') WHERE evidence_id IS NULL OR evidence_id = ''",
+      "result": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "id": "parameter_non_quarantined",
+      "sql": "SELECT count(*) FROM read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01/a2_pdf_probe/runs/readiness-32f8104/lake/parameters.parquet') WHERE verification_status <> 'quarantined'",
+      "result": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "id": "join_parameters_to_candidates",
+      "sql": "SELECT count(*) FROM read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01/a2_pdf_probe/runs/readiness-32f8104/lake/candidates.parquet') c JOIN read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01/a2_pdf_probe/runs/readiness-32f8104/lake/parameters.parquet') p ON c.parameter_id = p.parameter_id",
+      "result": 0,
+      "expected": null,
+      "passed": true
+    },
+    {
+      "id": "candidate_identity_values",
+      "sql": "SELECT DISTINCT run_id, source_sha256, parser_version, parser_fingerprint FROM read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01/a2_pdf_probe/runs/readiness-32f8104/lake/candidates.parquet')",
+      "result": [
+        [
+          "readiness-32f8104",
+          "abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221",
+          "0.1.0-phase1",
+          "1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4"
+        ]
+      ],
+      "expected": [
+        [
+          "readiness-32f8104",
+          "abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221",
+          "0.1.0-phase1",
+          "1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4"
+        ]
+      ],
+      "passed": true
+    }
+  ],
+  "failures": [
+    "parameter_run_identity: result 0 != expected 1"
+  ],
+  "status": "FAIL"
+}

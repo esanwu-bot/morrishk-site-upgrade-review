@@ -1,0 +1,89 @@
+{
+  "schema": "stage-b1/qc-report/v1",
+  "run_id": "readiness-74fct",
+  "parser_run_id": "readiness-74fct-parse",
+  "source_sha256": "718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc",
+  "parser_version": "0.1.0-phase1",
+  "parser_fingerprint": "1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4",
+  "generated_at": "2026-12-31T10:39:49Z",
+  "status": "PASS_WITH_WARNINGS",
+  "status_vocabulary": [
+    "PASS",
+    "PASS_WITH_WARNINGS",
+    "FAIL"
+  ],
+  "checks": [
+    {
+      "check_id": "input_identity",
+      "name": "Input/parse/evidence SHA-256 identity",
+      "status": "PASS",
+      "detail": "all sources bind to 718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc"
+    },
+    {
+      "check_id": "parse_artifacts",
+      "name": "Parse artifacts exist and match parser manifest",
+      "status": "PASS",
+      "detail": "8 required artifacts verified; tables=14 candidates=426"
+    },
+    {
+      "check_id": "domain_objects",
+      "name": "Domain objects validate under domain contract",
+      "status": "PASS",
+      "detail": "Document/Product/14 Tables/28 quarantined Parameters/0 formal Parameters validated"
+    },
+    {
+      "check_id": "evidence_links",
+      "name": "Evidence provenance covers candidates and parameters",
+      "status": "PASS",
+      "detail": "426 evidence records cover 426 candidates; all parameter evidence_ids resolve"
+    },
+    {
+      "check_id": "field_format",
+      "name": "Candidate fields and table/cell associations",
+      "status": "PASS",
+      "detail": "426 candidates have valid roles/bbox/table/cell bindings"
+    },
+    {
+      "check_id": "unparseable_records",
+      "name": "Partial/unparseable content is explicitly recorded",
+      "status": "WARNING",
+      "detail": "boundary failed_tables=0; partial_tables=9; unresolved_tables=0; skipped_groups=0 (recorded in boundary_decisions.json / tables.json)"
+    },
+    {
+      "check_id": "unsupported_structured_results",
+      "name": "No structured result lacks evidence/reason",
+      "status": "PASS",
+      "detail": "28 quarantined parameters all carry evidence_ids and unresolved_reason; 0 formal parameters"
+    },
+    {
+      "check_id": "formal_parameters",
+      "name": "FormalParameterSet scope disclosure",
+      "status": "WARNING",
+      "detail": "FormalParameterSet is empty by design: Stage B-1 does not implement the independent formal audit layer; quarantined Parameters are retained for audit"
+    }
+  ],
+  "failures": [],
+  "warnings": [
+    {
+      "check_id": "unparseable_records",
+      "detail": "boundary failed_tables=0; partial_tables=9; unresolved_tables=0; skipped_groups=0 (recorded in boundary_decisions.json / tables.json)"
+    },
+    {
+      "check_id": "formal_parameters",
+      "detail": "FormalParameterSet is empty by design: Stage B-1 does not implement the independent formal audit layer; quarantined Parameters are retained for audit"
+    }
+  ],
+  "counts": {
+    "source_sha256": "718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc",
+    "candidate_count": 426,
+    "table_count": 14,
+    "quarantined_parameter_count": 28,
+    "formal_parameter_count": 0,
+    "evidence_count": 426,
+    "partial_table_count": 9,
+    "unresolved_table_count": 0,
+    "boundary_failed_table_count": 0,
+    "boundary_skipped_group_count": 0
+  },
+  "trust_boundary": "QC validates structural integrity, identity binding and provenance links; it does not replace an independent semantic audit."
+}

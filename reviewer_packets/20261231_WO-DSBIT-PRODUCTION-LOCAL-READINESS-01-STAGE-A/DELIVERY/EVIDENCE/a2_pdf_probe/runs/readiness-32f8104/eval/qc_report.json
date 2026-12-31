@@ -1,0 +1,106 @@
+{
+  "schema": "stage-b1/qc-report/v1",
+  "run_id": "readiness-32f8104",
+  "parser_run_id": "readiness-32f8104-parse",
+  "source_sha256": "abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221",
+  "parser_version": "0.1.0-phase1",
+  "parser_fingerprint": "1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4",
+  "generated_at": "2026-12-31T10:39:39Z",
+  "status": "FAIL",
+  "status_vocabulary": [
+    "PASS",
+    "PASS_WITH_WARNINGS",
+    "FAIL"
+  ],
+  "checks": [
+    {
+      "check_id": "input_identity",
+      "name": "Input/parse/evidence SHA-256 identity",
+      "status": "PASS",
+      "detail": "all sources bind to abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221"
+    },
+    {
+      "check_id": "parse_artifacts",
+      "name": "Parse artifacts exist and match parser manifest",
+      "status": "PASS",
+      "detail": "8 required artifacts verified; tables=1 candidates=6"
+    },
+    {
+      "check_id": "domain_objects",
+      "name": "Domain objects validate under domain contract",
+      "status": "PASS",
+      "detail": "Document/Product/1 Tables/0 quarantined Parameters/0 formal Parameters validated"
+    },
+    {
+      "check_id": "evidence_links",
+      "name": "Evidence provenance covers candidates and parameters",
+      "status": "PASS",
+      "detail": "6 evidence records cover 6 candidates; all parameter evidence_ids resolve"
+    },
+    {
+      "check_id": "field_format",
+      "name": "Candidate fields and table/cell associations",
+      "status": "PASS",
+      "detail": "6 candidates have valid roles/bbox/table/cell bindings"
+    },
+    {
+      "check_id": "unparseable_records",
+      "name": "Partial/unparseable content is explicitly recorded",
+      "status": "WARNING",
+      "detail": "boundary failed_tables=0; partial_tables=1; unresolved_tables=0; skipped_groups=2 (recorded in boundary_decisions.json / tables.json)"
+    },
+    {
+      "check_id": "unsupported_structured_results",
+      "name": "No structured result lacks evidence/reason",
+      "status": "PASS",
+      "detail": "0 quarantined parameters all carry evidence_ids and unresolved_reason; 0 formal parameters"
+    },
+    {
+      "check_id": "formal_parameters",
+      "name": "FormalParameterSet scope disclosure",
+      "status": "WARNING",
+      "detail": "FormalParameterSet is empty by design: Stage B-1 does not implement the independent formal audit layer; quarantined Parameters are retained for audit"
+    },
+    {
+      "check_id": "stage_failure_duckdb",
+      "name": "Stage duckdb failure",
+      "status": "FAIL",
+      "detail": "DUCKDB_VERIFICATION_FAILED: DuckDB verification failed: parameter_run_identity: result 0 != expected 1"
+    }
+  ],
+  "failures": [
+    {
+      "check_id": "stage_failure_duckdb",
+      "detail": "DUCKDB_VERIFICATION_FAILED: DuckDB verification failed: parameter_run_identity: result 0 != expected 1"
+    }
+  ],
+  "warnings": [
+    {
+      "check_id": "unparseable_records",
+      "detail": "boundary failed_tables=0; partial_tables=1; unresolved_tables=0; skipped_groups=2 (recorded in boundary_decisions.json / tables.json)"
+    },
+    {
+      "check_id": "formal_parameters",
+      "detail": "FormalParameterSet is empty by design: Stage B-1 does not implement the independent formal audit layer; quarantined Parameters are retained for audit"
+    }
+  ],
+  "counts": {
+    "source_sha256": "abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221",
+    "candidate_count": 6,
+    "table_count": 1,
+    "quarantined_parameter_count": 0,
+    "formal_parameter_count": 0,
+    "evidence_count": 6,
+    "partial_table_count": 1,
+    "unresolved_table_count": 0,
+    "boundary_failed_table_count": 0,
+    "boundary_skipped_group_count": 2
+  },
+  "trust_boundary": "QC validates structural integrity, identity binding and provenance links; it does not replace an independent semantic audit.",
+  "failed_stage": "duckdb",
+  "failure": {
+    "stage": "duckdb",
+    "code": "DUCKDB_VERIFICATION_FAILED",
+    "message": "DuckDB verification failed: parameter_run_identity: result 0 != expected 1"
+  }
+}

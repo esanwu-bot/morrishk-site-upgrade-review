@@ -1,0 +1,40 @@
+{
+  "contract_version": "data-contract/v0.2",
+  "design_document": "docs/PHASE1_4_S2B_DESIGN_r21.md",
+  "disclosure": {
+    "completed_does_not_mean": [
+      "all_logical_boundaries_decided",
+      "content_review_passed",
+      "content_review_failed",
+      "content_approved"
+    ],
+    "completed_means": "assembly_finished_only",
+    "label_aligned": false,
+    "logical_mapping_status": "deferred_to_a4",
+    "no_decision_tables": [],
+    "tables_with_skipped_groups": [],
+    "unproduced_evidence_kinds": [
+      "header_canopy",
+      "label_aligned",
+      "subrule_promoted",
+      "subrule_partial",
+      "region_extent"
+    ]
+  },
+  "document_id": "doc-19b943e2d01c",
+  "schema": "s2b-boundary-decisions/v1",
+  "tables": [],
+  "totals": {
+    "completed_tables": 0,
+    "decision_count": 0,
+    "decisions": {
+      "demote": 0,
+      "keep": 0,
+      "unresolved": 0
+    },
+    "failed_tables": 0,
+    "no_decision_tables": 0,
+    "skipped_groups": {},
+    "table_count": 0
+  }
+}

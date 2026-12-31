@@ -1,0 +1,21 @@
+{
+  "batch_list_artifact_reviews_ms": [
+    85.01,
+    68.733,
+    68.671,
+    64.2,
+    70.083
+  ],
+  "batch_list_artifact_reviews_median_ms": 68.733,
+  "reviews_rows": 0,
+  "latest_targets": 0,
+  "list_artifacts_run_ms": [
+    63.215,
+    60.619,
+    69.066,
+    65.297,
+    70.417
+  ],
+  "list_artifacts_run_median_ms": 65.297,
+  "run_artifact_rows": 21
+}

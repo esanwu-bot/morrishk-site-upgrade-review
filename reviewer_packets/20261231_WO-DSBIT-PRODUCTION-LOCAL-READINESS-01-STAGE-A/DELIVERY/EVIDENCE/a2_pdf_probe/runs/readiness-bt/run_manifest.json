@@ -1,0 +1,190 @@
+{
+  "schema": "stage-b1/run-manifest/v1",
+  "run_id": "readiness-bt",
+  "document_sha256": "19b943e2d01c8f18ab82f6a438b225f0d85d88b770e6421a239cebb85e33f12f",
+  "source_sha256": "19b943e2d01c8f18ab82f6a438b225f0d85d88b770e6421a239cebb85e33f12f",
+  "raw_file_id": "raw-19b943e2d01c8f18",
+  "requested_mpn": "READINESS-BT",
+  "document_id": null,
+  "parser_version": "0.1.0-phase1",
+  "parser_fingerprint": "1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4",
+  "parser_fingerprint_lf_normalized": "aaab1e784917bea0b34be79c054545402ca69056dd4825fb1b9effad76863fee",
+  "parser_fingerprint_scope": "sha256 over sorted src/icpdf/parser/*.py entries '<filename>  <sha256(raw bytes)>' joined by '\\n' (no trailing newline)",
+  "parser_fingerprint_lf_scope": "same formula after CRLF->LF normalization per file; stable across core.autocrlf checkouts",
+  "parser_file_count": 27,
+  "parser_run_id": null,
+  "parser_run_dir": null,
+  "parser_manifest_sha256": null,
+  "contract_version": "data-contract/v0.2",
+  "implementation_commit": "55852f126d50971c67c42f0c2613ae585217adfd",
+  "python_version": "3.13.15",
+  "created_at": "2026-12-31T10:39:27Z",
+  "finished_at": "2026-12-31T10:39:29Z",
+  "run_status": "FAILED",
+  "final_status": "FAILED",
+  "failed_stage": "parse",
+  "error": {
+    "stage": "parse",
+    "code": "PARSE_EMPTY",
+    "message": "parser returned zero candidates (empty parse result)"
+  },
+  "qc_status": "FAIL",
+  "warnings": [],
+  "page_count": null,
+  "table_count": null,
+  "candidate_count": null,
+  "evidence_count": null,
+  "quarantined_parameter_count": null,
+  "formal_parameter_count": null,
+  "stages": {
+    "raw": {
+      "status": "PASS",
+      "started_at": "2026-12-31T10:39:28Z",
+      "finished_at": "2026-12-31T10:39:28Z",
+      "detail": "raw_file_id=raw-19b943e2d01c8f18 sha256=19b943e2d01c8f18ab82f6a438b225f0d85d88b770e6421a239cebb85e33f12f bytes=21947",
+      "artifacts": [
+        "input/source.pdf",
+        "input/raw_manifest.json"
+      ],
+      "error": null
+    },
+    "parse": {
+      "status": "FAIL",
+      "started_at": "2026-12-31T10:39:28Z",
+      "finished_at": "2026-12-31T10:39:28Z",
+      "detail": "parser returned zero candidates (empty parse result)",
+      "artifacts": [],
+      "error": {
+        "code": "PARSE_EMPTY",
+        "message": "parser returned zero candidates (empty parse result)"
+      }
+    },
+    "domain": {
+      "status": "SKIPPED",
+      "started_at": null,
+      "finished_at": null,
+      "detail": "skipped because stage parse failed",
+      "artifacts": [],
+      "error": null
+    },
+    "evidence": {
+      "status": "SKIPPED",
+      "started_at": null,
+      "finished_at": null,
+      "detail": "skipped because stage parse failed",
+      "artifacts": [],
+      "error": null
+    },
+    "eval": {
+      "status": "SKIPPED",
+      "started_at": null,
+      "finished_at": null,
+      "detail": "skipped because stage parse failed",
+      "artifacts": [],
+      "error": null
+    },
+    "parquet": {
+      "status": "SKIPPED",
+      "started_at": null,
+      "finished_at": null,
+      "detail": "skipped because stage parse failed",
+      "artifacts": [],
+      "error": null
+    },
+    "duckdb": {
+      "status": "SKIPPED",
+      "started_at": null,
+      "finished_at": null,
+      "detail": "skipped because stage parse failed",
+      "artifacts": [],
+      "error": null
+    }
+  },
+  "artifacts": [
+    {
+      "name": "eval/qc_report.json",
+      "sha256": "cfad62b30f173f4b3c136553c2dca640fc75ea85b448b5655dbe3756bd067999",
+      "bytes": 784
+    },
+    {
+      "name": "input/raw_manifest.json",
+      "sha256": "36559b9652618a04a48d7734a7fac0ba02f2e31fd77290e83ae35d9b80303d60",
+      "bytes": 617
+    },
+    {
+      "name": "input/source.pdf",
+      "sha256": "19b943e2d01c8f18ab82f6a438b225f0d85d88b770e6421a239cebb85e33f12f",
+      "bytes": 21947
+    },
+    {
+      "name": "logs/execution.log",
+      "sha256": "19ab3e79573a1b735b65bb37ac5f7a60dbf22c132c5ded8d1da41a8dd1d6fbb8",
+      "bytes": 1035
+    },
+    {
+      "name": "parse/parse_log.json",
+      "sha256": "f798fa84c7a13284783375b0aec9d066a11c542ec4c6718bcbadd7e9d7222d71",
+      "bytes": 803
+    },
+    {
+      "name": "parse/parse_result.json",
+      "sha256": "e6f3e1f1e576b5839e076cef04fc9edd6cb51a696db854b84b8334c7c61fbe92",
+      "bytes": 1650
+    },
+    {
+      "name": "parse/readiness-bt-parse/boundary_decisions.json",
+      "sha256": "795d65935d7e39dc475f1efed39605db6c546643dbf0537f8af1735f118e34c2",
+      "bytes": 995
+    },
+    {
+      "name": "parse/readiness-bt-parse/candidates.json",
+      "sha256": "3402366618ac2c135dffd387a6030af6bc31074461fb98d5ea4f0c8ed633cce9",
+      "bytes": 94
+    },
+    {
+      "name": "parse/readiness-bt-parse/document.json",
+      "sha256": "365aa37bc8c201c044c8837ccb276f1178a9b3b52b10da74b9ff80cd011518dc",
+      "bytes": 590
+    },
+    {
+      "name": "parse/readiness-bt-parse/pages/geometry.json",
+      "sha256": "2e4ad04966acb5d1ff8a7198da1fd23a35b78d5a0419cee382ea5ae7b8753596",
+      "bytes": 725
+    },
+    {
+      "name": "parse/readiness-bt-parse/product.json",
+      "sha256": "385323460cc9b6117b2bf9c295a31742651c25ef54375688b303a043766df400",
+      "bytes": 282
+    },
+    {
+      "name": "parse/readiness-bt-parse/run_config.json",
+      "sha256": "b904dd10d392c794a6137276e22c8ca32dcd4fb6555b8ae08e0c031a265a9a4e",
+      "bytes": 2570
+    },
+    {
+      "name": "parse/readiness-bt-parse/run_manifest.json",
+      "sha256": "ba5b5cf2a0bd47f51b862c3fd87118e514fae3668816203e2dbf0703900bc5b7",
+      "bytes": 4226
+    },
+    {
+      "name": "parse/readiness-bt-parse/source.pdf",
+      "sha256": "19b943e2d01c8f18ab82f6a438b225f0d85d88b770e6421a239cebb85e33f12f",
+      "bytes": 21947
+    },
+    {
+      "name": "parse/readiness-bt-parse/tables.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "name": "parse/readiness-bt-parse/text_blocks.json",
+      "sha256": "b9b1f6764a7dea46f84486fe6e3dfe6b1932b9d4582d3a4339aa87e014a66734",
+      "bytes": 535170
+    }
+  ],
+  "limitations": [
+    "Single-PDF local validation only; does not demonstrate multi-PDF, batch, or production readiness.",
+    "Formal audit layer is not implemented; FormalParameterSet is empty and Domain Parameters are quarantined.",
+    "Parquet/DuckDB usage is experimental local validation; no S3, PostgreSQL, or production lake write."
+  ]
+}

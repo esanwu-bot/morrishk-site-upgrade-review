@@ -1,0 +1,1170 @@
+{
+  "schema": "stage-b1/domain-result/v1",
+  "run_id": "readiness-74fct",
+  "parser_run_id": "readiness-74fct-parse",
+  "source_sha256": "718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc",
+  "document_id": "doc-718c5ef091ce",
+  "product_id": "prod-doc-718c5ef091ce",
+  "parser_version": "0.1.0-phase1",
+  "parser_fingerprint": "1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4",
+  "status": "VALID",
+  "document": {
+    "document_id": "doc-718c5ef091ce",
+    "filename": "source.pdf",
+    "sha256": "718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc",
+    "page_count": 8,
+    "source_uri": null,
+    "manufacturer": "Texas Instruments, Incorporated",
+    "document_title": "\"16-Bit Buffers/Line Drivers\"",
+    "document_type": "datasheet",
+    "parser_version": "0.1.0-phase1",
+    "created_at": "2026-12-31T10:39:47.493700Z",
+    "page_sizes": [
+      [
+        612.0,
+        792.0
+      ],
+      [
+        612.0,
+        792.0
+      ],
+      [
+        612.0,
+        792.0
+      ],
+      [
+        612.0,
+        792.0
+      ],
+      [
+        612.0,
+        792.0
+      ],
+      [
+        612.0,
+        792.0
+      ],
+      [
+        612.0,
+        792.0
+      ],
+      [
+        612.0,
+        792.0
+      ]
+    ],
+    "page_rotations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "product": {
+    "product_id": "prod-doc-718c5ef091ce",
+    "document_id": "doc-718c5ef091ce",
+    "requested_mpn": "READINESS-74FCT",
+    "normalized_mpn": "READINESS-74FCT",
+    "identity_scope": "unknown",
+    "product_type": "unknown",
+    "manufacturer": null,
+    "package": null,
+    "identity_evidence": []
+  },
+  "tables_summary": {
+    "table_count": 14,
+    "reconstructed_count": 5,
+    "partial_count": 9,
+    "unresolved_count": 0
+  },
+  "field_mapping": {
+    "Document": "parse document.json -> icpdf.domain.Document",
+    "Product": "parse product.json -> icpdf.domain.Product",
+    "Table": "parse tables.json -> icpdf.domain.Table",
+    "Candidate": "parse candidates.json -> icpdf.domain.CandidateSet",
+    "Evidence": "candidate{table_id,row_id,cell_id,page_number,bbox,raw_text} -> Evidence{evidence_id=ev-<candidate_id>, document_sha256=source_sha256, evidence_type=cell_text}",
+    "Parameter": "row group (table_id,row_id) + candidate.column_role -> Parameter{name=symbol/row label, min/typ/max/value/unit/conditions, table_id, applicable_mpn=requested_mpn, evidence_ids=ev-<candidate_id>, verification_status=quarantined}",
+    "FormalParameterSet": "constructed from document_id/product_id with zero parameters because no formal audit has verified any row in Stage B-1"
+  },
+  "parameter_counts": {
+    "row_groups_total": 106,
+    "quarantined_parameters": 28,
+    "skipped_row_groups": 78,
+    "formal_parameters": 0
+  },
+  "quarantined_parameters": [
+    {
+      "parameter_id": "param-p002-t04-p002-t04-r02",
+      "name": "V IH",
+      "category": "electrical",
+      "value": null,
+      "unit": "V",
+      "min": "2.0",
+      "typ": null,
+      "max": null,
+      "conditions": null,
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p002-t04",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p002-t04-r02-c00",
+        "ev-doc-718c5ef091ce:p002-t04-r02-c01",
+        "ev-doc-718c5ef091ce:p002-t04-r02-c03",
+        "ev-doc-718c5ef091ce:p002-t04-r02-c06"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p002-t04-p002-t04-r03",
+      "name": "V IL",
+      "category": "electrical",
+      "value": null,
+      "unit": "V",
+      "min": null,
+      "typ": null,
+      "max": "0.8",
+      "conditions": null,
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p002-t04",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p002-t04-r03-c00",
+        "ev-doc-718c5ef091ce:p002-t04-r03-c01",
+        "ev-doc-718c5ef091ce:p002-t04-r03-c05",
+        "ev-doc-718c5ef091ce:p002-t04-r03-c06"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p002-t04-p002-t04-r04",
+      "name": "V H",
+      "category": "electrical",
+      "value": null,
+      "unit": "mV",
+      "min": null,
+      "typ": "100",
+      "max": null,
+      "conditions": null,
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p002-t04",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p002-t04-r04-c00",
+        "ev-doc-718c5ef091ce:p002-t04-r04-c01",
+        "ev-doc-718c5ef091ce:p002-t04-r04-c04",
+        "ev-doc-718c5ef091ce:p002-t04-r04-c06"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p002-t04-p002-t04-r11",
+      "name": "I BBL",
+      "category": "electrical",
+      "value": null,
+      "unit": null,
+      "min": "+50",
+      "typ": null,
+      "max": null,
+      "conditions": "V I =0.8V",
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p002-t04",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p002-t04-r11-c00",
+        "ev-doc-718c5ef091ce:p002-t04-r11-c02",
+        "ev-doc-718c5ef091ce:p002-t04-r11-c03"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p003-t01-p003-t01-r02",
+      "name": "V OH",
+      "category": "other",
+      "value": null,
+      "unit": "V",
+      "min": "2.5",
+      "typ": "3.5",
+      "max": null,
+      "conditions": "V CC =Min., I OH =–3 mA",
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p003-t01",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p003-t01-r02-c00",
+        "ev-doc-718c5ef091ce:p003-t01-r02-c01",
+        "ev-doc-718c5ef091ce:p003-t01-r02-c02",
+        "ev-doc-718c5ef091ce:p003-t01-r02-c03",
+        "ev-doc-718c5ef091ce:p003-t01-r02-c04",
+        "ev-doc-718c5ef091ce:p003-t01-r02-c06"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p003-t01-p003-t01-r03",
+      "name": "V CC =Min., I OH =–15 mA",
+      "category": "other",
+      "value": null,
+      "unit": "V",
+      "min": "2.4",
+      "typ": "3.5",
+      "max": null,
+      "conditions": "V CC =Min., I OH =–15 mA",
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p003-t01",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p003-t01-r03-c02",
+        "ev-doc-718c5ef091ce:p003-t01-r03-c03",
+        "ev-doc-718c5ef091ce:p003-t01-r03-c04",
+        "ev-doc-718c5ef091ce:p003-t01-r03-c06"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p003-t01-p003-t01-r04",
+      "name": "V CC =Min., I OH =–32 mA",
+      "category": "other",
+      "value": null,
+      "unit": "V",
+      "min": "2.0",
+      "typ": "3.0",
+      "max": null,
+      "conditions": "V CC =Min., I OH =–32 mA",
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p003-t01",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p003-t01-r04-c02",
+        "ev-doc-718c5ef091ce:p003-t01-r04-c03",
+        "ev-doc-718c5ef091ce:p003-t01-r04-c04",
+        "ev-doc-718c5ef091ce:p003-t01-r04-c06"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p003-t01-p003-t01-r05",
+      "name": "V OL",
+      "category": "other",
+      "value": null,
+      "unit": "V",
+      "min": null,
+      "typ": "0.2",
+      "max": "0.55",
+      "conditions": "V CC =Min., I OL =64 mA",
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p003-t01",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p003-t01-r05-c00",
+        "ev-doc-718c5ef091ce:p003-t01-r05-c01",
+        "ev-doc-718c5ef091ce:p003-t01-r05-c02",
+        "ev-doc-718c5ef091ce:p003-t01-r05-c04",
+        "ev-doc-718c5ef091ce:p003-t01-r05-c05",
+        "ev-doc-718c5ef091ce:p003-t01-r05-c06"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p003-t02-p003-t02-r02",
+      "name": "I ODL",
+      "category": "other",
+      "value": null,
+      "unit": "mA",
+      "min": "60",
+      "typ": "115",
+      "max": "150",
+      "conditions": "V CC =5V, V IN =V IH  or V IL , V OUT =1.5V",
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p003-t02",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p003-t02-r02-c00",
+        "ev-doc-718c5ef091ce:p003-t02-r02-c01",
+        "ev-doc-718c5ef091ce:p003-t02-r02-c02",
+        "ev-doc-718c5ef091ce:p003-t02-r02-c03",
+        "ev-doc-718c5ef091ce:p003-t02-r02-c04",
+        "ev-doc-718c5ef091ce:p003-t02-r02-c05",
+        "ev-doc-718c5ef091ce:p003-t02-r02-c06"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p003-t02-p003-t02-r04",
+      "name": "V OH",
+      "category": "other",
+      "value": null,
+      "unit": "V",
+      "min": "2.4",
+      "typ": "3.3",
+      "max": null,
+      "conditions": "V CC =Min., I OH =–24 mA",
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p003-t02",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p003-t02-r04-c00",
+        "ev-doc-718c5ef091ce:p003-t02-r04-c01",
+        "ev-doc-718c5ef091ce:p003-t02-r04-c02",
+        "ev-doc-718c5ef091ce:p003-t02-r04-c03",
+        "ev-doc-718c5ef091ce:p003-t02-r04-c04",
+        "ev-doc-718c5ef091ce:p003-t02-r04-c06"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p003-t02-p003-t02-r05",
+      "name": "V OL",
+      "category": "other",
+      "value": null,
+      "unit": "V",
+      "min": null,
+      "typ": "0.3",
+      "max": "0.55",
+      "conditions": "V CC =Min., I OL =24 mA",
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p003-t02",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p003-t02-r05-c00",
+        "ev-doc-718c5ef091ce:p003-t02-r05-c01",
+        "ev-doc-718c5ef091ce:p003-t02-r05-c02",
+        "ev-doc-718c5ef091ce:p003-t02-r05-c04",
+        "ev-doc-718c5ef091ce:p003-t02-r05-c05",
+        "ev-doc-718c5ef091ce:p003-t02-r05-c06"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p004-t01-p004-t01-r02",
+      "name": "C IN",
+      "category": "other",
+      "value": null,
+      "unit": "pF",
+      "min": null,
+      "typ": "4.5",
+      "max": "6.0",
+      "conditions": "V IN  = 0V",
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p004-t01",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p004-t01-r02-c00",
+        "ev-doc-718c5ef091ce:p004-t01-r02-c01",
+        "ev-doc-718c5ef091ce:p004-t01-r02-c02",
+        "ev-doc-718c5ef091ce:p004-t01-r02-c03",
+        "ev-doc-718c5ef091ce:p004-t01-r02-c04",
+        "ev-doc-718c5ef091ce:p004-t01-r02-c05"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p004-t01-p004-t01-r03",
+      "name": "C OUT",
+      "category": "other",
+      "value": null,
+      "unit": "pF",
+      "min": null,
+      "typ": "5.5",
+      "max": "8.0",
+      "conditions": "V OUT  = 0V",
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p004-t01",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p004-t01-r03-c00",
+        "ev-doc-718c5ef091ce:p004-t01-r03-c01",
+        "ev-doc-718c5ef091ce:p004-t01-r03-c02",
+        "ev-doc-718c5ef091ce:p004-t01-r03-c03",
+        "ev-doc-718c5ef091ce:p004-t01-r03-c04",
+        "ev-doc-718c5ef091ce:p004-t01-r03-c05"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p004-t02-p004-t02-r02",
+      "name": "I CC",
+      "category": "other",
+      "value": null,
+      "unit": "µ A",
+      "min": null,
+      "typ": "5",
+      "max": "500",
+      "conditions": "V CC =Max.",
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p004-t02",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p004-t02-r02-c00",
+        "ev-doc-718c5ef091ce:p004-t02-r02-c01",
+        "ev-doc-718c5ef091ce:p004-t02-r02-c02",
+        "ev-doc-718c5ef091ce:p004-t02-r02-c03",
+        "ev-doc-718c5ef091ce:p004-t02-r02-c04",
+        "ev-doc-718c5ef091ce:p004-t02-r02-c05",
+        "ev-doc-718c5ef091ce:p004-t02-r02-c06"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p004-t02-p004-t02-r03",
+      "name": "∆ I CC",
+      "category": "other",
+      "value": null,
+      "unit": "mA",
+      "min": null,
+      "typ": "0.5",
+      "max": "1.5",
+      "conditions": "V CC =Max.",
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p004-t02",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p004-t02-r03-c00",
+        "ev-doc-718c5ef091ce:p004-t02-r03-c01",
+        "ev-doc-718c5ef091ce:p004-t02-r03-c02",
+        "ev-doc-718c5ef091ce:p004-t02-r03-c03",
+        "ev-doc-718c5ef091ce:p004-t02-r03-c04",
+        "ev-doc-718c5ef091ce:p004-t02-r03-c05",
+        "ev-doc-718c5ef091ce:p004-t02-r03-c06"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p004-t02-p004-t02-r04",
+      "name": "I CCD",
+      "category": "other",
+      "value": null,
+      "unit": "µ A/MHz",
+      "min": null,
+      "typ": "60",
+      "max": "100",
+      "conditions": "V CC =Max., OneInputToggling,\n50% Duty Cycle, Outputs\nOpen, OE=GND",
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p004-t02",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p004-t02-r04-c00",
+        "ev-doc-718c5ef091ce:p004-t02-r04-c01",
+        "ev-doc-718c5ef091ce:p004-t02-r04-c02",
+        "ev-doc-718c5ef091ce:p004-t02-r04-c03",
+        "ev-doc-718c5ef091ce:p004-t02-r04-c04",
+        "ev-doc-718c5ef091ce:p004-t02-r04-c05",
+        "ev-doc-718c5ef091ce:p004-t02-r04-c06"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p004-t02-p004-t02-r05",
+      "name": "I C",
+      "category": "other",
+      "value": null,
+      "unit": "mA",
+      "min": null,
+      "typ": "0.6",
+      "max": "1.5",
+      "conditions": "V CC =Max., f 1 =10 MHz,\n50% Duty Cycle, Outputs",
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p004-t02",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p004-t02-r05-c00",
+        "ev-doc-718c5ef091ce:p004-t02-r05-c01",
+        "ev-doc-718c5ef091ce:p004-t02-r05-c02",
+        "ev-doc-718c5ef091ce:p004-t02-r05-c03",
+        "ev-doc-718c5ef091ce:p004-t02-r05-c04",
+        "ev-doc-718c5ef091ce:p004-t02-r05-c05",
+        "ev-doc-718c5ef091ce:p004-t02-r05-c06"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p004-t02-p004-t02-r06",
+      "name": "Open, One Bit Toggling,\nOE=GND",
+      "category": "other",
+      "value": null,
+      "unit": "mA",
+      "min": null,
+      "typ": "0.9",
+      "max": "2.3",
+      "conditions": "Open, One Bit Toggling,\nOE=GND",
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p004-t02",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p004-t02-r06-c02",
+        "ev-doc-718c5ef091ce:p004-t02-r06-c03",
+        "ev-doc-718c5ef091ce:p004-t02-r06-c04",
+        "ev-doc-718c5ef091ce:p004-t02-r06-c05",
+        "ev-doc-718c5ef091ce:p004-t02-r06-c06"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p004-t02-p004-t02-r07",
+      "name": "V CC =Max., f 1 =2.5 MHz, 50%\nDuty Cycle, Outputs Open, Six-",
+      "category": "other",
+      "value": null,
+      "unit": "mA",
+      "min": null,
+      "typ": "2.4",
+      "max": null,
+      "conditions": "V CC =Max., f 1 =2.5 MHz, 50%\nDuty Cycle, Outputs Open, Six-",
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p004-t02",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p004-t02-r07-c02",
+        "ev-doc-718c5ef091ce:p004-t02-r07-c03",
+        "ev-doc-718c5ef091ce:p004-t02-r07-c04",
+        "ev-doc-718c5ef091ce:p004-t02-r07-c05",
+        "ev-doc-718c5ef091ce:p004-t02-r07-c06"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p004-t02-p004-t02-r08",
+      "name": "teen Bits Toggling,\nOE=GND",
+      "category": "other",
+      "value": null,
+      "unit": "mA",
+      "min": null,
+      "typ": "6.4",
+      "max": null,
+      "conditions": "teen Bits Toggling,\nOE=GND",
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p004-t02",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p004-t02-r08-c02",
+        "ev-doc-718c5ef091ce:p004-t02-r08-c03",
+        "ev-doc-718c5ef091ce:p004-t02-r08-c04",
+        "ev-doc-718c5ef091ce:p004-t02-r08-c05",
+        "ev-doc-718c5ef091ce:p004-t02-r08-c06"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p005-t01-p005-t01-r03",
+      "name": "t PLH\nt PHL",
+      "category": "other",
+      "value": "1.5; 6.5; 4.8",
+      "unit": "ns",
+      "min": null,
+      "typ": null,
+      "max": null,
+      "conditions": null,
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p005-t01",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p005-t01-r03-c00",
+        "ev-doc-718c5ef091ce:p005-t01-r03-c01",
+        "ev-doc-718c5ef091ce:p005-t01-r03-c02",
+        "ev-doc-718c5ef091ce:p005-t01-r03-c03",
+        "ev-doc-718c5ef091ce:p005-t01-r03-c04",
+        "ev-doc-718c5ef091ce:p005-t01-r03-c05",
+        "ev-doc-718c5ef091ce:p005-t01-r03-c06",
+        "ev-doc-718c5ef091ce:p005-t01-r03-c07"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p005-t01-p005-t01-r04",
+      "name": "t PZH\nt PZL",
+      "category": "other",
+      "value": "1.5; 8.0; 6.2",
+      "unit": "ns",
+      "min": null,
+      "typ": null,
+      "max": null,
+      "conditions": null,
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p005-t01",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p005-t01-r04-c00",
+        "ev-doc-718c5ef091ce:p005-t01-r04-c01",
+        "ev-doc-718c5ef091ce:p005-t01-r04-c02",
+        "ev-doc-718c5ef091ce:p005-t01-r04-c03",
+        "ev-doc-718c5ef091ce:p005-t01-r04-c04",
+        "ev-doc-718c5ef091ce:p005-t01-r04-c05",
+        "ev-doc-718c5ef091ce:p005-t01-r04-c06",
+        "ev-doc-718c5ef091ce:p005-t01-r04-c07"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p005-t01-p005-t01-r05",
+      "name": "t PHZ\nt PLZ",
+      "category": "other",
+      "value": "1.5; 7.0; 5.6",
+      "unit": "ns",
+      "min": null,
+      "typ": null,
+      "max": null,
+      "conditions": null,
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p005-t01",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p005-t01-r05-c00",
+        "ev-doc-718c5ef091ce:p005-t01-r05-c01",
+        "ev-doc-718c5ef091ce:p005-t01-r05-c02",
+        "ev-doc-718c5ef091ce:p005-t01-r05-c03",
+        "ev-doc-718c5ef091ce:p005-t01-r05-c04",
+        "ev-doc-718c5ef091ce:p005-t01-r05-c05",
+        "ev-doc-718c5ef091ce:p005-t01-r05-c06",
+        "ev-doc-718c5ef091ce:p005-t01-r05-c07"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p005-t01-p005-t01-r06",
+      "name": "t SK(O)",
+      "category": "other",
+      "value": "0.5",
+      "unit": "ns",
+      "min": null,
+      "typ": null,
+      "max": null,
+      "conditions": null,
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p005-t01",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p005-t01-r06-c00",
+        "ev-doc-718c5ef091ce:p005-t01-r06-c01",
+        "ev-doc-718c5ef091ce:p005-t01-r06-c03",
+        "ev-doc-718c5ef091ce:p005-t01-r06-c05",
+        "ev-doc-718c5ef091ce:p005-t01-r06-c06",
+        "ev-doc-718c5ef091ce:p005-t01-r06-c07"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p005-t02-p005-t02-r03",
+      "name": "t PLH\nt PHL",
+      "category": "other",
+      "value": "1.5; 4.1",
+      "unit": "ns",
+      "min": null,
+      "typ": null,
+      "max": null,
+      "conditions": null,
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p005-t02",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p005-t02-r03-c00",
+        "ev-doc-718c5ef091ce:p005-t02-r03-c01",
+        "ev-doc-718c5ef091ce:p005-t02-r03-c02",
+        "ev-doc-718c5ef091ce:p005-t02-r03-c03",
+        "ev-doc-718c5ef091ce:p005-t02-r03-c04",
+        "ev-doc-718c5ef091ce:p005-t02-r03-c05"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p005-t02-p005-t02-r04",
+      "name": "t PZH\nt PZL",
+      "category": "other",
+      "value": "1.5; 5.8",
+      "unit": "ns",
+      "min": null,
+      "typ": null,
+      "max": null,
+      "conditions": null,
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p005-t02",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p005-t02-r04-c00",
+        "ev-doc-718c5ef091ce:p005-t02-r04-c01",
+        "ev-doc-718c5ef091ce:p005-t02-r04-c02",
+        "ev-doc-718c5ef091ce:p005-t02-r04-c03",
+        "ev-doc-718c5ef091ce:p005-t02-r04-c04",
+        "ev-doc-718c5ef091ce:p005-t02-r04-c05"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p005-t02-p005-t02-r05",
+      "name": "t PHZ\nt PLZ",
+      "category": "other",
+      "value": "1.5; 5.2",
+      "unit": "ns",
+      "min": null,
+      "typ": null,
+      "max": null,
+      "conditions": null,
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p005-t02",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p005-t02-r05-c00",
+        "ev-doc-718c5ef091ce:p005-t02-r05-c01",
+        "ev-doc-718c5ef091ce:p005-t02-r05-c02",
+        "ev-doc-718c5ef091ce:p005-t02-r05-c03",
+        "ev-doc-718c5ef091ce:p005-t02-r05-c04",
+        "ev-doc-718c5ef091ce:p005-t02-r05-c05"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    },
+    {
+      "parameter_id": "param-p005-t02-p005-t02-r06",
+      "name": "t SK(O)",
+      "category": "other",
+      "value": "0.5",
+      "unit": "ns",
+      "min": null,
+      "typ": null,
+      "max": null,
+      "conditions": null,
+      "applicable_mpn": "READINESS-74FCT",
+      "package": null,
+      "table_id": "p005-t02",
+      "evidence_ids": [
+        "ev-doc-718c5ef091ce:p005-t02-r06-c00",
+        "ev-doc-718c5ef091ce:p005-t02-r06-c01",
+        "ev-doc-718c5ef091ce:p005-t02-r06-c03",
+        "ev-doc-718c5ef091ce:p005-t02-r06-c04",
+        "ev-doc-718c5ef091ce:p005-t02-r06-c05"
+      ],
+      "verification_status": "quarantined",
+      "unresolved_reason": "Stage B-1 formal audit layer is not implemented; row retained as a quarantined Parameter pending independent source/value/unit/MPN verification"
+    }
+  ],
+  "formal_parameter_set": {
+    "document_id": "doc-718c5ef091ce",
+    "product_id": "prod-doc-718c5ef091ce",
+    "parameters": []
+  },
+  "skipped_row_groups": [
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r01",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r02",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r03",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r04",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r05",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r06",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r07",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r08",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r09",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r10",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r11",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r12",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r13",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r14",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r15",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r16",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r17",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r18",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r19",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r20",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r21",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r22",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r23",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r24",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r25",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r26",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t01",
+      "row_id": "p002-t01-r01",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t01",
+      "row_id": "p002-t01-r02",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t01",
+      "row_id": "p002-t01-r03",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t01",
+      "row_id": "p002-t01-r04",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t02",
+      "row_id": "p002-t02-r01",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t02",
+      "row_id": "p002-t02-r02",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t02",
+      "row_id": "p002-t02-r03",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t02",
+      "row_id": "p002-t02-r04",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t02",
+      "row_id": "p002-t02-r05",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t03",
+      "row_id": "p002-t03-r01",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t03",
+      "row_id": "p002-t03-r02",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t04",
+      "row_id": "p002-t04-r01",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t04",
+      "row_id": "p002-t04-r05",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t04",
+      "row_id": "p002-t04-r06",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t04",
+      "row_id": "p002-t04-r07",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t04",
+      "row_id": "p002-t04-r08",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t04",
+      "row_id": "p002-t04-r09",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t04",
+      "row_id": "p002-t04-r10",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t04",
+      "row_id": "p002-t04-r12",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t04",
+      "row_id": "p002-t04-r13",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t04",
+      "row_id": "p002-t04-r14",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t04",
+      "row_id": "p002-t04-r15",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t04",
+      "row_id": "p002-t04-r16",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p002-t04",
+      "row_id": "p002-t04-r17",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p003-t01",
+      "row_id": "p003-t01-r01",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p003-t02",
+      "row_id": "p003-t02-r01",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p003-t02",
+      "row_id": "p003-t02-r03",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p004-t01",
+      "row_id": "p004-t01-r01",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p004-t02",
+      "row_id": "p004-t02-r01",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p005-t01",
+      "row_id": "p005-t01-r01",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p005-t01",
+      "row_id": "p005-t01-r02",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p005-t02",
+      "row_id": "p005-t02-r01",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p005-t02",
+      "row_id": "p005-t02-r02",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t01",
+      "row_id": "p006-t01-r01",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t01",
+      "row_id": "p006-t01-r02",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t01",
+      "row_id": "p006-t01-r03",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t01",
+      "row_id": "p006-t01-r04",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t01",
+      "row_id": "p006-t01-r05",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t01",
+      "row_id": "p006-t01-r06",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t01",
+      "row_id": "p006-t01-r07",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t02",
+      "row_id": "p006-t02-r01",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t02",
+      "row_id": "p006-t02-r02",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t02",
+      "row_id": "p006-t02-r03",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t02",
+      "row_id": "p006-t02-r04",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t02",
+      "row_id": "p006-t02-r05",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t02",
+      "row_id": "p006-t02-r06",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t02",
+      "row_id": "p006-t02-r07",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t02",
+      "row_id": "p006-t02-r08",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t02",
+      "row_id": "p006-t02-r09",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t03",
+      "row_id": "p006-t03-r01",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t03",
+      "row_id": "p006-t03-r02",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p006-t03",
+      "row_id": "p006-t03-r03",
+      "reason": "no_numeric_value_role_candidate"
+    }
+  ],
+  "mapping_notes": [
+    "One table row with at least one numeric-normalized min/typ/max/value candidate maps to one quarantined Parameter.",
+    "applicable_mpn uses the caller's requested MPN as table context; it does not assert confirmed product identity.",
+    "No Parameter is marked verified/audited because the independent formal audit layer is out of Stage B-1 scope.",
+    "FormalParameterSet is validated with zero parameters; quarantined_parameters is the audit pool."
+  ]
+}

@@ -1,0 +1,8 @@
+2026-12-31T10:39:28Z [run] started: run_id=readiness-bt pdf=E:\workspace\IcPdfParser\data\pdfs\BT-MSPAUDSINK__Bluetooth_20_26_20MSP430_QSG.pdf mpn=READINESS-BT parser_version=0.1.0-phase1 parser_fingerprint=1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4
+2026-12-31T10:39:28Z [raw] started: stage started
+2026-12-31T10:39:28Z [raw] passed: raw_file_id=raw-19b943e2d01c8f18 sha256=19b943e2d01c8f18ab82f6a438b225f0d85d88b770e6421a239cebb85e33f12f bytes=21947
+2026-12-31T10:39:28Z [parse] started: stage started
+2026-12-31T10:39:28Z [parse] parser_call: calling icpdf.parser.pipeline.parse_pdf with pdf=input/source.pdf runs_root=parse run_id=readiness-bt-parse requested_mpn=READINESS-BT
+2026-12-31T10:39:28Z [parse] parser_call_failed: PARSE_EMPTY: parser returned zero candidates (empty parse result)
+2026-12-31T10:39:28Z [parse] failed: PARSE_EMPTY: parser returned zero candidates (empty parse result)
+2026-12-31T10:39:28Z [run] finalizing: run_id=readiness-bt run_status=FAILED failed_stage=parse stages_passed=1/7

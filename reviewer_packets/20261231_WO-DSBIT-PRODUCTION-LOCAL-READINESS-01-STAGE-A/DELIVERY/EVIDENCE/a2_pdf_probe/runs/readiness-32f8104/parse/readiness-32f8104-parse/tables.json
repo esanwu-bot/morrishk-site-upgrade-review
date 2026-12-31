@@ -1,0 +1,523 @@
+[
+  {
+    "table_id": "p001-t01",
+    "document_id": "doc-abaceb57e042",
+    "page_number": 1,
+    "page_end": null,
+    "bbox": [
+      97.4980411529541,
+      470.8603942871094,
+      288.6564287458147,
+      549.8679809570312
+    ],
+    "title": "LOW PASS FILTER / SUMMER / LOW PASS FILTER",
+    "table_type": "other",
+    "headers": [
+      "LOW PASS FILTER",
+      "SUMMER",
+      "LOW PASS FILTER"
+    ],
+    "header_rows": 1,
+    "header_path": [
+      [
+        "LOW PASS FILTER"
+      ],
+      [
+        "SUMMER"
+      ],
+      [
+        "LOW PASS FILTER"
+      ]
+    ],
+    "header_cells": [
+      {
+        "header_cell_id": "p001-t01-h00-c00",
+        "column_id": 0,
+        "level": 0,
+        "text": "LOW PASS FILTER",
+        "bbox": [
+          97.4980411529541,
+          470.8603942871094,
+          163.53540802001953,
+          480.385400390625
+        ],
+        "page_number": 1,
+        "source_cell_id": "p001-t01-r01-c00"
+      },
+      {
+        "header_cell_id": "p001-t01-h00-c01",
+        "column_id": 1,
+        "level": 0,
+        "text": "SUMMER",
+        "bbox": [
+          163.53540802001953,
+          470.8603942871094,
+          240.03652954101562,
+          480.385400390625
+        ],
+        "page_number": 1,
+        "source_cell_id": "p001-t01-r01-c01"
+      },
+      {
+        "header_cell_id": "p001-t01-h00-c02",
+        "column_id": 2,
+        "level": 0,
+        "text": "LOW PASS FILTER",
+        "bbox": [
+          240.03652954101562,
+          470.8603942871094,
+          288.6564287458147,
+          480.385400390625
+        ],
+        "page_number": 1,
+        "source_cell_id": "p001-t01-r01-c02"
+      }
+    ],
+    "rows": [
+      {
+        "row_id": "p001-t01-r01",
+        "cells": [
+          {
+            "cell_id": "p001-t01-r01-c00",
+            "row_id": "p001-t01-r01",
+            "column_id": 0,
+            "text": "LOW PASS\nFILTER",
+            "bbox": [
+              97.4980411529541,
+              470.8603942871094,
+              163.53540802001953,
+              480.385400390625
+            ],
+            "page_number": 1,
+            "extraction_method": "table_detector",
+            "raw_tokens": [
+              "LOW",
+              "PASS",
+              "FILTER"
+            ],
+            "word_ids": [
+              "p1-b5-l0-w0",
+              "p1-b6-l0-w0"
+            ]
+          },
+          {
+            "cell_id": "p001-t01-r01-c01",
+            "row_id": "p001-t01-r01",
+            "column_id": 1,
+            "text": "SUMMER",
+            "bbox": [
+              163.53540802001953,
+              470.8603942871094,
+              240.03652954101562,
+              480.385400390625
+            ],
+            "page_number": 1,
+            "extraction_method": "table_detector",
+            "raw_tokens": [
+              "SUMMER"
+            ],
+            "word_ids": [
+              "p1-b6-l1-w0"
+            ]
+          },
+          {
+            "cell_id": "p001-t01-r01-c02",
+            "row_id": "p001-t01-r01",
+            "column_id": 2,
+            "text": "LOW PASS\nFILTER",
+            "bbox": [
+              240.03652954101562,
+              470.8603942871094,
+              288.6564287458147,
+              480.385400390625
+            ],
+            "page_number": 1,
+            "extraction_method": "table_detector",
+            "raw_tokens": [
+              "LOW",
+              "PASS",
+              "FILTER"
+            ],
+            "word_ids": [
+              "p1-b6-l2-w0",
+              "p1-b7-l0-w0"
+            ]
+          }
+        ],
+        "bbox": [
+          97.4980411529541,
+          470.8603942871094,
+          288.6564287458147,
+          480.385400390625
+        ]
+      },
+      {
+        "row_id": "p001-t01-r02",
+        "cells": [
+          {
+            "cell_id": "p001-t01-r02-c02",
+            "row_id": "p001-t01-r02",
+            "column_id": 2,
+            "text": "HIGH PASS\nFILTER",
+            "bbox": [
+              240.03652954101562,
+              493.531005859375,
+              288.6564287458147,
+              519.5763854980469
+            ],
+            "page_number": 1,
+            "extraction_method": "table_detector",
+            "raw_tokens": [
+              "HIGH",
+              "PASS",
+              "FILTER"
+            ],
+            "word_ids": [
+              "p1-b11-l0-w0",
+              "p1-b12-l0-w0"
+            ]
+          }
+        ],
+        "bbox": [
+          240.03652954101562,
+          493.531005859375,
+          288.6564287458147,
+          519.5763854980469
+        ]
+      },
+      {
+        "row_id": "p001-t01-r03",
+        "cells": [
+          {
+            "cell_id": "p001-t01-r03-c00",
+            "row_id": "p001-t01-r03",
+            "column_id": 0,
+            "text": "HIGH PASS\nFILTER",
+            "bbox": [
+              97.4980411529541,
+              510.05140380859376,
+              163.53540802001953,
+              519.5763854980469
+            ],
+            "page_number": 1,
+            "extraction_method": "table_detector",
+            "raw_tokens": [
+              "HIGH",
+              "PASS",
+              "FILTER"
+            ],
+            "word_ids": [
+              "p1-b8-l0-w0",
+              "p1-b9-l0-w0"
+            ]
+          },
+          {
+            "cell_id": "p001-t01-r03-c01",
+            "row_id": "p001-t01-r03",
+            "column_id": 1,
+            "text": "VARIABLE\nATTENUATOR",
+            "bbox": [
+              163.53540802001953,
+              510.05140380859376,
+              240.03652954101562,
+              519.5763854980469
+            ],
+            "page_number": 1,
+            "extraction_method": "table_detector",
+            "raw_tokens": [
+              "VARIABLE",
+              "ATTENUATOR"
+            ],
+            "word_ids": [
+              "p1-b10-l0-w0",
+              "p1-b10-l1-w0"
+            ]
+          }
+        ],
+        "bbox": [
+          97.4980411529541,
+          510.05140380859376,
+          240.03652954101562,
+          519.5763854980469
+        ]
+      }
+    ],
+    "detection_method": "rule_lattice",
+    "confidence": 0.6,
+    "reconstruction_status": "partial",
+    "uncertainty_reason": "1 data row(s) are missing cells; structure is incomplete",
+    "region_components": [
+      0
+    ],
+    "boundary_source": "ruled",
+    "merge_evidence": [],
+    "visual_boundaries": [
+      97.4980411529541,
+      131.1354261125837,
+      150.90775108337402,
+      188.760498046875,
+      193.61599985758463,
+      198.290163675944,
+      226.15199279785156,
+      240.85400390625,
+      255.5570068359375,
+      288.6564287458147
+    ],
+    "visual_boundary_status": "partial",
+    "visual_columns": 9,
+    "partial_boundaries": [
+      131.1354261125837,
+      150.90775108337402,
+      188.760498046875,
+      193.61599985758463,
+      198.290163675944,
+      226.15199279785156,
+      240.85400390625,
+      255.5570068359375
+    ],
+    "visual_boundary_evidence": [
+      {
+        "x": 97.4980411529541,
+        "role": "outer_left",
+        "drawn": false,
+        "coverage": 0.2152951311059907,
+        "component_ids": [
+          0
+        ],
+        "segment_count": 1,
+        "segments": [
+          {
+            "component_id": 0,
+            "y0": 532.8580322265625,
+            "y1": 549.8679809570312,
+            "primitive_indices": [
+              91
+            ]
+          }
+        ]
+      },
+      {
+        "x": 131.1354261125837,
+        "role": "internal",
+        "drawn": true,
+        "coverage": 0.2411414239586954,
+        "component_ids": [
+          0
+        ],
+        "segment_count": 2,
+        "segments": [
+          {
+            "component_id": 0,
+            "y0": 484.1409912109375,
+            "y1": 493.6669921875,
+            "primitive_indices": [
+              58,
+              60,
+              61
+            ]
+          },
+          {
+            "component_id": 0,
+            "y0": 523.33203125,
+            "y1": 532.8580322265625,
+            "primitive_indices": [
+              50,
+              52,
+              53
+            ]
+          }
+        ]
+      },
+      {
+        "x": 150.90775108337402,
+        "role": "internal",
+        "drawn": true,
+        "coverage": 0.00172118063412219,
+        "component_ids": [
+          0
+        ],
+        "segment_count": 1,
+        "segments": [
+          {
+            "component_id": 0,
+            "y0": 549.7319946289062,
+            "y1": 549.8679809570312,
+            "primitive_indices": [
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "x": 188.760498046875,
+        "role": "internal",
+        "drawn": true,
+        "coverage": 0.28247950130258925,
+        "component_ids": [
+          0
+        ],
+        "segment_count": 1,
+        "segments": [
+          {
+            "component_id": 0,
+            "y0": 484.1409912109375,
+            "y1": 506.4590148925781,
+            "primitive_indices": [
+              73,
+              75,
+              76
+            ]
+          }
+        ]
+      },
+      {
+        "x": 193.61599985758463,
+        "role": "internal",
+        "drawn": true,
+        "coverage": 0.32724757955110717,
+        "component_ids": [
+          0
+        ],
+        "segment_count": 1,
+        "segments": [
+          {
+            "component_id": 0,
+            "y0": 523.60498046875,
+            "y1": 549.4600219726562,
+            "primitive_indices": [
+              46,
+              48,
+              49
+            ]
+          }
+        ]
+      },
+      {
+        "x": 198.290163675944,
+        "role": "internal",
+        "drawn": true,
+        "coverage": 0.28247950130258925,
+        "component_ids": [
+          0
+        ],
+        "segment_count": 1,
+        "segments": [
+          {
+            "component_id": 0,
+            "y0": 484.1409912109375,
+            "y1": 506.4590148925781,
+            "primitive_indices": [
+              77,
+              79,
+              80
+            ]
+          }
+        ]
+      },
+      {
+        "x": 226.15199279785156,
+        "role": "internal",
+        "drawn": true,
+        "coverage": 0.49948422520180813,
+        "component_ids": [
+          0
+        ],
+        "segment_count": 1,
+        "segments": [
+          {
+            "component_id": 0,
+            "y0": 493.3949890136719,
+            "y1": 532.8580322265625,
+            "primitive_indices": [
+              68
+            ]
+          }
+        ]
+      },
+      {
+        "x": 240.85400390625,
+        "role": "internal",
+        "drawn": true,
+        "coverage": 0.49948383894044496,
+        "component_ids": [
+          0
+        ],
+        "segment_count": 1,
+        "segments": [
+          {
+            "component_id": 0,
+            "y0": 480.33099365234375,
+            "y1": 519.7940063476562,
+            "primitive_indices": [
+              82
+            ]
+          }
+        ]
+      },
+      {
+        "x": 255.5570068359375,
+        "role": "internal",
+        "drawn": true,
+        "coverage": 0.49879536668679597,
+        "component_ids": [
+          0
+        ],
+        "segment_count": 1,
+        "segments": [
+          {
+            "component_id": 0,
+            "y0": 470.8603942871094,
+            "y1": 510.2690124511719,
+            "primitive_indices": [
+              81
+            ]
+          }
+        ]
+      },
+      {
+        "x": 288.6564287458147,
+        "role": "outer_right",
+        "drawn": false,
+        "coverage": 0.2411414239586954,
+        "component_ids": [
+          0
+        ],
+        "segment_count": 2,
+        "segments": [
+          {
+            "component_id": 0,
+            "y0": 484.1409912109375,
+            "y1": 493.6669921875,
+            "primitive_indices": [
+              62,
+              64,
+              65
+            ]
+          },
+          {
+            "component_id": 0,
+            "y0": 523.33203125,
+            "y1": 532.8580322265625,
+            "primitive_indices": [
+              54,
+              56,
+              57
+            ]
+          }
+        ]
+      }
+    ],
+    "grid_ys": [
+      470.8603942871094,
+      480.385400390625,
+      488.4960021972656,
+      493.531005859375,
+      510.05140380859376,
+      519.5763854980469,
+      527.3807525634766,
+      532.7219848632812,
+      549.8679809570312
+    ],
+    "n_rows": 8
+  }
+]

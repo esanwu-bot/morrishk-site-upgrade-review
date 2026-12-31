@@ -1,0 +1,93 @@
+{
+  "schema": "stage-b1/domain-result/v1",
+  "run_id": "readiness-32f8104",
+  "parser_run_id": "readiness-32f8104-parse",
+  "source_sha256": "abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221",
+  "document_id": "doc-abaceb57e042",
+  "product_id": "prod-doc-abaceb57e042",
+  "parser_version": "0.1.0-phase1",
+  "parser_fingerprint": "1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4",
+  "status": "VALID",
+  "document": {
+    "document_id": "doc-abaceb57e042",
+    "filename": "source.pdf",
+    "sha256": "abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221",
+    "page_count": 1,
+    "source_uri": null,
+    "manufacturer": "MC187T",
+    "document_title": "32F8102/03/04/p6",
+    "document_type": "datasheet",
+    "parser_version": "0.1.0-phase1",
+    "created_at": "2026-12-31T10:39:33.427866Z",
+    "page_sizes": [
+      [
+        612.0,
+        792.0
+      ]
+    ],
+    "page_rotations": [
+      0
+    ]
+  },
+  "product": {
+    "product_id": "prod-doc-abaceb57e042",
+    "document_id": "doc-abaceb57e042",
+    "requested_mpn": "READINESS-32F8104",
+    "normalized_mpn": "READINESS-32F8104",
+    "identity_scope": "unknown",
+    "product_type": "unknown",
+    "manufacturer": null,
+    "package": null,
+    "identity_evidence": []
+  },
+  "tables_summary": {
+    "table_count": 1,
+    "reconstructed_count": 0,
+    "partial_count": 1,
+    "unresolved_count": 0
+  },
+  "field_mapping": {
+    "Document": "parse document.json -> icpdf.domain.Document",
+    "Product": "parse product.json -> icpdf.domain.Product",
+    "Table": "parse tables.json -> icpdf.domain.Table",
+    "Candidate": "parse candidates.json -> icpdf.domain.CandidateSet",
+    "Evidence": "candidate{table_id,row_id,cell_id,page_number,bbox,raw_text} -> Evidence{evidence_id=ev-<candidate_id>, document_sha256=source_sha256, evidence_type=cell_text}",
+    "Parameter": "row group (table_id,row_id) + candidate.column_role -> Parameter{name=symbol/row label, min/typ/max/value/unit/conditions, table_id, applicable_mpn=requested_mpn, evidence_ids=ev-<candidate_id>, verification_status=quarantined}",
+    "FormalParameterSet": "constructed from document_id/product_id with zero parameters because no formal audit has verified any row in Stage B-1"
+  },
+  "parameter_counts": {
+    "row_groups_total": 3,
+    "quarantined_parameters": 0,
+    "skipped_row_groups": 3,
+    "formal_parameters": 0
+  },
+  "quarantined_parameters": [],
+  "formal_parameter_set": {
+    "document_id": "doc-abaceb57e042",
+    "product_id": "prod-doc-abaceb57e042",
+    "parameters": []
+  },
+  "skipped_row_groups": [
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r01",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r02",
+      "reason": "no_numeric_value_role_candidate"
+    },
+    {
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r03",
+      "reason": "no_numeric_value_role_candidate"
+    }
+  ],
+  "mapping_notes": [
+    "One table row with at least one numeric-normalized min/typ/max/value candidate maps to one quarantined Parameter.",
+    "applicable_mpn uses the caller's requested MPN as table context; it does not assert confirmed product identity.",
+    "No Parameter is marked verified/audited because the independent formal audit layer is out of Stage B-1 scope.",
+    "FormalParameterSet is validated with zero parameters; quarantined_parameters is the audit pool."
+  ]
+}

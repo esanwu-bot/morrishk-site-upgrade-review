@@ -1,0 +1,1277 @@
+{
+  "pdfs": {
+    "success_74FCT": {
+      "file": "74FCT16244CTPVCTG4__cy74fct16244t.pdf",
+      "bytes": 63694,
+      "sha256": "718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc",
+      "header": "%PDF-1.2",
+      "has_eof_marker": true,
+      "pdf_version": "PDF 1.2",
+      "producer": "Acrobat Distiller 4.05 for Sparc Solaris",
+      "creator": "FrameMaker 5.5.6.",
+      "is_encrypted": false,
+      "page_count": 8,
+      "pages": [
+        {
+          "page": 1,
+          "rect": [
+            0.0,
+            0.0,
+            612.0,
+            792.0
+          ],
+          "rotation": 0,
+          "text_chars": 2867,
+          "text_blocks": 152,
+          "image_count": 1,
+          "drawing_paths": 113
+        },
+        {
+          "page": 2,
+          "rect": [
+            0.0,
+            0.0,
+            612.0,
+            792.0
+          ],
+          "rotation": 0,
+          "text_chars": 2357,
+          "text_blocks": 48,
+          "image_count": 1,
+          "drawing_paths": 207
+        },
+        {
+          "page": 3,
+          "rect": [
+            0.0,
+            0.0,
+            612.0,
+            792.0
+          ],
+          "rotation": 0,
+          "text_chars": 1409,
+          "text_blocks": 16,
+          "image_count": 1,
+          "drawing_paths": 99
+        },
+        {
+          "page": 4,
+          "rect": [
+            0.0,
+            0.0,
+            612.0,
+            792.0
+          ],
+          "rotation": 0,
+          "text_chars": 1743,
+          "text_blocks": 27,
+          "image_count": 1,
+          "drawing_paths": 101
+        },
+        {
+          "page": 5,
+          "rect": [
+            0.0,
+            0.0,
+            612.0,
+            792.0
+          ],
+          "rotation": 0,
+          "text_chars": 1090,
+          "text_blocks": 27,
+          "image_count": 1,
+          "drawing_paths": 68
+        },
+        {
+          "page": 6,
+          "rect": [
+            0.0,
+            0.0,
+            612.0,
+            792.0
+          ],
+          "rotation": 0,
+          "text_chars": 1255,
+          "text_blocks": 40,
+          "image_count": 1,
+          "drawing_paths": 123
+        },
+        {
+          "page": 7,
+          "rect": [
+            0.0,
+            0.0,
+            612.0,
+            792.0
+          ],
+          "rotation": 0,
+          "text_chars": 151,
+          "text_blocks": 5,
+          "image_count": 1,
+          "drawing_paths": 2529
+        },
+        {
+          "page": 8,
+          "rect": [
+            0.0,
+            0.0,
+            612.0,
+            792.0
+          ],
+          "rotation": 0,
+          "text_chars": 2696,
+          "text_blocks": 10,
+          "image_count": 0,
+          "drawing_paths": 1
+        }
+      ]
+    },
+    "fail_BT": {
+      "file": "BT-MSPAUDSINK__Bluetooth_20_26_20MSP430_QSG.pdf",
+      "bytes": 21947,
+      "sha256": "19b943e2d01c8f18ab82f6a438b225f0d85d88b770e6421a239cebb85e33f12f",
+      "header": "%PDF-1.6",
+      "has_eof_marker": true,
+      "pdf_version": "PDF 1.6",
+      "producer": "iText 2.1.7 by 1T3XT",
+      "creator": "TopLeaf 7.6.051",
+      "is_encrypted": false,
+      "page_count": 2,
+      "pages": [
+        {
+          "page": 1,
+          "rect": [
+            0.0,
+            0.0,
+            612.0,
+            792.0
+          ],
+          "rotation": 0,
+          "text_chars": 2065,
+          "text_blocks": 18,
+          "image_count": 0,
+          "drawing_paths": 16
+        },
+        {
+          "page": 2,
+          "rect": [
+            0.0,
+            0.0,
+            612.0,
+            792.0
+          ],
+          "rotation": 0,
+          "text_chars": 6459,
+          "text_blocks": 16,
+          "image_count": 0,
+          "drawing_paths": 13
+        }
+      ]
+    },
+    "fail_32F8104": {
+      "file": "32F8104-CNR__32F8104.pdf",
+      "bytes": 33163,
+      "sha256": "abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221",
+      "header": "%PDF-1.1",
+      "has_eof_marker": true,
+      "pdf_version": "PDF 1.1",
+      "producer": "Acrobat Distiller 3.01 for Power Macintosh",
+      "creator": "Adobe PageMaker 6.0",
+      "is_encrypted": false,
+      "page_count": 1,
+      "pages": [
+        {
+          "page": 1,
+          "rect": [
+            0.0,
+            0.0,
+            612.0,
+            792.0
+          ],
+          "rotation": 0,
+          "text_chars": 1978,
+          "text_blocks": 67,
+          "image_count": 0,
+          "drawing_paths": 216
+        }
+      ]
+    }
+  },
+  "parser_runs": {
+    "success_74FCT": {
+      "run_id": "readiness-74fct",
+      "run_status": "COMPLETED",
+      "failed_stage": null,
+      "error": null,
+      "qc_status": "PASS_WITH_WARNINGS",
+      "page_count": 8,
+      "table_count": 14,
+      "candidate_count": 426,
+      "evidence_count": 426,
+      "quarantined_parameter_count": 28,
+      "formal_parameter_count": 0,
+      "stages": {
+        "raw": {
+          "status": "PASS",
+          "detail": "raw_file_id=raw-718c5ef091ce8b60 sha256=718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc bytes=63694"
+        },
+        "parse": {
+          "status": "PASS",
+          "detail": "parser_run_id=readiness-74fct-parse tables=14 candidates=426"
+        },
+        "domain": {
+          "status": "PASS",
+          "detail": "quarantined_parameters=28 formal_parameters=0 skipped_rows=78"
+        },
+        "evidence": {
+          "status": "PASS",
+          "detail": "evidence_count=426 status=COMPLETE missing=0"
+        },
+        "eval": {
+          "status": "PASS",
+          "detail": "qc_status=PASS_WITH_WARNINGS checks=8 warnings=2"
+        },
+        "parquet": {
+          "status": "PASS",
+          "detail": "files=['candidates.parquet', 'parameters.parquet']"
+        },
+        "duckdb": {
+          "status": "PASS",
+          "detail": "queries=10 report=lake/duckdb_verification.json"
+        }
+      },
+      "warnings": [
+        {
+          "check_id": "unparseable_records",
+          "detail": "boundary failed_tables=0; partial_tables=9; unresolved_tables=0; skipped_groups=0 (recorded in boundary_decisions.json / tables.json)"
+        },
+        {
+          "check_id": "formal_parameters",
+          "detail": "FormalParameterSet is empty by design: Stage B-1 does not implement the independent formal audit layer; quarantined Parameters are retained for audit"
+        }
+      ],
+      "tables": [
+        {
+          "table_id": "p001-t01",
+          "rows": 26,
+          "columns": 0,
+          "reconstruction_status": "partial",
+          "table_type": "pin_functions",
+          "confidence": 0.6
+        },
+        {
+          "table_id": "p002-t01",
+          "rows": 4,
+          "columns": 0,
+          "reconstruction_status": "reconstructed",
+          "table_type": "pin_functions",
+          "confidence": 0.9
+        },
+        {
+          "table_id": "p002-t02",
+          "rows": 5,
+          "columns": 0,
+          "reconstruction_status": "reconstructed",
+          "table_type": "other",
+          "confidence": 0.9
+        },
+        {
+          "table_id": "p002-t03",
+          "rows": 2,
+          "columns": 0,
+          "reconstruction_status": "reconstructed",
+          "table_type": "other",
+          "confidence": 0.9
+        },
+        {
+          "table_id": "p002-t04",
+          "rows": 17,
+          "columns": 0,
+          "reconstruction_status": "partial",
+          "table_type": "electrical_characteristics",
+          "confidence": 0.6
+        },
+        {
+          "table_id": "p003-t01",
+          "rows": 5,
+          "columns": 0,
+          "reconstruction_status": "partial",
+          "table_type": "other",
+          "confidence": 0.6
+        },
+        {
+          "table_id": "p003-t02",
+          "rows": 5,
+          "columns": 0,
+          "reconstruction_status": "partial",
+          "table_type": "other",
+          "confidence": 0.6
+        },
+        {
+          "table_id": "p004-t01",
+          "rows": 3,
+          "columns": 0,
+          "reconstruction_status": "reconstructed",
+          "table_type": "other",
+          "confidence": 0.9
+        },
+        {
+          "table_id": "p004-t02",
+          "rows": 8,
+          "columns": 0,
+          "reconstruction_status": "partial",
+          "table_type": "other",
+          "confidence": 0.6
+        },
+        {
+          "table_id": "p005-t01",
+          "rows": 6,
+          "columns": 0,
+          "reconstruction_status": "partial",
+          "table_type": "other",
+          "confidence": 0.6
+        },
+        {
+          "table_id": "p005-t02",
+          "rows": 6,
+          "columns": 0,
+          "reconstruction_status": "partial",
+          "table_type": "other",
+          "confidence": 0.6
+        },
+        {
+          "table_id": "p006-t01",
+          "rows": 7,
+          "columns": 0,
+          "reconstruction_status": "partial",
+          "table_type": "ordering_information",
+          "confidence": 0.6
+        },
+        {
+          "table_id": "p006-t02",
+          "rows": 9,
+          "columns": 0,
+          "reconstruction_status": "partial",
+          "table_type": "ordering_information",
+          "confidence": 0.6
+        },
+        {
+          "table_id": "p006-t03",
+          "rows": 3,
+          "columns": 0,
+          "reconstruction_status": "reconstructed",
+          "table_type": "ordering_information",
+          "confidence": 0.9
+        }
+      ],
+      "text_blocks_summary": {
+        "top_level_keys": null,
+        "block_count": 326,
+        "blocks_per_page": {
+          "1": 153,
+          "2": 48,
+          "3": 16,
+          "4": 27,
+          "5": 27,
+          "6": 40,
+          "7": 5,
+          "8": 10
+        },
+        "text_chars_total": 0
+      },
+      "candidates_summary": {
+        "count": 426,
+        "column_roles": {
+          "symbol": 69,
+          "value": 192,
+          "condition": 44,
+          "min": 14,
+          "typ": 32,
+          "max": 30,
+          "unit": 45
+        },
+        "candidate_types": {
+          "symbol": 69,
+          "value": 268,
+          "condition": 44,
+          "unit": 45
+        },
+        "normalized_value_non_null": 64,
+        "non_empty_raw_text": 426,
+        "row_groups": [
+          "p001-t01/p001-t01-r01",
+          "p001-t01/p001-t01-r02",
+          "p001-t01/p001-t01-r03",
+          "p001-t01/p001-t01-r04",
+          "p001-t01/p001-t01-r05",
+          "p001-t01/p001-t01-r06",
+          "p001-t01/p001-t01-r07",
+          "p001-t01/p001-t01-r08",
+          "p001-t01/p001-t01-r09",
+          "p001-t01/p001-t01-r10",
+          "p001-t01/p001-t01-r11",
+          "p001-t01/p001-t01-r12",
+          "p001-t01/p001-t01-r13",
+          "p001-t01/p001-t01-r14",
+          "p001-t01/p001-t01-r15",
+          "p001-t01/p001-t01-r16",
+          "p001-t01/p001-t01-r17",
+          "p001-t01/p001-t01-r18",
+          "p001-t01/p001-t01-r19",
+          "p001-t01/p001-t01-r20",
+          "p001-t01/p001-t01-r21",
+          "p001-t01/p001-t01-r22",
+          "p001-t01/p001-t01-r23",
+          "p001-t01/p001-t01-r24",
+          "p001-t01/p001-t01-r25",
+          "p001-t01/p001-t01-r26",
+          "p002-t01/p002-t01-r01",
+          "p002-t01/p002-t01-r02",
+          "p002-t01/p002-t01-r03",
+          "p002-t01/p002-t01-r04",
+          "p002-t02/p002-t02-r01",
+          "p002-t02/p002-t02-r02",
+          "p002-t02/p002-t02-r03",
+          "p002-t02/p002-t02-r04",
+          "p002-t02/p002-t02-r05",
+          "p002-t03/p002-t03-r01",
+          "p002-t03/p002-t03-r02",
+          "p002-t04/p002-t04-r01",
+          "p002-t04/p002-t04-r02",
+          "p002-t04/p002-t04-r03",
+          "p002-t04/p002-t04-r04",
+          "p002-t04/p002-t04-r05",
+          "p002-t04/p002-t04-r06",
+          "p002-t04/p002-t04-r07",
+          "p002-t04/p002-t04-r08",
+          "p002-t04/p002-t04-r09",
+          "p002-t04/p002-t04-r10",
+          "p002-t04/p002-t04-r11",
+          "p002-t04/p002-t04-r12",
+          "p002-t04/p002-t04-r13",
+          "p002-t04/p002-t04-r14",
+          "p002-t04/p002-t04-r15",
+          "p002-t04/p002-t04-r16",
+          "p002-t04/p002-t04-r17",
+          "p003-t01/p003-t01-r01",
+          "p003-t01/p003-t01-r02",
+          "p003-t01/p003-t01-r03",
+          "p003-t01/p003-t01-r04",
+          "p003-t01/p003-t01-r05",
+          "p003-t02/p003-t02-r01",
+          "p003-t02/p003-t02-r02",
+          "p003-t02/p003-t02-r03",
+          "p003-t02/p003-t02-r04",
+          "p003-t02/p003-t02-r05",
+          "p004-t01/p004-t01-r01",
+          "p004-t01/p004-t01-r02",
+          "p004-t01/p004-t01-r03",
+          "p004-t02/p004-t02-r01",
+          "p004-t02/p004-t02-r02",
+          "p004-t02/p004-t02-r03",
+          "p004-t02/p004-t02-r04",
+          "p004-t02/p004-t02-r05",
+          "p004-t02/p004-t02-r06",
+          "p004-t02/p004-t02-r07",
+          "p004-t02/p004-t02-r08",
+          "p005-t01/p005-t01-r01",
+          "p005-t01/p005-t01-r02",
+          "p005-t01/p005-t01-r03",
+          "p005-t01/p005-t01-r04",
+          "p005-t01/p005-t01-r05",
+          "p005-t01/p005-t01-r06",
+          "p005-t02/p005-t02-r01",
+          "p005-t02/p005-t02-r02",
+          "p005-t02/p005-t02-r03",
+          "p005-t02/p005-t02-r04",
+          "p005-t02/p005-t02-r05",
+          "p005-t02/p005-t02-r06",
+          "p006-t01/p006-t01-r01",
+          "p006-t01/p006-t01-r02",
+          "p006-t01/p006-t01-r03",
+          "p006-t01/p006-t01-r04",
+          "p006-t01/p006-t01-r05",
+          "p006-t01/p006-t01-r06",
+          "p006-t01/p006-t01-r07",
+          "p006-t02/p006-t02-r01",
+          "p006-t02/p006-t02-r02",
+          "p006-t02/p006-t02-r03",
+          "p006-t02/p006-t02-r04",
+          "p006-t02/p006-t02-r05",
+          "p006-t02/p006-t02-r06",
+          "p006-t02/p006-t02-r07",
+          "p006-t02/p006-t02-r08",
+          "p006-t02/p006-t02-r09",
+          "p006-t03/p006-t03-r01",
+          "p006-t03/p006-t03-r02",
+          "p006-t03/p006-t03-r03"
+        ],
+        "source_text_types": {
+          "native_pdf_text": 426
+        }
+      },
+      "domain_summary": {
+        "parameter_counts": {
+          "row_groups_total": 106,
+          "quarantined_parameters": 28,
+          "skipped_row_groups": 78,
+          "formal_parameters": 0
+        },
+        "skipped_row_groups": [
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r01",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r02",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r03",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r04",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r05",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r06",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r07",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r08",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r09",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r10",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r11",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r12",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r13",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r14",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r15",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r16",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r17",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r18",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r19",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r20",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r21",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r22",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r23",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r24",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r25",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r26",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t01",
+            "row_id": "p002-t01-r01",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t01",
+            "row_id": "p002-t01-r02",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t01",
+            "row_id": "p002-t01-r03",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t01",
+            "row_id": "p002-t01-r04",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t02",
+            "row_id": "p002-t02-r01",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t02",
+            "row_id": "p002-t02-r02",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t02",
+            "row_id": "p002-t02-r03",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t02",
+            "row_id": "p002-t02-r04",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t02",
+            "row_id": "p002-t02-r05",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t03",
+            "row_id": "p002-t03-r01",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t03",
+            "row_id": "p002-t03-r02",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t04",
+            "row_id": "p002-t04-r01",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t04",
+            "row_id": "p002-t04-r05",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t04",
+            "row_id": "p002-t04-r06",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t04",
+            "row_id": "p002-t04-r07",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t04",
+            "row_id": "p002-t04-r08",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t04",
+            "row_id": "p002-t04-r09",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t04",
+            "row_id": "p002-t04-r10",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t04",
+            "row_id": "p002-t04-r12",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t04",
+            "row_id": "p002-t04-r13",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t04",
+            "row_id": "p002-t04-r14",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t04",
+            "row_id": "p002-t04-r15",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t04",
+            "row_id": "p002-t04-r16",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p002-t04",
+            "row_id": "p002-t04-r17",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p003-t01",
+            "row_id": "p003-t01-r01",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p003-t02",
+            "row_id": "p003-t02-r01",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p003-t02",
+            "row_id": "p003-t02-r03",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p004-t01",
+            "row_id": "p004-t01-r01",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p004-t02",
+            "row_id": "p004-t02-r01",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p005-t01",
+            "row_id": "p005-t01-r01",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p005-t01",
+            "row_id": "p005-t01-r02",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p005-t02",
+            "row_id": "p005-t02-r01",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p005-t02",
+            "row_id": "p005-t02-r02",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t01",
+            "row_id": "p006-t01-r01",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t01",
+            "row_id": "p006-t01-r02",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t01",
+            "row_id": "p006-t01-r03",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t01",
+            "row_id": "p006-t01-r04",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t01",
+            "row_id": "p006-t01-r05",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t01",
+            "row_id": "p006-t01-r06",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t01",
+            "row_id": "p006-t01-r07",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t02",
+            "row_id": "p006-t02-r01",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t02",
+            "row_id": "p006-t02-r02",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t02",
+            "row_id": "p006-t02-r03",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t02",
+            "row_id": "p006-t02-r04",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t02",
+            "row_id": "p006-t02-r05",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t02",
+            "row_id": "p006-t02-r06",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t02",
+            "row_id": "p006-t02-r07",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t02",
+            "row_id": "p006-t02-r08",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t02",
+            "row_id": "p006-t02-r09",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t03",
+            "row_id": "p006-t03-r01",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t03",
+            "row_id": "p006-t03-r02",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p006-t03",
+            "row_id": "p006-t03-r03",
+            "reason": "no_numeric_value_role_candidate"
+          }
+        ],
+        "tables_summary": {
+          "table_count": 14,
+          "reconstructed_count": 5,
+          "partial_count": 9,
+          "unresolved_count": 0
+        }
+      },
+      "duckdb_summary": {
+        "status": "PASS",
+        "failures": [],
+        "queries": [
+          {
+            "id": "candidate_row_count",
+            "result": 426,
+            "expected": 426,
+            "passed": true
+          },
+          {
+            "id": "candidate_unique_ids",
+            "result": 426,
+            "expected": 426,
+            "passed": true
+          },
+          {
+            "id": "parameter_row_count",
+            "result": 28,
+            "expected": 28,
+            "passed": true
+          },
+          {
+            "id": "parameter_unique_ids",
+            "result": 28,
+            "expected": 28,
+            "passed": true
+          },
+          {
+            "id": "candidate_run_identity",
+            "result": 1,
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "id": "parameter_run_identity",
+            "result": 1,
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "id": "candidate_missing_evidence_id",
+            "result": 0,
+            "expected": 0,
+            "passed": true
+          },
+          {
+            "id": "parameter_non_quarantined",
+            "result": 0,
+            "expected": 0,
+            "passed": true
+          },
+          {
+            "id": "join_parameters_to_candidates",
+            "result": 162,
+            "expected": null,
+            "passed": true
+          },
+          {
+            "id": "candidate_identity_values",
+            "result": [
+              [
+                "readiness-74fct",
+                "718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc",
+                "0.1.0-phase1",
+                "1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4"
+              ]
+            ],
+            "expected": [
+              [
+                "readiness-74fct",
+                "718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc",
+                "0.1.0-phase1",
+                "1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4"
+              ]
+            ],
+            "passed": true
+          }
+        ]
+      }
+    },
+    "fail_BT": {
+      "run_id": "readiness-bt",
+      "run_status": "FAILED",
+      "failed_stage": "parse",
+      "error": {
+        "stage": "parse",
+        "code": "PARSE_EMPTY",
+        "message": "parser returned zero candidates (empty parse result)"
+      },
+      "qc_status": "FAIL",
+      "page_count": null,
+      "table_count": null,
+      "candidate_count": null,
+      "evidence_count": null,
+      "quarantined_parameter_count": null,
+      "formal_parameter_count": null,
+      "stages": {
+        "raw": {
+          "status": "PASS",
+          "detail": "raw_file_id=raw-19b943e2d01c8f18 sha256=19b943e2d01c8f18ab82f6a438b225f0d85d88b770e6421a239cebb85e33f12f bytes=21947"
+        },
+        "parse": {
+          "status": "FAIL",
+          "detail": "parser returned zero candidates (empty parse result)"
+        },
+        "domain": {
+          "status": "SKIPPED",
+          "detail": "skipped because stage parse failed"
+        },
+        "evidence": {
+          "status": "SKIPPED",
+          "detail": "skipped because stage parse failed"
+        },
+        "eval": {
+          "status": "SKIPPED",
+          "detail": "skipped because stage parse failed"
+        },
+        "parquet": {
+          "status": "SKIPPED",
+          "detail": "skipped because stage parse failed"
+        },
+        "duckdb": {
+          "status": "SKIPPED",
+          "detail": "skipped because stage parse failed"
+        }
+      },
+      "warnings": [],
+      "tables": [],
+      "text_blocks_summary": {
+        "top_level_keys": null,
+        "block_count": 34,
+        "blocks_per_page": {
+          "1": 18,
+          "2": 16
+        },
+        "text_chars_total": 0
+      },
+      "candidates_summary": {
+        "count": 0,
+        "column_roles": {},
+        "candidate_types": {},
+        "normalized_value_non_null": 0,
+        "non_empty_raw_text": 0,
+        "row_groups": [],
+        "source_text_types": {}
+      }
+    },
+    "fail_32F8104": {
+      "run_id": "readiness-32f8104",
+      "run_status": "FAILED",
+      "failed_stage": "duckdb",
+      "error": {
+        "stage": "duckdb",
+        "code": "DUCKDB_VERIFICATION_FAILED",
+        "message": "DuckDB verification failed: parameter_run_identity: result 0 != expected 1"
+      },
+      "qc_status": "FAIL",
+      "page_count": 1,
+      "table_count": 1,
+      "candidate_count": 6,
+      "evidence_count": 6,
+      "quarantined_parameter_count": 0,
+      "formal_parameter_count": 0,
+      "stages": {
+        "raw": {
+          "status": "PASS",
+          "detail": "raw_file_id=raw-abaceb57e042116b sha256=abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221 bytes=33163"
+        },
+        "parse": {
+          "status": "PASS",
+          "detail": "parser_run_id=readiness-32f8104-parse tables=1 candidates=6"
+        },
+        "domain": {
+          "status": "PASS",
+          "detail": "quarantined_parameters=0 formal_parameters=0 skipped_rows=3"
+        },
+        "evidence": {
+          "status": "PASS",
+          "detail": "evidence_count=6 status=COMPLETE missing=0"
+        },
+        "eval": {
+          "status": "PASS",
+          "detail": "qc_status=PASS_WITH_WARNINGS checks=8 warnings=2"
+        },
+        "parquet": {
+          "status": "PASS",
+          "detail": "files=['candidates.parquet', 'parameters.parquet']"
+        },
+        "duckdb": {
+          "status": "FAIL",
+          "detail": "DuckDB verification failed: parameter_run_identity: result 0 != expected 1"
+        }
+      },
+      "warnings": [
+        {
+          "check_id": "unparseable_records",
+          "detail": "boundary failed_tables=0; partial_tables=1; unresolved_tables=0; skipped_groups=2 (recorded in boundary_decisions.json / tables.json)"
+        },
+        {
+          "check_id": "formal_parameters",
+          "detail": "FormalParameterSet is empty by design: Stage B-1 does not implement the independent formal audit layer; quarantined Parameters are retained for audit"
+        }
+      ],
+      "tables": [
+        {
+          "table_id": "p001-t01",
+          "rows": 3,
+          "columns": 0,
+          "reconstruction_status": "partial",
+          "table_type": "other",
+          "confidence": 0.6
+        }
+      ],
+      "text_blocks_summary": {
+        "top_level_keys": null,
+        "block_count": 67,
+        "blocks_per_page": {
+          "1": 67
+        },
+        "text_chars_total": 0
+      },
+      "candidates_summary": {
+        "count": 6,
+        "column_roles": {
+          "symbol": 2,
+          "value": 4
+        },
+        "candidate_types": {
+          "symbol": 2,
+          "value": 4
+        },
+        "normalized_value_non_null": 0,
+        "non_empty_raw_text": 6,
+        "row_groups": [
+          "p001-t01/p001-t01-r01",
+          "p001-t01/p001-t01-r02",
+          "p001-t01/p001-t01-r03"
+        ],
+        "source_text_types": {
+          "native_pdf_text": 6
+        }
+      },
+      "domain_summary": {
+        "parameter_counts": {
+          "row_groups_total": 3,
+          "quarantined_parameters": 0,
+          "skipped_row_groups": 3,
+          "formal_parameters": 0
+        },
+        "skipped_row_groups": [
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r01",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r02",
+            "reason": "no_numeric_value_role_candidate"
+          },
+          {
+            "table_id": "p001-t01",
+            "row_id": "p001-t01-r03",
+            "reason": "no_numeric_value_role_candidate"
+          }
+        ],
+        "tables_summary": {
+          "table_count": 1,
+          "reconstructed_count": 0,
+          "partial_count": 1,
+          "unresolved_count": 0
+        }
+      },
+      "duckdb_summary": {
+        "status": "FAIL",
+        "failures": [
+          "parameter_run_identity: result 0 != expected 1"
+        ],
+        "queries": [
+          {
+            "id": "candidate_row_count",
+            "result": 6,
+            "expected": 6,
+            "passed": true
+          },
+          {
+            "id": "candidate_unique_ids",
+            "result": 6,
+            "expected": 6,
+            "passed": true
+          },
+          {
+            "id": "parameter_row_count",
+            "result": 0,
+            "expected": 0,
+            "passed": true
+          },
+          {
+            "id": "parameter_unique_ids",
+            "result": 0,
+            "expected": 0,
+            "passed": true
+          },
+          {
+            "id": "candidate_run_identity",
+            "result": 1,
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "id": "parameter_run_identity",
+            "result": 0,
+            "expected": 1,
+            "passed": false
+          },
+          {
+            "id": "candidate_missing_evidence_id",
+            "result": 0,
+            "expected": 0,
+            "passed": true
+          },
+          {
+            "id": "parameter_non_quarantined",
+            "result": 0,
+            "expected": 0,
+            "passed": true
+          },
+          {
+            "id": "join_parameters_to_candidates",
+            "result": 0,
+            "expected": null,
+            "passed": true
+          },
+          {
+            "id": "candidate_identity_values",
+            "result": [
+              [
+                "readiness-32f8104",
+                "abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221",
+                "0.1.0-phase1",
+                "1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4"
+              ]
+            ],
+            "expected": [
+              [
+                "readiness-32f8104",
+                "abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221",
+                "0.1.0-phase1",
+                "1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4"
+              ]
+            ],
+            "passed": true
+          }
+        ]
+      }
+    }
+  }
+}

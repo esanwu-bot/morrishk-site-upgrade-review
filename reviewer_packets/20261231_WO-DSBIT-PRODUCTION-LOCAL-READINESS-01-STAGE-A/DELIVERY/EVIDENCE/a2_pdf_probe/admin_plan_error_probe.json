@@ -1,0 +1,24 @@
+{
+  "readiness-bt": {
+    "plan": "ERROR",
+    "code": "PARSER_RUN_UNEXPECTED_PDF",
+    "message": "未预期 PDF 不能自动纳入六类产物",
+    "details": {
+      "path": "parse/readiness-bt-parse/source.pdf"
+    }
+  },
+  "readiness-32f8104": {
+    "plan": "OK",
+    "run_status": "FAILED",
+    "failed_stage": "duckdb",
+    "artifact_count": 21,
+    "excluded_count": 3
+  },
+  "readiness-74fct": {
+    "plan": "OK",
+    "run_status": "COMPLETED",
+    "failed_stage": null,
+    "artifact_count": 21,
+    "excluded_count": 8
+  }
+}

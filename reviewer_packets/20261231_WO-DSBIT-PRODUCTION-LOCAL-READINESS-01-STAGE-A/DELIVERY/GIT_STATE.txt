@@ -1,0 +1,32 @@
+READINESS WORK ORDER STAGE A GIT STATE (survey time: 2026-12-31)
+
+A. BUSINESS ADMIN SOURCE WORKTREE (READ-ONLY IN STAGE A)
+worktree: E:\workspace\.scratch\dsbit-production-pilot-local
+branch: feat/wo-dsbit-production-local-deployment-pilot-01
+HEAD: f9bce6c441eca15ff4f361c5c4df682691fe320b
+base (pilot baseline): fb95a1a1e0b1846f8a9911855812146ce4d6fafe
+status before/after Stage A: clean (empty git status --short)
+source changes in Stage A: none
+remote push/merge/deploy in Stage A: none (still not pushed)
+
+B. PARSER BASELINE WORKTREE (READ-ONLY IN STAGE A)
+worktree: E:\workspace\icpdf-extractor-stage-b1
+HEAD: 55852f126d50971c67c42f0c2613ae585217adfd (accepted Stage B-1 baseline)
+status before/after Stage A: clean (empty git status --short)
+source changes in Stage A: none
+
+C. REVIEW REPOSITORY (PACKET DELIVERY ONLY)
+repository: git@github.com:esanwu-bot/morrishk-site-upgrade-review.git
+worktree: E:\workspace\.scratch\wo-dsbit-production-local-readiness-01-review
+branch: review/20261231-wo-dsbit-production-local-readiness-01-stage-a
+base commit: 6fdfb397b632b03035e54293b46a5397a7026ca4 (prior pilot review packet commit)
+packet path: reviewer_packets/20261231_WO-DSBIT-PRODUCTION-LOCAL-READINESS-01-STAGE-A/
+note: this branch only adds Stage A read-only investigation review materials; no business source, database, config, parser data, cloud/production or deployment changes
+
+D. DATABASE (LOCAL PILOT, READ-ONLY)
+database: dsbit_production_pilot_local (127.0.0.1:5432, PostgreSQL 16)
+counts before/after: parser_runs=10, artifact_reviews=0, document_artifacts=203
+writes in Stage A: none
+
+E. SERVICES / PORTS
+8091 / 8092 / 8093 / temporary benchmark 18092: no listening sockets at end of Stage A

@@ -1,0 +1,268 @@
+{
+  "schema": "stage-b1/run-manifest/v1",
+  "run_id": "readiness-74fct",
+  "document_sha256": "718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc",
+  "source_sha256": "718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc",
+  "raw_file_id": "raw-718c5ef091ce8b60",
+  "requested_mpn": "READINESS-74FCT",
+  "document_id": "doc-718c5ef091ce",
+  "parser_version": "0.1.0-phase1",
+  "parser_fingerprint": "1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4",
+  "parser_fingerprint_lf_normalized": "aaab1e784917bea0b34be79c054545402ca69056dd4825fb1b9effad76863fee",
+  "parser_fingerprint_scope": "sha256 over sorted src/icpdf/parser/*.py entries '<filename>  <sha256(raw bytes)>' joined by '\\n' (no trailing newline)",
+  "parser_fingerprint_lf_scope": "same formula after CRLF->LF normalization per file; stable across core.autocrlf checkouts",
+  "parser_file_count": 27,
+  "parser_run_id": "readiness-74fct-parse",
+  "parser_run_dir": "parse/readiness-74fct-parse",
+  "parser_manifest_sha256": "816515cdeef4e172c6a7fda4a91882b835b9e8cd40ec76068e12d254e7783d5a",
+  "contract_version": "data-contract/v0.2",
+  "implementation_commit": "55852f126d50971c67c42f0c2613ae585217adfd",
+  "python_version": "3.13.15",
+  "created_at": "2026-12-31T10:39:47Z",
+  "finished_at": "2026-12-31T10:39:51Z",
+  "run_status": "COMPLETED",
+  "final_status": "COMPLETED",
+  "failed_stage": null,
+  "error": null,
+  "qc_status": "PASS_WITH_WARNINGS",
+  "warnings": [
+    {
+      "check_id": "unparseable_records",
+      "detail": "boundary failed_tables=0; partial_tables=9; unresolved_tables=0; skipped_groups=0 (recorded in boundary_decisions.json / tables.json)"
+    },
+    {
+      "check_id": "formal_parameters",
+      "detail": "FormalParameterSet is empty by design: Stage B-1 does not implement the independent formal audit layer; quarantined Parameters are retained for audit"
+    }
+  ],
+  "page_count": 8,
+  "table_count": 14,
+  "candidate_count": 426,
+  "evidence_count": 426,
+  "quarantined_parameter_count": 28,
+  "formal_parameter_count": 0,
+  "stages": {
+    "raw": {
+      "status": "PASS",
+      "started_at": "2026-12-31T10:39:47Z",
+      "finished_at": "2026-12-31T10:39:47Z",
+      "detail": "raw_file_id=raw-718c5ef091ce8b60 sha256=718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc bytes=63694",
+      "artifacts": [
+        "input/source.pdf",
+        "input/raw_manifest.json"
+      ],
+      "error": null
+    },
+    "parse": {
+      "status": "PASS",
+      "started_at": "2026-12-31T10:39:47Z",
+      "finished_at": "2026-12-31T10:39:49Z",
+      "detail": "parser_run_id=readiness-74fct-parse tables=14 candidates=426",
+      "artifacts": [
+        "parse/parse_result.json",
+        "parse/parse_log.json",
+        "parse/readiness-74fct-parse/run_manifest.json"
+      ],
+      "error": null
+    },
+    "domain": {
+      "status": "PASS",
+      "started_at": "2026-12-31T10:39:49Z",
+      "finished_at": "2026-12-31T10:39:49Z",
+      "detail": "quarantined_parameters=28 formal_parameters=0 skipped_rows=78",
+      "artifacts": [
+        "domain/domain_result.json"
+      ],
+      "error": null
+    },
+    "evidence": {
+      "status": "PASS",
+      "started_at": "2026-12-31T10:39:49Z",
+      "finished_at": "2026-12-31T10:39:49Z",
+      "detail": "evidence_count=426 status=COMPLETE missing=0",
+      "artifacts": [
+        "evidence/evidence.json"
+      ],
+      "error": null
+    },
+    "eval": {
+      "status": "PASS",
+      "started_at": "2026-12-31T10:39:49Z",
+      "finished_at": "2026-12-31T10:39:49Z",
+      "detail": "qc_status=PASS_WITH_WARNINGS checks=8 warnings=2",
+      "artifacts": [
+        "eval/qc_report.json"
+      ],
+      "error": null
+    },
+    "parquet": {
+      "status": "PASS",
+      "started_at": "2026-12-31T10:39:49Z",
+      "finished_at": "2026-12-31T10:39:50Z",
+      "detail": "files=['candidates.parquet', 'parameters.parquet']",
+      "artifacts": [
+        "lake/candidates.parquet",
+        "lake/parameters.parquet",
+        "lake/lake_manifest.json"
+      ],
+      "error": null
+    },
+    "duckdb": {
+      "status": "PASS",
+      "started_at": "2026-12-31T10:39:50Z",
+      "finished_at": "2026-12-31T10:39:50Z",
+      "detail": "queries=10 report=lake/duckdb_verification.json",
+      "artifacts": [
+        "lake/duckdb_verification.json"
+      ],
+      "error": null
+    }
+  },
+  "artifacts": [
+    {
+      "name": "domain/domain_result.json",
+      "sha256": "db4e0a2f4c83963fee9b8c6d6fd091cc4a9d8b6a39f0f7961270a1fc8c7a6c80",
+      "bytes": 38155
+    },
+    {
+      "name": "eval/qc_report.json",
+      "sha256": "6e3274ee0eb6fbed36ceae0a0f0441815bfa38cf643a91ef46aea357e12d398d",
+      "bytes": 3500
+    },
+    {
+      "name": "evidence/evidence.json",
+      "sha256": "86a04658fd164b961165e56979db94f965017f320b38b620214a001f79c9a1fb",
+      "bytes": 520606
+    },
+    {
+      "name": "input/raw_manifest.json",
+      "sha256": "96db5a348b5024c3cf13dc633d1abaa723937cfb479c586f6b73888738e7a30a",
+      "bytes": 600
+    },
+    {
+      "name": "input/source.pdf",
+      "sha256": "718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc",
+      "bytes": 63694
+    },
+    {
+      "name": "lake/candidates.parquet",
+      "sha256": "e186c63d5c23db3ed1551a125c45b8c2a8e18bfe05e18f1c858e1c056c75727d",
+      "bytes": 24517
+    },
+    {
+      "name": "lake/duckdb_verification.json",
+      "sha256": "44140c342a676acdc4adcea06b4191f426b463fdcd536bd281d00d3dd7958bd0",
+      "bytes": 4481
+    },
+    {
+      "name": "lake/lake_manifest.json",
+      "sha256": "2c755d3fe86e12255ba1b26dfa7da126440201c13c010c8e03ed04ea64067d02",
+      "bytes": 1168
+    },
+    {
+      "name": "lake/parameters.parquet",
+      "sha256": "96ee91b54143cded321df7b207e8d6a3b313857492f1379b82e12805a3e0e89d",
+      "bytes": 9969
+    },
+    {
+      "name": "logs/execution.log",
+      "sha256": "ae9f4417421e6e96268e1760e3a0cada0b143fc6a1c25c2e8e1475986fd0f567",
+      "bytes": 1760
+    },
+    {
+      "name": "parse/parse_log.json",
+      "sha256": "9089b552dee986b0cd5f4450d5c23b030076ed93b547c10a731eadfefa9c1f0b",
+      "bytes": 713
+    },
+    {
+      "name": "parse/parse_result.json",
+      "sha256": "079fe8752672a549968214e58bdcb75cf0ed71e70b09aa54f0c4de9761cd6374",
+      "bytes": 1627
+    },
+    {
+      "name": "parse/readiness-74fct-parse/boundary_decisions.json",
+      "sha256": "c18e8e4ea4cc089faab546f99df6d51c8461291df93452a867d8004451c3a101",
+      "bytes": 165752
+    },
+    {
+      "name": "parse/readiness-74fct-parse/candidates.json",
+      "sha256": "3ef9f590e0232cde0917b83247d0e2a2698c21a6025c5deb5dd3a7e10a126940",
+      "bytes": 309411
+    },
+    {
+      "name": "parse/readiness-74fct-parse/document.json",
+      "sha256": "d207c89a9b74f3832c401b462902173a0151334700a272ead2319bc2713a5aae",
+      "bytes": 820
+    },
+    {
+      "name": "parse/readiness-74fct-parse/pages/geometry.json",
+      "sha256": "6c75d2482551fb9846f95a2b3dca86e4ba5c05cd2908f37ef6b330aadecfa57d",
+      "bytes": 2891
+    },
+    {
+      "name": "parse/readiness-74fct-parse/pages/page-0001.png",
+      "sha256": "ef5bd2fba6f3e1a91efb3fa9bd37ed8d88c5b5613cf8aab0fe999444bd5cfa5d",
+      "bytes": 316481
+    },
+    {
+      "name": "parse/readiness-74fct-parse/pages/page-0002.png",
+      "sha256": "3a3b99718d66a687374353d7709066d4946689945030034ed3b61e40f5d99cff",
+      "bytes": 251675
+    },
+    {
+      "name": "parse/readiness-74fct-parse/pages/page-0003.png",
+      "sha256": "a40a234df9bd9c5ff79ac3bbecfb2d371c26bc144d9a7e040a5fbe0de9a481c6",
+      "bytes": 147314
+    },
+    {
+      "name": "parse/readiness-74fct-parse/pages/page-0004.png",
+      "sha256": "e21fbd3404488e2f814f0c8af5535104af51af46a826073fdad43b470cbd633b",
+      "bytes": 197869
+    },
+    {
+      "name": "parse/readiness-74fct-parse/pages/page-0005.png",
+      "sha256": "bdb20d8963b216e72b46be1faba171df4780e79b5a6e714d2cf34018223ae0e4",
+      "bytes": 142980
+    },
+    {
+      "name": "parse/readiness-74fct-parse/pages/page-0006.png",
+      "sha256": "d1073632a4cd6cab11fd2887a874be7b70163501f21a157e548534008f317df6",
+      "bytes": 195467
+    },
+    {
+      "name": "parse/readiness-74fct-parse/product.json",
+      "sha256": "e410a0238aab1119a8d14e5e602461a3329d7f211d6bfb2c89d9308fc1669ddd",
+      "bytes": 288
+    },
+    {
+      "name": "parse/readiness-74fct-parse/run_config.json",
+      "sha256": "184d3ca0953eb3fe41ee12629f5b4f721d8637877902a317ea456d81c10f9408",
+      "bytes": 2573
+    },
+    {
+      "name": "parse/readiness-74fct-parse/run_manifest.json",
+      "sha256": "816515cdeef4e172c6a7fda4a91882b835b9e8cd40ec76068e12d254e7783d5a",
+      "bytes": 4321
+    },
+    {
+      "name": "parse/readiness-74fct-parse/source.pdf",
+      "sha256": "718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc",
+      "bytes": 63694
+    },
+    {
+      "name": "parse/readiness-74fct-parse/tables.json",
+      "sha256": "ce2bccb6347b3fea621d7b7cb1d776c10e1c761c680c39661166bd31c64808c0",
+      "bytes": 375703
+    },
+    {
+      "name": "parse/readiness-74fct-parse/text_blocks.json",
+      "sha256": "cba1252c40630c1383f4ebd246a1870b498c4921cfa4647b23bbd083e57a62e2",
+      "bytes": 1062412
+    }
+  ],
+  "limitations": [
+    "Single-PDF local validation only; does not demonstrate multi-PDF, batch, or production readiness.",
+    "Formal audit layer is not implemented; FormalParameterSet is empty and Domain Parameters are quarantined.",
+    "Parquet/DuckDB usage is experimental local validation; no S3, PostgreSQL, or production lake write."
+  ]
+}

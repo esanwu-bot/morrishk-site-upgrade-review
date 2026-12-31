@@ -1,0 +1,74 @@
+request 1: status=200 elapsed_ms=12596.89 bytes=259321
+request 2: status=200 elapsed_ms=12448.46 bytes=259321
+request 3: status=200 elapsed_ms=13181.09 bytes=259321
+request 4: status=200 elapsed_ms=12569.22 bytes=259321
+request 5: status=200 elapsed_ms=12272.27 bytes=259321
+request 6: status=200 elapsed_ms=12547.15 bytes=259321
+request 7: status=200 elapsed_ms=12213.93 bytes=259321
+{
+  "total_service_ms": 11830.825,
+  "serialization_json_dumps_ms": 6.316,
+  "serialized_bytes": 259321,
+  "calls": {
+    "artifact_storage.read_bytes": {
+      "count": 4,
+      "total_ms": 10.456,
+      "mean_ms": 2.614,
+      "max_ms": 5.38
+    },
+    "artifact_storage.verify": {
+      "count": 45,
+      "total_ms": 170.146,
+      "mean_ms": 3.781,
+      "max_ms": 9.334
+    },
+    "service._artifact_verification_brief": {
+      "count": 43,
+      "total_ms": 159.823,
+      "mean_ms": 3.717,
+      "max_ms": 9.428
+    },
+    "service._build_evidence_entry": {
+      "count": 162,
+      "total_ms": 3.95,
+      "mean_ms": 0.024,
+      "max_ms": 0.04
+    },
+    "service._load_run_json_artifacts": {
+      "count": 1,
+      "total_ms": 99.745,
+      "mean_ms": 99.745,
+      "max_ms": 99.745
+    },
+    "service._locate_document_version": {
+      "count": 1,
+      "total_ms": 164.506,
+      "mean_ms": 164.506,
+      "max_ms": 164.506
+    },
+    "service._source_pdf_context": {
+      "count": 1,
+      "total_ms": 62.1,
+      "mean_ms": 62.1,
+      "max_ms": 62.1
+    },
+    "store.get_latest_artifact_review": {
+      "count": 190,
+      "total_ms": 11218.528,
+      "mean_ms": 59.045,
+      "max_ms": 166.816
+    },
+    "store.get_parser_run": {
+      "count": 1,
+      "total_ms": 53.209,
+      "mean_ms": 53.209,
+      "max_ms": 53.209
+    },
+    "store.list_artifacts": {
+      "count": 3,
+      "total_ms": 182.353,
+      "mean_ms": 60.784,
+      "max_ms": 63.653
+    }
+  }
+}
