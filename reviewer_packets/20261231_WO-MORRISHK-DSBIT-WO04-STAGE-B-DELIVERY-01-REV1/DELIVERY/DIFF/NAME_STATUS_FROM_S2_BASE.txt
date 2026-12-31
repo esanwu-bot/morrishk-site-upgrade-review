@@ -1,0 +1,6 @@
+A	admin/src/dsbit_admin/business_api_v1_local_wo04.py
+A	admin/src/dsbit_admin/business_read/wo04_models.py
+A	admin/src/dsbit_admin/business_read/wo04_reader.py
+A	admin/src/dsbit_admin/business_read/wo04_service.py
+A	admin/tests/business_read/test_wo04_local_api.py
+A	admin/tests/wo04_helpers.py

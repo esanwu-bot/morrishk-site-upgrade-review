@@ -1,0 +1,65 @@
+WO-04 阶段 B REV1 交付执行记录
+
+Working directory for all pytest/compileall runs:
+E:\workspace\.scratch\dsbit-admin-wo03-s2-api01-04\admin
+
+Python executable:
+D:\Program Files (x86)\python\python.exe  (Python 3.13.15, pytest 9.2.0)
+
+0) Local REV1 commit (business source repository, NOT pushed)
+Working directory: E:\workspace\.scratch\dsbit-admin-wo03-s2-api01-04
+Branch: feat/wo-morrishk-dsbit-wo04-stage-b-local
+Command:
+  git add admin/src/dsbit_admin/business_read/wo04_service.py admin/tests/business_read/test_wo04_local_api.py
+  git commit -m "fix(wo04): fail closed warning_count in local stage"
+Result: fb95a1a1e0b1846f8a9911855812146ce4d6fafe (parent 5cd3ed71db34ebcc17698bf24b361baff313acdf)
+Exit code: 0
+Files changed from previous delivery: 2 modified (M); 0 added; 0 deleted
+Files changed from S2 base 5d7444646ca5a8b0efdbf0f9560aa6e4b0552117: 6 added (A)
+Remote status: not pushed, not merged, not deployed
+
+1) WO-04 REV1 targeted tests
+Command:
+  & 'D:\Program Files (x86)\python\python.exe' -m pytest tests/business_read/test_wo04_local_api.py -o addopts= -v
+Result: 21 passed, 1 warning in 2.33s
+Exit code: 0
+Log: RAW_LOGS/WO04_STAGE_B_REV1_TARGETED_TEST.log
+
+2) business_read tests
+Command:
+  & 'D:\Program Files (x86)\python\python.exe' -m pytest tests/business_read -o addopts= -q
+Result: 49 passed, 1 warning in 5.62s
+Exit code: 0
+Log: RAW_LOGS/WO04_STAGE_B_REV1_BUSINESS_READ_TEST.log
+
+3) Non-PostgreSQL full test suite
+Command:
+  & 'D:\Program Files (x86)\python\python.exe' -m pytest tests -o addopts= -q --deselect <the 11 tests listed below>
+Result: 174 passed, 11 deselected, 1 warning in 61.36s (0:01:01)
+Exit code: 0
+Log: RAW_LOGS/WO04_STAGE_B_REV1_NON_DB_TEST.log
+
+Deselected PostgreSQL test names (not executed; real database NOT_GRANTED):
+  tests/test_parser_run_review_postgres.py::test_postgres_real_parser_http_e2e_review_persistence_and_download_verify
+  tests/test_postgres_store_integration.py::test_database_url_boundary_is_fail_closed
+  tests/test_postgres_store_integration.py::test_postgres_transaction_rollback_leaves_no_rows
+  tests/test_postgres_store_integration.py::test_admin_postgres_e2e_flow_persists_and_uses_existing_views
+  tests/test_postgres_store_integration.py::test_postgres_nested_transaction_savepoint_and_audit_rollback
+  tests/test_postgres_store_integration.py::test_postgres_concurrent_product_update_one_wins_one_stale
+  tests/test_postgres_store_integration.py::test_postgres_concurrent_identity_submit_serializes_on_product_row
+  tests/test_postgres_store_integration.py::test_postgres_business_and_success_audit_commit_or_rollback_together
+  tests/test_postgres_store_integration.py::test_postgres_document_trace_allowlist_boundary_for_roles
+  tests/test_postgres_store_integration.py::test_postgres_audit_acl_is_select_insert_only_and_dml_is_rejected
+  tests/test_r1_postgres_integration.py::test_r1_postgres_http_e2e_import_constraints_and_cleanup
+
+4) compileall
+Command:
+  & 'D:\Program Files (x86)\python\python.exe' -m compileall -q src\dsbit_admin tests\wo04_helpers.py tests\business_read\test_wo04_local_api.py
+Result: no error; log contains COMPILEALL_EXIT=0
+Exit code: 0
+Log: RAW_LOGS/WO04_STAGE_B_REV1_COMPILEALL.log
+
+Notes:
+- The only warning in pytest runs is the existing StarletteDeprecationWarning from FastAPI TestClient/httpx usage; it is not a test failure.
+- No real database, OAuth/Keycloak, network, storage, real API integration or deployment operation was executed.
+- The business source repository was not pushed/merged/deployed; only the review packet is delivered to the review repository.

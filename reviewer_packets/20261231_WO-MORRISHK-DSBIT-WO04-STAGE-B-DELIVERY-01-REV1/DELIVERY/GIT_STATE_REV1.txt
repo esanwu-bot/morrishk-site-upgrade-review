@@ -1,0 +1,36 @@
+Repository: E:\workspace\.scratch\dsbit-admin-wo03-s2-api01-04
+Branch: feat/wo-morrishk-dsbit-wo04-stage-b-local
+HEAD: fb95a1a1e0b1846f8a9911855812146ce4d6fafe fix(wo04): fail closed warning_count in local stage
+Parent: 5cd3ed71db34ebcc17698bf24b361baff313acdf feat(wo03-wo04): add local WO-04 API-05/06 and parser run history adapter
+S2 Base: 5d7444646ca5a8b0efdbf0f9560aa6e4b0552117 feat(wo03-s2): add local API-01..04 adapter and contract tests
+merge-base --is-ancestor 5d7444646ca5a8b0efdbf0f9560aa6e4b0552117 HEAD: exit 0
+Working tree after REV1 commit: clean (git status --short produced no output)
+
+git show --stat --oneline --decorate --no-renames HEAD:
+fb95a1a (HEAD -> feat/wo-morrishk-dsbit-wo04-stage-b-local) fix(wo04): fail closed warning_count in local stage
+ .../src/dsbit_admin/business_read/wo04_service.py  | 37 ++------------------
+ admin/tests/business_read/test_wo04_local_api.py   | 39 +++++++++++++++++++---
+ 2 files changed, 38 insertions(+), 38 deletions(-)
+
+git diff --name-status 5cd3ed71db34ebcc17698bf24b361baff313acdf HEAD:
+M	admin/src/dsbit_admin/business_read/wo04_service.py
+M	admin/tests/business_read/test_wo04_local_api.py
+
+git diff --name-status 5d7444646ca5a8b0efdbf0f9560aa6e4b0552117 HEAD:
+A	admin/src/dsbit_admin/business_api_v1_local_wo04.py
+A	admin/src/dsbit_admin/business_read/wo04_models.py
+A	admin/src/dsbit_admin/business_read/wo04_reader.py
+A	admin/src/dsbit_admin/business_read/wo04_service.py
+A	admin/tests/business_read/test_wo04_local_api.py
+A	admin/tests/wo04_helpers.py
+
+git diff --stat 5d7444646ca5a8b0efdbf0f9560aa6e4b0552117 HEAD:
+ .../src/dsbit_admin/business_api_v1_local_wo04.py  |  87 +++
+ admin/src/dsbit_admin/business_read/wo04_models.py |  91 +++++
+ admin/src/dsbit_admin/business_read/wo04_reader.py | 139 +++++++
+ .../src/dsbit_admin/business_read/wo04_service.py  | 626 +++++++++++++++++++++
+ admin/tests/business_read/test_wo04_local_api.py   | 862 +++++++++++++++++++++++++
+ admin/tests/wo04_helpers.py                        | 702 ++++++++++++++++++++++
+ 6 files changed, 2507 insertions(+)
+
+Remote status: not pushed, not merged, not deployed (business source repository Push/Merge/Deploy remains NOT_GRANTED).

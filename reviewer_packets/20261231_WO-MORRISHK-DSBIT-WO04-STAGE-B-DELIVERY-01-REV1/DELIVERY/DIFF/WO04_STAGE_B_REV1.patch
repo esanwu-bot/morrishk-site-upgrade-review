@@ -1,0 +1,147 @@
+diff --git a/admin/src/dsbit_admin/business_read/wo04_service.py b/admin/src/dsbit_admin/business_read/wo04_service.py
+index e35d8b3..224c7e8 100644
+--- a/admin/src/dsbit_admin/business_read/wo04_service.py
++++ b/admin/src/dsbit_admin/business_read/wo04_service.py
+@@ -9,7 +9,6 @@ synthetic mapping; internal IDs are never returned or placed in cursors.
+ 
+ from __future__ import annotations
+ 
+-import re
+ from datetime import datetime, timezone
+ from functools import cmp_to_key
+ from typing import Any
+@@ -49,7 +48,6 @@ RUN_STATUS_SET = set(RUN_STATUSES)
+ QC_STATUS_SET = set(QC_STATUSES)
+ ARTIFACT_TYPE_SET = set(ARTIFACT_TYPES)
+ ARTIFACT_STATUS_SET = set(ARTIFACT_STATUSES)
+-_SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+ 
+ 
+ def _raw_enum(value: Any) -> Any:
+@@ -268,45 +266,16 @@ class ParserRunArtifactReadService(ProductCatalogReadService):
+             self._dependency_failure(caller, operation, "INVALID_STORED_QC_STATUS")
+         return run_status, qc_status
+ 
+-    @staticmethod
+-    def _trusted_warning_count(run: ParserRunRecord) -> int | None:
+-        """Return warning_count only when the stored warnings list is trusted complete.
+-
+-        The accepted S2 model has no dedicated completeness flag.  A manifest
+-        digest (set only after the manifest warnings list was validated) plus a
+-        terminal COMPLETED status and an explicit QC status is the narrowest
+-        available trusted-source criterion.  Otherwise fail closed to null.
+-        Never turn an unknown/default empty list into a fabricated 0.
+-        """
+-        if _raw_enum(run.run_status) != "COMPLETED":
+-            return None
+-        if run.qc_status is None:
+-            return None
+-        manifest_sha = getattr(run, "run_manifest_sha256", None)
+-        if not isinstance(manifest_sha, str) or not _SHA256_RE.fullmatch(manifest_sha):
+-            return None
+-        warnings = run.warnings
+-        if not isinstance(warnings, list):
+-            return None
+-        qc_status = _raw_enum(run.qc_status)
+-        if qc_status == "PASS_WITH_WARNINGS" and len(warnings) == 0:
+-            # PASS_WITH_WARNINGS with an empty list is internally inconsistent;
+-            # do not claim a complete zero-warning summary.
+-            return None
+-        if qc_status == "PASS" and len(warnings) > 0:
+-            # PASS with a non-empty warning list is internally inconsistent;
+-            # refuse to publish a warning count from untrusted state.
+-            return None
+-        return len(warnings)
+-
+     def _build_qc_summary(
+         self, caller: CallerContext, operation: str, run: ParserRunRecord, qc_status: str | None
+     ) -> QcSummaryDTO | None:
+         if qc_status is None:
+             return None
++        # Local stage B cannot prove the warning source/list is complete:
++        # fail closed to null and never fabricate a count from synthetic data.
+         return QcSummaryDTO(
+             status=qc_status,
+-            warning_count=self._trusted_warning_count(run),
++            warning_count=None,
+             warnings=[],
+         )
+ 
+diff --git a/admin/tests/business_read/test_wo04_local_api.py b/admin/tests/business_read/test_wo04_local_api.py
+index 784e2b7..4f16527 100644
+--- a/admin/tests/business_read/test_wo04_local_api.py
++++ b/admin/tests/business_read/test_wo04_local_api.py
+@@ -167,7 +167,7 @@ def test_api05_projection_field_whitelist_and_qc_fail_closed(app):
+         "parser_version": "parser-syn-2.0",
+         "started_at": "2026-12-30T10:00:00Z",
+         "finished_at": "2026-12-30T10:05:00Z",
+-        "qc_summary": {"status": "PASS_WITH_WARNINGS", "warning_count": 1, "warnings": []},
++        "qc_summary": {"status": "PASS_WITH_WARNINGS", "warning_count": None, "warnings": []},
+     }
+     assert set(body["qc_summary"]) == QC_KEYS
+     _assert_no_sensitive(body)
+@@ -176,7 +176,7 @@ def test_api05_projection_field_whitelist_and_qc_fail_closed(app):
+ @pytest.mark.parametrize(
+     ("key", "expected_run_status", "expected_started", "expected_qc"),
+     [
+-        ("current_pass", "COMPLETED", "2026-12-30T11:00:00Z", {"status": "PASS", "warning_count": 0, "warnings": []}),
++        ("current_pass", "COMPLETED", "2026-12-30T11:00:00Z", {"status": "PASS", "warning_count": None, "warnings": []}),
+         ("current_failed", "FAILED", None, None),
+         ("current_running", "RUNNING", "2026-12-30T12:00:00Z", None),
+         ("current_no_qc", "COMPLETED", "2026-12-30T09:00:00Z", None),
+@@ -199,6 +199,37 @@ def test_api05_qc_and_nullable_fields(app, key, expected_run_status, expected_st
+     _assert_no_sensitive(body)
+ 
+ 
++def test_qc_warning_count_always_null_in_local_stage(app):
++    # Local stage cannot prove warning source/list completeness, so even
++    # COMPLETED runs with a valid manifest and explicit QC status must fail
++    # closed to null; warnings stays [] and raw warning content never leaks.
++    for key, token in (
++        ("current_pass_warn", "front-document"),
++        ("current_pass", "front-document"),
++        ("hist_1", "admin-document"),
++        ("hist_2", "admin-document"),
++        ("hist_emptywarn", "admin-document"),
++        ("arch", "admin-document"),
++    ):
++        response = app.client.get(f"/parser-runs/{EXT_IDS[key]}", headers=auth_header(token))
++        assert response.status_code == 200, response.text
++        body = response.json()
++        assert set(body["qc_summary"]) == QC_KEYS
++        assert body["qc_summary"]["warning_count"] is None
++        assert body["qc_summary"]["warnings"] == []
++        _assert_no_sensitive(body)
++    r_hist = app.client.get(
++        "/document-versions/VER-HIST/parser-runs", headers=auth_header("admin-document")
++    )
++    assert r_hist.status_code == 200, r_hist.text
++    for item in r_hist.json()["items"]:
++        if item["qc_summary"] is not None:
++            assert set(item["qc_summary"]) == QC_KEYS
++            assert item["qc_summary"]["warning_count"] is None
++            assert item["qc_summary"]["warnings"] == []
++    _assert_no_sensitive(r_hist.json())
++
++
+ def test_api05_admin_history_and_archived_visibility_vs_normal_bff(app):
+     # Historical version: normal BFF forbidden 403(b) without challenge.
+     r_front_hist = app.client.get(
+@@ -247,7 +278,7 @@ def test_api05_admin_history_and_archived_visibility_vs_normal_bff(app):
+     assert r_admin_arch.status_code == 200, r_admin_arch.text
+     arch_body = r_admin_arch.json()
+     assert arch_body["version_id"] == "VER-ARCH"
+-    assert arch_body["qc_summary"] == {"status": "PASS", "warning_count": 0, "warnings": []}
++    assert arch_body["qc_summary"] == {"status": "PASS", "warning_count": None, "warnings": []}
+     _assert_no_sensitive(arch_body)
+ 
+ 
+@@ -558,7 +589,7 @@ def test_history_list_admin_projection_order_and_filters(app):
+         assert set(item) == HISTORY_ITEM_KEYS
+         assert item["version_id"] == "VER-HIST"
+     assert items[0]["run_status"] == "COMPLETED"
+-    assert items[0]["qc_summary"] == {"status": "PASS", "warning_count": 0, "warnings": []}
++    assert items[0]["qc_summary"] == {"status": "PASS", "warning_count": None, "warnings": []}
+     assert items[1]["qc_summary"] == {
+         "status": "PASS_WITH_WARNINGS",
+         "warning_count": None,

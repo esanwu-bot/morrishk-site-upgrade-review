@@ -1,0 +1,37 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- D:\Program Files (x86)\python\python.exe
+cachedir: .pytest_cache
+rootdir: E:\workspace\.scratch\dsbit-admin-wo03-s2-api01-04\admin
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 21 items
+
+tests/business_read/test_wo04_local_api.py::test_api05_projection_field_whitelist_and_qc_fail_closed PASSED [  4%]
+tests/business_read/test_wo04_local_api.py::test_api05_qc_and_nullable_fields[current_pass-COMPLETED-2026-12-30T11:00:00Z-expected_qc0] PASSED [  9%]
+tests/business_read/test_wo04_local_api.py::test_api05_qc_and_nullable_fields[current_failed-FAILED-None-None] PASSED [ 14%]
+tests/business_read/test_wo04_local_api.py::test_api05_qc_and_nullable_fields[current_running-RUNNING-2026-12-30T12:00:00Z-None] PASSED [ 19%]
+tests/business_read/test_wo04_local_api.py::test_api05_qc_and_nullable_fields[current_no_qc-COMPLETED-2026-12-30T09:00:00Z-None] PASSED [ 23%]
+tests/business_read/test_wo04_local_api.py::test_qc_warning_count_always_null_in_local_stage PASSED [ 28%]
+tests/business_read/test_wo04_local_api.py::test_api05_admin_history_and_archived_visibility_vs_normal_bff PASSED [ 33%]
+tests/business_read/test_wo04_local_api.py::test_api05_hidden_detached_unknown_and_malformed PASSED [ 38%]
+tests/business_read/test_wo04_local_api.py::test_api05_authentication_scope_and_query_validation PASSED [ 42%]
+tests/business_read/test_wo04_local_api.py::test_api06_projection_all_six_types_order_exclusions_and_sensitive_fields PASSED [ 47%]
+tests/business_read/test_wo04_local_api.py::test_api06_type_filter_validation_page_and_cursor PASSED [ 52%]
+tests/business_read/test_wo04_local_api.py::test_api06_visibility_scope_history_archived_and_association_failure PASSED [ 57%]
+tests/business_read/test_wo04_local_api.py::test_api06_service_excludes_null_and_other_run_even_with_sloppy_reader PASSED [ 61%]
+tests/business_read/test_wo04_local_api.py::test_history_list_admin_projection_order_and_filters PASSED [ 66%]
+tests/business_read/test_wo04_local_api.py::test_history_list_pagination_cursor_binding_and_query_validation PASSED [ 71%]
+tests/business_read/test_wo04_local_api.py::test_history_list_admin_only_visibility_and_mapping_failure PASSED [ 76%]
+tests/business_read/test_wo04_local_api.py::test_admin_history_reads_fail_closed_on_broken_current_pointer PASSED [ 80%]
+tests/business_read/test_wo04_local_api.py::test_audit_events_are_minimal_and_never_contain_internal_ids PASSED [ 85%]
+tests/business_read/test_wo04_local_api.py::test_read_only_store_snapshot_unchanged_after_requests PASSED [ 90%]
+tests/business_read/test_wo04_local_api.py::test_api01_to_api04_regression_smoke_with_wo04_app PASSED [ 95%]
+tests/business_read/test_wo04_local_api.py::test_parser_run_id_mapping_validation PASSED [100%]
+
+============================== warnings summary ===============================
+D:\Program Files (x86)\python\Lib\site-packages\fastapi\testclient.py:1
+  D:\Program Files (x86)\python\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 21 passed, 1 warning in 2.33s ========================
