@@ -1,0 +1,6 @@
+target|dsbit_wo03_s1b1_test|dsbit_wo03_s1b1_owner|127.0.0.1/32|5432|16.10
+guard|t
+column_before|product_business_key|text|YES|<none>
+products|3|0|3
+schema_migrations|0
+roles|dsbit_wo03_s1b1_owner

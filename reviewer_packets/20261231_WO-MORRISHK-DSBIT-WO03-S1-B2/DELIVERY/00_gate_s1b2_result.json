@@ -1,0 +1,9 @@
+{
+  "allowed": true,
+  "applied_phases": [
+    "0004-A",
+    "DATA-01"
+  ],
+  "reasons": [],
+  "requested_phase": "0004-B"
+}

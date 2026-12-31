@@ -1,0 +1,819 @@
+{
+  "all_checks_ok": true,
+  "catalog": {
+    "arch_rows": [
+      {
+        "document_id": "DOC-S1B1-SYN-ARCH-ID",
+        "is_archived": true,
+        "version_id": "VER-S1B1-SYN-ARCH-ID",
+        "version_state": "WITHDRAWN"
+      },
+      {
+        "document_id": "DOC-S1B1-SYN-ARCH-LEGACY",
+        "is_archived": true,
+        "version_id": "VER-S1B1-SYN-ARCH-LEGACY",
+        "version_state": "INVALIDATED"
+      }
+    ],
+    "fks": [
+      {
+        "confdeltype": "r",
+        "conname": "product_documents_document_id_fkey",
+        "parent": "documents"
+      },
+      {
+        "confdeltype": "r",
+        "conname": "product_documents_product_id_fkey",
+        "parent": "products"
+      }
+    ],
+    "indexes": [
+      {
+        "indexdef": "CREATE INDEX product_documents_active_order_idx ON dsbit_admin.product_documents USING btree (product_id, relation_role, linked_at DESC, document_id) WHERE (unlinked_at IS NULL)",
+        "indexname": "product_documents_active_order_idx",
+        "tablename": "product_documents"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX product_documents_active_primary_uq ON dsbit_admin.product_documents USING btree (product_id) WHERE ((relation_role = 'PRIMARY'::text) AND (unlinked_at IS NULL))",
+        "indexname": "product_documents_active_primary_uq",
+        "tablename": "product_documents"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX product_documents_active_triple_uq ON dsbit_admin.product_documents USING btree (product_id, document_id, relation_role) WHERE (unlinked_at IS NULL)",
+        "indexname": "product_documents_active_triple_uq",
+        "tablename": "product_documents"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX products_product_business_key_uq ON dsbit_admin.products USING btree (product_business_key) WHERE (product_business_key IS NOT NULL)",
+        "indexname": "products_product_business_key_uq",
+        "tablename": "products"
+      }
+    ],
+    "tables": {
+      "document_versions": [
+        {
+          "column_default": null,
+          "column_name": "version_id",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": null,
+          "column_name": "document_id",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": null,
+          "column_name": "document_version",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": null,
+          "column_name": "file_sha256",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": "'REGISTERED'::text",
+          "column_name": "version_state",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": null,
+          "column_name": "note",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_default": null,
+          "column_name": "source_file",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_default": null,
+          "column_name": "source_file_size_bytes",
+          "data_type": "bigint",
+          "is_nullable": "YES"
+        },
+        {
+          "column_default": "'NOT_RUN'::text",
+          "column_name": "parse_status",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": null,
+          "column_name": "qc_status",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_default": null,
+          "column_name": "evidence_count",
+          "data_type": "integer",
+          "is_nullable": "YES"
+        },
+        {
+          "column_default": null,
+          "column_name": "current_parser_run_id",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_default": "now()",
+          "column_name": "registered_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": "now()",
+          "column_name": "changed_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": null,
+          "column_name": "changed_by",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_default": "false",
+          "column_name": "is_archived",
+          "data_type": "boolean",
+          "is_nullable": "NO"
+        }
+      ],
+      "product_documents": [
+        {
+          "column_default": null,
+          "column_name": "link_id",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": null,
+          "column_name": "product_id",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": null,
+          "column_name": "document_id",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": "'SUPPORTING'::text",
+          "column_name": "relation_role",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": null,
+          "column_name": "linked_by",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": null,
+          "column_name": "reason",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_default": "now()",
+          "column_name": "linked_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": null,
+          "column_name": "unlinked_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        },
+        {
+          "column_default": null,
+          "column_name": "unlinked_by",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_default": null,
+          "column_name": "unlink_reason",
+          "data_type": "text",
+          "is_nullable": "YES"
+        }
+      ],
+      "products": [
+        {
+          "column_default": null,
+          "column_name": "product_id",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": "'L1'::text",
+          "column_name": "lifecycle_stage",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": null,
+          "column_name": "product_label",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": null,
+          "column_name": "description",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_default": null,
+          "column_name": "current_identity_id",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_default": "1",
+          "column_name": "row_version",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": null,
+          "column_name": "withdrawal_kind",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_default": "false",
+          "column_name": "allow_withdrawn_restore",
+          "data_type": "boolean",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": "'NONE'::text",
+          "column_name": "last_publication_sync",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": "'default'::text",
+          "column_name": "scope",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": null,
+          "column_name": "created_by",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": "now()",
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": "now()",
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": null,
+          "column_name": "product_business_key",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_default": "1",
+          "column_name": "data_version",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        }
+      ]
+    },
+    "triggers": [
+      {
+        "def": "CREATE TRIGGER product_documents_unlink_immutable_trg BEFORE UPDATE ON dsbit_admin.product_documents FOR EACH ROW EXECUTE FUNCTION dsbit_admin.product_documents_unlink_immutable_fn()",
+        "table_name": "dsbit_admin.product_documents",
+        "tgenabled": "O",
+        "tgname": "product_documents_unlink_immutable_trg"
+      },
+      {
+        "def": "CREATE TRIGGER products_pbk_immutable_trg BEFORE UPDATE ON dsbit_admin.products FOR EACH ROW EXECUTE FUNCTION dsbit_admin.products_pbk_immutable_fn()",
+        "table_name": "dsbit_admin.products",
+        "tgenabled": "O",
+        "tgname": "products_pbk_immutable_trg"
+      },
+      {
+        "def": "CREATE TRIGGER products_pbk_required_on_insert_trg BEFORE INSERT ON dsbit_admin.products FOR EACH ROW EXECUTE FUNCTION dsbit_admin.products_pbk_required_on_insert_fn()",
+        "table_name": "dsbit_admin.products",
+        "tgenabled": "O",
+        "tgname": "products_pbk_required_on_insert_trg"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "detail": {
+        "column_default": null,
+        "column_name": "product_business_key",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      "name": "0004B products.product_business_key exists and is NOT NULL",
+      "ok": true
+    },
+    {
+      "detail": {
+        "column_default": "1",
+        "column_name": "data_version",
+        "data_type": "bigint",
+        "is_nullable": "NO"
+      },
+      "name": "0004A products.data_version bigint NOT NULL default 1",
+      "ok": true
+    },
+    {
+      "detail": {
+        "column_default": "false",
+        "column_name": "is_archived",
+        "data_type": "boolean",
+        "is_nullable": "NO"
+      },
+      "name": "0005 document_versions.is_archived boolean NOT NULL default false",
+      "ok": true
+    },
+    {
+      "detail": {
+        "unlink_reason": {
+          "column_default": null,
+          "column_name": "unlink_reason",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        "unlinked_at": {
+          "column_default": null,
+          "column_name": "unlinked_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        },
+        "unlinked_by": {
+          "column_default": null,
+          "column_name": "unlinked_by",
+          "data_type": "text",
+          "is_nullable": "YES"
+        }
+      },
+      "name": "0005 product_documents soft-unlink columns exist nullable",
+      "ok": true
+    },
+    {
+      "detail": {
+        "conname": "products_pbk_format_chk",
+        "contype": "c",
+        "def": "CHECK (((product_business_key IS NULL) OR (product_business_key ~ '^prd_[0-7][0-9A-HJKMNP-TV-Z]{25}$'::text)))",
+        "table_name": "dsbit_admin.products"
+      },
+      "name": "constraint products_pbk_format_chk present with expected definition",
+      "ok": true
+    },
+    {
+      "detail": {
+        "conname": "products_data_version_positive_chk",
+        "contype": "c",
+        "def": "CHECK ((data_version >= 1))",
+        "table_name": "dsbit_admin.products"
+      },
+      "name": "constraint products_data_version_positive_chk present with expected definition",
+      "ok": true
+    },
+    {
+      "detail": {
+        "conname": "document_versions_version_state_check",
+        "contype": "c",
+        "def": "CHECK ((version_state = ANY (ARRAY['REGISTERED'::text, 'VALID'::text, 'SUPERSEDED'::text, 'WITHDRAWN'::text, 'INVALIDATED'::text])))",
+        "table_name": "dsbit_admin.document_versions"
+      },
+      "name": "constraint document_versions_version_state_check present with expected definition",
+      "ok": true
+    },
+    {
+      "detail": {
+        "conname": "product_documents_unlink_fields_chk",
+        "contype": "c",
+        "def": "CHECK ((((unlinked_at IS NULL) AND (unlinked_by IS NULL) AND (unlink_reason IS NULL)) OR ((unlinked_at IS NOT NULL) AND (unlinked_by IS NOT NULL) AND (btrim(unlinked_by) <> ''::text) AND (unlink_reason IS NOT NULL) AND (btrim(unlink_reason) <> ''::text))))",
+        "table_name": "dsbit_admin.product_documents"
+      },
+      "name": "constraint product_documents_unlink_fields_chk present with expected definition",
+      "ok": true
+    },
+    {
+      "detail": {
+        "conname": "documents_current_version_fk",
+        "contype": "f",
+        "def": "FOREIGN KEY (document_id, current_version_id) REFERENCES dsbit_admin.document_versions(document_id, version_id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED",
+        "table_name": "dsbit_admin.documents"
+      },
+      "name": "constraint documents_current_version_fk present with expected definition",
+      "ok": true
+    },
+    {
+      "detail": [
+        {
+          "conname": "document_versions_version_state_check",
+          "contype": "c",
+          "def": "CHECK ((version_state = ANY (ARRAY['REGISTERED'::text, 'VALID'::text, 'SUPERSEDED'::text, 'WITHDRAWN'::text, 'INVALIDATED'::text])))",
+          "table_name": "dsbit_admin.document_versions"
+        }
+      ],
+      "name": "document_versions has single 5-value version_state CHECK excluding ARCHIVED",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "old product_documents full unique constraint removed",
+      "ok": true
+    },
+    {
+      "detail": {
+        "def": "CREATE TRIGGER products_pbk_immutable_trg BEFORE UPDATE ON dsbit_admin.products FOR EACH ROW EXECUTE FUNCTION dsbit_admin.products_pbk_immutable_fn()",
+        "table_name": "dsbit_admin.products",
+        "tgenabled": "O",
+        "tgname": "products_pbk_immutable_trg"
+      },
+      "name": "trigger products_pbk_immutable_trg enabled",
+      "ok": true
+    },
+    {
+      "detail": {
+        "def": "CREATE TRIGGER products_pbk_required_on_insert_trg BEFORE INSERT ON dsbit_admin.products FOR EACH ROW EXECUTE FUNCTION dsbit_admin.products_pbk_required_on_insert_fn()",
+        "table_name": "dsbit_admin.products",
+        "tgenabled": "O",
+        "tgname": "products_pbk_required_on_insert_trg"
+      },
+      "name": "trigger products_pbk_required_on_insert_trg enabled",
+      "ok": true
+    },
+    {
+      "detail": {
+        "def": "CREATE TRIGGER product_documents_unlink_immutable_trg BEFORE UPDATE ON dsbit_admin.product_documents FOR EACH ROW EXECUTE FUNCTION dsbit_admin.product_documents_unlink_immutable_fn()",
+        "table_name": "dsbit_admin.product_documents",
+        "tgenabled": "O",
+        "tgname": "product_documents_unlink_immutable_trg"
+      },
+      "name": "trigger product_documents_unlink_immutable_trg enabled",
+      "ok": true
+    },
+    {
+      "detail": {
+        "indexdef": "CREATE UNIQUE INDEX products_product_business_key_uq ON dsbit_admin.products USING btree (product_business_key) WHERE (product_business_key IS NOT NULL)",
+        "indexname": "products_product_business_key_uq",
+        "tablename": "products"
+      },
+      "name": "PBK partial unique index exists",
+      "ok": true
+    },
+    {
+      "detail": {
+        "indexdef": "CREATE UNIQUE INDEX product_documents_active_triple_uq ON dsbit_admin.product_documents USING btree (product_id, document_id, relation_role) WHERE (unlinked_at IS NULL)",
+        "indexname": "product_documents_active_triple_uq",
+        "tablename": "product_documents"
+      },
+      "name": "active partial index product_documents_active_triple_uq exists with unlinked_at IS NULL predicate",
+      "ok": true
+    },
+    {
+      "detail": {
+        "indexdef": "CREATE UNIQUE INDEX product_documents_active_primary_uq ON dsbit_admin.product_documents USING btree (product_id) WHERE ((relation_role = 'PRIMARY'::text) AND (unlinked_at IS NULL))",
+        "indexname": "product_documents_active_primary_uq",
+        "tablename": "product_documents"
+      },
+      "name": "active partial index product_documents_active_primary_uq exists with unlinked_at IS NULL predicate",
+      "ok": true
+    },
+    {
+      "detail": {
+        "indexdef": "CREATE INDEX product_documents_active_order_idx ON dsbit_admin.product_documents USING btree (product_id, relation_role, linked_at DESC, document_id) WHERE (unlinked_at IS NULL)",
+        "indexname": "product_documents_active_order_idx",
+        "tablename": "product_documents"
+      },
+      "name": "active partial index product_documents_active_order_idx exists with unlinked_at IS NULL predicate",
+      "ok": true
+    },
+    {
+      "detail": [
+        {
+          "confdeltype": "r",
+          "conname": "product_documents_document_id_fkey",
+          "parent": "documents"
+        },
+        {
+          "confdeltype": "r",
+          "conname": "product_documents_product_id_fkey",
+          "parent": "products"
+        }
+      ],
+      "name": "product_documents FKs remain RESTRICT",
+      "ok": true
+    },
+    {
+      "detail": {
+        "confdeltype": "r"
+      },
+      "name": "documents_current_version_fk ON DELETE RESTRICT exists",
+      "ok": true
+    },
+    {
+      "detail": [
+        {
+          "document_id": "DOC-S1B1-SYN-ARCH-ID",
+          "is_archived": true,
+          "version_id": "VER-S1B1-SYN-ARCH-ID",
+          "version_state": "WITHDRAWN"
+        },
+        {
+          "document_id": "DOC-S1B1-SYN-ARCH-LEGACY",
+          "is_archived": true,
+          "version_id": "VER-S1B1-SYN-ARCH-LEGACY",
+          "version_state": "INVALIDATED"
+        }
+      ],
+      "name": "0005 restored both ARCHIVED fixtures with independent is_archived=true",
+      "ok": true
+    },
+    {
+      "detail": {
+        "count": 0
+      },
+      "name": "no version_state=ARCHIVED rows remain after 0005",
+      "ok": true
+    },
+    {
+      "detail": [
+        {
+          "after_values": {
+            "document_version": "v1",
+            "is_archived": true,
+            "version_id": "VER-S1B1-SYN-ARCH-ID",
+            "version_state": "WITHDRAWN"
+          },
+          "object_id": "DOC-S1B1-SYN-ARCH-ID"
+        },
+        {
+          "after_values": {
+            "document_version": "v1",
+            "is_archived": true,
+            "version_id": "VER-S1B1-SYN-ARCH-LEGACY",
+            "version_state": "INVALIDATED"
+          },
+          "object_id": "DOC-S1B1-SYN-ARCH-LEGACY"
+        }
+      ],
+      "name": "0005 wrote deterministic restore audit rows for both fixtures",
+      "ok": true
+    },
+    {
+      "detail": {
+        "null_count": 0
+      },
+      "name": "no NULL PBK remains on synthetic fixture products",
+      "ok": true
+    },
+    {
+      "detail": [
+        "dsbit_wo03_s1b1_owner"
+      ],
+      "name": "isolated role exists; dsbit_business_read not created",
+      "ok": true
+    },
+    {
+      "detail": {
+        "message": "PRODUCT_BUSINESS_KEY_REQUIRED_ON_INSERT: product_id=T-PBK-NULL\nCONTEXT:  PL/pgSQL function dsbit_admin.products_pbk_required_on_insert_fn() line 4 at RAISE",
+        "sqlstate": "23502"
+      },
+      "name": "0004A BEFORE INSERT rejects NULL PBK",
+      "ok": true
+    },
+    {
+      "detail": {
+        "message": "new row for relation \"products\" violates check constraint \"products_pbk_format_chk\"\nDETAIL:  Failing row contains (T-PBK-BAD, L1, S1-B1 rollback-only test, null, null, 1, null, f, NONE, default, S1-B1-SYNTHETIC-TEST, 2026-12-31 08:35:04.991579+08, 2026-12-31 08:35:04.991579+08, pbk_bad, 1).",
+        "sqlstate": "23514"
+      },
+      "name": "0004A format CHECK rejects invalid PBK",
+      "ok": true
+    },
+    {
+      "detail": {
+        "message": "duplicate key value violates unique constraint \"products_product_business_key_uq\"\nDETAIL:  Key (product_business_key)=(prd_70CR45WRW9809AKBNXXH94VNJW) already exists.",
+        "sqlstate": "23505"
+      },
+      "name": "0004A unique index rejects duplicate PBK",
+      "ok": true
+    },
+    {
+      "detail": {
+        "message": "new row for relation \"products\" violates check constraint \"products_data_version_positive_chk\"\nDETAIL:  Failing row contains (T-DV-BAD, L1, S1-B1 rollback-only test, null, null, 1, null, f, NONE, default, S1-B1-SYNTHETIC-TEST, 2026-12-31 08:35:04.991579+08, 2026-12-31 08:35:04.991579+08, prd_0K1H4A1MQBYXJDP321K7338NWK, 0).",
+        "sqlstate": "23514"
+      },
+      "name": "0004A CHECK rejects data_version=0 on insert",
+      "ok": true
+    },
+    {
+      "detail": {
+        "data_version": 1
+      },
+      "name": "0004A valid insert succeeds with data_version default 1",
+      "ok": true
+    },
+    {
+      "detail": {
+        "message": "PRODUCT_BUSINESS_KEY_IMMUTABLE: product_id=T-PROD-OK\nCONTEXT:  PL/pgSQL function dsbit_admin.products_pbk_immutable_fn() line 5 at RAISE",
+        "sqlstate": "23514"
+      },
+      "name": "0004A immutable trigger rejects PBK change",
+      "ok": true
+    },
+    {
+      "detail": {
+        "message": "PRODUCT_BUSINESS_KEY_IMMUTABLE: product_id=T-PROD-OK\nCONTEXT:  PL/pgSQL function dsbit_admin.products_pbk_immutable_fn() line 5 at RAISE",
+        "sqlstate": "23514"
+      },
+      "name": "0004A immutable trigger rejects PBK clearing",
+      "ok": true
+    },
+    {
+      "detail": {
+        "message": "new row for relation \"products\" violates check constraint \"products_data_version_positive_chk\"\nDETAIL:  Failing row contains (T-PROD-OK, L1, updated label, null, null, 1, null, f, NONE, default, S1-B1-SYNTHETIC-TEST, 2026-12-31 08:35:04.991579+08, 2026-12-31 08:35:04.991579+08, prd_0K1H4A1MQBYXJDP321K7338NWK, 0).",
+        "sqlstate": "23514"
+      },
+      "name": "0004A data_version CHECK rejects update to 0",
+      "ok": true
+    },
+    {
+      "detail": {
+        "message": "new row for relation \"document_versions\" violates check constraint \"document_versions_version_state_check\"\nDETAIL:  Failing row contains (T-VER-ARCH, T-DOC-A, vX, 0000000000000000000000000000000000000000000000000000000000000000, ARCHIVED, null, null, null, NOT_RUN, null, null, null, 2026-12-31 08:35:04.991579+08, 2026-12-31 08:35:04.991579+08, null, f).",
+        "sqlstate": "23514"
+      },
+      "name": "0005 five-state CHECK rejects ARCHIVED insert",
+      "ok": true
+    },
+    {
+      "detail": {
+        "message": "insert or update on table \"documents\" violates foreign key constraint \"documents_current_version_fk\"\nDETAIL:  Key (document_id, current_version_id)=(T-DOC-A, T-VER-B) is not present in table \"document_versions\".",
+        "sqlstate": "23503"
+      },
+      "name": "0005 composite current pointer FK rejects cross-document pointer",
+      "ok": true
+    },
+    {
+      "detail": {
+        "message": "update or delete on table \"document_versions\" violates foreign key constraint \"documents_current_version_fk\" on table \"documents\"\nDETAIL:  Key (document_id, version_id)=(T-DOC-A, T-VER-A) is still referenced from table \"documents\".",
+        "sqlstate": "23503"
+      },
+      "name": "0005 composite FK rejects deleting current version referenced by document",
+      "ok": true
+    },
+    {
+      "detail": {
+        "message": "update or delete on table \"products\" violates foreign key constraint \"product_documents_product_id_fkey\" on table \"product_documents\"\nDETAIL:  Key (product_id)=(T-PROD-OK) is still referenced from table \"product_documents\".",
+        "sqlstate": "23503"
+      },
+      "name": "0005 product_documents FK rejects deleting product",
+      "ok": true
+    },
+    {
+      "detail": {
+        "message": "update or delete on table \"documents\" violates foreign key constraint \"product_documents_document_id_fkey\" on table \"product_documents\"\nDETAIL:  Key (document_id)=(T-DOC-C) is still referenced from table \"product_documents\".",
+        "sqlstate": "23503"
+      },
+      "name": "0005 product_documents FK rejects deleting document",
+      "ok": true
+    },
+    {
+      "detail": {
+        "message": "new row for relation \"product_documents\" violates check constraint \"product_documents_unlink_fields_chk\"\nDETAIL:  Failing row contains (T-LNK-1, T-PROD-OK, T-DOC-A, PRIMARY, T, rollback primary, 2026-12-31 08:35:04.991579+08, 2026-12-31 08:35:04.991579+08, null, null).",
+        "sqlstate": "23514"
+      },
+      "name": "0005 partial unlink fields rejected",
+      "ok": true
+    },
+    {
+      "detail": {
+        "message": "duplicate key value violates unique constraint \"product_documents_active_triple_uq\"\nDETAIL:  Key (product_id, document_id, relation_role)=(T-PROD-OK, T-DOC-A, PRIMARY) already exists.",
+        "sqlstate": "23505"
+      },
+      "name": "0005 active duplicate triple rejected",
+      "ok": true
+    },
+    {
+      "detail": {
+        "message": "duplicate key value violates unique constraint \"product_documents_active_primary_uq\"\nDETAIL:  Key (product_id)=(T-PROD-OK) already exists.",
+        "sqlstate": "23505"
+      },
+      "name": "0005 multiple active PRIMARY per product rejected",
+      "ok": true
+    },
+    {
+      "detail": {
+        "unlink_reason": "synthetic unlink",
+        "unlinked_at": "2026-12-31 08:35:04.991579+08:00",
+        "unlinked_by": "T"
+      },
+      "name": "0005 soft unlink preserves historical row and allows new active link",
+      "ok": true
+    },
+    {
+      "detail": {
+        "message": "PRODUCT_DOCUMENT_UNLINKED_HISTORY_IMMUTABLE: link_id=T-LNK-1\nCONTEXT:  PL/pgSQL function dsbit_admin.product_documents_unlink_immutable_fn() line 5 at RAISE",
+        "sqlstate": "23514"
+      },
+      "name": "0005 unlinked history immutable trigger rejects edits",
+      "ok": true
+    },
+    {
+      "detail": {
+        "A_data_version": {
+          "data_version": 2
+        },
+        "B_row": null
+      },
+      "name": "R3 real-PG nested savepoint rollback: A incremented exactly once, B not leaked",
+      "ok": true
+    },
+    {
+      "detail": [
+        {
+          "data_version": 2,
+          "product_id": "S1B1-C-85756AE2"
+        },
+        {
+          "data_version": 2,
+          "product_id": "S1B1-D-85756AE2"
+        }
+      ],
+      "name": "R3 real-PG nested success: C and D each incremented exactly once",
+      "ok": true
+    },
+    {
+      "detail": {
+        "final": 6,
+        "worker_return": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "name": "real-PG row-lock concurrency: 5 workers increment data_version exactly 5 times",
+      "ok": true
+    },
+    {
+      "detail": {
+        "after_forced_rollback": 6
+      },
+      "name": "real-PG transaction rollback does not change data_version",
+      "ok": true
+    },
+    {
+      "detail": {
+        "audit_events": 8,
+        "document_versions": 7,
+        "documents": 5,
+        "product_documents": 3,
+        "product_identities": 2,
+        "products": 3,
+        "schema_migrations": 0
+      },
+      "name": "no rollback-only/test rows persisted after validation",
+      "ok": true
+    }
+  ],
+  "checks_failed": 0,
+  "checks_passed": 48,
+  "checks_total": 48,
+  "current_user": "dsbit_wo03_s1b1_owner",
+  "final_counts": {
+    "audit_events": 8,
+    "document_versions": 7,
+    "documents": 5,
+    "product_documents": 3,
+    "product_identities": 2,
+    "products": 3,
+    "schema_migrations": 0
+  },
+  "recorded_at": "2026-12-31T00:35:06.088452+00:00",
+  "target_database": "dsbit_wo03_s1b1_test"
+}

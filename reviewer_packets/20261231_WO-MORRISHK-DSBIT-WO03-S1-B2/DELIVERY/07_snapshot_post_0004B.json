@@ -1,0 +1,144 @@
+{
+  "documents": [
+    {
+      "current_version_id": "VER-S1B1-SYN-001-A",
+      "document_id": "DOC-S1B1-SYN-001"
+    },
+    {
+      "current_version_id": "VER-S1B1-SYN-002-B",
+      "document_id": "DOC-S1B1-SYN-002"
+    },
+    {
+      "current_version_id": "VER-S1B1-SYN-003-A",
+      "document_id": "DOC-S1B1-SYN-003"
+    },
+    {
+      "current_version_id": null,
+      "document_id": "DOC-S1B1-SYN-ARCH-ID"
+    },
+    {
+      "current_version_id": null,
+      "document_id": "DOC-S1B1-SYN-ARCH-LEGACY"
+    }
+  ],
+  "fk_rules": [
+    {
+      "child_table": "product_documents",
+      "constraint_name": "product_documents_document_id_fkey",
+      "delete_action": "RESTRICT",
+      "parent_table": "documents"
+    },
+    {
+      "child_table": "product_documents",
+      "constraint_name": "product_documents_product_id_fkey",
+      "delete_action": "RESTRICT",
+      "parent_table": "products"
+    }
+  ],
+  "identities": [
+    {
+      "identity_id": "IDN-S1B1-SYN-001",
+      "product_business_key": "prd_00000000000000000000000001",
+      "product_id": "PRD-S1B1-SYN-001"
+    },
+    {
+      "identity_id": "IDN-S1B1-SYN-002",
+      "product_business_key": "prd_00000000000000000000000002",
+      "product_id": "PRD-S1B1-SYN-002"
+    }
+  ],
+  "links": [
+    {
+      "document_id": "DOC-S1B1-SYN-001",
+      "link_id": "LNK-S1B1-SYN-001",
+      "product_id": "PRD-S1B1-SYN-001",
+      "relation_role": "PRIMARY",
+      "unlink_reason": null,
+      "unlinked_at": null,
+      "unlinked_by": null
+    },
+    {
+      "document_id": "DOC-S1B1-SYN-002",
+      "link_id": "LNK-S1B1-SYN-002",
+      "product_id": "PRD-S1B1-SYN-001",
+      "relation_role": "SUPPORTING",
+      "unlink_reason": null,
+      "unlinked_at": null,
+      "unlinked_by": null
+    },
+    {
+      "document_id": "DOC-S1B1-SYN-001",
+      "link_id": "LNK-S1B1-SYN-003",
+      "product_id": "PRD-S1B1-SYN-002",
+      "relation_role": "SUPPORTING",
+      "unlink_reason": null,
+      "unlinked_at": null,
+      "unlinked_by": null
+    }
+  ],
+  "products": [
+    {
+      "product_business_key": "prd_70CR45WRW9809AKBNXXH94VNJW",
+      "product_id": "PRD-S1B1-SYN-001"
+    },
+    {
+      "product_business_key": "prd_54KHP3MFPDEEC3QX68GZDWC8ZK",
+      "product_id": "PRD-S1B1-SYN-002"
+    },
+    {
+      "product_business_key": "prd_6MSW9G2H9TB124ZG65YRWJN3MB",
+      "product_id": "PRD-S1B1-SYN-003"
+    }
+  ],
+  "versions": [
+    {
+      "document_id": "DOC-S1B1-SYN-001",
+      "document_version": "v1",
+      "is_archived": false,
+      "version_id": "VER-S1B1-SYN-001-A",
+      "version_state": "VALID"
+    },
+    {
+      "document_id": "DOC-S1B1-SYN-001",
+      "document_version": "v2",
+      "is_archived": false,
+      "version_id": "VER-S1B1-SYN-001-B",
+      "version_state": "WITHDRAWN"
+    },
+    {
+      "document_id": "DOC-S1B1-SYN-002",
+      "document_version": "v1",
+      "is_archived": false,
+      "version_id": "VER-S1B1-SYN-002-A",
+      "version_state": "WITHDRAWN"
+    },
+    {
+      "document_id": "DOC-S1B1-SYN-002",
+      "document_version": "v2",
+      "is_archived": false,
+      "version_id": "VER-S1B1-SYN-002-B",
+      "version_state": "VALID"
+    },
+    {
+      "document_id": "DOC-S1B1-SYN-003",
+      "document_version": "v1",
+      "is_archived": false,
+      "version_id": "VER-S1B1-SYN-003-A",
+      "version_state": "VALID"
+    },
+    {
+      "document_id": "DOC-S1B1-SYN-ARCH-ID",
+      "document_version": "v1",
+      "is_archived": true,
+      "version_id": "VER-S1B1-SYN-ARCH-ID",
+      "version_state": "WITHDRAWN"
+    },
+    {
+      "document_id": "DOC-S1B1-SYN-ARCH-LEGACY",
+      "document_version": "v1",
+      "is_archived": true,
+      "version_id": "VER-S1B1-SYN-ARCH-LEGACY",
+      "version_state": "INVALIDATED"
+    }
+  ]
+}

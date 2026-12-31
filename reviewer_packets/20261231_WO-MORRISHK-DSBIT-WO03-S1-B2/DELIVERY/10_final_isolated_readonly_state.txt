@@ -1,0 +1,5 @@
+final_target|dsbit_wo03_s1b1_test|dsbit_wo03_s1b1_owner
+pbk_column|NO|text|WO-03 S1 canonical immutable product_business_key (NOT NULL after 0004-B; never reverted to nullable).
+pbk_stats|3|0|3
+schema_migrations_count|0
+business_read_role_present|0

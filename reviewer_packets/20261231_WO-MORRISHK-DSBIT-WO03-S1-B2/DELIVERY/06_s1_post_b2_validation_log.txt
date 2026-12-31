@@ -1,0 +1,18 @@
+{
+  "all_checks_ok": true,
+  "checks_failed": 0,
+  "checks_passed": 48,
+  "checks_total": 48,
+  "current_user": "dsbit_wo03_s1b1_owner",
+  "final_counts": {
+    "audit_events": 8,
+    "document_versions": 7,
+    "documents": 5,
+    "product_documents": 3,
+    "product_identities": 2,
+    "products": 3,
+    "schema_migrations": 0
+  },
+  "recorded_at": "2026-12-31T00:35:06.088452+00:00",
+  "target_database": "dsbit_wo03_s1b1_test"
+}

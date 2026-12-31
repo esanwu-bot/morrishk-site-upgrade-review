@@ -1,0 +1,232 @@
+{
+  "checks": {
+    "PBK duplicate groups == 0": {
+      "detail": {
+        "pbk_duplicate_groups": 0,
+        "pbk_invalid": 0,
+        "pbk_null": 0,
+        "products": 3
+      },
+      "ok": true
+    },
+    "PBK invalid format count == 0": {
+      "detail": {
+        "pbk_duplicate_groups": 0,
+        "pbk_invalid": 0,
+        "pbk_null": 0,
+        "products": 3
+      },
+      "ok": true
+    },
+    "PBK null count == 0": {
+      "detail": {
+        "pbk_duplicate_groups": 0,
+        "pbk_invalid": 0,
+        "pbk_null": 0,
+        "products": 3
+      },
+      "ok": true
+    },
+    "PBK partial unique index exists": {
+      "detail": {
+        "indexdef": "CREATE UNIQUE INDEX products_product_business_key_uq ON dsbit_admin.products USING btree (product_business_key) WHERE (product_business_key IS NOT NULL)",
+        "indexname": "products_product_business_key_uq",
+        "tablename": "products"
+      },
+      "ok": true
+    },
+    "constraint documents_current_version_fk exists and validated": {
+      "detail": {
+        "conname": "documents_current_version_fk",
+        "contype": "f",
+        "convalidated": true,
+        "def": "FOREIGN KEY (document_id, current_version_id) REFERENCES dsbit_admin.document_versions(document_id, version_id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED",
+        "table_name": "dsbit_admin.documents"
+      },
+      "ok": true
+    },
+    "constraint products_data_version_positive_chk exists and validated": {
+      "detail": {
+        "conname": "products_data_version_positive_chk",
+        "contype": "c",
+        "convalidated": true,
+        "def": "CHECK ((data_version >= 1))",
+        "table_name": "dsbit_admin.products"
+      },
+      "ok": true
+    },
+    "constraint products_pbk_format_chk exists and validated": {
+      "detail": {
+        "conname": "products_pbk_format_chk",
+        "contype": "c",
+        "convalidated": true,
+        "def": "CHECK (((product_business_key IS NULL) OR (product_business_key ~ '^prd_[0-7][0-9A-HJKMNP-TV-Z]{25}$'::text)))",
+        "table_name": "dsbit_admin.products"
+      },
+      "ok": true
+    },
+    "current_version_id pointer conflicts == 0": {
+      "detail": {
+        "count": 0
+      },
+      "ok": true
+    },
+    "document_versions.is_archived boolean NOT NULL default false": {
+      "detail": {
+        "column_default": "false",
+        "data_type": "boolean",
+        "is_nullable": "NO"
+      },
+      "ok": true
+    },
+    "documents_current_version_fk RESTRICT exists": {
+      "detail": {
+        "conname": "documents_current_version_fk",
+        "contype": "f",
+        "convalidated": true,
+        "def": "FOREIGN KEY (document_id, current_version_id) REFERENCES dsbit_admin.document_versions(document_id, version_id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED",
+        "table_name": "dsbit_admin.documents"
+      },
+      "ok": true
+    },
+    "dsbit_business_read not created": {
+      "detail": [
+        "dsbit_wo03_s1b1_owner"
+      ],
+      "ok": true
+    },
+    "no ARCHIVED version_state rows remain": {
+      "detail": {
+        "archived_rows": 0,
+        "duplicate_active_links": 0,
+        "multiple_active_primary": 0
+      },
+      "ok": true
+    },
+    "no duplicate active links": {
+      "detail": {
+        "archived_rows": 0,
+        "duplicate_active_links": 0,
+        "multiple_active_primary": 0
+      },
+      "ok": true
+    },
+    "no multiple active PRIMARY links": {
+      "detail": {
+        "archived_rows": 0,
+        "duplicate_active_links": 0,
+        "multiple_active_primary": 0
+      },
+      "ok": true
+    },
+    "product_business_key exists and is text nullable before 0004B": {
+      "detail": {
+        "column_default": null,
+        "column_name": "product_business_key",
+        "comment": "WO-03 S1 canonical product business key: prd_ + 26 uppercase Crockford Base32 (128-bit MSB-first, high 2 zero bits). Immutable once assigned.",
+        "data_type": "text",
+        "is_nullable": "YES"
+      },
+      "ok": true
+    },
+    "products.data_version bigint NOT NULL default 1": {
+      "detail": {
+        "column_default": "1",
+        "data_type": "bigint",
+        "is_nullable": "NO"
+      },
+      "ok": true
+    },
+    "schema_migrations remains 0 rows and untouched before 0004B": {
+      "detail": {
+        "count": 0
+      },
+      "ok": true
+    },
+    "soft-unlink columns exist nullable": {
+      "detail": [
+        {
+          "column_name": "unlink_reason",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "unlinked_at",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "unlinked_by",
+          "is_nullable": "YES"
+        }
+      ],
+      "ok": true
+    },
+    "trigger products_pbk_immutable_trg exists and enabled": {
+      "detail": {
+        "def": "CREATE TRIGGER products_pbk_immutable_trg BEFORE UPDATE ON dsbit_admin.products FOR EACH ROW EXECUTE FUNCTION dsbit_admin.products_pbk_immutable_fn()",
+        "table_name": "dsbit_admin.products",
+        "tgenabled": "O",
+        "tgname": "products_pbk_immutable_trg"
+      },
+      "ok": true
+    },
+    "trigger products_pbk_required_on_insert_trg exists and enabled": {
+      "detail": {
+        "def": "CREATE TRIGGER products_pbk_required_on_insert_trg BEFORE INSERT ON dsbit_admin.products FOR EACH ROW EXECUTE FUNCTION dsbit_admin.products_pbk_required_on_insert_fn()",
+        "table_name": "dsbit_admin.products",
+        "tgenabled": "O",
+        "tgname": "products_pbk_required_on_insert_trg"
+      },
+      "ok": true
+    }
+  },
+  "current_user": "dsbit_wo03_s1b1_owner",
+  "failed_checks": [],
+  "fixture_counts": {
+    "audit_events": 8,
+    "document_versions": 7,
+    "documents": 5,
+    "product_documents": 3,
+    "product_identities": 2,
+    "products": 3,
+    "schema_migrations": 0
+  },
+  "legacy_identity_pbk_before": [
+    {
+      "identity_id": "IDN-S1B1-SYN-001",
+      "product_business_key": "prd_00000000000000000000000001",
+      "product_id": "PRD-S1B1-SYN-001"
+    },
+    {
+      "identity_id": "IDN-S1B1-SYN-002",
+      "product_business_key": "prd_00000000000000000000000002",
+      "product_id": "PRD-S1B1-SYN-002"
+    }
+  ],
+  "ok": true,
+  "pbk_before": [
+    {
+      "product_business_key": "prd_70CR45WRW9809AKBNXXH94VNJW",
+      "product_id": "PRD-S1B1-SYN-001"
+    },
+    {
+      "product_business_key": "prd_54KHP3MFPDEEC3QX68GZDWC8ZK",
+      "product_id": "PRD-S1B1-SYN-002"
+    },
+    {
+      "product_business_key": "prd_6MSW9G2H9TB124ZG65YRWJN3MB",
+      "product_id": "PRD-S1B1-SYN-003"
+    }
+  ],
+  "phase": "s1b2_preflight_before_0004B",
+  "recorded_at": "2026-12-31T00:34:36.188137+00:00",
+  "server_addr": "127.0.0.1/32",
+  "server_port": 5432,
+  "server_version": "16.10",
+  "stats": {
+    "pbk_duplicate_groups": 0,
+    "pbk_invalid": 0,
+    "pbk_null": 0,
+    "products": 3
+  },
+  "target_database": "dsbit_wo03_s1b1_test"
+}

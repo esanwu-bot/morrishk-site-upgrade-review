@@ -1,0 +1,1 @@
+{"out": "E:\\workspace\\.scratch\\wo-morrishk-dsbit-wo03-s1b2-delivery-01\\07_snapshot_post_0004B.json", "products": 3, "identities": 2, "documents": 5, "versions": 7, "links": 3, "fk_rules": 2}

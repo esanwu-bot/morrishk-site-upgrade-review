@@ -1,0 +1,75 @@
+{
+  "catalog_sha256": "ae05f1f73c2e3ad8df531bca8eadba5b3177a42c182368676b4b17c9025a062a",
+  "data_sha256": "7864917f58436fff20ccfdd2e11032b3fb86670046fcbc2579e0114296464000",
+  "table_data": {
+    "artifact_reviews": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "audit_events": {
+      "digest": "e413ea11ab42d1c8a1befd0b22a422de",
+      "row_count": 8
+    },
+    "document_artifacts": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "document_versions": {
+      "digest": "41678fac41af9df60de1ec70f27eb5f3",
+      "row_count": 7
+    },
+    "documents": {
+      "digest": "cfff898dd4de65dc8dd2ef8d473ad623",
+      "row_count": 5
+    },
+    "evidence_manifests": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "idempotency_keys": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "integration_tasks": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "parser_runs": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "product_documents": {
+      "digest": "464011f19a9778dbc91c815e73c6b043",
+      "row_count": 3
+    },
+    "product_identities": {
+      "digest": "d1afd0a51a68b09c88da59b002f8ce36",
+      "row_count": 2
+    },
+    "products": {
+      "digest": "91be17ba0801dff652f3a6e4b8eee252",
+      "row_count": 3
+    },
+    "publications": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "reviews": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "schema_migrations": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "state_transitions": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "users": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    }
+  },
+  "target_database": "dsbit_wo03_s1b1_test"
+}

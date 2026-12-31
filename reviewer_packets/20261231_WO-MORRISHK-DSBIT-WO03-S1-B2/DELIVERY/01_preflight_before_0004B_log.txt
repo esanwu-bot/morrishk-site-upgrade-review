@@ -1,0 +1,21 @@
+{
+  "current_user": "dsbit_wo03_s1b1_owner",
+  "failed_checks": [],
+  "fixture_counts": {
+    "audit_events": 8,
+    "document_versions": 7,
+    "documents": 5,
+    "product_documents": 3,
+    "product_identities": 2,
+    "products": 3,
+    "schema_migrations": 0
+  },
+  "ok": true,
+  "stats": {
+    "pbk_duplicate_groups": 0,
+    "pbk_invalid": 0,
+    "pbk_null": 0,
+    "products": 3
+  },
+  "target_database": "dsbit_wo03_s1b1_test"
+}

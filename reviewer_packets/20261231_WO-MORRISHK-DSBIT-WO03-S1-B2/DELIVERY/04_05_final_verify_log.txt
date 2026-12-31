@@ -1,0 +1,21 @@
+{
+  "final_counts": {
+    "audit_events": 8,
+    "document_versions": 7,
+    "documents": 5,
+    "product_documents": 3,
+    "product_identities": 2,
+    "products": 3,
+    "schema_migrations": 0
+  },
+  "objects_failed": 0,
+  "objects_ok": true,
+  "pbk_failed": 0,
+  "pbk_ok": true,
+  "stats": {
+    "pbk_duplicate_groups": 0,
+    "pbk_invalid": 0,
+    "pbk_null": 0,
+    "products": 3
+  }
+}

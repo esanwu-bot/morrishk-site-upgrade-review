@@ -1,0 +1,159 @@
+{
+  "checks": {
+    "PBK NULL count == 0": {
+      "detail": {
+        "pbk_duplicate_groups": 0,
+        "pbk_invalid": 0,
+        "pbk_null": 0,
+        "products": 3
+      },
+      "ok": true
+    },
+    "PBK duplicate groups == 0": {
+      "detail": {
+        "pbk_duplicate_groups": 0,
+        "pbk_invalid": 0,
+        "pbk_null": 0,
+        "products": 3
+      },
+      "ok": true
+    },
+    "PBK invalid format count == 0": {
+      "detail": {
+        "pbk_duplicate_groups": 0,
+        "pbk_invalid": 0,
+        "pbk_null": 0,
+        "products": 3
+      },
+      "ok": true
+    },
+    "all existing PBKs unchanged from preflight": {
+      "detail": {
+        "after": {
+          "PRD-S1B1-SYN-001": "prd_70CR45WRW9809AKBNXXH94VNJW",
+          "PRD-S1B1-SYN-002": "prd_54KHP3MFPDEEC3QX68GZDWC8ZK",
+          "PRD-S1B1-SYN-003": "prd_6MSW9G2H9TB124ZG65YRWJN3MB"
+        },
+        "before": {
+          "PRD-S1B1-SYN-001": "prd_70CR45WRW9809AKBNXXH94VNJW",
+          "PRD-S1B1-SYN-002": "prd_54KHP3MFPDEEC3QX68GZDWC8ZK",
+          "PRD-S1B1-SYN-003": "prd_6MSW9G2H9TB124ZG65YRWJN3MB"
+        }
+      },
+      "ok": true
+    },
+    "column comment reflects 0004-B irreversible boundary": {
+      "detail": {
+        "column_default": null,
+        "column_name": "product_business_key",
+        "comment": "WO-03 S1 canonical immutable product_business_key (NOT NULL after 0004-B; never reverted to nullable).",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      "ok": true
+    },
+    "existing product count unchanged (3 synthetic products)": {
+      "detail": {
+        "pbk_duplicate_groups": 0,
+        "pbk_invalid": 0,
+        "pbk_null": 0,
+        "products": 3
+      },
+      "ok": true
+    },
+    "legacy identity PBK values unchanged and not copied": {
+      "detail": {
+        "after": [
+          {
+            "identity_id": "IDN-S1B1-SYN-001",
+            "product_business_key": "prd_00000000000000000000000001",
+            "product_id": "PRD-S1B1-SYN-001"
+          },
+          {
+            "identity_id": "IDN-S1B1-SYN-002",
+            "product_business_key": "prd_00000000000000000000000002",
+            "product_id": "PRD-S1B1-SYN-002"
+          }
+        ],
+        "before": [
+          {
+            "identity_id": "IDN-S1B1-SYN-001",
+            "product_business_key": "prd_00000000000000000000000001",
+            "product_id": "PRD-S1B1-SYN-001"
+          },
+          {
+            "identity_id": "IDN-S1B1-SYN-002",
+            "product_business_key": "prd_00000000000000000000000002",
+            "product_id": "PRD-S1B1-SYN-002"
+          }
+        ]
+      },
+      "ok": true
+    },
+    "product_business_key is text": {
+      "detail": {
+        "column_default": null,
+        "column_name": "product_business_key",
+        "comment": "WO-03 S1 canonical immutable product_business_key (NOT NULL after 0004-B; never reverted to nullable).",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      "ok": true
+    },
+    "products.product_business_key is NOT NULL": {
+      "detail": {
+        "column_default": null,
+        "column_name": "product_business_key",
+        "comment": "WO-03 S1 canonical immutable product_business_key (NOT NULL after 0004-B; never reverted to nullable).",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      "ok": true
+    }
+  },
+  "column": {
+    "column_default": null,
+    "column_name": "product_business_key",
+    "comment": "WO-03 S1 canonical immutable product_business_key (NOT NULL after 0004-B; never reverted to nullable).",
+    "data_type": "text",
+    "is_nullable": "NO"
+  },
+  "current_user": "dsbit_wo03_s1b1_owner",
+  "failed_checks": [],
+  "legacy_identities": [
+    {
+      "identity_id": "IDN-S1B1-SYN-001",
+      "product_business_key": "prd_00000000000000000000000001",
+      "product_id": "PRD-S1B1-SYN-001"
+    },
+    {
+      "identity_id": "IDN-S1B1-SYN-002",
+      "product_business_key": "prd_00000000000000000000000002",
+      "product_id": "PRD-S1B1-SYN-002"
+    }
+  ],
+  "ok": true,
+  "phase": "s1b2_post_0004B",
+  "products": [
+    {
+      "product_business_key": "prd_70CR45WRW9809AKBNXXH94VNJW",
+      "product_id": "PRD-S1B1-SYN-001"
+    },
+    {
+      "product_business_key": "prd_54KHP3MFPDEEC3QX68GZDWC8ZK",
+      "product_id": "PRD-S1B1-SYN-002"
+    },
+    {
+      "product_business_key": "prd_6MSW9G2H9TB124ZG65YRWJN3MB",
+      "product_id": "PRD-S1B1-SYN-003"
+    }
+  ],
+  "recorded_at": "2026-12-31T00:35:26.731342+00:00",
+  "stats": {
+    "pbk_duplicate_groups": 0,
+    "pbk_invalid": 0,
+    "pbk_null": 0,
+    "products": 3
+  },
+  "target_database": "dsbit_wo03_s1b1_test"
+}

@@ -1,0 +1,21 @@
+{
+  "checks": {
+    "active_links": 3,
+    "archived_rows": 0,
+    "current_pointer_conflicts": 0,
+    "documents": 5,
+    "duplicate_active_links": 0,
+    "legacy_identity_pbk_mismatch_count": 2,
+    "legacy_identity_pbk_nonnull_count": 2,
+    "links": 3,
+    "multiple_active_primary": 0,
+    "pbk_duplicates": 0,
+    "pbk_invalid": 0,
+    "pbk_null": 0,
+    "products": 3,
+    "versions": 7
+  },
+  "ok": true,
+  "phase": "pre_b",
+  "violations": []
+}

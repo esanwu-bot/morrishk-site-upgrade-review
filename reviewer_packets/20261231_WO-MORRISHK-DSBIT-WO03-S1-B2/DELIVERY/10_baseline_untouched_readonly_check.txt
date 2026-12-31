@@ -1,0 +1,3 @@
+baseline_db|dsbit_admin_local|postgres
+s1_columns_present|0
+schema_migrations_baseline_rows|2

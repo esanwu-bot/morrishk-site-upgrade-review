@@ -1,0 +1,4 @@
+snapshot_sha256=f8a6c68af4d81758b2ce65a6942ccc1193f544cc07b1fe729e80cafd71860f09
+snapshot_bytes=67223
+schema_sha256=11fa3fa3eead2ec7dd770ac08882ec5134cbaea788a529e396455c5598f57fb1
+schema_bytes=55181
