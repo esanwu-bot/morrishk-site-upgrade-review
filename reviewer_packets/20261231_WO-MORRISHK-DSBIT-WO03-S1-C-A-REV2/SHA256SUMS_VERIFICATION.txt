@@ -1,0 +1,23 @@
+# S1-C-A 补充 02 审核包 SHA-256 复算记录（执行侧，仅供参考）
+
+审核包：20261231_WO-MORRISHK-DSBIT-WO03-S1-C-A-REV2/
+复算时间：2026-12-31（Asia/Shanghai）
+
+## 包根 SHA256SUMS.txt（11 项）
+OK  REVIEW_REQUEST.md
+OK  DELIVERY/00_OWNER_FOLLOWUP_REVIEW_RECORD.md
+OK  DELIVERY/00_s1c_auth_rule_readonly_check.py
+OK  DELIVERY/01_pg_hba_auth_rule_readonly_check.json
+OK  DELIVERY/02_pg_hba_auth_rule_readonly_report.md
+OK  DELIVERY/03_s1c_b_auth_precondition_and_authorization_impact.md
+OK  DELIVERY/04_file_count_reconciliation.md
+OK  DELIVERY/05_s1c_b_authorization_request_v1.2.md
+OK  DELIVERY/06_REVIEW_REQUEST_REV2.md
+OK  DELIVERY/07_supplement_02_boundary_report.md
+OK  DELIVERY/08_SHA256SUMS.txt
+结果：11/11 OK
+
+## DELIVERY/08_SHA256SUMS.txt（9 项，路径相对 DELIVERY）
+结果：9/9 OK
+
+说明：本复算记录由执行侧生成，仅供核对；包根 SHA256SUMS.txt 不覆盖本文件、SHA256SUMS.txt 本身及 .gitattributes。

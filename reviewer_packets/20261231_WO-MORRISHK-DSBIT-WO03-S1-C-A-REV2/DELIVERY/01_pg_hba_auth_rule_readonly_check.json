@@ -1,0 +1,180 @@
+{
+  "boundary": {
+    "other_databases_connected": false,
+    "pg_hba_modified": false,
+    "reload_or_restart_executed": false,
+    "role_created_or_modified": false,
+    "write_statements_executed": false
+  },
+  "identity": {
+    "conf_load_time": "2026-12-31 07:35:52.334594+08",
+    "db": "dsbit_wo03_s1b1_test",
+    "port": 5432,
+    "postmaster_start_time": "2026-12-31 07:35:54.997687+08",
+    "server_addr": "127.0.0.1/32",
+    "server_version": "16.10",
+    "session_usr": "dsbit_wo03_s1b1_owner",
+    "usr": "dsbit_wo03_s1b1_owner"
+  },
+  "password_sources_checked": {
+    "PGPASSWORD_env_set": false,
+    "pgpass_file_exists": false,
+    "url_contains_embedded_password": false
+  },
+  "pg_hba_file": {
+    "active_rules": [
+      {
+        "line_number": 117,
+        "parsed": {
+          "database": "all",
+          "line_number": 117,
+          "method": "trust",
+          "options": [],
+          "raw": "local   all             all                                     trust",
+          "type": "local",
+          "user": "all"
+        },
+        "raw": "local   all             all                                     trust"
+      },
+      {
+        "line_number": 119,
+        "parsed": {
+          "address": "127.0.0.1/32",
+          "database": "all",
+          "line_number": 119,
+          "method": "trust",
+          "options": [],
+          "raw": "host    all             all             127.0.0.1/32            trust",
+          "type": "host",
+          "user": "all"
+        },
+        "raw": "host    all             all             127.0.0.1/32            trust"
+      },
+      {
+        "line_number": 121,
+        "parsed": {
+          "address": "::1/128",
+          "database": "all",
+          "line_number": 121,
+          "method": "trust",
+          "options": [],
+          "raw": "host    all             all             ::1/128                 trust",
+          "type": "host",
+          "user": "all"
+        },
+        "raw": "host    all             all             ::1/128                 trust"
+      },
+      {
+        "line_number": 124,
+        "parsed": {
+          "database": "replication",
+          "line_number": 124,
+          "method": "trust",
+          "options": [],
+          "raw": "local   replication     all                                     trust",
+          "type": "local",
+          "user": "all"
+        },
+        "raw": "local   replication     all                                     trust"
+      },
+      {
+        "line_number": 125,
+        "parsed": {
+          "address": "127.0.0.1/32",
+          "database": "replication",
+          "line_number": 125,
+          "method": "trust",
+          "options": [],
+          "raw": "host    replication     all             127.0.0.1/32            trust",
+          "type": "host",
+          "user": "all"
+        },
+        "raw": "host    replication     all             127.0.0.1/32            trust"
+      },
+      {
+        "line_number": 126,
+        "parsed": {
+          "address": "::1/128",
+          "database": "replication",
+          "line_number": 126,
+          "method": "trust",
+          "options": [],
+          "raw": "host    replication     all             ::1/128                 trust",
+          "type": "host",
+          "user": "all"
+        },
+        "raw": "host    replication     all             ::1/128                 trust"
+      }
+    ],
+    "includes": [],
+    "mtime_utc": "2026-10-11T14:16:37.365563+00:00",
+    "path": "D:\\Program Files (x86)\\PostgreSQL\\16\\data\\pg_hba.conf",
+    "sha256": "26ea6ac3fda1f9c542b2858643a854a716d488fe7eab3c9969d96e0baf0a0658",
+    "size_bytes": 5837
+  },
+  "pg_hba_file_rules_catalog_view": {
+    "error": "permission denied for view pg_hba_file_rules",
+    "error_type": "InsufficientPrivilege",
+    "readable": false,
+    "rows": null
+  },
+  "phase": "S1-C-A-SUPPLEMENT-02",
+  "postgresql_config_override_check": {
+    "files": [
+      {
+        "active_directives": [],
+        "exists": true,
+        "path": "D:\\Program Files (x86)\\PostgreSQL\\16\\data\\postgresql.conf"
+      },
+      {
+        "active_directives": [],
+        "exists": true,
+        "path": "D:\\Program Files (x86)\\PostgreSQL\\16\\data\\postgresql.auto.conf"
+      }
+    ],
+    "hba_file_override_present": false,
+    "include_directive_present": false
+  },
+  "read_only_enforced": true,
+  "recorded_at": "2026-12-31T01:33:13.457177+00:00",
+  "risk_assessment": {
+    "conclusion": "PASSWORDLESS_TRUST_CONFIRMED_FOR_LOCAL_TCP",
+    "existing_connection_succeeded_without_password_source": true,
+    "implication": "A new LOGIN role with PASSWORD NULL would match the host all all 127.0.0.1/32 trust rule and could connect without a password to every database where it has CONNECT; all 8 non-template databases currently have effective PUBLIC CONNECT. Per targeted review, defer S1-C-B LOGIN-role execution until Owner decides the authentication scheme.",
+    "local_socket_first_match": {
+      "database": "all",
+      "line_number": 117,
+      "method": "trust",
+      "options": [],
+      "raw": "local   all             all                                     trust",
+      "type": "local",
+      "user": "all"
+    },
+    "passwordless_local_socket": true,
+    "passwordless_tcp_loopback_v4": true,
+    "passwordless_tcp_loopback_v6": true,
+    "target_database": "dsbit_wo03_s1b1_test",
+    "target_role": "dsbit_business_read",
+    "tcp_loopback_v4_first_match": {
+      "address": "127.0.0.1/32",
+      "database": "all",
+      "line_number": 119,
+      "method": "trust",
+      "options": [],
+      "raw": "host    all             all             127.0.0.1/32            trust",
+      "type": "host",
+      "user": "all"
+    },
+    "tcp_loopback_v6_first_match": {
+      "address": "::1/128",
+      "database": "all",
+      "line_number": 121,
+      "method": "trust",
+      "options": [],
+      "raw": "host    all             all             ::1/128                 trust",
+      "type": "host",
+      "user": "all"
+    }
+  },
+  "transaction_read_only": "on"
+}
