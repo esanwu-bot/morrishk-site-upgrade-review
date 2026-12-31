@@ -1,0 +1,23 @@
+# S1-D 只读证据包 SHA-256 复算记录（执行侧，仅供参考）
+审核包：20261231_WO-MORRISHK-DSBIT-WO03-S1-D_READONLY_EVIDENCE_PACKAGE/
+复算时间：2026-12-31（Asia/Shanghai）
+## 包根 SHA256SUMS.txt（12 项）
+OK  REVIEW_REQUEST.md
+OK  DELIVERY/00_S1C_A_ACCEPTANCE_STATUS_NOTE.md
+OK  DELIVERY/00_S1D_EVIDENCE_PACKAGE_README.md
+OK  DELIVERY/00_s1d_evidence_verify.py
+OK  DELIVERY/01_s1d_evidence_inventory_and_hash_verification.json
+OK  DELIVERY/02_s1d_delivery_index.md
+OK  DELIVERY/03_s1d_commit_and_delivery_verification.md
+OK  DELIVERY/04_s1d_test_and_validation_summary.md
+OK  DELIVERY/05_s1d_open_items_and_disclosures.md
+OK  DELIVERY/06_S1D_REVIEW_REQUEST.md
+OK  DELIVERY/07_s1d_boundary_report.md
+OK  DELIVERY/08_SHA256SUMS.txt
+结果：12/12 OK
+
+## DELIVERY/08_SHA256SUMS.txt（10 项，路径相对 DELIVERY）
+OK  10/10
+结果：10/10 OK
+
+说明：本复算记录由执行侧生成，仅供核对；包根 SHA256SUMS.txt 不覆盖本文件、SHA256SUMS.txt 本身及 .gitattributes。

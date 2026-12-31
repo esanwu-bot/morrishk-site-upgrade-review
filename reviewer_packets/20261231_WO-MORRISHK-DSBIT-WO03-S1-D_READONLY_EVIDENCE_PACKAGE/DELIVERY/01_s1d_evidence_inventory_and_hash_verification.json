@@ -1,0 +1,304 @@
+{
+  "boundary": {
+    "database_connected": false,
+    "files_modified_in_source_or_review_repos": false,
+    "sql_executed": false,
+    "stage_status_changed": false
+  },
+  "local_evidence_sets": [
+    {
+      "file_count": 17,
+      "label": "S1-A R3 local delivery",
+      "manifest_check": {
+        "all_ok": true,
+        "bad": [],
+        "entries": 15,
+        "exists": true,
+        "manifest": "SHA256SUMS",
+        "ok": 15
+      },
+      "path": "E:\\workspace\\.scratch\\wo-morrishk-dsbit-wo03-s1a-delivery-r3"
+    },
+    {
+      "file_count": 71,
+      "label": "S1-B1 local delivery",
+      "manifest_check": {
+        "all_ok": true,
+        "bad": [],
+        "entries": 68,
+        "exists": true,
+        "manifest": "SHA256SUMS.txt",
+        "ok": 68
+      },
+      "path": "E:\\workspace\\.scratch\\wo-morrishk-dsbit-wo03-s1b1-delivery-01"
+    },
+    {
+      "file_count": 51,
+      "label": "S1-B2 local delivery",
+      "manifest_check": {
+        "all_ok": true,
+        "bad": [],
+        "entries": 50,
+        "exists": true,
+        "manifest": "09_SHA256SUMS.txt",
+        "ok": 50
+      },
+      "path": "E:\\workspace\\.scratch\\wo-morrishk-dsbit-wo03-s1b2-delivery-01"
+    },
+    {
+      "file_count": 23,
+      "label": "S1-B2 LR EXECUTION_01",
+      "manifest_check": {
+        "all_ok": true,
+        "bad": [],
+        "entries": 22,
+        "exists": true,
+        "manifest": "10_SHA256SUMS.txt",
+        "ok": 22
+      },
+      "path": "E:\\workspace\\.scratch\\wo-morrishk-dsbit-wo03-s1b2-ledger-registration-01\\EXECUTION_01"
+    },
+    {
+      "file_count": 13,
+      "label": "S1-C-A original evidence",
+      "manifest_check": {
+        "all_ok": true,
+        "bad": [],
+        "entries": 12,
+        "exists": true,
+        "manifest": "12_SHA256SUMS.txt",
+        "ok": 12
+      },
+      "path": "E:\\workspace\\.scratch\\wo-morrishk-dsbit-wo03-s1c-readonly-role-acl-01\\S1_C_A_EVIDENCE"
+    },
+    {
+      "file_count": 14,
+      "label": "S1-C-A supplement 01",
+      "manifest_check": {
+        "all_ok": true,
+        "bad": [],
+        "entries": 13,
+        "exists": true,
+        "manifest": "12_SHA256SUMS.txt",
+        "ok": 13
+      },
+      "path": "E:\\workspace\\.scratch\\wo-morrishk-dsbit-wo03-s1c-readonly-role-acl-01\\S1_C_A_SUPPLEMENT_01"
+    },
+    {
+      "file_count": 10,
+      "label": "S1-C-A supplement 02",
+      "manifest_check": {
+        "all_ok": true,
+        "bad": [],
+        "entries": 9,
+        "exists": true,
+        "manifest": "08_SHA256SUMS.txt",
+        "ok": 9
+      },
+      "path": "E:\\workspace\\.scratch\\wo-morrishk-dsbit-wo03-s1c-readonly-role-acl-01\\S1_C_A_SUPPLEMENT_02"
+    }
+  ],
+  "packets": [
+    {
+      "branch": "review/20261231-wo-morrishk-dsbit-wo03-s1-a",
+      "commit": "3935eb23ddd4a2844283f6ac516c38ccbf6db2e4",
+      "diff_file_count": 20,
+      "diff_status_counts": {
+        "A": 20
+      },
+      "label": "S1-A R2",
+      "packet": "20261231_WO-MORRISHK-DSBIT-WO03-S1-A",
+      "packet_file_count": 20,
+      "parent": "316bd8ecaea396646564a29e55ce8932a39ef7e1",
+      "root_manifest": {
+        "all_ok": true,
+        "bad": [],
+        "entries": 17,
+        "exists": true,
+        "manifest": "SHA256SUMS.txt",
+        "ok": 17
+      },
+      "subject": "docs: add WO-MORRISHK-DSBIT-WO03 S1-A R2 implementation review packet"
+    },
+    {
+      "branch": "review/20261231-wo-morrishk-dsbit-wo03-s1-a-r3",
+      "commit": "6bb43af78112d535c6e488dd9130abbb958e9a3f",
+      "diff_file_count": 21,
+      "diff_status_counts": {
+        "A": 21
+      },
+      "label": "S1-A R3",
+      "packet": "20261231_WO-MORRISHK-DSBIT-WO03-S1-A-R3",
+      "packet_file_count": 21,
+      "parent": "3935eb23ddd4a2844283f6ac516c38ccbf6db2e4",
+      "root_manifest": {
+        "all_ok": true,
+        "bad": [],
+        "entries": 18,
+        "exists": true,
+        "manifest": "SHA256SUMS.txt",
+        "ok": 18
+      },
+      "subject": "docs: add WO-MORRISHK-DSBIT-WO03 S1-A R3 review packet"
+    },
+    {
+      "branch": "review/20261231-wo-morrishk-dsbit-wo03-s1-a-r3-manual-sync",
+      "commit": "2715a21b9f5b111a6bffcc65cdca8a7073d1805b",
+      "diff_file_count": 7,
+      "diff_status_counts": {
+        "A": 7
+      },
+      "label": "S1-A R3 manual sync",
+      "packet": "20261231_WO-MORRISHK-DSBIT-WO03-S1-A-R3-MANUAL-SYNC",
+      "packet_file_count": 7,
+      "parent": "6bb43af78112d535c6e488dd9130abbb958e9a3f",
+      "root_manifest": {
+        "all_ok": true,
+        "bad": [],
+        "entries": 4,
+        "exists": true,
+        "manifest": "SHA256SUMS.txt",
+        "ok": 4
+      },
+      "subject": "docs: add S1-A R3 follow-up runbook sync review packet"
+    },
+    {
+      "branch": "review/20261231-wo-morrishk-dsbit-wo03-s1-b2",
+      "commit": "d973166fb448940b71e3f2f9d01a41dc813a2c10",
+      "diff_file_count": 55,
+      "diff_status_counts": {
+        "A": 55
+      },
+      "label": "S1-B2",
+      "packet": "20261231_WO-MORRISHK-DSBIT-WO03-S1-B2",
+      "packet_file_count": 55,
+      "parent": "2715a21b9f5b111a6bffcc65cdca8a7073d1805b",
+      "root_manifest": {
+        "all_ok": true,
+        "bad": [],
+        "entries": 52,
+        "exists": true,
+        "manifest": "SHA256SUMS.txt",
+        "ok": 52
+      },
+      "subject": "docs: add WO-MORRISHK-DSBIT-WO03 S1-B2 review packet"
+    },
+    {
+      "branch": "review/20261231-wo-morrishk-dsbit-wo03-s1-b2-lr-a",
+      "commit": "7a7032223c16234a1f0dde0c7ab5bb3d63094254",
+      "diff_file_count": 16,
+      "diff_status_counts": {
+        "A": 16
+      },
+      "label": "S1-B2 LR-A",
+      "packet": "20261231_WO-MORRISHK-DSBIT-WO03-S1-B2-LR-A",
+      "packet_file_count": 16,
+      "parent": "d973166fb448940b71e3f2f9d01a41dc813a2c10",
+      "root_manifest": {
+        "all_ok": true,
+        "bad": [],
+        "entries": 13,
+        "exists": true,
+        "manifest": "SHA256SUMS.txt",
+        "ok": 13
+      },
+      "subject": "docs: add WO03 S1-B2 LR-A precheck review packet"
+    },
+    {
+      "branch": "review/20261231-wo-morrishk-dsbit-wo03-s1-b2-lr-b",
+      "commit": "48b97db5c35a9e44265b95e74c2a85e0539f05cf",
+      "diff_file_count": 27,
+      "diff_status_counts": {
+        "A": 27
+      },
+      "label": "S1-B2 LR-B",
+      "packet": "20261231_WO-MORRISHK-DSBIT-WO03-S1-B2-LR-B",
+      "packet_file_count": 27,
+      "parent": "7a7032223c16234a1f0dde0c7ab5bb3d63094254",
+      "root_manifest": {
+        "all_ok": true,
+        "bad": [],
+        "entries": 24,
+        "exists": true,
+        "manifest": "SHA256SUMS.txt",
+        "ok": 24
+      },
+      "subject": "docs: add WO03 S1-B2 LR-B execution review packet"
+    },
+    {
+      "branch": "review/20261231-wo-morrishk-dsbit-wo03-s1-c-a",
+      "commit": "8dd690f7d60d31149cd11a2281d612296d68b71d",
+      "diff_file_count": 19,
+      "diff_status_counts": {
+        "A": 19
+      },
+      "label": "S1-C-A",
+      "packet": "20261231_WO-MORRISHK-DSBIT-WO03-S1-C-A",
+      "packet_file_count": 19,
+      "parent": "48b97db5c35a9e44265b95e74c2a85e0539f05cf",
+      "root_manifest": {
+        "all_ok": true,
+        "bad": [],
+        "entries": 16,
+        "exists": true,
+        "manifest": "SHA256SUMS.txt",
+        "ok": 16
+      },
+      "subject": "docs: add WO03 S1-C-A readonly inventory review packet"
+    },
+    {
+      "branch": "review/20261231-wo-morrishk-dsbit-wo03-s1-c-a-rev1",
+      "commit": "1138ca6a00d11b44ff602488207ef4c62ce348c2",
+      "diff_file_count": 18,
+      "diff_status_counts": {
+        "A": 18
+      },
+      "label": "S1-C-A REV1",
+      "packet": "20261231_WO-MORRISHK-DSBIT-WO03-S1-C-A-REV1",
+      "packet_file_count": 18,
+      "parent": "8dd690f7d60d31149cd11a2281d612296d68b71d",
+      "root_manifest": {
+        "all_ok": true,
+        "bad": [],
+        "entries": 15,
+        "exists": true,
+        "manifest": "SHA256SUMS.txt",
+        "ok": 15
+      },
+      "subject": "docs: add WO03 S1-C-A supplement and S1-C-B rev1 draft packet"
+    },
+    {
+      "branch": "review/20261231-wo-morrishk-dsbit-wo03-s1-c-a-rev2",
+      "commit": "e271510d32a8017589518cf423408b3b1628880a",
+      "diff_file_count": 14,
+      "diff_status_counts": {
+        "A": 14
+      },
+      "label": "S1-C-A REV2",
+      "packet": "20261231_WO-MORRISHK-DSBIT-WO03-S1-C-A-REV2",
+      "packet_file_count": 14,
+      "parent": "1138ca6a00d11b44ff602488207ef4c62ce348c2",
+      "root_manifest": {
+        "all_ok": true,
+        "bad": [],
+        "entries": 11,
+        "exists": true,
+        "manifest": "SHA256SUMS.txt",
+        "ok": 11
+      },
+      "subject": "docs: add WO03 S1-C-A supplement 02 auth and file-count check"
+    }
+  ],
+  "phase": "S1-D-READONLY-EVIDENCE-PREP",
+  "recorded_at": "2026-12-31T02:40:31.525787+00:00",
+  "review_repo": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-s1-c-a-rev2-review",
+  "review_repo_head": "e271510d32a8017589518cf423408b3b1628880a",
+  "source_repo": {
+    "branch": "feat/wo-morrishk-dsbit-wo03-s1a",
+    "head": "35a8e8c6fe96869fb3b886d0abaa67945f903160",
+    "parent": "d2602650246c0455ad6004159d7d78b5a7b511e4",
+    "path": "E:\\workspace\\.scratch\\dsbit-admin-wo03-s1a",
+    "status": "",
+    "working_tree_clean": true
+  }
+}
