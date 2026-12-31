@@ -1,0 +1,21 @@
+diff --git a/admin/docs/WO03_S1_RUNBOOK.md b/admin/docs/WO03_S1_RUNBOOK.md
+index d3e8f21..24a9b12 100644
+--- a/admin/docs/WO03_S1_RUNBOOK.md
++++ b/admin/docs/WO03_S1_RUNBOOK.md
+@@ -44,12 +44,12 @@ cd E:\workspace\.scratch\dsbit-admin-wo03-s1a\admin
+ 
+ ## 5. 回滚边界（不可逆约束）
+ 
+-- 回滚脚本只撤销安全可逆的结构变更（约束/索引/触发器/列新增且尚未形成不可逆事实时）。
++- `0004A_s1_pbk_expand.rollback.sql`、`0005_s1_version_link_foundation.rollback.sql`、`0004B_s1_pbk_enforce.rollback.sql` 三个回滚脚本均无条件 fail-closed：事务内直接 `RAISE EXCEPTION 'S1_ROLLBACK_REFUSED_IRREVERSIBLE: ...'`，不执行任何结构回滚，不包含 `DROP TRIGGER`/`DROP INDEX`/`DROP COLUMN`/`ALTER TABLE`/`DELETE FROM`。
+ - **禁止**删除/重置/改写已分配或可能已暴露的 `product_business_key`；禁止撤销 PBK 不可变/必填触发器、CHECK 或唯一索引；禁止恢复 PBK 可空的旧状态。
+ - **禁止**删除/覆盖/破坏已形成的审计证据与 unlink 历史；`product_documents` 历史不得物理删除；父行外键保持 RESTRICT/NO ACTION。
+-- `0004B_s1_pbk_enforce.rollback.sql` 检测到已分配 PBK 时 `RAISE` 并停止（不回退 `NOT NULL`）。
+-- `0005` 回滚检测到 `data_version > 1`、归档/unlink 历史、恢复审计证据、五值新状态时 `RAISE` 停止；无法安全回滚时保留现场并记录 `FAILED_STOPPED`，不得强制恢复迁移前快照。
+-- 回滚脚本中的门禁仅为静态防线，S1-B1 执行前仍需独立数据库备份与 Owner 批准。
++- 保留 `0004A`/`0005`/`0004B` 的保护触发器、CHECK、唯一索引、unlink/归档保护结构与 `is_archived` 列；即使尚未出现 PBK、`data_version > 1`、归档/unlink 历史或恢复审计证据，脚本也始终拒绝回滚。
++- 调用任一回滚脚本即失败并保留隔离库现场，记录 `FAILED_STOPPED`；不得强制恢复迁移前快照覆盖已分配 PBK、审计证据或历史数据。任何后续恢复方案须另行明确 Owner 授权，不能由脚本自动执行。
++- 真实回滚执行仍为 `NOT_EXECUTED`；脚本中的无条件拒绝是静态防线，S1-B1 执行前仍需独立数据库备份与 Owner 批准。
+ 
+ ## 6. 审计校验（本地 JSONL，非生产 WORM）
+ 
