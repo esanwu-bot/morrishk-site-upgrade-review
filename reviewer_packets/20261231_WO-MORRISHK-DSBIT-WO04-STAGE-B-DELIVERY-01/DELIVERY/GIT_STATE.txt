@@ -1,0 +1,24 @@
+Repository: E:\workspace\.scratch\dsbit-admin-wo03-s2-api01-04
+Branch: feat/wo-morrishk-dsbit-wo04-stage-b-local
+HEAD: 5cd3ed71db34ebcc17698bf24b361baff313acdf feat(wo03-wo04): add local WO-04 API-05/06 and parser run history adapter
+Parent/Base: 5d7444646ca5a8b0efdbf0f9560aa6e4b0552117 feat(wo03-s2): add local API-01..04 adapter and contract tests
+merge-base --is-ancestor 5d7444646ca5a8b0efdbf0f9560aa6e4b0552117 HEAD: exit 0
+Working tree after commit: clean (git status --short produced no output)
+
+git diff --name-status 5d7444646ca5a8b0efdbf0f9560aa6e4b0552117 HEAD:
+A	admin/src/dsbit_admin/business_api_v1_local_wo04.py
+A	admin/src/dsbit_admin/business_read/wo04_models.py
+A	admin/src/dsbit_admin/business_read/wo04_reader.py
+A	admin/src/dsbit_admin/business_read/wo04_service.py
+A	admin/tests/business_read/test_wo04_local_api.py
+A	admin/tests/wo04_helpers.py
+
+git show --stat --oneline --decorate --no-renames HEAD:
+5cd3ed7 (HEAD -> feat/wo-morrishk-dsbit-wo04-stage-b-local) feat(wo03-wo04): add local WO-04 API-05/06 and parser run history adapter
+ .../src/dsbit_admin/business_api_v1_local_wo04.py  |  87 +++
+ admin/src/dsbit_admin/business_read/wo04_models.py |  91 +++
+ admin/src/dsbit_admin/business_read/wo04_reader.py | 139 ++++
+ .../src/dsbit_admin/business_read/wo04_service.py  | 657 ++++++++++++++++
+ admin/tests/business_read/test_wo04_local_api.py   | 831 +++++++++++++++++++++
+ admin/tests/wo04_helpers.py                        | 702 +++++++++++++++++
+ 6 files changed, 2507 insertions(+)
