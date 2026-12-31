@@ -1,0 +1,18 @@
+{
+  "base_url": "http://127.0.0.1:8092",
+  "checks": {
+    "login_page_loaded": true,
+    "env_label_visible": true,
+    "products_filter_detail_visible": true,
+    "documents_versions_visible": true,
+    "artifacts_six_types_and_run_visible": true,
+    "parser_runs_page_visible": true,
+    "reload_persistence_visible": true,
+    "viewer_readonly_ui": true
+  },
+  "screenshots": [
+    "admin_ui_products.png",
+    "admin_ui_artifacts.png",
+    "admin_ui_parser_runs.png"
+  ]
+}

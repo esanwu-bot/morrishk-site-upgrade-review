@@ -1,0 +1,10 @@
+{
+  "stopped_at": "2026-12-31T18:00:54.5172683+08:00",
+  "processes_terminated": [
+    74360,
+    74416,
+    74376
+  ],
+  "ports_still_listening": [],
+  "clean_stop": true
+}

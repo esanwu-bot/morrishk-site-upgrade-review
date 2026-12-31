@@ -1,0 +1,105 @@
+{
+  "services": {
+    "admin": "http://127.0.0.1:8092",
+    "business_api": "http://127.0.0.1:8091",
+    "parser_worker": "http://127.0.0.1:8093"
+  },
+  "checks": {
+    "admin_parser_run_read": true,
+    "parser_worker_parser_run_read": true,
+    "admin_products_filter": 1,
+    "admin_artifact_types": [
+      "DERIVED_PDF",
+      "PARSE_JSON",
+      "PARSE_PARQUET",
+      "QC_REPORT",
+      "RUN_MANIFEST",
+      "SOURCE_PDF"
+    ],
+    "parser_worker_admin_read": 200,
+    "business_api01_products": 11,
+    "business_missing_auth_401": 401
+  },
+  "admin_health": {
+    "status": "ok",
+    "environment": "local-synthetic",
+    "service": "dsbit-admin-local"
+  },
+  "business_api02_detail": {
+    "product_business_key": "prd_2C0JC0WRWAYVQCDT1N00F9NKCS",
+    "product_label": "本地试点测试产品 4a4ffb3b8b（非生产）",
+    "brand": "LOCAL-PILOT-BRAND",
+    "mpn": "LOCAL-PILOT-4A4FFB3B8B",
+    "normalizer_version": "LOCAL-STUB-NORM-v1",
+    "identity_status": {
+      "brand_status": "CONFIRMED",
+      "mpn_status": "CONFIRMED"
+    },
+    "document_count": 1,
+    "current_primary_document_id": "DOC-LOCAL-PILOT-4a4ffb3b8b",
+    "updated_at": "2026-12-31T09:51:12Z",
+    "data_version": "pv:9"
+  },
+  "business_api03_documents": {
+    "items": [
+      {
+        "document_id": "DOC-LOCAL-PILOT-4a4ffb3b8b",
+        "title": "本地试点测试文档 4a4ffb3b8b（非生产）",
+        "source_type": "DATASHEET_SYNTHETIC",
+        "data_origin": "SYNTHETIC_TEST_DATA",
+        "synthetic_notice": null,
+        "relation_role": "PRIMARY",
+        "linked_at": "2026-12-31T09:50:40Z",
+        "current_version": {
+          "version_id": "VER-E7FA08AF3F60",
+          "document_version": "v2",
+          "is_current": true,
+          "version_state": "VALID",
+          "is_archived": false,
+          "registered_at": "2026-12-31T09:51:12Z",
+          "updated_at": "2026-12-31T09:51:12Z"
+        }
+      }
+    ],
+    "page": {
+      "limit": 20,
+      "has_more": false,
+      "next_cursor": null
+    }
+  },
+  "business_api04_versions": {
+    "items": [
+      {
+        "version_id": "VER-E7FA08AF3F60",
+        "document_version": "v2",
+        "is_current": true,
+        "version_state": "VALID",
+        "is_archived": false,
+        "registered_at": "2026-12-31T09:51:12Z",
+        "updated_at": "2026-12-31T09:51:12Z"
+      }
+    ],
+    "page": {
+      "limit": 20,
+      "has_more": false,
+      "next_cursor": null
+    }
+  },
+  "business_api05_run": {
+    "parser_run_id": "pr_53e27cabc12d05a4d4bb4fdf1f904e85",
+    "document_id": "DOC-LOCAL-PILOT-4a4ffb3b8b",
+    "version_id": "VER-AB0B6466016E",
+    "run_status": "COMPLETED",
+    "parser_version": "0.1.0-phase1",
+    "started_at": "2026-12-31T09:50:43Z",
+    "finished_at": "2026-12-31T09:50:53Z",
+    "qc_summary": {
+      "status": "PASS_WITH_WARNINGS",
+      "warning_count": null,
+      "warnings": []
+    }
+  },
+  "business_api06_artifacts_status": 200,
+  "business_api06_artifact_count": 21,
+  "business_history_count": 1
+}

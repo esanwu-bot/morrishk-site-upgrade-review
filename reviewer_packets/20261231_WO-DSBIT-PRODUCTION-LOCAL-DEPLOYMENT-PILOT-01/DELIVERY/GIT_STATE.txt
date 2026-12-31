@@ -1,0 +1,31 @@
+BUSINESS SOURCE REPOSITORY FINAL GIT STATE
+worktree: E:\workspace\.scratch\dsbit-production-pilot-local
+branch: feat/wo-dsbit-production-local-deployment-pilot-01
+HEAD: f9bce6c441eca15ff4f361c5c4df682691fe320b
+base: fb95a1a1e0b1846f8a9911855812146ce4d6fafe
+status: clean (empty git status --short)
+origin: https://codeup.aliyun.com/5f0af04d5fd102f22f6b747c/icpdf-extractor
+remote branches containing HEAD: (none) — not pushed to business source remote
+
+log:
+f9bce6c feat(wo-dsbit-local-pilot): add local production pilot postgres runtime
+fb95a1a fix(wo04): fail closed warning_count in local stage
+5cd3ed7 feat(wo03-wo04): add local WO-04 API-05/06 and parser run history adapter
+
+diff --name-status fb95a1a..f9bce6c:
+A	admin/migrations/0001_dsbit_admin_schema.sql
+A	admin/pilot/bootstrap_local_pilot.py
+A	admin/pilot/live_service_smoke.py
+A	admin/pilot/sql/pilot_grants_business_read.sql
+A	admin/pilot/sql/pilot_grants_parser_local.sql
+A	admin/pilot/ui_pilot_smoke.py
+A	admin/pilot/verify_pilot_database.py
+A	admin/run_pilot_admin.py
+A	admin/run_pilot_business_api.py
+A	admin/run_pilot_parser_worker.py
+A	admin/src/dsbit_admin/pilot_db.py
+A	admin/src/dsbit_admin/pilot_postgres.py
+A	admin/src/dsbit_admin/pilot_runtime.py
+M	admin/src/dsbit_admin/static/app.js
+M	admin/src/dsbit_admin/static/index.html
+A	admin/tests/test_local_pilot_postgres_e2e.py

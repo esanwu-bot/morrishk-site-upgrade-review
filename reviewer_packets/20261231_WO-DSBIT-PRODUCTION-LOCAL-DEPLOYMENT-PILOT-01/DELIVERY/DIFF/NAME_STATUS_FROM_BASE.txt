@@ -1,0 +1,16 @@
+A	admin/migrations/0001_dsbit_admin_schema.sql
+A	admin/pilot/bootstrap_local_pilot.py
+A	admin/pilot/live_service_smoke.py
+A	admin/pilot/sql/pilot_grants_business_read.sql
+A	admin/pilot/sql/pilot_grants_parser_local.sql
+A	admin/pilot/ui_pilot_smoke.py
+A	admin/pilot/verify_pilot_database.py
+A	admin/run_pilot_admin.py
+A	admin/run_pilot_business_api.py
+A	admin/run_pilot_parser_worker.py
+A	admin/src/dsbit_admin/pilot_db.py
+A	admin/src/dsbit_admin/pilot_postgres.py
+A	admin/src/dsbit_admin/pilot_runtime.py
+M	admin/src/dsbit_admin/static/app.js
+M	admin/src/dsbit_admin/static/index.html
+A	admin/tests/test_local_pilot_postgres_e2e.py

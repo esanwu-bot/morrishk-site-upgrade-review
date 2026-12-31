@@ -1,0 +1,3200 @@
+diff --git a/admin/migrations/0001_dsbit_admin_schema.sql b/admin/migrations/0001_dsbit_admin_schema.sql
+new file mode 100644
+index 0000000..56c0dc3
+--- /dev/null
++++ b/admin/migrations/0001_dsbit_admin_schema.sql
+@@ -0,0 +1,593 @@
++-- ============================================================================
++-- WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01
++-- PostgreSQL 16 DDL DRAFT — DESIGN ONLY, DO NOT EXECUTE UNDER T1 AUTHORIZATION
++-- ============================================================================
++-- Authorization status at T1:
++--   * PostgreSQL 16 technical selection: OWNER_DECIDED
++--   * T1 read-only audit and database design: AUTHORIZED
++--   * Database creation / DDL execution / migration: NOT_AUTHORIZED
++--   * Admin code modification / local Admin data write: NOT_AUTHORIZED
++--
++-- This file is a reviewable design draft only. It HAS NOT BEEN EXECUTED.
++--
++-- Future execution preconditions (all require separate explicit Owner authorization):
++--   1. A dedicated local database `dsbit_admin_local` exists, owned by
++--      NOLOGIN role `dsbit_admin_owner`, encoding UTF8, locale C/C.
++--   2. Dedicated roles exist:
++--        dsbit_admin_owner  NOLOGIN, NOSUPERUSER, NOCREATEDB, NOCREATEROLE
++--        dsbit_admin_app    LOGIN,   NOSUPERUSER, NOCREATEDB, NOCREATEROLE
++--        dsbit_admin_ro     LOGIN,   NOSUPERUSER, NOCREATEDB, NOCREATEROLE
++--      Passwords are set out-of-band (e.g. psql \password); never committed.
++--   3. The DDL is applied in one transaction with ON_ERROR_STOP=1 under an
++--      authorized local DBA LOGIN account (current local dev: `postgres`).
++--      `dsbit_admin_owner` is NOLOGIN and MUST NOT be used as a psql -U login.
++--      Before running this file, the DBA session must execute
++--      `SET ROLE dsbit_admin_owner;` and verify:
++--        session_user = <authorized DBA login>,
++--        current_user = dsbit_admin_owner.
++--      This ensures all created objects are owned by dsbit_admin_owner.
++--      The Admin application runtime always uses `dsbit_admin_app`, never the
++--      DBA login or `dsbit_admin_owner`.
++--      CREATE DATABASE / CREATE ROLE are NOT included here because they are
++--      cluster-level operations and are not authorized at T1.
++--   4. The existing databases on this shared local cluster (including
++--      icpdf_wp02_test, inquiry_agent, post163, tradeprocure, ytt, postgres)
++--      must not be altered by this migration.
++--   5. Default table privileges grant SELECT only to dsbit_admin_app/ro;
++--      INSERT/UPDATE/DELETE for ordinary future tables must be granted
++--      explicitly in each forward migration. Future audit/ledger tables must
++--      not inherit UPDATE/DELETE.
++--
++-- Scope of this draft:
++--   * Compatible persistence model for the current Ds Bit Admin local
++--     application (users, products, identities, documents/versions,
++--     product-document links, workflow records, integration tasks, audit,
++--     idempotency keys).
++--   * Additive traceability for B1 document ingestion: raw PDF metadata,
++--     Parser Run references, QC status, and Evidence manifest metadata.
++--   * No Evidence content/blob is stored; Admin does not expose /evidence.
++-- ============================================================================
++
++BEGIN;
++
++SET LOCAL TIME ZONE 'UTC';
++SET LOCAL search_path = dsbit_admin, pg_catalog;
++
++CREATE SCHEMA IF NOT EXISTS dsbit_admin AUTHORIZATION dsbit_admin_owner;
++
++-- ----------------------------------------------------------------------------
++-- 0. Migration ledger (managed by owner/migration runner only)
++-- ----------------------------------------------------------------------------
++CREATE TABLE schema_migrations (
++    version text PRIMARY KEY,
++    description text NOT NULL,
++    applied_at timestamptz NOT NULL DEFAULT now(),
++    applied_by text NOT NULL DEFAULT current_user
++);
++
++-- ----------------------------------------------------------------------------
++-- 1. Admin users (mirrors AdminUser Pydantic model)
++-- ----------------------------------------------------------------------------
++CREATE TABLE users (
++    user_id text PRIMARY KEY,
++    username text NOT NULL UNIQUE,
++    display_name text NOT NULL,
++    roles text[] NOT NULL,
++    active boolean NOT NULL DEFAULT true,
++    failed_login_count integer NOT NULL DEFAULT 0,
++    locked_until timestamptz,
++    created_at timestamptz NOT NULL DEFAULT now(),
++    CONSTRAINT users_user_id_nonempty CHECK (length(btrim(user_id)) > 0),
++    CONSTRAINT users_username_nonempty CHECK (length(btrim(username)) > 0),
++    CONSTRAINT users_display_name_nonempty CHECK (length(btrim(display_name)) > 0),
++    CONSTRAINT users_roles_valid CHECK (
++        cardinality(roles) >= 1
++        AND roles <@ ARRAY['R1','R2','R3','R4','R5']::text[]
++    ),
++    CONSTRAINT users_r3_r4_separation CHECK (
++        NOT ('R3' = ANY(roles) AND 'R4' = ANY(roles))
++    ),
++    CONSTRAINT users_failed_login_nonneg CHECK (failed_login_count >= 0)
++);
++
++-- ----------------------------------------------------------------------------
++-- 2. Documents (mirrors DocumentRecord + additive synthetic-origin metadata)
++-- ----------------------------------------------------------------------------
++CREATE TABLE documents (
++    document_id text PRIMARY KEY,
++    title text NOT NULL,
++    source_type text NOT NULL DEFAULT 'DATASHEET_SYNTHETIC',
++    data_origin text NOT NULL DEFAULT 'SYNTHETIC_TEST_DATA',
++    synthetic_notice text,
++    current_version_id text,
++    created_by text NOT NULL,
++    created_at timestamptz NOT NULL DEFAULT now(),
++    updated_at timestamptz NOT NULL DEFAULT now(),
++    CONSTRAINT documents_document_id_nonempty CHECK (length(btrim(document_id)) > 0),
++    CONSTRAINT documents_title_nonempty CHECK (length(btrim(title)) > 0),
++    CONSTRAINT documents_source_type_nonempty CHECK (length(btrim(source_type)) > 0),
++    CONSTRAINT documents_data_origin_check CHECK (
++        data_origin IN ('SYNTHETIC_TEST_DATA', 'REAL_BUSINESS_DATA')
++    )
++);
++
++-- ----------------------------------------------------------------------------
++-- 3. Document versions (mirrors DocumentVersion + additive traceability)
++--    file_sha256 is the existing API field and maps to target source_sha256.
++-- ----------------------------------------------------------------------------
++CREATE TABLE document_versions (
++    version_id text PRIMARY KEY,
++    document_id text NOT NULL REFERENCES documents(document_id) ON DELETE RESTRICT,
++    document_version text NOT NULL,
++    file_sha256 text NOT NULL,
++    version_state text NOT NULL DEFAULT 'REGISTERED',
++    note text,
++    -- Additive local document-ingestion trace fields (nullable for old records)
++    source_file text,
++    source_file_size_bytes bigint,
++    parse_status text NOT NULL DEFAULT 'NOT_RUN',
++    qc_status text,
++    evidence_count integer,
++    current_parser_run_id text,
++    registered_at timestamptz NOT NULL DEFAULT now(),
++    changed_at timestamptz NOT NULL DEFAULT now(),
++    changed_by text,
++    CONSTRAINT document_versions_document_version_nonempty CHECK (length(btrim(document_version)) > 0),
++    CONSTRAINT document_versions_sha256_format CHECK (file_sha256 ~ '^[0-9a-f]{64}$'),
++    CONSTRAINT document_versions_version_state_check CHECK (
++        version_state IN ('REGISTERED', 'VALID', 'SUPERSEDED', 'INVALIDATED', 'WITHDRAWN', 'ARCHIVED')
++    ),
++    CONSTRAINT document_versions_parse_status_check CHECK (
++        parse_status IN ('NOT_RUN', 'COMPLETED', 'FAILED')
++    ),
++    CONSTRAINT document_versions_qc_status_check CHECK (
++        qc_status IS NULL OR qc_status IN ('PASS', 'PASS_WITH_WARNINGS', 'FAIL')
++    ),
++    CONSTRAINT document_versions_evidence_count_nonneg CHECK (evidence_count IS NULL OR evidence_count >= 0),
++    CONSTRAINT document_versions_source_file_nonempty CHECK (
++        source_file IS NULL OR length(btrim(source_file)) > 0
++    ),
++    CONSTRAINT document_versions_source_size_nonneg CHECK (
++        source_file_size_bytes IS NULL OR source_file_size_bytes >= 0
++    ),
++    CONSTRAINT document_versions_doc_version_unique UNIQUE (document_id, document_version),
++    CONSTRAINT document_versions_doc_version_id_unique UNIQUE (document_id, version_id),
++    CONSTRAINT document_versions_version_sha_unique UNIQUE (version_id, file_sha256)
++);
++
++ALTER TABLE documents
++    ADD CONSTRAINT documents_current_version_fk
++    FOREIGN KEY (document_id, current_version_id)
++    REFERENCES document_versions (document_id, version_id)
++    ON DELETE RESTRICT
++    DEFERRABLE INITIALLY DEFERRED;
++
++-- ----------------------------------------------------------------------------
++-- 4. Parser runs (one version may have multiple retry runs; one is current)
++--    Stage B-1 run fields are retained as trace metadata only.
++-- ----------------------------------------------------------------------------
++CREATE TABLE parser_runs (
++    parser_run_id text PRIMARY KEY,
++    version_id text NOT NULL,
++    input_source_sha256 text NOT NULL,
++    run_status text NOT NULL,
++    failed_stage text,
++    qc_status text,
++    parser_callable text,
++    parser_version text,
++    parser_implementation_commit text,
++    parser_fingerprint text,
++    parser_fingerprint_lf_normalized text,
++    requested_mpn text,
++    page_count integer,
++    table_count integer,
++    candidate_count integer,
++    evidence_count integer,
++    quarantined_parameter_count integer,
++    formal_parameter_count integer,
++    run_dir text NOT NULL,
++    run_manifest_relpath text NOT NULL,
++    run_manifest_sha256 text,
++    parse_result_relpath text,
++    qc_report_relpath text,
++    warnings jsonb NOT NULL DEFAULT '[]'::jsonb,
++    error_code text,
++    error_message text,
++    started_at timestamptz,
++    finished_at timestamptz,
++    created_at timestamptz NOT NULL DEFAULT now(),
++    CONSTRAINT parser_runs_status_check CHECK (run_status IN ('COMPLETED', 'FAILED')),
++    CONSTRAINT parser_runs_failed_stage_check CHECK (
++        failed_stage IS NULL OR failed_stage IN ('raw', 'parse', 'domain', 'evidence', 'eval', 'parquet', 'duckdb')
++    ),
++    CONSTRAINT parser_runs_qc_status_check CHECK (
++        qc_status IS NULL OR qc_status IN ('PASS', 'PASS_WITH_WARNINGS', 'FAIL')
++    ),
++    CONSTRAINT parser_runs_input_sha_format CHECK (input_source_sha256 ~ '^[0-9a-f]{64}$'),
++    CONSTRAINT parser_runs_manifest_sha_format CHECK (
++        run_manifest_sha256 IS NULL OR run_manifest_sha256 ~ '^[0-9a-f]{64}$'
++    ),
++    CONSTRAINT parser_runs_commit_format CHECK (
++        parser_implementation_commit IS NULL OR parser_implementation_commit ~ '^[0-9a-f]{40}$'
++    ),
++    CONSTRAINT parser_runs_counts_nonneg CHECK (
++        (page_count IS NULL OR page_count >= 0)
++        AND (table_count IS NULL OR table_count >= 0)
++        AND (candidate_count IS NULL OR candidate_count >= 0)
++        AND (evidence_count IS NULL OR evidence_count >= 0)
++        AND (quarantined_parameter_count IS NULL OR quarantined_parameter_count >= 0)
++        AND (formal_parameter_count IS NULL OR formal_parameter_count >= 0)
++    ),
++    CONSTRAINT parser_runs_warnings_array CHECK (jsonb_typeof(warnings) = 'array'),
++    CONSTRAINT parser_runs_version_run_unique UNIQUE (version_id, parser_run_id),
++    CONSTRAINT parser_runs_version_source_fk
++        FOREIGN KEY (version_id, input_source_sha256)
++        REFERENCES document_versions (version_id, file_sha256)
++        ON DELETE RESTRICT
++);
++
++ALTER TABLE document_versions
++    ADD CONSTRAINT document_versions_current_parser_run_fk
++    FOREIGN KEY (version_id, current_parser_run_id)
++    REFERENCES parser_runs (version_id, parser_run_id)
++    ON DELETE RESTRICT
++    DEFERRABLE INITIALLY DEFERRED;
++
++-- ----------------------------------------------------------------------------
++-- 5. Evidence manifest metadata (reference only; never evidence content/blob)
++--    Exactly one manifest summary row per Parser Run when evidence exists.
++-- ----------------------------------------------------------------------------
++CREATE TABLE evidence_manifests (
++    evidence_manifest_id text PRIMARY KEY,
++    parser_run_id text NOT NULL UNIQUE REFERENCES parser_runs(parser_run_id) ON DELETE RESTRICT,
++    manifest_relpath text NOT NULL,
++    manifest_sha256 text NOT NULL,
++    evidence_status text NOT NULL,
++    evidence_count integer NOT NULL DEFAULT 0,
++    candidate_count integer NOT NULL DEFAULT 0,
++    missing_evidence_count integer NOT NULL DEFAULT 0,
++    created_at timestamptz NOT NULL DEFAULT now(),
++    CONSTRAINT evidence_manifests_path_nonempty CHECK (length(btrim(manifest_relpath)) > 0),
++    CONSTRAINT evidence_manifests_sha_format CHECK (manifest_sha256 ~ '^[0-9a-f]{64}$'),
++    CONSTRAINT evidence_manifests_status_check CHECK (evidence_status IN ('COMPLETE', 'PARTIAL')),
++    CONSTRAINT evidence_manifests_counts_nonneg CHECK (
++        evidence_count >= 0 AND candidate_count >= 0 AND missing_evidence_count >= 0
++    ),
++    CONSTRAINT evidence_manifests_missing_le_candidates CHECK (missing_evidence_count <= candidate_count)
++);
++
++-- ----------------------------------------------------------------------------
++-- 6. Products and product identities (mirror existing in-memory models)
++-- ----------------------------------------------------------------------------
++CREATE TABLE products (
++    product_id text PRIMARY KEY,
++    lifecycle_stage text NOT NULL DEFAULT 'L1',
++    product_label text NOT NULL,
++    description text,
++    current_identity_id text,
++    row_version integer NOT NULL DEFAULT 1,
++    withdrawal_kind text,
++    allow_withdrawn_restore boolean NOT NULL DEFAULT false,
++    last_publication_sync text NOT NULL DEFAULT 'NONE',
++    scope text NOT NULL DEFAULT 'default',
++    created_by text NOT NULL,
++    created_at timestamptz NOT NULL DEFAULT now(),
++    updated_at timestamptz NOT NULL DEFAULT now(),
++    CONSTRAINT products_stage_check CHECK (
++        lifecycle_stage IN ('L1','L2','L3','L4','L5','L6','L7','L8','L9')
++    ),
++    CONSTRAINT products_row_version_positive CHECK (row_version >= 1),
++    CONSTRAINT products_withdrawal_kind_check CHECK (
++        withdrawal_kind IS NULL OR withdrawal_kind IN ('OPERATOR_HOLD', 'PERMANENT_RECALL')
++    ),
++    CONSTRAINT products_sync_check CHECK (
++        last_publication_sync IN ('NONE', 'SYNCED', 'MISMATCH', 'PENDING')
++    ),
++    CONSTRAINT products_label_nonempty CHECK (length(btrim(product_label)) > 0)
++);
++
++CREATE TABLE product_identities (
++    identity_id text PRIMARY KEY,
++    product_id text NOT NULL REFERENCES products(product_id) ON DELETE RESTRICT,
++    mpn_raw text NOT NULL,
++    brand_raw text,
++    mpn_norm text,
++    brand_norm text,
++    normalizer_version text,
++    identity_state text NOT NULL DEFAULT 'RAW',
++    active boolean NOT NULL DEFAULT true,
++    product_business_key text,
++    confirmed_by text,
++    confirmed_at timestamptz,
++    change_reason text,
++    conflict_note text,
++    source_document_id text REFERENCES documents(document_id) ON DELETE RESTRICT,
++    created_at timestamptz NOT NULL DEFAULT now(),
++    updated_at timestamptz NOT NULL DEFAULT now(),
++    CONSTRAINT product_identities_state_check CHECK (
++        identity_state IN ('RAW', 'PENDING_BRAND', 'PENDING_CONFLICT', 'INVALID', 'PENDING_REVIEW', 'CONFIRMED')
++    ),
++    CONSTRAINT product_identities_mpn_nonempty CHECK (length(btrim(mpn_raw)) > 0)
++);
++
++ALTER TABLE products
++    ADD CONSTRAINT products_current_identity_fk
++    FOREIGN KEY (current_identity_id)
++    REFERENCES product_identities (identity_id)
++    ON DELETE RESTRICT
++    DEFERRABLE INITIALLY DEFERRED;
++
++CREATE UNIQUE INDEX product_identities_confirmed_brand_mpn_uq
++    ON product_identities (COALESCE(brand_norm, ''), mpn_norm)
++    WHERE identity_state = 'CONFIRMED' AND active = true;
++
++CREATE UNIQUE INDEX product_identities_business_key_uq
++    ON product_identities (product_business_key)
++    WHERE product_business_key IS NOT NULL;
++
++-- ----------------------------------------------------------------------------
++-- 7. Product ⇄ document association (never auto-PRIMARY; PRIMARY needs reason)
++-- ----------------------------------------------------------------------------
++CREATE TABLE product_documents (
++    link_id text PRIMARY KEY,
++    product_id text NOT NULL REFERENCES products(product_id) ON DELETE RESTRICT,
++    document_id text NOT NULL REFERENCES documents(document_id) ON DELETE RESTRICT,
++    relation_role text NOT NULL DEFAULT 'SUPPORTING',
++    linked_by text NOT NULL,
++    reason text,
++    linked_at timestamptz NOT NULL DEFAULT now(),
++    CONSTRAINT product_documents_role_check CHECK (relation_role IN ('PRIMARY', 'SUPPORTING')),
++    CONSTRAINT product_documents_primary_reason_check CHECK (
++        relation_role <> 'PRIMARY' OR length(btrim(COALESCE(reason, ''))) > 0
++    ),
++    CONSTRAINT product_documents_unique UNIQUE (product_id, document_id, relation_role)
++);
++
++-- ----------------------------------------------------------------------------
++-- 8. Workflow, review, publication, integration tasks (store parity)
++-- ----------------------------------------------------------------------------
++CREATE TABLE state_transitions (
++    transition_id text PRIMARY KEY,
++    product_id text NOT NULL REFERENCES products(product_id) ON DELETE RESTRICT,
++    from_stage text NOT NULL,
++    to_stage text NOT NULL,
++    action text NOT NULL,
++    actor_id text NOT NULL,
++    reason text,
++    occurred_at timestamptz NOT NULL DEFAULT now(),
++    correlation_id text NOT NULL,
++    CONSTRAINT state_transitions_from_stage_check CHECK (from_stage IN ('L1','L2','L3','L4','L5','L6','L7','L8','L9')),
++    CONSTRAINT state_transitions_to_stage_check CHECK (to_stage IN ('L1','L2','L3','L4','L5','L6','L7','L8','L9'))
++);
++
++CREATE TABLE reviews (
++    review_id text PRIMARY KEY,
++    product_id text NOT NULL REFERENCES products(product_id) ON DELETE RESTRICT,
++    review_result text NOT NULL,
++    reviewer_id text NOT NULL,
++    reason text,
++    reviewed_at timestamptz NOT NULL DEFAULT now(),
++    CONSTRAINT reviews_result_check CHECK (review_result IN ('APPROVED', 'REJECTED', 'SUBMITTED'))
++);
++
++CREATE TABLE publications (
++    publication_id text PRIMARY KEY,
++    product_id text NOT NULL REFERENCES products(product_id) ON DELETE RESTRICT,
++    action text NOT NULL,
++    before_state text NOT NULL,
++    after_state text NOT NULL,
++    api_visibility_expectation boolean NOT NULL,
++    integration_task_id text,
++    reason text NOT NULL,
++    actor_id text NOT NULL,
++    occurred_at timestamptz NOT NULL DEFAULT now(),
++    CONSTRAINT publications_before_stage_check CHECK (before_state IN ('L1','L2','L3','L4','L5','L6','L7','L8','L9')),
++    CONSTRAINT publications_after_stage_check CHECK (after_state IN ('L1','L2','L3','L4','L5','L6','L7','L8','L9'))
++);
++
++CREATE TABLE integration_tasks (
++    task_id text PRIMARY KEY,
++    task_type text NOT NULL,
++    product_id text NOT NULL REFERENCES products(product_id) ON DELETE RESTRICT,
++    status text NOT NULL DEFAULT 'PENDING',
++    attempt_count integer NOT NULL DEFAULT 0,
++    last_error text,
++    correlation_id text NOT NULL,
++    resolution_note text,
++    created_at timestamptz NOT NULL DEFAULT now(),
++    updated_at timestamptz NOT NULL DEFAULT now(),
++    CONSTRAINT integration_tasks_status_check CHECK (
++        status IN ('PENDING', 'RUNNING', 'SUCCESS', 'FAILED', 'MANUAL_RESOLVED')
++    ),
++    CONSTRAINT integration_tasks_attempts_nonneg CHECK (attempt_count >= 0)
++);
++
++-- ----------------------------------------------------------------------------
++-- 9. Audit and idempotency (audit sink persistence target; append-only app role)
++-- ----------------------------------------------------------------------------
++CREATE TABLE audit_events (
++    audit_id text PRIMARY KEY,
++    event_code text NOT NULL,
++    occurred_at timestamptz NOT NULL DEFAULT now(),
++    actor_id text NOT NULL,
++    actor_name text NOT NULL,
++    object_type text NOT NULL,
++    object_id text NOT NULL,
++    outcome text NOT NULL,
++    reason text,
++    request_id text NOT NULL,
++    before_values jsonb NOT NULL DEFAULT '{}'::jsonb,
++    after_values jsonb NOT NULL DEFAULT '{}'::jsonb,
++    source_ip text,
++    scope text NOT NULL DEFAULT 'default',
++    CONSTRAINT audit_events_jsonb_objects CHECK (
++        jsonb_typeof(before_values) = 'object' AND jsonb_typeof(after_values) = 'object'
++    )
++);
++
++CREATE TABLE idempotency_keys (
++    scope_key text PRIMARY KEY,
++    response_payload jsonb NOT NULL,
++    created_at timestamptz NOT NULL DEFAULT now()
++);
++
++-- ----------------------------------------------------------------------------
++-- 10. Indexes for existing query paths and traceability
++-- ----------------------------------------------------------------------------
++CREATE INDEX documents_updated_at_idx ON documents (updated_at DESC);
++CREATE INDEX documents_source_type_idx ON documents (source_type);
++CREATE INDEX document_versions_document_id_idx ON document_versions (document_id);
++CREATE INDEX document_versions_file_sha256_idx ON document_versions (file_sha256);
++CREATE INDEX document_versions_parse_status_idx ON document_versions (parse_status);
++CREATE INDEX parser_runs_version_finished_idx ON parser_runs (version_id, finished_at DESC);
++CREATE INDEX parser_runs_status_idx ON parser_runs (run_status);
++CREATE INDEX evidence_manifests_parser_run_idx ON evidence_manifests (parser_run_id);
++CREATE INDEX product_identities_product_idx ON product_identities (product_id);
++CREATE INDEX product_documents_product_idx ON product_documents (product_id);
++CREATE INDEX product_documents_document_idx ON product_documents (document_id);
++CREATE INDEX state_transitions_product_idx ON state_transitions (product_id, occurred_at DESC);
++CREATE INDEX reviews_product_idx ON reviews (product_id, reviewed_at DESC);
++CREATE INDEX publications_product_idx ON publications (product_id, occurred_at DESC);
++CREATE INDEX integration_tasks_product_idx ON integration_tasks (product_id, updated_at DESC);
++CREATE INDEX audit_events_occurred_idx ON audit_events (occurred_at DESC);
++CREATE INDEX audit_events_object_idx ON audit_events (object_type, object_id, occurred_at DESC);
++
++-- ----------------------------------------------------------------------------
++-- 11. Read views for target T4 fields and traceability (no evidence content)
++-- ----------------------------------------------------------------------------
++CREATE VIEW v_document_version_trace AS
++SELECT
++    d.document_id,
++    d.title AS document_name,
++    d.source_type AS document_type,
++    d.data_origin,
++    (d.data_origin = 'SYNTHETIC_TEST_DATA') AS is_synthetic_test_data,
++    d.synthetic_notice,
++    v.source_file,
++    v.file_sha256 AS source_sha256,
++    v.source_file_size_bytes,
++    v.version_id,
++    v.document_version AS version_label,
++    v.version_state,
++    v.current_parser_run_id AS parser_run_id,
++    v.parse_status,
++    v.qc_status,
++    r.parser_version,
++    r.parser_implementation_commit,
++    r.requested_mpn,
++    r.page_count,
++    r.table_count,
++    r.candidate_count,
++    r.evidence_count,
++    r.quarantined_parameter_count,
++    r.formal_parameter_count,
++    r.run_status AS parser_run_status,
++    r.failed_stage,
++    r.run_dir,
++    r.run_manifest_relpath,
++    r.run_manifest_sha256,
++    e.evidence_manifest_id,
++    e.manifest_relpath AS evidence_manifest_path,
++    e.manifest_sha256 AS evidence_manifest_sha256,
++    e.evidence_status,
++    e.evidence_count AS evidence_manifest_count,
++    e.candidate_count AS evidence_candidate_count,
++    e.missing_evidence_count,
++    v.registered_at AS version_created_at,
++    v.changed_at AS version_updated_at,
++    d.created_at AS document_created_at,
++    d.updated_at AS document_updated_at
++FROM documents d
++JOIN document_versions v ON v.document_id = d.document_id
++LEFT JOIN parser_runs r ON r.parser_run_id = v.current_parser_run_id
++LEFT JOIN evidence_manifests e ON e.parser_run_id = r.parser_run_id;
++
++CREATE VIEW v_parser_run_evidence AS
++SELECT
++    r.parser_run_id,
++    v.document_id,
++    v.version_id,
++    v.file_sha256 AS source_sha256,
++    r.run_status,
++    r.failed_stage,
++    r.qc_status,
++    r.parser_version,
++    r.parser_implementation_commit,
++    e.evidence_manifest_id,
++    e.evidence_status,
++    e.evidence_count,
++    e.candidate_count,
++    e.missing_evidence_count,
++    e.manifest_relpath AS evidence_manifest_path,
++    e.manifest_sha256 AS evidence_manifest_sha256
++FROM parser_runs r
++JOIN document_versions v ON v.version_id = r.version_id
++LEFT JOIN evidence_manifests e ON e.parser_run_id = r.parser_run_id;
++
++-- ----------------------------------------------------------------------------
++-- 12. Minimum privileges (roles are pre-provisioned outside this draft)
++--     The DBA session must already run `SET ROLE dsbit_admin_owner;` before
++--     this script (see header precondition 3). `dsbit_admin_owner` is NOLOGIN.
++-- ----------------------------------------------------------------------------
++REVOKE ALL ON SCHEMA dsbit_admin FROM PUBLIC;
++GRANT USAGE ON SCHEMA dsbit_admin TO dsbit_admin_app, dsbit_admin_ro;
++
++-- Read access for app/ro on tables and views.
++GRANT SELECT ON ALL TABLES IN SCHEMA dsbit_admin TO dsbit_admin_app, dsbit_admin_ro;
++
++-- Explicit DML grants for normal business tables only (not views, audit_events
++-- or schema_migrations). This avoids granting write privileges on audit/ledger
++-- objects or making views updateable through blanket table grants.
++GRANT INSERT, UPDATE, DELETE ON
++    dsbit_admin.users,
++    dsbit_admin.documents,
++    dsbit_admin.document_versions,
++    dsbit_admin.parser_runs,
++    dsbit_admin.evidence_manifests,
++    dsbit_admin.products,
++    dsbit_admin.product_identities,
++    dsbit_admin.product_documents,
++    dsbit_admin.state_transitions,
++    dsbit_admin.reviews,
++    dsbit_admin.publications,
++    dsbit_admin.integration_tasks,
++    dsbit_admin.idempotency_keys
++TO dsbit_admin_app;
++
++-- Append-only audit sink: app may SELECT/INSERT only, never UPDATE/DELETE.
++REVOKE ALL ON dsbit_admin.audit_events FROM dsbit_admin_app;
++GRANT SELECT, INSERT ON dsbit_admin.audit_events TO dsbit_admin_app;
++
++-- Migration ledger: app may SELECT only; owner/migration runner writes it.
++REVOKE ALL ON dsbit_admin.schema_migrations FROM dsbit_admin_app;
++GRANT SELECT ON dsbit_admin.schema_migrations TO dsbit_admin_app;
++
++-- Default privileges intentionally grant SELECT only. Future migrations must
++-- explicitly GRANT DML to dsbit_admin_app for ordinary business tables, and
++-- must keep future audit tables at SELECT/INSERT and ledger tables at SELECT.
++ALTER DEFAULT PRIVILEGES FOR ROLE dsbit_admin_owner IN SCHEMA dsbit_admin
++    GRANT SELECT ON TABLES TO dsbit_admin_app;
++ALTER DEFAULT PRIVILEGES FOR ROLE dsbit_admin_owner IN SCHEMA dsbit_admin
++    GRANT SELECT ON TABLES TO dsbit_admin_ro;
++
++-- ----------------------------------------------------------------------------
++-- 13. Documentation comments (selection)
++-- ----------------------------------------------------------------------------
++COMMENT ON SCHEMA dsbit_admin IS 'Ds Bit Admin local PostgreSQL 16 schema (draft; not created under T1)';
++COMMENT ON TABLE documents IS 'Document metadata, mirroring DocumentRecord; title maps target document_name; source_type maps document_type';
++COMMENT ON COLUMN documents.data_origin IS 'Additive marker: SYNTHETIC_TEST_DATA for this work order';
++COMMENT ON TABLE document_versions IS 'Document versions mirroring DocumentVersion; file_sha256 maps target source_sha256';
++COMMENT ON COLUMN document_versions.source_file IS 'Relative path to raw PDF under ingestion workspace source_pdfs/; DB stores metadata only';
++COMMENT ON COLUMN document_versions.parse_status IS 'Denormalized current parse status: NOT_RUN / COMPLETED / FAILED';
++COMMENT ON COLUMN document_versions.current_parser_run_id IS 'Maps target parser_run_id; must reference a parser_runs row for the same version_id';
++COMMENT ON TABLE parser_runs IS 'Stage B-1 parser run trace; supports multiple runs per version with one current pointer';
++COMMENT ON COLUMN parser_runs.input_source_sha256 IS 'Raw PDF SHA-256; composite FK enforces equality with document_versions.file_sha256';
++COMMENT ON TABLE evidence_manifests IS 'Evidence manifest metadata only; no Evidence text/blob and no /evidence endpoint';
++COMMENT ON VIEW v_document_version_trace IS 'Target T4/T5 fields: document_id, document_name, document_type, source_file, source_sha256, version_id, version_label, parser_run_id, parse_status, created_at, data_origin';
++COMMENT ON VIEW v_parser_run_evidence IS 'Parser Run to Evidence manifest reference view (metadata only)';
++
++COMMIT;
++
++-- ============================================================================
++-- END OF DDL DRAFT — NOT EXECUTED
++-- ============================================================================
+\ No newline at end of file
+diff --git a/admin/pilot/bootstrap_local_pilot.py b/admin/pilot/bootstrap_local_pilot.py
+new file mode 100644
+index 0000000..dd80619
+--- /dev/null
++++ b/admin/pilot/bootstrap_local_pilot.py
+@@ -0,0 +1,253 @@
++"""Bootstrap and migrate the isolated local Ds Bit pilot database (L1).
++
++Safety boundaries:
++* Only local loopback PostgreSQL is accepted.
++* Only the exact database name ``dsbit_production_pilot_local`` can be created
++  or migrated; other databases (including ``dsbit_admin_local`` and historical
++  isolated test databases) are never touched.
++* Existing roles are reused; only the minimum pilot identities
++  ``dsbit_business_read`` and ``dsbit_parser_local`` are created when absent.
++* Base migration 0001 is verified by SHA-256 against the accepted Layer 1
++  review packet before execution; no baseline schema is reconstructed.
++"""
++
++from __future__ import annotations
++
++import argparse
++import hashlib
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++from typing import Any
++
++import psycopg
++from psycopg.conninfo import conninfo_to_dict
++
++ADMIN_DIR = Path(__file__).resolve().parents[1]
++REPO_ROOT = ADMIN_DIR.parent
++if str(ADMIN_DIR / "src") not in sys.path:
++    sys.path.insert(0, str(ADMIN_DIR / "src"))
++
++from dsbit_admin.pilot_db import (  # noqa: E402
++    PILOT_ADMIN_ROLE,
++    PILOT_BUSINESS_READ_ROLE,
++    PILOT_DATABASE_NAME,
++    PILOT_MIGRATION_OWNER_ROLE,
++    PILOT_PARSER_ROLE,
++)
++
++PSQL_DEFAULT = r"D:\Program Files (x86)\PostgreSQL\16\bin\psql.exe"
++ADMIN_CONNINFO_DEFAULT = "host=127.0.0.1 port=5432 dbname=postgres user=postgres"
++MIGRATION_0001_SHA256 = "4ef9f76d9bd67d9c630e139723e9362426bf8022b7d82a091b3fe434dcbeb126"
++MIGRATION_0001_SOURCE = Path(
++    r"E:\workspace\.scratch\morrishk-dsbit-admin-pdf10-layer1-review\reviewer_packets"
++    r"\20261228_WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01-LAYER1-DB-INFRASTRUCTURE"
++    r"\migration\0001_dsbit_admin_schema.sql"
++)
++
++MIGRATIONS: list[tuple[str, str, bool]] = [
++    # (filename, ledger_version, register_ledger_after_apply)
++    ("0001_dsbit_admin_schema.sql", "0001_dsbit_admin_schema", False),
++    ("0002_pdf_pipeline_artifacts.sql", "0002_pdf_pipeline_artifacts", False),
++    ("0003_parser_run_review.sql", "0003_parser_run_review", False),
++    ("0004A_s1_pbk_expand.sql", "0004A_s1_pbk_expand", True),
++    ("0005_s1_version_link_foundation.sql", "0005_s1_version_link_foundation", True),
++    ("0004B_s1_pbk_enforce.sql", "0004B_s1_pbk_enforce", True),
++]
++LEDGER_DESCRIPTIONS = {
++    "0004A_s1_pbk_expand": "S1 PBK expand migration",
++    "0005_s1_version_link_foundation": "S1 version and link foundation migration",
++    "0004B_s1_pbk_enforce": "S1 PBK NOT NULL enforcement migration",
++}
++
++
++def _sha256(path: Path) -> str:
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def _validate_local_admin_conninfo(conninfo: str) -> dict[str, Any]:
++    params = conninfo_to_dict(conninfo)
++    host = params.get("host")
++    if host not in ("127.0.0.1", "localhost", "::1"):
++        raise SystemExit("admin connection must target local loopback PostgreSQL only")
++    if "service" in params:
++        raise SystemExit("admin connection must not use service parameter")
++    return params
++
++
++def _psql_file(conninfo: str, path: Path, *, as_owner: bool, psql: str) -> None:
++    # Use -d explicitly: a positional keyword conninfo containing spaces makes
++    # psql stop option parsing.  All options must be parsed before executing.
++    args = [
++        psql,
++        "-w",
++        "-d",
++        conninfo,
++        "-v",
++        "ON_ERROR_STOP=1",
++        "-X",
++        "-q",
++    ]
++    if as_owner:
++        args.extend(["-c", f"SET ROLE {PILOT_MIGRATION_OWNER_ROLE};"])
++    args.extend(["-f", str(path)])
++    proc = subprocess.run(args, capture_output=True, text=True)
++    if proc.returncode != 0:
++        raise RuntimeError(
++            f"psql failed for {path.name} (exit {proc.returncode}): "
++            + (proc.stderr or proc.stdout).strip()[:2000]
++        )
++
++
++def bootstrap(
++    *,
++    admin_conninfo: str = ADMIN_CONNINFO_DEFAULT,
++    psql: str = PSQL_DEFAULT,
++    allow_existing: bool = False,
++) -> dict[str, Any]:
++    params = _validate_local_admin_conninfo(admin_conninfo)
++    summary: dict[str, Any] = {
++        "database": PILOT_DATABASE_NAME,
++        "host": params.get("host"),
++        "port": params.get("port", 5432),
++        "roles_created": [],
++        "roles_reused": [],
++        "migrations_applied": [],
++        "migrations_skipped_existing_ledger": [],
++        "database_created": False,
++    }
++    with psycopg.connect(admin_conninfo, autocommit=True) as conn:
++        existing = conn.execute(
++            "SELECT 1 FROM pg_database WHERE datname = %s", (PILOT_DATABASE_NAME,)
++        ).fetchone()
++        if existing and not allow_existing:
++            raise SystemExit(
++                f"{PILOT_DATABASE_NAME} already exists; refusing to overwrite. "
++                "Use --allow-existing only to verify/apply pending migrations on the pilot database."
++            )
++        # Audit all role attributes before making any change; only create missing
++        # pilot roles, never alter existing roles.
++        for role in (PILOT_BUSINESS_READ_ROLE, PILOT_PARSER_ROLE):
++            row = conn.execute(
++                "SELECT rolname, rolsuper, rolcanlogin FROM pg_roles WHERE rolname = %s",
++                (role,),
++            ).fetchone()
++            if row is None:
++                conn.execute(
++                    f"CREATE ROLE {role} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT"
++                )
++                summary["roles_created"].append(role)
++            else:
++                if row[1] or not row[2]:
++                    raise SystemExit(f"existing role {role} has unexpected attributes; stop")
++                summary["roles_reused"].append(role)
++        owner_row = conn.execute(
++            "SELECT rolname FROM pg_roles WHERE rolname = %s", (PILOT_MIGRATION_OWNER_ROLE,)
++        ).fetchone()
++        if owner_row is None:
++            raise SystemExit(f"required existing schema owner role {PILOT_MIGRATION_OWNER_ROLE} is missing")
++        if not existing:
++            conn.execute(
++                f'CREATE DATABASE "{PILOT_DATABASE_NAME}" OWNER {PILOT_MIGRATION_OWNER_ROLE} '
++                "TEMPLATE template0 ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C'"
++            )
++            summary["database_created"] = True
++
++    # Build connection URI for psql to the isolated pilot DB as local postgres.
++    pilot_conninfo = (
++        f"host={params.get('host', '127.0.0.1')} "
++        f"port={params.get('port', 5432)} dbname={PILOT_DATABASE_NAME} "
++        f"user={params.get('user', 'postgres')}"
++    )
++
++    migration_dir = ADMIN_DIR / "migrations"
++    base_path = migration_dir / "0001_dsbit_admin_schema.sql"
++    if not base_path.exists():
++        raise SystemExit("0001_dsbit_admin_schema.sql missing from pilot migration directory")
++    base_hash = _sha256(base_path)
++    if base_hash != MIGRATION_0001_SHA256:
++        raise SystemExit(
++            "0001_dsbit_admin_schema.sql SHA-256 mismatch; refusing to execute unverified baseline"
++        )
++    if MIGRATION_0001_SOURCE.exists() and _sha256(MIGRATION_0001_SOURCE) != base_hash:
++        raise SystemExit("review-packet 0001 source hash differs from branch copy; stop")
++    summary["migration_0001_sha256"] = base_hash
++    summary["migration_0001_source"] = str(MIGRATION_0001_SOURCE)
++    summary["migration_0001_source_verified"] = True
++
++    with psycopg.connect(pilot_conninfo) as conn:
++        # Read-only ledger check before applying. On a fresh DB the schema_migrations
++        # table does not exist yet -> all migrations pending.
++        applied_versions: set[str] = set()
++        has_ledger = conn.execute(
++            "SELECT to_regclass('dsbit_admin.schema_migrations') IS NOT NULL"
++        ).fetchone()[0]
++        if has_ledger:
++            applied_versions = {
++                r[0] for r in conn.execute("SELECT version FROM dsbit_admin.schema_migrations").fetchall()
++            }
++        conn.rollback()
++
++    for filename, ledger_version, register_after in MIGRATIONS:
++        path = migration_dir / filename
++        if not path.exists():
++            raise SystemExit(f"required migration file missing: {filename}")
++        if ledger_version in applied_versions and filename != "0001_dsbit_admin_schema.sql":
++            summary["migrations_skipped_existing_ledger"].append(ledger_version)
++            continue
++        # 0001 has no ledger row by design (accepted Layer 1 baseline); guard
++        # against re-running it by checking whether the schema already exists.
++        if filename == "0001_dsbit_admin_schema.sql":
++            with psycopg.connect(pilot_conninfo) as conn:
++                schema_exists = conn.execute(
++                    "SELECT EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name='dsbit_admin')"
++                ).fetchone()[0]
++            if schema_exists:
++                summary["migrations_skipped_existing_ledger"].append("0001_schema_already_exists")
++                continue
++        _psql_file(pilot_conninfo, path, as_owner=True, psql=psql)
++        summary["migrations_applied"].append(filename)
++        if register_after:
++            with psycopg.connect(pilot_conninfo) as conn:
++                conn.execute(f"SET ROLE {PILOT_MIGRATION_OWNER_ROLE}")
++                conn.execute(
++                    "INSERT INTO dsbit_admin.schema_migrations (version, description, applied_by) "
++                    "VALUES (%s, %s, %s) ON CONFLICT (version) DO NOTHING",
++                    (ledger_version, LEDGER_DESCRIPTIONS[ledger_version], PILOT_MIGRATION_OWNER_ROLE),
++                )
++                conn.commit()
++
++    # Apply pilot-only grants as the database/schema owner.
++    grants_dir = ADMIN_DIR / "pilot" / "sql"
++    for sql_name in ("pilot_grants_business_read.sql", "pilot_grants_parser_local.sql"):
++        _psql_file(pilot_conninfo, grants_dir / sql_name, as_owner=True, psql=psql)
++        summary.setdefault("grant_scripts_applied", []).append(sql_name)
++
++    with psycopg.connect(pilot_conninfo) as conn:
++        summary["schema_migrations"] = [
++            {"version": r[0], "description": r[1], "applied_by": r[2]}
++            for r in conn.execute(
++                "SELECT version, description, applied_by FROM dsbit_admin.schema_migrations ORDER BY version"
++            ).fetchall()
++        ]
++    return summary
++
++
++def main() -> None:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--admin-conninfo", default=os.environ.get("DS_PILOT_BOOTSTRAP_ADMIN_CONNINFO", ADMIN_CONNINFO_DEFAULT))
++    parser.add_argument("--psql", default=PSQL_DEFAULT)
++    parser.add_argument("--allow-existing", action="store_true")
++    parser.add_argument("--output", default="")
++    args = parser.parse_args()
++    summary = bootstrap(admin_conninfo=args.admin_conninfo, psql=args.psql, allow_existing=args.allow_existing)
++    text = json.dumps(summary, ensure_ascii=False, indent=2)
++    if args.output:
++        Path(args.output).write_text(text + "\n", encoding="utf-8")
++    print(text)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/admin/pilot/live_service_smoke.py b/admin/pilot/live_service_smoke.py
+new file mode 100644
+index 0000000..c48dad9
+--- /dev/null
++++ b/admin/pilot/live_service_smoke.py
+@@ -0,0 +1,148 @@
++"""Live local-pilot HTTP smoke (loopback services only).
++
++Requires explicitly started local pilot services:
++  Admin           http://127.0.0.1:8092
++  Business API v1 http://127.0.0.1:8091
++  Parser Worker   http://127.0.0.1:8093
++
++Authentication uses local synthetic tokens only.  No cloud endpoint or
++production credential is referenced.  Run with environment:
++  DS_PILOT_TOKENS_JSON  path to local token-map JSON (not committed)
++  DS_PILOT_SMOKE_OUTPUT path for JSON summary (optional)
++  DS_PILOT_SMOKE_TARGET JSON with product_business_key, product_id,
++                        document_id, version_id_v1, parser_run_id,
++                        parser_run_external_id
++"""
++
++from __future__ import annotations
++
++import json
++import os
++from pathlib import Path
++import sys
++
++import requests
++
++ADMIN_DIR = Path(__file__).resolve().parents[1]
++for p in (str(ADMIN_DIR / "src"),):
++    if p not in sys.path:
++        sys.path.insert(0, p)
++
++from dsbit_admin.pilot_runtime import load_pilot_tokens_from_env  # noqa: E402
++
++
++def _pick_token(tokens: dict[str, dict], *, azp: str, must_include: tuple[str, ...]) -> str:
++    for tok, claims in tokens.items():
++        if claims.get("azp") == azp and all(
++            s in str(claims.get("scope", "")).split() for s in must_include
++        ):
++            return tok
++    raise KeyError(f"missing synthetic token for azp={azp} scope>={must_include}")
++
++
++def _bearer(tok: str) -> dict[str, str]:
++    return {"Authorization": f"Bearer {tok}"}
++
++
++def main() -> int:
++    admin_base = os.environ.get("DS_PILOT_ADMIN_URL", "http://127.0.0.1:8092").rstrip("/")
++    biz_base = os.environ.get("DS_PILOT_BUSINESS_API_URL", "http://127.0.0.1:8091").rstrip("/")
++    parser_base = os.environ.get("DS_PILOT_PARSER_URL", "http://127.0.0.1:8093").rstrip("/")
++    tokens = load_pilot_tokens_from_env()
++    target = json.loads(os.environ["DS_PILOT_SMOKE_TARGET"])
++    pbk = target["product_business_key"]
++    doc_id = target["document_id"]
++    ver_id = target["version_id_v1"]
++    run_id = target["parser_run_id"]
++    ext_run_id = target["parser_run_external_id"]
++    mpn = target.get("mpn", "")
++
++    client = requests.Session()
++    out: dict = {"services": {"admin": admin_base, "business_api": biz_base, "parser_worker": parser_base}, "checks": {}}
++
++    # Admin health and live authenticated reads
++    r = client.get(admin_base + "/api/health", timeout=10)
++    r.raise_for_status()
++    out["admin_health"] = r.json()
++
++    def local_login(base: str, username: str) -> str:
++        rr = client.post(base + "/api/auth/local-login", json={"username": username}, timeout=10)
++        rr.raise_for_status()
++        return rr.json()["access_token"]
++
++    mgr = local_login(admin_base, "prod_mgr")
++    viewer = local_login(admin_base, "viewer")
++    for base_name, base in (("admin", admin_base), ("parser_worker", parser_base)):
++        tok = mgr if base_name == "admin" else local_login(parser_base, "prod_mgr")
++        r = client.get(base + f"/api/parser-runs/{run_id}", headers=_bearer(tok), timeout=10)
++        r.raise_for_status()
++        assert r.json()["parser_run"]["run_status"] == "COMPLETED"
++        out["checks"][f"{base_name}_parser_run_read"] = True
++    viewer_parser = local_login(parser_base, "viewer")
++
++    r = client.get(admin_base + "/api/products", params={"mpn": mpn}, headers=_bearer(viewer), timeout=10)
++    r.raise_for_status()
++    products = r.json()["items"]
++    assert any(x["product_id"] == target["product_id"] for x in products)
++    out["checks"]["admin_products_filter"] = len(products)
++
++    r = client.get(admin_base + f"/api/documents/{doc_id}/versions/{ver_id}/artifacts", headers=_bearer(viewer), timeout=10)
++    r.raise_for_status()
++    art_types = sorted({a["artifact_type"] for a in r.json()["artifacts"]})
++    assert {"SOURCE_PDF", "PARSE_JSON", "PARSE_PARQUET", "QC_REPORT", "RUN_MANIFEST", "DERIVED_PDF"} <= set(art_types)
++    out["checks"]["admin_artifact_types"] = art_types
++
++    # Live parser worker accepts a lightweight authenticated read (no new parse submitted in smoke)
++    r = client.get(parser_base + "/api/products", params={"mpn": mpn}, headers=_bearer(viewer_parser), timeout=10)
++    r.raise_for_status()
++    out["checks"]["parser_worker_admin_read"] = r.status_code
++
++    # Business API over live uvicorn with explicit synthetic token map
++    front_full = _pick_token(
++        tokens, azp="pilot-front-bff",
++        must_include=("product.catalog.read", "product.document.read", "product.artifact.read"),
++    )
++    admin_full = _pick_token(
++        tokens, azp="pilot-admin-bff",
++        must_include=("product.catalog.read", "product.document.read", "product.artifact.read"),
++    )
++    r = client.get(biz_base + "/products", headers=_bearer(front_full), timeout=10)
++    r.raise_for_status()
++    assert any(it["product_business_key"] == pbk for it in r.json()["items"])
++    out["checks"]["business_api01_products"] = len(r.json()["items"])
++
++    r = client.get(biz_base + f"/products/{pbk}", headers=_bearer(front_full), timeout=10)
++    r.raise_for_status()
++    out["business_api02_detail"] = r.json()
++    r = client.get(biz_base + f"/products/{pbk}/documents", headers=_bearer(front_full), timeout=10)
++    r.raise_for_status()
++    out["business_api03_documents"] = r.json()
++    r = client.get(biz_base + f"/documents/{doc_id}/versions", headers=_bearer(front_full), timeout=10)
++    r.raise_for_status()
++    out["business_api04_versions"] = r.json()
++    r = client.get(biz_base + f"/parser-runs/{ext_run_id}", headers=_bearer(admin_full), timeout=10)
++    r.raise_for_status()
++    out["business_api05_run"] = r.json()
++    r = client.get(biz_base + f"/parser-runs/{ext_run_id}/artifacts?limit=50", headers=_bearer(admin_full), timeout=10)
++    r.raise_for_status()
++    out["business_api06_artifacts_status"] = r.status_code
++    out["business_api06_artifact_count"] = len(r.json()["items"])
++    r = client.get(biz_base + f"/document-versions/{ver_id}/parser-runs", headers=_bearer(admin_full), timeout=10)
++    r.raise_for_status()
++    out["business_history_count"] = len(r.json()["items"])
++
++    r = client.get(biz_base + "/products", timeout=10)
++    assert r.status_code == 401
++    out["checks"]["business_missing_auth_401"] = r.status_code
++
++    output = os.environ.get("DS_PILOT_SMOKE_OUTPUT", "").strip()
++    if output:
++        p = Path(output)
++        p.parent.mkdir(parents=True, exist_ok=True)
++        p.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
++    print(json.dumps({"ok": True, "checks": out["checks"], "business_api06_artifact_count": out["business_api06_artifact_count"]}, ensure_ascii=False))
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/admin/pilot/sql/pilot_grants_business_read.sql b/admin/pilot/sql/pilot_grants_business_read.sql
+new file mode 100644
+index 0000000..30bf0b4
+--- /dev/null
++++ b/admin/pilot/sql/pilot_grants_business_read.sql
+@@ -0,0 +1,52 @@
++-- Local pilot least-privilege read-only grants for Business API v1.
++-- Scope: ONLY database dsbit_production_pilot_local, schema dsbit_admin.
++-- Applied by the pilot bootstrap migration owner; never executed against any
++-- other database. Column lists exactly match the explicit SELECT projections
++-- in business_read/postgres_reader.py and pilot_postgres.py.
++
++REVOKE ALL ON DATABASE dsbit_production_pilot_local FROM PUBLIC;
++GRANT CONNECT ON DATABASE dsbit_production_pilot_local
++    TO dsbit_business_read, dsbit_parser_local, dsbit_admin_app;
++GRANT USAGE ON SCHEMA dsbit_admin
++    TO dsbit_business_read, dsbit_parser_local, dsbit_admin_app;
++
++GRANT SELECT (
++    product_id, lifecycle_stage, product_label, description,
++    current_identity_id, product_business_key, data_version, row_version,
++    withdrawal_kind, allow_withdrawn_restore, last_publication_sync, scope,
++    created_by, created_at, updated_at
++) ON TABLE dsbit_admin.products TO dsbit_business_read;
++
++GRANT SELECT (
++    identity_id, product_id, mpn_raw, brand_raw, mpn_norm, brand_norm,
++    normalizer_version, identity_state, active, confirmed_by, confirmed_at,
++    change_reason, conflict_note, source_document_id, created_at, updated_at
++) ON TABLE dsbit_admin.product_identities TO dsbit_business_read;
++
++GRANT SELECT (
++    link_id, product_id, document_id, relation_role, linked_by, reason,
++    linked_at, unlinked_at, unlinked_by, unlink_reason
++) ON TABLE dsbit_admin.product_documents TO dsbit_business_read;
++
++GRANT SELECT (
++    document_id, title, source_type, data_origin, synthetic_notice,
++    current_version_id, created_by, created_at, updated_at
++) ON TABLE dsbit_admin.documents TO dsbit_business_read;
++
++GRANT SELECT (
++    version_id, document_id, document_version, file_sha256, version_state,
++    is_archived, note, source_file, source_file_size_bytes, parse_status,
++    qc_status, evidence_count, current_parser_run_id, registered_at,
++    changed_at, changed_by
++) ON TABLE dsbit_admin.document_versions TO dsbit_business_read;
++
++GRANT SELECT (
++    parser_run_id, version_id, input_source_sha256, run_status, qc_status,
++    parser_version, run_dir, started_at, finished_at, created_at
++) ON TABLE dsbit_admin.parser_runs TO dsbit_business_read;
++
++GRANT SELECT (
++    artifact_id, artifact_type, artifact_status, document_id, version_id,
++    parser_run_id, file_size_bytes, media_type, schema_version, record_count,
++    created_by, created_at
++) ON TABLE dsbit_admin.document_artifacts TO dsbit_business_read;
+diff --git a/admin/pilot/sql/pilot_grants_parser_local.sql b/admin/pilot/sql/pilot_grants_parser_local.sql
+new file mode 100644
+index 0000000..9701502
+--- /dev/null
++++ b/admin/pilot/sql/pilot_grants_parser_local.sql
+@@ -0,0 +1,27 @@
++-- Local pilot least-privilege parser-worker grants.
++-- Scope: ONLY database dsbit_production_pilot_local, schema dsbit_admin.
++-- The parser identity writes parser pipeline rows and updates linked products'
++-- data_version through the accepted Admin domain service. It is NOT a
++-- superuser and has no privileges on any other database.
++
++GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE dsbit_admin.documents TO dsbit_parser_local;
++GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE dsbit_admin.document_versions TO dsbit_parser_local;
++GRANT SELECT, INSERT, UPDATE ON TABLE dsbit_admin.parser_runs TO dsbit_parser_local;
++GRANT SELECT, INSERT, UPDATE ON TABLE dsbit_admin.document_artifacts TO dsbit_parser_local;
++GRANT SELECT, INSERT ON TABLE dsbit_admin.evidence_manifests TO dsbit_parser_local;
++GRANT SELECT, INSERT ON TABLE dsbit_admin.artifact_reviews TO dsbit_parser_local;
++GRANT SELECT, INSERT ON TABLE dsbit_admin.audit_events TO dsbit_parser_local;
++
++-- Needed by the accepted ParcelRun/Admin domain service when a parser run
++-- updates a document version linked to active products (data_version bump)
++-- and when local test identities are looked up; no unrelated write access.
++GRANT SELECT, UPDATE ON TABLE dsbit_admin.products TO dsbit_parser_local;
++GRANT SELECT ON TABLE dsbit_admin.product_documents TO dsbit_parser_local;
++GRANT SELECT ON TABLE dsbit_admin.product_identities TO dsbit_parser_local;
++GRANT SELECT ON TABLE dsbit_admin.users TO dsbit_parser_local;
++
++-- Local-pilot-only: accepted local test login calls PostgresAdminStore.save_user(),
++-- which rewrites the caller's own user row (same values except login counters).
++-- Column-level UPDATE only; no INSERT/DELETE and no other user tables.
++GRANT UPDATE (username, display_name, roles, active, failed_login_count, locked_until, created_at)
++    ON TABLE dsbit_admin.users TO dsbit_parser_local;
+diff --git a/admin/pilot/ui_pilot_smoke.py b/admin/pilot/ui_pilot_smoke.py
+new file mode 100644
+index 0000000..853a961
+--- /dev/null
++++ b/admin/pilot/ui_pilot_smoke.py
+@@ -0,0 +1,152 @@
++"""Playwright browser UI smoke against the live local-pilot Admin service.
++
++Scope: local loopback Admin only (default http://127.0.0.1:8092).  No cloud
++server, production credential or customer data.  Uses the Admin local test
++identity simulation, which is explicitly not real OIDC/Keycloak.
++"""
++
++from __future__ import annotations
++
++import json
++import os
++from pathlib import Path
++import sys
++
++from playwright.sync_api import sync_playwright
++
++
++def main() -> int:
++    base = os.environ.get("DS_PILOT_ADMIN_URL", "http://127.0.0.1:8092").rstrip("/")
++    target = json.loads(os.environ["DS_PILOT_SMOKE_TARGET"])
++    pid = target["product_id"]
++    mpn = target.get("mpn", "")
++    doc_id = target["document_id"]
++    ver_v1 = target["version_id_v1"]
++    run_id = target["parser_run_id"]
++    shots_dir = Path(os.environ.get("DS_PILOT_UI_SHOTS_DIR", "."))
++    shots_dir.mkdir(parents=True, exist_ok=True)
++    output = Path(os.environ.get("DS_PILOT_UI_OUTPUT", shots_dir / "ui_smoke_summary.json"))
++
++    result: dict = {"base_url": base, "checks": {}, "screenshots": []}
++    with sync_playwright() as p:
++        browser = p.chromium.launch(headless=True)
++        page = browser.new_page(viewport={"width": 1440, "height": 1000})
++        page.goto(base + "/", wait_until="networkidle")
++        page.wait_for_selector('button[data-login="prod_mgr"]', timeout=15000)
++        login_html = page.locator("#login-view").inner_text()
++        assert "本地生产试点环境" in login_html or "环境" in login_html
++        result["checks"]["login_page_loaded"] = True
++
++        page.click('button[data-login="prod_mgr"]')
++        page.wait_for_selector("#app-view:not(.hidden)", timeout=15000)
++        body_text = page.locator("body").inner_text()
++        assert "本地生产试点环境" in body_text
++        assert "本地合成测试数据" in body_text
++        result["checks"]["env_label_visible"] = True
++
++        # Products page + filter + detail
++        page.click('#sidenav button:has-text("产品主档")')
++        page.wait_for_selector("h2.page-title:has-text('产品主档')", timeout=15000)
++        page.wait_for_selector(f"#prod-list table", timeout=15000)
++        if mpn:
++            page.fill("#flt-mpn", mpn)
++            page.click("#btn-filter")
++            page.wait_for_timeout(500)
++        prod_text = page.locator("#prod-list").inner_text()
++        assert pid in prod_text, prod_text[:500]
++        assert "L6" in prod_text
++        assert "SYNCED" in prod_text
++        page.click(f'#prod-list button[data-detail="{pid}"]')
++        page.wait_for_selector("#prod-detail:not(:empty)", timeout=15000)
++        page.wait_for_function(
++            "() => document.querySelector('#prod-detail') && document.querySelector('#prod-detail').innerText.includes('公开查询实际可读')",
++            timeout=15000,
++        )
++        detail_text = page.locator("#prod-detail").inner_text()
++        assert "公开查询实际可读" in detail_text and "true" in detail_text
++        page.screenshot(path=str(shots_dir / "admin_ui_products.png"), full_page=True)
++        result["screenshots"].append("admin_ui_products.png")
++        result["checks"]["products_filter_detail_visible"] = True
++
++        # Documents and versions
++        page.click('#sidenav button:has-text("文档与版本")')
++        page.wait_for_selector("h2.page-title:has-text('文档版本与可用状态')", timeout=15000)
++        page.wait_for_function(
++            f"() => document.body.innerText.includes('{doc_id}')", timeout=15000
++        )
++        docs_text = page.locator("#page-body").inner_text()
++        assert doc_id in docs_text and "v1" in docs_text and "v2" in docs_text
++        result["checks"]["documents_versions_visible"] = True
++
++        # Artifacts page: select canonical v1 and verify six classes + run id
++        page.click('#sidenav button:has-text("PDF 产物追溯")')
++        page.wait_for_selector("h2.page-title:has-text('PDF 产物追溯')", timeout=15000)
++        option_value = f"{doc_id}@@{ver_v1}"
++        page.wait_for_selector("#art-select", timeout=15000)
++        page.select_option("#art-select", option_value)
++        page.wait_for_function(
++            f"() => document.querySelector('#page-body').innerText.includes('{run_id}')"
++            " && document.querySelector('#page-body').innerText.includes('SOURCE_PDF')"
++            " && document.querySelector('#page-body').innerText.includes('DERIVED_PDF')",
++            timeout=20000,
++        )
++        art_text = page.locator("#page-body").inner_text()
++        for t in ("SOURCE_PDF", "PARSE_JSON", "PARSE_PARQUET", "QC_REPORT", "RUN_MANIFEST", "DERIVED_PDF"):
++            assert t in art_text, t
++        assert "PASS_WITH_WARNINGS" in art_text
++        # click a verify button and confirm backend verification enables UI without crash
++        verify_btn = page.locator("button[data-verify-art]").first
++        verify_btn.click()
++        page.wait_for_timeout(800)
++        page.screenshot(path=str(shots_dir / "admin_ui_artifacts.png"), full_page=True)
++        result["screenshots"].append("admin_ui_artifacts.png")
++        result["checks"]["artifacts_six_types_and_run_visible"] = True
++
++        # Parser runs page
++        page.click('#sidenav button:has-text("解析任务与审核")')
++        page.wait_for_selector("h2.page-title:has-text('解析任务与人工审核')", timeout=15000)
++        page.wait_for_selector("#pr-version-select", timeout=15000)
++        page.select_option("#pr-version-select", f"{doc_id}@@{ver_v1}")
++        page.wait_for_function(
++            f"() => document.body.innerText.includes('{run_id}')", timeout=60000
++        )
++        run_text = page.locator("#page-body").inner_text()
++        assert "COMPLETED" in run_text and "PASS_WITH_WARNINGS" in run_text
++        page.screenshot(path=str(shots_dir / "admin_ui_parser_runs.png"), full_page=True)
++        result["screenshots"].append("admin_ui_parser_runs.png")
++        result["checks"]["parser_runs_page_visible"] = True
++
++        # Reload / refresh: backend-persisted data still visible after re-login if needed
++        page.reload(wait_until="networkidle")
++        page.wait_for_timeout(500)
++        if not page.locator("#app-view").is_visible():
++            page.click('button[data-login="prod_mgr"]')
++            page.wait_for_selector("#app-view:not(.hidden)", timeout=15000)
++        page.click('#sidenav button:has-text("产品主档")')
++        page.wait_for_selector("#prod-list table", timeout=15000)
++        assert pid in page.locator("#prod-list").inner_text()
++        result["checks"]["reload_persistence_visible"] = True
++
++        # Viewer role: read-only UI (no create draft control), documents/artifacts still readable
++        if page.locator("#btn-logout").count() > 0:
++            page.click("#btn-logout")
++        page.wait_for_selector('button[data-login="viewer"]', timeout=15000)
++        page.click('button[data-login="viewer"]')
++        page.wait_for_selector("#app-view:not(.hidden)", timeout=15000)
++        page.click('#sidenav button:has-text("产品主档")')
++        page.wait_for_selector("h2.page-title:has-text('产品主档')", timeout=15000)
++        assert page.locator("#btn-create-prod").count() == 0
++        page.click('#sidenav button:has-text("文档与版本")')
++        page.wait_for_selector("h2.page-title:has-text('文档版本与可用状态')", timeout=15000)
++        assert doc_id in page.locator("#page-body").inner_text()
++        result["checks"]["viewer_readonly_ui"] = True
++
++        browser.close()
++
++    output.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
++    print(json.dumps({"ok": True, "checks": result["checks"]}, ensure_ascii=False))
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/admin/pilot/verify_pilot_database.py b/admin/pilot/verify_pilot_database.py
+new file mode 100644
+index 0000000..2dd0f11
+--- /dev/null
++++ b/admin/pilot/verify_pilot_database.py
+@@ -0,0 +1,346 @@
++"""Read-only verification of the local pilot database schema and boundaries (L1)."""
++
++from __future__ import annotations
++
++import argparse
++import json
++import os
++from pathlib import Path
++import sys
++from typing import Any
++
++import psycopg
++from psycopg.rows import dict_row
++
++ADMIN_DIR = Path(__file__).resolve().parents[1]
++if str(ADMIN_DIR / "src") not in sys.path:
++    sys.path.insert(0, str(ADMIN_DIR / "src"))
++
++from dsbit_admin.pilot_db import (  # noqa: E402
++    PILOT_ADMIN_ROLE,
++    PILOT_BUSINESS_READ_ROLE,
++    PILOT_DATABASE_NAME,
++    PILOT_PARSER_ROLE,
++)
++
++DEFAULT_PILOT_CONNINFO = (
++    "host=127.0.0.1 port=5432 dbname=dsbit_production_pilot_local user=postgres"
++)
++DEFAULT_BASELINE_CONNINFO = (
++    "host=127.0.0.1 port=5432 dbname=dsbit_wo03_s1b1_test user=postgres"
++)
++PBK_REGEX = r"^prd_[0-9A-HJKMNP-TV-Z]{26}$"
++
++
++def _rows(conn: psycopg.Connection, sql: str, params: tuple[Any, ...] = ()) -> list[dict[str, Any]]:
++    cur = conn.execute(sql, params)
++    return [dict(r) for r in cur.fetchall()]
++
++
++def _schema_snapshot(conn: psycopg.Connection) -> dict[str, Any]:
++    return {
++        "columns": _rows(
++            conn,
++            """
++            SELECT table_schema, table_name, column_name, data_type, is_nullable,
++                   coalesce(column_default, '') AS column_default
++            FROM information_schema.columns
++            WHERE table_schema = 'dsbit_admin'
++            ORDER BY table_name, ordinal_position
++            """,
++        ),
++        "constraints": _rows(
++            conn,
++            """
++            SELECT t.relname AS table_name, c.conname, c.contype,
++                   pg_get_constraintdef(c.oid) AS definition
++            FROM pg_constraint c
++            JOIN pg_class t ON t.oid = c.conrelid
++            JOIN pg_namespace n ON n.oid = t.relnamespace
++            WHERE n.nspname = 'dsbit_admin'
++            ORDER BY t.relname, c.conname
++            """,
++        ),
++        "indexes": _rows(
++            conn,
++            """
++            SELECT tablename, indexname, indexdef
++            FROM pg_indexes WHERE schemaname = 'dsbit_admin'
++            ORDER BY tablename, indexname
++            """,
++        ),
++        "triggers": _rows(
++            conn,
++            """
++            SELECT c.relname AS table_name, t.tgname,
++                   pg_get_triggerdef(t.oid) AS definition
++            FROM pg_trigger t
++            JOIN pg_class c ON c.oid = t.tgrelid
++            JOIN pg_namespace n ON n.oid = c.relnamespace
++            WHERE n.nspname = 'dsbit_admin' AND NOT t.tgisinternal
++            ORDER BY c.relname, t.tgname
++            """,
++        ),
++        "views": _rows(
++            conn,
++            """
++            SELECT table_name,
++                   (SELECT pg_get_viewdef(('dsbit_admin.' || table_name)::regclass, true)) AS definition
++            FROM information_schema.views
++            WHERE table_schema = 'dsbit_admin'
++            ORDER BY table_name
++            """,
++        ),
++    }
++
++
++def verify(
++    *,
++    pilot_conninfo: str = DEFAULT_PILOT_CONNINFO,
++    baseline_conninfo: str = DEFAULT_BASELINE_CONNINFO,
++) -> dict[str, Any]:
++    result: dict[str, Any] = {"database": PILOT_DATABASE_NAME, "checks": {}, "failures": []}
++    with psycopg.connect(pilot_conninfo, row_factory=dict_row) as conn:
++        conn.execute("SET TRANSACTION READ ONLY")
++        meta = _rows(
++            conn,
++            """
++            SELECT current_database() AS database, current_setting('server_version') AS server_version,
++                   pg_encoding_to_char(encoding) AS encoding, datcollate AS collate, datctype AS ctype,
++                   pg_get_userbyid(datdba) AS owner, pg_database_size(datname) AS size_bytes
++            FROM pg_database WHERE datname = current_database()
++            """,
++        )[0]
++        result["database_metadata"] = meta
++        result["schema_migrations"] = _rows(
++            conn,
++            "SELECT version, description, applied_by, applied_at FROM dsbit_admin.schema_migrations ORDER BY version",
++        )
++        tables_views = _rows(
++            conn,
++            """
++            SELECT table_name, table_type
++            FROM information_schema.tables
++            WHERE table_schema = 'dsbit_admin'
++            ORDER BY table_type, table_name
++            """,
++        )
++        result["tables_views"] = tables_views
++        result["table_count"] = sum(1 for t in tables_views if t["table_type"] == "BASE TABLE")
++        result["view_count"] = sum(1 for t in tables_views if t["table_type"] == "VIEW")
++
++        schema_checks = {
++            "products_has_pbk_and_data_version": (
++                "SELECT count(*) FROM information_schema.columns "
++                "WHERE table_schema='dsbit_admin' AND table_name='products' "
++                "AND column_name IN ('product_business_key','data_version')"
++            ),
++            "pbk_not_null": (
++                "SELECT count(*) FROM information_schema.columns "
++                "WHERE table_schema='dsbit_admin' AND table_name='products' "
++                "AND column_name='product_business_key' AND is_nullable='NO'"
++            ),
++            "pbk_invalid_rows": (
++                f"SELECT count(*) FROM dsbit_admin.products "
++                f"WHERE product_business_key IS NULL OR product_business_key !~ '{PBK_REGEX}'"
++            ),
++            "pbk_duplicate_groups": (
++                "SELECT count(*) FROM (SELECT product_business_key FROM dsbit_admin.products "
++                "WHERE product_business_key IS NOT NULL GROUP BY product_business_key HAVING count(*) > 1) s"
++            ),
++            "data_version_invalid_rows": (
++                "SELECT count(*) FROM dsbit_admin.products WHERE data_version IS NULL OR data_version < 1"
++            ),
++            "artifact_columns_present": (
++                "SELECT count(*) FROM information_schema.columns "
++                "WHERE table_schema='dsbit_admin' AND table_name='document_artifacts' "
++                "AND column_name IN ('artifact_id','artifact_type','artifact_status','document_id',"
++                "'version_id','parser_run_id','file_size_bytes','media_type','schema_version',"
++                "'record_count','created_by','created_at','storage_relpath','file_sha256')"
++            ),
++            "parser_run_columns_present": (
++                "SELECT count(*) FROM information_schema.columns "
++                "WHERE table_schema='dsbit_admin' AND table_name='parser_runs' "
++                "AND column_name IN ('parser_run_id','version_id','input_source_sha256','run_status',"
++                "'qc_status','parser_version','run_dir','started_at','finished_at','created_at')"
++            ),
++            "version_has_is_archived_and_current_parser": (
++                "SELECT count(*) FROM information_schema.columns "
++                "WHERE table_schema='dsbit_admin' AND table_name='document_versions' "
++                "AND column_name IN ('is_archived','current_parser_run_id')"
++            ),
++        }
++        result["checks"]["schema_counts"] = {
++            name: _rows(conn, sql)[0]["count"] for name, sql in schema_checks.items()
++        }
++
++        defs = _rows(
++            conn,
++            """
++            SELECT t.relname AS table_name, c.conname, c.contype, pg_get_constraintdef(c.oid) AS definition
++            FROM pg_constraint c
++            JOIN pg_class t ON t.oid = c.conrelid
++            JOIN pg_namespace n ON n.oid = t.relnamespace
++            WHERE n.nspname = 'dsbit_admin'
++              AND t.relname IN ('products','document_artifacts','parser_runs','document_versions','product_documents')
++            ORDER BY t.relname, c.conname
++            """,
++        )
++        result["constraints"] = defs
++        joined = "\n".join(d["definition"] for d in defs)
++        result["checks"]["artifact_six_type_check"] = all(
++            t in joined
++            for t in ("SOURCE_PDF", "DERIVED_PDF", "PARSE_JSON", "PARSE_PARQUET", "QC_REPORT", "RUN_MANIFEST")
++        )
++        result["checks"]["pbk_format_constraint_or_trigger"] = (
++            bool([d for d in defs if d["table_name"] == "products" and "product_business_key" in d["definition"]])
++            and bool(
++                _rows(
++                    conn,
++                    "SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid "
++                    "JOIN pg_namespace n ON n.oid=c.relnamespace "
++                    "WHERE n.nspname='dsbit_admin' AND c.relname='products' AND NOT t.tgisinternal",
++                )
++            )
++        )
++        triggers = _rows(
++            conn,
++            """
++            SELECT c.relname AS table_name, t.tgname, pg_get_triggerdef(t.oid) AS definition
++            FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid
++            JOIN pg_namespace n ON n.oid=c.relnamespace
++            WHERE n.nspname='dsbit_admin' AND NOT t.tgisinternal
++            ORDER BY c.relname, t.tgname
++            """,
++        )
++        result["triggers"] = triggers
++        result["checks"]["products_pbk_triggers_present"] = any(
++            t["table_name"] == "products" and "product_business_key" in t["definition"] for t in triggers
++        )
++        result["checks"]["products_data_version_check"] = any(
++            d["table_name"] == "products" and "data_version" in d["definition"] and ">= 1" in d["definition"]
++            for d in defs
++        )
++
++        # Role boundary (cluster-wide role attributes, read-only catalog).
++        roles = _rows(
++            conn,
++            """
++            SELECT rolname, rolsuper, rolcanlogin, rolcreatedb, rolcreaterole, rolinherit
++            FROM pg_roles WHERE rolname = ANY(%s) ORDER BY rolname
++            """,
++            ([PILOT_ADMIN_ROLE, PILOT_PARSER_ROLE, PILOT_BUSINESS_READ_ROLE],),
++        )
++        result["roles"] = roles
++        result["checks"]["pilot_roles_no_superuser_or_createdb"] = all(
++            (not r["rolsuper"]) and (not r["rolcreatedb"]) and (not r["rolcreaterole"]) for r in roles
++        )
++        result["checks"]["business_read_role_can_login"] = any(
++            r["rolname"] == PILOT_BUSINESS_READ_ROLE and r["rolcanlogin"] for r in roles
++        )
++        result["role_grants"] = _rows(
++            conn,
++            """
++            SELECT grantee, table_name, privilege_type
++            FROM information_schema.role_table_grants
++            WHERE table_schema='dsbit_admin' AND grantee = ANY(%s)
++            ORDER BY grantee, table_name, privilege_type
++            """,
++            ([PILOT_ADMIN_ROLE, PILOT_PARSER_ROLE, PILOT_BUSINESS_READ_ROLE],),
++        )
++        result["role_column_grants"] = _rows(
++            conn,
++            """
++            SELECT grantee, table_name, column_name, privilege_type
++            FROM information_schema.role_column_grants
++            WHERE table_schema='dsbit_admin' AND grantee = ANY(%s)
++            ORDER BY grantee, table_name, privilege_type, column_name
++            """,
++            ([PILOT_ADMIN_ROLE, PILOT_PARSER_ROLE, PILOT_BUSINESS_READ_ROLE],),
++        )
++        # Verify business read has no table-level SELECT that would widen past
++        # its explicit column grants.
++        result["checks"]["business_read_has_no_table_level_grants"] = not any(
++            g["grantee"] == PILOT_BUSINESS_READ_ROLE for g in result["role_grants"]
++        )
++
++        # Compare structural snapshot with accepted S1-B1 baseline database.
++        pilot_snapshot = _schema_snapshot(conn)
++    baseline_available = False
++    try:
++        with psycopg.connect(baseline_conninfo, row_factory=dict_row) as bconn:
++            bconn.execute("SET TRANSACTION READ ONLY")
++            baseline_snapshot = _schema_snapshot(bconn)
++            baseline_available = True
++    except Exception as exc:  # pragma: no cover - environment check
++        result["baseline_compare_error"] = type(exc).__name__
++    result["baseline_schema_compare"] = {"available": baseline_available}
++    if baseline_available:
++        diffs: dict[str, dict[str, int]] = {}
++        for key in ("columns", "constraints", "indexes", "triggers", "views"):
++            a = [json.dumps(x, ensure_ascii=False, sort_keys=True) for x in pilot_snapshot[key]]
++            b = [json.dumps(x, ensure_ascii=False, sort_keys=True) for x in baseline_snapshot[key]]
++            if a != b:
++                diffs[key] = {
++                    "pilot_only": len(set(a) - set(b)),
++                    "baseline_only": len(set(b) - set(a)),
++                }
++        result["baseline_schema_compare"].update(
++            {
++                "baseline_database": "dsbit_wo03_s1b1_test",
++                "equal": not diffs,
++                "diffs": diffs,
++                "pilot_counts": {k: len(v) for k, v in pilot_snapshot.items()},
++                "baseline_counts": {k: len(v) for k, v in baseline_snapshot.items()},
++            }
++        )
++
++    failures: list[str] = result["failures"]
++    c = result["checks"]["schema_counts"]
++    if c["products_has_pbk_and_data_version"] != 2:
++        failures.append("products missing pbk or data_version column")
++    if c["pbk_not_null"] != 1:
++        failures.append("products.product_business_key is not NOT NULL")
++    if c["pbk_invalid_rows"] != 0:
++        failures.append("invalid product_business_key rows present")
++    if c["pbk_duplicate_groups"] != 0:
++        failures.append("duplicate product_business_key groups present")
++    if c["data_version_invalid_rows"] != 0:
++        failures.append("invalid products.data_version rows present")
++    if c["artifact_columns_present"] != 14:
++        failures.append("document_artifacts columns incomplete")
++    if c["parser_run_columns_present"] != 10:
++        failures.append("parser_runs columns incomplete")
++    if c["version_has_is_archived_and_current_parser"] != 2:
++        failures.append("document_versions is_archived/current_parser_run_id missing")
++    if not result["checks"]["artifact_six_type_check"]:
++        failures.append("six artifact types not all present in CHECK constraints")
++    if not result["checks"]["products_data_version_check"]:
++        failures.append("products data_version CHECK (>= 1) missing")
++    if not result["checks"]["pilot_roles_no_superuser_or_createdb"]:
++        failures.append("one or more pilot roles have superuser/createdb/createrole")
++    if not result["checks"]["business_read_has_no_table_level_grants"]:
++        failures.append("business_read has table-level grants beyond column whitelist")
++    if baseline_available and not result["baseline_schema_compare"]["equal"]:
++        failures.append("pilot schema differs from accepted S1-B1 baseline database")
++    result["passed"] = not failures
++    return result
++
++
++def main() -> None:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--pilot-conninfo", default=os.environ.get("DS_PILOT_VERIFY_CONNINFO", DEFAULT_PILOT_CONNINFO))
++    parser.add_argument("--baseline-conninfo", default=DEFAULT_BASELINE_CONNINFO)
++    parser.add_argument("--output", default="")
++    args = parser.parse_args()
++    result = verify(pilot_conninfo=args.pilot_conninfo, baseline_conninfo=args.baseline_conninfo)
++    text = json.dumps(result, ensure_ascii=False, indent=2, default=str)
++    if args.output:
++        Path(args.output).write_text(text + "\n", encoding="utf-8")
++    print(text)
++    if not result["passed"]:
++        raise SystemExit(1)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/admin/run_pilot_admin.py b/admin/run_pilot_admin.py
+new file mode 100644
+index 0000000..0a701d3
+--- /dev/null
++++ b/admin/run_pilot_admin.py
+@@ -0,0 +1,49 @@
++"""One-command local pilot Admin launcher (L3).
++
++Binds only 127.0.0.1 and refuses to start unless the configured database is
++the isolated local pilot database ``dsbit_production_pilot_local`` accessed by
++the existing local ``dsbit_admin_app`` role.  No in-memory fallback is used.
++"""
++
++from __future__ import annotations
++
++import os
++from pathlib import Path
++import sys
++
++ADMIN_DIR = Path(__file__).resolve().parent
++REPO_ROOT = ADMIN_DIR.parent
++for p in (str(ADMIN_DIR / "src"), str(REPO_ROOT / "src")):
++    if p not in sys.path:
++        sys.path.insert(0, p)
++
++import uvicorn  # noqa: E402
++
++from dsbit_admin.pilot_db import PILOT_ADMIN_ROLE, validate_pilot_database_url  # noqa: E402
++from dsbit_admin.pilot_runtime import (  # noqa: E402
++    DEFAULT_PILOT_ADMIN_PORT,
++    build_pilot_admin_app,
++)
++
++
++def main() -> None:
++    url = (
++        os.environ.get("DS_PILOT_ADMIN_DATABASE_URL", "").strip()
++        or os.environ.get("DS_PILOT_DATABASE_URL", "").strip()
++    )
++    if not url:
++        raise SystemExit("DS_PILOT_ADMIN_DATABASE_URL is required (dsbit_admin_app role, local pilot DB only)")
++    validate_pilot_database_url(url, expected_username=PILOT_ADMIN_ROLE)
++    port = int(os.environ.get("DS_PILOT_ADMIN_PORT", str(DEFAULT_PILOT_ADMIN_PORT)))
++    app = build_pilot_admin_app(url, expected_username=PILOT_ADMIN_ROLE, bind_port=port)
++    print("=" * 72)
++    print("Ds Bit Admin · 本地生产试点环境（本地合成测试数据，非生产）")
++    print(f"URL: http://127.0.0.1:{port}/")
++    print("数据库: dsbit_production_pilot_local (role=dsbit_admin_app, loopback only)")
++    print("认证边界: 本地测试身份模拟（LOCAL_TEST_IDENTITY_SIMULATION_ONLY，非真实 OIDC）")
++    print("=" * 72)
++    uvicorn.run(app, host="127.0.0.1", port=port, log_level="info")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/admin/run_pilot_business_api.py b/admin/run_pilot_business_api.py
+new file mode 100644
+index 0000000..e1e78fd
+--- /dev/null
++++ b/admin/run_pilot_business_api.py
+@@ -0,0 +1,53 @@
++"""Local pilot Business API v1 launcher (L2).
++
++Exposes API-01..06 and Parser Run History over real PostgreSQL through the
++read-only ``dsbit_business_read`` role.  Authentication is explicitly
++``LOCAL_SYNTHETIC_AUTH_ONLY`` (opaque synthetic tokens loaded from a local
++JSON map); this is NOT a Keycloak/OAuth integration.
++"""
++
++from __future__ import annotations
++
++import os
++from pathlib import Path
++import sys
++
++ADMIN_DIR = Path(__file__).resolve().parent
++REPO_ROOT = ADMIN_DIR.parent
++for p in (str(ADMIN_DIR / "src"), str(REPO_ROOT / "src")):
++    if p not in sys.path:
++        sys.path.insert(0, p)
++
++import uvicorn  # noqa: E402
++
++from dsbit_admin.business_read.config import load_settings_from_env  # noqa: E402
++from dsbit_admin.pilot_db import PILOT_BUSINESS_READ_ROLE, validate_pilot_database_url  # noqa: E402
++from dsbit_admin.pilot_runtime import (  # noqa: E402
++    DEFAULT_PILOT_BUSINESS_API_PORT,
++    LOCAL_PILOT_SYNTHETIC_AUTH_ONLY,
++    build_pilot_business_api_app,
++    load_pilot_tokens_from_env,
++)
++
++
++def main() -> None:
++    settings = load_settings_from_env()
++    if settings.read_database_url is None:
++        raise SystemExit("DSBIT_V1_READ_DATABASE_URL is required (dsbit_business_read role, local pilot DB only)")
++    url = settings.read_database_url.get_secret_value()
++    validate_pilot_database_url(url, expected_username=PILOT_BUSINESS_READ_ROLE)
++    settings.validate_runtime()
++    tokens = load_pilot_tokens_from_env()
++    app = build_pilot_business_api_app(settings=settings, tokens=tokens)
++    port = int(os.environ.get("DS_PILOT_BUSINESS_API_PORT", str(DEFAULT_PILOT_BUSINESS_API_PORT)))
++    print("=" * 72)
++    print("Ds Bit Business API v1 · 本地生产试点环境（非生产）")
++    print(f"URL: http://127.0.0.1:{port}/")
++    print("数据库: dsbit_production_pilot_local (role=dsbit_business_read, READ ONLY)")
++    print(f"认证边界: {LOCAL_PILOT_SYNTHETIC_AUTH_ONLY}（本地合成 token，不是真实 OAuth/Keycloak）")
++    print("=" * 72)
++    uvicorn.run(app, host="127.0.0.1", port=port, log_level="info")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/admin/run_pilot_parser_worker.py b/admin/run_pilot_parser_worker.py
+new file mode 100644
+index 0000000..adedb16
+--- /dev/null
++++ b/admin/run_pilot_parser_worker.py
+@@ -0,0 +1,46 @@
++"""Local pilot Parser worker launcher (L4).
++
++Uses the isolated local pilot database through the least-privilege
++``dsbit_parser_local`` role.  It serves the existing Admin parser endpoints
++only for local pilot execution; it does not touch cloud servers or production.
++"""
++
++from __future__ import annotations
++
++import os
++from pathlib import Path
++import sys
++
++ADMIN_DIR = Path(__file__).resolve().parent
++REPO_ROOT = ADMIN_DIR.parent
++for p in (str(ADMIN_DIR / "src"), str(REPO_ROOT / "src")):
++    if p not in sys.path:
++        sys.path.insert(0, p)
++
++import uvicorn  # noqa: E402
++
++from dsbit_admin.pilot_db import PILOT_PARSER_ROLE, validate_pilot_database_url  # noqa: E402
++from dsbit_admin.pilot_runtime import (  # noqa: E402
++    DEFAULT_PILOT_PARSER_PORT,
++    build_pilot_admin_app,
++)
++
++
++def main() -> None:
++    url = os.environ.get("DS_PILOT_PARSER_DATABASE_URL", "").strip()
++    if not url:
++        raise SystemExit("DS_PILOT_PARSER_DATABASE_URL is required (dsbit_parser_local role, local pilot DB only)")
++    validate_pilot_database_url(url, expected_username=PILOT_PARSER_ROLE)
++    port = int(os.environ.get("DS_PILOT_PARSER_PORT", str(DEFAULT_PILOT_PARSER_PORT)))
++    app = build_pilot_admin_app(url, expected_username=PILOT_PARSER_ROLE, bind_port=port)
++    print("=" * 72)
++    print("Ds Bit Parser Worker · 本地生产试点环境（非生产）")
++    print(f"URL: http://127.0.0.1:{port}/")
++    print("数据库: dsbit_production_pilot_local (role=dsbit_parser_local, loopback only)")
++    print("Parser: 单任务串行、本地合成测试 PDF、本地文件存储")
++    print("=" * 72)
++    uvicorn.run(app, host="127.0.0.1", port=port, log_level="info")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/admin/src/dsbit_admin/pilot_db.py b/admin/src/dsbit_admin/pilot_db.py
+new file mode 100644
+index 0000000..faba1f0
+--- /dev/null
++++ b/admin/src/dsbit_admin/pilot_db.py
+@@ -0,0 +1,157 @@
++"""Local production-pilot PostgreSQL boundary (WO-DSBIT-PRODUCTION-LOCAL-DEPLOYMENT-PILOT-01).
++
++This module deliberately does NOT weaken the existing accepted
++``validate_admin_database_url`` boundary for ``dsbit_admin_local``.  Instead it
++adds a separate, explicit boundary for the isolated local pilot database
++``dsbit_production_pilot_local``.  Only loopback hosts and that exact database
++name are accepted; no cloud or production host can be reached through this
++boundary.
++
++The pilot database is a local validation target, not production.
++"""
++
++from __future__ import annotations
++
++from contextlib import contextmanager
++import os
++import threading
++from typing import Iterator
++
++import psycopg
++from psycopg.conninfo import conninfo_to_dict
++from psycopg.rows import dict_row
++
++from .db import PostgresDatabase, _all_loopback, _LOOPBACK_HOSTS, _LOOPBACK_HOSTADDRS
++
++PILOT_DATABASE_NAME = "dsbit_production_pilot_local"
++PILOT_DATABASE_ENV_VAR = "DS_PILOT_DATABASE_URL"
++PILOT_ADMIN_ROLE = "dsbit_admin_app"
++PILOT_PARSER_ROLE = "dsbit_parser_local"
++PILOT_BUSINESS_READ_ROLE = "dsbit_business_read"
++PILOT_MIGRATION_OWNER_ROLE = "dsbit_admin_owner"
++PILOT_ALLOWED_ROLES = frozenset({
++    PILOT_ADMIN_ROLE,
++    PILOT_PARSER_ROLE,
++    PILOT_MIGRATION_OWNER_ROLE,
++    PILOT_BUSINESS_READ_ROLE,
++})
++
++
++def validate_pilot_database_url(
++    database_url: str,
++    *,
++    expected_username: str | None = None,
++) -> dict[str, str]:
++    """Validate the fail-closed local pilot database URL.
++
++    Error messages never echo the URL.  Only loopback hosts and the exact
++    local pilot database name are accepted; an optional role check lets
++    callers enforce the identity boundary (Admin/Parser/Reader).
++    """
++
++    if not isinstance(database_url, str) or not database_url.strip():
++        raise ValueError("pilot database URL must be a non-empty string")
++    if not (database_url.startswith("postgresql://") or database_url.startswith("postgres://")):
++        raise ValueError("pilot database URL must use the postgresql:// scheme")
++    try:
++        params = conninfo_to_dict(database_url)
++    except Exception:
++        raise ValueError("pilot database URL is not a valid PostgreSQL connection URI") from None
++    if "service" in params:
++        raise ValueError("pilot database URL must not use the service parameter")
++    host = params.get("host")
++    hostaddr = params.get("hostaddr")
++    if host is None and hostaddr is None:
++        raise ValueError("pilot database URL must specify a loopback host")
++    if host is not None and not _all_loopback(host, _LOOPBACK_HOSTS):
++        raise ValueError("pilot database host must be a loopback address")
++    if hostaddr is not None and not _all_loopback(hostaddr, _LOOPBACK_HOSTADDRS):
++        raise ValueError("pilot database hostaddr must be a loopback address")
++    if params.get("dbname") != PILOT_DATABASE_NAME:
++        raise ValueError(f"database name must be the isolated local pilot database {PILOT_DATABASE_NAME}")
++    username = params.get("user", "")
++    if not username:
++        raise ValueError("pilot database URL must include a database role")
++    if username not in PILOT_ALLOWED_ROLES:
++        raise ValueError("pilot database role is not an allowed local pilot identity")
++    if expected_username is not None and username != expected_username:
++        raise ValueError(f"pilot database role must be {expected_username}")
++    return {
++        "host": host or hostaddr or "",
++        "database": PILOT_DATABASE_NAME,
++        "username": username,
++    }
++
++
++def pilot_database_url_from_env(
++    env_var: str = PILOT_DATABASE_ENV_VAR,
++    *,
++    expected_username: str | None = None,
++) -> str:
++    url = os.environ.get(env_var, "")
++    if not url:
++        raise ValueError(f"{env_var} is required for the local pilot database")
++    validate_pilot_database_url(url, expected_username=expected_username)
++    return url
++
++
++class PilotPostgresDatabase(PostgresDatabase):
++    """Short-lived connections to the isolated local pilot database.
++
++    It is a ``PostgresDatabase`` subclass so accepted ``PostgresAdminStore``
++    and ``PostgresAuditSink`` can reuse their tested repository code without
++    changing the original ``dsbit_admin_local`` boundary.
++    """
++
++    def __init__(
++        self,
++        database_url: str | None = None,
++        *,
++        expected_username: str | None = None,
++        connect_timeout: int = 5,
++    ) -> None:
++        if database_url is None:
++            database_url = os.environ.get(PILOT_DATABASE_ENV_VAR, "")
++        if not database_url:
++            raise ValueError(f"{PILOT_DATABASE_ENV_VAR} is required for the local pilot database")
++        validate_pilot_database_url(database_url, expected_username=expected_username)
++        self._database_url = database_url
++        self._connect_timeout = int(connect_timeout)
++        self._local = threading.local()
++        self._expected_username = expected_username
++
++    @property
++    def database_name(self) -> str:
++        return PILOT_DATABASE_NAME
++
++    @contextmanager
++    def connection(self) -> Iterator[psycopg.Connection]:
++        active = getattr(self._local, "conn", None)
++        if active is not None and not active.closed:
++            yield active
++            return
++        with psycopg.connect(
++            self._database_url,
++            connect_timeout=self._connect_timeout,
++            row_factory=dict_row,
++        ) as conn:
++            yield conn
++
++    @contextmanager
++    def transaction(self) -> Iterator[psycopg.Connection]:
++        active = getattr(self._local, "conn", None)
++        if active is not None and not active.closed:
++            with active.transaction():
++                yield active
++            return
++        with psycopg.connect(
++            self._database_url,
++            connect_timeout=self._connect_timeout,
++            row_factory=dict_row,
++        ) as conn:
++            self._local.conn = conn
++            try:
++                with conn.transaction():
++                    yield conn
++            finally:
++                self._local.conn = None
+diff --git a/admin/src/dsbit_admin/pilot_postgres.py b/admin/src/dsbit_admin/pilot_postgres.py
+new file mode 100644
+index 0000000..a93ec1e
+--- /dev/null
++++ b/admin/src/dsbit_admin/pilot_postgres.py
+@@ -0,0 +1,203 @@
++"""Real PostgreSQL read adapter for the local pilot Business API (L2).
++
++This adapter extends the accepted explicit-column ``PostgresCatalogReader``
++with the WO-04 read methods required by ``StoreWo04Reader``.  It opens only
++short-lived READ ONLY transactions through the ``dsbit_business_read`` role on
++the isolated local pilot database; all SQL text is fixed and all values are
++bound parameters.  No write method is exposed and no in-memory fallback is
++implemented here.
++"""
++
++from __future__ import annotations
++
++from contextlib import contextmanager
++import hashlib
++from typing import Any, Iterator, Mapping, Sequence
++
++import psycopg
++from psycopg.rows import dict_row
++
++from .models import DocumentArtifact, DocumentRecord, ParserRunRecord
++from .pilot_db import PILOT_BUSINESS_READ_ROLE, validate_pilot_database_url
++from .business_read.config import REQUIRED_READ_DB_ROLE, validate_read_database_url
++from .business_read.postgres_reader import (
++    DOCUMENT_COLUMNS,
++    VERSION_COLUMNS,
++    PostgresCatalogReader,
++    _mapping,
++    _quoted_columns,
++)
++from .business_read.wo04_reader import ParserRunIdMapping
++
++# Explicit read-column projections for WO-04.  Only fields needed by the
++# frozen WO-04 service projections are selected; internal locators such as
++# storage_relpath/source_origin_path/run_metadata are never read.
++PARSER_RUN_COLUMNS: tuple[str, ...] = (
++    "parser_run_id",
++    "version_id",
++    "input_source_sha256",
++    "run_status",
++    "qc_status",
++    "parser_version",
++    "run_dir",
++    "started_at",
++    "finished_at",
++    "created_at",
++)
++ARTIFACT_COLUMNS: tuple[str, ...] = (
++    "artifact_id",
++    "artifact_type",
++    "artifact_status",
++    "document_id",
++    "version_id",
++    "parser_run_id",
++    "file_size_bytes",
++    "media_type",
++    "schema_version",
++    "record_count",
++    "created_by",
++    "created_at",
++)
++
++DERIVED_PARSER_RUN_ID_NAMESPACE = "LOCAL_PILOT_SYNTHETIC_PARSER_RUN_ID_V1:"
++
++
++class PilotReadOnlyConnectionProvider:
++    """psycopg provider restricted to loopback pilot DB + read-only role."""
++
++    def __init__(self, database_url: str, *, connect_timeout: int = 5) -> None:
++        validate_read_database_url(database_url)
++        validate_pilot_database_url(database_url, expected_username=PILOT_BUSINESS_READ_ROLE)
++        self._database_url = database_url
++        self._connect_timeout = int(connect_timeout)
++
++    @contextmanager
++    def read_connection(self) -> Iterator[psycopg.Connection]:
++        conn = psycopg.connect(
++            self._database_url,
++            connect_timeout=self._connect_timeout,
++            row_factory=dict_row,
++        )
++        try:
++            yield conn
++        except Exception:
++            try:
++                conn.rollback()
++            except Exception:
++                pass
++            raise
++        finally:
++            try:
++                conn.rollback()
++            except Exception:
++                pass
++            conn.close()
++
++
++class PostgresWo04Reader(PostgresCatalogReader):
++    """Explicit-column PostgreSQL reader for API-01..06 and history."""
++
++    def list_documents(self) -> list[DocumentRecord]:
++        doc_sql = (
++            f"SELECT {_quoted_columns(DOCUMENT_COLUMNS)} "
++            "FROM dsbit_admin.documents "
++            "ORDER BY created_at ASC, document_id ASC"
++        )
++        version_sql = (
++            f"SELECT {_quoted_columns(VERSION_COLUMNS)} "
++            "FROM dsbit_admin.document_versions "
++            "ORDER BY registered_at ASC, version_id ASC"
++        )
++        doc_rows, version_rows = self._fetch_queries([(doc_sql, ()), (version_sql, ())])
++        versions_by_document: dict[str, list[dict[str, Any]]] = {}
++        for row in version_rows:
++            item = dict(row)
++            document_id = item.pop("document_id")
++            versions_by_document.setdefault(str(document_id), []).append(item)
++        records: list[DocumentRecord] = []
++        for row in doc_rows:
++            payload = dict(row)
++            payload["versions"] = versions_by_document.get(str(payload["document_id"]), [])
++            records.append(DocumentRecord.model_validate(payload))
++        return records
++
++    def get_parser_run(self, parser_run_id: str) -> ParserRunRecord | None:
++        sql = (
++            f"SELECT {_quoted_columns(PARSER_RUN_COLUMNS)} "
++            "FROM dsbit_admin.parser_runs WHERE parser_run_id = %s"
++        )
++        rows = self._fetch_all(sql, (parser_run_id,))
++        if not rows:
++            return None
++        return ParserRunRecord.model_validate(dict(rows[0]))
++
++    def list_parser_runs(self, version_id: str | None = None) -> list[ParserRunRecord]:
++        sql = f"SELECT {_quoted_columns(PARSER_RUN_COLUMNS)} FROM dsbit_admin.parser_runs"
++        params: list[Any] = []
++        if version_id is not None:
++            sql += " WHERE version_id = %s"
++            params.append(version_id)
++        sql += " ORDER BY created_at ASC, parser_run_id ASC"
++        return [ParserRunRecord.model_validate(dict(row)) for row in self._fetch_all(sql, params)]
++
++    def list_artifacts(
++        self,
++        document_id: str | None = None,
++        version_id: str | None = None,
++        parser_run_id: str | None = None,
++    ) -> list[DocumentArtifact]:
++        sql = f"SELECT {_quoted_columns(ARTIFACT_COLUMNS)} FROM dsbit_admin.document_artifacts"
++        clauses: list[str] = []
++        params: list[Any] = []
++        if document_id is not None:
++            clauses.append("document_id = %s")
++            params.append(document_id)
++        if version_id is not None:
++            clauses.append("version_id = %s")
++            params.append(version_id)
++        if parser_run_id is not None:
++            clauses.append("parser_run_id = %s")
++            params.append(parser_run_id)
++        if clauses:
++            sql += " WHERE " + " AND ".join(clauses)
++        sql += " ORDER BY created_at ASC, artifact_type ASC, artifact_id ASC"
++        return [DocumentArtifact.model_validate(dict(row)) for row in self._fetch_all(sql, params)]
++
++
++class DeterministicParserRunIdMapping(ParserRunIdMapping):
++    """Local-pilot-only deterministic external ParserRun ID mapping.
++
++    The mapping is derived from the internal ParserRun ID with SHA-256 and is
++    never persisted or returned by the Admin API.  ``to_internal`` only
++    resolves IDs of parser runs actually present in the injected reader, so an
++    unrelated/forged external ID never maps to a visible run.
++    """
++
++    def __init__(self, list_runs: Any) -> None:
++        ParserRunIdMapping.__init__(self, {})
++        self._list_runs = list_runs
++
++    @staticmethod
++    def external_id_for(internal_id: str) -> str:
++        digest = hashlib.sha256(
++            (DERIVED_PARSER_RUN_ID_NAMESPACE + internal_id).encode("utf-8")
++        ).hexdigest()
++        return "pr_" + digest[:32]
++
++    def _pairs(self) -> dict[str, str]:
++        pairs: dict[str, str] = {}
++        for run in self._list_runs():
++            pairs[self.external_id_for(run.parser_run_id)] = run.parser_run_id
++        return pairs
++
++    def to_internal(self, external_id: str) -> str | None:
++        return self._pairs().get(external_id)
++
++    def to_external(self, internal_id: str) -> str | None:
++        for external, internal in self._pairs().items():
++            if internal == internal_id:
++                return external
++        return None
++
++    def __len__(self) -> int:
++        return len(self._pairs())
+diff --git a/admin/src/dsbit_admin/pilot_runtime.py b/admin/src/dsbit_admin/pilot_runtime.py
+new file mode 100644
+index 0000000..8d67044
+--- /dev/null
++++ b/admin/src/dsbit_admin/pilot_runtime.py
+@@ -0,0 +1,175 @@
++"""Runtime wiring for the local Ds Bit production-pilot services.
++
++All services built here are strictly local-pilot-only:
++* loopback-only binds;
++* database = ``dsbit_production_pilot_local`` only;
++* Business API auth is explicitly marked ``LOCAL_SYNTHETIC_AUTH_ONLY`` and is
++  never a claim that Keycloak/OAuth has been integrated;
++* no in-memory data fallback is used for real pilot reads.
++"""
++
++from __future__ import annotations
++
++import json
++import os
++from pathlib import Path
++from typing import Any, Callable, Mapping
++
++from pydantic import SecretStr
++
++from .app import create_admin_app
++from .artifact_storage import APPROVED_ARTIFACT_STORAGE_ROOT
++from .audit import PostgresAuditSink
++from .business_api_v1_local_auth import LocalSyntheticTokenVerifier
++from .business_api_v1_local_wo04 import create_wo04_local_app
++from .business_read.config import BusinessReadSettings, load_settings_from_env
++from .pilot_postgres import (
++    DeterministicParserRunIdMapping,
++    PilotReadOnlyConnectionProvider,
++    PostgresWo04Reader,
++)
++from .business_read.wo04_service import ParserRunArtifactReadService
++from .config import AdminSettings
++from .pilot_db import (
++    PILOT_ADMIN_ROLE,
++    PILOT_BUSINESS_READ_ROLE,
++    PILOT_DATABASE_NAME,
++    PILOT_PARSER_ROLE,
++    PilotPostgresDatabase,
++    validate_pilot_database_url,
++)
++from .postgres_store import PostgresAdminStore
++
++LOCAL_PILOT_SYNTHETIC_AUTH_ONLY = "LOCAL_SYNTHETIC_AUTH_ONLY"
++PILOT_ENVIRONMENT_LABEL = "本地生产试点环境 · 本地合成测试数据（非生产）"
++PILOT_STORAGE_SUBDIR = "wo_dsbit_local_pilot_20261231"
++DEFAULT_PILOT_ADMIN_PORT = 8092
++DEFAULT_PILOT_BUSINESS_API_PORT = 8091
++DEFAULT_PILOT_PARSER_PORT = 8093
++STAGE_B1_IMPLEMENTATION_COMMIT = "55852f126d50971c67c42f0c2613ae585217adfd"
++
++
++def default_pilot_storage_root() -> Path:
++    root = APPROVED_ARTIFACT_STORAGE_ROOT / PILOT_STORAGE_SUBDIR
++    root.mkdir(parents=True, exist_ok=True)
++    return root
++
++
++def build_pilot_admin_settings(
++    *,
++    bind_port: int = DEFAULT_PILOT_ADMIN_PORT,
++    storage_root: str | Path | None = None,
++) -> AdminSettings:
++    root = Path(storage_root) if storage_root is not None else default_pilot_storage_root()
++    return AdminSettings(
++        environment_label=PILOT_ENVIRONMENT_LABEL,
++        bind_host="127.0.0.1",
++        bind_port=int(bind_port),
++        local_test_auth_enabled=True,
++        artifact_storage_root=str(root),
++        parser_project_root=r"E:\workspace\icpdf-extractor-stage-b1",
++        parser_pythonpath=r"E:\workspace\icpdf-extractor-stage-b1\src",
++        parser_interpreter=r"D:\Program Files (x86)\python\python.exe",
++        parser_expected_commit=STAGE_B1_IMPLEMENTATION_COMMIT,
++    )
++
++
++def build_pilot_admin_app(
++    database_url: str,
++    *,
++    expected_username: str = PILOT_ADMIN_ROLE,
++    bind_port: int = DEFAULT_PILOT_ADMIN_PORT,
++    storage_root: str | Path | None = None,
++    parser_runner: Any | None = None,
++):
++    validate_pilot_database_url(database_url, expected_username=expected_username)
++    settings = build_pilot_admin_settings(bind_port=bind_port, storage_root=storage_root)
++    db = PilotPostgresDatabase(database_url, expected_username=expected_username)
++    app = create_admin_app(
++        settings,
++        store=PostgresAdminStore(db),
++        audit_sink=PostgresAuditSink(db),
++        parser_runner=parser_runner,
++    )
++    app.state.pilot_database = db
++    app.state.pilot_expected_username = expected_username
++    app.state.pilot_auth_mode = "LOCAL_TEST_IDENTITY_SIMULATION_ONLY"
++    app.state.pilot_database_name = PILOT_DATABASE_NAME
++    return app
++
++
++def build_pilot_business_settings(
++    *,
++    read_database_url: str | None = None,
++    env: Mapping[str, str] | None = None,
++) -> BusinessReadSettings:
++    settings = load_settings_from_env(dict(env) if env is not None else None)
++    if read_database_url is not None:
++        settings = settings.model_copy(update={"read_database_url": SecretStr(read_database_url)})
++    effective_url = (
++        settings.read_database_url.get_secret_value()
++        if settings.read_database_url is not None
++        else os.environ.get("DSBIT_V1_READ_DATABASE_URL", "")
++    )
++    if not effective_url:
++        raise ValueError("DSBIT_V1_READ_DATABASE_URL is required for real PostgreSQL pilot reads")
++    validate_pilot_database_url(effective_url, expected_username=PILOT_BUSINESS_READ_ROLE)
++    return settings
++
++
++def build_pilot_business_api_app(
++    *,
++    read_database_url: str | None = None,
++    settings: BusinessReadSettings | None = None,
++    tokens: Mapping[str, Mapping[str, Any]] | None = None,
++    now: Callable[[], float] | None = None,
++):
++    """Build API-01..06 + Parser Run History over real pilot PostgreSQL."""
++
++    if settings is None:
++        settings = build_pilot_business_settings(read_database_url=read_database_url)
++    if settings.read_database_url is not None:
++        effective_url = settings.read_database_url.get_secret_value()
++    else:
++        effective_url = read_database_url or os.environ.get("DSBIT_V1_READ_DATABASE_URL", "")
++    validate_pilot_database_url(effective_url, expected_username=PILOT_BUSINESS_READ_ROLE)
++    provider = PilotReadOnlyConnectionProvider(effective_url)
++    reader = PostgresWo04Reader(provider)
++    mapping = DeterministicParserRunIdMapping(reader.list_parser_runs)
++    service = ParserRunArtifactReadService(
++        reader,
++        settings,
++        parser_run_id_map=mapping,
++    )
++    verifier = LocalSyntheticTokenVerifier(tokens or {}, now=now)
++    app = create_wo04_local_app(
++        service=service,
++        settings=settings,
++        token_verifier=verifier,
++    )
++    app.state.pilot_auth_mode = LOCAL_PILOT_SYNTHETIC_AUTH_ONLY
++    app.state.pilot_database_name = PILOT_DATABASE_NAME
++    app.state.pilot_reader = reader
++    app.state.pilot_parser_run_id_mapping = mapping
++    return app
++
++
++def load_pilot_tokens_from_env(env: Mapping[str, str] | None = None) -> dict[str, dict[str, Any]]:
++    source = dict(os.environ if env is None else env)
++    path = source.get("DS_PILOT_TOKENS_JSON", "").strip()
++    raw = ""
++    if path:
++        raw = Path(path).read_text(encoding="utf-8")
++    else:
++        raw = source.get("DS_PILOT_TOKENS", "").strip()
++    if not raw:
++        raise ValueError("DS_PILOT_TOKENS_JSON path or DS_PILOT_TOKENS JSON is required")
++    parsed = json.loads(raw)
++    if not isinstance(parsed, dict) or not parsed:
++        raise ValueError("pilot synthetic token map must be a non-empty JSON object")
++    tokens: dict[str, dict[str, Any]] = {}
++    for token, claims in parsed.items():
++        if not isinstance(token, str) or not token or not isinstance(claims, dict):
++            raise ValueError("pilot synthetic token map entries must be token -> claim object")
++        tokens[token] = claims
++    return tokens
+diff --git a/admin/src/dsbit_admin/static/app.js b/admin/src/dsbit_admin/static/app.js
+index cd95c43..0d8e258 100644
+--- a/admin/src/dsbit_admin/static/app.js
++++ b/admin/src/dsbit_admin/static/app.js
+@@ -182,6 +182,7 @@ async function enterApp(token) {
+   }
+   document.getElementById("login-view").classList.add("hidden");
+   document.getElementById("app-view").classList.remove("hidden");
++  applyRuntimeEnvLabel(state.meta);
+   document.getElementById("whoami").textContent = `${state.me.display_name}（${state.me.roles.join(",")}）`;
+   document.getElementById("wp-a-badge").textContent = "WP-A BLOCKED · P0 1/15";
+   document.getElementById("wp-a-badge").title = state.meta.wp_a_admission;
+@@ -226,12 +227,22 @@ async function navigate(page) {
+   }
+ }
+ 
++function applyRuntimeEnvLabel(meta) {
++  const label = meta && meta.environment_label ? String(meta.environment_label) : "";
++  if (!label.includes("本地生产试点环境")) return;
++  const loginBadge = document.getElementById("login-env-badge");
++  const topBadge = document.getElementById("top-env-badge");
++  if (loginBadge) loginBadge.textContent = label;
++  if (topBadge) topBadge.textContent = label;
++}
++
+ async function initLoginPage() {
+   const box = document.getElementById("login-users");
+   const sel = document.getElementById("oidc-username");
+   try {
+     const data = await api("/api/auth/local/test-users");
+     const meta = await api("/api/meta");
++    applyRuntimeEnvLabel(meta);
+     document.getElementById("oidc-issuer").textContent = meta ? "https://dsbit-admin-oidc.local.invalid/..." : "";
+     box.innerHTML = data.users.map((u) => `
+       <div class="user-tile">
+diff --git a/admin/src/dsbit_admin/static/index.html b/admin/src/dsbit_admin/static/index.html
+index 679bce4..d66c75c 100644
+--- a/admin/src/dsbit_admin/static/index.html
++++ b/admin/src/dsbit_admin/static/index.html
+@@ -14,10 +14,10 @@
+   <section id="login-view" class="login-shell">
+     <div class="login-card">
+       <h1>Ds Bit 管理后台</h1>
+-      <p class="badge badge-env">本地隔离环境 · 合成数据（非生产）</p>
++      <p class="badge badge-env" id="login-env-badge">本地隔离环境 · 合成数据（非生产）</p>
+       <p class="muted">
+         本版本用于 <code>WO-DSB-ADMIN-03</code> 本地功能开发与验证。
+-        不连接真实 Keycloak、不配置真实凭据、不连接真实业务数据库。
++        不连接真实 Keycloak、不配置真实凭据、不连接真实生产业务数据库；本地生产试点仅使用隔离的本地试点库。
+         WP-A 准入仍为 <strong>BLOCKED（P0 1/15，G-07 未豁免）</strong>。
+       </p>
+ 
+@@ -39,7 +39,7 @@
+     <header class="topbar">
+       <div>
+         <strong>Ds Bit 管理后台（本地开发版）</strong>
+-        <span class="badge badge-env">本地隔离环境 · 合成数据（非生产）</span>
++        <span class="badge badge-env" id="top-env-badge">本地隔离环境 · 合成数据（非生产）</span>
+         <span class="badge badge-blocked" id="wp-a-badge">WP-A BLOCKED</span>
+       </div>
+       <div class="row">
+diff --git a/admin/tests/test_local_pilot_postgres_e2e.py b/admin/tests/test_local_pilot_postgres_e2e.py
+new file mode 100644
+index 0000000..9a6b928
+--- /dev/null
++++ b/admin/tests/test_local_pilot_postgres_e2e.py
+@@ -0,0 +1,800 @@
++"""Local production-pilot real PostgreSQL E2E validation.
++
++Strict scope: local Windows workstation, local loopback PostgreSQL 16 database
++``dsbit_production_pilot_local`` and local file storage only.  No cloud server,
++production credential, production database or customer file is touched.
++
++These tests are skipped unless ``DS_PILOT_E2E=1`` is explicitly set, so the
++accepted in-memory / dsbit_admin_local suites stay unchanged in a normal run.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++import os
++from pathlib import Path
++import secrets
++import time
++import uuid
++
++import psycopg
++import pytest
++from fastapi.testclient import TestClient
++
++from dsbit_admin.business_read.config import BusinessReadSettings
++from dsbit_admin.pilot_db import PILOT_PARSER_ROLE
++from dsbit_admin.pilot_runtime import (
++    LOCAL_PILOT_SYNTHETIC_AUTH_ONLY,
++    PILOT_STORAGE_SUBDIR,
++    build_pilot_admin_app,
++    build_pilot_business_api_app,
++)
++from dsbit_admin.pilot_runtime import default_pilot_storage_root
++from pydantic import SecretStr
++
++DEFAULT_ADMIN_URL = "postgresql://dsbit_admin_app@127.0.0.1:5432/dsbit_production_pilot_local"
++DEFAULT_PARSER_URL = "postgresql://dsbit_parser_local@127.0.0.1:5432/dsbit_production_pilot_local"
++DEFAULT_BUSINESS_URL = "postgresql://dsbit_business_read@127.0.0.1:5432/dsbit_production_pilot_local"
++DEFAULT_TEST_PDF = Path(
++    r"E:\workspace\IcPdfParser\data\pdfs\74FCT16244CTPVCTG4__cy74fct16244t.pdf"
++)
++SEED_USERNAMES = {
++    "R1": "admin_sys",
++    "R2": "prod_mgr",
++    "R3": "prod_rev",
++    "R4": "pub_mgr",
++    "R5": "viewer",
++}
++ADMIN_BFF_CLIENT_ID = "pilot-admin-bff"
++FRONT_BFF_CLIENT_ID = "pilot-front-bff"
++# One ephemeral high-entropy key pair per test process; never committed or persisted.
++_PROCESS_CURSOR_SECRET = "pilot-cursor-" + secrets.token_hex(24)
++_PROCESS_AUDIT_HMAC_KEY = "pilot-hmac-" + secrets.token_hex(24)
++
++
++def _enabled() -> bool:
++    return os.environ.get("DS_PILOT_E2E", "") == "1"
++
++
++def _urls() -> tuple[str, str, str]:
++    return (
++        os.environ.get("DS_PILOT_ADMIN_DATABASE_URL", DEFAULT_ADMIN_URL),
++        os.environ.get("DS_PILOT_PARSER_DATABASE_URL", DEFAULT_PARSER_URL),
++        os.environ.get("DS_PILOT_BUSINESS_READ_DATABASE_URL", DEFAULT_BUSINESS_URL),
++    )
++
++
++def _test_pdf() -> Path:
++    p = Path(os.environ.get("DS_PILOT_TEST_PDF", str(DEFAULT_TEST_PDF)))
++    assert p.is_file(), f"Owner-designated local test PDF missing: {p}"
++    return p
++
++
++def _summary_output_path() -> Path | None:
++    raw = os.environ.get("DS_PILOT_E2E_OUTPUT", "").strip()
++    return Path(raw) if raw else None
++
++
++def _write_summary(data: dict) -> None:
++    out = _summary_output_path()
++    if out is not None:
++        out.parent.mkdir(parents=True, exist_ok=True)
++        out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
++
++
++def _login(client: TestClient, role: str) -> str:
++    r = client.post("/api/auth/local-login", json={"username": SEED_USERNAMES[role]})
++    assert r.status_code == 200, r.text
++    return r.json()["access_token"]
++
++
++def _h(tokens: dict[str, str], role: str, extra: dict[str, str] | None = None) -> dict[str, str]:
++    h = {"Authorization": f"Bearer {tokens[role]}"}
++    if extra:
++        h.update(extra)
++    return h
++
++
++def _api(client: TestClient, tokens: dict[str, str], role: str, method: str, url: str, **kwargs):
++    return client.request(method, url, headers=_h(tokens, role, kwargs.pop("headers", None)), **kwargs)
++
++
++def _pilot_tokens(now: float) -> dict[str, dict]:
++    full = "product.catalog.read product.document.read product.artifact.read"
++    return {
++        "front-full": {"azp": FRONT_BFF_CLIENT_ID, "scope": full, "sub": "pilot-front-bff", "exp": now + 3600},
++        "front-product": {"azp": FRONT_BFF_CLIENT_ID, "scope": "product.catalog.read", "sub": "pilot-front-bff", "exp": now + 3600},
++        "front-document": {"azp": FRONT_BFF_CLIENT_ID, "scope": "product.document.read", "sub": "pilot-front-bff", "exp": now + 3600},
++        "front-artifact": {"azp": FRONT_BFF_CLIENT_ID, "scope": "product.artifact.read", "sub": "pilot-front-bff", "exp": now + 3600},
++        "front-v4": {"azp": FRONT_BFF_CLIENT_ID, "scope": "product.read", "sub": "pilot-front-bff", "exp": now + 3600},
++        "front-forged-admin": {
++            "azp": FRONT_BFF_CLIENT_ID,
++            "scope": full,
++            "sub": "pilot-front-bff",
++            "role": "admin",
++            "purpose": "ADMIN_BFF",
++            "isolation": "ADMIN_BFF",
++            "is_admin_client_verified": True,
++            "exp": now + 3600,
++        },
++        "admin-full": {"azp": ADMIN_BFF_CLIENT_ID, "scope": full, "sub": "pilot-admin-bff", "exp": now + 3600},
++        "admin-document": {"azp": ADMIN_BFF_CLIENT_ID, "scope": "product.document.read", "sub": "pilot-admin-bff", "exp": now + 3600},
++        "admin-artifact": {"azp": ADMIN_BFF_CLIENT_ID, "scope": "product.artifact.read product.document.read", "sub": "pilot-admin-bff", "exp": now + 3600},
++        "non-allowlisted-admin": {"azp": "other-admin-client", "scope": full, "sub": "other-admin", "exp": now + 3600},
++        "missing-azp": {"scope": full, "sub": "pilot-no-client", "exp": now + 3600},
++        "expired-admin": {"azp": ADMIN_BFF_CLIENT_ID, "scope": full, "sub": "pilot-admin-bff", "exp": 1},
++    }
++
++
++def _make_business_settings(read_url: str, audit_dir: Path) -> BusinessReadSettings:
++    audit_dir.mkdir(parents=True, exist_ok=True)
++    return BusinessReadSettings(
++        admin_bff_client_ids=frozenset({ADMIN_BFF_CLIENT_ID}),
++        bff_client_ids=frozenset({FRONT_BFF_CLIENT_ID}),
++        read_database_url=SecretStr(read_url),
++        cursor_secret=SecretStr(_PROCESS_CURSOR_SECRET),
++        audit_hmac_key=SecretStr(_PROCESS_AUDIT_HMAC_KEY),
++        audit_log_dir=str(audit_dir),
++        require_audit=True,
++    )
++
++
++def _assert_error(resp, status: int, code: str, *, challenge: bool | None = None, scope: str | None = None):
++    assert resp.status_code == status, resp.text
++    body = resp.json()
++    assert set(body) == {"error"}, body
++    assert body["error"]["code"] == code, body
++    assert resp.headers.get("Cache-Control") == "private, no-store"
++    if challenge is True:
++        assert "WWW-Authenticate" in resp.headers
++        if scope:
++            assert scope in resp.headers["WWW-Authenticate"]
++    if challenge is False:
++        assert "WWW-Authenticate" not in resp.headers
++    return body
++
++
++@pytest.mark.skipif(not _enabled(), reason="DS_PILOT_E2E=1 not set")
++def test_pilot_database_url_boundaries_fail_closed():
++    from dsbit_admin.pilot_db import PILOT_ADMIN_ROLE, PILOT_BUSINESS_READ_ROLE, PILOT_MIGRATION_OWNER_ROLE, validate_pilot_database_url
++
++    validate_pilot_database_url(DEFAULT_ADMIN_URL, expected_username=PILOT_ADMIN_ROLE)
++    validate_pilot_database_url(DEFAULT_BUSINESS_URL, expected_username=PILOT_BUSINESS_READ_ROLE)
++    validate_pilot_database_url(
++        "postgresql://dsbit_admin_owner@127.0.0.1:5432/dsbit_production_pilot_local",
++        expected_username=PILOT_MIGRATION_OWNER_ROLE,
++    )
++    bad_urls = [
++        "postgresql://dsbit_admin_app@127.0.0.1:5432/dsbit_admin_local",
++        "postgresql://dsbit_admin_app@127.0.0.1:5432/dsbit_wo03_s1b1_test",
++        "postgresql://postgres@127.0.0.1:5432/dsbit_production_pilot_local",
++        "postgresql://dsbit_admin_app@db.example.com:5432/dsbit_production_pilot_local",
++        "mysql://dsbit_admin_app@127.0.0.1:5432/dsbit_production_pilot_local",
++        "postgresql://dsbit_business_read@127.0.0.1:5432/dsbit_production_pilot_local?service=prod",
++    ]
++    for url in bad_urls:
++        with pytest.raises(ValueError):
++            validate_pilot_database_url(url)
++
++
++@pytest.mark.skipif(not _enabled(), reason="DS_PILOT_E2E=1 not set")
++def test_local_pilot_real_postgres_e2e_flow(tmp_path: Path):
++    admin_url, parser_url, business_url = _urls()
++    pdf_path = _test_pdf()
++    pdf_bytes = pdf_path.read_bytes()
++    pdf_sha = hashlib.sha256(pdf_bytes).hexdigest()
++    suffix = uuid.uuid4().hex[:10]
++    mpn = f"LOCAL-PILOT-{suffix}"
++    brand = "LOCAL-PILOT-BRAND"
++    pid = f"PRD-LOCAL-PILOT-{suffix}"
++    doc_id = f"DOC-LOCAL-PILOT-{suffix}"
++    storage_root = default_pilot_storage_root()
++    audit_dir = tmp_path / "business-read-audit"
++
++    summary: dict = {
++        "scope": "LOCAL_PILOT_TEST_DATA_NOT_PRODUCTION",
++        "suffix": suffix,
++        "database": "dsbit_production_pilot_local",
++        "test_pdf": {"filename": pdf_path.name, "size_bytes": len(pdf_bytes), "sha256": pdf_sha},
++        "storage_root": str(storage_root),
++        "checks": {},
++    }
++
++    admin_app = build_pilot_admin_app(admin_url, bind_port=8092, storage_root=storage_root)
++    admin_client = TestClient(admin_app)
++    parser_client = None
++    biz_client = None
++    try:
++        # ---------------- Admin workflow ----------------
++        tokens = {role: _login(admin_client, role) for role in SEED_USERNAMES}
++        summary["checks"]["admin_seed_login_all_roles"] = True
++
++        r = _api(admin_client, tokens, "R2", "POST", "/api/products", json={
++            "mpn_raw": mpn,
++            "brand_raw": brand,
++            "product_label": f"本地试点测试产品 {suffix}（非生产）",
++            "description": "LOCAL_PILOT_TEST_DATA_NOT_PRODUCTION",
++        })
++        assert r.status_code == 201, r.text
++        product = r.json()["product"]
++        pid = product["product_id"]
++        summary["product_id"] = pid
++        assert product["lifecycle_stage"] == "L1"
++
++        # Create a second draft (hidden) product for visibility/probing checks.
++        r = _api(admin_client, tokens, "R2", "POST", "/api/products", json={
++            "mpn_raw": f"LOCAL-PILOT-HIDDEN-{suffix}",
++            "brand_raw": brand,
++            "product_label": f"本地试点隐藏测试产品 {suffix}（非生产）",
++        })
++        assert r.status_code == 201, r.text
++        hidden_pid = r.json()["product"]["product_id"]
++        r = _api(admin_client, tokens, "R2", "POST", f"/api/products/{hidden_pid}/identity/submit")
++        assert r.status_code == 200, r.text
++        hidden_identity_id = r.json()["identity"]["identity_id"]
++        r = _api(admin_client, tokens, "R3", "POST", f"/api/identities/{hidden_identity_id}/confirm", json={
++            "reason": "LOCAL_PILOT hidden-product fixture",
++            "confirm": True,
++        })
++        assert r.status_code == 200, r.text
++        hidden_product = admin_app.state.store.get_product(hidden_pid)
++        hidden_pbk = hidden_product.product_business_key
++        assert hidden_pbk
++        summary["hidden_product_business_key"] = hidden_pbk
++
++        # Identity submit + confirm on main product
++        r = _api(admin_client, tokens, "R2", "POST", f"/api/products/{pid}/identity/submit")
++        assert r.status_code == 200, r.text
++        identity_id = r.json()["identity"]["identity_id"]
++        r = _api(admin_client, tokens, "R3", "POST", f"/api/identities/{identity_id}/confirm", json={
++            "reason": "LOCAL_PILOT 人工确认测试身份",
++            "confirm": True,
++        })
++        assert r.status_code == 200, r.text
++        main_product = admin_app.state.store.get_product(pid)
++        pbk = main_product.product_business_key
++        assert pbk
++        summary["product_business_key"] = pbk
++
++        # Register document v1 and upload Owner-designated local test PDF
++        r = _api(admin_client, tokens, "R2", "POST", "/api/documents", json={
++            "document_id": doc_id,
++            "title": f"本地试点测试文档 {suffix}（非生产）",
++            "source_type": "DATASHEET_SYNTHETIC",
++            "document_version": "v1",
++            "file_sha256": pdf_sha,
++            "note": "LOCAL_PILOT_TEST_DATA_NOT_PRODUCTION; Owner-designated local PDF",
++            "make_valid": True,
++        })
++        assert r.status_code == 201, r.text
++        doc = r.json()
++        ver_id = doc["versions"][0]["version_id"]
++        summary["document_id"] = doc_id
++        summary["version_id_v1"] = ver_id
++
++        r = admin_client.post(
++            f"/api/documents/{doc_id}/versions/{ver_id}/source-pdf?filename=LOCAL_PILOT_SOURCE.pdf",
++            content=pdf_bytes,
++            headers=_h(tokens, "R2", {"Content-Type": "application/pdf"}),
++        )
++        assert r.status_code == 201, r.text
++        source_upload = r.json()
++        artifact = source_upload.get("artifact") or source_upload
++        source_artifact_id = artifact["artifact_id"]
++        summary["source_pdf_artifact_id"] = source_artifact_id
++
++        # Link primary document to product
++        r = _api(admin_client, tokens, "R2", "POST", f"/api/products/{pid}/links", json={
++            "document_id": doc_id,
++            "relation_role": "PRIMARY",
++            "reason": "LOCAL_PILOT primary link",
++        })
++        assert r.status_code == 201, r.text
++
++        # Lifecycle: submit_review -> review_approve -> publish
++        r = _api(admin_client, tokens, "R2", "POST", f"/api/products/{pid}/actions/submit_review", json={
++            "reason": "LOCAL_PILOT 提交审核",
++            "confirm": True,
++            "confirm_impact": False,
++        })
++        assert r.status_code == 200, r.text
++        r = _api(admin_client, tokens, "R3", "POST", f"/api/products/{pid}/actions/review_approve", json={
++            "reason": "LOCAL_PILOT 审核通过",
++            "confirm": True,
++            "confirm_impact": False,
++        })
++        assert r.status_code == 200, r.text
++        data_version_before_publish = admin_app.state.store.get_product(pid).data_version
++        r = _api(admin_client, tokens, "R4", "POST", f"/api/products/{pid}/actions/publish", json={
++            "reason": "LOCAL_PILOT 发布到本地试点公开投影",
++            "confirm": True,
++            "confirm_impact": True,
++        })
++        assert r.status_code == 200, r.text
++        published = admin_app.state.store.get_product(pid)
++        assert published.lifecycle_stage.value == "L6"
++        assert published.last_publication_sync == "SYNCED"
++        summary["data_version_before_publish"] = data_version_before_publish
++        summary["data_version_after_publish"] = published.data_version
++        assert published.data_version > data_version_before_publish
++        summary["checks"]["admin_product_publish_l6_synced"] = True
++
++        # ---------------- Parser run on real local PostgreSQL ----------------
++        parser_app = build_pilot_admin_app(
++            parser_url, expected_username=PILOT_PARSER_ROLE, bind_port=8093, storage_root=storage_root
++        )
++        parser_client = TestClient(parser_app)
++        parser_tokens = {role: _login(parser_client, role) for role in ("R2", "R3", "R5")}
++        r = _api(parser_client, parser_tokens, "R2", "POST", f"/api/documents/{doc_id}/versions/{ver_id}/parser-runs", json={
++            "requested_mpn": mpn,
++            "note": "LOCAL_PILOT test PDF parse (non-production)",
++        })
++        assert r.status_code == 202, r.text
++        started = r.json()
++        parser_run_id = started["parser_run"]["parser_run_id"]
++        summary["parser_run_id"] = parser_run_id
++        t0 = time.perf_counter()
++        last = None
++        deadline = time.time() + 240
++        while time.time() < deadline:
++            r = _api(parser_client, parser_tokens, "R5", "GET", f"/api/parser-runs/{parser_run_id}")
++            assert r.status_code == 200, r.text
++            last = r.json()
++            if last["parser_run"]["run_status"] in ("COMPLETED", "FAILED"):
++                break
++            time.sleep(0.2)
++        elapsed = round(time.perf_counter() - t0, 3)
++        assert last is not None
++        summary["parser_elapsed_seconds"] = elapsed
++        summary["parser_run"] = last.get("parser_run")
++        summary["parser_version_state"] = last.get("version")
++        assert last["parser_run"]["run_status"] == "COMPLETED", last
++        summary["checks"]["parser_run_completed"] = True
++
++        # Inspect persisted parser run + version relation + artifact metadata
++        run_detail_admin = _api(admin_client, tokens, "R5", "GET", f"/api/parser-runs/{parser_run_id}")
++        assert run_detail_admin.status_code == 200, run_detail_admin.text
++        v1 = admin_app.state.store.get_document(doc_id).versions[0]
++        assert v1.current_parser_run_id == parser_run_id
++        assert v1.parse_status == "COMPLETED"
++        run_rec = admin_app.state.store.get_parser_run(parser_run_id)
++        assert run_rec.version_id == ver_id
++        summary["parser_run_error_code"] = run_rec.error_code
++        summary["parser_run_qc_status"] = run_rec.qc_status
++        assert run_rec.formal_parameter_count == 0
++
++        artifacts = admin_app.state.store.list_artifacts(version_id=ver_id)
++        source_art = next(a for a in artifacts if a.artifact_type == "SOURCE_PDF")
++        assert source_art.artifact_id == source_artifact_id
++        assert source_art.artifact_status == "REGISTERED"
++        assert source_art.file_size_bytes == len(pdf_bytes)
++        assert source_art.file_sha256 == pdf_sha
++        artifact_report = []
++        by_type = {a.artifact_type: a for a in artifacts}
++        for a in artifacts:
++            rec = {
++                "artifact_id": a.artifact_id,
++                "artifact_type": a.artifact_type,
++                "artifact_status": a.artifact_status,
++                "parser_run_id": a.parser_run_id,
++                "file_size_bytes": a.file_size_bytes,
++                "media_type": a.media_type,
++                "schema_version": a.schema_version,
++                "record_count": a.record_count,
++                "file_sha256": a.file_sha256,
++                "source_artifact_id": getattr(a, "source_artifact_id", None),
++                "storage_relpath": a.storage_relpath,
++            }
++            if a.artifact_status == "REGISTERED":
++                rel = a.storage_relpath
++                assert rel and not rel.startswith(("/", "\\"))
++                p = (storage_root / rel).resolve()
++                assert str(p).startswith(str(storage_root.resolve()))
++                assert p.is_file(), f"artifact file missing: {p}"
++                data = p.read_bytes()
++                rec["file_exists"] = True
++                rec["actual_size_bytes"] = len(data)
++                rec["actual_sha256"] = hashlib.sha256(data).hexdigest()
++                assert len(data) == a.file_size_bytes
++                if a.file_sha256:
++                    assert rec["actual_sha256"] == a.file_sha256
++                # Admin artifact verify endpoint also validates stored hash.
++                vr = _api(admin_client, tokens, "R5", "GET", f"/api/artifacts/{a.artifact_id}/verify")
++                assert vr.status_code == 200, vr.text
++                rec["admin_verify"] = vr.json()
++            else:
++                rec["file_exists"] = False
++            artifact_report.append(rec)
++        summary["artifacts"] = artifact_report
++        # Six artifact classes must each be represented (DERIVED_PDF is an explicit NOT_PRODUCED placeholder locally).
++        expected_types = {"SOURCE_PDF", "PARSE_JSON", "PARSE_PARQUET", "QC_REPORT", "RUN_MANIFEST", "DERIVED_PDF"}
++        assert expected_types <= set(by_type), set(by_type)
++        assert by_type["DERIVED_PDF"].artifact_status == "NOT_PRODUCED"
++        assert by_type["DERIVED_PDF"].source_artifact_id == source_artifact_id
++        for t in ("PARSE_JSON", "PARSE_PARQUET", "QC_REPORT", "RUN_MANIFEST"):
++            assert by_type[t].artifact_status == "REGISTERED", (t, by_type[t])
++            assert by_type[t].parser_run_id == parser_run_id
++            assert by_type[t].file_size_bytes and by_type[t].file_size_bytes > 0
++            assert by_type[t].media_type
++        summary["checks"]["six_artifact_classes_verified"] = True
++
++        # ---------------- Business API over real pilot DB ----------------
++        now = time.time()
++        biz_settings = _make_business_settings(business_url, audit_dir)
++        biz_app = build_pilot_business_api_app(settings=biz_settings, tokens=_pilot_tokens(now))
++        biz_client = TestClient(biz_app)
++        assert biz_app.state.pilot_auth_mode == LOCAL_PILOT_SYNTHETIC_AUTH_ONLY
++        assert biz_app.state.pilot_database_name == "dsbit_production_pilot_local"
++        fh = lambda name="front-full", extra=None: {"Authorization": f"Bearer {name}", **(extra or {})}
++        ah = lambda name="admin-full", extra=None: {"Authorization": f"Bearer {name}", **(extra or {})}
++
++        # API-01 list + pagination
++        r = biz_client.get("/products", headers=fh(extra={"X-Correlation-ID": "pilot-api01"}))
++        assert r.status_code == 200, r.text
++        body = r.json()
++        assert set(body) == {"items", "page"}
++        assert any(it["product_business_key"] == pbk for it in body["items"])
++        assert all(it["product_business_key"] != hidden_pbk for it in body["items"])
++        summary["api01_product_count"] = len(body["items"])
++        summary["api01_sample_item"] = next(it for it in body["items"] if it["product_business_key"] == pbk)
++        assert set(summary["api01_sample_item"]) == {
++            "product_business_key", "product_label", "brand", "mpn", "normalizer_version",
++            "identity_status", "document_count", "current_primary_document_id", "updated_at", "data_version",
++        }
++
++        # API-02 detail
++        r = biz_client.get(f"/products/{pbk}", headers=fh())
++        assert r.status_code == 200, r.text
++        summary["api02_detail"] = r.json()
++        assert r.json()["product_business_key"] == pbk
++        assert r.json()["document_count"] >= 1
++        assert r.json()["current_primary_document_id"] == doc_id
++
++        # API-03 product documents
++        r = biz_client.get(f"/products/{pbk}/documents", headers=fh())
++        assert r.status_code == 200, r.text
++        summary["api03_documents"] = r.json()
++        assert any(it["document_id"] == doc_id and it["relation_role"] == "PRIMARY" for it in r.json()["items"])
++
++        # API-04 versions (current only for ordinary BFF)
++        r = biz_client.get(f"/documents/{doc_id}/versions", headers=fh())
++        assert r.status_code == 200, r.text
++        summary["api04_versions_front"] = r.json()
++        assert [v["version_id"] for v in r.json()["items"]] == [ver_id]
++
++        # API-05 parser run (internal -> external deterministic id)
++        mapping = biz_app.state.pilot_parser_run_id_mapping
++        ext_run_id = mapping.to_external(parser_run_id)
++        summary["parser_run_external_id"] = ext_run_id
++        assert parser_run_id not in ext_run_id
++        r = biz_client.get(f"/parser-runs/{ext_run_id}", headers=fh("front-document"))
++        assert r.status_code == 200, r.text
++        api05 = r.json()
++        summary["api05_run"] = api05
++        assert api05 == {
++            "parser_run_id": ext_run_id,
++            "document_id": doc_id,
++            "version_id": ver_id,
++            "run_status": "COMPLETED",
++            "parser_version": api05["parser_version"],
++            "started_at": api05["started_at"],
++            "finished_at": api05["finished_at"],
++            "qc_summary": api05["qc_summary"],
++        }
++        assert api05["qc_summary"]["warning_count"] is None
++        assert api05["qc_summary"]["warnings"] == []
++        assert parser_run_id not in json.dumps(api05)
++        assert "storage_relpath" not in json.dumps(api05) and "file_sha256" not in json.dumps(api05)
++
++        # API-06 artifacts for current run
++        r = biz_client.get(f"/parser-runs/{ext_run_id}/artifacts", headers=fh("front-artifact"))
++        assert r.status_code == 200, r.text
++        api06 = r.json()
++        summary["api06_artifacts"] = api06
++        assert set(api06) == {"items", "page"}
++        assert len(api06["items"]) >= 4
++        for item in api06["items"]:
++            assert item["parser_run_id"] == ext_run_id
++            assert set(item) == {
++                "artifact_id", "artifact_type", "artifact_status", "document_id", "version_id",
++                "parser_run_id", "file_size_bytes", "media_type", "schema_version", "record_count", "created_at",
++            }
++            assert item["artifact_type"] != "SOURCE_PDF"
++        text = json.dumps(api06, ensure_ascii=False)
++        assert parser_run_id not in text and "storage_relpath" not in text and "file_sha256" not in text
++        # filter + pagination
++        r = biz_client.get(f"/parser-runs/{ext_run_id}/artifacts?artifact_type=PARSE_JSON&limit=50", headers=fh("front-artifact"))
++        assert r.status_code == 200, r.text
++        filtered = r.json()["items"]
++        assert len(filtered) == 15
++        assert all(i["artifact_type"] == "PARSE_JSON" for i in filtered)
++        # Cursor pagination on the live DB over the large artifact list
++        r = biz_client.get(f"/parser-runs/{ext_run_id}/artifacts?limit=5", headers=fh("front-artifact"))
++        assert r.status_code == 200, r.text
++        page1 = r.json()
++        assert len(page1["items"]) == 5 and page1["page"]["has_more"] is True
++        cur1 = page1["page"]["next_cursor"]
++        assert cur1
++        r = biz_client.get(f"/parser-runs/{ext_run_id}/artifacts?limit=5&cursor={cur1}", headers=fh("front-artifact"))
++        assert r.status_code == 200, r.text
++        page2 = r.json()
++        assert len(page2["items"]) == 5
++        assert {i["artifact_id"] for i in page1["items"]}.isdisjoint({i["artifact_id"] for i in page2["items"]})
++
++        # Admin history list requires verified Admin BFF identity
++        r = biz_client.get(f"/document-versions/{ver_id}/parser-runs", headers=ah("admin-document"))
++        assert r.status_code == 200, r.text
++        hist = r.json()
++        summary["history_v1_admin"] = hist
++        assert any(i["parser_run_id"] == ext_run_id for i in hist["items"])
++        for bad_token in ("front-full", "front-document", "front-forged-admin", "non-allowlisted-admin"):
++            rr = biz_client.get(f"/document-versions/{ver_id}/parser-runs", headers=fh(bad_token))
++            _assert_error(rr, 403, "FORBIDDEN", challenge=False)
++
++        # Auth / scope / error correlation / fail-closed checks
++        r = biz_client.get("/products")
++        _assert_error(r, 401, "MISSING_CREDENTIALS", challenge=False)
++        for tok in ("unknown-token", "expired-admin", "missing-azp"):
++            rr = biz_client.get("/products", headers=fh(tok))
++            _assert_error(rr, 401, "INVALID_TOKEN", challenge=False)
++        rr = biz_client.get("/products", headers=fh("front-v4"))
++        _assert_error(rr, 403, "FORBIDDEN", challenge=True, scope="product.catalog.read")
++        # Hidden and unknown PBK are indistinguishable 403(b)
++        rr_hidden = biz_client.get(f"/products/{hidden_pbk}", headers=fh())
++        rr_unknown = biz_client.get("/products/prd_" + "0" * 26, headers=fh())
++        _assert_error(rr_hidden, 403, "FORBIDDEN", challenge=False)
++        _assert_error(rr_unknown, 403, "FORBIDDEN", challenge=False)
++        assert rr_hidden.json()["error"]["message"] == rr_unknown.json()["error"]["message"] == "Forbidden"
++        # Forged Admin identity on ordinary client cannot read history even with fake admin claims
++        rr = biz_client.get(f"/document-versions/{ver_id}/parser-runs", headers=fh("front-forged-admin"))
++        _assert_error(rr, 403, "FORBIDDEN", challenge=False)
++        # Admin BFF without scope challenge vs with scope
++        rr = biz_client.get(f"/parser-runs/{ext_run_id}", headers=ah("admin-document"))
++        assert rr.status_code == 200, rr.text
++        rr = biz_client.get("/products", headers=ah("admin-document"))
++        _assert_error(rr, 403, "FORBIDDEN", challenge=True, scope="product.catalog.read")
++        summary["checks"]["api_auth_scope_hidden_error_checks"] = True
++
++        # Fail-closed DB unavailable: no mock fallback (nonexistent loopback port but valid pilot shape)
++        bad_db_app = build_pilot_business_api_app(
++            settings=_make_business_settings(
++                "postgresql://dsbit_business_read@127.0.0.1:59999/dsbit_production_pilot_local", audit_dir
++            ),
++            tokens=_pilot_tokens(now),
++        )
++        bad_client = TestClient(bad_db_app, raise_server_exceptions=False)
++        try:
++            r = bad_client.get("/products", headers=fh())
++            _assert_error(r, 503, "DEPENDENCY_UNAVAILABLE", challenge=False)
++            assert "items" not in r.json()
++            summary["checks"]["db_failure_no_mock_fallback"] = True
++        finally:
++            bad_client.close()
++
++        # ---------------- Admin post-parse queries + pagination/filter/error ----------------
++        r = _api(admin_client, tokens, "R5", "GET", f"/api/products?page=1&page_size=1&mpn={mpn}")
++        assert r.status_code == 200, r.text
++        listing = r.json()
++        assert any(it["product_id"] == pid for it in listing["items"])
++        r = _api(admin_client, tokens, "R5", "GET", "/api/products?page=0")
++        assert r.status_code in (400, 422), r.text
++        assert r.json()["error"]["code"] == "VALIDATION_ERROR"
++        r = _api(admin_client, tokens, "R5", "GET", "/api/products?category=foo")
++        assert r.status_code in (400, 422), r.text
++        r = _api(admin_client, tokens, "R5", "GET", f"/api/products/{pid}")
++        assert r.status_code == 200, r.text
++        detail = r.json()
++        assert detail["product"]["product_id"] == pid
++        assert detail["product"]["lifecycle_stage"] == "L6"
++        assert detail["public_visibility"]["publicly_readable"] is True
++        assert any(l["document_id"] == doc_id and l["relation_role"] == "PRIMARY" and l["unlinked_at"] is None for l in detail["links"])
++        # document list/detail and artifacts
++        r = _api(admin_client, tokens, "R5", "GET", "/api/documents")
++        assert r.status_code == 200, r.text
++        assert any(d["document_id"] == doc_id for d in r.json()["items"])
++        r = _api(admin_client, tokens, "R5", "GET", f"/api/documents/{doc_id}/versions/{ver_id}/artifacts")
++        assert r.status_code == 200, r.text
++        admin_arts = r.json()
++        assert len(admin_arts["artifacts"]) >= 6
++        assert {a["artifact_type"] for a in admin_arts["artifacts"]} >= {
++            "SOURCE_PDF", "PARSE_JSON", "PARSE_PARQUET", "QC_REPORT", "RUN_MANIFEST", "DERIVED_PDF"
++        }
++        r = _api(admin_client, tokens, "R5", "GET", f"/api/parser-runs?document_id={doc_id}&status=COMPLETED")
++        assert r.status_code == 200, r.text
++        runs = r.json()
++        assert any(x["parser_run_id"] == parser_run_id for x in runs["items"])
++        # unauthorized write attempt / missing permission
++        r = _api(admin_client, tokens, "R5", "POST", "/api/products", json={"mpn_raw": "NO", "product_label": "NO"})
++        assert r.status_code == 403, r.text
++        summary["checks"]["admin_queries_pagination_filter_permissions"] = True
++
++        # ---------------- History update: add v2, ensure front current-only / admin history ----------------
++        v2_sha = hashlib.sha256(f"LOCAL_PILOT_v2:{suffix}".encode()).hexdigest()
++        r = _api(admin_client, tokens, "R2", "POST", f"/api/documents/{doc_id}/versions", json={
++            "document_version": "v2",
++            "file_sha256": v2_sha,
++            "note": "LOCAL_PILOT_TEST_DATA_NOT_PRODUCTION v2 history fixture (not uploaded)",
++            "make_valid": True,
++            "supersede_previous": True,
++        })
++        assert r.status_code == 201, r.text
++        doc_after_v2 = admin_app.state.store.get_document(doc_id)
++        v2 = next(v for v in doc_after_v2.versions if v.document_version == "v2")
++        summary["version_id_v2"] = v2.version_id
++        assert doc_after_v2.current_version_id == v2.version_id
++        v1_after = next(v for v in doc_after_v2.versions if v.version_id == ver_id)
++        assert v1_after.version_state.value == "SUPERSEDED"
++        # Admin sees both versions (document list carries each document's versions)
++        r = _api(admin_client, tokens, "R5", "GET", "/api/documents")
++        assert r.status_code == 200, r.text
++        admin_doc = next(d for d in r.json()["items"] if d["document_id"] == doc_id)
++        assert len(admin_doc["versions"]) == 2
++        assert {v["version_id"] for v in admin_doc["versions"]} == {ver_id, v2.version_id}
++        # Business API: front current only (v2), admin include_history gets both
++        r = biz_client.get(f"/documents/{doc_id}/versions", headers=fh())
++        assert r.status_code == 200, r.text
++        front_v = r.json()
++        assert {v["version_id"] for v in front_v["items"]} == {v2.version_id}
++        r = biz_client.get(f"/documents/{doc_id}/versions?include_history=true", headers=fh())
++        _assert_error(r, 403, "FORBIDDEN", challenge=False)
++        r = biz_client.get(f"/documents/{doc_id}/versions?include_history=true", headers=ah("admin-document"))
++        assert r.status_code == 200, r.text
++        admin_v = r.json()
++        assert {v["version_id"] for v in admin_v["items"]} == {ver_id, v2.version_id}
++        # Historical v1 parser run: front 403(b); admin BFF allowed
++        r = biz_client.get(f"/parser-runs/{ext_run_id}", headers=fh("front-document"))
++        _assert_error(r, 403, "FORBIDDEN", challenge=False)
++        r = biz_client.get(f"/parser-runs/{ext_run_id}", headers=ah("admin-document"))
++        assert r.status_code == 200, r.text
++        r = biz_client.get(f"/parser-runs/{ext_run_id}/artifacts", headers=fh("front-artifact"))
++        _assert_error(r, 403, "FORBIDDEN", challenge=False)
++        r = biz_client.get(f"/parser-runs/{ext_run_id}/artifacts", headers=ah("admin-artifact"))
++        assert r.status_code == 200, r.text
++        r = biz_client.get(f"/document-versions/{ver_id}/parser-runs", headers=ah("admin-document"))
++        assert r.status_code == 200, r.text
++        summary["checks"]["history_admin_only_front_current_only"] = True
++
++        # ---------------- Fail-closed inconsistent current-version pointer ----------------
++        # Simulate a corrupt current_version_id pointing at a same-document version
++        # that is no longer VALID (composite FK still allows this inconsistent state).
++        original_current = doc_after_v2.current_version_id
++        with psycopg.connect(admin_url) as conn:
++            conn.execute(
++                "UPDATE dsbit_admin.documents SET current_version_id = %s WHERE document_id = %s",
++                (ver_id, doc_id),
++            )
++            conn.commit()
++        try:
++            r = biz_client.get(f"/documents/{doc_id}/versions", headers=fh())
++            _assert_error(r, 503, "DEPENDENCY_UNAVAILABLE", challenge=False)
++            r = biz_client.get(f"/document-versions/{ver_id}/parser-runs", headers=ah("admin-document"))
++            _assert_error(r, 503, "DEPENDENCY_UNAVAILABLE", challenge=False)
++            summary["checks"]["broken_current_pointer_fail_closed_503"] = True
++        finally:
++            with psycopg.connect(admin_url) as conn:
++                conn.execute(
++                    "UPDATE dsbit_admin.documents SET current_version_id = %s WHERE document_id = %s",
++                    (original_current, doc_id),
++                )
++                conn.commit()
++        r = biz_client.get(f"/documents/{doc_id}/versions", headers=fh())
++        assert r.status_code == 200, r.text
++
++        # ---------------- Simulated service restart persistence (fresh app/store instances) ----------------
++        admin_app2 = build_pilot_admin_app(admin_url, bind_port=8092, storage_root=storage_root)
++        admin_client2 = TestClient(admin_app2)
++        try:
++            tokens2 = {role: _login(admin_client2, role) for role in SEED_USERNAMES}
++            r = _api(admin_client2, tokens2, "R5", "GET", f"/api/products/{pid}")
++            assert r.status_code == 200, r.text
++            assert r.json()["product"]["lifecycle_stage"] == "L6"
++            r = _api(admin_client2, tokens2, "R5", "GET", f"/api/parser-runs/{parser_run_id}")
++            assert r.status_code == 200, r.text
++            assert r.json()["parser_run"]["run_status"] == "COMPLETED"
++            d2 = admin_app2.state.store.get_document(doc_id)
++            assert len(d2.versions) == 2
++            assert any(a.artifact_type == "SOURCE_PDF" for a in admin_app2.state.store.list_artifacts(version_id=ver_id))
++        finally:
++            admin_client2.close()
++        # Fresh Business API app over same DB (new reader/mapping, no in-memory data)
++        biz_app2 = build_pilot_business_api_app(settings=_make_business_settings(business_url, audit_dir), tokens=_pilot_tokens(time.time()))
++        biz_client2 = TestClient(biz_app2)
++        try:
++            r = biz_client2.get(f"/products/{pbk}", headers=fh())
++            assert r.status_code == 200, r.text
++            r = biz_client2.get(f"/documents/{doc_id}/versions", headers=fh())
++            assert r.status_code == 200, r.text
++            assert {v["version_id"] for v in r.json()["items"]} == {v2.version_id}
++            # Historical parser run readable via Admin BFF with same deterministic external id
++            r = biz_client2.get(f"/parser-runs/{ext_run_id}", headers=ah("admin-document"))
++            assert r.status_code == 200, r.text
++            assert r.json()["parser_run_id"] == ext_run_id
++            summary["checks"]["fresh_instances_persistence_verified"] = True
++        finally:
++            biz_client2.close()
++
++        _write_summary(summary)
++    finally:
++        if biz_client is not None:
++            biz_client.close()
++        if parser_client is not None:
++            parser_client.close()
++        admin_client.close()
++
++
++@pytest.mark.skipif(not _enabled(), reason="DS_PILOT_E2E=1 not set")
++def test_local_pilot_failure_tamper_does_not_update_current_pointer(tmp_path: Path):
++    admin_url, parser_url, _ = _urls()
++    pdf_bytes = _test_pdf().read_bytes()
++    pdf_sha = hashlib.sha256(pdf_bytes).hexdigest()
++    suffix = uuid.uuid4().hex[:10]
++    doc_id = f"DOC-LOCAL-PILOT-NEG-{suffix}"
++    storage_root = default_pilot_storage_root()
++
++    admin_app = build_pilot_admin_app(admin_url, bind_port=8092, storage_root=storage_root)
++    admin_client = TestClient(admin_app)
++    parser_client = None
++    try:
++        tokens = {role: _login(admin_client, role) for role in ("R2", "R3", "R5", "R1")}
++        r = _api(admin_client, tokens, "R2", "POST", "/api/documents", json={
++            "document_id": doc_id,
++            "title": f"本地试点失败场景测试文档 {suffix}（非生产）",
++            "source_type": "DATASHEET_SYNTHETIC",
++            "document_version": "v1",
++            "file_sha256": pdf_sha,
++            "note": "LOCAL_PILOT_TEST_DATA_NOT_PRODUCTION negative/tamper fixture",
++            "make_valid": True,
++        })
++        assert r.status_code == 201, r.text
++        ver_id = r.json()["versions"][0]["version_id"]
++        r = admin_client.post(
++            f"/api/documents/{doc_id}/versions/{ver_id}/source-pdf?filename=LOCAL_PILOT_NEG.pdf",
++            content=pdf_bytes,
++            headers=_h(tokens, "R2", {"Content-Type": "application/pdf"}),
++        )
++        assert r.status_code == 201, r.text
++        arts = admin_app.state.store.list_artifacts(version_id=ver_id)
++        src = next(a for a in arts if a.artifact_type == "SOURCE_PDF")
++        stored = storage_root / src.storage_relpath
++        orig = stored.read_bytes()
++        try:
++            stored.write_bytes(orig + b"LOCAL_PILOT_TAMPER")
++            parser_app = build_pilot_admin_app(
++                parser_url, expected_username=PILOT_PARSER_ROLE, bind_port=8093, storage_root=storage_root
++            )
++            parser_client = TestClient(parser_app)
++            ptokens = {role: _login(parser_client, role) for role in ("R2", "R5")}
++            r = _api(parser_client, ptokens, "R2", "POST", f"/api/documents/{doc_id}/versions/{ver_id}/parser-runs", json={
++                "requested_mpn": f"LOCAL-PILOT-NEG-{suffix}",
++                "note": "LOCAL_PILOT tampered source negative test",
++            })
++            assert r.status_code == 409, r.text
++            assert r.json()["error"]["code"] == "SOURCE_PDF_INTEGRITY_ERROR", r.text
++            # No parser run, no artifact, current pointer unchanged after failed start
++            assert admin_app.state.store.list_parser_runs(version_id=ver_id) == []
++            doc_after = admin_app.state.store.get_document(doc_id)
++            v_after = next(v for v in doc_after.versions if v.version_id == ver_id)
++            assert v_after.current_parser_run_id is None
++            assert v_after.parse_status == "NOT_RUN"
++            assert admin_app.state.store.list_artifacts(parser_run_id="__none__") == []
++            out = {
++                "scope": "LOCAL_PILOT_TEST_DATA_NOT_PRODUCTION",
++                "document_id": doc_id,
++                "version_id": ver_id,
++                "failed_start_http": r.status_code,
++                "error_code": r.json()["error"]["code"],
++                "current_parser_run_id_unchanged": v_after.current_parser_run_id,
++                "parse_status_unchanged": v_after.parse_status,
++            }
++            p = _summary_output_path()
++            if p is not None:
++                (p.parent / "pilot_failure_path_summary.json").write_text(
++                    json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8"
++                )
++        finally:
++            stored.write_bytes(orig)
++    finally:
++        if parser_client is not None:
++            parser_client.close()
++        admin_client.close()

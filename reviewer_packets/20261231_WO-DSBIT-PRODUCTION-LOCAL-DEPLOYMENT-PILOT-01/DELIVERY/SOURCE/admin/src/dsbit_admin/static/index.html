@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ds Bit 管理后台（本地开发版）</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Unified notification banner: distinguishes business vs system vs auth errors -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Login screen -->
+  <section id="login-view" class="login-shell">
+    <div class="login-card">
+      <h1>Ds Bit 管理后台</h1>
+      <p class="badge badge-env" id="login-env-badge">本地隔离环境 · 合成数据（非生产）</p>
+      <p class="muted">
+        本版本用于 <code>WO-DSB-ADMIN-03</code> 本地功能开发与验证。
+        不连接真实 Keycloak、不配置真实凭据、不连接真实生产业务数据库；本地生产试点仅使用隔离的本地试点库。
+        WP-A 准入仍为 <strong>BLOCKED（P0 1/15，G-07 未豁免）</strong>。
+      </p>
+
+      <h2>方式一：本地测试身份会话（受控模拟 OIDC 已认证结果）</h2>
+      <div id="login-users" class="user-grid"><p class="muted">正在加载测试身份…</p></div>
+      <p class="muted small">登录失败模拟：测试口令填 <code>fail</code> 会触发一次认证失败计数（连续 5 次锁定 300 秒）；留空即模拟成功。MFA 由身份服务统一执行。</p>
+
+      <h2>方式二：模拟 OIDC 授权码流程（含 state / 一次性 code 校验）</h2>
+      <div class="row">
+        <select id="oidc-username"></select>
+        <button id="btn-oidc-login" class="btn btn-primary" type="button">模拟 OIDC 登录</button>
+      </div>
+      <p class="muted small">Client：<code>dsbit-admin-local-client</code> · Issuer（保留 .invalid 域名）：<code id="oidc-issuer">…</code> · Scope：<code>openid profile</code></p>
+    </div>
+  </section>
+
+  <!-- Main app shell -->
+  <section id="app-view" class="app-shell hidden">
+    <header class="topbar">
+      <div>
+        <strong>Ds Bit 管理后台（本地开发版）</strong>
+        <span class="badge badge-env" id="top-env-badge">本地隔离环境 · 合成数据（非生产）</span>
+        <span class="badge badge-blocked" id="wp-a-badge">WP-A BLOCKED</span>
+      </div>
+      <div class="row">
+        <span id="whoami" class="muted"></span>
+        <button id="btn-logout" class="btn btn-sm" type="button">退出登录</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav id="sidenav" class="sidenav" aria-label="主导航"></nav>
+      <main id="main-content" class="main-content" tabindex="-1">
+        <div id="page-banner" class="banner hidden"></div>
+        <div id="page-body"><p class="muted">加载中…</p></div>
+      </main>
+    </div>
+  </section>
+
+  <!-- Generic modal for sensitive actions (reason + confirm + impact) -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title"></h3>
+      <div id="modal-body"></div>
+      <div class="row right gap">
+        <button id="modal-cancel" class="btn" type="button">取消</button>
+        <button id="modal-ok" class="btn btn-primary" type="button">确认提交</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

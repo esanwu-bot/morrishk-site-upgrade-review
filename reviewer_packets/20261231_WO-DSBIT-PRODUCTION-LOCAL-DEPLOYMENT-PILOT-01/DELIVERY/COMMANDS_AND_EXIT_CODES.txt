@@ -1,0 +1,66 @@
+COMMANDS AND EXIT CODES — WO-DSBIT-PRODUCTION-LOCAL-DEPLOYMENT-PILOT-01
+环境：Windows / PowerShell 7.6.4；Python: D:\Program Files (x86)\python\python.exe；psql: D:\Program Files (x86)\PostgreSQL\16\bin\psql.exe
+说明：本地合成 token 仅通过未提交的 pilot_tokens.local.json 与环境变量注入，本文件不记录 token/密钥明文。
+
+1. 基线只读检查
+   - git -C E:\workspace\.scratch\dsbit-admin-wo03-s2-api01-04 rev-parse HEAD
+     -> exit 0；fb95a1a1e0b1846f8a9911855812146ce4d6fafe
+   - git -C E:\workspace\icpdf-extractor-stage-b1 rev-parse HEAD
+     -> exit 0；55852f126d50971c67c42f0c2613ae585217adfd
+   - 基线 pytest admin/tests
+     -> exit 0（无失败）
+   - 检查试点库不存在、端口 8091/8092/8093 空闲、批准存储子目录为空
+     -> exit 0
+
+2. 创建独立 worktree / 分支
+   - git -C E:\workspace\.scratch\dsbit-admin-wo03-s2-api01-04 worktree add -b feat/wo-dsbit-production-local-deployment-pilot-01 E:\workspace\.scratch\dsbit-production-pilot-local fb95a1a1e0b1846f8a9911855812146ce4d6fafe
+     -> exit 0
+
+3. L1 数据库初始化/迁移
+   - 首次 bootstrap_local_pilot.py（_psql_file 连接串位置参数错误）
+     -> 非零失败停止：0001 未执行，随后登记 ledger 失败（未触碰其他库）
+   - 修正 _psql_file 为 psql -w -d <conninfo> ...
+   - 手动在 dbname=dsbit_production_pilot_local 内 SET ROLE dsbit_admin_owner 执行 0001
+     -> exit 0
+   - bootstrap_local_pilot.py --allow-existing（执行 0002/0003/0004A/0005/0004B 并登记 ledger）
+     -> exit 0；pilot_bootstrap_summary.json
+   - PYTHONPATH=<worktree>\admin\src python admin/pilot/verify_pilot_database.py --database dsbit_production_pilot_local
+     -> exit 0；pilot_database_verification.json passed=true、failures=[]
+   - psql -w -d "host=127.0.0.1 port=5432 dbname=dsbit_production_pilot_local user=postgres" 只读统计
+     -> exit 0；ledger 5 行；products=22 identities=22 documents=15 versions=19 parser_runs=10 artifacts=203 evidence_manifests=9
+
+4. 自动化测试
+   - 定向测试（过程中边界测试/并发 audit 测试定位）
+     -> 边界失败后移动 pilot_postgres.py 至 admin/src/dsbit_admin/pilot_postgres.py 并修正导入
+     -> 并发 audit 定向重跑 exit 0（RAW_LOGS/pytest_targeted_rerun.log，2 passed）
+   - 最终全量：
+     PYTHONPATH=<worktree>\admin\src;<worktree>\admin\tests DS_PILOT_E2E=1 python -m pytest admin/tests -q
+     -> exit 0；178 passed / 10 skipped / 0 failed（RAW_LOGS/pytest_full.log，1 StarletteDeprecationWarning）
+
+5. Parser 与端到端
+   - 本地 Parser PDF 探测：BT-MSPAUDSINK... -> CLI 退出码 1 / PARSER_RUN_UNEXPECTED_PDF；32F8104... -> DUCKDB_VERIFICATION_FAILED
+   - 选择 74FCT16244CTPVCTG4__cy74fct16244t.pdf 执行真实端到端
+     -> exit 0；pilot_e2e_summary.json；pilot_failure_path_summary.json
+
+6. 真实服务两轮启动/停止 + 冒烟 + UI
+   - python admin/run_pilot_admin.py（127.0.0.1:8092，DSBIT_PILOT_ADMIN_URL、PILOT_ENVIRONMENT_LABEL 等本地环境变量）
+   - python admin/run_pilot_business_api.py（127.0.0.1:8091，DSBIT_V1_DATABASE_URL 指向 dsbit_business_read@dsbit_production_pilot_local、DS_PILOT_TOKENS_JSON 指向未提交本地文件；DSBIT_V1_* 其余配置注入）
+   - python admin/run_pilot_parser_worker.py（127.0.0.1:8093，DSBIT_PILOT_PARSER_DATABASE_URL 等本地环境变量）
+   - python admin/pilot/live_service_smoke.py
+     -> exit 0；pilot_live_service_smoke.json 全部 checks 为真/预期状态码
+   - python admin/pilot/ui_pilot_smoke.py
+     -> exit 0；pilot_ui_smoke.json 全部 checks=true；3 张截图
+   - 停止三个服务并核验端口
+     -> exit 0；pilot_services_stop_record.json clean_stop=true
+   - 第二轮重新启动、重跑 HTTP/UI、再次停止
+     -> exit 0；pilot_services_stop_record_restart.json clean_stop=true；最终 8091/8092/8093 无监听
+
+7. 业务源仓库本地提交（不代表远端推送）
+   - git -C E:\workspace\.scratch\dsbit-production-pilot-local add <16 files>
+   - git -C E:\workspace\.scratch\dsbit-production-pilot-local commit -m "feat(wo-dsbit-local-pilot): add local production pilot postgres runtime"
+     -> exit 0；f9bce6c441eca15ff4f361c5c4df682691fe320b
+   - git status --short -> 空；git branch -r --contains HEAD -> 无（未 Push 到业务源远端）
+
+8. 报告/审核包校验
+   - 本地证据报告 SHA-256 复算：24 checked / 0 bad
+   - 审核包 SHA-256 清单与复算见包根 SHA256SUMS*.txt

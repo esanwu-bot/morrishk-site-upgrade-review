@@ -1,0 +1,55 @@
+{
+  "database": "dsbit_production_pilot_local",
+  "host": "127.0.0.1",
+  "port": "5432",
+  "roles_created": [],
+  "roles_reused": [
+    "dsbit_business_read",
+    "dsbit_parser_local"
+  ],
+  "migrations_applied": [
+    "0002_pdf_pipeline_artifacts.sql",
+    "0003_parser_run_review.sql",
+    "0004A_s1_pbk_expand.sql",
+    "0005_s1_version_link_foundation.sql",
+    "0004B_s1_pbk_enforce.sql"
+  ],
+  "migrations_skipped_existing_ledger": [
+    "0001_schema_already_exists"
+  ],
+  "database_created": false,
+  "migration_0001_sha256": "4ef9f76d9bd67d9c630e139723e9362426bf8022b7d82a091b3fe434dcbeb126",
+  "migration_0001_source": "E:\\workspace\\.scratch\\morrishk-dsbit-admin-pdf10-layer1-review\\reviewer_packets\\20261228_WO-DSB-ADMIN-PDF-10-DOCUMENTS-INGESTION-01-LAYER1-DB-INFRASTRUCTURE\\migration\\0001_dsbit_admin_schema.sql",
+  "migration_0001_source_verified": true,
+  "grant_scripts_applied": [
+    "pilot_grants_business_read.sql",
+    "pilot_grants_parser_local.sql"
+  ],
+  "schema_migrations": [
+    {
+      "version": "0002_pdf_pipeline_artifacts",
+      "description": "R1: add document_artifacts, v_artifact_trace, and TEST_FIXTURE_UNVERIFIED_PROVENANCE data_origin",
+      "applied_by": "dsbit_admin_owner"
+    },
+    {
+      "version": "0003_parser_run_review",
+      "description": "Parser run lifecycle/run_metadata, multi-run artifact origin uniqueness, append-only artifact_reviews",
+      "applied_by": "dsbit_admin_owner"
+    },
+    {
+      "version": "0004A_s1_pbk_expand",
+      "description": "S1 PBK expand migration",
+      "applied_by": "dsbit_admin_owner"
+    },
+    {
+      "version": "0004B_s1_pbk_enforce",
+      "description": "S1 PBK NOT NULL enforcement migration",
+      "applied_by": "dsbit_admin_owner"
+    },
+    {
+      "version": "0005_s1_version_link_foundation",
+      "description": "S1 version and link foundation migration",
+      "applied_by": "dsbit_admin_owner"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "captured_at": "2026-12-31T18:00:51.6988740+08:00",
+  "services": [
+    {
+      "port": 8091,
+      "address": "127.0.0.1",
+      "pid": 74416,
+      "name": "python",
+      "working_set_mb": 65.93,
+      "private_mb": 51.89,
+      "cpu_seconds": 2.41,
+      "start_time": "2026-12-31T17:52:42.4386097+08:00"
+    },
+    {
+      "port": 8092,
+      "address": "127.0.0.1",
+      "pid": 74360,
+      "name": "python",
+      "working_set_mb": 70.34,
+      "private_mb": 57.36,
+      "cpu_seconds": 10.64,
+      "start_time": "2026-12-31T17:52:42.4039513+08:00"
+    },
+    {
+      "port": 8093,
+      "address": "127.0.0.1",
+      "pid": 74376,
+      "name": "python",
+      "working_set_mb": 68.34,
+      "private_mb": 54.25,
+      "cpu_seconds": 2.67,
+      "start_time": "2026-12-31T17:52:42.4230508+08:00"
+    }
+  ],
+  "postgres_sample": {
+    "name": "postgres",
+    "pid": 6012,
+    "working_set_mb": 20.64,
+    "cpu_seconds": 0.38
+  },
+  "database_size": "10 MB|10539491",
+  "row_counts": [
+    "products|18",
+    "product_identities|18",
+    "documents|11",
+    "document_versions|13",
+    "parser_runs|8",
+    "document_artifacts|157",
+    "users|5"
+  ],
+  "pilot_storage_files": 402,
+  "pilot_storage_mb": 44.77,
+  "test_pdf_parse_seconds": 12.774
+}

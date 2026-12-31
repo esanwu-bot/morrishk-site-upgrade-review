@@ -1,0 +1,9 @@
+{
+  "scope": "LOCAL_PILOT_TEST_DATA_NOT_PRODUCTION",
+  "document_id": "DOC-LOCAL-PILOT-NEG-060902ab47",
+  "version_id": "VER-75302F518650",
+  "failed_start_http": 409,
+  "error_code": "SOURCE_PDF_INTEGRITY_ERROR",
+  "current_parser_run_id_unchanged": null,
+  "parse_status_unchanged": "NOT_RUN"
+}
