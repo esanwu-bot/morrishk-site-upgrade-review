@@ -1,0 +1,18 @@
+2026-12-31T10:53:20Z [run] started: run_id=stageb-32f8104 pdf=E:\workspace\IcPdfParser\data\pdfs\32F8104-CNR__32F8104.pdf mpn=STAGEB-32F8104 parser_version=0.1.0-phase1 parser_fingerprint=1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4
+2026-12-31T10:53:20Z [raw] started: stage started
+2026-12-31T10:53:20Z [raw] passed: raw_file_id=raw-abaceb57e042116b sha256=abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221 bytes=33163
+2026-12-31T10:53:20Z [parse] started: stage started
+2026-12-31T10:53:20Z [parse] parser_call: calling icpdf.parser.pipeline.parse_pdf with pdf=input/source.pdf runs_root=parse run_id=stageb-32f8104-parse requested_mpn=STAGEB-32F8104
+2026-12-31T10:53:21Z [parse] parser_call_succeeded: parser_run_id=stageb-32f8104-parse page_count=1 tables=1 candidates=6
+2026-12-31T10:53:21Z [parse] passed: parser_run_id=stageb-32f8104-parse tables=1 candidates=6
+2026-12-31T10:53:21Z [domain] started: stage started
+2026-12-31T10:53:21Z [domain] passed: quarantined_parameters=0 formal_parameters=0 skipped_rows=3
+2026-12-31T10:53:21Z [evidence] started: stage started
+2026-12-31T10:53:21Z [evidence] passed: evidence_count=6 status=COMPLETE missing=0
+2026-12-31T10:53:21Z [eval] started: stage started
+2026-12-31T10:53:21Z [eval] passed: qc_status=PASS_WITH_WARNINGS checks=8 warnings=2
+2026-12-31T10:53:21Z [parquet] started: stage started
+2026-12-31T10:53:22Z [parquet] passed: files=['candidates.parquet', 'parameters.parquet']
+2026-12-31T10:53:22Z [duckdb] started: stage started
+2026-12-31T10:53:22Z [duckdb] passed: queries=12 report=lake/duckdb_verification.json
+2026-12-31T10:53:22Z [run] finalizing: run_id=stageb-32f8104 run_status=COMPLETED failed_stage=None stages_passed=7/7

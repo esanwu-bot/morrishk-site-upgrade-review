@@ -1,0 +1,145 @@
+{
+  "run_id": "stageb-74fct-parse",
+  "document_id": "doc-718c5ef091ce",
+  "document_sha256": "718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc",
+  "requested_mpn": "STAGEB-74FCT",
+  "python_version": "3.13.15",
+  "project_version": "0.1.0",
+  "parser_version": "0.1.0-phase1",
+  "contract_version": "data-contract/v0.2",
+  "parser_config": {
+    "pdf": {
+      "render_dpi": 150,
+      "text_min_chars": 1
+    },
+    "tables": {
+      "cell_gap_pt": 8.0,
+      "row_gap_factor": 2.5,
+      "column_tolerance": 2,
+      "header_min_hits": 2,
+      "max_title_chars": 120,
+      "max_cell_chars": 80,
+      "min_numeric_cells": 2,
+      "rule_min_width_pt": 70.0,
+      "rule_min_height_pt": 15.0,
+      "alignment_min_rows": 3,
+      "merge_min_gap_pt": 2.0,
+      "merge_max_gap_pt": 24.0,
+      "merge_column_tol_pt": 2.5,
+      "merge_min_shared_columns": 2,
+      "merge_shared_ratio": 0.6,
+      "merge_extent_tol_pt": 3.0,
+      "merge_min_x_overlap_ratio": 0.6,
+      "visual_min_rule_span_pt": 4.0,
+      "visual_boundary_tol_pt": 2.5,
+      "visual_full_height_coverage": 0.85,
+      "logical_label_min_band_ratio": 0.6,
+      "logical_label_min_bands": 2,
+      "logical_subrule_promote_min_ratio": 0.5,
+      "logical_subrule_promote_min_bands": 2,
+      "logical_subrule_ambiguous_min_ratio": 0.25,
+      "logical_short_label_max_words": 2,
+      "logical_short_label_max_chars": 12
+    }
+  },
+  "parser_config_sha256": "859f816c7c2a9c0d32cda82d73b3f28d37f5082efce73dff2eed121156823546",
+  "table_params": {
+    "snapshot_version": "table-params/v2",
+    "params": {
+      "cell_gap_pt": 8.0,
+      "row_gap_factor": 2.5,
+      "column_tolerance": 2,
+      "header_min_hits": 2,
+      "max_title_chars": 120,
+      "max_cell_chars": 80,
+      "min_numeric_cells": 2,
+      "rule_min_width_pt": 70.0,
+      "rule_min_height_pt": 15.0,
+      "alignment_min_rows": 3,
+      "merge_min_gap_pt": 2.0,
+      "merge_max_gap_pt": 24.0,
+      "merge_column_tol_pt": 2.5,
+      "merge_min_shared_columns": 2,
+      "merge_shared_ratio": 0.6,
+      "merge_extent_tol_pt": 3.0,
+      "merge_min_x_overlap_ratio": 0.6,
+      "visual_min_rule_span_pt": 4.0,
+      "visual_boundary_tol_pt": 2.5,
+      "visual_full_height_coverage": 0.85,
+      "logical_label_min_band_ratio": 0.6,
+      "logical_label_min_bands": 2,
+      "logical_subrule_promote_min_ratio": 0.5,
+      "logical_subrule_promote_min_bands": 2,
+      "logical_subrule_ambiguous_min_ratio": 0.25,
+      "logical_short_label_max_words": 2,
+      "logical_short_label_max_chars": 12
+    }
+  },
+  "table_params_sha256": "ef234126223d93c5134069611c190b893d8f03b28b789b057a209b6845b49783",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "dpi": 150.0,
+  "page_count": 8,
+  "table_count": 14,
+  "boundary_decisions": {
+    "table_count": 14,
+    "completed_count": 14,
+    "failed_count": 0,
+    "skipped_group_count": 0
+  },
+  "candidate_count": 426,
+  "detection_methods": {
+    "rule_lattice": 14
+  },
+  "rendered_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "model": "",
+  "prompt_version": "",
+  "artifacts": [
+    {
+      "name": "document.json",
+      "sha256": "806c8255524b15aee4d0ab4d8aa222ed170021f1742eb66df8d7bc3b63c08a89",
+      "bytes": 820
+    },
+    {
+      "name": "pages/geometry.json",
+      "sha256": "6c75d2482551fb9846f95a2b3dca86e4ba5c05cd2908f37ef6b330aadecfa57d",
+      "bytes": 2891
+    },
+    {
+      "name": "text_blocks.json",
+      "sha256": "cba1252c40630c1383f4ebd246a1870b498c4921cfa4647b23bbd083e57a62e2",
+      "bytes": 1062412
+    },
+    {
+      "name": "tables.json",
+      "sha256": "ce2bccb6347b3fea621d7b7cb1d776c10e1c761c680c39661166bd31c64808c0",
+      "bytes": 375703
+    },
+    {
+      "name": "candidates.json",
+      "sha256": "32f8173fe6680ea72d75038511f3ace88aa64477514a7de1d9ccb26c547a4d4f",
+      "bytes": 309408
+    },
+    {
+      "name": "boundary_decisions.json",
+      "sha256": "c18e8e4ea4cc089faab546f99df6d51c8461291df93452a867d8004451c3a101",
+      "bytes": 165752
+    },
+    {
+      "name": "product.json",
+      "sha256": "47ea8dba04bcd906d1cd3fcaae1f6299386be4fe5a774724c7e480612118f3f3",
+      "bytes": 282
+    },
+    {
+      "name": "run_config.json",
+      "sha256": "f2ba4bce7ad354ba817de0ee5a7caf3b0d8266120c0a3cfd89af392741c7f0f6",
+      "bytes": 2570
+    }
+  ]
+}

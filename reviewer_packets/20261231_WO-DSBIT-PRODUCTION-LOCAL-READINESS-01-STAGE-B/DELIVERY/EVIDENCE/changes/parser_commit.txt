@@ -1,0 +1,11 @@
+commit 86bd55209b1ef521a511dee9049c6bba582ac514
+Author:     esan <esan.wu@gmail.com>
+AuthorDate: Thu Dec 31 19:05:46 2026 +0800
+Commit:     esan <esan.wu@gmail.com>
+CommitDate: Thu Dec 31 19:05:46 2026 +0800
+
+    fix(wo-dsbit-readiness-01): B2a verify zero-parameter DuckDB run identity
+
+ src/icpdf/stage_b1/lake.py                         |  35 +++-
+ .../test_stage_b1_parameter_identity.py            | 191 +++++++++++++++++++++
+ 2 files changed, 225 insertions(+), 1 deletion(-)

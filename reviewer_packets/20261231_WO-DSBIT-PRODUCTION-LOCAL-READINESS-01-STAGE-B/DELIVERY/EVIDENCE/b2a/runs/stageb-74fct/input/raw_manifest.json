@@ -1,0 +1,14 @@
+{
+  "schema": "stage-b1/raw-manifest/v1",
+  "run_id": "stageb-74fct",
+  "raw_file_id": "raw-718c5ef091ce8b60",
+  "original_filename": "74FCT16244CTPVCTG4__cy74fct16244t.pdf",
+  "original_path": "E:\\workspace\\IcPdfParser\\data\\pdfs\\74FCT16244CTPVCTG4__cy74fct16244t.pdf",
+  "size_bytes": 63694,
+  "source_sha256": "718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc",
+  "storage_path": "input/source.pdf",
+  "storage_sha256": "718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc",
+  "created_at": "2026-12-31T10:53:27Z",
+  "status": "RECORDED",
+  "immutable": true
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "stage-b1/raw-manifest/v1",
+  "run_id": "stageb-bt",
+  "raw_file_id": "raw-19b943e2d01c8f18",
+  "original_filename": "BT-MSPAUDSINK__Bluetooth_20_26_20MSP430_QSG.pdf",
+  "original_path": "E:\\workspace\\IcPdfParser\\data\\pdfs\\BT-MSPAUDSINK__Bluetooth_20_26_20MSP430_QSG.pdf",
+  "size_bytes": 21947,
+  "source_sha256": "19b943e2d01c8f18ab82f6a438b225f0d85d88b770e6421a239cebb85e33f12f",
+  "storage_path": "input/source.pdf",
+  "storage_sha256": "19b943e2d01c8f18ab82f6a438b225f0d85d88b770e6421a239cebb85e33f12f",
+  "created_at": "2026-12-31T10:53:35Z",
+  "status": "RECORDED",
+  "immutable": true
+}

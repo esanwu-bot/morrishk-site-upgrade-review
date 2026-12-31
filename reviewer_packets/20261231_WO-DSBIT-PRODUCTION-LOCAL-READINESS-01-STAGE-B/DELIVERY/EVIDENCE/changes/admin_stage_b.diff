@@ -1,0 +1,343 @@
+diff --git a/admin/src/dsbit_admin/parser_run_plan.py b/admin/src/dsbit_admin/parser_run_plan.py
+index aeb4e68..f597ff0 100644
+--- a/admin/src/dsbit_admin/parser_run_plan.py
++++ b/admin/src/dsbit_admin/parser_run_plan.py
+@@ -417,6 +417,14 @@ def build_parser_run_plan(
+     }
+     if isinstance(parser_run_dir_name, str) and parser_run_dir_name:
+         json_artifact_type_by_path[f"{parser_run_dir_name}/run_manifest.json"] = "RUN_MANIFEST"
++    # Canonical duplicate source copy location. Completed runs record parser_run_dir; parse-stage
++    # failures have neither parser_run_id nor parser_run_dir in the root manifest, but the parser
++    # still stages the canonical input at parse/<run_id>-parse/source.pdf before failing.
++    source_copy_name: str | None = None
++    if isinstance(parser_run_dir_name, str) and parser_run_dir_name:
++        source_copy_name = f"{parser_run_dir_name}/source.pdf"
++    elif parser_run_dir_name is None and run_status == "FAILED" and failed_stage == "parse":
++        source_copy_name = f"parse/{run_id}-parse/source.pdf"
+ 
+     artifacts: list[RunArtifactPlan] = []
+     excluded: list[RunExcludedFile] = []
+@@ -436,7 +444,7 @@ def build_parser_run_plan(
+                 original_filename="source.pdf",
+             ))
+             continue
+-        if isinstance(parser_run_dir_name, str) and name == f"{parser_run_dir_name}/source.pdf":
++        if source_copy_name is not None and name == source_copy_name:
+             if sha != source_sha:
+                 raise ConflictError("PARSER_RUN_SOURCE_COPY_MISMATCH", "重复 source.pdf 副本哈希与规范 source 不一致")
+             excluded.append(RunExcludedFile(
+diff --git a/admin/src/dsbit_admin/service.py b/admin/src/dsbit_admin/service.py
+index c2f1862..435c0cc 100644
+--- a/admin/src/dsbit_admin/service.py
++++ b/admin/src/dsbit_admin/service.py
+@@ -2594,7 +2594,9 @@ class AdminService:
+             "verification_status": "VERIFIED" if result["verified"] else result["reason"],
+         }
+ 
+-    def _load_run_json_artifacts(self, parser_run_id: str) -> dict[str, tuple[DocumentArtifact, dict[str, Any]]]:
++    def _load_run_json_artifacts(
++        self, parser_run_id: str, artifacts: list[DocumentArtifact] | None = None
++    ) -> dict[str, tuple[DocumentArtifact, dict[str, Any]]]:
+         wanted = {
+             "domain/domain_result.json",
+             "evidence/evidence.json",
+@@ -2602,7 +2604,9 @@ class AdminService:
+             "run_manifest.json",
+         }
+         loaded: dict[str, tuple[DocumentArtifact, dict[str, Any]]] = {}
+-        for artifact in self.store.list_artifacts(parser_run_id=parser_run_id):
++        if artifacts is None:
++            artifacts = self.store.list_artifacts(parser_run_id=parser_run_id)
++        for artifact in artifacts:
+             if artifact.artifact_status != "REGISTERED" or artifact.source_relpath not in wanted:
+                 continue
+             if not (artifact.storage_relpath and artifact.file_sha256 and artifact.file_size_bytes is not None):
+@@ -2707,7 +2711,7 @@ class AdminService:
+     def _results_context(self, run: ParserRunRecord) -> dict[str, Any]:
+         doc, version = self._locate_document_version(version_id=run.version_id)
+         artifacts = self.store.list_artifacts(parser_run_id=run.parser_run_id)
+-        loaded = self._load_run_json_artifacts(run.parser_run_id)
++        loaded = self._load_run_json_artifacts(run.parser_run_id, artifacts)
+         source_artifact, source_public = self._source_pdf_context(run.version_id)
+         domain_art, domain_doc = loaded.get("domain/domain_result.json", (None, None))
+         evidence_art, evidence_doc = loaded.get("evidence/evidence.json", (None, None))
+@@ -2766,6 +2770,15 @@ class AdminService:
+             if isinstance(link, dict) and link.get("evidence_id"):
+                 links_by_evidence.setdefault(str(link["evidence_id"]), []).append(link)
+ 
++        # B1: one batch read of this run's review history, indexed by (target_type, target_id).
++        # Indexing preserves each target's latest revision semantics used by the former per-item queries.
++        latest_reviews: dict[tuple[str, str], ArtifactReviewRecord] = {}
++        for review in self.store.list_artifact_reviews(parser_run_id=parser_run_id):
++            key = (review.target_type, review.target_id)
++            current = latest_reviews.get(key)
++            if current is None or review.revision >= current.revision:
++                latest_reviews[key] = review
++
+         params_public: list[dict[str, Any]] = []
+         for param in params_raw:
+             if not isinstance(param, dict):
+@@ -2797,9 +2810,7 @@ class AdminService:
+                     })
+                     continue
+                 entry = self._build_evidence_entry(ev, links_by_evidence.get(eid, []), source_artifact)
+-                ev_latest = self.store.get_latest_artifact_review(
+-                    parser_run_id, "EVIDENCE", eid
+-                )
++                ev_latest = latest_reviews.get(("EVIDENCE", eid))
+                 entry["latest_review"] = self._review_public(ev_latest, is_current=True) if ev_latest else None
+                 entry["review_status"] = ev_latest.decision if ev_latest else "PENDING"
+                 entry["review_revision"] = ev_latest.revision if ev_latest else 0
+@@ -2807,9 +2818,7 @@ class AdminService:
+                 if isinstance(page, int):
+                     pages.append(page)
+                 evidence_entries.append(entry)
+-            latest = self.store.get_latest_artifact_review(
+-                parser_run_id, "CANDIDATE_PARAMETER", parameter_id
+-            )
++            latest = latest_reviews.get(("CANDIDATE_PARAMETER", parameter_id))
+             params_public.append({
+                 "parameter_id": parameter_id,
+                 "name": param.get("name"),
+@@ -2850,6 +2859,7 @@ class AdminService:
+             qc_warnings = list(run.warnings or [])
+         manifest_limitations = manifest_doc.get("limitations") if isinstance(manifest_doc, dict) and isinstance(manifest_doc.get("limitations"), list) else []
+         source_public = ctx["source_public"]
++        artifact_briefs = [self._artifact_verification_brief(a) for a in ctx["artifacts"]]
+         return {
+             "parser_run": self._parser_run_public(run),
+             "document": self._document_public(doc),
+@@ -2897,11 +2907,11 @@ class AdminService:
+             "evidence_count": evidence_doc.get("evidence_count") if isinstance(evidence_doc, dict) else run.evidence_count,
+             "evidence_links_count": len(links_list),
+             "evidence_missing": evidence_doc.get("missing_evidence") if isinstance(evidence_doc, dict) and isinstance(evidence_doc.get("missing_evidence"), list) else [],
+-            "artifacts": [self._artifact_verification_brief(a) for a in ctx["artifacts"]],
++            "artifacts": artifact_briefs,
+             "artifact_verification_summary": {
+-                "total": len(ctx["artifacts"]),
+-                "verified": sum(1 for a in ctx["artifacts"] if self._artifact_verification_brief(a)["verified"]),
+-                "not_produced": sum(1 for a in ctx["artifacts"] if a.artifact_status != "REGISTERED"),
++                "total": len(artifact_briefs),
++                "verified": sum(1 for b in artifact_briefs if b["verified"]),
++                "not_produced": sum(1 for b in artifact_briefs if b["artifact_status"] != "REGISTERED"),
+             },
+             "parser_run_reviews_url": f"/api/parser-runs/{parser_run_id}/reviews",
+             "source": "dsbit_admin.document_artifacts (integrity-verified JSON) / dsbit_admin.parser_runs / dsbit_admin.artifact_reviews",
+diff --git a/admin/tests/test_parser_run_review.py b/admin/tests/test_parser_run_review.py
+index c7f424b..92fe56e 100644
+--- a/admin/tests/test_parser_run_review.py
++++ b/admin/tests/test_parser_run_review.py
+@@ -692,4 +692,210 @@ def test_real_parser_run_results_evidence_and_review_workflow(storage_root, synt
+     d2res = h2.api("R5", "GET", f"/api/parser-runs/{run_id}/results")
+     assert d2res.status_code == 200 and d2res.json()["parameters"][0]["review_revision"] == 2
+     app2.state.service.artifact_storage  # storage instance recreated from same root
+-    assert h2.api("R5", "GET", f"/api/artifacts/{qc_art.artifact_id}/verify").json()["verified"] is True
+\ No newline at end of file
++    assert h2.api("R5", "GET", f"/api/artifacts/{qc_art.artifact_id}/verify").json()["verified"] is True
++
++    # B1: results uses one batch review read (no per-item N+1) and returns identical output.
++    calls = {"list_reviews": 0, "latest_review": 0}
++    original_list = store.list_artifact_reviews
++    original_latest = store.get_latest_artifact_review
++
++    def counting_list(*args, **kwargs):
++        calls["list_reviews"] += 1
++        return original_list(*args, **kwargs)
++
++    def counting_latest(*args, **kwargs):
++        calls["latest_review"] += 1
++        return original_latest(*args, **kwargs)
++
++    store.list_artifact_reviews = counting_list  # type: ignore[method-assign]
++    store.get_latest_artifact_review = counting_latest  # type: ignore[method-assign]
++    try:
++        rr_batch = h2.api("R5", "GET", f"/api/parser-runs/{run_id}/results")
++    finally:
++        store.list_artifact_reviews = original_list  # type: ignore[method-assign]
++        store.get_latest_artifact_review = original_latest  # type: ignore[method-assign]
++    assert rr_batch.status_code == 200
++    assert calls == {"list_reviews": 1, "latest_review": 0}
++    assert rr_batch.json() == res2
++    assert rr_batch.json()["parameters"][0]["review_status"] == "DEFERRED"
++    assert rr_batch.json()["parameters"][0]["review_revision"] == 2
++
++
++# ---------------------------------------------------------------------------
++# Stage B readiness fixes: B2b parse-stage PARSE_EMPTY error preservation
++# ---------------------------------------------------------------------------
++
++def _write_parse_empty_manifest_dir(
++    *,
++    input_pdf: Path,
++    output_root: Path,
++    run_id: str,
++    mpn: str = "ABC-123",
++    nested_source_bytes: bytes | None = None,
++    extra_manifest_entries: list[tuple[str, bytes]] | None = None,
++) -> Path:
++    """Write a realistic parse-stage FAILED run (root parser_run_id/dir are null)."""
++    run_dir = output_root / run_id
++    nested_dir = run_dir / "parse" / f"{run_id}-parse"
++    for d in (run_dir / "input", run_dir / "parse", run_dir / "eval", run_dir / "logs", nested_dir):
++        d.mkdir(parents=True, exist_ok=True)
++    source_bytes = input_pdf.read_bytes()
++    source_sha = hashlib.sha256(source_bytes).hexdigest()
++    (run_dir / "input" / "source.pdf").write_bytes(source_bytes)
++    (run_dir / "input" / "raw_manifest.json").write_text(
++        json.dumps({"source_sha256": source_sha, "bytes": len(source_bytes)}), encoding="utf-8"
++    )
++    (run_dir / "parse" / "parse_result.json").write_text(
++        json.dumps({"status": "FAIL", "error": "PARSE_EMPTY"}), encoding="utf-8"
++    )
++    (run_dir / "parse" / "parse_log.json").write_text(
++        json.dumps({"status": "FAIL", "error_code": "PARSE_EMPTY"}), encoding="utf-8"
++    )
++    (run_dir / "eval" / "qc_report.json").write_text(
++        json.dumps({"status": "FAIL", "warnings": []}), encoding="utf-8"
++    )
++    (nested_dir / "source.pdf").write_bytes(
++        source_bytes if nested_source_bytes is None else nested_source_bytes
++    )
++    (run_dir / "logs" / "execution.log").write_text("parse empty diagnostic\n", encoding="utf-8")
++
++    files = [
++        "input/source.pdf",
++        "input/raw_manifest.json",
++        "parse/parse_result.json",
++        "parse/parse_log.json",
++        f"parse/{run_id}-parse/source.pdf",
++        "eval/qc_report.json",
++        "logs/execution.log",
++    ]
++    for rel, data in (extra_manifest_entries or []):
++        target = run_dir / rel
++        target.parent.mkdir(parents=True, exist_ok=True)
++        target.write_bytes(data)
++        files.append(rel)
++    artifacts = []
++    for rel in files:
++        data = (run_dir / rel).read_bytes()
++        artifacts.append({
++            "name": rel,
++            "sha256": hashlib.sha256(data).hexdigest(),
++            "bytes": len(data),
++        })
++    stage_names = ("raw", "parse", "domain", "evidence", "eval", "parquet", "duckdb")
++    stages: dict[str, Any] = {}
++    for stage in stage_names:
++        if stage == "raw":
++            stages[stage] = {
++                "status": "PASS", "started_at": "2026-12-31T10:39:28Z",
++                "finished_at": "2026-12-31T10:39:28Z", "detail": "raw ok",
++                "artifacts": [], "error": None,
++            }
++        elif stage == "parse":
++            stages[stage] = {
++                "status": "FAIL", "started_at": "2026-12-31T10:39:28Z",
++                "finished_at": "2026-12-31T10:39:28Z",
++                "detail": "parser returned zero candidates (empty parse result)",
++                "artifacts": [],
++                "error": {
++                    "code": "PARSE_EMPTY",
++                    "message": "parser returned zero candidates (empty parse result)",
++                },
++            }
++        else:
++            stages[stage] = {
++                "status": "SKIPPED", "started_at": None, "finished_at": None,
++                "detail": "skipped because stage parse failed", "artifacts": [], "error": None,
++            }
++    manifest = {
++        "schema": "stage-b1/run-manifest/v1",
++        "run_id": run_id,
++        "document_sha256": source_sha,
++        "source_sha256": source_sha,
++        "implementation_commit": FIXED_COMMIT,
++        "parser_version": "0.1.0-phase1",
++        "parser_fingerprint": "1" * 64,
++        "parser_run_id": None,
++        "parser_run_dir": None,
++        "parser_manifest_sha256": None,
++        "run_status": "FAILED",
++        "final_status": "FAILED",
++        "failed_stage": "parse",
++        "error": {
++            "stage": "parse",
++            "code": "PARSE_EMPTY",
++            "message": "parser returned zero candidates (empty parse result)",
++        },
++        "qc_status": "FAIL",
++        "warnings": [],
++        "stages": stages,
++        "artifacts": artifacts,
++        "requested_mpn": mpn,
++        "created_at": "2026-12-31T10:39:27Z",
++        "finished_at": "2026-12-31T10:39:29Z",
++    }
++    (run_dir / "run_manifest.json").write_text(
++        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
++    )
++    return run_dir
++
++
++def test_parse_stage_failure_duplicate_source_copy_and_unknown_pdf(tmp_path):
++    pdf = _make_source_pdf(tmp_path)
++    sha = hashlib.sha256(pdf.read_bytes()).hexdigest()
++
++    # Parse-stage failure with nested duplicate source copy builds a FAILED plan with PARSE_EMPTY.
++    run_dir = _write_parse_empty_manifest_dir(
++        input_pdf=pdf, output_root=tmp_path / "parse_empty", run_id="ar-parse-empty"
++    )
++    plan = build_parser_run_plan(run_dir, run_id="ar-parse-empty", source_sha256=sha, expected_commit=FIXED_COMMIT)
++    assert plan.run_status == "FAILED"
++    assert plan.failed_stage == "parse"
++    assert plan.error is not None and plan.error["code"] == "PARSE_EMPTY"
++    nested = [e for e in plan.excluded if e.source_relpath == "parse/ar-parse-empty-parse/source.pdf"]
++    assert len(nested) == 1 and nested[0].category == "DUPLICATE_SOURCE_PDF"
++    assert all(a.source_relpath != "parse/ar-parse-empty-parse/source.pdf" for a in plan.artifacts)
++
++    # Nested copy with mismatched bytes still fails closed.
++    mismatch_dir = _write_parse_empty_manifest_dir(
++        input_pdf=pdf, output_root=tmp_path / "parse_mismatch", run_id="ar-parse-mismatch",
++        nested_source_bytes=b"%PDF-1.4\nother-bytes\n%%EOF\n",
++    )
++    with pytest.raises(ConflictError) as exc:
++        build_parser_run_plan(mismatch_dir, run_id="ar-parse-mismatch", source_sha256=sha, expected_commit=FIXED_COMMIT)
++    assert exc.value.code == "PARSER_RUN_SOURCE_COPY_MISMATCH"
++
++    # Truly unexpected PDF still rejected, not silently excluded.
++    unknown_dir = _write_parse_empty_manifest_dir(
++        input_pdf=pdf, output_root=tmp_path / "parse_unknown", run_id="ar-parse-unknown",
++        extra_manifest_entries=[("misc/extra.pdf", b"%PDF-1.4\nunknown\n%%EOF\n")],
++    )
++    with pytest.raises(ConflictError) as exc2:
++        build_parser_run_plan(unknown_dir, run_id="ar-parse-unknown", source_sha256=sha, expected_commit=FIXED_COMMIT)
++    assert exc2.value.code == "PARSER_RUN_UNEXPECTED_PDF"
++
++
++def test_parse_empty_manifest_service_preserves_parse_error_and_failed_status(storage_root):
++    pdf = b"%PDF-1.4\nparse-empty-service\n%%EOF\n"
++
++    def parse_empty_writer(*, input_pdf, output_root, work_dir, run_id, mpn):
++        _write_parse_empty_manifest_dir(
++            input_pdf=input_pdf, output_root=output_root, run_id=run_id, mpn=mpn
++        )
++        return 1, "", "parser parse stage returned PARSE_EMPTY", False, None
++
++    h = _make_harness(storage_root / "parse_empty_service", parser_runner=StaticRunner(parse_empty_writer))
++    ids = _register_doc_with_upload(h, pdf)
++    r = _start_run(h, ids)
++    assert r.status_code == 202, r.text
++    run_id = r.json()["parser_run"]["parser_run_id"]
++    detail = _poll_run(h, run_id)
++    run = detail["parser_run"]
++    assert run["run_status"] == "FAILED"
++    assert run["failed_stage"] == "parse"
++    assert run["error_code"] == "PARSE_EMPTY"
++    assert "zero candidates" in (run["error_message"] or "")
++    assert run["error_code"] != "PARSER_RUN_UNEXPECTED_PDF"
++    assert detail["version"]["parse_status"] == "FAILED"
++    artifacts = h.app.state.store.list_artifacts(parser_run_id=run_id)
++    assert all(a.source_relpath != f"parse/{run_id}-parse/source.pdf" for a in artifacts)
++    assert any(a.artifact_type == "PARSE_JSON" for a in artifacts)
+\ No newline at end of file

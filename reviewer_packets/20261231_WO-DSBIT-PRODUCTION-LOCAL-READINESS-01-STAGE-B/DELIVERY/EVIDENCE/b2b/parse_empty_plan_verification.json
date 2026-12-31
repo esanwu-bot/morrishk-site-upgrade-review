@@ -1,0 +1,100 @@
+{
+  "stage_a_readiness_bt": {
+    "run_dir": "E:\\workspace\\.scratch\\wo-dsbit-production-local-readiness-01\\a2_pdf_probe\\runs\\readiness-bt",
+    "run_status": "FAILED",
+    "failed_stage": "parse",
+    "error": {
+      "stage": "parse",
+      "code": "PARSE_EMPTY",
+      "message": "parser returned zero candidates (empty parse result)"
+    },
+    "excluded": [
+      {
+        "source_relpath": "logs/execution.log",
+        "category": "EXECUTION_LOG",
+        "sha256": "19ab3e79573a1b735b65bb37ac5f7a60dbf22c132c5ded8d1da41a8dd1d6fbb8"
+      },
+      {
+        "source_relpath": "parse/readiness-bt-parse/source.pdf",
+        "category": "DUPLICATE_SOURCE_PDF",
+        "sha256": "19b943e2d01c8f18ab82f6a438b225f0d85d88b770e6421a239cebb85e33f12f"
+      }
+    ],
+    "nested_source_copy_excluded": true,
+    "nested_source_copy_in_artifacts": false,
+    "artifact_count": 15,
+    "artifact_paths": [
+      "eval/qc_report.json",
+      "input/raw_manifest.json",
+      "input/source.pdf",
+      "parse/parse_log.json",
+      "parse/parse_result.json",
+      "parse/readiness-bt-parse/boundary_decisions.json",
+      "parse/readiness-bt-parse/candidates.json",
+      "parse/readiness-bt-parse/document.json",
+      "parse/readiness-bt-parse/pages/geometry.json",
+      "parse/readiness-bt-parse/product.json",
+      "parse/readiness-bt-parse/run_config.json",
+      "parse/readiness-bt-parse/run_manifest.json",
+      "parse/readiness-bt-parse/tables.json",
+      "parse/readiness-bt-parse/text_blocks.json",
+      "run_manifest.json"
+    ],
+    "parser_process_error": {
+      "code": "PARSE_EMPTY",
+      "message": "parser returned zero candidates (empty parse result)",
+      "failed_stage": "parse"
+    },
+    "run_remains_failed": true,
+    "error_preserves_parse_empty": true
+  },
+  "stage_b_stageb_bt": {
+    "run_dir": "E:\\workspace\\.scratch\\wo-dsbit-production-local-readiness-01-stage-b\\b2a\\runs\\stageb-bt",
+    "run_status": "FAILED",
+    "failed_stage": "parse",
+    "error": {
+      "stage": "parse",
+      "code": "PARSE_EMPTY",
+      "message": "parser returned zero candidates (empty parse result)"
+    },
+    "excluded": [
+      {
+        "source_relpath": "logs/execution.log",
+        "category": "EXECUTION_LOG",
+        "sha256": "8416e4a184e334d6b63334fc2b4c732b0dbc6c76bc0073d039264583857882fc"
+      },
+      {
+        "source_relpath": "parse/stageb-bt-parse/source.pdf",
+        "category": "DUPLICATE_SOURCE_PDF",
+        "sha256": "19b943e2d01c8f18ab82f6a438b225f0d85d88b770e6421a239cebb85e33f12f"
+      }
+    ],
+    "nested_source_copy_excluded": true,
+    "nested_source_copy_in_artifacts": false,
+    "artifact_count": 15,
+    "artifact_paths": [
+      "eval/qc_report.json",
+      "input/raw_manifest.json",
+      "input/source.pdf",
+      "parse/parse_log.json",
+      "parse/parse_result.json",
+      "parse/stageb-bt-parse/boundary_decisions.json",
+      "parse/stageb-bt-parse/candidates.json",
+      "parse/stageb-bt-parse/document.json",
+      "parse/stageb-bt-parse/pages/geometry.json",
+      "parse/stageb-bt-parse/product.json",
+      "parse/stageb-bt-parse/run_config.json",
+      "parse/stageb-bt-parse/run_manifest.json",
+      "parse/stageb-bt-parse/tables.json",
+      "parse/stageb-bt-parse/text_blocks.json",
+      "run_manifest.json"
+    ],
+    "parser_process_error": {
+      "code": "PARSE_EMPTY",
+      "message": "parser returned zero candidates (empty parse result)",
+      "failed_stage": "parse"
+    },
+    "run_remains_failed": true,
+    "error_preserves_parse_empty": true
+  }
+}

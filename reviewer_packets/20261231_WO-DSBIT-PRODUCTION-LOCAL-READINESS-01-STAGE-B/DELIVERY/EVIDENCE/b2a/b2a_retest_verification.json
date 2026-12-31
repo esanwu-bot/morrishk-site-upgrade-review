@@ -1,0 +1,276 @@
+{
+  "stage_b_stageb_32f8104": {
+    "run_dir": "E:\\workspace\\.scratch\\wo-dsbit-production-local-readiness-01-stage-b\\b2a\\runs\\stageb-32f8104",
+    "run_id": "stageb-32f8104",
+    "run_status": "COMPLETED",
+    "final_status": "COMPLETED",
+    "failed_stage": null,
+    "error": null,
+    "qc_status": "PASS_WITH_WARNINGS",
+    "stage_statuses": {
+      "raw": "PASS",
+      "parse": "PASS",
+      "domain": "PASS",
+      "evidence": "PASS",
+      "eval": "PASS",
+      "parquet": "PASS",
+      "duckdb": "PASS"
+    },
+    "page_count": 1,
+    "table_count": 1,
+    "candidate_count": 6,
+    "evidence_count": 6,
+    "quarantined_parameter_count": 0,
+    "formal_parameter_count": 0,
+    "artifact_count_in_manifest": 23,
+    "artifacts_verified_ok": 23,
+    "artifacts_verified_bad": [],
+    "run_manifest_sha256": "96f871d5f8e9b5d33ed7356511dea111095e927321e3fb97ff285c24f29c320f",
+    "duckdb_status": "PASS",
+    "duckdb_failures": [],
+    "parameter_run_identity_query": {
+      "id": "parameter_run_identity",
+      "sql": "SELECT count(*) FROM (SELECT DISTINCT run_id, source_sha256, parser_version, parser_fingerprint FROM read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01-stage-b/b2a/runs/stageb-32f8104/lake/parameters.parquet'))",
+      "result": 0,
+      "expected": 0,
+      "passed": true
+    },
+    "parameter_identity_missing_query": {
+      "id": "parameter_identity_missing",
+      "sql": "SELECT count(*) FROM read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01-stage-b/b2a/runs/stageb-32f8104/lake/parameters.parquet') WHERE run_id IS NULL OR run_id = '' OR source_sha256 IS NULL OR source_sha256 = '' OR parser_version IS NULL OR parser_version = '' OR parser_fingerprint IS NULL OR parser_fingerprint = ''",
+      "result": 0,
+      "expected": 0,
+      "passed": true
+    },
+    "parameter_identity_values_query": {
+      "id": "parameter_identity_values",
+      "sql": "SELECT DISTINCT run_id, source_sha256, parser_version, parser_fingerprint FROM read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01-stage-b/b2a/runs/stageb-32f8104/lake/parameters.parquet')",
+      "result": [],
+      "expected": [],
+      "passed": true
+    }
+  },
+  "stage_a_readiness_32f8104": {
+    "run_dir": "E:\\workspace\\.scratch\\wo-dsbit-production-local-readiness-01\\a2_pdf_probe\\runs\\readiness-32f8104",
+    "run_id": "readiness-32f8104",
+    "run_status": "FAILED",
+    "final_status": "FAILED",
+    "failed_stage": "duckdb",
+    "error": {
+      "stage": "duckdb",
+      "code": "DUCKDB_VERIFICATION_FAILED",
+      "message": "DuckDB verification failed: parameter_run_identity: result 0 != expected 1"
+    },
+    "qc_status": "FAIL",
+    "stage_statuses": {
+      "raw": "PASS",
+      "parse": "PASS",
+      "domain": "PASS",
+      "evidence": "PASS",
+      "eval": "PASS",
+      "parquet": "PASS",
+      "duckdb": "FAIL"
+    },
+    "page_count": 1,
+    "table_count": 1,
+    "candidate_count": 6,
+    "evidence_count": 6,
+    "quarantined_parameter_count": 0,
+    "formal_parameter_count": 0,
+    "artifact_count_in_manifest": 23,
+    "artifacts_verified_ok": 23,
+    "artifacts_verified_bad": [],
+    "run_manifest_sha256": "44c6b0f3054d961954862e9b232634cc2d72eef47fa41e2a6584f4c4cd59508e",
+    "duckdb_status": "FAIL",
+    "duckdb_failures": [
+      "parameter_run_identity: result 0 != expected 1"
+    ],
+    "parameter_run_identity_query": {
+      "id": "parameter_run_identity",
+      "sql": "SELECT count(*) FROM (SELECT DISTINCT run_id, source_sha256, parser_version, parser_fingerprint FROM read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01/a2_pdf_probe/runs/readiness-32f8104/lake/parameters.parquet'))",
+      "result": 0,
+      "expected": 1,
+      "passed": false
+    },
+    "parameter_identity_missing_query": null,
+    "parameter_identity_values_query": null
+  },
+  "stage_b_stageb_74fct": {
+    "run_dir": "E:\\workspace\\.scratch\\wo-dsbit-production-local-readiness-01-stage-b\\b2a\\runs\\stageb-74fct",
+    "run_id": "stageb-74fct",
+    "run_status": "COMPLETED",
+    "final_status": "COMPLETED",
+    "failed_stage": null,
+    "error": null,
+    "qc_status": "PASS_WITH_WARNINGS",
+    "stage_statuses": {
+      "raw": "PASS",
+      "parse": "PASS",
+      "domain": "PASS",
+      "evidence": "PASS",
+      "eval": "PASS",
+      "parquet": "PASS",
+      "duckdb": "PASS"
+    },
+    "page_count": 8,
+    "table_count": 14,
+    "candidate_count": 426,
+    "evidence_count": 426,
+    "quarantined_parameter_count": 28,
+    "formal_parameter_count": 0,
+    "artifact_count_in_manifest": 28,
+    "artifacts_verified_ok": 28,
+    "artifacts_verified_bad": [],
+    "run_manifest_sha256": "48149d6a947679b2ea2ff32fdf352791a3bcbe65ac993edb1765f39de847ad84",
+    "duckdb_status": "PASS",
+    "duckdb_failures": [],
+    "parameter_run_identity_query": {
+      "id": "parameter_run_identity",
+      "sql": "SELECT count(*) FROM (SELECT DISTINCT run_id, source_sha256, parser_version, parser_fingerprint FROM read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01-stage-b/b2a/runs/stageb-74fct/lake/parameters.parquet'))",
+      "result": 1,
+      "expected": 1,
+      "passed": true
+    },
+    "parameter_identity_missing_query": {
+      "id": "parameter_identity_missing",
+      "sql": "SELECT count(*) FROM read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01-stage-b/b2a/runs/stageb-74fct/lake/parameters.parquet') WHERE run_id IS NULL OR run_id = '' OR source_sha256 IS NULL OR source_sha256 = '' OR parser_version IS NULL OR parser_version = '' OR parser_fingerprint IS NULL OR parser_fingerprint = ''",
+      "result": 0,
+      "expected": 0,
+      "passed": true
+    },
+    "parameter_identity_values_query": {
+      "id": "parameter_identity_values",
+      "sql": "SELECT DISTINCT run_id, source_sha256, parser_version, parser_fingerprint FROM read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01-stage-b/b2a/runs/stageb-74fct/lake/parameters.parquet')",
+      "result": [
+        [
+          "stageb-74fct",
+          "718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc",
+          "0.1.0-phase1",
+          "1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4"
+        ]
+      ],
+      "expected": [
+        [
+          "stageb-74fct",
+          "718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc",
+          "0.1.0-phase1",
+          "1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4"
+        ]
+      ],
+      "passed": true
+    }
+  },
+  "stage_a_readiness_74fct": {
+    "run_dir": "E:\\workspace\\.scratch\\wo-dsbit-production-local-readiness-01\\a2_pdf_probe\\runs\\readiness-74fct",
+    "run_id": "readiness-74fct",
+    "run_status": "COMPLETED",
+    "final_status": "COMPLETED",
+    "failed_stage": null,
+    "error": null,
+    "qc_status": "PASS_WITH_WARNINGS",
+    "stage_statuses": {
+      "raw": "PASS",
+      "parse": "PASS",
+      "domain": "PASS",
+      "evidence": "PASS",
+      "eval": "PASS",
+      "parquet": "PASS",
+      "duckdb": "PASS"
+    },
+    "page_count": 8,
+    "table_count": 14,
+    "candidate_count": 426,
+    "evidence_count": 426,
+    "quarantined_parameter_count": 28,
+    "formal_parameter_count": 0,
+    "artifact_count_in_manifest": 28,
+    "artifacts_verified_ok": 28,
+    "artifacts_verified_bad": [],
+    "run_manifest_sha256": "fe4a409c767c8d6e4d28f2e1328ddd03c4e4093560622ecd97e3ed7515a3ea91",
+    "duckdb_status": "PASS",
+    "duckdb_failures": [],
+    "parameter_run_identity_query": {
+      "id": "parameter_run_identity",
+      "sql": "SELECT count(*) FROM (SELECT DISTINCT run_id, source_sha256, parser_version, parser_fingerprint FROM read_parquet('E:/workspace/.scratch/wo-dsbit-production-local-readiness-01/a2_pdf_probe/runs/readiness-74fct/lake/parameters.parquet'))",
+      "result": 1,
+      "expected": 1,
+      "passed": true
+    },
+    "parameter_identity_missing_query": null,
+    "parameter_identity_values_query": null
+  },
+  "stage_b_stageb_bt": {
+    "run_dir": "E:\\workspace\\.scratch\\wo-dsbit-production-local-readiness-01-stage-b\\b2a\\runs\\stageb-bt",
+    "run_id": "stageb-bt",
+    "run_status": "FAILED",
+    "final_status": "FAILED",
+    "failed_stage": "parse",
+    "error": {
+      "stage": "parse",
+      "code": "PARSE_EMPTY",
+      "message": "parser returned zero candidates (empty parse result)"
+    },
+    "qc_status": "FAIL",
+    "stage_statuses": {
+      "raw": "PASS",
+      "parse": "FAIL",
+      "domain": "SKIPPED",
+      "evidence": "SKIPPED",
+      "eval": "SKIPPED",
+      "parquet": "SKIPPED",
+      "duckdb": "SKIPPED"
+    },
+    "page_count": null,
+    "table_count": null,
+    "candidate_count": null,
+    "evidence_count": null,
+    "quarantined_parameter_count": null,
+    "formal_parameter_count": null,
+    "artifact_count_in_manifest": 16,
+    "artifacts_verified_ok": 16,
+    "artifacts_verified_bad": [],
+    "run_manifest_sha256": "7ac5da5321c3da2bc1c40be74652d4e2d722176724ec273e377d0e62e8889562",
+    "duckdb_status": null,
+    "duckdb_failures": null,
+    "parameter_run_identity_query": null,
+    "parameter_identity_missing_query": null,
+    "parameter_identity_values_query": null
+  },
+  "stage_a_readiness_bt": {
+    "run_dir": "E:\\workspace\\.scratch\\wo-dsbit-production-local-readiness-01\\a2_pdf_probe\\runs\\readiness-bt",
+    "run_id": "readiness-bt",
+    "run_status": "FAILED",
+    "final_status": "FAILED",
+    "failed_stage": "parse",
+    "error": {
+      "stage": "parse",
+      "code": "PARSE_EMPTY",
+      "message": "parser returned zero candidates (empty parse result)"
+    },
+    "qc_status": "FAIL",
+    "stage_statuses": {
+      "raw": "PASS",
+      "parse": "FAIL",
+      "domain": "SKIPPED",
+      "evidence": "SKIPPED",
+      "eval": "SKIPPED",
+      "parquet": "SKIPPED",
+      "duckdb": "SKIPPED"
+    },
+    "page_count": null,
+    "table_count": null,
+    "candidate_count": null,
+    "evidence_count": null,
+    "quarantined_parameter_count": null,
+    "formal_parameter_count": null,
+    "artifact_count_in_manifest": 16,
+    "artifacts_verified_ok": 16,
+    "artifacts_verified_bad": [],
+    "run_manifest_sha256": "2814eb87e4aedca282770184b79779037a148e89c05f408b53f5403160881354",
+    "duckdb_status": null,
+    "duckdb_failures": null,
+    "parameter_run_identity_query": null,
+    "parameter_identity_missing_query": null,
+    "parameter_identity_values_query": null
+  }
+}

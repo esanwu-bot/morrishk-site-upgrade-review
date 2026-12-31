@@ -1,0 +1,33 @@
+{
+  "schema": "stage-b1/qc-report/v1",
+  "run_id": "stageb-bt",
+  "generated_at": "2026-12-31T10:53:36Z",
+  "status": "FAIL",
+  "status_vocabulary": [
+    "PASS",
+    "PASS_WITH_WARNINGS",
+    "FAIL"
+  ],
+  "checks": [
+    {
+      "check_id": "stage_failure_parse",
+      "name": "Stage parse failure",
+      "status": "FAIL",
+      "detail": "PARSE_EMPTY: parser returned zero candidates (empty parse result)"
+    }
+  ],
+  "failures": [
+    {
+      "check_id": "stage_failure_parse",
+      "detail": "PARSE_EMPTY: parser returned zero candidates (empty parse result)"
+    }
+  ],
+  "warnings": [],
+  "counts": {},
+  "failed_stage": "parse",
+  "failure": {
+    "stage": "parse",
+    "code": "PARSE_EMPTY",
+    "message": "parser returned zero candidates (empty parse result)"
+  }
+}

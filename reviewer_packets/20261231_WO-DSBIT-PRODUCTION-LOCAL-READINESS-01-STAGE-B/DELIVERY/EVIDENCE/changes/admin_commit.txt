@@ -1,0 +1,12 @@
+commit b66206c28a8eca46ecd80e727f323963a48b5f39
+Author:     esan <esan.wu@gmail.com>
+AuthorDate: Thu Dec 31 19:05:32 2026 +0800
+Commit:     esan <esan.wu@gmail.com>
+CommitDate: Thu Dec 31 19:05:32 2026 +0800
+
+    feat(wo-dsbit-readiness-01): B1 results batch reviews and B2b parse-empty preservation
+
+ admin/src/dsbit_admin/parser_run_plan.py |  10 +-
+ admin/src/dsbit_admin/service.py         |  36 ++++--
+ admin/tests/test_parser_run_review.py    | 208 ++++++++++++++++++++++++++++++-
+ 3 files changed, 239 insertions(+), 15 deletions(-)

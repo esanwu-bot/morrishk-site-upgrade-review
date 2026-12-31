@@ -1,0 +1,53 @@
+{
+  "baseline_body_bytes_raw_json_dumps": 274274,
+  "stage_b_http_body_bytes": 259321,
+  "stage_b_http_body_sha256": "4993ab5ae25e03a251cd1f123e7ce5a5a5af3a72bfd6eab718d8bc63decf18e2",
+  "stage_a_recorded_body_sha256": "4993ab5ae25e03a251cd1f123e7ce5a5a5af3a72bfd6eab718d8bc63decf18e2",
+  "stage_b_sha_equals_stage_a": true,
+  "parsed_json_equal_baseline_vs_stage_b": true,
+  "diff_count": 0,
+  "diffs": [],
+  "top_level_keys": [
+    "artifact_verification_summary",
+    "artifacts",
+    "document",
+    "evidence_count",
+    "evidence_links_count",
+    "evidence_missing",
+    "evidence_status",
+    "formal_parameters",
+    "limitations",
+    "note",
+    "parameters",
+    "parser_run",
+    "parser_run_reviews_url",
+    "qc",
+    "raw_parse_results_preserved",
+    "results_available",
+    "source",
+    "source_pdf",
+    "summary",
+    "version"
+  ],
+  "parameter_count": 28,
+  "formal_parameter_count": 0,
+  "evidence_entry_count": 162,
+  "artifact_count": 21,
+  "artifact_verification_summary": {
+    "total": 21,
+    "verified": 20,
+    "not_produced": 1
+  },
+  "all_7_stage_b_bodies_identical": true,
+  "stage_b_median_ms": 588.321,
+  "stage_a_median_ms": 12547.145,
+  "baseline_direct_service_call_ms": 12810.08,
+  "stage_b_direct_service_call_ms": 435.616,
+  "stage_b_review_read_calls": 1,
+  "stage_b_per_item_review_calls": 0,
+  "permission_probe": {
+    "no_role_denied": true,
+    "http_status": 403,
+    "code": "FORBIDDEN"
+  }
+}

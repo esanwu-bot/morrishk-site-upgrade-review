@@ -1,0 +1,49 @@
+{
+  "run_id": "stageb-74fct",
+  "run_dir": "E:\\workspace\\.scratch\\wo-dsbit-production-local-readiness-01-stage-b\\b2a\\runs\\stageb-74fct",
+  "run_status": "COMPLETED",
+  "qc_status": "PASS_WITH_WARNINGS",
+  "failed_stage": null,
+  "error": null,
+  "stages": {
+    "raw": "PASS",
+    "parse": "PASS",
+    "domain": "PASS",
+    "evidence": "PASS",
+    "eval": "PASS",
+    "parquet": "PASS",
+    "duckdb": "PASS"
+  },
+  "manifest_path": "E:\\workspace\\.scratch\\wo-dsbit-production-local-readiness-01-stage-b\\b2a\\runs\\stageb-74fct\\run_manifest.json",
+  "page_count": 8,
+  "table_count": 14,
+  "candidate_count": 426,
+  "evidence_count": 426,
+  "quarantined_parameter_count": 28,
+  "formal_parameter_count": 0,
+  "parquet": {
+    "status": "PASS",
+    "files": [
+      {
+        "name": "candidates.parquet",
+        "path": "lake/candidates.parquet",
+        "rows": 426,
+        "bytes": 24486,
+        "sha256": "4c26ac90f040ff39d186c8c8381cf6344f5922ade09017c17dec9925863b32a4"
+      },
+      {
+        "name": "parameters.parquet",
+        "path": "lake/parameters.parquet",
+        "rows": 28,
+        "bytes": 9924,
+        "sha256": "d617e240d687a5486a3d2b89c83d442175d92c31429a13bf491c2117284064a0"
+      }
+    ],
+    "lake_manifest": "lake/lake_manifest.json"
+  },
+  "duckdb": {
+    "status": "PASS",
+    "report": "lake/duckdb_verification.json",
+    "query_count": 12
+  }
+}

@@ -1,0 +1,64 @@
+COMMANDS AND EXIT CODES — WO-DSBIT-PRODUCTION-LOCAL-READINESS-01 STAGE B
+执行日期：2026-12-31（Asia/Shanghai）
+环境：Windows / PowerShell 7.6.4；Python：D:\Program Files (x86)\python\python.exe 3.13.15；psql：D:\Program Files (x86)\PostgreSQL\16\bin\psql.exe
+说明：阶段 B 仅 Windows 本地实施；业务源码仅本地隔离分支提交，未 Push/PR/Merge/部署；未连接/修改生产数据库、云服务器、OAuth/Keycloak 或 Morrishk 真实 Provider；未修改数据库 Role/ACL/Schema/Migration。
+
+1. 创建隔离 worktree（本地分支；未 Push 业务源码）
+   - git -C E:\workspace\icpdf-extractor worktree add -b feat/wo-dsbit-readiness-01-stage-b E:\workspace\.scratch\dsbit-readiness-01-admin f9bce6c441eca15ff4f361c5c4df682691fe320b
+     -> exit 0；HEAD f9bce6c
+   - git -C E:\workspace\icpdf-extractor worktree add -b feat/wo-dsbit-readiness-01-b2a-zero-param E:\workspace\.scratch\dsbit-readiness-01-parser 55852f126d50971c67c42f0c2613ae585217adfd
+     -> exit 0；HEAD 55852f1
+
+2. B2a 实现与测试（Parser worktree）
+   - 修改 src/icpdf/stage_b1/lake.py；新增 tests/integration/test_stage_b1_parameter_identity.py
+   - PYTHONPATH=<parser>\src python -m pytest tests/integration/test_stage_b1_parameter_identity.py -q
+     -> exit 0；8 passed（空表、正确身份、缺失身份×3、错误身份、混合身份、期望空表却有参数行 fail-closed）
+   - PYTHONPATH=<parser>\src python -m pytest tests/integration/test_stage_b1_e2e.py tests/integration/test_stage_b1_parameter_identity.py -q
+     -> exit 0；20 passed
+   - PYTHONPATH=<parser>\src python -m pytest tests -o addopts='' -q
+     -> exit 1；1138 passed, 21 skipped, 2 xfailed, 1 failed；唯一失败 tests/unit/test_assembly.py::test_a1_10_pipeline_py_is_byte_identical_to_the_authorised_snapshot 为既有 CRLF 行尾环境问题（在未修改基线 worktree E:\workspace\icpdf-extractor-stage-b1 上同样失败；pipeline.py 原始 CRLF SHA 86c00549...，CRLF→LF 归一化 SHA 3394bb66... 等于测试期望）
+   - 真实 PDF 重测（PYTHONPATH=<parser>\src；输出写入 Stage B 证据 b2a\runs）：
+     python -m icpdf.cli stage-b1 --pdf E:\workspace\IcPdfParser\data\pdfs\32F8104-CNR__32F8104.pdf --mpn STAGEB-32F8104 --out <ev>\b2a\runs --run-id stageb-32f8104
+       -> exit 0；COMPLETED / PASS_WITH_WARNINGS；1 页/1 表/6 candidates/6 evidence/0 隔离参数/0 正式参数；DuckDB PASS；parameter_run_identity=0 expected=0；23 产物哈希/大小校验 OK
+     python -m icpdf.cli stage-b1 --pdf E:\workspace\IcPdfParser\data\pdfs\74FCT16244CTPVCTG4__cy74fct16244t.pdf --mpn STAGEB-74FCT --out <ev>\b2a\runs --run-id stageb-74fct
+       -> exit 0；COMPLETED / PASS_WITH_WARNINGS；8 页/14 表/426 candidates/426 evidence/28 隔离参数/0 正式参数；DuckDB PASS；28 产物校验 OK
+     python -m icpdf.cli stage-b1 --pdf E:\workspace\IcPdfParser\data\pdfs\BT-MSPAUDSINK__Bluetooth_20_26_20MSP430_QSG.pdf --mpn STAGEB-BT --out <ev>\b2a\runs --run-id stageb-bt
+       -> exit 1；FAILED / parse / PARSE_EMPTY（保持失败，不伪造成功）
+   - python <ev>\b2a\verify_b2a_runs.py
+     -> exit 0；产物与 DuckDB 汇总写入 b2a\b2a_retest_verification.json；bad=[]
+
+3. B1 实现、基准与响应对比（Admin worktree）
+   - 修改 admin\src\dsbit_admin\service.py；增强 admin\tests\test_parser_run_review.py（批量调用计数与响应等价断言）
+   - python <ev>\b1\capture_baseline_response.py（基线 worktree f9bce6c，只读直接服务调用）
+     -> exit 0；service_call_ms=12810.080；生成 b1\baseline_response.json / baseline_response_meta.json
+   - python <ev>\b1\bench_results_stage_b.py（新 worktree b66206c；本地试点库 + 固定只读 R5 Principal + uvicorn 127.0.0.1:18092 + urllib 7 次 HTTP GET）
+     -> exit 0；7 次均 HTTP 200、259,321 bytes、SHA-256 4993ab5a...；中位 588.321 ms（min 487.676 / max 772.000）；输出 b1\results_http_benchmark_stage_b.json、b1\results_breakdown_stage_b.json、b1\stage_b_results_response.json
+   - python <ev>\b1\compare_b1_responses.py
+     -> exit 0；parsed_json_equal_baseline_vs_stage_b=true；diff_count=0；stage_b_sha_equals_stage_a=true；list_artifact_reviews=1；get_latest_artifact_review=0；无角色 Principal 返回 403 FORBIDDEN
+
+4. B2b 实现、测试与真实 Run 校验（Admin worktree）
+   - 修改 admin\src\dsbit_admin\parser_run_plan.py；admin\tests\test_parser_run_review.py 新增 2 项测试
+   - python <ev>\b2b\verify_parse_empty_admin_plan.py（只读真实 readiness-bt / stageb-bt 输出目录 + 新 Admin build_parser_run_plan/_parser_process_error）
+     -> exit 0；两个 Run 均 plan FAILED/parse、error.code=PARSE_EMPTY、嵌套 source.pdf 排除为 DUPLICATE_SOURCE_PDF、_parser_process_error 返回 PARSE_EMPTY/parse
+   - Admin 全量测试（worktree 根目录，PYTHONPATH=admin\src;admin\tests，不启用 DS_PILOT_E2E）：
+     python -m pytest admin/tests -o addopts='' -q
+     -> exit 0；177 passed, 13 skipped, 1 warning
+   - Admin 全量测试（同原试点命令，DS_PILOT_E2E=1）：
+     python -m pytest admin/tests -o addopts='' -q
+     -> exit 0；180 passed, 10 skipped, 1 warning（原 178 项 + 新增 2 项全部通过）
+     -> 披露：本地 pilot E2E 测试写入合成夹具，pilot DB 行数由 parser_runs=10/artifact_reviews=0/document_artifacts=203/documents=15/products=22 变为 11/0/226/17/24；规范 Run ar-20261231T095042-fb9cf4ce 保持 COMPLETED、artifacts=21、reviews=0
+     -> 注：pytest 命令加 -o addopts='' 仅为覆盖 pyproject 的 -q 以保留计数摘要；未改测试语义
+
+5. 本地提交（仅业务源码本地隔离分支；无 Push/PR/Merge）
+   - git -C E:\workspace\.scratch\dsbit-readiness-01-admin commit -> b66206c28a8eca46ecd80e727f323963a48b5f39（feat/wo-dsbit-readiness-01-stage-b）
+   - git -C E:\workspace\.scratch\dsbit-readiness-01-parser commit -> 86bd55209b1ef521a511dee9049c6bba582ac514（feat/wo-dsbit-readiness-01-b2a-zero-param）
+
+6. 最终只读边界检查（logs\final_readonly_checks.txt）
+   - 既有基线 worktree dsbit-production-pilot-local（f9bce6c）与 icpdf-extractor-stage-b1（55852f1）：clean、HEAD 未变
+   - 新 worktree Admin（b66206c）与 Parser（86bd552）：clean
+   - 端口 8091/8092/8093/18092：无监听
+   - 规范 Run：ar-20261231T095042-fb9cf4ce | COMPLETED | artifacts=21 | reviews=0
+   - pilot DB 行数（pilot E2E 回归后）：parser_runs=11 / artifact_reviews=0 / document_artifacts=226 / documents=17 / products=24
+
+7. 审核包校验
+   - 包根与 DELIVERY/ 的 SHA-256 清单与复算记录见本包 SHA256SUMS*.txt。

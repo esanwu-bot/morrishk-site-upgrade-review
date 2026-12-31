@@ -1,0 +1,31 @@
+{
+  "schema": "stage-b1/parse-log/v1",
+  "run_id": "stageb-bt",
+  "parser_run_id": "stageb-bt-parse",
+  "invocation": {
+    "function": "icpdf.parser.pipeline.parse_pdf",
+    "pdf_path": "input/source.pdf",
+    "requested_mpn": "STAGEB-BT",
+    "runs_root": "parse",
+    "run_id": "stageb-bt-parse"
+  },
+  "started_at": "2026-12-31T10:53:35Z",
+  "finished_at": "2026-12-31T10:53:36Z",
+  "status": "FAILED",
+  "error": {
+    "type": "PARSE_EMPTY",
+    "message": "parser returned zero candidates (empty parse result)"
+  },
+  "events": [
+    {
+      "event": "parse_call_started",
+      "at": "2026-12-31T10:53:35Z",
+      "function": "icpdf.parser.pipeline.parse_pdf"
+    },
+    {
+      "event": "parse_call_finished",
+      "at": "2026-12-31T10:53:36Z",
+      "status": "FAILED"
+    }
+  ]
+}

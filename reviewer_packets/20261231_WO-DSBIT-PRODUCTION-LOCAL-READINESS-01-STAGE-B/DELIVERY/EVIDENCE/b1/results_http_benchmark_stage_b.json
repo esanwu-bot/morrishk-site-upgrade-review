@@ -1,0 +1,91 @@
+{
+  "run_id": "ar-20261231T095042-fb9cf4ce",
+  "endpoint": "GET /api/parser-runs/ar-20261231T095042-fb9cf4ce/results",
+  "worktree": "E:\\workspace\\.scratch\\dsbit-readiness-01-admin\\admin",
+  "worktree_branch": "feat/wo-dsbit-readiness-01-stage-b",
+  "worktree_base_commit": "f9bce6c441eca15ff4f361c5c4df682691fe320b",
+  "principal_roles": [
+    "R5"
+  ],
+  "database": "dsbit_production_pilot_local (role=dsbit_admin_app, 127.0.0.1:5432)",
+  "transport": "uvicorn 127.0.0.1 in-process + urllib.request (HTTP/1.1 loopback)",
+  "python": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+  "requests": [
+    {
+      "request": 1,
+      "status": 200,
+      "elapsed_ms": 772.0,
+      "body_bytes": 259321,
+      "body_sha256": "4993ab5ae25e03a251cd1f123e7ce5a5a5af3a72bfd6eab718d8bc63decf18e2",
+      "returned_parameter_count": 28,
+      "evidence_entries": 162
+    },
+    {
+      "request": 2,
+      "status": 200,
+      "elapsed_ms": 664.704,
+      "body_bytes": 259321,
+      "body_sha256": "4993ab5ae25e03a251cd1f123e7ce5a5a5af3a72bfd6eab718d8bc63decf18e2",
+      "returned_parameter_count": 28,
+      "evidence_entries": 162
+    },
+    {
+      "request": 3,
+      "status": 200,
+      "elapsed_ms": 588.321,
+      "body_bytes": 259321,
+      "body_sha256": "4993ab5ae25e03a251cd1f123e7ce5a5a5af3a72bfd6eab718d8bc63decf18e2",
+      "returned_parameter_count": 28,
+      "evidence_entries": 162
+    },
+    {
+      "request": 4,
+      "status": 200,
+      "elapsed_ms": 612.181,
+      "body_bytes": 259321,
+      "body_sha256": "4993ab5ae25e03a251cd1f123e7ce5a5a5af3a72bfd6eab718d8bc63decf18e2",
+      "returned_parameter_count": 28,
+      "evidence_entries": 162
+    },
+    {
+      "request": 5,
+      "status": 200,
+      "elapsed_ms": 491.959,
+      "body_bytes": 259321,
+      "body_sha256": "4993ab5ae25e03a251cd1f123e7ce5a5a5af3a72bfd6eab718d8bc63decf18e2",
+      "returned_parameter_count": 28,
+      "evidence_entries": 162
+    },
+    {
+      "request": 6,
+      "status": 200,
+      "elapsed_ms": 497.473,
+      "body_bytes": 259321,
+      "body_sha256": "4993ab5ae25e03a251cd1f123e7ce5a5a5af3a72bfd6eab718d8bc63decf18e2",
+      "returned_parameter_count": 28,
+      "evidence_entries": 162
+    },
+    {
+      "request": 7,
+      "status": 200,
+      "elapsed_ms": 487.676,
+      "body_bytes": 259321,
+      "body_sha256": "4993ab5ae25e03a251cd1f123e7ce5a5a5af3a72bfd6eab718d8bc63decf18e2",
+      "returned_parameter_count": 28,
+      "evidence_entries": 162
+    }
+  ],
+  "median_ms": 588.321,
+  "min_ms": 487.676,
+  "max_ms": 772.0,
+  "mean_ms": 587.759,
+  "body_bytes": 259321,
+  "body_sha256": "4993ab5ae25e03a251cd1f123e7ce5a5a5af3a72bfd6eab718d8bc63decf18e2",
+  "parameter_count": 28,
+  "artifact_count": 21,
+  "permission_probe": {
+    "no_role_denied": true,
+    "http_status": 403,
+    "code": "FORBIDDEN"
+  }
+}

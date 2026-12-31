@@ -1,0 +1,31 @@
+{
+  "schema": "stage-b1/lake-manifest/v1",
+  "run_id": "stageb-74fct",
+  "source_sha256": "718c5ef091ce8b60c83da6cbf13bb3ebaea1d41af0a891f831aa553f3924c4bc",
+  "parser_run_id": "stageb-74fct-parse",
+  "parser_version": "0.1.0-phase1",
+  "parser_fingerprint": "1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4",
+  "created_at": "2026-12-31T10:53:30Z",
+  "engine_written_by": "pyarrow 26.0.1",
+  "files": [
+    {
+      "name": "candidates.parquet",
+      "path": "lake/candidates.parquet",
+      "rows": 426,
+      "bytes": 24486,
+      "sha256": "4c26ac90f040ff39d186c8c8381cf6344f5922ade09017c17dec9925863b32a4"
+    },
+    {
+      "name": "parameters.parquet",
+      "path": "lake/parameters.parquet",
+      "rows": 28,
+      "bytes": 9924,
+      "sha256": "d617e240d687a5486a3d2b89c83d442175d92c31429a13bf491c2117284064a0"
+    }
+  ],
+  "lineage": {
+    "candidates": "parse/<parser_run_id>/candidates.json + evidence/evidence.json + domain/domain_result.json",
+    "parameters": "domain/domain_result.json quarantined_parameters"
+  },
+  "policy": "experimental local Parquet landing for Stage B-1; no S3, PostgreSQL, or production lake write"
+}

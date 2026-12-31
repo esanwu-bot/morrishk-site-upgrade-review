@@ -1,0 +1,20 @@
+=== date ===
+2026-12-31T19:06:06.2079958+08:00
+=== source worktrees ===
+E:\workspace\.scratch\dsbit-production-pilot-local | branch=feat/wo-dsbit-production-local-deployment-pilot-01 | HEAD=f9bce6c441eca15ff4f361c5c4df682691fe320b | status=[]
+E:\workspace\icpdf-extractor-stage-b1 | branch=feat/wo-stage-b1-single-pdf-e2e-20261227 | HEAD=55852f126d50971c67c42f0c2613ae585217adfd | status=[]
+E:\workspace\.scratch\dsbit-readiness-01-admin | branch=feat/wo-dsbit-readiness-01-stage-b | HEAD=b66206c28a8eca46ecd80e727f323963a48b5f39 | status=[]
+E:\workspace\.scratch\dsbit-readiness-01-parser | branch=feat/wo-dsbit-readiness-01-b2a-zero-param | HEAD=86bd55209b1ef521a511dee9049c6bba582ac514 | status=[]
+=== listeners 8091/8092/8093/18092 ===
+NONE
+=== pilot DB readonly counts ===
+parser_runs=11
+artifact_reviews=0
+document_artifacts=226
+documents=17
+products=24
+=== canonical run readonly ===
+ar-20261231T095042-fb9cf4ce|COMPLETED||artifacts=21|reviews=0
+=== new commits ===
+admin b66206c feat(wo-dsbit-readiness-01): B1 results batch reviews and B2b parse-empty preservation
+parser 86bd552 fix(wo-dsbit-readiness-01): B2a verify zero-parameter DuckDB run identity

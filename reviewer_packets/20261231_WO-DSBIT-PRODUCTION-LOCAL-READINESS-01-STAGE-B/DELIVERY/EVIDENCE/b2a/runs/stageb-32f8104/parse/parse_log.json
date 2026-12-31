@@ -1,0 +1,28 @@
+{
+  "schema": "stage-b1/parse-log/v1",
+  "run_id": "stageb-32f8104",
+  "parser_run_id": "stageb-32f8104-parse",
+  "invocation": {
+    "function": "icpdf.parser.pipeline.parse_pdf",
+    "pdf_path": "input/source.pdf",
+    "requested_mpn": "STAGEB-32F8104",
+    "runs_root": "parse",
+    "run_id": "stageb-32f8104-parse"
+  },
+  "started_at": "2026-12-31T10:53:20Z",
+  "finished_at": "2026-12-31T10:53:21Z",
+  "status": "PASS",
+  "error": null,
+  "events": [
+    {
+      "event": "parse_call_started",
+      "at": "2026-12-31T10:53:20Z",
+      "function": "icpdf.parser.pipeline.parse_pdf"
+    },
+    {
+      "event": "parse_call_finished",
+      "at": "2026-12-31T10:53:21Z",
+      "status": "PASS"
+    }
+  ]
+}

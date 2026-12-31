@@ -1,0 +1,6 @@
+stage_b_stageb_32f8104 COMPLETED None None duckdb= PASS bad= []
+stage_a_readiness_32f8104 FAILED duckdb DUCKDB_VERIFICATION_FAILED duckdb= FAIL bad= []
+stage_b_stageb_74fct COMPLETED None None duckdb= PASS bad= []
+stage_a_readiness_74fct COMPLETED None None duckdb= PASS bad= []
+stage_b_stageb_bt FAILED parse PARSE_EMPTY duckdb= None bad= []
+stage_a_readiness_bt FAILED parse PARSE_EMPTY duckdb= None bad= []

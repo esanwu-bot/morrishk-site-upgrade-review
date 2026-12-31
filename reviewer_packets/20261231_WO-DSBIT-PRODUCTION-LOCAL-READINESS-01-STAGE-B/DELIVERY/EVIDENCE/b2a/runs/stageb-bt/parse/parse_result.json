@@ -1,0 +1,43 @@
+{
+  "schema": "stage-b1/parse-result/v1",
+  "run_id": "stageb-bt",
+  "parser_run_id": "stageb-bt-parse",
+  "parser_run_dir": "parse/stageb-bt-parse",
+  "parser_callable": "icpdf.parser.pipeline.parse_pdf",
+  "parser_version": "0.1.0-phase1",
+  "parser_fingerprint": "1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4",
+  "parser_fingerprint_lf_normalized": "aaab1e784917bea0b34be79c054545402ca69056dd4825fb1b9effad76863fee",
+  "parser_fingerprint_scope": "sha256 over sorted src/icpdf/parser/*.py entries '<filename>  <sha256(raw bytes)>' joined by '\\n' (no trailing newline)",
+  "parser_file_count": 27,
+  "status": "FAILED",
+  "started_at": "2026-12-31T10:53:35Z",
+  "finished_at": "2026-12-31T10:53:36Z",
+  "error": {
+    "type": "PARSE_EMPTY",
+    "message": "parser returned zero candidates (empty parse result)"
+  },
+  "result": {
+    "run_id": "stageb-bt-parse",
+    "run_dir": "E:\\workspace\\.scratch\\wo-dsbit-production-local-readiness-01-stage-b\\b2a\\runs\\stageb-bt\\parse\\stageb-bt-parse",
+    "document_id": "doc-19b943e2d01c",
+    "document_sha256": "19b943e2d01c8f18ab82f6a438b225f0d85d88b770e6421a239cebb85e33f12f",
+    "page_count": 2,
+    "tables": 0,
+    "candidates": 0,
+    "manifest_sha256": "a32d678896a134a99836249d385eff94aad03972cc5654d1773b8b359536c10d"
+  },
+  "parser_manifest_sha256": null,
+  "page_count": null,
+  "table_count": null,
+  "candidate_count": null,
+  "required_artifacts": [
+    "document.json",
+    "pages/geometry.json",
+    "text_blocks.json",
+    "tables.json",
+    "candidates.json",
+    "boundary_decisions.json",
+    "product.json",
+    "run_config.json"
+  ]
+}

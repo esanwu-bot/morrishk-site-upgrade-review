@@ -1,0 +1,38 @@
+GIT STATE — WO-DSBIT-PRODUCTION-LOCAL-READINESS-01 STAGE B
+记录时间：2026-12-31（Asia/Shanghai）
+
+1. 业务源码仓库（monorepo）：E:\workspace\icpdf-extractor
+   - Admin 阶段 B 隔离 worktree：E:\workspace\.scratch\dsbit-readiness-01-admin
+     branch: feat/wo-dsbit-readiness-01-stage-b
+     base:   f9bce6c441eca15ff4f361c5c4df682691fe320b
+     HEAD:   b66206c28a8eca46ecd80e727f323963a48b5f39
+     status: clean
+     changes: admin/src/dsbit_admin/service.py (B1), admin/src/dsbit_admin/parser_run_plan.py (B2b), admin/tests/test_parser_run_review.py
+   - Parser 阶段 B 隔离 worktree：E:\workspace\.scratch\dsbit-readiness-01-parser
+     branch: feat/wo-dsbit-readiness-01-b2a-zero-param
+     base:   55852f126d50971c67c42f0c2613ae585217adfd
+     HEAD:   86bd55209b1ef521a511dee9049c6bba582ac514
+     status: clean
+     changes: src/icpdf/stage_b1/lake.py (B2a), tests/integration/test_stage_b1_parameter_identity.py
+   - 既有基线 worktree（未修改）：
+     E:\workspace\.scratch\dsbit-production-pilot-local branch feat/wo-dsbit-production-local-deployment-pilot-01 @ f9bce6c441eca15ff4f361c5c4df682691fe320b，clean
+     E:\workspace\icpdf-extractor-stage-b1 branch feat/wo-stage-b1-single-pdf-e2e-20261227 @ 55852f126d50971c67c42f0c2613ae585217adfd，clean
+   - 业务源码未 Push、未 PR、未 Merge、未部署（远端未更新）。
+
+2. 审核仓库（morrishk-site-upgrade-review）
+   - 审核分支：review/20261231-wo-dsbit-production-local-readiness-01-stage-b
+   - 基线：b55e1785df76ab47d84531f90f61145212626087（Stage A 审核提交）
+   - 包路径：reviewer_packets/20261231_WO-DSBIT-PRODUCTION-LOCAL-READINESS-01-STAGE-B/
+   - 独立 worktree：E:\workspace\.scratch\wo-dsbit-production-local-readiness-01-stage-b-review
+   - 审核仓库主工作区未触碰（既有脏/未跟踪文件保持原状）。
+
+3. 端口与本地服务
+   - 8091 / 8092 / 8093 / 18092 无监听。
+
+4. 本地试点数据库（只读复核，非生产）
+   - 数据库：dsbit_production_pilot_local（127.0.0.1:5432）
+   - 阶段 A 结束基线：parser_runs=10 / artifact_reviews=0 / document_artifacts=203 / documents=15 / products=22
+   - 阶段 B 最终（含 DS_PILOT_E2E=1 Admin 全量回归测试新增的 LOCAL_PILOT_TEST_DATA_NOT_PRODUCTION 夹具）：
+     parser_runs=11 / artifact_reviews=0 / document_artifacts=226 / documents=17 / products=24
+   - 规范 Run：ar-20261231T095042-fb9cf4ce | COMPLETED | failed_stage=NULL | artifacts=21 | reviews=0（未受测试夹具影响）
+   - 未改 Role/ACL/Schema/Migration，未连接或修改生产数据库。

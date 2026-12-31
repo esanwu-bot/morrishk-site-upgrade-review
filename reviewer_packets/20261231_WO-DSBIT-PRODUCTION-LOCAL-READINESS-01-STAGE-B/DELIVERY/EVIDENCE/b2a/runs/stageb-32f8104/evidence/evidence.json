@@ -1,0 +1,252 @@
+{
+  "schema": "stage-b1/evidence/v1",
+  "run_id": "stageb-32f8104",
+  "raw_file_id": "raw-abaceb57e042116b",
+  "source_sha256": "abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221",
+  "document_id": "doc-abaceb57e042",
+  "parser_run_id": "stageb-32f8104-parse",
+  "parser_version": "0.1.0-phase1",
+  "parser_fingerprint": "1f71dc81b6bb18b06dec8cda6ac807b06fe01389c01118b1ad9c620f5403d0d4",
+  "status": "COMPLETE",
+  "evidence_count": 6,
+  "candidate_count": 6,
+  "missing_evidence": [],
+  "evidence": [
+    {
+      "evidence_id": "ev-doc-abaceb57e042:p001-t01-r01-c00",
+      "document_sha256": "abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221",
+      "page_number": 1,
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r01",
+      "cell_id": "p001-t01-r01-c00",
+      "bbox": [
+        97.4980411529541,
+        470.8603942871094,
+        163.53540802001953,
+        480.385400390625
+      ],
+      "raw_text": "LOW PASS\nFILTER",
+      "screenshot_reference": "parse/stageb-32f8104-parse/pages/page-0001.png",
+      "evidence_type": "cell_text"
+    },
+    {
+      "evidence_id": "ev-doc-abaceb57e042:p001-t01-r01-c01",
+      "document_sha256": "abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221",
+      "page_number": 1,
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r01",
+      "cell_id": "p001-t01-r01-c01",
+      "bbox": [
+        163.53540802001953,
+        470.8603942871094,
+        240.03652954101562,
+        480.385400390625
+      ],
+      "raw_text": "SUMMER",
+      "screenshot_reference": "parse/stageb-32f8104-parse/pages/page-0001.png",
+      "evidence_type": "cell_text"
+    },
+    {
+      "evidence_id": "ev-doc-abaceb57e042:p001-t01-r01-c02",
+      "document_sha256": "abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221",
+      "page_number": 1,
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r01",
+      "cell_id": "p001-t01-r01-c02",
+      "bbox": [
+        240.03652954101562,
+        470.8603942871094,
+        288.6564287458147,
+        480.385400390625
+      ],
+      "raw_text": "LOW PASS\nFILTER",
+      "screenshot_reference": "parse/stageb-32f8104-parse/pages/page-0001.png",
+      "evidence_type": "cell_text"
+    },
+    {
+      "evidence_id": "ev-doc-abaceb57e042:p001-t01-r02-c02",
+      "document_sha256": "abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221",
+      "page_number": 1,
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r02",
+      "cell_id": "p001-t01-r02-c02",
+      "bbox": [
+        240.03652954101562,
+        493.531005859375,
+        288.6564287458147,
+        519.5763854980469
+      ],
+      "raw_text": "HIGH PASS\nFILTER",
+      "screenshot_reference": "parse/stageb-32f8104-parse/pages/page-0001.png",
+      "evidence_type": "cell_text"
+    },
+    {
+      "evidence_id": "ev-doc-abaceb57e042:p001-t01-r03-c00",
+      "document_sha256": "abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221",
+      "page_number": 1,
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r03",
+      "cell_id": "p001-t01-r03-c00",
+      "bbox": [
+        97.4980411529541,
+        510.05140380859376,
+        163.53540802001953,
+        519.5763854980469
+      ],
+      "raw_text": "HIGH PASS\nFILTER",
+      "screenshot_reference": "parse/stageb-32f8104-parse/pages/page-0001.png",
+      "evidence_type": "cell_text"
+    },
+    {
+      "evidence_id": "ev-doc-abaceb57e042:p001-t01-r03-c01",
+      "document_sha256": "abaceb57e042116b8d7a4e38b1cd337b1fd002759b89903e5c55df22ef1ec221",
+      "page_number": 1,
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r03",
+      "cell_id": "p001-t01-r03-c01",
+      "bbox": [
+        163.53540802001953,
+        510.05140380859376,
+        240.03652954101562,
+        519.5763854980469
+      ],
+      "raw_text": "VARIABLE\nATTENUATOR",
+      "screenshot_reference": "parse/stageb-32f8104-parse/pages/page-0001.png",
+      "evidence_type": "cell_text"
+    }
+  ],
+  "candidate_evidence_links": [
+    {
+      "candidate_id": "doc-abaceb57e042:p001-t01-r01-c00",
+      "evidence_id": "ev-doc-abaceb57e042:p001-t01-r01-c00",
+      "document_id": "doc-abaceb57e042",
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r01",
+      "cell_id": "p001-t01-r01-c00",
+      "page_number": 1,
+      "bbox": [
+        97.4980411529541,
+        470.8603942871094,
+        163.53540802001953,
+        480.385400390625
+      ],
+      "raw_text": "LOW PASS\nFILTER",
+      "normalized_value": null,
+      "unit": null,
+      "column_role": "symbol",
+      "candidate_type": "symbol",
+      "source_text_type": "native_pdf_text",
+      "reconstruction_status": "partial"
+    },
+    {
+      "candidate_id": "doc-abaceb57e042:p001-t01-r01-c01",
+      "evidence_id": "ev-doc-abaceb57e042:p001-t01-r01-c01",
+      "document_id": "doc-abaceb57e042",
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r01",
+      "cell_id": "p001-t01-r01-c01",
+      "page_number": 1,
+      "bbox": [
+        163.53540802001953,
+        470.8603942871094,
+        240.03652954101562,
+        480.385400390625
+      ],
+      "raw_text": "SUMMER",
+      "normalized_value": null,
+      "unit": null,
+      "column_role": "value",
+      "candidate_type": "value",
+      "source_text_type": "native_pdf_text",
+      "reconstruction_status": "partial"
+    },
+    {
+      "candidate_id": "doc-abaceb57e042:p001-t01-r01-c02",
+      "evidence_id": "ev-doc-abaceb57e042:p001-t01-r01-c02",
+      "document_id": "doc-abaceb57e042",
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r01",
+      "cell_id": "p001-t01-r01-c02",
+      "page_number": 1,
+      "bbox": [
+        240.03652954101562,
+        470.8603942871094,
+        288.6564287458147,
+        480.385400390625
+      ],
+      "raw_text": "LOW PASS\nFILTER",
+      "normalized_value": null,
+      "unit": null,
+      "column_role": "value",
+      "candidate_type": "value",
+      "source_text_type": "native_pdf_text",
+      "reconstruction_status": "partial"
+    },
+    {
+      "candidate_id": "doc-abaceb57e042:p001-t01-r02-c02",
+      "evidence_id": "ev-doc-abaceb57e042:p001-t01-r02-c02",
+      "document_id": "doc-abaceb57e042",
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r02",
+      "cell_id": "p001-t01-r02-c02",
+      "page_number": 1,
+      "bbox": [
+        240.03652954101562,
+        493.531005859375,
+        288.6564287458147,
+        519.5763854980469
+      ],
+      "raw_text": "HIGH PASS\nFILTER",
+      "normalized_value": null,
+      "unit": null,
+      "column_role": "value",
+      "candidate_type": "value",
+      "source_text_type": "native_pdf_text",
+      "reconstruction_status": "partial"
+    },
+    {
+      "candidate_id": "doc-abaceb57e042:p001-t01-r03-c00",
+      "evidence_id": "ev-doc-abaceb57e042:p001-t01-r03-c00",
+      "document_id": "doc-abaceb57e042",
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r03",
+      "cell_id": "p001-t01-r03-c00",
+      "page_number": 1,
+      "bbox": [
+        97.4980411529541,
+        510.05140380859376,
+        163.53540802001953,
+        519.5763854980469
+      ],
+      "raw_text": "HIGH PASS\nFILTER",
+      "normalized_value": null,
+      "unit": null,
+      "column_role": "symbol",
+      "candidate_type": "symbol",
+      "source_text_type": "native_pdf_text",
+      "reconstruction_status": "partial"
+    },
+    {
+      "candidate_id": "doc-abaceb57e042:p001-t01-r03-c01",
+      "evidence_id": "ev-doc-abaceb57e042:p001-t01-r03-c01",
+      "document_id": "doc-abaceb57e042",
+      "table_id": "p001-t01",
+      "row_id": "p001-t01-r03",
+      "cell_id": "p001-t01-r03-c01",
+      "page_number": 1,
+      "bbox": [
+        163.53540802001953,
+        510.05140380859376,
+        240.03652954101562,
+        519.5763854980469
+      ],
+      "raw_text": "VARIABLE\nATTENUATOR",
+      "normalized_value": null,
+      "unit": null,
+      "column_role": "value",
+      "candidate_type": "value",
+      "source_text_type": "native_pdf_text",
+      "reconstruction_status": "partial"
+    }
+  ]
+}

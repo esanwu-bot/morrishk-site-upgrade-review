@@ -1,0 +1,80 @@
+request 1: status=200 elapsed_ms=772.00 bytes=259321
+request 2: status=200 elapsed_ms=664.70 bytes=259321
+request 3: status=200 elapsed_ms=588.32 bytes=259321
+request 4: status=200 elapsed_ms=612.18 bytes=259321
+request 5: status=200 elapsed_ms=491.96 bytes=259321
+request 6: status=200 elapsed_ms=497.47 bytes=259321
+request 7: status=200 elapsed_ms=487.68 bytes=259321
+{
+  "total_service_ms": 435.616,
+  "serialization_json_dumps_ms": 6.698,
+  "serialized_bytes": 259321,
+  "calls": {
+    "artifact_storage.read_bytes": {
+      "count": 4,
+      "total_ms": 11.05,
+      "mean_ms": 2.763,
+      "max_ms": 5.208
+    },
+    "artifact_storage.verify": {
+      "count": 25,
+      "total_ms": 90.687,
+      "mean_ms": 3.627,
+      "max_ms": 9.266
+    },
+    "service._artifact_verification_brief": {
+      "count": 22,
+      "total_ms": 77.095,
+      "mean_ms": 3.504,
+      "max_ms": 9.32
+    },
+    "service._build_evidence_entry": {
+      "count": 162,
+      "total_ms": 1.64,
+      "mean_ms": 0.01,
+      "max_ms": 0.024
+    },
+    "service._load_run_json_artifacts": {
+      "count": 1,
+      "total_ms": 37.422,
+      "mean_ms": 37.422,
+      "max_ms": 37.422
+    },
+    "service._locate_document_version": {
+      "count": 1,
+      "total_ms": 62.181,
+      "mean_ms": 62.181,
+      "max_ms": 62.181
+    },
+    "service._source_pdf_context": {
+      "count": 1,
+      "total_ms": 65.401,
+      "mean_ms": 65.401,
+      "max_ms": 65.401
+    },
+    "store.get_latest_artifact_review": {
+      "count": 0,
+      "total_ms": 0,
+      "mean_ms": 0.0,
+      "max_ms": 0.0
+    },
+    "store.get_parser_run": {
+      "count": 1,
+      "total_ms": 55.78,
+      "mean_ms": 55.78,
+      "max_ms": 55.78
+    },
+    "store.list_artifact_reviews": {
+      "count": 1,
+      "total_ms": 61.861,
+      "mean_ms": 61.861,
+      "max_ms": 61.861
+    },
+    "store.list_artifacts": {
+      "count": 2,
+      "total_ms": 134.019,
+      "mean_ms": 67.009,
+      "max_ms": 71.62
+    }
+  }
+}

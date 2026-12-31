@@ -1,0 +1,250 @@
+diff --git a/src/icpdf/stage_b1/lake.py b/src/icpdf/stage_b1/lake.py
+index a636944..132a118 100644
+--- a/src/icpdf/stage_b1/lake.py
++++ b/src/icpdf/stage_b1/lake.py
+@@ -291,7 +291,15 @@ def run_duckdb_queries(
+             "parameter_run_identity",
+             f"SELECT count(*) FROM (SELECT DISTINCT run_id, source_sha256, parser_version, "
+             f"parser_fingerprint FROM {p_sql})",
+-            1,
++            0 if expected_parameters == 0 else 1,
++        ),
++        (
++            "parameter_identity_missing",
++            f"SELECT count(*) FROM {p_sql} WHERE run_id IS NULL OR run_id = '' "
++            f"OR source_sha256 IS NULL OR source_sha256 = '' "
++            f"OR parser_version IS NULL OR parser_version = '' "
++            f"OR parser_fingerprint IS NULL OR parser_fingerprint = ''",
++            0,
+         ),
+         (
+             "candidate_missing_evidence_id",
+@@ -354,6 +362,31 @@ def run_duckdb_queries(
+         })
+         if not queries[-1]["passed"]:
+             failures.append("candidate_identity_values did not match current run identity")
++
++        # Parameter identity values: empty parameter tables are valid only with zero parameter
++        # rows; any non-empty table must carry exactly the current run identity on every row.
++        expected_parameter_identities = (
++            [] if expected_parameters == 0
++            else [[run_id, source_sha256, parser_version, parser_fingerprint]]
++        )
++        parameter_identity_query = (
++            f"SELECT DISTINCT run_id, source_sha256, parser_version, parser_fingerprint FROM {p_sql}"
++        )
++        try:
++            parameter_identity_rows = connection.execute(parameter_identity_query).fetchall()
++        except Exception as exc:
++            parameter_identity_rows = []
++            failures.append(f"parameter_identity_read: {exc}")
++        parameter_identity_result = [list(row) for row in parameter_identity_rows]
++        queries.append({
++            "id": "parameter_identity_values",
++            "sql": parameter_identity_query,
++            "result": parameter_identity_result,
++            "expected": expected_parameter_identities,
++            "passed": parameter_identity_result == expected_parameter_identities,
++        })
++        if not queries[-1]["passed"]:
++            failures.append("parameter_identity_values did not match current run identity")
+         duckdb_version = getattr(duckdb, "__version__", "unknown")
+     finally:
+         connection.close()
+diff --git a/tests/integration/test_stage_b1_parameter_identity.py b/tests/integration/test_stage_b1_parameter_identity.py
+new file mode 100644
+index 0000000..2819cf0
+--- /dev/null
++++ b/tests/integration/test_stage_b1_parameter_identity.py
+@@ -0,0 +1,191 @@
++# -*- coding: utf-8 -*-
++"""B2a: DuckDB verification of parameter run identity, including zero-row parameter tables."""
++
++from __future__ import annotations
++
++import json
++from pathlib import Path
++
++import pyarrow as pa
++import pyarrow.parquet as pq
++import pytest
++
++from icpdf.stage_b1.lake import CANDIDATES_PARQUET, DUCKDB_REPORT, PARAMETERS_PARQUET, LakeStageError, run_duckdb_queries
++from icpdf.storage.artifact_store import write_json
++
++RUN_ID = "b2a-run"
++SOURCE_SHA = "a" * 64
++PARSER_VERSION = "0.1.0-phase1"
++PARSER_FINGERPRINT = "b" * 64
++PARSER_RUN_ID = "b2a-run-parse"
++
++CANDIDATE_SCHEMA = pa.schema([
++    ("candidate_id", pa.string()),
++    ("run_id", pa.string()),
++    ("source_sha256", pa.string()),
++    ("parser_version", pa.string()),
++    ("parser_fingerprint", pa.string()),
++    ("evidence_id", pa.string()),
++    ("parameter_id", pa.string()),
++])
++PARAMETER_SCHEMA = pa.schema([
++    ("parameter_id", pa.string()),
++    ("run_id", pa.string()),
++    ("source_sha256", pa.string()),
++    ("parser_version", pa.string()),
++    ("parser_fingerprint", pa.string()),
++    ("verification_status", pa.string()),
++])
++
++
++def _row(base: dict, **overrides):
++    row = dict(base)
++    row.update(overrides)
++    return row
++
++
++def _prepare_run(tmp_path: Path, *, candidate_count: int, parameter_count: int,
++                 parameter_rows: list[dict]) -> Path:
++    run_dir = tmp_path / "run"
++    parse_dir = run_dir / "parse" / PARSER_RUN_ID
++    domain_dir = run_dir / "domain"
++    lake_dir = run_dir / "lake"
++    for d in (parse_dir, domain_dir, lake_dir):
++        d.mkdir(parents=True, exist_ok=True)
++    write_json(parse_dir / "candidates.json", {
++        "candidates": [{"candidate_id": f"cand-{i}"} for i in range(candidate_count)],
++    })
++    write_json(domain_dir / "domain_result.json", {
++        "quarantined_parameters": [{"parameter_id": f"param-{i}"} for i in range(parameter_count)],
++    })
++    candidates = [
++        {
++            "candidate_id": f"cand-{i}",
++            "run_id": RUN_ID,
++            "source_sha256": SOURCE_SHA,
++            "parser_version": PARSER_VERSION,
++            "parser_fingerprint": PARSER_FINGERPRINT,
++            "evidence_id": f"ev-{i}",
++            "parameter_id": None,
++        }
++        for i in range(candidate_count)
++    ]
++    pq.write_table(pa.Table.from_pylist(candidates, schema=CANDIDATE_SCHEMA), lake_dir / CANDIDATES_PARQUET)
++    pq.write_table(pa.Table.from_pylist(parameter_rows, schema=PARAMETER_SCHEMA), lake_dir / PARAMETERS_PARQUET)
++    return run_dir
++
++
++def _run(run_dir: Path) -> dict:
++    run_duckdb_queries(
++        run_dir,
++        run_id=RUN_ID,
++        source_sha256=SOURCE_SHA,
++        parser_version=PARSER_VERSION,
++        parser_fingerprint=PARSER_FINGERPRINT,
++        parser_run_id=PARSER_RUN_ID,
++    )
++    return json.loads((run_dir / "lake" / DUCKDB_REPORT).read_text(encoding="utf-8"))
++
++
++def _queries_by_id(report: dict) -> dict[str, dict]:
++    return {q["id"]: q for q in report["queries"]}
++
++
++def _parameter_row(**overrides) -> dict:
++    return _row({
++        "parameter_id": "param-0",
++        "run_id": RUN_ID,
++        "source_sha256": SOURCE_SHA,
++        "parser_version": PARSER_VERSION,
++        "parser_fingerprint": PARSER_FINGERPRINT,
++        "verification_status": "quarantined",
++    }, **overrides)
++
++
++def test_empty_parameter_table_passes_identity_verification(tmp_path: Path):
++    run_dir = _prepare_run(tmp_path, candidate_count=1, parameter_count=0, parameter_rows=[])
++    report = _run(run_dir)
++    assert report["status"] == "PASS" and report["failures"] == []
++    q = _queries_by_id(report)
++    assert q["parameter_row_count"]["result"] == 0
++    assert q["parameter_run_identity"]["result"] == 0 and q["parameter_run_identity"]["expected"] == 0
++    assert q["parameter_run_identity"]["passed"] is True
++    assert q["parameter_identity_missing"]["result"] == 0 and q["parameter_identity_missing"]["passed"] is True
++    assert q["parameter_identity_values"]["result"] == []
++    assert q["parameter_identity_values"]["expected"] == []
++    assert q["parameter_identity_values"]["passed"] is True
++
++
++def test_correct_non_empty_parameter_identity_passes(tmp_path: Path):
++    run_dir = _prepare_run(tmp_path, candidate_count=1, parameter_count=1,
++                           parameter_rows=[_parameter_row()])
++    report = _run(run_dir)
++    assert report["status"] == "PASS" and report["failures"] == []
++    q = _queries_by_id(report)
++    expected_identity = [[RUN_ID, SOURCE_SHA, PARSER_VERSION, PARSER_FINGERPRINT]]
++    assert q["parameter_row_count"]["result"] == 1
++    assert q["parameter_run_identity"]["result"] == 1 and q["parameter_run_identity"]["expected"] == 1
++    assert q["parameter_identity_missing"]["result"] == 0
++    assert q["parameter_identity_values"]["result"] == expected_identity
++    assert q["parameter_identity_values"]["expected"] == expected_identity
++    assert q["parameter_identity_values"]["passed"] is True
++
++
++@pytest.mark.parametrize("field,value", [("run_id", None), ("source_sha256", ""), ("parser_fingerprint", None)])
++def test_missing_parameter_identity_fails(tmp_path: Path, field: str, value):
++    run_dir = _prepare_run(tmp_path, candidate_count=1, parameter_count=1,
++                           parameter_rows=[_parameter_row(**{field: value})])
++    with pytest.raises(LakeStageError):
++        _run(run_dir)
++    report = json.loads((run_dir / "lake" / DUCKDB_REPORT).read_text(encoding="utf-8"))
++    assert report["status"] == "FAIL"
++    q = _queries_by_id(report)
++    assert q["parameter_identity_missing"]["passed"] is False
++    assert q["parameter_identity_values"]["passed"] is False
++    assert any("parameter_identity_missing" in f for f in report["failures"])
++    assert any("parameter_identity_values" in f for f in report["failures"])
++
++
++def test_wrong_parameter_identity_fails(tmp_path: Path):
++    run_dir = _prepare_run(tmp_path, candidate_count=1, parameter_count=1,
++                           parameter_rows=[_parameter_row(run_id="other-run")])
++    with pytest.raises(LakeStageError):
++        _run(run_dir)
++    report = json.loads((run_dir / "lake" / DUCKDB_REPORT).read_text(encoding="utf-8"))
++    assert report["status"] == "FAIL"
++    q = _queries_by_id(report)
++    assert q["parameter_row_count"]["passed"] is True
++    assert q["parameter_identity_missing"]["passed"] is True
++    assert q["parameter_identity_values"]["passed"] is False
++    assert any("parameter_identity_values" in f for f in report["failures"])
++
++
++def test_mixed_parameter_identity_fails(tmp_path: Path):
++    rows = [
++        _parameter_row(parameter_id="param-0"),
++        _parameter_row(parameter_id="param-1", source_sha256="c" * 64),
++    ]
++    run_dir = _prepare_run(tmp_path, candidate_count=2, parameter_count=2, parameter_rows=rows)
++    with pytest.raises(LakeStageError):
++        _run(run_dir)
++    report = json.loads((run_dir / "lake" / DUCKDB_REPORT).read_text(encoding="utf-8"))
++    assert report["status"] == "FAIL"
++    q = _queries_by_id(report)
++    assert q["parameter_row_count"]["passed"] is True
++    assert q["parameter_unique_ids"]["passed"] is True
++    assert q["parameter_run_identity"]["result"] == 2
++    assert q["parameter_run_identity"]["passed"] is False
++    assert q["parameter_identity_values"]["passed"] is False
++
++
++def test_unexpected_parameter_row_when_empty_expected_still_fails(tmp_path: Path):
++    run_dir = _prepare_run(tmp_path, candidate_count=1, parameter_count=0,
++                           parameter_rows=[_parameter_row()])
++    with pytest.raises(LakeStageError):
++        _run(run_dir)
++    report = json.loads((run_dir / "lake" / DUCKDB_REPORT).read_text(encoding="utf-8"))
++    assert report["status"] == "FAIL"
++    q = _queries_by_id(report)
++    assert q["parameter_row_count"]["passed"] is False
++    assert q["parameter_run_identity"]["passed"] is False
++    assert q["parameter_identity_values"]["passed"] is False

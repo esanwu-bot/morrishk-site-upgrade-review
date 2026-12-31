@@ -1,0 +1,5707 @@
+{
+  "contract_version": "data-contract/v0.2",
+  "design_document": "docs/PHASE1_4_S2B_DESIGN_r21.md",
+  "disclosure": {
+    "completed_does_not_mean": [
+      "all_logical_boundaries_decided",
+      "content_review_passed",
+      "content_review_failed",
+      "content_approved"
+    ],
+    "completed_means": "assembly_finished_only",
+    "label_aligned": false,
+    "logical_mapping_status": "deferred_to_a4",
+    "no_decision_tables": [],
+    "tables_with_skipped_groups": [],
+    "unproduced_evidence_kinds": [
+      "header_canopy",
+      "label_aligned",
+      "subrule_promoted",
+      "subrule_partial",
+      "region_extent"
+    ]
+  },
+  "document_id": "doc-718c5ef091ce",
+  "schema": "s2b-boundary-decisions/v1",
+  "tables": [
+    {
+      "band_count": 25,
+      "canon_version": 1,
+      "completed": true,
+      "counts": {
+        "bound_evidence_count": 2,
+        "bound_identity_record_count": 2,
+        "deferred_identity_record_count": 0,
+        "evidence_count": 2,
+        "group_count": 3,
+        "indeterminate_evidence_count": 0,
+        "owner_collision_count": 0,
+        "skipped_group_count": 0,
+        "table_decision_count": 3,
+        "unanchored_evidence_count": 0,
+        "unique_owner_count": 2,
+        "unique_physical_source_count": 2,
+        "unique_source_instance_id_count": 2,
+        "unit_count": 3,
+        "unknown_upstream_count": 0
+      },
+      "decision_state": "decided",
+      "discarded_candidates": [],
+      "evidence": [
+        {
+          "evidence_index": 0,
+          "kind": "table_bbox",
+          "owner": "rule:v|p1|c0|x=5400|ys=[41425-72406]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "bb792670e8be92fdc8d081596f7d38ce"
+        },
+        {
+          "evidence_index": 1,
+          "kind": "table_bbox",
+          "owner": "rule:v|p1|c0|x=55800|ys=[41425-72406]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "9ccf59e0fd10cc2f2141a774a0689653"
+        }
+      ],
+      "evidence_scope": "synthetic_scan_v1",
+      "groups": [
+        {
+          "anchor_x": 54.0,
+          "bound_evidence_indices": [
+            0
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 54.0,
+          "candidate_x": 54.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            0
+          ],
+          "group_index": 0,
+          "reasons": [],
+          "role": "outer_left",
+          "row_band_count": 25,
+          "source_xs": [
+            54.0
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 25,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 25,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 410.4420471191406,
+          "bound_evidence_indices": [],
+          "boundary_sources": [],
+          "boundary_x": null,
+          "candidate_x": 410.4420471191406,
+          "decision": "demote_no_evidence",
+          "deferred_evidence_indices": [],
+          "demoted_to": "no_evidence",
+          "evidence_indices": [],
+          "group_index": 1,
+          "reasons": [
+            "boundary_no_evidence"
+          ],
+          "role": "internal",
+          "row_band_count": 25,
+          "source_xs": [
+            410.4420471191406
+          ],
+          "sources": [
+            "grid"
+          ],
+          "support": {
+            "band_count": 25,
+            "condition_bands": 0,
+            "crossed_body_rows": [
+              12,
+              17,
+              19,
+              22,
+              24,
+              25
+            ],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 25,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 558.0,
+          "bound_evidence_indices": [
+            1
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 558.0,
+          "candidate_x": 558.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            1
+          ],
+          "group_index": 2,
+          "reasons": [],
+          "role": "outer_right",
+          "row_band_count": 25,
+          "source_xs": [
+            558.0
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 25,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 25,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        }
+      ],
+      "page_number": 1,
+      "quantum_pt": 0.01,
+      "skipped_groups": [],
+      "table_context_id": "doc-718c5ef091ce|p001-t01",
+      "table_index": 1
+    },
+    {
+      "band_count": 3,
+      "canon_version": 1,
+      "completed": true,
+      "counts": {
+        "bound_evidence_count": 4,
+        "bound_identity_record_count": 4,
+        "deferred_identity_record_count": 0,
+        "evidence_count": 4,
+        "group_count": 3,
+        "indeterminate_evidence_count": 0,
+        "owner_collision_count": 0,
+        "skipped_group_count": 0,
+        "table_decision_count": 3,
+        "unanchored_evidence_count": 0,
+        "unique_owner_count": 3,
+        "unique_physical_source_count": 3,
+        "unique_source_instance_id_count": 3,
+        "unit_count": 3,
+        "unknown_upstream_count": 0
+      },
+      "decision_state": "decided",
+      "discarded_candidates": [],
+      "evidence": [
+        {
+          "evidence_index": 0,
+          "kind": "table_bbox",
+          "owner": "rule:v|p2|c0|x=5400|ys=[11165-17115]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "1c0fa03b84a7844b7824fbae73944b80"
+        },
+        {
+          "evidence_index": 1,
+          "kind": "table_bbox",
+          "owner": "rule:v|p2|c0|x=29876|ys=[11165-17115]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "8f71f071b7fc2aad42a1f832a3cbcbbc"
+        },
+        {
+          "evidence_index": 2,
+          "kind": "printed_rule",
+          "owner": "rule:v|p2|c0|x=9727|ys=[11140-17140]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "a59f3aac4e111fed8e5c1b966d3f951a"
+        },
+        {
+          "evidence_index": 3,
+          "kind": "structural",
+          "owner": "rule:v|p2|c0|x=9727|ys=[11140-17140]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "a59f3aac4e111fed8e5c1b966d3f951a"
+        }
+      ],
+      "evidence_scope": "synthetic_scan_v1",
+      "groups": [
+        {
+          "anchor_x": 54.0,
+          "bound_evidence_indices": [
+            0
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 54.0,
+          "candidate_x": 54.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            0
+          ],
+          "group_index": 0,
+          "reasons": [],
+          "role": "outer_left",
+          "row_band_count": 3,
+          "source_xs": [
+            54.0
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 3,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 3,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 97.2699966430664,
+          "bound_evidence_indices": [
+            2,
+            3
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 97.2699966430664,
+          "candidate_x": 97.2699966430664,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            2,
+            3
+          ],
+          "group_index": 1,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 3,
+          "source_xs": [
+            97.2699966430664
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 3,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 3,
+            "rule_bands": 3,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 3,
+            "supporting_bands": 3
+          },
+          "visual_boundary_index": 1,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 298.76499938964844,
+          "bound_evidence_indices": [
+            1
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 298.76499938964844,
+          "candidate_x": 298.76499938964844,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            1
+          ],
+          "group_index": 2,
+          "reasons": [],
+          "role": "outer_right",
+          "row_band_count": 3,
+          "source_xs": [
+            298.76499938964844
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 3,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 3,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        }
+      ],
+      "page_number": 2,
+      "quantum_pt": 0.01,
+      "skipped_groups": [],
+      "table_context_id": "doc-718c5ef091ce|p002-t01",
+      "table_index": 1
+    },
+    {
+      "band_count": 3,
+      "canon_version": 1,
+      "completed": true,
+      "counts": {
+        "bound_evidence_count": 5,
+        "bound_identity_record_count": 5,
+        "deferred_identity_record_count": 0,
+        "evidence_count": 5,
+        "group_count": 4,
+        "indeterminate_evidence_count": 0,
+        "owner_collision_count": 0,
+        "skipped_group_count": 0,
+        "table_decision_count": 4,
+        "unanchored_evidence_count": 0,
+        "unique_owner_count": 4,
+        "unique_physical_source_count": 4,
+        "unique_source_instance_id_count": 4,
+        "unit_count": 4,
+        "unknown_upstream_count": 0
+      },
+      "decision_state": "decided",
+      "discarded_candidates": [],
+      "evidence": [
+        {
+          "evidence_index": 0,
+          "kind": "table_bbox",
+          "owner": "rule:v|p2|c1|x=5400|ys=[21265-28215]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "bef97126731a977fd0f3dfb38509bedc"
+        },
+        {
+          "evidence_index": 1,
+          "kind": "table_bbox",
+          "owner": "rule:v|p2|c1|x=29876|ys=[21265-28215]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "bd49ecc940490b794b7ad1db1afdfb97"
+        },
+        {
+          "evidence_index": 2,
+          "kind": "printed_rule",
+          "owner": "rule:v|p2|c1|x=20434|ys=[21240-28240]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "b863eb0945e6715b851ceb11aa2229a0"
+        },
+        {
+          "evidence_index": 3,
+          "kind": "structural",
+          "owner": "rule:v|p2|c1|x=12917|ys=[22615-28240]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "e2fcfc30e7c1be51501692afe9a98b64"
+        },
+        {
+          "evidence_index": 4,
+          "kind": "structural",
+          "owner": "rule:v|p2|c1|x=20434|ys=[21240-28240]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "b863eb0945e6715b851ceb11aa2229a0"
+        }
+      ],
+      "evidence_scope": "synthetic_scan_v1",
+      "groups": [
+        {
+          "anchor_x": 54.0,
+          "bound_evidence_indices": [
+            0
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 54.0,
+          "candidate_x": 54.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            0
+          ],
+          "group_index": 0,
+          "reasons": [],
+          "role": "outer_left",
+          "row_band_count": 3,
+          "source_xs": [
+            54.0
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 3,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 3,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 129.1699981689453,
+          "bound_evidence_indices": [
+            3
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 129.1699981689453,
+          "candidate_x": 129.1699981689453,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            3
+          ],
+          "group_index": 1,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 3,
+          "source_xs": [
+            129.1699981689453
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 3,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 3,
+            "rule_bands": 3,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 3,
+            "supporting_bands": 3
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 204.33999633789062,
+          "bound_evidence_indices": [
+            2,
+            4
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 204.33999633789062,
+          "candidate_x": 204.33999633789062,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            2,
+            4
+          ],
+          "group_index": 2,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 3,
+          "source_xs": [
+            204.33999633789062
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 3,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 3,
+            "rule_bands": 3,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 3,
+            "supporting_bands": 3
+          },
+          "visual_boundary_index": 2,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 298.76499938964844,
+          "bound_evidence_indices": [
+            1
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 298.76499938964844,
+          "candidate_x": 298.76499938964844,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            1
+          ],
+          "group_index": 3,
+          "reasons": [],
+          "role": "outer_right",
+          "row_band_count": 3,
+          "source_xs": [
+            298.76499938964844
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 3,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 3,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        }
+      ],
+      "page_number": 2,
+      "quantum_pt": 0.01,
+      "skipped_groups": [],
+      "table_context_id": "doc-718c5ef091ce|p002-t02",
+      "table_index": 2
+    },
+    {
+      "band_count": 1,
+      "canon_version": 1,
+      "completed": true,
+      "counts": {
+        "bound_evidence_count": 6,
+        "bound_identity_record_count": 6,
+        "deferred_identity_record_count": 0,
+        "evidence_count": 6,
+        "group_count": 4,
+        "indeterminate_evidence_count": 0,
+        "owner_collision_count": 0,
+        "skipped_group_count": 0,
+        "table_decision_count": 4,
+        "unanchored_evidence_count": 0,
+        "unique_owner_count": 4,
+        "unique_physical_source_count": 4,
+        "unique_source_instance_id_count": 4,
+        "unit_count": 4,
+        "unknown_upstream_count": 0
+      },
+      "decision_state": "decided",
+      "discarded_candidates": [],
+      "evidence": [
+        {
+          "evidence_index": 0,
+          "kind": "table_bbox",
+          "owner": "rule:v|p2|c2|x=31500|ys=[27965-31615]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "89aeed50d4bc1d5de109e14805b07465"
+        },
+        {
+          "evidence_index": 1,
+          "kind": "table_bbox",
+          "owner": "rule:v|p2|c2|x=56002|ys=[27965-31615]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "8c6de3e059d0e60929ebec92f28b553a"
+        },
+        {
+          "evidence_index": 2,
+          "kind": "printed_rule",
+          "owner": "rule:v|p2|c2|x=38722|ys=[27940-31640]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "3c0838fc49bcaddaba85374983c582fd"
+        },
+        {
+          "evidence_index": 3,
+          "kind": "printed_rule",
+          "owner": "rule:v|p2|c2|x=48841|ys=[27940-31640]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "6735e9238dddc05c5e87ad60cf8ca34d"
+        },
+        {
+          "evidence_index": 4,
+          "kind": "structural",
+          "owner": "rule:v|p2|c2|x=38722|ys=[27940-31640]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "3c0838fc49bcaddaba85374983c582fd"
+        },
+        {
+          "evidence_index": 5,
+          "kind": "structural",
+          "owner": "rule:v|p2|c2|x=48841|ys=[27940-31640]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "6735e9238dddc05c5e87ad60cf8ca34d"
+        }
+      ],
+      "evidence_scope": "synthetic_scan_v1",
+      "groups": [
+        {
+          "anchor_x": 315.0,
+          "bound_evidence_indices": [
+            0
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 315.0,
+          "candidate_x": 315.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            0
+          ],
+          "group_index": 0,
+          "reasons": [],
+          "role": "outer_left",
+          "row_band_count": 1,
+          "source_xs": [
+            315.0
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 1,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 1,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 387.2200012207031,
+          "bound_evidence_indices": [
+            2,
+            4
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 387.2200012207031,
+          "candidate_x": 387.2200012207031,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            2,
+            4
+          ],
+          "group_index": 1,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 1,
+          "source_xs": [
+            387.2200012207031
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 1,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 1,
+            "rule_bands": 1,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 1,
+            "supporting_bands": 1
+          },
+          "visual_boundary_index": 1,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 488.4099884033203,
+          "bound_evidence_indices": [
+            3,
+            5
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 488.4099884033203,
+          "candidate_x": 488.4099884033203,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            3,
+            5
+          ],
+          "group_index": 2,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 1,
+          "source_xs": [
+            488.4099884033203
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 1,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 1,
+            "rule_bands": 1,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 1,
+            "supporting_bands": 1
+          },
+          "visual_boundary_index": 2,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 560.0150146484375,
+          "bound_evidence_indices": [
+            1
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 560.0150146484375,
+          "candidate_x": 560.0150146484375,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            1
+          ],
+          "group_index": 3,
+          "reasons": [],
+          "role": "outer_right",
+          "row_band_count": 1,
+          "source_xs": [
+            560.0150146484375
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 1,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 1,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        }
+      ],
+      "page_number": 2,
+      "quantum_pt": 0.01,
+      "skipped_groups": [],
+      "table_context_id": "doc-718c5ef091ce|p002-t03",
+      "table_index": 3
+    },
+    {
+      "band_count": 16,
+      "canon_version": 1,
+      "completed": true,
+      "counts": {
+        "bound_evidence_count": 14,
+        "bound_identity_record_count": 14,
+        "deferred_identity_record_count": 0,
+        "evidence_count": 14,
+        "group_count": 10,
+        "indeterminate_evidence_count": 0,
+        "owner_collision_count": 0,
+        "skipped_group_count": 0,
+        "table_decision_count": 10,
+        "unanchored_evidence_count": 0,
+        "unique_owner_count": 8,
+        "unique_physical_source_count": 8,
+        "unique_source_instance_id_count": 8,
+        "unit_count": 10,
+        "unknown_upstream_count": 0
+      },
+      "decision_state": "decided",
+      "discarded_candidates": [],
+      "evidence": [
+        {
+          "evidence_index": 0,
+          "kind": "table_bbox",
+          "owner": "rule:v|p2|c3|x=5400|ys=[39293-67403]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "b6e4bdf39d2802b7a8f0247167e8e4c5"
+        },
+        {
+          "evidence_index": 1,
+          "kind": "table_bbox",
+          "owner": "rule:v|p2|c3|x=56002|ys=[39293-67403]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "1634d525f87b9ff76c7a101a8cae4d23"
+        },
+        {
+          "evidence_index": 2,
+          "kind": "printed_rule",
+          "owner": "rule:v|p2|c3|x=11700|ys=[39268-67428]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "0fef182c362e029e67b5611972c7477a"
+        },
+        {
+          "evidence_index": 3,
+          "kind": "printed_rule",
+          "owner": "rule:v|p2|c3|x=31500|ys=[39268-67428]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "f7d6d1c2bcda01492db92ee666dce377"
+        },
+        {
+          "evidence_index": 4,
+          "kind": "printed_rule",
+          "owner": "rule:v|p2|c3|x=41400|ys=[39268-67428]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "b37871bdebfb6fde41f5a079f65074ba"
+        },
+        {
+          "evidence_index": 5,
+          "kind": "printed_rule",
+          "owner": "rule:v|p2|c3|x=45130|ys=[39268-67428]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "0a85b00c8753683a000f29283398b088"
+        },
+        {
+          "evidence_index": 6,
+          "kind": "printed_rule",
+          "owner": "rule:v|p2|c3|x=48841|ys=[39268-67428]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "baae33a8c7627fc34e9d202581a7f2ad"
+        },
+        {
+          "evidence_index": 7,
+          "kind": "printed_rule",
+          "owner": "rule:v|p2|c3|x=52574|ys=[39268-67428]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "162418a467109a14f6a306a07f321e63"
+        },
+        {
+          "evidence_index": 8,
+          "kind": "structural",
+          "owner": "rule:v|p2|c3|x=11700|ys=[39268-67428]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "0fef182c362e029e67b5611972c7477a"
+        },
+        {
+          "evidence_index": 9,
+          "kind": "structural",
+          "owner": "rule:v|p2|c3|x=31500|ys=[39268-67428]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "f7d6d1c2bcda01492db92ee666dce377"
+        },
+        {
+          "evidence_index": 10,
+          "kind": "structural",
+          "owner": "rule:v|p2|c3|x=41400|ys=[39268-67428]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "b37871bdebfb6fde41f5a079f65074ba"
+        },
+        {
+          "evidence_index": 11,
+          "kind": "structural",
+          "owner": "rule:v|p2|c3|x=45130|ys=[39268-67428]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "0a85b00c8753683a000f29283398b088"
+        },
+        {
+          "evidence_index": 12,
+          "kind": "structural",
+          "owner": "rule:v|p2|c3|x=48841|ys=[39268-67428]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "baae33a8c7627fc34e9d202581a7f2ad"
+        },
+        {
+          "evidence_index": 13,
+          "kind": "structural",
+          "owner": "rule:v|p2|c3|x=52574|ys=[39268-67428]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "162418a467109a14f6a306a07f321e63"
+        }
+      ],
+      "evidence_scope": "synthetic_scan_v1",
+      "groups": [
+        {
+          "anchor_x": 54.0,
+          "bound_evidence_indices": [
+            0
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 54.0,
+          "candidate_x": 54.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            0
+          ],
+          "group_index": 0,
+          "reasons": [],
+          "role": "outer_left",
+          "row_band_count": 16,
+          "source_xs": [
+            54.0
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 16,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 16,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 117.0,
+          "bound_evidence_indices": [
+            2,
+            8
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 117.0,
+          "candidate_x": 117.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            2,
+            8
+          ],
+          "group_index": 1,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 16,
+          "source_xs": [
+            117.0
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 16,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 16,
+            "rule_bands": 16,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 16,
+            "supporting_bands": 16
+          },
+          "visual_boundary_index": 1,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 255.02999877929688,
+          "bound_evidence_indices": [],
+          "boundary_sources": [],
+          "boundary_x": null,
+          "candidate_x": 255.02999877929688,
+          "decision": "demote_no_evidence",
+          "deferred_evidence_indices": [],
+          "demoted_to": "no_evidence",
+          "evidence_indices": [],
+          "group_index": 2,
+          "reasons": [
+            "boundary_no_evidence"
+          ],
+          "role": "internal",
+          "row_band_count": 16,
+          "source_xs": [
+            255.02999877929688
+          ],
+          "sources": [
+            "visual"
+          ],
+          "support": {
+            "band_count": 16,
+            "condition_bands": 0,
+            "crossed_body_rows": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ],
+            "crossing_bands": 6,
+            "gutter_bands": 0,
+            "label_word_rows": 16,
+            "rule_bands": 6,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.375,
+            "supported_bands": 6,
+            "supporting_bands": 6
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 315.0,
+          "bound_evidence_indices": [
+            3,
+            9
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 315.0,
+          "candidate_x": 315.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            3,
+            9
+          ],
+          "group_index": 3,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 16,
+          "source_xs": [
+            315.0
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 16,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 16,
+            "rule_bands": 16,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 16,
+            "supporting_bands": 16
+          },
+          "visual_boundary_index": 3,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 370.32000732421875,
+          "bound_evidence_indices": [],
+          "boundary_sources": [],
+          "boundary_x": null,
+          "candidate_x": 370.32000732421875,
+          "decision": "demote_no_evidence",
+          "deferred_evidence_indices": [],
+          "demoted_to": "no_evidence",
+          "evidence_indices": [],
+          "group_index": 4,
+          "reasons": [
+            "boundary_no_evidence"
+          ],
+          "role": "internal",
+          "row_band_count": 16,
+          "source_xs": [
+            370.32000732421875
+          ],
+          "sources": [
+            "visual"
+          ],
+          "support": {
+            "band_count": 16,
+            "condition_bands": 0,
+            "crossed_body_rows": [
+              4,
+              5,
+              7,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ],
+            "crossing_bands": 3,
+            "gutter_bands": 0,
+            "label_word_rows": 16,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.25,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 414.0,
+          "bound_evidence_indices": [
+            4,
+            10
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 414.0,
+          "candidate_x": 414.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            4,
+            10
+          ],
+          "group_index": 5,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 16,
+          "source_xs": [
+            414.0
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 16,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 16,
+            "rule_bands": 16,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 16,
+            "supporting_bands": 16
+          },
+          "visual_boundary_index": 5,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 451.29998779296875,
+          "bound_evidence_indices": [
+            5,
+            11
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 451.29998779296875,
+          "candidate_x": 451.29998779296875,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            5,
+            11
+          ],
+          "group_index": 6,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 16,
+          "source_xs": [
+            451.29998779296875
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 16,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 16,
+            "rule_bands": 16,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 16,
+            "supporting_bands": 16
+          },
+          "visual_boundary_index": 6,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 488.4099884033203,
+          "bound_evidence_indices": [
+            6,
+            12
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 488.4099884033203,
+          "candidate_x": 488.4099884033203,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            6,
+            12
+          ],
+          "group_index": 7,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 16,
+          "source_xs": [
+            488.4099884033203
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 16,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 16,
+            "rule_bands": 16,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 16,
+            "supporting_bands": 16
+          },
+          "visual_boundary_index": 7,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 525.739990234375,
+          "bound_evidence_indices": [
+            7,
+            13
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 525.739990234375,
+          "candidate_x": 525.739990234375,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            7,
+            13
+          ],
+          "group_index": 8,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 16,
+          "source_xs": [
+            525.739990234375
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 16,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 16,
+            "rule_bands": 16,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 16,
+            "supporting_bands": 16
+          },
+          "visual_boundary_index": 8,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 560.0150146484375,
+          "bound_evidence_indices": [
+            1
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 560.0150146484375,
+          "candidate_x": 560.0150146484375,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            1
+          ],
+          "group_index": 9,
+          "reasons": [],
+          "role": "outer_right",
+          "row_band_count": 16,
+          "source_xs": [
+            560.0150146484375
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 16,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 16,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        }
+      ],
+      "page_number": 2,
+      "quantum_pt": 0.01,
+      "skipped_groups": [],
+      "table_context_id": "doc-718c5ef091ce|p002-t04",
+      "table_index": 4
+    },
+    {
+      "band_count": 4,
+      "canon_version": 1,
+      "completed": true,
+      "counts": {
+        "bound_evidence_count": 14,
+        "bound_identity_record_count": 14,
+        "deferred_identity_record_count": 0,
+        "evidence_count": 14,
+        "group_count": 8,
+        "indeterminate_evidence_count": 0,
+        "owner_collision_count": 0,
+        "skipped_group_count": 0,
+        "table_decision_count": 8,
+        "unanchored_evidence_count": 0,
+        "unique_owner_count": 8,
+        "unique_physical_source_count": 8,
+        "unique_source_instance_id_count": 8,
+        "unit_count": 8,
+        "unknown_upstream_count": 0
+      },
+      "decision_state": "decided",
+      "discarded_candidates": [],
+      "evidence": [
+        {
+          "evidence_index": 0,
+          "kind": "table_bbox",
+          "owner": "rule:v|p3|c0|x=5400|ys=[11165-18515]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "be1a9e4ee23d864030a96c706ef2721d"
+        },
+        {
+          "evidence_index": 1,
+          "kind": "table_bbox",
+          "owner": "rule:v|p3|c0|x=55733|ys=[11165-18515]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "b04fd1c5c6ae524d9f7ff4b08288ddee"
+        },
+        {
+          "evidence_index": 2,
+          "kind": "printed_rule",
+          "owner": "rule:v|p3|c0|x=11653|ys=[11140-18540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "d806dec9017bf5c2bfaf664b02165caa"
+        },
+        {
+          "evidence_index": 3,
+          "kind": "printed_rule",
+          "owner": "rule:v|p3|c0|x=23680|ys=[11140-18540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "fc1841a44ae391af5de16fe05ebdab84"
+        },
+        {
+          "evidence_index": 4,
+          "kind": "printed_rule",
+          "owner": "rule:v|p3|c0|x=36079|ys=[11140-18540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "a7d06d4cb521d4febe0471d8bb999993"
+        },
+        {
+          "evidence_index": 5,
+          "kind": "printed_rule",
+          "owner": "rule:v|p3|c0|x=39843|ys=[11140-18540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "ef90101a87736ad6acddd0441c8e3c59"
+        },
+        {
+          "evidence_index": 6,
+          "kind": "printed_rule",
+          "owner": "rule:v|p3|c0|x=48628|ys=[11140-18540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "dd6ea88c0b077d9dbb383545d352cedb"
+        },
+        {
+          "evidence_index": 7,
+          "kind": "printed_rule",
+          "owner": "rule:v|p3|c0|x=52349|ys=[11140-18540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "e22679d9faec10dfe4a3b6da6070ef90"
+        },
+        {
+          "evidence_index": 8,
+          "kind": "structural",
+          "owner": "rule:v|p3|c0|x=11653|ys=[11140-18540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "d806dec9017bf5c2bfaf664b02165caa"
+        },
+        {
+          "evidence_index": 9,
+          "kind": "structural",
+          "owner": "rule:v|p3|c0|x=23680|ys=[11140-18540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "fc1841a44ae391af5de16fe05ebdab84"
+        },
+        {
+          "evidence_index": 10,
+          "kind": "structural",
+          "owner": "rule:v|p3|c0|x=36079|ys=[11140-18540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "a7d06d4cb521d4febe0471d8bb999993"
+        },
+        {
+          "evidence_index": 11,
+          "kind": "structural",
+          "owner": "rule:v|p3|c0|x=39843|ys=[11140-18540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "ef90101a87736ad6acddd0441c8e3c59"
+        },
+        {
+          "evidence_index": 12,
+          "kind": "structural",
+          "owner": "rule:v|p3|c0|x=48628|ys=[11140-18540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "dd6ea88c0b077d9dbb383545d352cedb"
+        },
+        {
+          "evidence_index": 13,
+          "kind": "structural",
+          "owner": "rule:v|p3|c0|x=52349|ys=[11140-18540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "e22679d9faec10dfe4a3b6da6070ef90"
+        }
+      ],
+      "evidence_scope": "synthetic_scan_v1",
+      "groups": [
+        {
+          "anchor_x": 54.0,
+          "bound_evidence_indices": [
+            0
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 54.0,
+          "candidate_x": 54.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            0
+          ],
+          "group_index": 0,
+          "reasons": [],
+          "role": "outer_left",
+          "row_band_count": 4,
+          "source_xs": [
+            54.0
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 116.53499984741211,
+          "bound_evidence_indices": [
+            2,
+            8
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 116.53499984741211,
+          "candidate_x": 116.53499984741211,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            2,
+            8
+          ],
+          "group_index": 1,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            116.53499984741211
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 1,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 236.8000030517578,
+          "bound_evidence_indices": [
+            3,
+            9
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 236.8000030517578,
+          "candidate_x": 236.8000030517578,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            3,
+            9
+          ],
+          "group_index": 2,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            236.8000030517578
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 2,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 360.7900085449219,
+          "bound_evidence_indices": [
+            4,
+            10
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 360.7900085449219,
+          "candidate_x": 360.7900085449219,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            4,
+            10
+          ],
+          "group_index": 3,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            360.7900085449219
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 3,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 398.42999267578125,
+          "bound_evidence_indices": [
+            5,
+            11
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 398.42999267578125,
+          "candidate_x": 398.42999267578125,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            5,
+            11
+          ],
+          "group_index": 4,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            398.42999267578125
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 4,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 486.27500915527344,
+          "bound_evidence_indices": [
+            6,
+            12
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 486.27500915527344,
+          "candidate_x": 486.27500915527344,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            6,
+            12
+          ],
+          "group_index": 5,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            486.27500915527344
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 5,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 523.4949951171875,
+          "bound_evidence_indices": [
+            7,
+            13
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 523.4949951171875,
+          "candidate_x": 523.4949951171875,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            7,
+            13
+          ],
+          "group_index": 6,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            523.4949951171875
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 6,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 557.3349914550781,
+          "bound_evidence_indices": [
+            1
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 557.3349914550781,
+          "candidate_x": 557.3349914550781,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            1
+          ],
+          "group_index": 7,
+          "reasons": [],
+          "role": "outer_right",
+          "row_band_count": 4,
+          "source_xs": [
+            557.3349914550781
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        }
+      ],
+      "page_number": 3,
+      "quantum_pt": 0.01,
+      "skipped_groups": [],
+      "table_context_id": "doc-718c5ef091ce|p003-t01",
+      "table_index": 1
+    },
+    {
+      "band_count": 4,
+      "canon_version": 1,
+      "completed": true,
+      "counts": {
+        "bound_evidence_count": 14,
+        "bound_identity_record_count": 14,
+        "deferred_identity_record_count": 0,
+        "evidence_count": 14,
+        "group_count": 8,
+        "indeterminate_evidence_count": 0,
+        "owner_collision_count": 0,
+        "skipped_group_count": 0,
+        "table_decision_count": 8,
+        "unanchored_evidence_count": 0,
+        "unique_owner_count": 8,
+        "unique_physical_source_count": 8,
+        "unique_source_instance_id_count": 8,
+        "unit_count": 8,
+        "unknown_upstream_count": 0
+      },
+      "decision_state": "decided",
+      "discarded_candidates": [],
+      "evidence": [
+        {
+          "evidence_index": 0,
+          "kind": "table_bbox",
+          "owner": "rule:v|p3|c1|x=5400|ys=[22565-29915]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "dfedc7dc75ce9270fe7a52e13112e4ff"
+        },
+        {
+          "evidence_index": 1,
+          "kind": "table_bbox",
+          "owner": "rule:v|p3|c1|x=55733|ys=[22565-29915]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "056401018cac0f99d69b873ec1416873"
+        },
+        {
+          "evidence_index": 2,
+          "kind": "printed_rule",
+          "owner": "rule:v|p3|c1|x=11653|ys=[22540-29940]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "f896ef92567921d23cc905e4dfb8c752"
+        },
+        {
+          "evidence_index": 3,
+          "kind": "printed_rule",
+          "owner": "rule:v|p3|c1|x=24300|ys=[22540-29940]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "6b6b10e4503e007bd89475f687c915a2"
+        },
+        {
+          "evidence_index": 4,
+          "kind": "printed_rule",
+          "owner": "rule:v|p3|c1|x=39843|ys=[22540-29940]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "f4a0257200132e95494f35cc1110bc66"
+        },
+        {
+          "evidence_index": 5,
+          "kind": "printed_rule",
+          "owner": "rule:v|p3|c1|x=42780|ys=[22540-29940]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "ce8e1f9e821a336fe4754b5476f41cf8"
+        },
+        {
+          "evidence_index": 6,
+          "kind": "printed_rule",
+          "owner": "rule:v|p3|c1|x=48628|ys=[22540-29940]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "82d2bbb6cdbed8f6ff64a2c540799f08"
+        },
+        {
+          "evidence_index": 7,
+          "kind": "printed_rule",
+          "owner": "rule:v|p3|c1|x=52349|ys=[22540-29940]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "72061fec7edea05a8bbfbcc1b7049cbe"
+        },
+        {
+          "evidence_index": 8,
+          "kind": "structural",
+          "owner": "rule:v|p3|c1|x=11653|ys=[22540-29940]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "f896ef92567921d23cc905e4dfb8c752"
+        },
+        {
+          "evidence_index": 9,
+          "kind": "structural",
+          "owner": "rule:v|p3|c1|x=24300|ys=[22540-29940]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "6b6b10e4503e007bd89475f687c915a2"
+        },
+        {
+          "evidence_index": 10,
+          "kind": "structural",
+          "owner": "rule:v|p3|c1|x=39843|ys=[22540-29940]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "f4a0257200132e95494f35cc1110bc66"
+        },
+        {
+          "evidence_index": 11,
+          "kind": "structural",
+          "owner": "rule:v|p3|c1|x=42780|ys=[22540-29940]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "ce8e1f9e821a336fe4754b5476f41cf8"
+        },
+        {
+          "evidence_index": 12,
+          "kind": "structural",
+          "owner": "rule:v|p3|c1|x=48628|ys=[22540-29940]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "82d2bbb6cdbed8f6ff64a2c540799f08"
+        },
+        {
+          "evidence_index": 13,
+          "kind": "structural",
+          "owner": "rule:v|p3|c1|x=52349|ys=[22540-29940]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "72061fec7edea05a8bbfbcc1b7049cbe"
+        }
+      ],
+      "evidence_scope": "synthetic_scan_v1",
+      "groups": [
+        {
+          "anchor_x": 54.0,
+          "bound_evidence_indices": [
+            0
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 54.0,
+          "candidate_x": 54.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            0
+          ],
+          "group_index": 0,
+          "reasons": [],
+          "role": "outer_left",
+          "row_band_count": 4,
+          "source_xs": [
+            54.0
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 116.53499984741211,
+          "bound_evidence_indices": [
+            2,
+            8
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 116.53499984741211,
+          "candidate_x": 116.53499984741211,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            2,
+            8
+          ],
+          "group_index": 1,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            116.53499984741211
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 1,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 243.0,
+          "bound_evidence_indices": [
+            3,
+            9
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 243.0,
+          "candidate_x": 243.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            3,
+            9
+          ],
+          "group_index": 2,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            243.0
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 2,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 398.42999267578125,
+          "bound_evidence_indices": [
+            4,
+            10
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 398.42999267578125,
+          "candidate_x": 398.42999267578125,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            4,
+            10
+          ],
+          "group_index": 3,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            398.42999267578125
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 3,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 427.79998779296875,
+          "bound_evidence_indices": [
+            5,
+            11
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 427.79998779296875,
+          "candidate_x": 427.79998779296875,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            5,
+            11
+          ],
+          "group_index": 4,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            427.79998779296875
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 4,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 486.27500915527344,
+          "bound_evidence_indices": [
+            6,
+            12
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 486.27500915527344,
+          "candidate_x": 486.27500915527344,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            6,
+            12
+          ],
+          "group_index": 5,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            486.27500915527344
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 5,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 523.4949951171875,
+          "bound_evidence_indices": [
+            7,
+            13
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 523.4949951171875,
+          "candidate_x": 523.4949951171875,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            7,
+            13
+          ],
+          "group_index": 6,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            523.4949951171875
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 6,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 557.3349914550781,
+          "bound_evidence_indices": [
+            1
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 557.3349914550781,
+          "candidate_x": 557.3349914550781,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            1
+          ],
+          "group_index": 7,
+          "reasons": [],
+          "role": "outer_right",
+          "row_band_count": 4,
+          "source_xs": [
+            557.3349914550781
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        }
+      ],
+      "page_number": 3,
+      "quantum_pt": 0.01,
+      "skipped_groups": [],
+      "table_context_id": "doc-718c5ef091ce|p003-t02",
+      "table_index": 2
+    },
+    {
+      "band_count": 2,
+      "canon_version": 1,
+      "completed": true,
+      "counts": {
+        "bound_evidence_count": 12,
+        "bound_identity_record_count": 12,
+        "deferred_identity_record_count": 0,
+        "evidence_count": 12,
+        "group_count": 7,
+        "indeterminate_evidence_count": 0,
+        "owner_collision_count": 0,
+        "skipped_group_count": 0,
+        "table_decision_count": 7,
+        "unanchored_evidence_count": 0,
+        "unique_owner_count": 7,
+        "unique_physical_source_count": 7,
+        "unique_source_instance_id_count": 7,
+        "unit_count": 7,
+        "unknown_upstream_count": 0
+      },
+      "decision_state": "decided",
+      "discarded_candidates": [],
+      "evidence": [
+        {
+          "evidence_index": 0,
+          "kind": "table_bbox",
+          "owner": "rule:v|p4|c0|x=5400|ys=[10165-14315]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "31c52d3678e2b5e17da9f64ae64320fc"
+        },
+        {
+          "evidence_index": 1,
+          "kind": "table_bbox",
+          "owner": "rule:v|p4|c0|x=55711|ys=[10165-14315]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "275c49a147ea8b91b3b5edd2a349a65f"
+        },
+        {
+          "evidence_index": 2,
+          "kind": "printed_rule",
+          "owner": "rule:v|p4|c0|x=10447|ys=[10140-14340]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "050602174f0733a417c1ba587e1fc12d"
+        },
+        {
+          "evidence_index": 3,
+          "kind": "printed_rule",
+          "owner": "rule:v|p4|c0|x=24196|ys=[10140-14340]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "8269ebd55245c4dc3293dca05ab3c521"
+        },
+        {
+          "evidence_index": 4,
+          "kind": "printed_rule",
+          "owner": "rule:v|p4|c0|x=41400|ys=[10140-14340]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "5a250459b9718615f56fdd520ba2ef2f"
+        },
+        {
+          "evidence_index": 5,
+          "kind": "printed_rule",
+          "owner": "rule:v|p4|c0|x=47700|ys=[10140-14340]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "dc2ce0378143d4e0a79d23ff1764a410"
+        },
+        {
+          "evidence_index": 6,
+          "kind": "printed_rule",
+          "owner": "rule:v|p4|c0|x=51307|ys=[10140-14340]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "e8f4b8ab0936c7d3857c3d836baca205"
+        },
+        {
+          "evidence_index": 7,
+          "kind": "structural",
+          "owner": "rule:v|p4|c0|x=10447|ys=[10140-14340]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "050602174f0733a417c1ba587e1fc12d"
+        },
+        {
+          "evidence_index": 8,
+          "kind": "structural",
+          "owner": "rule:v|p4|c0|x=24196|ys=[10140-14340]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "8269ebd55245c4dc3293dca05ab3c521"
+        },
+        {
+          "evidence_index": 9,
+          "kind": "structural",
+          "owner": "rule:v|p4|c0|x=41400|ys=[10140-14340]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "5a250459b9718615f56fdd520ba2ef2f"
+        },
+        {
+          "evidence_index": 10,
+          "kind": "structural",
+          "owner": "rule:v|p4|c0|x=47700|ys=[10140-14340]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "dc2ce0378143d4e0a79d23ff1764a410"
+        },
+        {
+          "evidence_index": 11,
+          "kind": "structural",
+          "owner": "rule:v|p4|c0|x=51307|ys=[10140-14340]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "e8f4b8ab0936c7d3857c3d836baca205"
+        }
+      ],
+      "evidence_scope": "synthetic_scan_v1",
+      "groups": [
+        {
+          "anchor_x": 54.0,
+          "bound_evidence_indices": [
+            0
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 54.0,
+          "candidate_x": 54.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            0
+          ],
+          "group_index": 0,
+          "reasons": [],
+          "role": "outer_left",
+          "row_band_count": 2,
+          "source_xs": [
+            54.0
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 2,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 2,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 104.47000122070312,
+          "bound_evidence_indices": [
+            2,
+            7
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 104.47000122070312,
+          "candidate_x": 104.47000122070312,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            2,
+            7
+          ],
+          "group_index": 1,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 2,
+          "source_xs": [
+            104.47000122070312
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 2,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 2,
+            "rule_bands": 2,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 2,
+            "supporting_bands": 2
+          },
+          "visual_boundary_index": 1,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 241.9550018310547,
+          "bound_evidence_indices": [
+            3,
+            8
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 241.9550018310547,
+          "candidate_x": 241.9550018310547,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            3,
+            8
+          ],
+          "group_index": 2,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 2,
+          "source_xs": [
+            241.9550018310547
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 2,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 2,
+            "rule_bands": 2,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 2,
+            "supporting_bands": 2
+          },
+          "visual_boundary_index": 2,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 414.0,
+          "bound_evidence_indices": [
+            4,
+            9
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 414.0,
+          "candidate_x": 414.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            4,
+            9
+          ],
+          "group_index": 3,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 2,
+          "source_xs": [
+            414.0
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 2,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 2,
+            "rule_bands": 2,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 2,
+            "supporting_bands": 2
+          },
+          "visual_boundary_index": 3,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 477.0,
+          "bound_evidence_indices": [
+            5,
+            10
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 477.0,
+          "candidate_x": 477.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            5,
+            10
+          ],
+          "group_index": 4,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 2,
+          "source_xs": [
+            477.0
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 2,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 2,
+            "rule_bands": 2,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 2,
+            "supporting_bands": 2
+          },
+          "visual_boundary_index": 4,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 513.0700073242188,
+          "bound_evidence_indices": [
+            6,
+            11
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 513.0700073242188,
+          "candidate_x": 513.0700073242188,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            6,
+            11
+          ],
+          "group_index": 5,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 2,
+          "source_xs": [
+            513.0700073242188
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 2,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 2,
+            "rule_bands": 2,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 2,
+            "supporting_bands": 2
+          },
+          "visual_boundary_index": 5,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 557.1099853515625,
+          "bound_evidence_indices": [
+            1
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 557.1099853515625,
+          "candidate_x": 557.1099853515625,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            1
+          ],
+          "group_index": 6,
+          "reasons": [],
+          "role": "outer_right",
+          "row_band_count": 2,
+          "source_xs": [
+            557.1099853515625
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 2,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 2,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        }
+      ],
+      "page_number": 4,
+      "quantum_pt": 0.01,
+      "skipped_groups": [],
+      "table_context_id": "doc-718c5ef091ce|p004-t01",
+      "table_index": 1
+    },
+    {
+      "band_count": 7,
+      "canon_version": 1,
+      "completed": true,
+      "counts": {
+        "bound_evidence_count": 13,
+        "bound_identity_record_count": 13,
+        "deferred_identity_record_count": 1,
+        "evidence_count": 14,
+        "group_count": 8,
+        "indeterminate_evidence_count": 1,
+        "owner_collision_count": 0,
+        "skipped_group_count": 0,
+        "table_decision_count": 8,
+        "unanchored_evidence_count": 0,
+        "unique_owner_count": 8,
+        "unique_physical_source_count": 8,
+        "unique_source_instance_id_count": 8,
+        "unit_count": 8,
+        "unknown_upstream_count": 0
+      },
+      "decision_state": "decided",
+      "discarded_candidates": [],
+      "evidence": [
+        {
+          "evidence_index": 0,
+          "kind": "table_bbox",
+          "owner": "rule:v|p4|c1|x=5400|ys=[17265-36815]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "d11a5211fa8e149a78f36cf5c0442839"
+        },
+        {
+          "evidence_index": 1,
+          "kind": "table_bbox",
+          "owner": "rule:v|p4|c1|x=55711|ys=[17265-36815]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "ca852451546a3709edeb868da23f6d4d"
+        },
+        {
+          "evidence_index": 2,
+          "kind": "printed_rule",
+          "owner": "rule:v|p4|c1|x=10800|ys=[17240-36840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "c67894d81d98c53ecb4fd7fe38c8fb66"
+        },
+        {
+          "evidence_index": 3,
+          "kind": "printed_rule",
+          "owner": "rule:v|p4|c1|x=24196|ys=[17240-36840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "bde718cef9e2fd6668d55bdb29ab7e56"
+        },
+        {
+          "evidence_index": 4,
+          "kind": "printed_rule",
+          "owner": "rule:v|p4|c1|x=36900|ys=[18665-36840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "d02f3b187398428aba24a09f5a9c38d4"
+        },
+        {
+          "evidence_index": 5,
+          "kind": "printed_rule",
+          "owner": "rule:v|p4|c1|x=43070|ys=[17240-36840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "ff0beb3f2e3a1fcba8412a41c9eed2a7"
+        },
+        {
+          "evidence_index": 6,
+          "kind": "printed_rule",
+          "owner": "rule:v|p4|c1|x=48105|ys=[17240-36840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "617bce3f0c960dd85928e2fd9790eed7"
+        },
+        {
+          "evidence_index": 7,
+          "kind": "printed_rule",
+          "owner": "rule:v|p4|c1|x=51827|ys=[17240-36840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "f38994e4eb94bc16527df6f787e129f3"
+        },
+        {
+          "evidence_index": 8,
+          "kind": "structural",
+          "owner": "rule:v|p4|c1|x=10800|ys=[17240-36840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "c67894d81d98c53ecb4fd7fe38c8fb66"
+        },
+        {
+          "evidence_index": 9,
+          "kind": "structural",
+          "owner": "rule:v|p4|c1|x=24196|ys=[17240-36840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "bde718cef9e2fd6668d55bdb29ab7e56"
+        },
+        {
+          "evidence_index": 10,
+          "kind": "structural",
+          "owner": null,
+          "projection_status": "indeterminate",
+          "reason": "direct_support_unproven",
+          "source_instance_id": null
+        },
+        {
+          "evidence_index": 11,
+          "kind": "structural",
+          "owner": "rule:v|p4|c1|x=43070|ys=[17240-36840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "ff0beb3f2e3a1fcba8412a41c9eed2a7"
+        },
+        {
+          "evidence_index": 12,
+          "kind": "structural",
+          "owner": "rule:v|p4|c1|x=48105|ys=[17240-36840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "617bce3f0c960dd85928e2fd9790eed7"
+        },
+        {
+          "evidence_index": 13,
+          "kind": "structural",
+          "owner": "rule:v|p4|c1|x=51827|ys=[17240-36840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "f38994e4eb94bc16527df6f787e129f3"
+        }
+      ],
+      "evidence_scope": "synthetic_scan_v1",
+      "groups": [
+        {
+          "anchor_x": 54.0,
+          "bound_evidence_indices": [
+            0
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 54.0,
+          "candidate_x": 54.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            0
+          ],
+          "group_index": 0,
+          "reasons": [],
+          "role": "outer_left",
+          "row_band_count": 7,
+          "source_xs": [
+            54.0
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 7,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 7,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 108.0,
+          "bound_evidence_indices": [
+            2,
+            8
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 108.0,
+          "candidate_x": 108.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            2,
+            8
+          ],
+          "group_index": 1,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 7,
+          "source_xs": [
+            108.0
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 7,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 7,
+            "rule_bands": 7,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 7,
+            "supporting_bands": 7
+          },
+          "visual_boundary_index": 1,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 241.9550018310547,
+          "bound_evidence_indices": [
+            3,
+            9
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 241.9550018310547,
+          "candidate_x": 241.9550018310547,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            3,
+            9
+          ],
+          "group_index": 2,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 7,
+          "source_xs": [
+            241.9550018310547
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 7,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 7,
+            "rule_bands": 7,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 7,
+            "supporting_bands": 7
+          },
+          "visual_boundary_index": 2,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 369.0,
+          "bound_evidence_indices": [
+            4
+          ],
+          "boundary_sources": [
+            "printed_rule"
+          ],
+          "boundary_x": 369.0,
+          "candidate_x": 369.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [
+            10
+          ],
+          "demoted_to": null,
+          "evidence_indices": [
+            4,
+            10
+          ],
+          "group_index": 3,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 7,
+          "source_xs": [
+            369.0
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 7,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 7,
+            "rule_bands": 7,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 7,
+            "supporting_bands": 7
+          },
+          "visual_boundary_index": 3,
+          "visual_coverage": 0.9272959070471795
+        },
+        {
+          "anchor_x": 430.70001220703125,
+          "bound_evidence_indices": [
+            5,
+            11
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 430.70001220703125,
+          "candidate_x": 430.70001220703125,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            5,
+            11
+          ],
+          "group_index": 4,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 7,
+          "source_xs": [
+            430.70001220703125
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 7,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 7,
+            "rule_bands": 7,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 7,
+            "supporting_bands": 7
+          },
+          "visual_boundary_index": 4,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 481.04998779296875,
+          "bound_evidence_indices": [
+            6,
+            12
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 481.04998779296875,
+          "candidate_x": 481.04998779296875,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            6,
+            12
+          ],
+          "group_index": 5,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 7,
+          "source_xs": [
+            481.04998779296875
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 7,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 7,
+            "rule_bands": 7,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 7,
+            "supporting_bands": 7
+          },
+          "visual_boundary_index": 5,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 518.27001953125,
+          "bound_evidence_indices": [
+            7,
+            13
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 518.27001953125,
+          "candidate_x": 518.27001953125,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            7,
+            13
+          ],
+          "group_index": 6,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 7,
+          "source_xs": [
+            518.27001953125
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 7,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 7,
+            "rule_bands": 7,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 7,
+            "supporting_bands": 7
+          },
+          "visual_boundary_index": 6,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 557.1099853515625,
+          "bound_evidence_indices": [
+            1
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 557.1099853515625,
+          "candidate_x": 557.1099853515625,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            1
+          ],
+          "group_index": 7,
+          "reasons": [],
+          "role": "outer_right",
+          "row_band_count": 7,
+          "source_xs": [
+            557.1099853515625
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 7,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 7,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        }
+      ],
+      "page_number": 4,
+      "quantum_pt": 0.01,
+      "skipped_groups": [],
+      "table_context_id": "doc-718c5ef091ce|p004-t02",
+      "table_index": 2
+    },
+    {
+      "band_count": 4,
+      "canon_version": 1,
+      "completed": true,
+      "counts": {
+        "bound_evidence_count": 14,
+        "bound_identity_record_count": 14,
+        "deferred_identity_record_count": 0,
+        "evidence_count": 14,
+        "group_count": 9,
+        "indeterminate_evidence_count": 0,
+        "owner_collision_count": 0,
+        "skipped_group_count": 0,
+        "table_decision_count": 9,
+        "unanchored_evidence_count": 0,
+        "unique_owner_count": 9,
+        "unique_physical_source_count": 9,
+        "unique_source_instance_id_count": 9,
+        "unit_count": 9,
+        "unknown_upstream_count": 0
+      },
+      "decision_state": "decided",
+      "discarded_candidates": [],
+      "evidence": [
+        {
+          "evidence_index": 0,
+          "kind": "table_bbox",
+          "owner": "rule:v|p5|c0|x=5400|ys=[10365-23515]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "6addc56bcbe38af5b466c633ef0d0c81"
+        },
+        {
+          "evidence_index": 1,
+          "kind": "table_bbox",
+          "owner": "rule:v|p5|c0|x=55637|ys=[10365-23515]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "7ea3f5ecc9bcd6aaecffc862794dfeec"
+        },
+        {
+          "evidence_index": 2,
+          "kind": "printed_rule",
+          "owner": "rule:v|p5|c0|x=10720|ys=[10340-23540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "3632dfca8201ef3d1c868dde1cae53aa"
+        },
+        {
+          "evidence_index": 3,
+          "kind": "printed_rule",
+          "owner": "rule:v|p5|c0|x=26100|ys=[10340-23540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "22a2d96312ff591e387c653fe05897dd"
+        },
+        {
+          "evidence_index": 4,
+          "kind": "printed_rule",
+          "owner": "rule:v|p5|c0|x=36108|ys=[10340-23540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "a419a6c80a6b994103ba1b70d87db994"
+        },
+        {
+          "evidence_index": 5,
+          "kind": "printed_rule",
+          "owner": "rule:v|p5|c0|x=46243|ys=[10340-23540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "1b7b0e1a399dd1d707499358795b4675"
+        },
+        {
+          "evidence_index": 6,
+          "kind": "printed_rule",
+          "owner": "rule:v|p5|c0|x=49769|ys=[10340-23540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "a82f87571d4baf10c0fb20f2e7ac94f0"
+        },
+        {
+          "evidence_index": 7,
+          "kind": "structural",
+          "owner": "rule:v|p5|c0|x=10720|ys=[10340-23540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "3632dfca8201ef3d1c868dde1cae53aa"
+        },
+        {
+          "evidence_index": 8,
+          "kind": "structural",
+          "owner": "rule:v|p5|c0|x=26100|ys=[10340-23540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "22a2d96312ff591e387c653fe05897dd"
+        },
+        {
+          "evidence_index": 9,
+          "kind": "structural",
+          "owner": "rule:v|p5|c0|x=31182|ys=[13515-23540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "1a855eec6ae2057df4ce04d02e183fdb"
+        },
+        {
+          "evidence_index": 10,
+          "kind": "structural",
+          "owner": "rule:v|p5|c0|x=36108|ys=[10340-23540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "a419a6c80a6b994103ba1b70d87db994"
+        },
+        {
+          "evidence_index": 11,
+          "kind": "structural",
+          "owner": "rule:v|p5|c0|x=41194|ys=[13515-23540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "b7290b917446bb4888bec12ac6468302"
+        },
+        {
+          "evidence_index": 12,
+          "kind": "structural",
+          "owner": "rule:v|p5|c0|x=46243|ys=[10340-23540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "1b7b0e1a399dd1d707499358795b4675"
+        },
+        {
+          "evidence_index": 13,
+          "kind": "structural",
+          "owner": "rule:v|p5|c0|x=49769|ys=[10340-23540]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "a82f87571d4baf10c0fb20f2e7ac94f0"
+        }
+      ],
+      "evidence_scope": "synthetic_scan_v1",
+      "groups": [
+        {
+          "anchor_x": 54.0,
+          "bound_evidence_indices": [
+            0
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 54.0,
+          "candidate_x": 54.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            0
+          ],
+          "group_index": 0,
+          "reasons": [],
+          "role": "outer_left",
+          "row_band_count": 4,
+          "source_xs": [
+            54.0
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 107.20000076293945,
+          "bound_evidence_indices": [
+            2,
+            7
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 107.20000076293945,
+          "candidate_x": 107.20000076293945,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            2,
+            7
+          ],
+          "group_index": 1,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            107.20000076293945
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 1,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 261.0,
+          "bound_evidence_indices": [
+            3,
+            8
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 261.0,
+          "candidate_x": 261.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            3,
+            8
+          ],
+          "group_index": 2,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            261.0
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 2,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 311.82000732421875,
+          "bound_evidence_indices": [
+            9
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 311.82000732421875,
+          "candidate_x": 311.82000732421875,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            9
+          ],
+          "group_index": 3,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            311.82000732421875
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 361.0800018310547,
+          "bound_evidence_indices": [
+            4,
+            10
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 361.0800018310547,
+          "candidate_x": 361.0800018310547,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            4,
+            10
+          ],
+          "group_index": 4,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            361.0800018310547
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 4,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 411.9350128173828,
+          "bound_evidence_indices": [
+            11
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 411.9350128173828,
+          "candidate_x": 411.9350128173828,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            11
+          ],
+          "group_index": 5,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            411.9350128173828
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 462.4300079345703,
+          "bound_evidence_indices": [
+            5,
+            12
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 462.4300079345703,
+          "candidate_x": 462.4300079345703,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            5,
+            12
+          ],
+          "group_index": 6,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            462.4300079345703
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 6,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 497.6949920654297,
+          "bound_evidence_indices": [
+            6,
+            13
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 497.6949920654297,
+          "candidate_x": 497.6949920654297,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            6,
+            13
+          ],
+          "group_index": 7,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            497.6949920654297
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 7,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 556.3699951171875,
+          "bound_evidence_indices": [
+            1
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 556.3699951171875,
+          "candidate_x": 556.3699951171875,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            1
+          ],
+          "group_index": 8,
+          "reasons": [],
+          "role": "outer_right",
+          "row_band_count": 4,
+          "source_xs": [
+            556.3699951171875
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        }
+      ],
+      "page_number": 5,
+      "quantum_pt": 0.01,
+      "skipped_groups": [],
+      "table_context_id": "doc-718c5ef091ce|p005-t01",
+      "table_index": 1
+    },
+    {
+      "band_count": 4,
+      "canon_version": 1,
+      "completed": true,
+      "counts": {
+        "bound_evidence_count": 11,
+        "bound_identity_record_count": 11,
+        "deferred_identity_record_count": 0,
+        "evidence_count": 11,
+        "group_count": 7,
+        "indeterminate_evidence_count": 0,
+        "owner_collision_count": 0,
+        "skipped_group_count": 0,
+        "table_decision_count": 7,
+        "unanchored_evidence_count": 0,
+        "unique_owner_count": 7,
+        "unique_physical_source_count": 7,
+        "unique_source_instance_id_count": 7,
+        "unit_count": 7,
+        "unknown_upstream_count": 0
+      },
+      "decision_state": "decided",
+      "discarded_candidates": [],
+      "evidence": [
+        {
+          "evidence_index": 0,
+          "kind": "table_bbox",
+          "owner": "rule:v|p5|c1|x=5400|ys=[27065-40695]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "0c0d45a2bd970bddbeda0190a042e645"
+        },
+        {
+          "evidence_index": 1,
+          "kind": "table_bbox",
+          "owner": "rule:v|p5|c1|x=55637|ys=[27065-40695]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "2f6456a9a2d844a0a4de2fbd11dedd35"
+        },
+        {
+          "evidence_index": 2,
+          "kind": "printed_rule",
+          "owner": "rule:v|p5|c1|x=10720|ys=[27040-40720]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "e2b9c99ac552900d4193f9b5103e38f1"
+        },
+        {
+          "evidence_index": 3,
+          "kind": "printed_rule",
+          "owner": "rule:v|p5|c1|x=36108|ys=[27040-40720]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "913fb358c1d23d121888b78331108610"
+        },
+        {
+          "evidence_index": 4,
+          "kind": "printed_rule",
+          "owner": "rule:v|p5|c1|x=46243|ys=[27040-40720]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "fbc0df2aaabbd2e47145caeb6ac67d81"
+        },
+        {
+          "evidence_index": 5,
+          "kind": "printed_rule",
+          "owner": "rule:v|p5|c1|x=49769|ys=[27040-40720]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "60cdfd773b8920b6895d41c8d07a8aac"
+        },
+        {
+          "evidence_index": 6,
+          "kind": "structural",
+          "owner": "rule:v|p5|c1|x=10720|ys=[27040-40720]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "e2b9c99ac552900d4193f9b5103e38f1"
+        },
+        {
+          "evidence_index": 7,
+          "kind": "structural",
+          "owner": "rule:v|p5|c1|x=36108|ys=[27040-40720]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "913fb358c1d23d121888b78331108610"
+        },
+        {
+          "evidence_index": 8,
+          "kind": "structural",
+          "owner": "rule:v|p5|c1|x=41194|ys=[30295-40720]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "6b78989ab6af2a1a0397cb5e319f3b26"
+        },
+        {
+          "evidence_index": 9,
+          "kind": "structural",
+          "owner": "rule:v|p5|c1|x=46243|ys=[27040-40720]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "fbc0df2aaabbd2e47145caeb6ac67d81"
+        },
+        {
+          "evidence_index": 10,
+          "kind": "structural",
+          "owner": "rule:v|p5|c1|x=49769|ys=[27040-40720]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "60cdfd773b8920b6895d41c8d07a8aac"
+        }
+      ],
+      "evidence_scope": "synthetic_scan_v1",
+      "groups": [
+        {
+          "anchor_x": 54.0,
+          "bound_evidence_indices": [
+            0
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 54.0,
+          "candidate_x": 54.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            0
+          ],
+          "group_index": 0,
+          "reasons": [],
+          "role": "outer_left",
+          "row_band_count": 4,
+          "source_xs": [
+            54.0
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 107.20000076293945,
+          "bound_evidence_indices": [
+            2,
+            6
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 107.20000076293945,
+          "candidate_x": 107.20000076293945,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            2,
+            6
+          ],
+          "group_index": 1,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            107.20000076293945
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 1,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 361.0800018310547,
+          "bound_evidence_indices": [
+            3,
+            7
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 361.0800018310547,
+          "candidate_x": 361.0800018310547,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            3,
+            7
+          ],
+          "group_index": 2,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            361.0800018310547
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 2,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 411.9350128173828,
+          "bound_evidence_indices": [
+            8
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 411.9350128173828,
+          "candidate_x": 411.9350128173828,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            8
+          ],
+          "group_index": 3,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            411.9350128173828
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 462.4300079345703,
+          "bound_evidence_indices": [
+            4,
+            9
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 462.4300079345703,
+          "candidate_x": 462.4300079345703,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            4,
+            9
+          ],
+          "group_index": 4,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            462.4300079345703
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 4,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 497.6949920654297,
+          "bound_evidence_indices": [
+            5,
+            10
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 497.6949920654297,
+          "candidate_x": 497.6949920654297,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            5,
+            10
+          ],
+          "group_index": 5,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 4,
+          "source_xs": [
+            497.6949920654297
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 4,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 4,
+            "supporting_bands": 4
+          },
+          "visual_boundary_index": 5,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 556.3699951171875,
+          "bound_evidence_indices": [
+            1
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 556.3699951171875,
+          "candidate_x": 556.3699951171875,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            1
+          ],
+          "group_index": 6,
+          "reasons": [],
+          "role": "outer_right",
+          "row_band_count": 4,
+          "source_xs": [
+            556.3699951171875
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 4,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 4,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        }
+      ],
+      "page_number": 5,
+      "quantum_pt": 0.01,
+      "skipped_groups": [],
+      "table_context_id": "doc-718c5ef091ce|p005-t02",
+      "table_index": 2
+    },
+    {
+      "band_count": 6,
+      "canon_version": 1,
+      "completed": true,
+      "counts": {
+        "bound_evidence_count": 10,
+        "bound_identity_record_count": 10,
+        "deferred_identity_record_count": 0,
+        "evidence_count": 10,
+        "group_count": 6,
+        "indeterminate_evidence_count": 0,
+        "owner_collision_count": 0,
+        "skipped_group_count": 0,
+        "table_decision_count": 6,
+        "unanchored_evidence_count": 0,
+        "unique_owner_count": 6,
+        "unique_physical_source_count": 6,
+        "unique_source_instance_id_count": 6,
+        "unit_count": 6,
+        "unknown_upstream_count": 0
+      },
+      "decision_state": "decided",
+      "discarded_candidates": [],
+      "evidence": [
+        {
+          "evidence_index": 0,
+          "kind": "table_bbox",
+          "owner": "rule:v|p6|c0|x=5400|ys=[10165-20815]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "405fb2411a0b7d25782e7de606b8881a"
+        },
+        {
+          "evidence_index": 1,
+          "kind": "table_bbox",
+          "owner": "rule:v|p6|c0|x=55800|ys=[10165-20815]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "6ccc505aa43ad97fd6603541a28a0a88"
+        },
+        {
+          "evidence_index": 2,
+          "kind": "printed_rule",
+          "owner": "rule:v|p6|c0|x=9720|ys=[10140-20840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "6b4a4d74bc1a4c4f7b08a185cb539c9b"
+        },
+        {
+          "evidence_index": 3,
+          "kind": "printed_rule",
+          "owner": "rule:v|p6|c0|x=24120|ys=[10140-20840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "5bd3a8cfa3074527f909b9b6f927621f"
+        },
+        {
+          "evidence_index": 4,
+          "kind": "printed_rule",
+          "owner": "rule:v|p6|c0|x=30240|ys=[10140-20840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "ada3e2546ff82bd9e252856e37019609"
+        },
+        {
+          "evidence_index": 5,
+          "kind": "printed_rule",
+          "owner": "rule:v|p6|c0|x=50040|ys=[10140-20840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "3fe128ee5dfba3112ca9d946931a627a"
+        },
+        {
+          "evidence_index": 6,
+          "kind": "structural",
+          "owner": "rule:v|p6|c0|x=9720|ys=[10140-20840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "6b4a4d74bc1a4c4f7b08a185cb539c9b"
+        },
+        {
+          "evidence_index": 7,
+          "kind": "structural",
+          "owner": "rule:v|p6|c0|x=24120|ys=[10140-20840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "5bd3a8cfa3074527f909b9b6f927621f"
+        },
+        {
+          "evidence_index": 8,
+          "kind": "structural",
+          "owner": "rule:v|p6|c0|x=30240|ys=[10140-20840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "ada3e2546ff82bd9e252856e37019609"
+        },
+        {
+          "evidence_index": 9,
+          "kind": "structural",
+          "owner": "rule:v|p6|c0|x=50040|ys=[10140-20840]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "3fe128ee5dfba3112ca9d946931a627a"
+        }
+      ],
+      "evidence_scope": "synthetic_scan_v1",
+      "groups": [
+        {
+          "anchor_x": 54.0,
+          "bound_evidence_indices": [
+            0
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 54.0,
+          "candidate_x": 54.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            0
+          ],
+          "group_index": 0,
+          "reasons": [],
+          "role": "outer_left",
+          "row_band_count": 6,
+          "source_xs": [
+            54.0
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 6,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 6,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 97.19999694824219,
+          "bound_evidence_indices": [
+            2,
+            6
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 97.19999694824219,
+          "candidate_x": 97.19999694824219,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            2,
+            6
+          ],
+          "group_index": 1,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 6,
+          "source_xs": [
+            97.19999694824219
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 6,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 6,
+            "rule_bands": 6,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 6,
+            "supporting_bands": 6
+          },
+          "visual_boundary_index": 1,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 241.1999969482422,
+          "bound_evidence_indices": [
+            3,
+            7
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 241.1999969482422,
+          "candidate_x": 241.1999969482422,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            3,
+            7
+          ],
+          "group_index": 2,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 6,
+          "source_xs": [
+            241.1999969482422
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 6,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 6,
+            "rule_bands": 6,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 6,
+            "supporting_bands": 6
+          },
+          "visual_boundary_index": 2,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 302.3999938964844,
+          "bound_evidence_indices": [
+            4,
+            8
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 302.3999938964844,
+          "candidate_x": 302.3999938964844,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            4,
+            8
+          ],
+          "group_index": 3,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 6,
+          "source_xs": [
+            302.3999938964844
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 6,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 6,
+            "rule_bands": 6,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 6,
+            "supporting_bands": 6
+          },
+          "visual_boundary_index": 3,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 500.3999938964844,
+          "bound_evidence_indices": [
+            5,
+            9
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 500.3999938964844,
+          "candidate_x": 500.3999938964844,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            5,
+            9
+          ],
+          "group_index": 4,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 6,
+          "source_xs": [
+            500.3999938964844
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 6,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 6,
+            "rule_bands": 6,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 6,
+            "supporting_bands": 6
+          },
+          "visual_boundary_index": 4,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 558.0,
+          "bound_evidence_indices": [
+            1
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 558.0,
+          "candidate_x": 558.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            1
+          ],
+          "group_index": 5,
+          "reasons": [],
+          "role": "outer_right",
+          "row_band_count": 6,
+          "source_xs": [
+            558.0
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 6,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 6,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        }
+      ],
+      "page_number": 6,
+      "quantum_pt": 0.01,
+      "skipped_groups": [],
+      "table_context_id": "doc-718c5ef091ce|p006-t01",
+      "table_index": 1
+    },
+    {
+      "band_count": 8,
+      "canon_version": 1,
+      "completed": true,
+      "counts": {
+        "bound_evidence_count": 10,
+        "bound_identity_record_count": 10,
+        "deferred_identity_record_count": 0,
+        "evidence_count": 10,
+        "group_count": 6,
+        "indeterminate_evidence_count": 0,
+        "owner_collision_count": 0,
+        "skipped_group_count": 0,
+        "table_decision_count": 6,
+        "unanchored_evidence_count": 0,
+        "unique_owner_count": 6,
+        "unique_physical_source_count": 6,
+        "unique_source_instance_id_count": 6,
+        "unit_count": 6,
+        "unknown_upstream_count": 0
+      },
+      "decision_state": "decided",
+      "discarded_candidates": [],
+      "evidence": [
+        {
+          "evidence_index": 0,
+          "kind": "table_bbox",
+          "owner": "rule:v|p6|c1|x=5400|ys=[24165-37615]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "7e8cb9a385f31d814915a8065d5c5bd5"
+        },
+        {
+          "evidence_index": 1,
+          "kind": "table_bbox",
+          "owner": "rule:v|p6|c1|x=55800|ys=[24165-37615]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "37c3602eef77a63102ed2c3a4dc23f01"
+        },
+        {
+          "evidence_index": 2,
+          "kind": "printed_rule",
+          "owner": "rule:v|p6|c1|x=9720|ys=[24140-37640]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "8749d74498bb97634d2d268bf8b4e961"
+        },
+        {
+          "evidence_index": 3,
+          "kind": "printed_rule",
+          "owner": "rule:v|p6|c1|x=24120|ys=[24140-37640]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "371cbe816c17900c2af278524485bb5c"
+        },
+        {
+          "evidence_index": 4,
+          "kind": "printed_rule",
+          "owner": "rule:v|p6|c1|x=30240|ys=[24140-37640]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "094e3c4e99c73fc6480b55d7ed49f3f1"
+        },
+        {
+          "evidence_index": 5,
+          "kind": "printed_rule",
+          "owner": "rule:v|p6|c1|x=50040|ys=[24140-37640]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "3c92f44c477dfadccc0c1e5e0a92bc07"
+        },
+        {
+          "evidence_index": 6,
+          "kind": "structural",
+          "owner": "rule:v|p6|c1|x=9720|ys=[24140-37640]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "8749d74498bb97634d2d268bf8b4e961"
+        },
+        {
+          "evidence_index": 7,
+          "kind": "structural",
+          "owner": "rule:v|p6|c1|x=24120|ys=[24140-37640]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "371cbe816c17900c2af278524485bb5c"
+        },
+        {
+          "evidence_index": 8,
+          "kind": "structural",
+          "owner": "rule:v|p6|c1|x=30240|ys=[24140-37640]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "094e3c4e99c73fc6480b55d7ed49f3f1"
+        },
+        {
+          "evidence_index": 9,
+          "kind": "structural",
+          "owner": "rule:v|p6|c1|x=50040|ys=[24140-37640]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "3c92f44c477dfadccc0c1e5e0a92bc07"
+        }
+      ],
+      "evidence_scope": "synthetic_scan_v1",
+      "groups": [
+        {
+          "anchor_x": 54.0,
+          "bound_evidence_indices": [
+            0
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 54.0,
+          "candidate_x": 54.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            0
+          ],
+          "group_index": 0,
+          "reasons": [],
+          "role": "outer_left",
+          "row_band_count": 8,
+          "source_xs": [
+            54.0
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 8,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 8,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 97.19999694824219,
+          "bound_evidence_indices": [
+            2,
+            6
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 97.19999694824219,
+          "candidate_x": 97.19999694824219,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            2,
+            6
+          ],
+          "group_index": 1,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 8,
+          "source_xs": [
+            97.19999694824219
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 8,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 8,
+            "rule_bands": 8,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 8,
+            "supporting_bands": 8
+          },
+          "visual_boundary_index": 1,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 241.1999969482422,
+          "bound_evidence_indices": [
+            3,
+            7
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 241.1999969482422,
+          "candidate_x": 241.1999969482422,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            3,
+            7
+          ],
+          "group_index": 2,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 8,
+          "source_xs": [
+            241.1999969482422
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 8,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 8,
+            "rule_bands": 8,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 8,
+            "supporting_bands": 8
+          },
+          "visual_boundary_index": 2,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 302.3999938964844,
+          "bound_evidence_indices": [
+            4,
+            8
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 302.3999938964844,
+          "candidate_x": 302.3999938964844,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            4,
+            8
+          ],
+          "group_index": 3,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 8,
+          "source_xs": [
+            302.3999938964844
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 8,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 8,
+            "rule_bands": 8,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 8,
+            "supporting_bands": 8
+          },
+          "visual_boundary_index": 3,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 500.3999938964844,
+          "bound_evidence_indices": [
+            5,
+            9
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 500.3999938964844,
+          "candidate_x": 500.3999938964844,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            5,
+            9
+          ],
+          "group_index": 4,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 8,
+          "source_xs": [
+            500.3999938964844
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 8,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 8,
+            "rule_bands": 8,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 8,
+            "supporting_bands": 8
+          },
+          "visual_boundary_index": 4,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 558.0,
+          "bound_evidence_indices": [
+            1
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 558.0,
+          "candidate_x": 558.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            1
+          ],
+          "group_index": 5,
+          "reasons": [],
+          "role": "outer_right",
+          "row_band_count": 8,
+          "source_xs": [
+            558.0
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 8,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 8,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        }
+      ],
+      "page_number": 6,
+      "quantum_pt": 0.01,
+      "skipped_groups": [],
+      "table_context_id": "doc-718c5ef091ce|p006-t02",
+      "table_index": 2
+    },
+    {
+      "band_count": 2,
+      "canon_version": 1,
+      "completed": true,
+      "counts": {
+        "bound_evidence_count": 10,
+        "bound_identity_record_count": 10,
+        "deferred_identity_record_count": 0,
+        "evidence_count": 10,
+        "group_count": 6,
+        "indeterminate_evidence_count": 0,
+        "owner_collision_count": 0,
+        "skipped_group_count": 0,
+        "table_decision_count": 6,
+        "unanchored_evidence_count": 0,
+        "unique_owner_count": 6,
+        "unique_physical_source_count": 6,
+        "unique_source_instance_id_count": 6,
+        "unit_count": 6,
+        "unknown_upstream_count": 0
+      },
+      "decision_state": "decided",
+      "discarded_candidates": [],
+      "evidence": [
+        {
+          "evidence_index": 0,
+          "kind": "table_bbox",
+          "owner": "rule:v|p6|c2|x=5400|ys=[40965-46015]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "555e73acf3e9068ddba1bd20155d0f2d"
+        },
+        {
+          "evidence_index": 1,
+          "kind": "table_bbox",
+          "owner": "rule:v|p6|c2|x=55800|ys=[40965-46015]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "7c34fbc11a5d9176092c85acf18f2298"
+        },
+        {
+          "evidence_index": 2,
+          "kind": "printed_rule",
+          "owner": "rule:v|p6|c2|x=9720|ys=[40940-46040]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "21f3c5e2b40d8e7b1ef7a96623465d7f"
+        },
+        {
+          "evidence_index": 3,
+          "kind": "printed_rule",
+          "owner": "rule:v|p6|c2|x=24120|ys=[40940-46040]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "4485068a67962bba1658faf454a7a0bd"
+        },
+        {
+          "evidence_index": 4,
+          "kind": "printed_rule",
+          "owner": "rule:v|p6|c2|x=30240|ys=[40940-46040]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "8ff107f44ff8cec5810268281fc2353f"
+        },
+        {
+          "evidence_index": 5,
+          "kind": "printed_rule",
+          "owner": "rule:v|p6|c2|x=50040|ys=[40940-46040]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "ee9d9e6d9ab57e71226f33a15c971618"
+        },
+        {
+          "evidence_index": 6,
+          "kind": "structural",
+          "owner": "rule:v|p6|c2|x=9720|ys=[40940-46040]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "21f3c5e2b40d8e7b1ef7a96623465d7f"
+        },
+        {
+          "evidence_index": 7,
+          "kind": "structural",
+          "owner": "rule:v|p6|c2|x=24120|ys=[40940-46040]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "4485068a67962bba1658faf454a7a0bd"
+        },
+        {
+          "evidence_index": 8,
+          "kind": "structural",
+          "owner": "rule:v|p6|c2|x=30240|ys=[40940-46040]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "8ff107f44ff8cec5810268281fc2353f"
+        },
+        {
+          "evidence_index": 9,
+          "kind": "structural",
+          "owner": "rule:v|p6|c2|x=50040|ys=[40940-46040]|canon=1|q=0.01",
+          "projection_status": "bound",
+          "reason": null,
+          "source_instance_id": "ee9d9e6d9ab57e71226f33a15c971618"
+        }
+      ],
+      "evidence_scope": "synthetic_scan_v1",
+      "groups": [
+        {
+          "anchor_x": 54.0,
+          "bound_evidence_indices": [
+            0
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 54.0,
+          "candidate_x": 54.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            0
+          ],
+          "group_index": 0,
+          "reasons": [],
+          "role": "outer_left",
+          "row_band_count": 2,
+          "source_xs": [
+            54.0
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 2,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 2,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        },
+        {
+          "anchor_x": 97.19999694824219,
+          "bound_evidence_indices": [
+            2,
+            6
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 97.19999694824219,
+          "candidate_x": 97.19999694824219,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            2,
+            6
+          ],
+          "group_index": 1,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 2,
+          "source_xs": [
+            97.19999694824219
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 2,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 2,
+            "rule_bands": 2,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 2,
+            "supporting_bands": 2
+          },
+          "visual_boundary_index": 1,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 241.1999969482422,
+          "bound_evidence_indices": [
+            3,
+            7
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 241.1999969482422,
+          "candidate_x": 241.1999969482422,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            3,
+            7
+          ],
+          "group_index": 2,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 2,
+          "source_xs": [
+            241.1999969482422
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 2,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 2,
+            "rule_bands": 2,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 2,
+            "supporting_bands": 2
+          },
+          "visual_boundary_index": 2,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 302.3999938964844,
+          "bound_evidence_indices": [
+            4,
+            8
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 302.3999938964844,
+          "candidate_x": 302.3999938964844,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            4,
+            8
+          ],
+          "group_index": 3,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 2,
+          "source_xs": [
+            302.3999938964844
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 2,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 2,
+            "rule_bands": 2,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 2,
+            "supporting_bands": 2
+          },
+          "visual_boundary_index": 3,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 500.3999938964844,
+          "bound_evidence_indices": [
+            5,
+            9
+          ],
+          "boundary_sources": [
+            "printed_rule",
+            "structural"
+          ],
+          "boundary_x": 500.3999938964844,
+          "candidate_x": 500.3999938964844,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            5,
+            9
+          ],
+          "group_index": 4,
+          "reasons": [],
+          "role": "internal",
+          "row_band_count": 2,
+          "source_xs": [
+            500.3999938964844
+          ],
+          "sources": [
+            "grid",
+            "visual"
+          ],
+          "support": {
+            "band_count": 2,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 2,
+            "rule_bands": 2,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 1.0,
+            "supported_bands": 2,
+            "supporting_bands": 2
+          },
+          "visual_boundary_index": 4,
+          "visual_coverage": 1.0
+        },
+        {
+          "anchor_x": 558.0,
+          "bound_evidence_indices": [
+            1
+          ],
+          "boundary_sources": [
+            "structural"
+          ],
+          "boundary_x": 558.0,
+          "candidate_x": 558.0,
+          "decision": "keep",
+          "deferred_evidence_indices": [],
+          "demoted_to": null,
+          "evidence_indices": [
+            1
+          ],
+          "group_index": 5,
+          "reasons": [],
+          "role": "outer_right",
+          "row_band_count": 2,
+          "source_xs": [
+            558.0
+          ],
+          "sources": [
+            "outer"
+          ],
+          "support": {
+            "band_count": 2,
+            "condition_bands": 0,
+            "crossed_body_rows": [],
+            "crossing_bands": 0,
+            "gutter_bands": 0,
+            "label_word_rows": 2,
+            "rule_bands": 0,
+            "short_label_bands": 0,
+            "subrule_word_rows": 0,
+            "support_ratio": 0.0,
+            "supported_bands": 0,
+            "supporting_bands": 0
+          },
+          "visual_boundary_index": null,
+          "visual_coverage": null
+        }
+      ],
+      "page_number": 6,
+      "quantum_pt": 0.01,
+      "skipped_groups": [],
+      "table_context_id": "doc-718c5ef091ce|p006-t03",
+      "table_index": 3
+    }
+  ],
+  "totals": {
+    "completed_tables": 14,
+    "decision_count": 89,
+    "decisions": {
+      "demote": 3,
+      "keep": 86,
+      "unresolved": 0
+    },
+    "failed_tables": 0,
+    "no_decision_tables": 0,
+    "skipped_groups": {},
+    "table_count": 14
+  }
+}
