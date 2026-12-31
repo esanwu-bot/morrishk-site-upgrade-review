@@ -1,0 +1,288 @@
+{
+  "checks": {
+    "0004A PBK partial unique index exists": {
+      "detail": {
+        "indexdef": "CREATE UNIQUE INDEX products_product_business_key_uq ON dsbit_admin.products USING btree (product_business_key) WHERE (product_business_key IS NOT NULL)",
+        "indexname": "products_product_business_key_uq",
+        "tablename": "products"
+      },
+      "ok": true
+    },
+    "0004A products.data_version bigint NOT NULL default 1": {
+      "detail": {
+        "column_default": "1",
+        "column_name": "data_version",
+        "data_type": "bigint",
+        "is_nullable": "NO"
+      },
+      "ok": true
+    },
+    "0004A products_data_version_positive_chk validated": {
+      "detail": {
+        "conname": "products_data_version_positive_chk",
+        "contype": "c",
+        "convalidated": true,
+        "def": "CHECK ((data_version >= 1))",
+        "table_name": "dsbit_admin.products"
+      },
+      "ok": true
+    },
+    "0004A products_pbk_format_chk validated": {
+      "detail": {
+        "conname": "products_pbk_format_chk",
+        "contype": "c",
+        "convalidated": true,
+        "def": "CHECK (((product_business_key IS NULL) OR (product_business_key ~ '^prd_[0-7][0-9A-HJKMNP-TV-Z]{25}$'::text)))",
+        "table_name": "dsbit_admin.products"
+      },
+      "ok": true
+    },
+    "0004A/0004B products.product_business_key text NOT NULL": {
+      "detail": {
+        "column_default": null,
+        "column_name": "product_business_key",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      "ok": true
+    },
+    "0005 active partial index product_documents_active_order_idx exists": {
+      "detail": {
+        "indexdef": "CREATE INDEX product_documents_active_order_idx ON dsbit_admin.product_documents USING btree (product_id, relation_role, linked_at DESC, document_id) WHERE (unlinked_at IS NULL)",
+        "indexname": "product_documents_active_order_idx",
+        "tablename": "product_documents"
+      },
+      "ok": true
+    },
+    "0005 active partial index product_documents_active_primary_uq exists": {
+      "detail": {
+        "indexdef": "CREATE UNIQUE INDEX product_documents_active_primary_uq ON dsbit_admin.product_documents USING btree (product_id) WHERE ((relation_role = 'PRIMARY'::text) AND (unlinked_at IS NULL))",
+        "indexname": "product_documents_active_primary_uq",
+        "tablename": "product_documents"
+      },
+      "ok": true
+    },
+    "0005 active partial index product_documents_active_triple_uq exists": {
+      "detail": {
+        "indexdef": "CREATE UNIQUE INDEX product_documents_active_triple_uq ON dsbit_admin.product_documents USING btree (product_id, document_id, relation_role) WHERE (unlinked_at IS NULL)",
+        "indexname": "product_documents_active_triple_uq",
+        "tablename": "product_documents"
+      },
+      "ok": true
+    },
+    "0005 document_versions single 5-value CHECK excludes ARCHIVED": {
+      "detail": [
+        {
+          "conname": "document_versions_version_state_check",
+          "contype": "c",
+          "convalidated": true,
+          "def": "CHECK ((version_state = ANY (ARRAY['REGISTERED'::text, 'VALID'::text, 'SUPERSEDED'::text, 'WITHDRAWN'::text, 'INVALIDATED'::text])))",
+          "table_name": "dsbit_admin.document_versions"
+        }
+      ],
+      "ok": true
+    },
+    "0005 document_versions.is_archived boolean NOT NULL default false": {
+      "detail": {
+        "column_default": "false",
+        "data_type": "boolean",
+        "is_nullable": "NO"
+      },
+      "ok": true
+    },
+    "0005 documents_current_version_fk RESTRICT validated": {
+      "detail": {
+        "conname": "documents_current_version_fk",
+        "contype": "f",
+        "convalidated": true,
+        "def": "FOREIGN KEY (document_id, current_version_id) REFERENCES dsbit_admin.document_versions(document_id, version_id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED",
+        "table_name": "dsbit_admin.documents"
+      },
+      "ok": true
+    },
+    "0005 old product_documents full unique constraint removed": {
+      "detail": [],
+      "ok": true
+    },
+    "0005 product_documents FKs remain RESTRICT": {
+      "detail": [
+        {
+          "confdeltype": "r",
+          "conname": "product_documents_document_id_fkey",
+          "parent": "documents"
+        },
+        {
+          "confdeltype": "r",
+          "conname": "product_documents_product_id_fkey",
+          "parent": "products"
+        }
+      ],
+      "ok": true
+    },
+    "0005 product_documents_unlink_fields_chk validated": {
+      "detail": {
+        "conname": "product_documents_unlink_fields_chk",
+        "contype": "c",
+        "convalidated": true,
+        "def": "CHECK ((((unlinked_at IS NULL) AND (unlinked_by IS NULL) AND (unlink_reason IS NULL)) OR ((unlinked_at IS NOT NULL) AND (unlinked_by IS NOT NULL) AND (btrim(unlinked_by) <> ''::text) AND (unlink_reason IS NOT NULL) AND (btrim(unlink_reason) <> ''::text))))",
+        "table_name": "dsbit_admin.product_documents"
+      },
+      "ok": true
+    },
+    "0005 soft-unlink columns exist nullable": {
+      "detail": [
+        {
+          "column_name": "unlink_reason",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "unlinked_at",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "unlinked_by",
+          "is_nullable": "YES"
+        }
+      ],
+      "ok": true
+    },
+    "PBK data: 0 NULL / 0 duplicate / 0 invalid": {
+      "detail": {
+        "pbk_duplicate_groups": 0,
+        "pbk_invalid": 0,
+        "pbk_null": 0,
+        "products": 3
+      },
+      "ok": true
+    },
+    "dsbit_business_read not created": {
+      "detail": [
+        "dsbit_wo03_s1b1_owner"
+      ],
+      "ok": true
+    },
+    "fixture row counts match accepted post-S1-B2 state": {
+      "detail": {
+        "audit_events": 8,
+        "document_versions": 7,
+        "documents": 5,
+        "product_documents": 3,
+        "product_identities": 2,
+        "products": 3,
+        "schema_migrations": 0
+      },
+      "ok": true
+    },
+    "no ARCHIVED version_state rows remain": {
+      "detail": {
+        "count": 0
+      },
+      "ok": true
+    },
+    "trigger product_documents_unlink_immutable_trg exists and enabled": {
+      "detail": {
+        "def": "CREATE TRIGGER product_documents_unlink_immutable_trg BEFORE UPDATE ON dsbit_admin.product_documents FOR EACH ROW EXECUTE FUNCTION dsbit_admin.product_documents_unlink_immutable_fn()",
+        "table_name": "dsbit_admin.product_documents",
+        "tgenabled": "O",
+        "tgname": "product_documents_unlink_immutable_trg"
+      },
+      "ok": true
+    },
+    "trigger products_pbk_immutable_trg exists and enabled": {
+      "detail": {
+        "def": "CREATE TRIGGER products_pbk_immutable_trg BEFORE UPDATE ON dsbit_admin.products FOR EACH ROW EXECUTE FUNCTION dsbit_admin.products_pbk_immutable_fn()",
+        "table_name": "dsbit_admin.products",
+        "tgenabled": "O",
+        "tgname": "products_pbk_immutable_trg"
+      },
+      "ok": true
+    },
+    "trigger products_pbk_required_on_insert_trg exists and enabled": {
+      "detail": {
+        "def": "CREATE TRIGGER products_pbk_required_on_insert_trg BEFORE INSERT ON dsbit_admin.products FOR EACH ROW EXECUTE FUNCTION dsbit_admin.products_pbk_required_on_insert_fn()",
+        "table_name": "dsbit_admin.products",
+        "tgenabled": "O",
+        "tgname": "products_pbk_required_on_insert_trg"
+      },
+      "ok": true
+    }
+  },
+  "counts": {
+    "audit_events": 8,
+    "document_versions": 7,
+    "documents": 5,
+    "product_documents": 3,
+    "product_identities": 2,
+    "products": 3,
+    "schema_migrations": 0
+  },
+  "current_user": "dsbit_wo03_s1b1_owner",
+  "failed_checks": [],
+  "indexes": {
+    "product_documents_active_order_idx": {
+      "indexdef": "CREATE INDEX product_documents_active_order_idx ON dsbit_admin.product_documents USING btree (product_id, relation_role, linked_at DESC, document_id) WHERE (unlinked_at IS NULL)",
+      "indexname": "product_documents_active_order_idx",
+      "tablename": "product_documents"
+    },
+    "product_documents_active_primary_uq": {
+      "indexdef": "CREATE UNIQUE INDEX product_documents_active_primary_uq ON dsbit_admin.product_documents USING btree (product_id) WHERE ((relation_role = 'PRIMARY'::text) AND (unlinked_at IS NULL))",
+      "indexname": "product_documents_active_primary_uq",
+      "tablename": "product_documents"
+    },
+    "product_documents_active_triple_uq": {
+      "indexdef": "CREATE UNIQUE INDEX product_documents_active_triple_uq ON dsbit_admin.product_documents USING btree (product_id, document_id, relation_role) WHERE (unlinked_at IS NULL)",
+      "indexname": "product_documents_active_triple_uq",
+      "tablename": "product_documents"
+    },
+    "products_product_business_key_uq": {
+      "indexdef": "CREATE UNIQUE INDEX products_product_business_key_uq ON dsbit_admin.products USING btree (product_business_key) WHERE (product_business_key IS NOT NULL)",
+      "indexname": "products_product_business_key_uq",
+      "tablename": "products"
+    }
+  },
+  "ok": true,
+  "phase": "S1-LR-A",
+  "product_documents_fks": [
+    {
+      "confdeltype": "r",
+      "conname": "product_documents_document_id_fkey",
+      "parent": "documents"
+    },
+    {
+      "confdeltype": "r",
+      "conname": "product_documents_product_id_fkey",
+      "parent": "products"
+    }
+  ],
+  "recorded_at": "2026-12-31T00:47:30.025210+00:00",
+  "roles_checked": [
+    "dsbit_wo03_s1b1_owner"
+  ],
+  "stats": {
+    "pbk_duplicate_groups": 0,
+    "pbk_invalid": 0,
+    "pbk_null": 0,
+    "products": 3
+  },
+  "target_database": "dsbit_wo03_s1b1_test",
+  "triggers": {
+    "product_documents_unlink_immutable_trg": {
+      "def": "CREATE TRIGGER product_documents_unlink_immutable_trg BEFORE UPDATE ON dsbit_admin.product_documents FOR EACH ROW EXECUTE FUNCTION dsbit_admin.product_documents_unlink_immutable_fn()",
+      "table_name": "dsbit_admin.product_documents",
+      "tgenabled": "O",
+      "tgname": "product_documents_unlink_immutable_trg"
+    },
+    "products_pbk_immutable_trg": {
+      "def": "CREATE TRIGGER products_pbk_immutable_trg BEFORE UPDATE ON dsbit_admin.products FOR EACH ROW EXECUTE FUNCTION dsbit_admin.products_pbk_immutable_fn()",
+      "table_name": "dsbit_admin.products",
+      "tgenabled": "O",
+      "tgname": "products_pbk_immutable_trg"
+    },
+    "products_pbk_required_on_insert_trg": {
+      "def": "CREATE TRIGGER products_pbk_required_on_insert_trg BEFORE INSERT ON dsbit_admin.products FOR EACH ROW EXECUTE FUNCTION dsbit_admin.products_pbk_required_on_insert_fn()",
+      "table_name": "dsbit_admin.products",
+      "tgenabled": "O",
+      "tgname": "products_pbk_required_on_insert_trg"
+    }
+  }
+}

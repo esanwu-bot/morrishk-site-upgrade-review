@@ -1,0 +1,20 @@
+    database_name     |    execution_role     
+----------------------+-----------------------
+ dsbit_wo03_s1b1_test | dsbit_wo03_s1b1_owner
+(1 row)
+
+ schema_migrations_count 
+-------------------------
+                       0
+(1 row)
+
+ products | pbk_null | pbk_distinct | pbk_not_null 
+----------+----------+--------------+--------------
+        3 |        0 |            3 | t
+(1 row)
+
+ product_identities | documents | document_versions | product_documents | audit_events 
+--------------------+-----------+-------------------+-------------------+--------------
+                  2 |         5 |                 7 |                 3 |            8
+(1 row)
+
