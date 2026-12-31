@@ -1,0 +1,25 @@
+# S1-C-A 补充包 SHA-256 复算记录（执行侧，仅供参考）
+
+审核包：20261231_WO-MORRISHK-DSBIT-WO03-S1-C-A-REV1/
+复算时间：2026-12-31（Asia/Shanghai）
+
+## 包根 SHA256SUMS.txt（15 项）
+OK  REVIEW_REQUEST.md
+OK  DELIVERY/00_OWNER_SUPPLEMENT_DECISION_RECORD.md
+OK  DELIVERY/00_s1c_supplement_instance_public_connect.py
+OK  DELIVERY/01_instance_database_connect_public_acl_inventory.json
+OK  DELIVERY/02_instance_database_connect_public_acl_report.md
+OK  DELIVERY/03_role_instance_scope_assessment.md
+OK  DELIVERY/04_WO-MORRISHK-DSBIT-WO03-S1-C-READONLY-ROLE-ACL-01_WORK_ORDER_v1.1.md
+OK  DELIVERY/05_dsbit_business_read_role_acl_proposal_v1.1.md
+OK  DELIVERY/06_s1c_b_role_acl_DRAFT_v1.1_NOT_EXECUTED.sql
+OK  DELIVERY/07_s1c_b_rollback_DRAFT_v1.1_NOT_EXECUTED.sql
+OK  DELIVERY/08_s1c_b_verification_checklist_v1.1.md
+OK  DELIVERY/09_s1c_b_authorization_request_v1.1.md
+OK  DELIVERY/10_supplement_boundary_report.md
+OK  DELIVERY/11_REVIEW_REQUEST_REV1.md
+OK  DELIVERY/12_SHA256SUMS.txt
+结果：15/15 OK
+
+## DELIVERY/12_SHA256SUMS.txt（13 项，路径相对 DELIVERY）
+结果：13/13 OK

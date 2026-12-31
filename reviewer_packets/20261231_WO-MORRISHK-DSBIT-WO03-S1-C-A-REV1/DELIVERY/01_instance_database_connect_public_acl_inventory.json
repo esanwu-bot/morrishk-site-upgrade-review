@@ -1,0 +1,595 @@
+{
+  "database_count_total": 10,
+  "databases": [
+    {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "TEMPORARY"
+        },
+        {
+          "grantee": "dsbit_admin_app",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "dsbit_admin_owner",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "dsbit_admin_owner",
+          "is_grantable": false,
+          "privilege_type": "CREATE"
+        },
+        {
+          "grantee": "dsbit_admin_owner",
+          "is_grantable": false,
+          "privilege_type": "TEMPORARY"
+        },
+        {
+          "grantee": "dsbit_admin_ro",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        }
+      ],
+      "acl_is_null": false,
+      "acl_text": "{=Tc/dsbit_admin_owner,dsbit_admin_owner=CTc/dsbit_admin_owner,dsbit_admin_app=c/dsbit_admin_owner,dsbit_admin_ro=c/dsbit_admin_owner}",
+      "datallowconn": true,
+      "datconnlimit": -1,
+      "datdba": 43909,
+      "datistemplate": false,
+      "datname": "dsbit_admin_local",
+      "effective_public_connect": true,
+      "oid": 43912,
+      "other_grantees": [
+        "dsbit_admin_app",
+        "dsbit_admin_ro"
+      ],
+      "owner": "dsbit_admin_owner",
+      "owner_privileges": [
+        "CONNECT",
+        "CREATE",
+        "TEMPORARY"
+      ],
+      "public_connect": true,
+      "public_create": false,
+      "public_privileges": [
+        "CONNECT",
+        "TEMPORARY"
+      ],
+      "public_temporary": true
+    },
+    {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "TEMPORARY"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "CREATE"
+        },
+        {
+          "grantee": "dsbit_wo03_s1b1_owner",
+          "is_grantable": false,
+          "privilege_type": "TEMPORARY"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "datallowconn": true,
+      "datconnlimit": -1,
+      "datdba": 44368,
+      "datistemplate": false,
+      "datname": "dsbit_wo03_s1b1_test",
+      "effective_public_connect": true,
+      "oid": 44369,
+      "other_grantees": [],
+      "owner": "dsbit_wo03_s1b1_owner",
+      "owner_privileges": [
+        "CONNECT",
+        "CREATE",
+        "TEMPORARY"
+      ],
+      "public_connect": true,
+      "public_create": false,
+      "public_privileges": [
+        "CONNECT",
+        "TEMPORARY"
+      ],
+      "public_temporary": true
+    },
+    {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "TEMPORARY"
+        },
+        {
+          "grantee": "icpdf_wp02_test_role",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "icpdf_wp02_test_role",
+          "is_grantable": false,
+          "privilege_type": "CREATE"
+        },
+        {
+          "grantee": "icpdf_wp02_test_role",
+          "is_grantable": false,
+          "privilege_type": "TEMPORARY"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "datallowconn": true,
+      "datconnlimit": -1,
+      "datdba": 36277,
+      "datistemplate": false,
+      "datname": "icpdf_wp02_test",
+      "effective_public_connect": true,
+      "oid": 36278,
+      "other_grantees": [],
+      "owner": "icpdf_wp02_test_role",
+      "owner_privileges": [
+        "CONNECT",
+        "CREATE",
+        "TEMPORARY"
+      ],
+      "public_connect": true,
+      "public_create": false,
+      "public_privileges": [
+        "CONNECT",
+        "TEMPORARY"
+      ],
+      "public_temporary": true
+    },
+    {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "TEMPORARY"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "CREATE"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "TEMPORARY"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "datallowconn": true,
+      "datconnlimit": -1,
+      "datdba": 10,
+      "datistemplate": false,
+      "datname": "inquiry_agent",
+      "effective_public_connect": true,
+      "oid": 27160,
+      "other_grantees": [],
+      "owner": "postgres",
+      "owner_privileges": [
+        "CONNECT",
+        "CREATE",
+        "TEMPORARY"
+      ],
+      "public_connect": true,
+      "public_create": false,
+      "public_privileges": [
+        "CONNECT",
+        "TEMPORARY"
+      ],
+      "public_temporary": true
+    },
+    {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "TEMPORARY"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "CREATE"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "TEMPORARY"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "datallowconn": true,
+      "datconnlimit": -1,
+      "datdba": 10,
+      "datistemplate": false,
+      "datname": "post163",
+      "effective_public_connect": true,
+      "oid": 35188,
+      "other_grantees": [],
+      "owner": "postgres",
+      "owner_privileges": [
+        "CONNECT",
+        "CREATE",
+        "TEMPORARY"
+      ],
+      "public_connect": true,
+      "public_create": false,
+      "public_privileges": [
+        "CONNECT",
+        "TEMPORARY"
+      ],
+      "public_temporary": true
+    },
+    {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "TEMPORARY"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "CREATE"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "TEMPORARY"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "datallowconn": true,
+      "datconnlimit": -1,
+      "datdba": 10,
+      "datistemplate": false,
+      "datname": "postgres",
+      "effective_public_connect": true,
+      "oid": 5,
+      "other_grantees": [],
+      "owner": "postgres",
+      "owner_privileges": [
+        "CONNECT",
+        "CREATE",
+        "TEMPORARY"
+      ],
+      "public_connect": true,
+      "public_create": false,
+      "public_privileges": [
+        "CONNECT",
+        "TEMPORARY"
+      ],
+      "public_temporary": true
+    },
+    {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "CREATE"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "TEMPORARY"
+        }
+      ],
+      "acl_is_null": false,
+      "acl_text": "{=c/postgres,postgres=CTc/postgres}",
+      "datallowconn": false,
+      "datconnlimit": -1,
+      "datdba": 10,
+      "datistemplate": true,
+      "datname": "template0",
+      "effective_public_connect": false,
+      "oid": 4,
+      "other_grantees": [],
+      "owner": "postgres",
+      "owner_privileges": [
+        "CONNECT",
+        "CREATE",
+        "TEMPORARY"
+      ],
+      "public_connect": true,
+      "public_create": false,
+      "public_privileges": [
+        "CONNECT"
+      ],
+      "public_temporary": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "CREATE"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "TEMPORARY"
+        }
+      ],
+      "acl_is_null": false,
+      "acl_text": "{=c/postgres,postgres=CTc/postgres}",
+      "datallowconn": true,
+      "datconnlimit": -1,
+      "datdba": 10,
+      "datistemplate": true,
+      "datname": "template1",
+      "effective_public_connect": true,
+      "oid": 1,
+      "other_grantees": [],
+      "owner": "postgres",
+      "owner_privileges": [
+        "CONNECT",
+        "CREATE",
+        "TEMPORARY"
+      ],
+      "public_connect": true,
+      "public_create": false,
+      "public_privileges": [
+        "CONNECT"
+      ],
+      "public_temporary": false
+    },
+    {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "TEMPORARY"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "CREATE"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "TEMPORARY"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "datallowconn": true,
+      "datconnlimit": -1,
+      "datdba": 10,
+      "datistemplate": false,
+      "datname": "tradeprocure",
+      "effective_public_connect": true,
+      "oid": 27186,
+      "other_grantees": [],
+      "owner": "postgres",
+      "owner_privileges": [
+        "CONNECT",
+        "CREATE",
+        "TEMPORARY"
+      ],
+      "public_connect": true,
+      "public_create": false,
+      "public_privileges": [
+        "CONNECT",
+        "TEMPORARY"
+      ],
+      "public_temporary": true
+    },
+    {
+      "acl": [
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "PUBLIC",
+          "is_grantable": false,
+          "privilege_type": "TEMPORARY"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "CONNECT"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "CREATE"
+        },
+        {
+          "grantee": "postgres",
+          "is_grantable": false,
+          "privilege_type": "TEMPORARY"
+        }
+      ],
+      "acl_is_null": true,
+      "acl_text": null,
+      "datallowconn": true,
+      "datconnlimit": -1,
+      "datdba": 10,
+      "datistemplate": false,
+      "datname": "ytt",
+      "effective_public_connect": true,
+      "oid": 16384,
+      "other_grantees": [],
+      "owner": "postgres",
+      "owner_privileges": [
+        "CONNECT",
+        "CREATE",
+        "TEMPORARY"
+      ],
+      "public_connect": true,
+      "public_create": false,
+      "public_privileges": [
+        "CONNECT",
+        "TEMPORARY"
+      ],
+      "public_temporary": true
+    }
+  ],
+  "instance": {
+    "db": "dsbit_wo03_s1b1_test",
+    "port": 5432,
+    "server_addr": "127.0.0.1/32",
+    "server_version": "16.10",
+    "server_version_num": "160010",
+    "session_usr": "dsbit_wo03_s1b1_owner",
+    "usr": "dsbit_wo03_s1b1_owner",
+    "version_string": "PostgreSQL 16.10, compiled by Visual C++ build 1944, 64-bit"
+  },
+  "phase": "S1-C-A-SUPPLEMENT-01",
+  "read_only_enforced": true,
+  "recorded_at": "2026-12-31T01:23:02.785190+00:00",
+  "summary": {
+    "databases_with_explicit_other_grantees": [
+      {
+        "datname": "dsbit_admin_local",
+        "other_grantees": [
+          "dsbit_admin_app",
+          "dsbit_admin_ro"
+        ]
+      }
+    ],
+    "datacl_is_null_databases": [
+      "dsbit_wo03_s1b1_test",
+      "icpdf_wp02_test",
+      "inquiry_agent",
+      "post163",
+      "postgres",
+      "tradeprocure",
+      "ytt"
+    ],
+    "datallowconn_false_databases": [
+      "template0"
+    ],
+    "effective_public_connect_count": 9,
+    "effective_public_connect_databases": [
+      "dsbit_admin_local",
+      "dsbit_wo03_s1b1_test",
+      "icpdf_wp02_test",
+      "inquiry_agent",
+      "post163",
+      "postgres",
+      "template1",
+      "tradeprocure",
+      "ytt"
+    ],
+    "no_effective_public_connect_databases": [
+      {
+        "datallowconn": false,
+        "datistemplate": true,
+        "datname": "template0",
+        "public_connect": true
+      }
+    ],
+    "non_template_databases": 8,
+    "public_create_databases": [],
+    "public_temporary_databases": [
+      "dsbit_admin_local",
+      "dsbit_wo03_s1b1_test",
+      "icpdf_wp02_test",
+      "inquiry_agent",
+      "post163",
+      "postgres",
+      "tradeprocure",
+      "ytt"
+    ],
+    "total_databases": 10
+  }
+}
