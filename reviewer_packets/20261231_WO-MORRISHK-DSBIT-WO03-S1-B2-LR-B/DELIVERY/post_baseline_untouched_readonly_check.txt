@@ -1,0 +1,16 @@
+   database_name   | read_only_role 
+-------------------+----------------
+ dsbit_admin_local | dsbit_admin_ro
+(1 row)
+
+ s1_columns_present 
+--------------------
+                  0
+(1 row)
+
+           version           |                                              description                                              
+-----------------------------+-------------------------------------------------------------------------------------------------------
+ 0002_pdf_pipeline_artifacts | R1: add document_artifacts, v_artifact_trace, and TEST_FIXTURE_UNVERIFIED_PROVENANCE data_origin
+ 0003_parser_run_review      | Parser run lifecycle/run_metadata, multi-run artifact origin uniqueness, append-only artifact_reviews
+(2 rows)
+

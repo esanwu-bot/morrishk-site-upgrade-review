@@ -1,0 +1,50 @@
+{
+  "committed_at": "2026-12-31T08:57:55.274+08:00 / UTC 2026-12-31T00:57:55.274+00:00",
+  "expected_user": "dsbit_wo03_s1b1_owner",
+  "ok": true,
+  "phase": "S1-LR-B",
+  "post_commit_row_count": 3,
+  "rows_inserted": [
+    {
+      "applied_at": "2026-12-31 08:57:55.228903+08",
+      "applied_by": "dsbit_wo03_s1b1_owner",
+      "description": "S1 PBK expand migration",
+      "version": "0004A_s1_pbk_expand"
+    },
+    {
+      "applied_at": "2026-12-31 08:57:55.228903+08",
+      "applied_by": "dsbit_wo03_s1b1_owner",
+      "description": "S1 version and link foundation migration",
+      "version": "0005_s1_version_link_foundation"
+    },
+    {
+      "applied_at": "2026-12-31 08:57:55.228903+08",
+      "applied_by": "dsbit_wo03_s1b1_owner",
+      "description": "S1 PBK NOT NULL enforcement migration",
+      "version": "0004B_s1_pbk_enforce"
+    }
+  ],
+  "rows_precommit": [
+    {
+      "applied_at": "2026-12-31 08:57:55.228903+08",
+      "applied_by": "dsbit_wo03_s1b1_owner",
+      "description": "S1 PBK expand migration",
+      "version": "0004A_s1_pbk_expand"
+    },
+    {
+      "applied_at": "2026-12-31 08:57:55.228903+08",
+      "applied_by": "dsbit_wo03_s1b1_owner",
+      "description": "S1 PBK NOT NULL enforcement migration",
+      "version": "0004B_s1_pbk_enforce"
+    },
+    {
+      "applied_at": "2026-12-31 08:57:55.228903+08",
+      "applied_by": "dsbit_wo03_s1b1_owner",
+      "description": "S1 version and link foundation migration",
+      "version": "0005_s1_version_link_foundation"
+    }
+  ],
+  "status": "COMMITTED",
+  "target_database": "dsbit_wo03_s1b1_test",
+  "tx_now": "2026-12-31 08:57:55.228903+08"
+}

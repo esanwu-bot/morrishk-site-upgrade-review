@@ -1,0 +1,171 @@
+{
+  "business_data_excluding_schema_migrations_sha256_after": "e554be21f9e3a0a2f76978f2e09852a028c3c436959ed1c556f1a6db7f811869",
+  "business_data_excluding_schema_migrations_sha256_before": "e554be21f9e3a0a2f76978f2e09852a028c3c436959ed1c556f1a6db7f811869",
+  "business_data_unchanged": true,
+  "catalog_sha256_after": "ae05f1f73c2e3ad8df531bca8eadba5b3177a42c182368676b4b17c9025a062a",
+  "catalog_sha256_before": "ae05f1f73c2e3ad8df531bca8eadba5b3177a42c182368676b4b17c9025a062a",
+  "catalog_unchanged": true,
+  "checks": [
+    {
+      "detail": {
+        "expected": "ae05f1f73c2e3ad8df531bca8eadba5b3177a42c182368676b4b17c9025a062a",
+        "pre": "ae05f1f73c2e3ad8df531bca8eadba5b3177a42c182368676b4b17c9025a062a"
+      },
+      "name": "pre catalog hash equals accepted S1-B2 final catalog hash",
+      "ok": true
+    },
+    {
+      "detail": {
+        "post": "ae05f1f73c2e3ad8df531bca8eadba5b3177a42c182368676b4b17c9025a062a",
+        "pre": "ae05f1f73c2e3ad8df531bca8eadba5b3177a42c182368676b4b17c9025a062a"
+      },
+      "name": "post catalog hash equals pre catalog hash",
+      "ok": true
+    },
+    {
+      "detail": {
+        "expected": "7864917f58436fff20ccfdd2e11032b3fb86670046fcbc2579e0114296464000",
+        "pre": "7864917f58436fff20ccfdd2e11032b3fb86670046fcbc2579e0114296464000"
+      },
+      "name": "pre full data hash equals accepted S1-B2 final data hash",
+      "ok": true
+    },
+    {
+      "detail": {
+        "post": [
+          "artifact_reviews",
+          "audit_events",
+          "document_artifacts",
+          "document_versions",
+          "documents",
+          "evidence_manifests",
+          "idempotency_keys",
+          "integration_tasks",
+          "parser_runs",
+          "product_documents",
+          "product_identities",
+          "products",
+          "publications",
+          "reviews",
+          "schema_migrations",
+          "state_transitions",
+          "users"
+        ],
+        "pre": [
+          "artifact_reviews",
+          "audit_events",
+          "document_artifacts",
+          "document_versions",
+          "documents",
+          "evidence_manifests",
+          "idempotency_keys",
+          "integration_tasks",
+          "parser_runs",
+          "product_documents",
+          "product_identities",
+          "products",
+          "publications",
+          "reviews",
+          "schema_migrations",
+          "state_transitions",
+          "users"
+        ]
+      },
+      "name": "table set unchanged",
+      "ok": true
+    },
+    {
+      "detail": {
+        "post_business_sha256": "e554be21f9e3a0a2f76978f2e09852a028c3c436959ed1c556f1a6db7f811869",
+        "pre_business_sha256": "e554be21f9e3a0a2f76978f2e09852a028c3c436959ed1c556f1a6db7f811869"
+      },
+      "name": "all non-schema_migrations tables have unchanged row_count and digest",
+      "ok": true
+    },
+    {
+      "detail": {
+        "post": "e554be21f9e3a0a2f76978f2e09852a028c3c436959ed1c556f1a6db7f811869",
+        "pre": "e554be21f9e3a0a2f76978f2e09852a028c3c436959ed1c556f1a6db7f811869"
+      },
+      "name": "business data hash excluding schema_migrations unchanged",
+      "ok": true
+    },
+    {
+      "detail": {
+        "digest": "d41d8cd98f00b204e9800998ecf8427e",
+        "row_count": 0
+      },
+      "name": "schema_migrations row count before is 0",
+      "ok": true
+    },
+    {
+      "detail": {
+        "digest": "ed6c5dc7a828aaa812ee1192a785e8e7",
+        "row_count": 3
+      },
+      "name": "schema_migrations row count after is 3",
+      "ok": true
+    },
+    {
+      "detail": {
+        "post_digest": "ed6c5dc7a828aaa812ee1192a785e8e7",
+        "pre_digest": "d41d8cd98f00b204e9800998ecf8427e"
+      },
+      "name": "schema_migrations was the only table whose data digest changed",
+      "ok": true
+    },
+    {
+      "detail": {
+        "after": 3,
+        "after_ok": true,
+        "before": 0
+      },
+      "name": "pre-registration JSON reports 0 rows and after JSON reports 3 rows",
+      "ok": true
+    },
+    {
+      "detail": [
+        "0004A_s1_pbk_expand",
+        "0004B_s1_pbk_enforce",
+        "0005_s1_version_link_foundation"
+      ],
+      "name": "after JSON contains exactly the authorized three versions",
+      "ok": true
+    }
+  ],
+  "expected_only_change": "exactly three rows inserted into dsbit_admin.schema_migrations; all other schema/data unchanged",
+  "failed_checks": [],
+  "full_data_sha256_after": "a079307c7429a00351ae8fe37409a289e1b6f6c6575b8e08f13db0acbcf8ebc0",
+  "full_data_sha256_before": "7864917f58436fff20ccfdd2e11032b3fb86670046fcbc2579e0114296464000",
+  "ok": true,
+  "phase": "S1-LR-C",
+  "recorded_at": "2026-12-31T00:58:17.121444+00:00",
+  "schema_migrations_after": {
+    "digest": "ed6c5dc7a828aaa812ee1192a785e8e7",
+    "row_count": 3
+  },
+  "schema_migrations_before": {
+    "digest": "d41d8cd98f00b204e9800998ecf8427e",
+    "row_count": 0
+  },
+  "tables_compared": [
+    "artifact_reviews",
+    "audit_events",
+    "document_artifacts",
+    "document_versions",
+    "documents",
+    "evidence_manifests",
+    "idempotency_keys",
+    "integration_tasks",
+    "parser_runs",
+    "product_documents",
+    "product_identities",
+    "products",
+    "publications",
+    "reviews",
+    "schema_migrations",
+    "state_transitions",
+    "users"
+  ],
+  "target_database": "dsbit_wo03_s1b1_test"
+}

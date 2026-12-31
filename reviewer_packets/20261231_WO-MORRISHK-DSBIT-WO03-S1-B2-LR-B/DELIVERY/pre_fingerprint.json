@@ -1,0 +1,3518 @@
+{
+  "catalog": {
+    "columns": [
+      {
+        "column_default": null,
+        "column_name": "review_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 1,
+        "table_name": "artifact_reviews"
+      },
+      {
+        "column_default": null,
+        "column_name": "document_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 2,
+        "table_name": "artifact_reviews"
+      },
+      {
+        "column_default": null,
+        "column_name": "version_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 3,
+        "table_name": "artifact_reviews"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_run_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 4,
+        "table_name": "artifact_reviews"
+      },
+      {
+        "column_default": null,
+        "column_name": "target_type",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 5,
+        "table_name": "artifact_reviews"
+      },
+      {
+        "column_default": null,
+        "column_name": "target_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 6,
+        "table_name": "artifact_reviews"
+      },
+      {
+        "column_default": null,
+        "column_name": "target_snapshot",
+        "data_type": "jsonb",
+        "is_nullable": "NO",
+        "ordinal_position": 7,
+        "table_name": "artifact_reviews"
+      },
+      {
+        "column_default": null,
+        "column_name": "decision",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 8,
+        "table_name": "artifact_reviews"
+      },
+      {
+        "column_default": "''::text",
+        "column_name": "review_note",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 9,
+        "table_name": "artifact_reviews"
+      },
+      {
+        "column_default": null,
+        "column_name": "reviewed_by",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 10,
+        "table_name": "artifact_reviews"
+      },
+      {
+        "column_default": null,
+        "column_name": "reviewed_by_name",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 11,
+        "table_name": "artifact_reviews"
+      },
+      {
+        "column_default": null,
+        "column_name": "reviewed_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 12,
+        "table_name": "artifact_reviews"
+      },
+      {
+        "column_default": null,
+        "column_name": "revision",
+        "data_type": "integer",
+        "is_nullable": "NO",
+        "ordinal_position": 13,
+        "table_name": "artifact_reviews"
+      },
+      {
+        "column_default": null,
+        "column_name": "supersedes_review_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 14,
+        "table_name": "artifact_reviews"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 15,
+        "table_name": "artifact_reviews"
+      },
+      {
+        "column_default": null,
+        "column_name": "audit_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 1,
+        "table_name": "audit_events"
+      },
+      {
+        "column_default": null,
+        "column_name": "event_code",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 2,
+        "table_name": "audit_events"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "occurred_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 3,
+        "table_name": "audit_events"
+      },
+      {
+        "column_default": null,
+        "column_name": "actor_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 4,
+        "table_name": "audit_events"
+      },
+      {
+        "column_default": null,
+        "column_name": "actor_name",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 5,
+        "table_name": "audit_events"
+      },
+      {
+        "column_default": null,
+        "column_name": "object_type",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 6,
+        "table_name": "audit_events"
+      },
+      {
+        "column_default": null,
+        "column_name": "object_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 7,
+        "table_name": "audit_events"
+      },
+      {
+        "column_default": null,
+        "column_name": "outcome",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 8,
+        "table_name": "audit_events"
+      },
+      {
+        "column_default": null,
+        "column_name": "reason",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 9,
+        "table_name": "audit_events"
+      },
+      {
+        "column_default": null,
+        "column_name": "request_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 10,
+        "table_name": "audit_events"
+      },
+      {
+        "column_default": "'{}'::jsonb",
+        "column_name": "before_values",
+        "data_type": "jsonb",
+        "is_nullable": "NO",
+        "ordinal_position": 11,
+        "table_name": "audit_events"
+      },
+      {
+        "column_default": "'{}'::jsonb",
+        "column_name": "after_values",
+        "data_type": "jsonb",
+        "is_nullable": "NO",
+        "ordinal_position": 12,
+        "table_name": "audit_events"
+      },
+      {
+        "column_default": null,
+        "column_name": "source_ip",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 13,
+        "table_name": "audit_events"
+      },
+      {
+        "column_default": "'default'::text",
+        "column_name": "scope",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 14,
+        "table_name": "audit_events"
+      },
+      {
+        "column_default": null,
+        "column_name": "artifact_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 1,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": null,
+        "column_name": "file_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 2,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": null,
+        "column_name": "artifact_type",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 3,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": null,
+        "column_name": "artifact_status",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 4,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": null,
+        "column_name": "document_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 5,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": null,
+        "column_name": "version_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 6,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_run_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 7,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": null,
+        "column_name": "source_artifact_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 8,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": null,
+        "column_name": "original_filename",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 9,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": null,
+        "column_name": "source_relpath",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 10,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": null,
+        "column_name": "source_origin_path",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 11,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": null,
+        "column_name": "storage_relpath",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 12,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": null,
+        "column_name": "file_sha256",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 13,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": null,
+        "column_name": "file_size_bytes",
+        "data_type": "bigint",
+        "is_nullable": "YES",
+        "ordinal_position": 14,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": null,
+        "column_name": "media_type",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 15,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": null,
+        "column_name": "schema_version",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 16,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": null,
+        "column_name": "record_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 17,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": null,
+        "column_name": "created_by",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 18,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 19,
+        "table_name": "document_artifacts"
+      },
+      {
+        "column_default": null,
+        "column_name": "version_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 1,
+        "table_name": "document_versions"
+      },
+      {
+        "column_default": null,
+        "column_name": "document_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 2,
+        "table_name": "document_versions"
+      },
+      {
+        "column_default": null,
+        "column_name": "document_version",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 3,
+        "table_name": "document_versions"
+      },
+      {
+        "column_default": null,
+        "column_name": "file_sha256",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 4,
+        "table_name": "document_versions"
+      },
+      {
+        "column_default": "'REGISTERED'::text",
+        "column_name": "version_state",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 5,
+        "table_name": "document_versions"
+      },
+      {
+        "column_default": null,
+        "column_name": "note",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 6,
+        "table_name": "document_versions"
+      },
+      {
+        "column_default": null,
+        "column_name": "source_file",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 7,
+        "table_name": "document_versions"
+      },
+      {
+        "column_default": null,
+        "column_name": "source_file_size_bytes",
+        "data_type": "bigint",
+        "is_nullable": "YES",
+        "ordinal_position": 8,
+        "table_name": "document_versions"
+      },
+      {
+        "column_default": "'NOT_RUN'::text",
+        "column_name": "parse_status",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 9,
+        "table_name": "document_versions"
+      },
+      {
+        "column_default": null,
+        "column_name": "qc_status",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 10,
+        "table_name": "document_versions"
+      },
+      {
+        "column_default": null,
+        "column_name": "evidence_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 11,
+        "table_name": "document_versions"
+      },
+      {
+        "column_default": null,
+        "column_name": "current_parser_run_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 12,
+        "table_name": "document_versions"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "registered_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 13,
+        "table_name": "document_versions"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "changed_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 14,
+        "table_name": "document_versions"
+      },
+      {
+        "column_default": null,
+        "column_name": "changed_by",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 15,
+        "table_name": "document_versions"
+      },
+      {
+        "column_default": "false",
+        "column_name": "is_archived",
+        "data_type": "boolean",
+        "is_nullable": "NO",
+        "ordinal_position": 16,
+        "table_name": "document_versions"
+      },
+      {
+        "column_default": null,
+        "column_name": "document_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 1,
+        "table_name": "documents"
+      },
+      {
+        "column_default": null,
+        "column_name": "title",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 2,
+        "table_name": "documents"
+      },
+      {
+        "column_default": "'DATASHEET_SYNTHETIC'::text",
+        "column_name": "source_type",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 3,
+        "table_name": "documents"
+      },
+      {
+        "column_default": "'SYNTHETIC_TEST_DATA'::text",
+        "column_name": "data_origin",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 4,
+        "table_name": "documents"
+      },
+      {
+        "column_default": null,
+        "column_name": "synthetic_notice",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 5,
+        "table_name": "documents"
+      },
+      {
+        "column_default": null,
+        "column_name": "current_version_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 6,
+        "table_name": "documents"
+      },
+      {
+        "column_default": null,
+        "column_name": "created_by",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 7,
+        "table_name": "documents"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 8,
+        "table_name": "documents"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 9,
+        "table_name": "documents"
+      },
+      {
+        "column_default": null,
+        "column_name": "evidence_manifest_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 1,
+        "table_name": "evidence_manifests"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_run_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 2,
+        "table_name": "evidence_manifests"
+      },
+      {
+        "column_default": null,
+        "column_name": "manifest_relpath",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 3,
+        "table_name": "evidence_manifests"
+      },
+      {
+        "column_default": null,
+        "column_name": "manifest_sha256",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 4,
+        "table_name": "evidence_manifests"
+      },
+      {
+        "column_default": null,
+        "column_name": "evidence_status",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 5,
+        "table_name": "evidence_manifests"
+      },
+      {
+        "column_default": "0",
+        "column_name": "evidence_count",
+        "data_type": "integer",
+        "is_nullable": "NO",
+        "ordinal_position": 6,
+        "table_name": "evidence_manifests"
+      },
+      {
+        "column_default": "0",
+        "column_name": "candidate_count",
+        "data_type": "integer",
+        "is_nullable": "NO",
+        "ordinal_position": 7,
+        "table_name": "evidence_manifests"
+      },
+      {
+        "column_default": "0",
+        "column_name": "missing_evidence_count",
+        "data_type": "integer",
+        "is_nullable": "NO",
+        "ordinal_position": 8,
+        "table_name": "evidence_manifests"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 9,
+        "table_name": "evidence_manifests"
+      },
+      {
+        "column_default": null,
+        "column_name": "scope_key",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 1,
+        "table_name": "idempotency_keys"
+      },
+      {
+        "column_default": null,
+        "column_name": "response_payload",
+        "data_type": "jsonb",
+        "is_nullable": "NO",
+        "ordinal_position": 2,
+        "table_name": "idempotency_keys"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 3,
+        "table_name": "idempotency_keys"
+      },
+      {
+        "column_default": null,
+        "column_name": "task_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 1,
+        "table_name": "integration_tasks"
+      },
+      {
+        "column_default": null,
+        "column_name": "task_type",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 2,
+        "table_name": "integration_tasks"
+      },
+      {
+        "column_default": null,
+        "column_name": "product_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 3,
+        "table_name": "integration_tasks"
+      },
+      {
+        "column_default": "'PENDING'::text",
+        "column_name": "status",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 4,
+        "table_name": "integration_tasks"
+      },
+      {
+        "column_default": "0",
+        "column_name": "attempt_count",
+        "data_type": "integer",
+        "is_nullable": "NO",
+        "ordinal_position": 5,
+        "table_name": "integration_tasks"
+      },
+      {
+        "column_default": null,
+        "column_name": "last_error",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 6,
+        "table_name": "integration_tasks"
+      },
+      {
+        "column_default": null,
+        "column_name": "correlation_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 7,
+        "table_name": "integration_tasks"
+      },
+      {
+        "column_default": null,
+        "column_name": "resolution_note",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 8,
+        "table_name": "integration_tasks"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 9,
+        "table_name": "integration_tasks"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 10,
+        "table_name": "integration_tasks"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_run_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 1,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "version_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 2,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "input_source_sha256",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 3,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "run_status",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 4,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "failed_stage",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 5,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "qc_status",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 6,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_callable",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 7,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_version",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 8,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_implementation_commit",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 9,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_fingerprint",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 10,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_fingerprint_lf_normalized",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 11,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "requested_mpn",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 12,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "page_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 13,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "table_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 14,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "candidate_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 15,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "evidence_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 16,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "quarantined_parameter_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 17,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "formal_parameter_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 18,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "run_dir",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 19,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "run_manifest_relpath",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 20,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "run_manifest_sha256",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 21,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "parse_result_relpath",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 22,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "qc_report_relpath",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 23,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": "'[]'::jsonb",
+        "column_name": "warnings",
+        "data_type": "jsonb",
+        "is_nullable": "NO",
+        "ordinal_position": 24,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "error_code",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 25,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "error_message",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 26,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "started_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "ordinal_position": 27,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "finished_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "ordinal_position": 28,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 29,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": "'{}'::jsonb",
+        "column_name": "run_metadata",
+        "data_type": "jsonb",
+        "is_nullable": "NO",
+        "ordinal_position": 30,
+        "table_name": "parser_runs"
+      },
+      {
+        "column_default": null,
+        "column_name": "link_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 1,
+        "table_name": "product_documents"
+      },
+      {
+        "column_default": null,
+        "column_name": "product_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 2,
+        "table_name": "product_documents"
+      },
+      {
+        "column_default": null,
+        "column_name": "document_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 3,
+        "table_name": "product_documents"
+      },
+      {
+        "column_default": "'SUPPORTING'::text",
+        "column_name": "relation_role",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 4,
+        "table_name": "product_documents"
+      },
+      {
+        "column_default": null,
+        "column_name": "linked_by",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 5,
+        "table_name": "product_documents"
+      },
+      {
+        "column_default": null,
+        "column_name": "reason",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 6,
+        "table_name": "product_documents"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "linked_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 7,
+        "table_name": "product_documents"
+      },
+      {
+        "column_default": null,
+        "column_name": "unlinked_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "ordinal_position": 8,
+        "table_name": "product_documents"
+      },
+      {
+        "column_default": null,
+        "column_name": "unlinked_by",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 9,
+        "table_name": "product_documents"
+      },
+      {
+        "column_default": null,
+        "column_name": "unlink_reason",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 10,
+        "table_name": "product_documents"
+      },
+      {
+        "column_default": null,
+        "column_name": "identity_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 1,
+        "table_name": "product_identities"
+      },
+      {
+        "column_default": null,
+        "column_name": "product_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 2,
+        "table_name": "product_identities"
+      },
+      {
+        "column_default": null,
+        "column_name": "mpn_raw",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 3,
+        "table_name": "product_identities"
+      },
+      {
+        "column_default": null,
+        "column_name": "brand_raw",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 4,
+        "table_name": "product_identities"
+      },
+      {
+        "column_default": null,
+        "column_name": "mpn_norm",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 5,
+        "table_name": "product_identities"
+      },
+      {
+        "column_default": null,
+        "column_name": "brand_norm",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 6,
+        "table_name": "product_identities"
+      },
+      {
+        "column_default": null,
+        "column_name": "normalizer_version",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 7,
+        "table_name": "product_identities"
+      },
+      {
+        "column_default": "'RAW'::text",
+        "column_name": "identity_state",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 8,
+        "table_name": "product_identities"
+      },
+      {
+        "column_default": "true",
+        "column_name": "active",
+        "data_type": "boolean",
+        "is_nullable": "NO",
+        "ordinal_position": 9,
+        "table_name": "product_identities"
+      },
+      {
+        "column_default": null,
+        "column_name": "product_business_key",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 10,
+        "table_name": "product_identities"
+      },
+      {
+        "column_default": null,
+        "column_name": "confirmed_by",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 11,
+        "table_name": "product_identities"
+      },
+      {
+        "column_default": null,
+        "column_name": "confirmed_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "ordinal_position": 12,
+        "table_name": "product_identities"
+      },
+      {
+        "column_default": null,
+        "column_name": "change_reason",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 13,
+        "table_name": "product_identities"
+      },
+      {
+        "column_default": null,
+        "column_name": "conflict_note",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 14,
+        "table_name": "product_identities"
+      },
+      {
+        "column_default": null,
+        "column_name": "source_document_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 15,
+        "table_name": "product_identities"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 16,
+        "table_name": "product_identities"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 17,
+        "table_name": "product_identities"
+      },
+      {
+        "column_default": null,
+        "column_name": "product_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 1,
+        "table_name": "products"
+      },
+      {
+        "column_default": "'L1'::text",
+        "column_name": "lifecycle_stage",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 2,
+        "table_name": "products"
+      },
+      {
+        "column_default": null,
+        "column_name": "product_label",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 3,
+        "table_name": "products"
+      },
+      {
+        "column_default": null,
+        "column_name": "description",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 4,
+        "table_name": "products"
+      },
+      {
+        "column_default": null,
+        "column_name": "current_identity_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 5,
+        "table_name": "products"
+      },
+      {
+        "column_default": "1",
+        "column_name": "row_version",
+        "data_type": "integer",
+        "is_nullable": "NO",
+        "ordinal_position": 6,
+        "table_name": "products"
+      },
+      {
+        "column_default": null,
+        "column_name": "withdrawal_kind",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 7,
+        "table_name": "products"
+      },
+      {
+        "column_default": "false",
+        "column_name": "allow_withdrawn_restore",
+        "data_type": "boolean",
+        "is_nullable": "NO",
+        "ordinal_position": 8,
+        "table_name": "products"
+      },
+      {
+        "column_default": "'NONE'::text",
+        "column_name": "last_publication_sync",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 9,
+        "table_name": "products"
+      },
+      {
+        "column_default": "'default'::text",
+        "column_name": "scope",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 10,
+        "table_name": "products"
+      },
+      {
+        "column_default": null,
+        "column_name": "created_by",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 11,
+        "table_name": "products"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 12,
+        "table_name": "products"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 13,
+        "table_name": "products"
+      },
+      {
+        "column_default": null,
+        "column_name": "product_business_key",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 14,
+        "table_name": "products"
+      },
+      {
+        "column_default": "1",
+        "column_name": "data_version",
+        "data_type": "bigint",
+        "is_nullable": "NO",
+        "ordinal_position": 15,
+        "table_name": "products"
+      },
+      {
+        "column_default": null,
+        "column_name": "publication_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 1,
+        "table_name": "publications"
+      },
+      {
+        "column_default": null,
+        "column_name": "product_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 2,
+        "table_name": "publications"
+      },
+      {
+        "column_default": null,
+        "column_name": "action",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 3,
+        "table_name": "publications"
+      },
+      {
+        "column_default": null,
+        "column_name": "before_state",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 4,
+        "table_name": "publications"
+      },
+      {
+        "column_default": null,
+        "column_name": "after_state",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 5,
+        "table_name": "publications"
+      },
+      {
+        "column_default": null,
+        "column_name": "api_visibility_expectation",
+        "data_type": "boolean",
+        "is_nullable": "NO",
+        "ordinal_position": 6,
+        "table_name": "publications"
+      },
+      {
+        "column_default": null,
+        "column_name": "integration_task_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 7,
+        "table_name": "publications"
+      },
+      {
+        "column_default": null,
+        "column_name": "reason",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 8,
+        "table_name": "publications"
+      },
+      {
+        "column_default": null,
+        "column_name": "actor_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 9,
+        "table_name": "publications"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "occurred_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 10,
+        "table_name": "publications"
+      },
+      {
+        "column_default": null,
+        "column_name": "review_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 1,
+        "table_name": "reviews"
+      },
+      {
+        "column_default": null,
+        "column_name": "product_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 2,
+        "table_name": "reviews"
+      },
+      {
+        "column_default": null,
+        "column_name": "review_result",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 3,
+        "table_name": "reviews"
+      },
+      {
+        "column_default": null,
+        "column_name": "reviewer_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 4,
+        "table_name": "reviews"
+      },
+      {
+        "column_default": null,
+        "column_name": "reason",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 5,
+        "table_name": "reviews"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "reviewed_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 6,
+        "table_name": "reviews"
+      },
+      {
+        "column_default": null,
+        "column_name": "version",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 1,
+        "table_name": "schema_migrations"
+      },
+      {
+        "column_default": null,
+        "column_name": "description",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 2,
+        "table_name": "schema_migrations"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "applied_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 3,
+        "table_name": "schema_migrations"
+      },
+      {
+        "column_default": "CURRENT_USER",
+        "column_name": "applied_by",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 4,
+        "table_name": "schema_migrations"
+      },
+      {
+        "column_default": null,
+        "column_name": "transition_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 1,
+        "table_name": "state_transitions"
+      },
+      {
+        "column_default": null,
+        "column_name": "product_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 2,
+        "table_name": "state_transitions"
+      },
+      {
+        "column_default": null,
+        "column_name": "from_stage",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 3,
+        "table_name": "state_transitions"
+      },
+      {
+        "column_default": null,
+        "column_name": "to_stage",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 4,
+        "table_name": "state_transitions"
+      },
+      {
+        "column_default": null,
+        "column_name": "action",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 5,
+        "table_name": "state_transitions"
+      },
+      {
+        "column_default": null,
+        "column_name": "actor_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 6,
+        "table_name": "state_transitions"
+      },
+      {
+        "column_default": null,
+        "column_name": "reason",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 7,
+        "table_name": "state_transitions"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "occurred_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 8,
+        "table_name": "state_transitions"
+      },
+      {
+        "column_default": null,
+        "column_name": "correlation_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 9,
+        "table_name": "state_transitions"
+      },
+      {
+        "column_default": null,
+        "column_name": "user_id",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 1,
+        "table_name": "users"
+      },
+      {
+        "column_default": null,
+        "column_name": "username",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 2,
+        "table_name": "users"
+      },
+      {
+        "column_default": null,
+        "column_name": "display_name",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 3,
+        "table_name": "users"
+      },
+      {
+        "column_default": null,
+        "column_name": "roles",
+        "data_type": "ARRAY",
+        "is_nullable": "NO",
+        "ordinal_position": 4,
+        "table_name": "users"
+      },
+      {
+        "column_default": "true",
+        "column_name": "active",
+        "data_type": "boolean",
+        "is_nullable": "NO",
+        "ordinal_position": 5,
+        "table_name": "users"
+      },
+      {
+        "column_default": "0",
+        "column_name": "failed_login_count",
+        "data_type": "integer",
+        "is_nullable": "NO",
+        "ordinal_position": 6,
+        "table_name": "users"
+      },
+      {
+        "column_default": null,
+        "column_name": "locked_until",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "ordinal_position": 7,
+        "table_name": "users"
+      },
+      {
+        "column_default": "now()",
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 8,
+        "table_name": "users"
+      },
+      {
+        "column_default": null,
+        "column_name": "document_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 1,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "document_title",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 2,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "document_type",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 3,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "data_origin",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 4,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "is_synthetic_test_data",
+        "data_type": "boolean",
+        "is_nullable": "YES",
+        "ordinal_position": 5,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "synthetic_notice",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 6,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "version_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 7,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "version_label",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 8,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "version_state",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 9,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_run_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 10,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_run_status",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 11,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "qc_status",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 12,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_version",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 13,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_implementation_commit",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 14,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "artifact_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 15,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "file_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 16,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "artifact_type",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 17,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "artifact_status",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 18,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "source_artifact_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 19,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "original_filename",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 20,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "source_relpath",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 21,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "file_sha256",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 22,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "file_size_bytes",
+        "data_type": "bigint",
+        "is_nullable": "YES",
+        "ordinal_position": 23,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "media_type",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 24,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "schema_version",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 25,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "record_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 26,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "created_by",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 27,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "ordinal_position": 28,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "run_manifest_sha256",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 29,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "warnings",
+        "data_type": "jsonb",
+        "is_nullable": "YES",
+        "ordinal_position": 30,
+        "table_name": "v_artifact_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "document_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 1,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "document_name",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 2,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "document_type",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 3,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "data_origin",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 4,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "is_synthetic_test_data",
+        "data_type": "boolean",
+        "is_nullable": "YES",
+        "ordinal_position": 5,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "synthetic_notice",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 6,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "source_file",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 7,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "source_sha256",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 8,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "source_file_size_bytes",
+        "data_type": "bigint",
+        "is_nullable": "YES",
+        "ordinal_position": 9,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "version_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 10,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "version_label",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 11,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "version_state",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 12,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_run_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 13,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "parse_status",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 14,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "qc_status",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 15,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_version",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 16,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_implementation_commit",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 17,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "requested_mpn",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 18,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "page_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 19,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "table_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 20,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "candidate_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 21,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "evidence_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 22,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "quarantined_parameter_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 23,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "formal_parameter_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 24,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_run_status",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 25,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "failed_stage",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 26,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "run_dir",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 27,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "run_manifest_relpath",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 28,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "run_manifest_sha256",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 29,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "evidence_manifest_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 30,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "evidence_manifest_path",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 31,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "evidence_manifest_sha256",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 32,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "evidence_status",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 33,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "evidence_manifest_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 34,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "evidence_candidate_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 35,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "missing_evidence_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 36,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "version_created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "ordinal_position": 37,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "version_updated_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "ordinal_position": 38,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "document_created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "ordinal_position": 39,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "document_updated_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "ordinal_position": 40,
+        "table_name": "v_document_version_trace"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_run_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 1,
+        "table_name": "v_parser_run_evidence"
+      },
+      {
+        "column_default": null,
+        "column_name": "document_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 2,
+        "table_name": "v_parser_run_evidence"
+      },
+      {
+        "column_default": null,
+        "column_name": "version_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 3,
+        "table_name": "v_parser_run_evidence"
+      },
+      {
+        "column_default": null,
+        "column_name": "source_sha256",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 4,
+        "table_name": "v_parser_run_evidence"
+      },
+      {
+        "column_default": null,
+        "column_name": "run_status",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 5,
+        "table_name": "v_parser_run_evidence"
+      },
+      {
+        "column_default": null,
+        "column_name": "failed_stage",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 6,
+        "table_name": "v_parser_run_evidence"
+      },
+      {
+        "column_default": null,
+        "column_name": "qc_status",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 7,
+        "table_name": "v_parser_run_evidence"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_version",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 8,
+        "table_name": "v_parser_run_evidence"
+      },
+      {
+        "column_default": null,
+        "column_name": "parser_implementation_commit",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 9,
+        "table_name": "v_parser_run_evidence"
+      },
+      {
+        "column_default": null,
+        "column_name": "evidence_manifest_id",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 10,
+        "table_name": "v_parser_run_evidence"
+      },
+      {
+        "column_default": null,
+        "column_name": "evidence_status",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 11,
+        "table_name": "v_parser_run_evidence"
+      },
+      {
+        "column_default": null,
+        "column_name": "evidence_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 12,
+        "table_name": "v_parser_run_evidence"
+      },
+      {
+        "column_default": null,
+        "column_name": "candidate_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 13,
+        "table_name": "v_parser_run_evidence"
+      },
+      {
+        "column_default": null,
+        "column_name": "missing_evidence_count",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "ordinal_position": 14,
+        "table_name": "v_parser_run_evidence"
+      },
+      {
+        "column_default": null,
+        "column_name": "evidence_manifest_path",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 15,
+        "table_name": "v_parser_run_evidence"
+      },
+      {
+        "column_default": null,
+        "column_name": "evidence_manifest_sha256",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "ordinal_position": 16,
+        "table_name": "v_parser_run_evidence"
+      }
+    ],
+    "constraints": [
+      {
+        "conname": "artifact_reviews_decision_check",
+        "contype": "c",
+        "def": "CHECK ((decision = ANY (ARRAY['CONFIRMED'::text, 'REJECTED'::text, 'DEFERRED'::text])))",
+        "table_name": "dsbit_admin.artifact_reviews"
+      },
+      {
+        "conname": "artifact_reviews_doc_version_fk",
+        "contype": "f",
+        "def": "FOREIGN KEY (document_id, version_id) REFERENCES dsbit_admin.document_versions(document_id, version_id) ON DELETE RESTRICT",
+        "table_name": "dsbit_admin.artifact_reviews"
+      },
+      {
+        "conname": "artifact_reviews_id_nonempty",
+        "contype": "c",
+        "def": "CHECK ((length(btrim(review_id)) > 0))",
+        "table_name": "dsbit_admin.artifact_reviews"
+      },
+      {
+        "conname": "artifact_reviews_pkey",
+        "contype": "p",
+        "def": "PRIMARY KEY (review_id)",
+        "table_name": "dsbit_admin.artifact_reviews"
+      },
+      {
+        "conname": "artifact_reviews_reviewed_by_name_nonempty",
+        "contype": "c",
+        "def": "CHECK ((length(btrim(reviewed_by_name)) > 0))",
+        "table_name": "dsbit_admin.artifact_reviews"
+      },
+      {
+        "conname": "artifact_reviews_reviewed_by_nonempty",
+        "contype": "c",
+        "def": "CHECK ((length(btrim(reviewed_by)) > 0))",
+        "table_name": "dsbit_admin.artifact_reviews"
+      },
+      {
+        "conname": "artifact_reviews_revision_positive",
+        "contype": "c",
+        "def": "CHECK ((revision >= 1))",
+        "table_name": "dsbit_admin.artifact_reviews"
+      },
+      {
+        "conname": "artifact_reviews_revision_sequence_check",
+        "contype": "c",
+        "def": "CHECK ((((revision = 1) AND (supersedes_review_id IS NULL)) OR ((revision > 1) AND (supersedes_review_id IS NOT NULL))))",
+        "table_name": "dsbit_admin.artifact_reviews"
+      },
+      {
+        "conname": "artifact_reviews_run_target_revision_unique",
+        "contype": "u",
+        "def": "UNIQUE (parser_run_id, target_type, target_id, revision)",
+        "table_name": "dsbit_admin.artifact_reviews"
+      },
+      {
+        "conname": "artifact_reviews_snapshot_object",
+        "contype": "c",
+        "def": "CHECK ((jsonb_typeof(target_snapshot) = 'object'::text))",
+        "table_name": "dsbit_admin.artifact_reviews"
+      },
+      {
+        "conname": "artifact_reviews_supersedes_fk",
+        "contype": "f",
+        "def": "FOREIGN KEY (supersedes_review_id) REFERENCES dsbit_admin.artifact_reviews(review_id) ON DELETE RESTRICT",
+        "table_name": "dsbit_admin.artifact_reviews"
+      },
+      {
+        "conname": "artifact_reviews_target_id_nonempty",
+        "contype": "c",
+        "def": "CHECK ((length(btrim(target_id)) > 0))",
+        "table_name": "dsbit_admin.artifact_reviews"
+      },
+      {
+        "conname": "artifact_reviews_target_type_check",
+        "contype": "c",
+        "def": "CHECK ((target_type = ANY (ARRAY['CANDIDATE_PARAMETER'::text, 'EVIDENCE'::text])))",
+        "table_name": "dsbit_admin.artifact_reviews"
+      },
+      {
+        "conname": "artifact_reviews_version_run_fk",
+        "contype": "f",
+        "def": "FOREIGN KEY (version_id, parser_run_id) REFERENCES dsbit_admin.parser_runs(version_id, parser_run_id) ON DELETE RESTRICT",
+        "table_name": "dsbit_admin.artifact_reviews"
+      },
+      {
+        "conname": "audit_events_jsonb_objects",
+        "contype": "c",
+        "def": "CHECK (((jsonb_typeof(before_values) = 'object'::text) AND (jsonb_typeof(after_values) = 'object'::text)))",
+        "table_name": "dsbit_admin.audit_events"
+      },
+      {
+        "conname": "audit_events_pkey",
+        "contype": "p",
+        "def": "PRIMARY KEY (audit_id)",
+        "table_name": "dsbit_admin.audit_events"
+      },
+      {
+        "conname": "document_artifacts_derived_rules_check",
+        "contype": "c",
+        "def": "CHECK (((artifact_type <> 'DERIVED_PDF'::text) OR (source_artifact_id IS NOT NULL)))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_doc_version_fk",
+        "contype": "f",
+        "def": "FOREIGN KEY (document_id, version_id) REFERENCES dsbit_admin.document_versions(document_id, version_id) ON DELETE RESTRICT",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_file_id_format",
+        "contype": "c",
+        "def": "CHECK (((file_id IS NULL) OR (file_id ~ '^(SRC|DER|JSON|PARQ|QC|MAN)-[0-9a-f]{32}$'::text)))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_id_nonempty",
+        "contype": "c",
+        "def": "CHECK ((length(btrim(artifact_id)) > 0))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_id_version_unique",
+        "contype": "u",
+        "def": "UNIQUE (artifact_id, version_id)",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_media_type_check",
+        "contype": "c",
+        "def": "CHECK (((media_type IS NULL) OR (media_type = ANY (ARRAY['application/pdf'::text, 'application/json'::text, 'application/vnd.apache.parquet'::text]))))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_non_source_origin_absent",
+        "contype": "c",
+        "def": "CHECK (((artifact_type = 'SOURCE_PDF'::text) OR (source_origin_path IS NULL)))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_not_produced_check",
+        "contype": "c",
+        "def": "CHECK (((artifact_status <> ALL (ARRAY['NOT_PRODUCED_BY_STAGE_B1'::text, 'NOT_PRODUCED'::text])) OR ((artifact_type = 'DERIVED_PDF'::text) AND (file_id IS NULL) AND (storage_relpath IS NULL) AND (file_sha256 IS NULL) AND (file_size_bytes IS NULL) AND (media_type IS NULL) AND (schema_version IS NULL) AND (record_count IS NULL) AND (parser_run_id IS NOT NULL) AND (source_artifact_id IS NOT NULL))))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_original_filename_nonempty",
+        "contype": "c",
+        "def": "CHECK (((original_filename IS NULL) OR (length(btrim(original_filename)) > 0)))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_parquet_record_count_check",
+        "contype": "c",
+        "def": "CHECK ((((artifact_type <> 'PARSE_PARQUET'::text) OR (artifact_status <> 'REGISTERED'::text) OR (record_count IS NOT NULL)) AND ((artifact_type = 'PARSE_PARQUET'::text) OR (record_count IS NULL))))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_parser_run_required_check",
+        "contype": "c",
+        "def": "CHECK (((artifact_status <> 'REGISTERED'::text) OR (artifact_type = 'SOURCE_PDF'::text) OR (parser_run_id IS NOT NULL)))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_pkey",
+        "contype": "p",
+        "def": "PRIMARY KEY (artifact_id)",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_record_count_nonneg",
+        "contype": "c",
+        "def": "CHECK (((record_count IS NULL) OR (record_count >= 0)))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_registered_fields_check",
+        "contype": "c",
+        "def": "CHECK (((artifact_status <> 'REGISTERED'::text) OR ((file_id IS NOT NULL) AND (storage_relpath IS NOT NULL) AND (file_sha256 IS NOT NULL) AND (file_size_bytes IS NOT NULL) AND (media_type IS NOT NULL) AND (source_relpath IS NOT NULL))))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_schema_version_nonempty",
+        "contype": "c",
+        "def": "CHECK (((schema_version IS NULL) OR (length(btrim(schema_version)) > 0)))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_sha_format",
+        "contype": "c",
+        "def": "CHECK (((file_sha256 IS NULL) OR (file_sha256 ~ '^[0-9a-f]{64}$'::text)))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_size_nonneg",
+        "contype": "c",
+        "def": "CHECK (((file_size_bytes IS NULL) OR (file_size_bytes >= 0)))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_source_artifact_fk",
+        "contype": "f",
+        "def": "FOREIGN KEY (source_artifact_id, version_id) REFERENCES dsbit_admin.document_artifacts(artifact_id, version_id) ON DELETE RESTRICT",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_source_origin_nonempty",
+        "contype": "c",
+        "def": "CHECK (((source_origin_path IS NULL) OR (length(btrim(source_origin_path)) > 0)))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_source_relpath_relative",
+        "contype": "c",
+        "def": "CHECK (((source_relpath IS NULL) OR ((length(btrim(source_relpath)) > 0) AND (source_relpath !~~ '/%'::text) AND (source_relpath !~~ '%\\\\%'::text) AND (source_relpath !~~ '%..%'::text))))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_source_rules_check",
+        "contype": "c",
+        "def": "CHECK (((artifact_type <> 'SOURCE_PDF'::text) OR ((artifact_status = 'REGISTERED'::text) AND (parser_run_id IS NULL) AND (source_artifact_id IS NULL) AND (original_filename IS NOT NULL) AND (source_origin_path IS NOT NULL) AND (media_type = 'application/pdf'::text))))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_status_check",
+        "contype": "c",
+        "def": "CHECK ((artifact_status = ANY (ARRAY['REGISTERED'::text, 'NOT_PRODUCED_BY_STAGE_B1'::text, 'NOT_PRODUCED'::text])))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_storage_relpath_nonempty",
+        "contype": "c",
+        "def": "CHECK (((storage_relpath IS NULL) OR (length(btrim(storage_relpath)) > 0)))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_storage_relpath_relative",
+        "contype": "c",
+        "def": "CHECK (((storage_relpath IS NULL) OR ((storage_relpath !~~ '/%'::text) AND (storage_relpath !~~ '%\\\\%'::text) AND (storage_relpath !~~ '%..%'::text))))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_type_check",
+        "contype": "c",
+        "def": "CHECK ((artifact_type = ANY (ARRAY['SOURCE_PDF'::text, 'DERIVED_PDF'::text, 'PARSE_JSON'::text, 'PARSE_PARQUET'::text, 'QC_REPORT'::text, 'RUN_MANIFEST'::text])))",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_artifacts_version_run_fk",
+        "contype": "f",
+        "def": "FOREIGN KEY (version_id, parser_run_id) REFERENCES dsbit_admin.parser_runs(version_id, parser_run_id) ON DELETE RESTRICT",
+        "table_name": "dsbit_admin.document_artifacts"
+      },
+      {
+        "conname": "document_versions_current_parser_run_fk",
+        "contype": "f",
+        "def": "FOREIGN KEY (version_id, current_parser_run_id) REFERENCES dsbit_admin.parser_runs(version_id, parser_run_id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED",
+        "table_name": "dsbit_admin.document_versions"
+      },
+      {
+        "conname": "document_versions_doc_version_id_unique",
+        "contype": "u",
+        "def": "UNIQUE (document_id, version_id)",
+        "table_name": "dsbit_admin.document_versions"
+      },
+      {
+        "conname": "document_versions_doc_version_unique",
+        "contype": "u",
+        "def": "UNIQUE (document_id, document_version)",
+        "table_name": "dsbit_admin.document_versions"
+      },
+      {
+        "conname": "document_versions_document_id_fkey",
+        "contype": "f",
+        "def": "FOREIGN KEY (document_id) REFERENCES dsbit_admin.documents(document_id) ON DELETE RESTRICT",
+        "table_name": "dsbit_admin.document_versions"
+      },
+      {
+        "conname": "document_versions_document_version_nonempty",
+        "contype": "c",
+        "def": "CHECK ((length(btrim(document_version)) > 0))",
+        "table_name": "dsbit_admin.document_versions"
+      },
+      {
+        "conname": "document_versions_evidence_count_nonneg",
+        "contype": "c",
+        "def": "CHECK (((evidence_count IS NULL) OR (evidence_count >= 0)))",
+        "table_name": "dsbit_admin.document_versions"
+      },
+      {
+        "conname": "document_versions_parse_status_check",
+        "contype": "c",
+        "def": "CHECK ((parse_status = ANY (ARRAY['NOT_RUN'::text, 'COMPLETED'::text, 'FAILED'::text])))",
+        "table_name": "dsbit_admin.document_versions"
+      },
+      {
+        "conname": "document_versions_pkey",
+        "contype": "p",
+        "def": "PRIMARY KEY (version_id)",
+        "table_name": "dsbit_admin.document_versions"
+      },
+      {
+        "conname": "document_versions_qc_status_check",
+        "contype": "c",
+        "def": "CHECK (((qc_status IS NULL) OR (qc_status = ANY (ARRAY['PASS'::text, 'PASS_WITH_WARNINGS'::text, 'FAIL'::text]))))",
+        "table_name": "dsbit_admin.document_versions"
+      },
+      {
+        "conname": "document_versions_sha256_format",
+        "contype": "c",
+        "def": "CHECK ((file_sha256 ~ '^[0-9a-f]{64}$'::text))",
+        "table_name": "dsbit_admin.document_versions"
+      },
+      {
+        "conname": "document_versions_source_file_nonempty",
+        "contype": "c",
+        "def": "CHECK (((source_file IS NULL) OR (length(btrim(source_file)) > 0)))",
+        "table_name": "dsbit_admin.document_versions"
+      },
+      {
+        "conname": "document_versions_source_size_nonneg",
+        "contype": "c",
+        "def": "CHECK (((source_file_size_bytes IS NULL) OR (source_file_size_bytes >= 0)))",
+        "table_name": "dsbit_admin.document_versions"
+      },
+      {
+        "conname": "document_versions_version_sha_unique",
+        "contype": "u",
+        "def": "UNIQUE (version_id, file_sha256)",
+        "table_name": "dsbit_admin.document_versions"
+      },
+      {
+        "conname": "document_versions_version_state_check",
+        "contype": "c",
+        "def": "CHECK ((version_state = ANY (ARRAY['REGISTERED'::text, 'VALID'::text, 'SUPERSEDED'::text, 'WITHDRAWN'::text, 'INVALIDATED'::text])))",
+        "table_name": "dsbit_admin.document_versions"
+      },
+      {
+        "conname": "documents_current_version_fk",
+        "contype": "f",
+        "def": "FOREIGN KEY (document_id, current_version_id) REFERENCES dsbit_admin.document_versions(document_id, version_id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED",
+        "table_name": "dsbit_admin.documents"
+      },
+      {
+        "conname": "documents_data_origin_check",
+        "contype": "c",
+        "def": "CHECK ((data_origin = ANY (ARRAY['SYNTHETIC_TEST_DATA'::text, 'REAL_BUSINESS_DATA'::text, 'TEST_FIXTURE_UNVERIFIED_PROVENANCE'::text])))",
+        "table_name": "dsbit_admin.documents"
+      },
+      {
+        "conname": "documents_document_id_nonempty",
+        "contype": "c",
+        "def": "CHECK ((length(btrim(document_id)) > 0))",
+        "table_name": "dsbit_admin.documents"
+      },
+      {
+        "conname": "documents_pkey",
+        "contype": "p",
+        "def": "PRIMARY KEY (document_id)",
+        "table_name": "dsbit_admin.documents"
+      },
+      {
+        "conname": "documents_source_type_nonempty",
+        "contype": "c",
+        "def": "CHECK ((length(btrim(source_type)) > 0))",
+        "table_name": "dsbit_admin.documents"
+      },
+      {
+        "conname": "documents_title_nonempty",
+        "contype": "c",
+        "def": "CHECK ((length(btrim(title)) > 0))",
+        "table_name": "dsbit_admin.documents"
+      },
+      {
+        "conname": "evidence_manifests_counts_nonneg",
+        "contype": "c",
+        "def": "CHECK (((evidence_count >= 0) AND (candidate_count >= 0) AND (missing_evidence_count >= 0)))",
+        "table_name": "dsbit_admin.evidence_manifests"
+      },
+      {
+        "conname": "evidence_manifests_missing_le_candidates",
+        "contype": "c",
+        "def": "CHECK ((missing_evidence_count <= candidate_count))",
+        "table_name": "dsbit_admin.evidence_manifests"
+      },
+      {
+        "conname": "evidence_manifests_parser_run_id_fkey",
+        "contype": "f",
+        "def": "FOREIGN KEY (parser_run_id) REFERENCES dsbit_admin.parser_runs(parser_run_id) ON DELETE RESTRICT",
+        "table_name": "dsbit_admin.evidence_manifests"
+      },
+      {
+        "conname": "evidence_manifests_parser_run_id_key",
+        "contype": "u",
+        "def": "UNIQUE (parser_run_id)",
+        "table_name": "dsbit_admin.evidence_manifests"
+      },
+      {
+        "conname": "evidence_manifests_path_nonempty",
+        "contype": "c",
+        "def": "CHECK ((length(btrim(manifest_relpath)) > 0))",
+        "table_name": "dsbit_admin.evidence_manifests"
+      },
+      {
+        "conname": "evidence_manifests_pkey",
+        "contype": "p",
+        "def": "PRIMARY KEY (evidence_manifest_id)",
+        "table_name": "dsbit_admin.evidence_manifests"
+      },
+      {
+        "conname": "evidence_manifests_sha_format",
+        "contype": "c",
+        "def": "CHECK ((manifest_sha256 ~ '^[0-9a-f]{64}$'::text))",
+        "table_name": "dsbit_admin.evidence_manifests"
+      },
+      {
+        "conname": "evidence_manifests_status_check",
+        "contype": "c",
+        "def": "CHECK ((evidence_status = ANY (ARRAY['COMPLETE'::text, 'PARTIAL'::text])))",
+        "table_name": "dsbit_admin.evidence_manifests"
+      },
+      {
+        "conname": "idempotency_keys_pkey",
+        "contype": "p",
+        "def": "PRIMARY KEY (scope_key)",
+        "table_name": "dsbit_admin.idempotency_keys"
+      },
+      {
+        "conname": "integration_tasks_attempts_nonneg",
+        "contype": "c",
+        "def": "CHECK ((attempt_count >= 0))",
+        "table_name": "dsbit_admin.integration_tasks"
+      },
+      {
+        "conname": "integration_tasks_pkey",
+        "contype": "p",
+        "def": "PRIMARY KEY (task_id)",
+        "table_name": "dsbit_admin.integration_tasks"
+      },
+      {
+        "conname": "integration_tasks_product_id_fkey",
+        "contype": "f",
+        "def": "FOREIGN KEY (product_id) REFERENCES dsbit_admin.products(product_id) ON DELETE RESTRICT",
+        "table_name": "dsbit_admin.integration_tasks"
+      },
+      {
+        "conname": "integration_tasks_status_check",
+        "contype": "c",
+        "def": "CHECK ((status = ANY (ARRAY['PENDING'::text, 'RUNNING'::text, 'SUCCESS'::text, 'FAILED'::text, 'MANUAL_RESOLVED'::text])))",
+        "table_name": "dsbit_admin.integration_tasks"
+      },
+      {
+        "conname": "parser_runs_commit_format",
+        "contype": "c",
+        "def": "CHECK (((parser_implementation_commit IS NULL) OR (parser_implementation_commit ~ '^[0-9a-f]{40}$'::text)))",
+        "table_name": "dsbit_admin.parser_runs"
+      },
+      {
+        "conname": "parser_runs_counts_nonneg",
+        "contype": "c",
+        "def": "CHECK ((((page_count IS NULL) OR (page_count >= 0)) AND ((table_count IS NULL) OR (table_count >= 0)) AND ((candidate_count IS NULL) OR (candidate_count >= 0)) AND ((evidence_count IS NULL) OR (evidence_count >= 0)) AND ((quarantined_parameter_count IS NULL) OR (quarantined_parameter_count >= 0)) AND ((formal_parameter_count IS NULL) OR (formal_parameter_count >= 0))))",
+        "table_name": "dsbit_admin.parser_runs"
+      },
+      {
+        "conname": "parser_runs_failed_stage_check",
+        "contype": "c",
+        "def": "CHECK (((failed_stage IS NULL) OR (failed_stage = ANY (ARRAY['raw'::text, 'parse'::text, 'domain'::text, 'evidence'::text, 'eval'::text, 'parquet'::text, 'duckdb'::text]))))",
+        "table_name": "dsbit_admin.parser_runs"
+      },
+      {
+        "conname": "parser_runs_input_sha_format",
+        "contype": "c",
+        "def": "CHECK ((input_source_sha256 ~ '^[0-9a-f]{64}$'::text))",
+        "table_name": "dsbit_admin.parser_runs"
+      },
+      {
+        "conname": "parser_runs_manifest_sha_format",
+        "contype": "c",
+        "def": "CHECK (((run_manifest_sha256 IS NULL) OR (run_manifest_sha256 ~ '^[0-9a-f]{64}$'::text)))",
+        "table_name": "dsbit_admin.parser_runs"
+      },
+      {
+        "conname": "parser_runs_pkey",
+        "contype": "p",
+        "def": "PRIMARY KEY (parser_run_id)",
+        "table_name": "dsbit_admin.parser_runs"
+      },
+      {
+        "conname": "parser_runs_qc_status_check",
+        "contype": "c",
+        "def": "CHECK (((qc_status IS NULL) OR (qc_status = ANY (ARRAY['PASS'::text, 'PASS_WITH_WARNINGS'::text, 'FAIL'::text]))))",
+        "table_name": "dsbit_admin.parser_runs"
+      },
+      {
+        "conname": "parser_runs_run_metadata_object",
+        "contype": "c",
+        "def": "CHECK ((jsonb_typeof(run_metadata) = 'object'::text))",
+        "table_name": "dsbit_admin.parser_runs"
+      },
+      {
+        "conname": "parser_runs_status_check",
+        "contype": "c",
+        "def": "CHECK ((run_status = ANY (ARRAY['QUEUED'::text, 'RUNNING'::text, 'COMPLETED'::text, 'FAILED'::text])))",
+        "table_name": "dsbit_admin.parser_runs"
+      },
+      {
+        "conname": "parser_runs_version_run_unique",
+        "contype": "u",
+        "def": "UNIQUE (version_id, parser_run_id)",
+        "table_name": "dsbit_admin.parser_runs"
+      },
+      {
+        "conname": "parser_runs_version_source_fk",
+        "contype": "f",
+        "def": "FOREIGN KEY (version_id, input_source_sha256) REFERENCES dsbit_admin.document_versions(version_id, file_sha256) ON DELETE RESTRICT",
+        "table_name": "dsbit_admin.parser_runs"
+      },
+      {
+        "conname": "parser_runs_warnings_array",
+        "contype": "c",
+        "def": "CHECK ((jsonb_typeof(warnings) = 'array'::text))",
+        "table_name": "dsbit_admin.parser_runs"
+      },
+      {
+        "conname": "product_documents_document_id_fkey",
+        "contype": "f",
+        "def": "FOREIGN KEY (document_id) REFERENCES dsbit_admin.documents(document_id) ON DELETE RESTRICT",
+        "table_name": "dsbit_admin.product_documents"
+      },
+      {
+        "conname": "product_documents_pkey",
+        "contype": "p",
+        "def": "PRIMARY KEY (link_id)",
+        "table_name": "dsbit_admin.product_documents"
+      },
+      {
+        "conname": "product_documents_primary_reason_check",
+        "contype": "c",
+        "def": "CHECK (((relation_role <> 'PRIMARY'::text) OR (length(btrim(COALESCE(reason, ''::text))) > 0)))",
+        "table_name": "dsbit_admin.product_documents"
+      },
+      {
+        "conname": "product_documents_product_id_fkey",
+        "contype": "f",
+        "def": "FOREIGN KEY (product_id) REFERENCES dsbit_admin.products(product_id) ON DELETE RESTRICT",
+        "table_name": "dsbit_admin.product_documents"
+      },
+      {
+        "conname": "product_documents_role_check",
+        "contype": "c",
+        "def": "CHECK ((relation_role = ANY (ARRAY['PRIMARY'::text, 'SUPPORTING'::text])))",
+        "table_name": "dsbit_admin.product_documents"
+      },
+      {
+        "conname": "product_documents_unlink_fields_chk",
+        "contype": "c",
+        "def": "CHECK ((((unlinked_at IS NULL) AND (unlinked_by IS NULL) AND (unlink_reason IS NULL)) OR ((unlinked_at IS NOT NULL) AND (unlinked_by IS NOT NULL) AND (btrim(unlinked_by) <> ''::text) AND (unlink_reason IS NOT NULL) AND (btrim(unlink_reason) <> ''::text))))",
+        "table_name": "dsbit_admin.product_documents"
+      },
+      {
+        "conname": "product_identities_mpn_nonempty",
+        "contype": "c",
+        "def": "CHECK ((length(btrim(mpn_raw)) > 0))",
+        "table_name": "dsbit_admin.product_identities"
+      },
+      {
+        "conname": "product_identities_pkey",
+        "contype": "p",
+        "def": "PRIMARY KEY (identity_id)",
+        "table_name": "dsbit_admin.product_identities"
+      },
+      {
+        "conname": "product_identities_product_id_fkey",
+        "contype": "f",
+        "def": "FOREIGN KEY (product_id) REFERENCES dsbit_admin.products(product_id) ON DELETE RESTRICT",
+        "table_name": "dsbit_admin.product_identities"
+      },
+      {
+        "conname": "product_identities_source_document_id_fkey",
+        "contype": "f",
+        "def": "FOREIGN KEY (source_document_id) REFERENCES dsbit_admin.documents(document_id) ON DELETE RESTRICT",
+        "table_name": "dsbit_admin.product_identities"
+      },
+      {
+        "conname": "product_identities_state_check",
+        "contype": "c",
+        "def": "CHECK ((identity_state = ANY (ARRAY['RAW'::text, 'PENDING_BRAND'::text, 'PENDING_CONFLICT'::text, 'INVALID'::text, 'PENDING_REVIEW'::text, 'CONFIRMED'::text])))",
+        "table_name": "dsbit_admin.product_identities"
+      },
+      {
+        "conname": "products_current_identity_fk",
+        "contype": "f",
+        "def": "FOREIGN KEY (current_identity_id) REFERENCES dsbit_admin.product_identities(identity_id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED",
+        "table_name": "dsbit_admin.products"
+      },
+      {
+        "conname": "products_data_version_positive_chk",
+        "contype": "c",
+        "def": "CHECK ((data_version >= 1))",
+        "table_name": "dsbit_admin.products"
+      },
+      {
+        "conname": "products_label_nonempty",
+        "contype": "c",
+        "def": "CHECK ((length(btrim(product_label)) > 0))",
+        "table_name": "dsbit_admin.products"
+      },
+      {
+        "conname": "products_pbk_format_chk",
+        "contype": "c",
+        "def": "CHECK (((product_business_key IS NULL) OR (product_business_key ~ '^prd_[0-7][0-9A-HJKMNP-TV-Z]{25}$'::text)))",
+        "table_name": "dsbit_admin.products"
+      },
+      {
+        "conname": "products_pkey",
+        "contype": "p",
+        "def": "PRIMARY KEY (product_id)",
+        "table_name": "dsbit_admin.products"
+      },
+      {
+        "conname": "products_row_version_positive",
+        "contype": "c",
+        "def": "CHECK ((row_version >= 1))",
+        "table_name": "dsbit_admin.products"
+      },
+      {
+        "conname": "products_stage_check",
+        "contype": "c",
+        "def": "CHECK ((lifecycle_stage = ANY (ARRAY['L1'::text, 'L2'::text, 'L3'::text, 'L4'::text, 'L5'::text, 'L6'::text, 'L7'::text, 'L8'::text, 'L9'::text])))",
+        "table_name": "dsbit_admin.products"
+      },
+      {
+        "conname": "products_sync_check",
+        "contype": "c",
+        "def": "CHECK ((last_publication_sync = ANY (ARRAY['NONE'::text, 'SYNCED'::text, 'MISMATCH'::text, 'PENDING'::text])))",
+        "table_name": "dsbit_admin.products"
+      },
+      {
+        "conname": "products_withdrawal_kind_check",
+        "contype": "c",
+        "def": "CHECK (((withdrawal_kind IS NULL) OR (withdrawal_kind = ANY (ARRAY['OPERATOR_HOLD'::text, 'PERMANENT_RECALL'::text]))))",
+        "table_name": "dsbit_admin.products"
+      },
+      {
+        "conname": "publications_after_stage_check",
+        "contype": "c",
+        "def": "CHECK ((after_state = ANY (ARRAY['L1'::text, 'L2'::text, 'L3'::text, 'L4'::text, 'L5'::text, 'L6'::text, 'L7'::text, 'L8'::text, 'L9'::text])))",
+        "table_name": "dsbit_admin.publications"
+      },
+      {
+        "conname": "publications_before_stage_check",
+        "contype": "c",
+        "def": "CHECK ((before_state = ANY (ARRAY['L1'::text, 'L2'::text, 'L3'::text, 'L4'::text, 'L5'::text, 'L6'::text, 'L7'::text, 'L8'::text, 'L9'::text])))",
+        "table_name": "dsbit_admin.publications"
+      },
+      {
+        "conname": "publications_pkey",
+        "contype": "p",
+        "def": "PRIMARY KEY (publication_id)",
+        "table_name": "dsbit_admin.publications"
+      },
+      {
+        "conname": "publications_product_id_fkey",
+        "contype": "f",
+        "def": "FOREIGN KEY (product_id) REFERENCES dsbit_admin.products(product_id) ON DELETE RESTRICT",
+        "table_name": "dsbit_admin.publications"
+      },
+      {
+        "conname": "reviews_pkey",
+        "contype": "p",
+        "def": "PRIMARY KEY (review_id)",
+        "table_name": "dsbit_admin.reviews"
+      },
+      {
+        "conname": "reviews_product_id_fkey",
+        "contype": "f",
+        "def": "FOREIGN KEY (product_id) REFERENCES dsbit_admin.products(product_id) ON DELETE RESTRICT",
+        "table_name": "dsbit_admin.reviews"
+      },
+      {
+        "conname": "reviews_result_check",
+        "contype": "c",
+        "def": "CHECK ((review_result = ANY (ARRAY['APPROVED'::text, 'REJECTED'::text, 'SUBMITTED'::text])))",
+        "table_name": "dsbit_admin.reviews"
+      },
+      {
+        "conname": "schema_migrations_pkey",
+        "contype": "p",
+        "def": "PRIMARY KEY (version)",
+        "table_name": "dsbit_admin.schema_migrations"
+      },
+      {
+        "conname": "state_transitions_from_stage_check",
+        "contype": "c",
+        "def": "CHECK ((from_stage = ANY (ARRAY['L1'::text, 'L2'::text, 'L3'::text, 'L4'::text, 'L5'::text, 'L6'::text, 'L7'::text, 'L8'::text, 'L9'::text])))",
+        "table_name": "dsbit_admin.state_transitions"
+      },
+      {
+        "conname": "state_transitions_pkey",
+        "contype": "p",
+        "def": "PRIMARY KEY (transition_id)",
+        "table_name": "dsbit_admin.state_transitions"
+      },
+      {
+        "conname": "state_transitions_product_id_fkey",
+        "contype": "f",
+        "def": "FOREIGN KEY (product_id) REFERENCES dsbit_admin.products(product_id) ON DELETE RESTRICT",
+        "table_name": "dsbit_admin.state_transitions"
+      },
+      {
+        "conname": "state_transitions_to_stage_check",
+        "contype": "c",
+        "def": "CHECK ((to_stage = ANY (ARRAY['L1'::text, 'L2'::text, 'L3'::text, 'L4'::text, 'L5'::text, 'L6'::text, 'L7'::text, 'L8'::text, 'L9'::text])))",
+        "table_name": "dsbit_admin.state_transitions"
+      },
+      {
+        "conname": "users_display_name_nonempty",
+        "contype": "c",
+        "def": "CHECK ((length(btrim(display_name)) > 0))",
+        "table_name": "dsbit_admin.users"
+      },
+      {
+        "conname": "users_failed_login_nonneg",
+        "contype": "c",
+        "def": "CHECK ((failed_login_count >= 0))",
+        "table_name": "dsbit_admin.users"
+      },
+      {
+        "conname": "users_pkey",
+        "contype": "p",
+        "def": "PRIMARY KEY (user_id)",
+        "table_name": "dsbit_admin.users"
+      },
+      {
+        "conname": "users_r3_r4_separation",
+        "contype": "c",
+        "def": "CHECK ((NOT (('R3'::text = ANY (roles)) AND ('R4'::text = ANY (roles)))))",
+        "table_name": "dsbit_admin.users"
+      },
+      {
+        "conname": "users_roles_valid",
+        "contype": "c",
+        "def": "CHECK (((cardinality(roles) >= 1) AND (roles <@ ARRAY['R1'::text, 'R2'::text, 'R3'::text, 'R4'::text, 'R5'::text])))",
+        "table_name": "dsbit_admin.users"
+      },
+      {
+        "conname": "users_user_id_nonempty",
+        "contype": "c",
+        "def": "CHECK ((length(btrim(user_id)) > 0))",
+        "table_name": "dsbit_admin.users"
+      },
+      {
+        "conname": "users_username_key",
+        "contype": "u",
+        "def": "UNIQUE (username)",
+        "table_name": "dsbit_admin.users"
+      },
+      {
+        "conname": "users_username_nonempty",
+        "contype": "c",
+        "def": "CHECK ((length(btrim(username)) > 0))",
+        "table_name": "dsbit_admin.users"
+      }
+    ],
+    "functions": [
+      {
+        "def": "CREATE OR REPLACE FUNCTION dsbit_admin.product_documents_unlink_immutable_fn()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n    IF OLD.unlinked_at IS NOT NULL THEN\n        -- Unlinked history is immutable; re-link must INSERT a new link_id.\n        RAISE EXCEPTION 'PRODUCT_DOCUMENT_UNLINKED_HISTORY_IMMUTABLE: link_id=%', OLD.link_id\n            USING ERRCODE = '23514';\n    END IF;\n    -- active -> unlinked is the only allowed transition; completeness is\n    -- enforced by product_documents_unlink_fields_chk.\n    RETURN NEW;\nEND;\n$function$\n",
+        "proname": "product_documents_unlink_immutable_fn"
+      },
+      {
+        "def": "CREATE OR REPLACE FUNCTION dsbit_admin.products_pbk_immutable_fn()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n    IF OLD.product_business_key IS NOT NULL\n       AND NEW.product_business_key IS DISTINCT FROM OLD.product_business_key THEN\n        RAISE EXCEPTION 'PRODUCT_BUSINESS_KEY_IMMUTABLE: product_id=%', OLD.product_id\n            USING ERRCODE = '23514';\n    END IF;\n    -- NEW format is validated by CHECK constraint on insert/update.\n    RETURN NEW;\nEND;\n$function$\n",
+        "proname": "products_pbk_immutable_fn"
+      },
+      {
+        "def": "CREATE OR REPLACE FUNCTION dsbit_admin.products_pbk_required_on_insert_fn()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n    IF NEW.product_business_key IS NULL THEN\n        RAISE EXCEPTION 'PRODUCT_BUSINESS_KEY_REQUIRED_ON_INSERT: product_id=%', NEW.product_id\n            USING ERRCODE = '23502';\n    END IF;\n    RETURN NEW;\nEND;\n$function$\n",
+        "proname": "products_pbk_required_on_insert_fn"
+      }
+    ],
+    "indexes": [
+      {
+        "indexdef": "CREATE UNIQUE INDEX artifact_reviews_pkey ON dsbit_admin.artifact_reviews USING btree (review_id)",
+        "indexname": "artifact_reviews_pkey",
+        "tablename": "artifact_reviews"
+      },
+      {
+        "indexdef": "CREATE INDEX artifact_reviews_run_idx ON dsbit_admin.artifact_reviews USING btree (parser_run_id, reviewed_at DESC)",
+        "indexname": "artifact_reviews_run_idx",
+        "tablename": "artifact_reviews"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX artifact_reviews_run_target_revision_unique ON dsbit_admin.artifact_reviews USING btree (parser_run_id, target_type, target_id, revision)",
+        "indexname": "artifact_reviews_run_target_revision_unique",
+        "tablename": "artifact_reviews"
+      },
+      {
+        "indexdef": "CREATE INDEX artifact_reviews_target_idx ON dsbit_admin.artifact_reviews USING btree (parser_run_id, target_type, target_id, revision DESC)",
+        "indexname": "artifact_reviews_target_idx",
+        "tablename": "artifact_reviews"
+      },
+      {
+        "indexdef": "CREATE INDEX artifact_reviews_version_idx ON dsbit_admin.artifact_reviews USING btree (version_id, reviewed_at DESC)",
+        "indexname": "artifact_reviews_version_idx",
+        "tablename": "artifact_reviews"
+      },
+      {
+        "indexdef": "CREATE INDEX audit_events_object_idx ON dsbit_admin.audit_events USING btree (object_type, object_id, occurred_at DESC)",
+        "indexname": "audit_events_object_idx",
+        "tablename": "audit_events"
+      },
+      {
+        "indexdef": "CREATE INDEX audit_events_occurred_idx ON dsbit_admin.audit_events USING btree (occurred_at DESC)",
+        "indexname": "audit_events_occurred_idx",
+        "tablename": "audit_events"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX audit_events_pkey ON dsbit_admin.audit_events USING btree (audit_id)",
+        "indexname": "audit_events_pkey",
+        "tablename": "audit_events"
+      },
+      {
+        "indexdef": "CREATE INDEX document_artifacts_document_idx ON dsbit_admin.document_artifacts USING btree (document_id)",
+        "indexname": "document_artifacts_document_idx",
+        "tablename": "document_artifacts"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX document_artifacts_file_id_uidx ON dsbit_admin.document_artifacts USING btree (file_id) WHERE (file_id IS NOT NULL)",
+        "indexname": "document_artifacts_file_id_uidx",
+        "tablename": "document_artifacts"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX document_artifacts_id_version_unique ON dsbit_admin.document_artifacts USING btree (artifact_id, version_id)",
+        "indexname": "document_artifacts_id_version_unique",
+        "tablename": "document_artifacts"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX document_artifacts_one_not_produced_derived_new_uidx ON dsbit_admin.document_artifacts USING btree (version_id, parser_run_id) WHERE ((artifact_type = 'DERIVED_PDF'::text) AND (artifact_status = 'NOT_PRODUCED'::text))",
+        "indexname": "document_artifacts_one_not_produced_derived_new_uidx",
+        "tablename": "document_artifacts"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX document_artifacts_one_not_produced_derived_uidx ON dsbit_admin.document_artifacts USING btree (version_id, parser_run_id) WHERE ((artifact_type = 'DERIVED_PDF'::text) AND (artifact_status = 'NOT_PRODUCED_BY_STAGE_B1'::text))",
+        "indexname": "document_artifacts_one_not_produced_derived_uidx",
+        "tablename": "document_artifacts"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX document_artifacts_one_source_per_version_uidx ON dsbit_admin.document_artifacts USING btree (version_id) WHERE (artifact_type = 'SOURCE_PDF'::text)",
+        "indexname": "document_artifacts_one_source_per_version_uidx",
+        "tablename": "document_artifacts"
+      },
+      {
+        "indexdef": "CREATE INDEX document_artifacts_parser_run_idx ON dsbit_admin.document_artifacts USING btree (parser_run_id)",
+        "indexname": "document_artifacts_parser_run_idx",
+        "tablename": "document_artifacts"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX document_artifacts_pkey ON dsbit_admin.document_artifacts USING btree (artifact_id)",
+        "indexname": "document_artifacts_pkey",
+        "tablename": "document_artifacts"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX document_artifacts_registered_run_origin_uidx ON dsbit_admin.document_artifacts USING btree (version_id, parser_run_id, artifact_type, source_relpath) WHERE ((artifact_status = 'REGISTERED'::text) AND (parser_run_id IS NOT NULL) AND (source_relpath IS NOT NULL))",
+        "indexname": "document_artifacts_registered_run_origin_uidx",
+        "tablename": "document_artifacts"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX document_artifacts_storage_relpath_uidx ON dsbit_admin.document_artifacts USING btree (storage_relpath) WHERE (storage_relpath IS NOT NULL)",
+        "indexname": "document_artifacts_storage_relpath_uidx",
+        "tablename": "document_artifacts"
+      },
+      {
+        "indexdef": "CREATE INDEX document_artifacts_version_idx ON dsbit_admin.document_artifacts USING btree (version_id, artifact_type)",
+        "indexname": "document_artifacts_version_idx",
+        "tablename": "document_artifacts"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX document_versions_doc_version_id_unique ON dsbit_admin.document_versions USING btree (document_id, version_id)",
+        "indexname": "document_versions_doc_version_id_unique",
+        "tablename": "document_versions"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX document_versions_doc_version_unique ON dsbit_admin.document_versions USING btree (document_id, document_version)",
+        "indexname": "document_versions_doc_version_unique",
+        "tablename": "document_versions"
+      },
+      {
+        "indexdef": "CREATE INDEX document_versions_document_id_idx ON dsbit_admin.document_versions USING btree (document_id)",
+        "indexname": "document_versions_document_id_idx",
+        "tablename": "document_versions"
+      },
+      {
+        "indexdef": "CREATE INDEX document_versions_file_sha256_idx ON dsbit_admin.document_versions USING btree (file_sha256)",
+        "indexname": "document_versions_file_sha256_idx",
+        "tablename": "document_versions"
+      },
+      {
+        "indexdef": "CREATE INDEX document_versions_parse_status_idx ON dsbit_admin.document_versions USING btree (parse_status)",
+        "indexname": "document_versions_parse_status_idx",
+        "tablename": "document_versions"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX document_versions_pkey ON dsbit_admin.document_versions USING btree (version_id)",
+        "indexname": "document_versions_pkey",
+        "tablename": "document_versions"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX document_versions_version_sha_unique ON dsbit_admin.document_versions USING btree (version_id, file_sha256)",
+        "indexname": "document_versions_version_sha_unique",
+        "tablename": "document_versions"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX documents_pkey ON dsbit_admin.documents USING btree (document_id)",
+        "indexname": "documents_pkey",
+        "tablename": "documents"
+      },
+      {
+        "indexdef": "CREATE INDEX documents_source_type_idx ON dsbit_admin.documents USING btree (source_type)",
+        "indexname": "documents_source_type_idx",
+        "tablename": "documents"
+      },
+      {
+        "indexdef": "CREATE INDEX documents_updated_at_idx ON dsbit_admin.documents USING btree (updated_at DESC)",
+        "indexname": "documents_updated_at_idx",
+        "tablename": "documents"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX evidence_manifests_parser_run_id_key ON dsbit_admin.evidence_manifests USING btree (parser_run_id)",
+        "indexname": "evidence_manifests_parser_run_id_key",
+        "tablename": "evidence_manifests"
+      },
+      {
+        "indexdef": "CREATE INDEX evidence_manifests_parser_run_idx ON dsbit_admin.evidence_manifests USING btree (parser_run_id)",
+        "indexname": "evidence_manifests_parser_run_idx",
+        "tablename": "evidence_manifests"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX evidence_manifests_pkey ON dsbit_admin.evidence_manifests USING btree (evidence_manifest_id)",
+        "indexname": "evidence_manifests_pkey",
+        "tablename": "evidence_manifests"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX idempotency_keys_pkey ON dsbit_admin.idempotency_keys USING btree (scope_key)",
+        "indexname": "idempotency_keys_pkey",
+        "tablename": "idempotency_keys"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX integration_tasks_pkey ON dsbit_admin.integration_tasks USING btree (task_id)",
+        "indexname": "integration_tasks_pkey",
+        "tablename": "integration_tasks"
+      },
+      {
+        "indexdef": "CREATE INDEX integration_tasks_product_idx ON dsbit_admin.integration_tasks USING btree (product_id, updated_at DESC)",
+        "indexname": "integration_tasks_product_idx",
+        "tablename": "integration_tasks"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX parser_runs_one_active_per_version_uidx ON dsbit_admin.parser_runs USING btree (version_id) WHERE (run_status = ANY (ARRAY['QUEUED'::text, 'RUNNING'::text]))",
+        "indexname": "parser_runs_one_active_per_version_uidx",
+        "tablename": "parser_runs"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX parser_runs_pkey ON dsbit_admin.parser_runs USING btree (parser_run_id)",
+        "indexname": "parser_runs_pkey",
+        "tablename": "parser_runs"
+      },
+      {
+        "indexdef": "CREATE INDEX parser_runs_status_idx ON dsbit_admin.parser_runs USING btree (run_status)",
+        "indexname": "parser_runs_status_idx",
+        "tablename": "parser_runs"
+      },
+      {
+        "indexdef": "CREATE INDEX parser_runs_version_finished_idx ON dsbit_admin.parser_runs USING btree (version_id, finished_at DESC)",
+        "indexname": "parser_runs_version_finished_idx",
+        "tablename": "parser_runs"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX parser_runs_version_run_unique ON dsbit_admin.parser_runs USING btree (version_id, parser_run_id)",
+        "indexname": "parser_runs_version_run_unique",
+        "tablename": "parser_runs"
+      },
+      {
+        "indexdef": "CREATE INDEX product_documents_active_order_idx ON dsbit_admin.product_documents USING btree (product_id, relation_role, linked_at DESC, document_id) WHERE (unlinked_at IS NULL)",
+        "indexname": "product_documents_active_order_idx",
+        "tablename": "product_documents"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX product_documents_active_primary_uq ON dsbit_admin.product_documents USING btree (product_id) WHERE ((relation_role = 'PRIMARY'::text) AND (unlinked_at IS NULL))",
+        "indexname": "product_documents_active_primary_uq",
+        "tablename": "product_documents"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX product_documents_active_triple_uq ON dsbit_admin.product_documents USING btree (product_id, document_id, relation_role) WHERE (unlinked_at IS NULL)",
+        "indexname": "product_documents_active_triple_uq",
+        "tablename": "product_documents"
+      },
+      {
+        "indexdef": "CREATE INDEX product_documents_document_idx ON dsbit_admin.product_documents USING btree (document_id)",
+        "indexname": "product_documents_document_idx",
+        "tablename": "product_documents"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX product_documents_pkey ON dsbit_admin.product_documents USING btree (link_id)",
+        "indexname": "product_documents_pkey",
+        "tablename": "product_documents"
+      },
+      {
+        "indexdef": "CREATE INDEX product_documents_product_idx ON dsbit_admin.product_documents USING btree (product_id)",
+        "indexname": "product_documents_product_idx",
+        "tablename": "product_documents"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX product_identities_business_key_uq ON dsbit_admin.product_identities USING btree (product_business_key) WHERE (product_business_key IS NOT NULL)",
+        "indexname": "product_identities_business_key_uq",
+        "tablename": "product_identities"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX product_identities_confirmed_brand_mpn_uq ON dsbit_admin.product_identities USING btree (COALESCE(brand_norm, ''::text), mpn_norm) WHERE ((identity_state = 'CONFIRMED'::text) AND (active = true))",
+        "indexname": "product_identities_confirmed_brand_mpn_uq",
+        "tablename": "product_identities"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX product_identities_pkey ON dsbit_admin.product_identities USING btree (identity_id)",
+        "indexname": "product_identities_pkey",
+        "tablename": "product_identities"
+      },
+      {
+        "indexdef": "CREATE INDEX product_identities_product_idx ON dsbit_admin.product_identities USING btree (product_id)",
+        "indexname": "product_identities_product_idx",
+        "tablename": "product_identities"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX products_pkey ON dsbit_admin.products USING btree (product_id)",
+        "indexname": "products_pkey",
+        "tablename": "products"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX products_product_business_key_uq ON dsbit_admin.products USING btree (product_business_key) WHERE (product_business_key IS NOT NULL)",
+        "indexname": "products_product_business_key_uq",
+        "tablename": "products"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX publications_pkey ON dsbit_admin.publications USING btree (publication_id)",
+        "indexname": "publications_pkey",
+        "tablename": "publications"
+      },
+      {
+        "indexdef": "CREATE INDEX publications_product_idx ON dsbit_admin.publications USING btree (product_id, occurred_at DESC)",
+        "indexname": "publications_product_idx",
+        "tablename": "publications"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX reviews_pkey ON dsbit_admin.reviews USING btree (review_id)",
+        "indexname": "reviews_pkey",
+        "tablename": "reviews"
+      },
+      {
+        "indexdef": "CREATE INDEX reviews_product_idx ON dsbit_admin.reviews USING btree (product_id, reviewed_at DESC)",
+        "indexname": "reviews_product_idx",
+        "tablename": "reviews"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX schema_migrations_pkey ON dsbit_admin.schema_migrations USING btree (version)",
+        "indexname": "schema_migrations_pkey",
+        "tablename": "schema_migrations"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX state_transitions_pkey ON dsbit_admin.state_transitions USING btree (transition_id)",
+        "indexname": "state_transitions_pkey",
+        "tablename": "state_transitions"
+      },
+      {
+        "indexdef": "CREATE INDEX state_transitions_product_idx ON dsbit_admin.state_transitions USING btree (product_id, occurred_at DESC)",
+        "indexname": "state_transitions_product_idx",
+        "tablename": "state_transitions"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX users_pkey ON dsbit_admin.users USING btree (user_id)",
+        "indexname": "users_pkey",
+        "tablename": "users"
+      },
+      {
+        "indexdef": "CREATE UNIQUE INDEX users_username_key ON dsbit_admin.users USING btree (username)",
+        "indexname": "users_username_key",
+        "tablename": "users"
+      }
+    ],
+    "triggers": [
+      {
+        "def": "CREATE TRIGGER product_documents_unlink_immutable_trg BEFORE UPDATE ON dsbit_admin.product_documents FOR EACH ROW EXECUTE FUNCTION dsbit_admin.product_documents_unlink_immutable_fn()",
+        "table_name": "dsbit_admin.product_documents",
+        "tgenabled": "O",
+        "tgname": "product_documents_unlink_immutable_trg"
+      },
+      {
+        "def": "CREATE TRIGGER products_pbk_immutable_trg BEFORE UPDATE ON dsbit_admin.products FOR EACH ROW EXECUTE FUNCTION dsbit_admin.products_pbk_immutable_fn()",
+        "table_name": "dsbit_admin.products",
+        "tgenabled": "O",
+        "tgname": "products_pbk_immutable_trg"
+      },
+      {
+        "def": "CREATE TRIGGER products_pbk_required_on_insert_trg BEFORE INSERT ON dsbit_admin.products FOR EACH ROW EXECUTE FUNCTION dsbit_admin.products_pbk_required_on_insert_fn()",
+        "table_name": "dsbit_admin.products",
+        "tgenabled": "O",
+        "tgname": "products_pbk_required_on_insert_trg"
+      }
+    ],
+    "views": [
+      {
+        "table_name": "v_artifact_trace",
+        "view_definition": " SELECT d.document_id,\n    d.title AS document_title,\n    d.source_type AS document_type,\n    d.data_origin,\n    (d.data_origin = 'SYNTHETIC_TEST_DATA'::text) AS is_synthetic_test_data,\n    d.synthetic_notice,\n    v.version_id,\n    v.document_version AS version_label,\n    v.version_state,\n    a.parser_run_id,\n    r.run_status AS parser_run_status,\n    r.qc_status,\n    r.parser_version,\n    r.parser_implementation_commit,\n    a.artifact_id,\n    a.file_id,\n    a.artifact_type,\n    a.artifact_status,\n    a.source_artifact_id,\n    a.original_filename,\n    a.source_relpath,\n    a.file_sha256,\n    a.file_size_bytes,\n    a.media_type,\n    a.schema_version,\n    a.record_count,\n    a.created_by,\n    a.created_at,\n    r.run_manifest_sha256,\n    r.warnings\n   FROM (((dsbit_admin.documents d\n     JOIN dsbit_admin.document_versions v ON ((v.document_id = d.document_id)))\n     JOIN dsbit_admin.document_artifacts a ON (((a.document_id = d.document_id) AND (a.version_id = v.version_id))))\n     LEFT JOIN dsbit_admin.parser_runs r ON ((r.parser_run_id = a.parser_run_id)));"
+      },
+      {
+        "table_name": "v_document_version_trace",
+        "view_definition": " SELECT d.document_id,\n    d.title AS document_name,\n    d.source_type AS document_type,\n    d.data_origin,\n    (d.data_origin = 'SYNTHETIC_TEST_DATA'::text) AS is_synthetic_test_data,\n    d.synthetic_notice,\n    v.source_file,\n    v.file_sha256 AS source_sha256,\n    v.source_file_size_bytes,\n    v.version_id,\n    v.document_version AS version_label,\n    v.version_state,\n    v.current_parser_run_id AS parser_run_id,\n    v.parse_status,\n    v.qc_status,\n    r.parser_version,\n    r.parser_implementation_commit,\n    r.requested_mpn,\n    r.page_count,\n    r.table_count,\n    r.candidate_count,\n    r.evidence_count,\n    r.quarantined_parameter_count,\n    r.formal_parameter_count,\n    r.run_status AS parser_run_status,\n    r.failed_stage,\n    r.run_dir,\n    r.run_manifest_relpath,\n    r.run_manifest_sha256,\n    e.evidence_manifest_id,\n    e.manifest_relpath AS evidence_manifest_path,\n    e.manifest_sha256 AS evidence_manifest_sha256,\n    e.evidence_status,\n    e.evidence_count AS evidence_manifest_count,\n    e.candidate_count AS evidence_candidate_count,\n    e.missing_evidence_count,\n    v.registered_at AS version_created_at,\n    v.changed_at AS version_updated_at,\n    d.created_at AS document_created_at,\n    d.updated_at AS document_updated_at\n   FROM (((dsbit_admin.documents d\n     JOIN dsbit_admin.document_versions v ON ((v.document_id = d.document_id)))\n     LEFT JOIN dsbit_admin.parser_runs r ON ((r.parser_run_id = v.current_parser_run_id)))\n     LEFT JOIN dsbit_admin.evidence_manifests e ON ((e.parser_run_id = r.parser_run_id)));"
+      },
+      {
+        "table_name": "v_parser_run_evidence",
+        "view_definition": " SELECT r.parser_run_id,\n    v.document_id,\n    v.version_id,\n    v.file_sha256 AS source_sha256,\n    r.run_status,\n    r.failed_stage,\n    r.qc_status,\n    r.parser_version,\n    r.parser_implementation_commit,\n    e.evidence_manifest_id,\n    e.evidence_status,\n    e.evidence_count,\n    e.candidate_count,\n    e.missing_evidence_count,\n    e.manifest_relpath AS evidence_manifest_path,\n    e.manifest_sha256 AS evidence_manifest_sha256\n   FROM ((dsbit_admin.parser_runs r\n     JOIN dsbit_admin.document_versions v ON ((v.version_id = r.version_id)))\n     LEFT JOIN dsbit_admin.evidence_manifests e ON ((e.parser_run_id = r.parser_run_id)));"
+      }
+    ]
+  },
+  "catalog_sha256": "ae05f1f73c2e3ad8df531bca8eadba5b3177a42c182368676b4b17c9025a062a",
+  "data_sha256": "7864917f58436fff20ccfdd2e11032b3fb86670046fcbc2579e0114296464000",
+  "table_data": {
+    "artifact_reviews": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "audit_events": {
+      "digest": "e413ea11ab42d1c8a1befd0b22a422de",
+      "row_count": 8
+    },
+    "document_artifacts": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "document_versions": {
+      "digest": "41678fac41af9df60de1ec70f27eb5f3",
+      "row_count": 7
+    },
+    "documents": {
+      "digest": "cfff898dd4de65dc8dd2ef8d473ad623",
+      "row_count": 5
+    },
+    "evidence_manifests": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "idempotency_keys": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "integration_tasks": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "parser_runs": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "product_documents": {
+      "digest": "464011f19a9778dbc91c815e73c6b043",
+      "row_count": 3
+    },
+    "product_identities": {
+      "digest": "d1afd0a51a68b09c88da59b002f8ce36",
+      "row_count": 2
+    },
+    "products": {
+      "digest": "91be17ba0801dff652f3a6e4b8eee252",
+      "row_count": 3
+    },
+    "publications": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "reviews": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "schema_migrations": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "state_transitions": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    },
+    "users": {
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "row_count": 0
+    }
+  },
+  "target_database": "dsbit_wo03_s1b1_test"
+}

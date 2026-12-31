@@ -1,0 +1,36 @@
+[2026-12-31T08:57:55.228+08:00 / UTC 2026-12-31T00:57:55.228+00:00] CONNECT database=dsbit_wo03_s1b1_test user=dsbit_wo03_s1b1_owner server=127.0.0.1/32:5432 server_version=16.10
+[2026-12-31T08:57:55.228+08:00 / UTC 2026-12-31T00:57:55.228+00:00] ASSERT_OK: current_database() == dsbit_wo03_s1b1_test
+[2026-12-31T08:57:55.228+08:00 / UTC 2026-12-31T00:57:55.228+00:00] ASSERT_OK: current_user == dsbit_wo03_s1b1_owner
+[2026-12-31T08:57:55.228+08:00 / UTC 2026-12-31T00:57:55.228+00:00] SQL: BEGIN
+[2026-12-31T08:57:55.230+08:00 / UTC 2026-12-31T00:57:55.230+00:00] SQL: SET LOCAL lock_timeout='5s'; SET LOCAL statement_timeout='15s'; SET LOCAL idle_in_transaction_session_timeout='30s'
+[2026-12-31T08:57:55.230+08:00 / UTC 2026-12-31T00:57:55.230+00:00] SQL: LOCK TABLE dsbit_admin.schema_migrations IN ACCESS EXCLUSIVE MODE
+[2026-12-31T08:57:55.231+08:00 / UTC 2026-12-31T00:57:55.231+00:00] IN_TX_IDENTITY database=dsbit_wo03_s1b1_test user=dsbit_wo03_s1b1_owner
+[2026-12-31T08:57:55.231+08:00 / UTC 2026-12-31T00:57:55.231+00:00] ASSERT_OK: in-transaction current_database() == target
+[2026-12-31T08:57:55.231+08:00 / UTC 2026-12-31T00:57:55.231+00:00] ASSERT_OK: in-transaction current_user == target
+[2026-12-31T08:57:55.262+08:00 / UTC 2026-12-31T00:57:55.262+00:00] IN_TX_SCHEMA_MIGRATIONS_COLUMNS=[{"column_name": "version", "data_type": "text", "is_nullable": "NO", "column_default": null, "ordinal_position": 1}, {"column_name": "description", "data_type": "text", "is_nullable": "NO", "column_default": null, "ordinal_position": 2}, {"column_name": "applied_at", "data_type": "timestamp with time zone", "is_nullable": "NO", "column_default": "now()", "ordinal_position": 3}, {"column_name": "applied_by", "data_type": "text", "is_nullable": "NO", "column_default": "CURRENT_USER", "ordinal_position": 4}]
+[2026-12-31T08:57:55.262+08:00 / UTC 2026-12-31T00:57:55.262+00:00] ASSERT_OK: schema_migrations table structure matches expected four columns
+[2026-12-31T08:57:55.265+08:00 / UTC 2026-12-31T00:57:55.265+00:00] IN_TX_ROW_COUNT_BEFORE=0
+[2026-12-31T08:57:55.265+08:00 / UTC 2026-12-31T00:57:55.265+00:00] ASSERT_OK: schema_migrations row count is 0 before insert
+[2026-12-31T08:57:55.267+08:00 / UTC 2026-12-31T00:57:55.267+00:00] IN_TX_TARGET_VERSIONS_EXISTING=[]
+[2026-12-31T08:57:55.267+08:00 / UTC 2026-12-31T00:57:55.267+00:00] ASSERT_OK: none of the three target versions exists before insert
+[2026-12-31T08:57:55.268+08:00 / UTC 2026-12-31T00:57:55.268+00:00] IN_TX_TIMESTAMPS tx_now=2026-12-31 08:57:55.228903+08 clock_now=2026-12-31 08:57:55.268066+08 user=dsbit_wo03_s1b1_owner
+[2026-12-31T08:57:55.268+08:00 / UTC 2026-12-31T00:57:55.268+00:00] SQL: INSERT INTO dsbit_admin.schema_migrations (version, description, applied_at, applied_by) VALUES (%s, %s, now(), CURRENT_USER), (%s, %s, now(), CURRENT_USER), (%s, %s, now(), CURRENT_USER) RETURNING version, description, applied_at, applied_by
+[2026-12-31T08:57:55.268+08:00 / UTC 2026-12-31T00:57:55.268+00:00] PARAMS=[["0004A_s1_pbk_expand", "S1 PBK expand migration"], ["0005_s1_version_link_foundation", "S1 version and link foundation migration"], ["0004B_s1_pbk_enforce", "S1 PBK NOT NULL enforcement migration"]]
+[2026-12-31T08:57:55.269+08:00 / UTC 2026-12-31T00:57:55.269+00:00] INSERT_RETURNING=[{"version": "0004A_s1_pbk_expand", "description": "S1 PBK expand migration", "applied_at": "2026-12-31 08:57:55.228903+08", "applied_by": "dsbit_wo03_s1b1_owner"}, {"version": "0005_s1_version_link_foundation", "description": "S1 version and link foundation migration", "applied_at": "2026-12-31 08:57:55.228903+08", "applied_by": "dsbit_wo03_s1b1_owner"}, {"version": "0004B_s1_pbk_enforce", "description": "S1 PBK NOT NULL enforcement migration", "applied_at": "2026-12-31 08:57:55.228903+08", "applied_by": "dsbit_wo03_s1b1_owner"}]
+[2026-12-31T08:57:55.269+08:00 / UTC 2026-12-31T00:57:55.269+00:00] ASSERT_OK: INSERT affected/returned exactly three rows
+[2026-12-31T08:57:55.270+08:00 / UTC 2026-12-31T00:57:55.270+00:00] PRECOMMIT_ROWS=[{"version": "0004A_s1_pbk_expand", "description": "S1 PBK expand migration", "applied_at": "2026-12-31 08:57:55.228903+08", "applied_by": "dsbit_wo03_s1b1_owner"}, {"version": "0004B_s1_pbk_enforce", "description": "S1 PBK NOT NULL enforcement migration", "applied_at": "2026-12-31 08:57:55.228903+08", "applied_by": "dsbit_wo03_s1b1_owner"}, {"version": "0005_s1_version_link_foundation", "description": "S1 version and link foundation migration", "applied_at": "2026-12-31 08:57:55.228903+08", "applied_by": "dsbit_wo03_s1b1_owner"}]
+[2026-12-31T08:57:55.270+08:00 / UTC 2026-12-31T00:57:55.270+00:00] ASSERT_OK: pre-commit total row count is 3
+[2026-12-31T08:57:55.270+08:00 / UTC 2026-12-31T00:57:55.270+00:00] ASSERT_OK: pre-commit no duplicate version
+[2026-12-31T08:57:55.270+08:00 / UTC 2026-12-31T00:57:55.270+00:00] ASSERT_OK: pre-commit version set equals authorized three versions
+[2026-12-31T08:57:55.270+08:00 / UTC 2026-12-31T00:57:55.270+00:00] ASSERT_OK: pre-commit descriptions match authorized values
+[2026-12-31T08:57:55.270+08:00 / UTC 2026-12-31T00:57:55.270+00:00] ASSERT_OK: pre-commit applied_by equals dsbit_wo03_s1b1_owner
+[2026-12-31T08:57:55.271+08:00 / UTC 2026-12-31T00:57:55.271+00:00] PRECOMMIT_TIMESTAMP_CHECK={"distinct_at": 1, "within_tx": true}
+[2026-12-31T08:57:55.271+08:00 / UTC 2026-12-31T00:57:55.271+00:00] ASSERT_OK: pre-commit applied_at is single actual transaction registration timestamp
+[2026-12-31T08:57:55.271+08:00 / UTC 2026-12-31T00:57:55.271+00:00] ASSERT_OK: pre-commit applied_at within transaction window (not backdated)
+[2026-12-31T08:57:55.272+08:00 / UTC 2026-12-31T00:57:55.272+00:00] PRECOMMIT_EXTRA_NON_TARGET_ROWS=0
+[2026-12-31T08:57:55.272+08:00 / UTC 2026-12-31T00:57:55.272+00:00] ASSERT_OK: pre-commit no non-target rows inserted
+[2026-12-31T08:57:55.272+08:00 / UTC 2026-12-31T00:57:55.272+00:00] SQL: COMMIT
+[2026-12-31T08:57:55.273+08:00 / UTC 2026-12-31T00:57:55.273+00:00] COMMIT_OK
+[2026-12-31T08:57:55.274+08:00 / UTC 2026-12-31T00:57:55.274+00:00] POST_COMMIT_ROW_COUNT=3
+[2026-12-31T08:57:55.274+08:00 / UTC 2026-12-31T00:57:55.274+00:00] ASSERT_OK: post-commit row count is 3
+[2026-12-31T08:57:55.274+08:00 / UTC 2026-12-31T00:57:55.274+00:00] RESULT: COMMITTED; exactly three ledger rows inserted in one transaction

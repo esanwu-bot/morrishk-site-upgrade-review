@@ -1,0 +1,241 @@
+{
+  "checks": [
+    {
+      "detail": "dsbit_wo03_s1b1_test",
+      "name": "target database is dsbit_wo03_s1b1_test",
+      "ok": true
+    },
+    {
+      "detail": "dsbit_wo03_s1b1_owner",
+      "name": "execution role is dsbit_wo03_s1b1_owner",
+      "ok": true
+    },
+    {
+      "detail": {
+        "ok": true,
+        "status": "COMMITTED"
+      },
+      "name": "transaction result JSON reports COMMITTED",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "pre-registration schema_migrations count was 0",
+      "ok": true
+    },
+    {
+      "detail": [
+        {
+          "column_default": null,
+          "column_name": "version",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 1
+        },
+        {
+          "column_default": null,
+          "column_name": "description",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 2
+        },
+        {
+          "column_default": "now()",
+          "column_name": "applied_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO",
+          "ordinal_position": 3
+        },
+        {
+          "column_default": "CURRENT_USER",
+          "column_name": "applied_by",
+          "data_type": "text",
+          "is_nullable": "NO",
+          "ordinal_position": 4
+        }
+      ],
+      "name": "schema_migrations table still has the expected four columns",
+      "ok": true
+    },
+    {
+      "detail": 3,
+      "name": "schema_migrations total row count is 3",
+      "ok": true
+    },
+    {
+      "detail": [
+        "0004A_s1_pbk_expand",
+        "0004B_s1_pbk_enforce",
+        "0005_s1_version_link_foundation"
+      ],
+      "name": "exactly the three authorized versions exist",
+      "ok": true
+    },
+    {
+      "detail": [
+        "0004A_s1_pbk_expand",
+        "0004B_s1_pbk_enforce",
+        "0005_s1_version_link_foundation"
+      ],
+      "name": "no duplicate versions",
+      "ok": true
+    },
+    {
+      "detail": {
+        "0004A_s1_pbk_expand": "S1 PBK expand migration",
+        "0004B_s1_pbk_enforce": "S1 PBK NOT NULL enforcement migration",
+        "0005_s1_version_link_foundation": "S1 version and link foundation migration"
+      },
+      "name": "descriptions match expected values",
+      "ok": true
+    },
+    {
+      "detail": {
+        "0004A_s1_pbk_expand": "dsbit_wo03_s1b1_owner",
+        "0004B_s1_pbk_enforce": "dsbit_wo03_s1b1_owner",
+        "0005_s1_version_link_foundation": "dsbit_wo03_s1b1_owner"
+      },
+      "name": "applied_by is dsbit_wo03_s1b1_owner for all rows",
+      "ok": true
+    },
+    {
+      "detail": [
+        "0004A_s1_pbk_expand",
+        "0004B_s1_pbk_enforce",
+        "0005_s1_version_link_foundation"
+      ],
+      "name": "no non-target version rows exist",
+      "ok": true
+    },
+    {
+      "detail": {
+        "0004A_s1_pbk_expand": "2026-12-31 08:57:55.228903+08",
+        "0004B_s1_pbk_enforce": "2026-12-31 08:57:55.228903+08",
+        "0005_s1_version_link_foundation": "2026-12-31 08:57:55.228903+08"
+      },
+      "name": "all rows share one actual registration timestamp",
+      "ok": true
+    },
+    {
+      "detail": {
+        "applied_at": {
+          "0004A_s1_pbk_expand": "2026-12-31 08:57:55.228903+08",
+          "0004B_s1_pbk_enforce": "2026-12-31 08:57:55.228903+08",
+          "0005_s1_version_link_foundation": "2026-12-31 08:57:55.228903+08"
+        },
+        "tx_now": "2026-12-31 08:57:55.228903+08"
+      },
+      "name": "applied_at equals transaction now() timestamp from COMMIT log",
+      "ok": true
+    },
+    {
+      "detail": {
+        "audit_events": 8,
+        "document_versions": 7,
+        "documents": 5,
+        "product_documents": 3,
+        "product_identities": 2,
+        "products": 3,
+        "schema_migrations": 3
+      },
+      "name": "business table row counts unchanged from accepted state",
+      "ok": true
+    },
+    {
+      "detail": [
+        "dsbit_wo03_s1b1_owner"
+      ],
+      "name": "dsbit_business_read role still absent",
+      "ok": true
+    }
+  ],
+  "current_user": "dsbit_wo03_s1b1_owner",
+  "database_state_after": {
+    "counts": {
+      "audit_events": 8,
+      "document_versions": 7,
+      "documents": 5,
+      "product_documents": 3,
+      "product_identities": 2,
+      "products": 3,
+      "schema_migrations": 3
+    },
+    "product_pbks": [
+      {
+        "product_business_key": "prd_70CR45WRW9809AKBNXXH94VNJW",
+        "product_id": "PRD-S1B1-SYN-001"
+      },
+      {
+        "product_business_key": "prd_54KHP3MFPDEEC3QX68GZDWC8ZK",
+        "product_id": "PRD-S1B1-SYN-002"
+      },
+      {
+        "product_business_key": "prd_6MSW9G2H9TB124ZG65YRWJN3MB",
+        "product_id": "PRD-S1B1-SYN-003"
+      }
+    ],
+    "roles_checked": [
+      "dsbit_wo03_s1b1_owner"
+    ]
+  },
+  "failed_checks": [],
+  "ok": true,
+  "phase": "S1-LR-C",
+  "recorded_at": "2026-12-31T00:58:03.991776+00:00",
+  "schema_migrations": {
+    "columns": [
+      {
+        "column_default": null,
+        "column_name": "version",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 1
+      },
+      {
+        "column_default": null,
+        "column_name": "description",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 2
+      },
+      {
+        "column_default": "now()",
+        "column_name": "applied_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "ordinal_position": 3
+      },
+      {
+        "column_default": "CURRENT_USER",
+        "column_name": "applied_by",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "ordinal_position": 4
+      }
+    ],
+    "delta_from_before": 3,
+    "row_count": 3,
+    "rows": [
+      {
+        "applied_at": "2026-12-31 08:57:55.228903+08",
+        "applied_by": "dsbit_wo03_s1b1_owner",
+        "description": "S1 PBK expand migration",
+        "version": "0004A_s1_pbk_expand"
+      },
+      {
+        "applied_at": "2026-12-31 08:57:55.228903+08",
+        "applied_by": "dsbit_wo03_s1b1_owner",
+        "description": "S1 PBK NOT NULL enforcement migration",
+        "version": "0004B_s1_pbk_enforce"
+      },
+      {
+        "applied_at": "2026-12-31 08:57:55.228903+08",
+        "applied_by": "dsbit_wo03_s1b1_owner",
+        "description": "S1 version and link foundation migration",
+        "version": "0005_s1_version_link_foundation"
+      }
+    ],
+    "tx_now": "2026-12-31 08:57:55.228903+08"
+  },
+  "target_database": "dsbit_wo03_s1b1_test"
+}

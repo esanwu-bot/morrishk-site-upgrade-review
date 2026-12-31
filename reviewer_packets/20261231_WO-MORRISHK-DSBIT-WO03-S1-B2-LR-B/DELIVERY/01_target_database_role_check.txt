@@ -1,0 +1,19 @@
+    database_name     |    execution_role     | server_addr  | server_port | server_version 
+----------------------+-----------------------+--------------+-------------+----------------
+ dsbit_wo03_s1b1_test | dsbit_wo03_s1b1_owner | 127.0.0.1/32 |        5432 | 16.10
+(1 row)
+
+ dsbit_admin_schema_count 
+--------------------------
+                        1
+(1 row)
+
+ schema_migrations_row_count 
+-----------------------------
+                           0
+(1 row)
+
+ version 
+---------
+(0 rows)
+
