@@ -6,6 +6,7 @@
 | 设计依据 | N6-C 最小实施计划 REV4（计划 REV4，commit `f6ccd70892af9582d29fd3906cec8a2e28d79aee`） |
 | Owner 授权 | A-1～A-4 `GRANTED`；A-5～A-11 `NOT_GRANTED` |
 | 执行时间（Asia/Shanghai） | 2027-01-01 19:51–20:03 |
+| 审核包版本 | REV1（仅文档一致性修订与哈希更新，不重新执行联调；原始执行证据 Commit `30ccf4117da3ea1eae90f1faf1f06e793891f8d4` 保留为历史基线） |
 | 执行结论 | 第一批 A-1～A-4 及本批 C 项验证完成；未发现需要修改业务代码的产品缺陷；存在已披露的技术重试与未测试项 |
 | 验收状态 | **待 Owner 复核**；TRAE 报告与测试结果不自动构成 Owner 验收 |
 
@@ -64,13 +65,15 @@
 8. **审计写入**：5 行均为 Admin 应用正常路径产生；其中 2 行 `FAILURE` 对应 C-03c 的两次 state 拒绝；无直接 SQL DML；`prod_mgr` 用户行未变。
 9. **服务收尾**：Admin 已停止（PID 3520），Keycloak 保持运行（PID 12920，8081），PostgreSQL 未停止（PID 4948，5432）；N6-B 两文件 SHA-256 与 Git 状态未变。
 10. **证据扫描**：已扫描证据文件，无测试密码、TOTP Secret、Bearer token、ticket 值、Cookie 值或 access_token JSON 值；测试进程未读取 Client Secret 内容，未读取 `admin-password.txt`。
+11. **Keycloak `Full scope allowed` 运行警告**：Keycloak 日志在 token endpoint 调用时记录 client `dsbit-admin-login` 的 `Full scope allowed` 开关已启用（deprecated）警告。A-11 `NOT_GRANTED`，本轮未通过 Admin REST 检查其完整 Scope 配置，也未修改该开关；不能仅凭真实登录成功认定 Client 的 Scope 配置符合最小权限要求，建议后续在 Owner 另行授权下核查。
 
 ## 5. 风险与后续建议
 
 - 未发现需要修改业务代码的缺陷；本轮不需要也不授权代码修改。
 - Keycloak 当前保持运行，符合工单 REV4 收尾约定；如需停止，需 Owner 另行明确授权（A-9 仍为 `NOT_GRANTED`）。
 - 第二批是否开展（A-5 独立 Token Exchange/负向 Token、A-6/A-7 映射与禁用拒绝、A-8 Keycloak Logout 确认、A-9/A-10 故障注入、A-11 Admin REST 配置核验）需 Owner 基于本报告证据另行决定；本批未执行任何第二批操作。
-- 未执行 Git 提交/推送/PR、审核仓推送、xgPmSys 同步；证据仅落盘本地 `E:\workspace\.scratch\n6c-evidence\`。
+- A-1～A-4 联调期间及收尾未在业务主仓执行 Git 写操作（未修改业务代码/配置，未 commit/push/PR/merge）；未同步 xgPmSys。
+- 联调结束并收尾后，按 Owner 指示将执行证据包单独推送审核仓：分支 `review/20270101-wo-dsbit-admin-oauth-n6-c-local-integration-01-rev4`，原始执行证据 Commit `30ccf4117da3ea1eae90f1faf1f06e793891f8d4`（父 `f6ccd70892af9582d29fd3906cec8a2e28d79aee`）；未创建 PR/Merge；本 REV1 仅为文档一致性修订与哈希更新，不重新执行联调，保留原始 Commit 为历史基线。
 
 ## 6. 交付物清单
 
@@ -85,4 +88,4 @@
 - `evidence/keycloak-startup.log`、`evidence/admin-8090.log`
 - `SHA256SUMS.txt`
 
-**当前状态：** A-1～A-4 已按授权执行并提交证据；A-5～A-11 保持 `NOT_GRANTED`；N6-C 实施授权仅限本批 A-1～A-4，不自动扩展；真实联调执行完成第一批，等待 Owner 复核与后续决定。
+**当前状态：** A-1～A-4 已按授权执行并提交证据（`EXECUTED_REPORTED`）；第一批真实登录联调结果为 `PASS_WITH_DISCLOSURE`；A-5～A-11 保持 `NOT_GRANTED`；本审核包 REV1 仅修正文档记录矛盾、补充 `Full scope allowed` 警告披露并更新哈希，等待 Owner 复核；不构成 Owner 验收。

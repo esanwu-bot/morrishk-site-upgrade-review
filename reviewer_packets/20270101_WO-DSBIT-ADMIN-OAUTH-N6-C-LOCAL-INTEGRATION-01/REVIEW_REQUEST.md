@@ -6,6 +6,7 @@
 | 设计依据 | N6-C 最小实施计划 REV4（计划 REV4，commit `f6ccd70892af9582d29fd3906cec8a2e28d79aee`） |
 | 审核包基线 commit | `f6ccd70892af9582d29fd3906cec8a2e28d79aee`（N6-C 计划 REV4） |
 | 审核分支 | `review/20270101-wo-dsbit-admin-oauth-n6-c-local-integration-01-rev4` |
+| 审核包版本 | REV1（仅文档一致性修订与哈希更新；原始执行证据 Commit `30ccf4117da3ea1eae90f1faf1f06e793891f8d4` 保留为历史基线） |
 | 推送授权 | Owner 明确指示“推送审核仓库”；仅推送审核仓库，不修改业务主仓，不推送业务主仓，不同步 xgPmSys |
 | 执行时间（Asia/Shanghai） | 2027-01-01 19:51–20:03 |
 | 执行状态 | 第一批 A-1～A-4 已按授权执行并提交证据；等待 Owner 复核；本包不构成 Owner 验收 |
@@ -53,6 +54,7 @@
 6. Keycloak 使用既有 H2 数据目录正常运行，运行数据由服务正常写入；未删除/重建/迁移/清理，未修改 Realm/Client/用户/角色/Mapper/MFA 配置。
 7. 收尾状态：Admin 已停止（8090 无监听）；Keycloak 保持运行（8081，PID 12920）；PostgreSQL 未停止（5432，PID 4948）；N6-B 两文件 SHA-256 与 Git 状态未变。
 8. 证据泄露扫描：证据文件未包含测试密码、TOTP Secret、Bearer token、ticket 值、Cookie 值或 access_token JSON 值；测试进程未读取 Client Secret 内容，未读取 `admin-password.txt`。
+9. Keycloak `Full scope allowed` 运行警告：Keycloak 日志在 token endpoint 调用时记录 client `dsbit-admin-login` 的 `Full scope allowed` 开关已启用（deprecated）警告。A-11 `NOT_GRANTED`，本轮未通过 Admin REST 检查其完整 Scope 配置，也未修改该开关；不能仅凭真实登录成功认定 Client 的 Scope 配置符合最小权限要求，建议后续在 Owner 另行授权下核查。
 
 ## 4. 证据文件索引
 
@@ -89,3 +91,8 @@
 - 重点复核 `FINAL_REPORT.md` 第 4 节披露、`C01_C09_VALIDATION_MATRIX.md` 的 `NOT_TESTED`/`BLOCKED`/`NOT_VERIFIED` 口径、`AUDIT_WRITE_READBACK.md` 的 359→364 与 L0/L1/L2 计数，以及 `POST_RUN_INTEGRITY_REPORT.md` 的服务收尾与哈希一致性。
 - 本审核包不包含任何凭据原值；请勿要求补充 Secret/Token/Cookie/TOTP 原值。
 - 本包为执行结果提交复核，不代表 Owner 验收；后续 A-5～A-11 是否开展须 Owner 另行决定。
+
+## 6. 审核包修订记录
+
+- 原始执行证据提交：`30ccf4117da3ea1eae90f1faf1f06e793891f8d4`（父 `f6ccd70892af9582d29fd3906cec8a2e28d79aee`，A-1～A-4 执行证据包首次推送）。
+- REV1（本提交）：仅修正 `evidence/execution_summary.json`、`A1_A4_EXECUTION_LOG.md`、`POST_RUN_INTEGRITY_REPORT.md`、`FINAL_REPORT.md`、`C01_C09_VALIDATION_MATRIX.md` 中关于审核仓推送状态的旧文字，补充 Keycloak `Full scope allowed` 运行警告披露，并更新 `SHA256SUMS.txt`；未重新执行联调、未启动/停止服务、未读取凭据、未连接数据库、未修改业务主仓；保留原始执行证据提交为历史基线。

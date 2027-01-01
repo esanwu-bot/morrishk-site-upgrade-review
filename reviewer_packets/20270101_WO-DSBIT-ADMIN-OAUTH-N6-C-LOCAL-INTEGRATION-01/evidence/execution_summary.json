@@ -3,6 +3,9 @@
   "work_order_revision": "REV4",
   "plan_revision": "N6-C 最小实施计划 REV4",
   "plan_commit": "f6ccd70892af9582d29fd3906cec8a2e28d79aee",
+  "packet_revision": "REV1",
+  "original_execution_commit": "30ccf4117da3ea1eae90f1faf1f06e793891f8d4",
+  "packet_revision_note": "Documentation consistency revision only; no re-execution of A-1~A-4 or C items; original execution evidence commit preserved as history",
   "owner_grants": {
     "A-1": "GRANTED",
     "A-2": "GRANTED",
@@ -58,8 +61,14 @@
     "test_n6b_sha256": "6808c1243615776b70c4e297450cc6e9e9ca33f0f9274d5e0b9b90aa53cffa86",
     "hashes_unchanged": true,
     "code_config_changed": false,
-    "git_write": false,
-    "review_repo_pushed": false,
+    "business_repo_git_write": false,
+    "business_repo_modified": false,
+    "review_repo_pushed": true,
+    "review_repo_branch": "review/20270101-wo-dsbit-admin-oauth-n6-c-local-integration-01-rev4",
+    "review_repo_original_commit": "30ccf4117da3ea1eae90f1faf1f06e793891f8d4",
+    "review_repo_pr_created": false,
+    "review_repo_merged": false,
+    "review_repo_push_note": "Original execution packet pushed after local integration run as a separate delivery operation per Owner instruction; REV1 is a documentation-only follow-up commit",
     "xgpmsys_synced": false
   },
   "disclosures": [
@@ -69,6 +78,7 @@
     "C-08 A-8 part NOT_TESTED; no Keycloak Logout URL access, no POST, no SSO cookie clear",
     "C-07 batch scope cut NOT_TESTED, not technical blocker",
     "P0 Admin REST config verification NOT_VERIFIED (A-11 NOT_GRANTED)",
-    "Keycloak H2 runtime data written normally by running service; no config/resource change"
+    "Keycloak H2 runtime data written normally by running service; no config/resource change",
+    "Keycloak log warning: client dsbit-admin-login has 'Full scope allowed' switch enabled (deprecated); not inspected via Admin REST (A-11 NOT_GRANTED), not modified; login success does not prove least-privilege scope configuration"
   ]
 }

@@ -82,9 +82,10 @@
 | A-8 | `NOT_GRANTED` | 未跟随/调用 Keycloak Logout URL，未发送 Logout POST，未清除/修改 SSO Cookie |
 | A-9 | `NOT_GRANTED` | 未停止/重启 Keycloak；C-09 子项A `BLOCKED` |
 | A-10 | `NOT_GRANTED` | 未停止/恢复 PostgreSQL；C-09 子项B `BLOCKED` |
-| A-11 | `NOT_GRANTED` | 未使用 Keycloak Admin REST，未读取管理员凭据；P0 配置核验 `NOT_VERIFIED` |
-| 代码/配置/Git 写入 | `NOT_GRANTED` | 未修改业务代码、测试代码、项目配置；未执行 Git add/commit/push/PR/merge |
-| 生产环境 / xgPmSys 同步 | `NOT_GRANTED` | 未访问生产；未修改 xgPmSys 工单或 PM 记录；未推送审核仓 |
+| A-11 | `NOT_GRANTED` | 未使用 Keycloak Admin REST，未读取管理员凭据；P0 配置核验 `NOT_VERIFIED`；Keycloak 日志出现 client `dsbit-admin-login` 的 `Full scope allowed` 已启用警告，未通过 Admin REST 检查或修改，不能认定 Scope 配置符合最小权限 |
+| 业务代码/配置/Git 写入 | `NOT_GRANTED` | 未修改业务代码、测试代码、项目配置；A-1～A-4 联调期间未在业务工作区执行 Git add/commit/push/PR/merge |
+| 生产环境 / xgPmSys 同步 | `NOT_GRANTED` | 未访问生产；未修改 xgPmSys 工单或 PM 记录；未同步 xgPmSys |
+| 审核仓证据包推送（联调结束后独立交付操作） | Owner 指示后执行 | 2027-01-01 联调完成并收尾后，按 Owner 指示将证据包推送到审核仓分支 `review/20270101-wo-dsbit-admin-oauth-n6-c-local-integration-01-rev4`，原始执行证据 Commit `30ccf4117da3ea1eae90f1faf1f06e793891f8d4`；本 REV1 仅追加文档一致性修订 Commit，保留原始 Commit 为历史基线；仅审核仓，不涉及业务主仓，无 PR/Merge，无 xgPmSys 同步 |
 
 ## 执行顺序核对
 

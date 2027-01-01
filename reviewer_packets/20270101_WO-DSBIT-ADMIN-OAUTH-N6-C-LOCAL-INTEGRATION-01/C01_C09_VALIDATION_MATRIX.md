@@ -5,6 +5,7 @@
 | 验证依据 | N6-C 最小实施计划 REV4（计划 REV4）+ 工单 REV4 |
 | 执行时间（Asia/Shanghai） | 2027-01-01 19:51–20:03 |
 | 证据目录 | `E:\workspace\.scratch\n6c-evidence\` |
+| 审核包版本 | REV1（仅文档一致性修订与哈希更新，不重新执行联调） |
 | 状态说明 | 每项按实际结果记录 `PASS` / `FAIL` / `BLOCKED` / `NOT_TESTED`；`NOT_VERIFIED` 仅用于 A-11 未授权下的 P0 Admin REST 配置核验 |
 | 重要声明 | 历史离线测试通过不替代本轮真实联调；本轮结论仅限本地 Keycloak 8081 + Admin 8090 + PG `dsbit_production_pilot_local` 实际执行范围 |
 
@@ -28,7 +29,7 @@
 | C-07 | Session 过期、撤销及并发限制 | **NOT_TESTED** | 本批范围裁剪，非技术阻塞；A/B/C 均不执行 |
 | C-08 | Logout 与审计（L0/L1/L2 五拍） | 本地登出 **PASS**；A-8 部分 **NOT_TESTED** | 独立重新登录；L0=362→L1=363→L2=364；本地会话撤销；未访问 Keycloak Logout URL；未做 A-8 |
 | C-09 | Keycloak/PG 不可用时错误映射与 fail-closed | **BLOCKED** | A-9/A-10 `NOT_GRANTED`；未停止/重启服务；离线测试仅旁证 |
-| P0（Admin REST 配置核验） | Keycloak 配置在线只读核验 | **NOT_VERIFIED** | A-11 `NOT_GRANTED`；仅使用公开 Discovery/JWKS 与登录行为证据 |
+| P0（Admin REST 配置核验） | Keycloak 配置在线只读核验 | **NOT_VERIFIED** | A-11 `NOT_GRANTED`；仅使用公开 Discovery/JWKS 与登录行为证据；Keycloak 日志出现 client `dsbit-admin-login` 的 `Full scope allowed` 已启用警告，未通过 Admin REST 检查或修改，不能认定 Scope 配置符合最小权限 |
 | A-6（作为独立授权项） | 临时修改/恢复 Keycloak `prod_mgr` 属性 | **BLOCKED** | A-11 前置条件缺失且 A-6 未授权；C-05 子项2 按工单口径记 `NOT_TESTED` |
 
 ## 分项证据
@@ -138,5 +139,6 @@
 ## 未授权项执行核对
 
 - A-5、A-6、A-7、A-8、A-9、A-10、A-11 均未执行；未读取 Keycloak 管理员凭据；未访问 `admin-password.txt`。
-- 未修改业务代码、测试代码、项目配置、数据库 Schema/角色/权限、Keycloak 资源；未执行 Git 写操作；未推送审核仓；未同步 xgPmSys。
+- 未修改业务代码、测试代码、项目配置、数据库 Schema/角色/权限、Keycloak 资源；A-1～A-4 联调期间未在业务工作区执行 Git 写操作；未同步 xgPmSys。
+- 联调结束并收尾后，按 Owner 指示将证据包推送审核仓（分支 `review/20270101-wo-dsbit-admin-oauth-n6-c-local-integration-01-rev4`，原始执行证据 Commit `30ccf4117da3ea1eae90f1faf1f06e793891f8d4`）；本 REV1 仅追加文档修订 Commit，不重写原始证据提交，无 PR/Merge，业务主仓未动。
 - 未停止 PostgreSQL；Admin 已按收尾停止；Keycloak 保持运行。
