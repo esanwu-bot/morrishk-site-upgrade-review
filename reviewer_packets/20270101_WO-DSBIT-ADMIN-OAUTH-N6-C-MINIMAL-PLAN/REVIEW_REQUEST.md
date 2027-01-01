@@ -29,3 +29,9 @@
 - 初版审核提交：8df269f0d6c54ef7b68998172f9211c7ddd5adfd（历史保留）。
 - 本次 REV1 为追加提交（非强制更新）：按 Owner 初步审阅修订方案 3 项并新增 REV1_PLAN_CHANGELOG.md 与更新后的主方案/SHA256SUMS.txt，详见 REV1_PLAN_CHANGELOG.md。
 - 方案本身当前状态：PENDING_REVIEW；N6-C 仍为 NOT_GRANTED；C-03d 七项 Token 负向细项真实联调默认 NOT_TESTED。
+
+## 5. REV2 更新记录（最新提交）
+
+- 提交链：初版 8df269f → REV1 6b54ed0 → REV2（本次追加提交，普通非强制 push，父提交为 6b54ed0fe1ee7ef64652371745ccf95bcb17fa40）。
+- REV2 修订说明与位置对照：见 REV2_PLAN_CHANGELOG.md。
+- 状态不变：N6-C 方案 PENDING_REVIEW；N6-C NOT_GRANTED；N6-B OWNER_ACCEPTED_WITH_DISCLOSURE（未提交原样）。
