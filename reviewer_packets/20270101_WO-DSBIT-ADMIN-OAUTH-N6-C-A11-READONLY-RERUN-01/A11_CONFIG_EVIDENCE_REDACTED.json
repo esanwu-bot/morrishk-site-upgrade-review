@@ -1,0 +1,146 @@
+{
+  "ticket": "WO-DSBIT-ADMIN-OAUTH-N6-C-A11-READONLY-RERUN-01",
+  "authorization": {
+    "a11_ticket_version": "REV3",
+    "a11_owner_decision": "OWNER_AUTHORIZED",
+    "rerun_ticket": "WO-DSBIT-ADMIN-OAUTH-N6-C-A11-READONLY-RERUN-01 REV1",
+    "identity_branch": "MASTER_BACKUP",
+    "high_privilege_marker": "HIGH_PRIVILEGE_CREDENTIAL_USE",
+    "master_username": "wuxiaoxian",
+    "credential_path": "E:\\workspace\\keycloak-local\\secrets\\admin-password.txt",
+    "credential_content_recorded": false,
+    "target_base_url": "http://127.0.0.1:8081",
+    "target_realm": "dsbit-business-api-local",
+    "target_client": "dsbit-admin-login",
+    "token_endpoint": "http://127.0.0.1:8081/realms/master/protocol/openid-connect/token"
+  },
+  "preflight": {
+    "time": "2027-01-01T21:45:58+08:00",
+    "port_8081_listening_before_start": false,
+    "keycloak_process_before_start": false,
+    "install_dir": "E:\\workspace\\keycloak-local\\keycloak-26.8.4",
+    "kc_bat_path": "E:\\workspace\\keycloak-local\\keycloak-26.8.4\\bin\\kc.bat",
+    "evidence_dir_fresh": true
+  },
+  "keycloak_startup": {
+    "status": "PASS",
+    "launch_time": "2027-01-01T21:46:29+08:00",
+    "wrapper_pid": 48016,
+    "java_pid": 47836,
+    "listening": "127.0.0.1:8081",
+    "startup_completed_log_time": "2027-01-01 21:47:11,279",
+    "version": "26.8.4",
+    "command": "bin\\kc.bat start-dev --http-host=127.0.0.1 --http-port=8081 --db=dev-file",
+    "attempts": 1,
+    "retries": 0,
+    "left_running": true
+  },
+  "discovery_jwks": {
+    "status": "PASS",
+    "discovery_url": "http://127.0.0.1:8081/realms/dsbit-business-api-local/.well-known/openid-configuration",
+    "discovery_status": 200,
+    "issuer": "http://127.0.0.1:8081/realms/dsbit-business-api-local",
+    "jwks_uri": "http://127.0.0.1:8081/realms/dsbit-business-api-local/protocol/openid-connect/certs",
+    "jwks_status": 200,
+    "jwks_key_count": 2,
+    "jwks_kids": [
+      "5OYXTVEuD0XARybn9dAdJ3KQXFAOPbOTBoH_58d2Gzo",
+      "ugfRq2XK558_iMC6vAoVOymjtjQrWuHcaYQTXo1gmzQ"
+    ],
+    "jwks_kty": ["RSA"],
+    "jwks_alg": ["RS256", "RSA-OAEP"]
+  },
+  "execution": {
+    "started_at": "2027-01-01T21:49:14+08:00",
+    "completed_at": "2027-01-01T21:49:15+08:00",
+    "overall_status": "BLOCKED",
+    "stop_condition": "REV3 section 9 item 3 / rerun ticket section 7: token endpoint returned HTTP 400; Keycloak log records LOGIN_ERROR error=user_not_found for username wuxiaoxian; admin username does not match configured master user",
+    "token_acquisition_status": "BLOCKED",
+    "admin_rest_get_status": "NOT_STARTED",
+    "two_round_status": "NOT_TESTED"
+  },
+  "credential": {
+    "path": "E:\\workspace\\keycloak-local\\secrets\\admin-password.txt",
+    "read_in_memory_only": true,
+    "content_recorded": false,
+    "format_validation": "passed before token POST (single-line UTF-8, trailing CR/LF removed only)",
+    "other_credentials_read": false
+  },
+  "requests": {
+    "public_discovery_jwks_get_count": 2,
+    "token_endpoint_post_count": 1,
+    "token_endpoint_post_limit": 1,
+    "token_endpoint_post_status": "HTTP_400",
+    "admin_rest_get_count": 0,
+    "by_stage": {
+      "PREFLIGHT_PUBLIC": 2,
+      "AUTH": 1,
+      "R1": 0,
+      "R2": 0
+    },
+    "redirects": 0,
+    "retries": 0,
+    "non_whitelist_requests": 0,
+    "non_get_management_requests": 0
+  },
+  "token": {
+    "obtained": false,
+    "status": "BLOCKED",
+    "http_status": 400,
+    "keycloak_event": "LOGIN_ERROR",
+    "error": "user_not_found",
+    "username": "wuxiaoxian",
+    "refresh_attempted": false,
+    "token_recorded": false
+  },
+  "config_evidence": null,
+  "round1": null,
+  "round2": null,
+  "comparison": {
+    "status": "NOT_TESTED",
+    "equal": null,
+    "reason": "token acquisition blocked; Admin REST GET not started"
+  },
+  "key_facts": {
+    "full_scope_allowed": {
+      "status": "NOT_VERIFIED",
+      "value": null,
+      "reason": "client configuration not read"
+    },
+    "protocol_mappers": {
+      "status": "NOT_VERIFIED",
+      "reason": "client and associated scope protocol mappers not read"
+    },
+    "default_client_scopes": null,
+    "optional_client_scopes": null,
+    "scope_mappings": null,
+    "client_roles": null
+  },
+  "findings": {
+    "keycloak_startup": "PASS",
+    "discovery_jwks": "PASS",
+    "token_acquisition": "BLOCKED",
+    "admin_rest_get": "NOT_STARTED",
+    "two_round_consistency": "NOT_TESTED",
+    "full_scope_allowed": "NOT_VERIFIED",
+    "protocol_mappers": "NOT_VERIFIED",
+    "a11_overall": "BLOCKED",
+    "A11-01": "NOT_TESTED",
+    "A11-02": "NOT_TESTED",
+    "A11-03": "NOT_TESTED",
+    "A11-04": "NOT_TESTED",
+    "A11-05": "NOT_TESTED",
+    "A11-06": "NOT_VERIFIED",
+    "A11-07": "PASS_WITH_DISCLOSURE"
+  },
+  "prior_p0_status_retained": "NOT_VERIFIED",
+  "disclosures": [
+    "Local Keycloak 26.8.4 was started once per rerun ticket and left running; startup PASS.",
+    "Discovery and JWKS public GET returned HTTP 200; this does not mean A-11 config verification passed.",
+    "Token endpoint POST was sent exactly once and returned HTTP 400; Keycloak log records LOGIN_ERROR error=user_not_found for username wuxiaoxian.",
+    "Stopped immediately after token failure; no retry, no alternate username/credential, no Admin REST GET, no two-round comparison.",
+    "No Keycloak configuration evidence was obtained; Full Scope Allowed and Mapper remain NOT_VERIFIED.",
+    "No password, token, cookie, TOTP, or client secret was recorded or output.",
+    "A-5 through A-10 remain NOT_GRANTED and were not executed; no PostgreSQL, business code, Git, or xgPmSys operations were performed."
+  ]
+}
