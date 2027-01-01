@@ -1,0 +1,74 @@
+{
+  "work_order": "WO-DSBIT-ADMIN-OAUTH-N6-C-LOCAL-INTEGRATION-01",
+  "work_order_revision": "REV4",
+  "plan_revision": "N6-C 最小实施计划 REV4",
+  "plan_commit": "f6ccd70892af9582d29fd3906cec8a2e28d79aee",
+  "owner_grants": {
+    "A-1": "GRANTED",
+    "A-2": "GRANTED",
+    "A-3": "GRANTED",
+    "A-4": "GRANTED",
+    "A-5_to_A-11": "NOT_GRANTED"
+  },
+  "a4_authorization_timing_gate": "PASS_A4_GRANTED_BEFORE_A2_A3",
+  "execution_status": {
+    "A-1": "PASS_KEYCLOAK_RUNNING_8081",
+    "A-2": "PASS_ADMIN_STARTED_AND_STOPPED",
+    "A-3": "PASS_WITH_DISCLOSURE_TECHNICAL_RETRIES",
+    "A-4": "PASS_AUDIT_5_ROWS_AND_READONLY_CHECKS"
+  },
+  "c_results": {
+    "C-01": "PASS",
+    "C-02": "PASS",
+    "C-03a": "PASS",
+    "C-03b": "NOT_TESTED",
+    "C-03c": "PASS",
+    "C-03d": "NOT_TESTED",
+    "C-04": "PASS",
+    "C-05_subitem1": "PASS",
+    "C-05_subitem2": "NOT_TESTED",
+    "C-05_subitem3": "BLOCKED",
+    "C-06": "PASS",
+    "C-07": "NOT_TESTED",
+    "C-08_local_logout": "PASS",
+    "C-08_A8_part": "NOT_TESTED",
+    "C-09_subitemA": "BLOCKED",
+    "C-09_subitemB": "BLOCKED",
+    "P0_admin_rest_config_check": "NOT_VERIFIED"
+  },
+  "service_state_after_run": {
+    "keycloak_8081": "RUNNING_PID_12920",
+    "admin_8090": "STOPPED_PID_3520",
+    "postgresql_5432": "RUNNING_PID_4948_UNCHANGED"
+  },
+  "audit_events": {
+    "baseline": 359,
+    "after_batch": 364,
+    "added": 5,
+    "c08_L0": 362,
+    "c08_L1": 363,
+    "c08_L2": 364,
+    "preparation_login_delta": 1,
+    "logout_action_delta": 1
+  },
+  "integrity": {
+    "git_head": "54ed51f3dfa3d46fb11e2c0a162bd6efdf0ed97b",
+    "git_status_unchanged": true,
+    "admin_oidc_sha256": "d7025fc43d25ae8bb3f8f85135b92b187548a75cc3e4581903fe82eabb32bd06",
+    "test_n6b_sha256": "6808c1243615776b70c4e297450cc6e9e9ca33f0f9274d5e0b9b90aa53cffa86",
+    "hashes_unchanged": true,
+    "code_config_changed": false,
+    "git_write": false,
+    "review_repo_pushed": false,
+    "xgpmsys_synced": false
+  },
+  "disclosures": [
+    "technical retry: cookie_not_found due to requests cookiejar Secure-cookie handling over HTTP loopback",
+    "technical retry: one invalid OTP due to initial test-script Base32 decoding instead of raw ASCII bytes; no config/user/MFA change; user not locked; corrected and real login succeeded",
+    "C-04 Keycloak sub not independently read (A-5/A-11 NOT_GRANTED)",
+    "C-08 A-8 part NOT_TESTED; no Keycloak Logout URL access, no POST, no SSO cookie clear",
+    "C-07 batch scope cut NOT_TESTED, not technical blocker",
+    "P0 Admin REST config verification NOT_VERIFIED (A-11 NOT_GRANTED)",
+    "Keycloak H2 runtime data written normally by running service; no config/resource change"
+  ]
+}

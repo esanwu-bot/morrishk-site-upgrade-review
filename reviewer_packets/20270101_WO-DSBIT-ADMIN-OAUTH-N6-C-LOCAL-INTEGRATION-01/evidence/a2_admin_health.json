@@ -1,0 +1,88 @@
+{
+  "base": "http://127.0.0.1:8090",
+  "http": {
+    "health": {
+      "status": 200,
+      "json": {
+        "status": "ok",
+        "environment": "local-synthetic",
+        "service": "dsbit-admin-local"
+      }
+    },
+    "local_test_users": {
+      "status": 403,
+      "json": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "本地测试身份列表未启用",
+          "category": "auth",
+          "request_id": "REQ-1C29314B6169406E"
+        }
+      }
+    },
+    "local_oidc_login_url": {
+      "status": 403,
+      "json": {
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "本地测试 OIDC 登录入口未启用",
+          "category": "auth",
+          "request_id": "REQ-50EE50D60CCB49D9"
+        }
+      }
+    },
+    "oidc_start": {
+      "status": 302,
+      "cache_control": "no-store",
+      "location_scheme": "http",
+      "location_host": "127.0.0.1",
+      "location_port": 8081,
+      "location_path": "/realms/dsbit-business-api-local/protocol/openid-connect/auth",
+      "query_keys": [
+        "acr_values",
+        "claims",
+        "client_id",
+        "code_challenge",
+        "code_challenge_method",
+        "nonce",
+        "redirect_uri",
+        "response_type",
+        "scope",
+        "state"
+      ],
+      "response_type": [
+        "code"
+      ],
+      "client_id": [
+        "dsbit-admin-login"
+      ],
+      "redirect_uri": [
+        "http://127.0.0.1:8090/api/auth/oidc/callback"
+      ],
+      "code_challenge_method": [
+        "S256"
+      ],
+      "state_present": true,
+      "nonce_present": true,
+      "code_challenge_present": true,
+      "claims_present": true,
+      "acr_values": [
+        "2"
+      ]
+    },
+    "root": {
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "body_len": 3502
+    }
+  },
+  "checks": {
+    "health_200": true,
+    "local_test_users_403": true,
+    "local_oidc_login_url_403": true,
+    "oidc_start_302": true,
+    "oidc_start_no_store": true,
+    "oidc_start_authorize_loopback_8081": true,
+    "pkce_s256": true
+  }
+}

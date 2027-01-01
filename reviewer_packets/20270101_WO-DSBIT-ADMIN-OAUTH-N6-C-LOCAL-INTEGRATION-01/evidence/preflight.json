@@ -1,0 +1,69 @@
+{
+  "work_order": "WO-DSBIT-ADMIN-OAUTH-N6-C-LOCAL-INTEGRATION-01",
+  "work_order_revision": "REV4",
+  "owner_grants": {
+    "A-1": "GRANTED",
+    "A-2": "GRANTED",
+    "A-3": "GRANTED",
+    "A-4": "GRANTED",
+    "A-5_to_A-11": "NOT_GRANTED"
+  },
+  "a4_authorization_timing_gate": "PASS_A4_GRANTED_BEFORE_A2_A3",
+  "preflight_readonly": true,
+  "pg_connected": false,
+  "sql_executed": false,
+  "credentials_read": false,
+  "admin_rest_used": false,
+  "services_started_or_stopped": false,
+  "git": {
+    "head": "54ed51f3dfa3d46fb11e2c0a162bd6efdf0ed97b",
+    "branch": "feat/wo-dsbit-readiness-01-n5-runtime-config",
+    "status_short": [
+      " M admin/src/dsbit_admin/admin_oidc.py",
+      "?? admin/tests/test_n6b_oidc_failure_paths.py"
+    ],
+    "admin_oidc_sha256": "d7025fc43d25ae8bb3f8f85135b92b187548a75cc3e4581903fe82eabb32bd06",
+    "test_n6b_sha256": "6808c1243615776b70c4e297450cc6e9e9ca33f0f9274d5e0b9b90aa53cffa86",
+    "hashes_match_rev4": true
+  },
+  "ports": {
+    "5432": "LISTENING_PID_4948",
+    "8081": "NOT_LISTENING",
+    "8090": "NOT_LISTENING",
+    "8092": "NOT_LISTENING",
+    "8000": "NOT_LISTENING"
+  },
+  "java_process_count": 0,
+  "keycloak": {
+    "install_dir": "E:\\workspace\\keycloak-local\\keycloak-26.8.4",
+    "kc_bat_path": "E:\\workspace\\keycloak-local\\keycloak-26.8.4\\bin\\kc.bat",
+    "kc_bat_exists": true,
+    "data_dir_exists": true,
+    "h2_main_file_exists": true,
+    "h2_main_file_size": 2859008,
+    "h2_main_file_mtime": "2027-01-01 14:39:38",
+    "path_disclosure": "kc.bat is located under bin\\; cwd remains install dir, args unchanged"
+  },
+  "credential_file_metadata_only": {
+    "dsbit_admin_login_secret_exists": true,
+    "dsbit_admin_login_secret_size": 86,
+    "n4_test_user_txt_exists": true,
+    "n4_test_user_txt_size": 138,
+    "admin_password_txt_checked": false
+  },
+  "python": {
+    "version": "3.13.15",
+    "executable": "D:\\Program Files (x86)\\python\\python.exe",
+    "deps": {
+      "httpx": true,
+      "psycopg": true,
+      "pyotp": false,
+      "jwt": true,
+      "bs4": true,
+      "requests": true,
+      "fastapi": true,
+      "uvicorn": true
+    }
+  },
+  "evidence_dir": "E:\\workspace\\.scratch\\n6c-evidence"
+}

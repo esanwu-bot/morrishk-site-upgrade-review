@@ -1,0 +1,146 @@
+{
+  "started_at": "2027-01-01T12:01:17.221143+00:00",
+  "fresh_login": true,
+  "reused_previous_tokens": false,
+  "keycloak_logout_url_accessed": false,
+  "a8_logout_confirm_post": "NOT_TESTED",
+  "sso_cookie_clear": "NOT_TESTED",
+  "transaction_read_only": "on",
+  "status": "PASS",
+  "steps": [
+    {
+      "actor": "admin",
+      "status": 302,
+      "location": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 8081,
+        "path": "/realms/dsbit-business-api-local/protocol/openid-connect/auth",
+        "query_keys": [
+          "acr_values",
+          "claims",
+          "client_id",
+          "code_challenge",
+          "code_challenge_method",
+          "nonce",
+          "redirect_uri",
+          "response_type",
+          "scope",
+          "state"
+        ],
+        "has_fragment": false
+      }
+    },
+    {
+      "actor": "keycloak",
+      "status": 200,
+      "set_cookie_names": [
+        "AUTH_SESSION_ID",
+        "KC_AUTH_SESSION_HASH",
+        "KC_RESTART"
+      ]
+    },
+    {
+      "actor": "keycloak_password_post",
+      "status": 200,
+      "location": null
+    },
+    {
+      "actor": "keycloak_otp_post",
+      "status": 302,
+      "location": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 8090,
+        "path": "/api/auth/oidc/callback",
+        "query_keys": [
+          "code",
+          "iss",
+          "session_state",
+          "state"
+        ],
+        "has_fragment": false
+      }
+    },
+    {
+      "actor": "admin_callback",
+      "status": 302,
+      "location": {
+        "scheme": "http",
+        "host": "127.0.0.1",
+        "port": 8090,
+        "path": "/",
+        "query_keys": [],
+        "has_fragment": true
+      },
+      "set_cookie_names": [],
+      "cache_control": "no-store"
+    }
+  ],
+  "callback_status": 302,
+  "exchange_status": 200,
+  "me_before_logout_status": 200,
+  "logout_status": 200,
+  "logout_response_keys": [
+    "logged_out",
+    "logout_url"
+  ],
+  "logged_out": true,
+  "logout_url": {
+    "scheme": "http",
+    "host": "127.0.0.1",
+    "port": 8081,
+    "path": "/realms/dsbit-business-api-local/protocol/openid-connect/logout",
+    "query_keys": [
+      "client_id",
+      "post_logout_redirect_uri"
+    ],
+    "has_fragment": false
+  },
+  "logout_url_client_id_present": true,
+  "logout_url_post_logout_redirect_uri_present": true,
+  "logout_url_id_token_hint_present": false,
+  "me_after_logout_status": 401,
+  "me_after_logout_error_code": "UNAUTHENTICATED",
+  "me_after_logout_recheck_status": 401,
+  "audit_counts": {
+    "L0": 362,
+    "L1": 363,
+    "L2": 364
+  },
+  "preparation_login_delta": 1,
+  "logout_action_delta": 1,
+  "monotonic_counts_ok": true,
+  "audit_rows_in_window": [
+    {
+      "event_code": "AUD-ADM-001",
+      "actor_id": "SEED-PROD_MGR",
+      "object_type": "admin_session",
+      "outcome": "LOGOUT",
+      "reason": null,
+      "occurred_at": "2027-01-01 20:01:32.558952+08:00",
+      "object_id_is_oidc_pkce_login": false,
+      "object_id_is_session_like": true,
+      "object_id_len": 20
+    },
+    {
+      "event_code": "AUD-ADM-001",
+      "actor_id": "SEED-PROD_MGR",
+      "object_type": "admin_session",
+      "outcome": "SUCCESS",
+      "reason": "oidc_pkce_mfa_login",
+      "occurred_at": "2027-01-01 20:01:32.340095+08:00",
+      "object_id_is_oidc_pkce_login": false,
+      "object_id_is_session_like": true,
+      "object_id_len": 20
+    }
+  ],
+  "audit_rows_in_window_count": 2,
+  "audit_outcomes_in_window": [
+    "AUD-ADM-001:LOGOUT",
+    "AUD-ADM-001:SUCCESS"
+  ],
+  "logout_url_not_accessed": true,
+  "keycloak_sso_cookie_not_cleared": true,
+  "finished_at": "2027-01-01T12:01:32.693635+00:00"
+}

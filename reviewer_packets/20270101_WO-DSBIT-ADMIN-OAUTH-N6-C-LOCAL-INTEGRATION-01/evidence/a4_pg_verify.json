@@ -1,0 +1,101 @@
+{
+  "checked_at": "2027-01-01T12:01:51.444273+00:00",
+  "target": {
+    "host": "127.0.0.1",
+    "port": 5432,
+    "database": "dsbit_production_pilot_local",
+    "role": "dsbit_admin_app"
+  },
+  "read_only": true,
+  "transaction_read_only": "on",
+  "server": {
+    "current_database": "dsbit_production_pilot_local",
+    "current_user": "dsbit_admin_app"
+  },
+  "prod_mgr_rows": [
+    {
+      "user_id": "SEED-PROD_MGR",
+      "username": "prod_mgr",
+      "active": true,
+      "roles": [
+        "R2"
+      ]
+    }
+  ],
+  "audit_events_total_count": 364,
+  "audit_rows_since_batch_start": [
+    {
+      "event_code": "AUD-ADM-001",
+      "actor_id": "SEED-PROD_MGR",
+      "object_type": "admin_session",
+      "outcome": "SUCCESS",
+      "reason": "oidc_pkce_mfa_login",
+      "occurred_at": "2027-01-01 20:00:03.562732+08:00",
+      "object_id_is_oidc_pkce_login": false,
+      "object_id_is_session_like": true,
+      "object_id_len": 20
+    },
+    {
+      "event_code": "AUD-ADM-001",
+      "actor_id": "anonymous",
+      "object_type": "admin_session",
+      "outcome": "FAILURE",
+      "reason": "oidc_pkce_login_failed",
+      "occurred_at": "2027-01-01 20:00:05.660886+08:00",
+      "object_id_is_oidc_pkce_login": true,
+      "object_id_is_session_like": false,
+      "object_id_len": 15
+    },
+    {
+      "event_code": "AUD-ADM-001",
+      "actor_id": "anonymous",
+      "object_type": "admin_session",
+      "outcome": "FAILURE",
+      "reason": "oidc_pkce_login_failed",
+      "occurred_at": "2027-01-01 20:00:05.721082+08:00",
+      "object_id_is_oidc_pkce_login": true,
+      "object_id_is_session_like": false,
+      "object_id_len": 15
+    },
+    {
+      "event_code": "AUD-ADM-001",
+      "actor_id": "SEED-PROD_MGR",
+      "object_type": "admin_session",
+      "outcome": "SUCCESS",
+      "reason": "oidc_pkce_mfa_login",
+      "occurred_at": "2027-01-01 20:01:32.340095+08:00",
+      "object_id_is_oidc_pkce_login": false,
+      "object_id_is_session_like": true,
+      "object_id_len": 20
+    },
+    {
+      "event_code": "AUD-ADM-001",
+      "actor_id": "SEED-PROD_MGR",
+      "object_type": "admin_session",
+      "outcome": "LOGOUT",
+      "reason": null,
+      "occurred_at": "2027-01-01 20:01:32.558952+08:00",
+      "object_id_is_oidc_pkce_login": false,
+      "object_id_is_session_like": true,
+      "object_id_len": 20
+    }
+  ],
+  "audit_rows_count": 5,
+  "audit_outcome_counts": {
+    "AUD-ADM-001:SUCCESS": 2,
+    "AUD-ADM-001:FAILURE": 2,
+    "AUD-ADM-001:LOGOUT": 1
+  },
+  "checks": {
+    "transaction_read_only": true,
+    "prod_mgr_single_row": true,
+    "prod_mgr_user_id_expected": true,
+    "prod_mgr_active": true,
+    "prod_mgr_roles_R2": true,
+    "audit_total_increased_by_5_from_359_baseline": true,
+    "batch_rows_count_5": true,
+    "batch_has_2_login_success": true,
+    "batch_has_2_failure": true,
+    "batch_has_1_logout": true
+  }
+}

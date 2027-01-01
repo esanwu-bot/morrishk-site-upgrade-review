@@ -1,0 +1,30 @@
+{
+  "started": true,
+  "pid": 3520,
+  "loaded_admin_oidc_path": "E:\\workspace\\.scratch\\dsbit-readiness-01-admin\\admin\\src\\dsbit_admin\\admin_oidc.py",
+  "loaded_in_worktree": true,
+  "hashes": {
+    "admin/src/dsbit_admin/admin_oidc.py": "d7025fc43d25ae8bb3f8f85135b92b187548a75cc3e4581903fe82eabb32bd06",
+    "admin/tests/test_n6b_oidc_failure_paths.py": "6808c1243615776b70c4e297450cc6e9e9ca33f0f9274d5e0b9b90aa53cffa86"
+  },
+  "hashes_match": true,
+  "local_test_auth_enabled": false,
+  "pilot_auth_mode": "REAL_OIDC_PKCE_MFA",
+  "bind_host": "127.0.0.1",
+  "bind_port": 8090,
+  "access_log": false,
+  "oidc_issuer": "http://127.0.0.1:8081/realms/dsbit-business-api-local",
+  "oidc_client_id": "dsbit-admin-login",
+  "oidc_redirect_uri": "http://127.0.0.1:8090/api/auth/oidc/callback",
+  "oidc_client_secret_file_configured": true,
+  "database_name": "dsbit_production_pilot_local",
+  "pilot_expected_username": "dsbit_admin_app",
+  "env_injected_keys": [
+    "DS_PILOT_LOCAL_TEST_AUTH_ENABLED",
+    "DS_PILOT_OIDC_ISSUER",
+    "DS_PILOT_OIDC_CLIENT_ID",
+    "DS_PILOT_OIDC_REDIRECT_URI",
+    "DS_PILOT_OIDC_CLIENT_SECRET_FILE",
+    "DS_PILOT_ADMIN_DATABASE_URL"
+  ]
+}

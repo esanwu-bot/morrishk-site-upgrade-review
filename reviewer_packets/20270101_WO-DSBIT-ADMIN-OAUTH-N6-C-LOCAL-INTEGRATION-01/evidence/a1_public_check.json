@@ -1,0 +1,124 @@
+{
+  "issuer_expected": "http://127.0.0.1:8081/realms/dsbit-business-api-local",
+  "discovery_url": "http://127.0.0.1:8081/realms/dsbit-business-api-local/.well-known/openid-configuration",
+  "http": {
+    "discovery_status": 200,
+    "discovery_content_type": "application/json",
+    "jwks_status": 200,
+    "jwks_content_type": "application/json"
+  },
+  "checks": {
+    "issuer_matches_expected": true,
+    "authorization_endpoint_loopback_8081": true,
+    "token_endpoint_loopback_8081": true,
+    "pkce_s256_advertised": true,
+    "jwks_has_rsa_signing_key": true
+  },
+  "discovery": {
+    "issuer": "http://127.0.0.1:8081/realms/dsbit-business-api-local",
+    "authorization_endpoint": "http://127.0.0.1:8081/realms/dsbit-business-api-local/protocol/openid-connect/auth",
+    "token_endpoint": "http://127.0.0.1:8081/realms/dsbit-business-api-local/protocol/openid-connect/token",
+    "jwks_uri": "http://127.0.0.1:8081/realms/dsbit-business-api-local/protocol/openid-connect/certs",
+    "end_session_endpoint": "http://127.0.0.1:8081/realms/dsbit-business-api-local/protocol/openid-connect/logout",
+    "response_types_supported": [
+      "code",
+      "none",
+      "id_token",
+      "token",
+      "id_token token",
+      "code id_token",
+      "code token",
+      "code id_token token"
+    ],
+    "grant_types_supported": [
+      "authorization_code",
+      "client_credentials",
+      "implicit",
+      "password",
+      "refresh_token",
+      "urn:ietf:params:oauth:grant-type:device_code",
+      "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      "urn:ietf:params:oauth:grant-type:token-exchange",
+      "urn:ietf:params:oauth:grant-type:uma-ticket",
+      "urn:openid:params:grant-type:ciba"
+    ],
+    "code_challenge_methods_supported": [
+      "plain",
+      "S256"
+    ],
+    "id_token_signing_alg_values_supported": [
+      "PS384",
+      "RS384",
+      "EdDSA",
+      "ES384",
+      "HS256",
+      "HS512",
+      "ES256",
+      "RS256",
+      "HS384",
+      "ES512",
+      "PS256",
+      "PS512",
+      "RS512"
+    ],
+    "scopes_supported": [
+      "openid",
+      "service_account",
+      "offline_access",
+      "product.catalog.read",
+      "kc-admin-api",
+      "acr",
+      "email",
+      "basic",
+      "organization",
+      "roles",
+      "microprofile-jwt",
+      "product.document.read",
+      "web-origins",
+      "profile",
+      "address",
+      "product.artifact.read",
+      "dsbit-admin-login-identity",
+      "phone"
+    ],
+    "subject_types_supported": [
+      "public",
+      "pairwise"
+    ],
+    "claims_supported": [
+      "iss",
+      "sub",
+      "aud",
+      "exp",
+      "iat",
+      "auth_time",
+      "name",
+      "given_name",
+      "family_name",
+      "preferred_username",
+      "email",
+      "acr",
+      "azp",
+      "nonce"
+    ]
+  },
+  "jwks_summary": {
+    "key_count": 2,
+    "keys": [
+      {
+        "kty": "RSA",
+        "use": "sig",
+        "alg": "RS256",
+        "kid_present": true,
+        "kid_len": 43
+      },
+      {
+        "kty": "RSA",
+        "use": "enc",
+        "alg": "RSA-OAEP",
+        "kid_present": true,
+        "kid_len": 43
+      }
+    ]
+  }
+}

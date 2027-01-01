@@ -1,0 +1,800 @@
+{
+  "started_at": "2027-01-01T11:59:30.117884+00:00",
+  "expected_identity": {
+    "username_matches_prod_mgr": true,
+    "admin_user_id_expected": "SEED-PROD_MGR"
+  },
+  "c03b": {
+    "status": "NOT_TESTED",
+    "reason": "A-5 NOT_GRANTED; test process must not read Client Secret or perform Token Exchange"
+  },
+  "c03d": {
+    "status": "NOT_TESTED",
+    "reason": "7 negative token cases not executed by default in this batch"
+  },
+  "c07": {
+    "status": "NOT_TESTED",
+    "reason": "batch scope cut: C-07 A/B/C not executed; not technical blocker"
+  },
+  "c09": {
+    "status": "BLOCKED",
+    "reason": "A-9/A-10 NOT_GRANTED; no service outage experiments"
+  },
+  "c01_login": {
+    "status": "PASS",
+    "steps": [
+      {
+        "actor": "admin",
+        "status": 302,
+        "location": {
+          "scheme": "http",
+          "host": "127.0.0.1",
+          "port": 8081,
+          "path": "/realms/dsbit-business-api-local/protocol/openid-connect/auth",
+          "query_keys": [
+            "acr_values",
+            "claims",
+            "client_id",
+            "code_challenge",
+            "code_challenge_method",
+            "nonce",
+            "redirect_uri",
+            "response_type",
+            "scope",
+            "state"
+          ],
+          "has_fragment": false,
+          "fragment_is_login_ticket": false
+        },
+        "cache_control": "no-store"
+      },
+      {
+        "actor": "keycloak",
+        "status": 200,
+        "url": {
+          "scheme": "http",
+          "host": "127.0.0.1",
+          "port": 8081,
+          "path": "/realms/dsbit-business-api-local/protocol/openid-connect/auth",
+          "query_keys": [
+            "acr_values",
+            "claims",
+            "client_id",
+            "code_challenge",
+            "code_challenge_method",
+            "nonce",
+            "redirect_uri",
+            "response_type",
+            "scope",
+            "state"
+          ],
+          "has_fragment": false,
+          "fragment_is_login_ticket": false
+        },
+        "location": null,
+        "set_cookie_names": [
+          "AUTH_SESSION_ID",
+          "KC_AUTH_SESSION_HASH",
+          "KC_RESTART"
+        ],
+        "content_type": "text/html;charset=utf-8",
+        "cache_control": "no-store, must-revalidate, max-age=0",
+        "page": {
+          "title": "Sign in to dsbit-business-api-local",
+          "password_form_present": true,
+          "otp_form_present": false,
+          "error_alert_present": false,
+          "generic_error_text_present": false,
+          "forms": [
+            {
+              "id": "kc-form-login",
+              "method": "post",
+              "action": {
+                "scheme": "http",
+                "host": "127.0.0.1",
+                "port": 8081,
+                "path": "/realms/dsbit-business-api-local/login-actions/authenticate",
+                "query_keys": [
+                  "client_data",
+                  "client_id",
+                  "execution",
+                  "session_code",
+                  "tab_id"
+                ],
+                "has_fragment": false,
+                "fragment_is_login_ticket": false
+              },
+              "input_names": [
+                "credentialId",
+                "login",
+                "password",
+                "username"
+              ],
+              "input_types": [
+                [
+                  "credentialId",
+                  "hidden"
+                ],
+                [
+                  "password",
+                  "password"
+                ],
+                [
+                  "username",
+                  "text"
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "actor": "keycloak",
+        "status": 200,
+        "url": {
+          "scheme": "http",
+          "host": "127.0.0.1",
+          "port": 8081,
+          "path": "/realms/dsbit-business-api-local/login-actions/authenticate",
+          "query_keys": [
+            "client_data",
+            "client_id",
+            "execution",
+            "session_code",
+            "tab_id"
+          ],
+          "has_fragment": false,
+          "fragment_is_login_ticket": false
+        },
+        "location": null,
+        "set_cookie_names": [],
+        "content_type": "text/html;charset=utf-8",
+        "cache_control": "no-store, must-revalidate, max-age=0",
+        "page": {
+          "title": "Sign in to dsbit-business-api-local",
+          "password_form_present": false,
+          "otp_form_present": true,
+          "error_alert_present": false,
+          "generic_error_text_present": false,
+          "forms": [
+            {
+              "id": "kc-otp-login-form",
+              "method": "post",
+              "action": {
+                "scheme": "http",
+                "host": "127.0.0.1",
+                "port": 8081,
+                "path": "/realms/dsbit-business-api-local/login-actions/authenticate",
+                "query_keys": [
+                  "client_data",
+                  "client_id",
+                  "execution",
+                  "session_code",
+                  "tab_id"
+                ],
+                "has_fragment": false,
+                "fragment_is_login_ticket": false
+              },
+              "input_names": [
+                "login",
+                "otp",
+                "selectedCredentialId"
+              ],
+              "input_types": [
+                [
+                  "otp",
+                  "text"
+                ],
+                [
+                  "selectedCredentialId",
+                  "hidden"
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "actor": "keycloak",
+        "status": 302,
+        "url": {
+          "scheme": "http",
+          "host": "127.0.0.1",
+          "port": 8081,
+          "path": "/realms/dsbit-business-api-local/login-actions/authenticate",
+          "query_keys": [
+            "client_data",
+            "client_id",
+            "execution",
+            "session_code",
+            "tab_id"
+          ],
+          "has_fragment": false,
+          "fragment_is_login_ticket": false
+        },
+        "location": {
+          "scheme": "http",
+          "host": "127.0.0.1",
+          "port": 8090,
+          "path": "/api/auth/oidc/callback",
+          "query_keys": [
+            "code",
+            "iss",
+            "session_state",
+            "state"
+          ],
+          "has_fragment": false,
+          "fragment_is_login_ticket": false
+        },
+        "set_cookie_names": [
+          "KEYCLOAK_IDENTITY",
+          "KEYCLOAK_SESSION"
+        ],
+        "content_type": "",
+        "cache_control": "no-store, must-revalidate, max-age=0"
+      },
+      {
+        "actor": "admin_callback",
+        "status": 302,
+        "cache_control": "no-store",
+        "location": {
+          "scheme": "http",
+          "host": "127.0.0.1",
+          "port": 8090,
+          "path": "/",
+          "query_keys": [],
+          "has_fragment": true,
+          "fragment_is_login_ticket": true
+        },
+        "location_query_empty": true,
+        "set_cookie_names": []
+      }
+    ],
+    "callback_status": 302,
+    "callback_location_fragment_login_ticket": true,
+    "callback_location_query_empty": true,
+    "callback_set_cookie_names": [],
+    "ticket_present": true,
+    "ticket_len": 46,
+    "exchange_status": 200,
+    "exchange_cache_control": "no-store",
+    "exchange_response_keys": [
+      "access_token",
+      "session_id",
+      "token_type"
+    ],
+    "token_type": "bearer",
+    "access_token_present": true,
+    "access_token_len": 43,
+    "ticket_reuse_status": 401,
+    "ticket_reuse_error_code": "UNAUTHENTICATED"
+  },
+  "c02_mfa": {
+    "positive": {
+      "forms_sequence": [
+        "username_password_form",
+        "otp_form"
+      ],
+      "password_form_present": true,
+      "otp_form_present": true,
+      "login_success": true,
+      "evidence_ref": "c01_login"
+    },
+    "negative": {
+      "wrong_password": {
+        "attempts": 1,
+        "final_kind": "html",
+        "final_status": 200,
+        "password_form_present": true,
+        "error_alert_present": true,
+        "generic_error_text_present": true,
+        "redirected_to_admin_callback": false,
+        "admin_active_sessions_before": {
+          "status": 200,
+          "items_count": 1,
+          "active_count": 1
+        },
+        "admin_active_sessions_after": {
+          "status": 200,
+          "items_count": 1,
+          "active_count": 1
+        },
+        "steps": [
+          {
+            "actor": "admin",
+            "status": 302,
+            "location": {
+              "scheme": "http",
+              "host": "127.0.0.1",
+              "port": 8081,
+              "path": "/realms/dsbit-business-api-local/protocol/openid-connect/auth",
+              "query_keys": [
+                "acr_values",
+                "claims",
+                "client_id",
+                "code_challenge",
+                "code_challenge_method",
+                "nonce",
+                "redirect_uri",
+                "response_type",
+                "scope",
+                "state"
+              ],
+              "has_fragment": false,
+              "fragment_is_login_ticket": false
+            },
+            "cache_control": "no-store"
+          },
+          {
+            "actor": "keycloak",
+            "status": 200,
+            "url": {
+              "scheme": "http",
+              "host": "127.0.0.1",
+              "port": 8081,
+              "path": "/realms/dsbit-business-api-local/protocol/openid-connect/auth",
+              "query_keys": [
+                "acr_values",
+                "claims",
+                "client_id",
+                "code_challenge",
+                "code_challenge_method",
+                "nonce",
+                "redirect_uri",
+                "response_type",
+                "scope",
+                "state"
+              ],
+              "has_fragment": false,
+              "fragment_is_login_ticket": false
+            },
+            "location": null,
+            "set_cookie_names": [
+              "AUTH_SESSION_ID",
+              "KC_AUTH_SESSION_HASH",
+              "KC_RESTART"
+            ],
+            "content_type": "text/html;charset=utf-8",
+            "cache_control": "no-store, must-revalidate, max-age=0",
+            "page": {
+              "title": "Sign in to dsbit-business-api-local",
+              "password_form_present": true,
+              "otp_form_present": false,
+              "error_alert_present": false,
+              "generic_error_text_present": false,
+              "forms": [
+                {
+                  "id": "kc-form-login",
+                  "method": "post",
+                  "action": {
+                    "scheme": "http",
+                    "host": "127.0.0.1",
+                    "port": 8081,
+                    "path": "/realms/dsbit-business-api-local/login-actions/authenticate",
+                    "query_keys": [
+                      "client_data",
+                      "client_id",
+                      "execution",
+                      "session_code",
+                      "tab_id"
+                    ],
+                    "has_fragment": false,
+                    "fragment_is_login_ticket": false
+                  },
+                  "input_names": [
+                    "credentialId",
+                    "login",
+                    "password",
+                    "username"
+                  ],
+                  "input_types": [
+                    [
+                      "credentialId",
+                      "hidden"
+                    ],
+                    [
+                      "password",
+                      "password"
+                    ],
+                    [
+                      "username",
+                      "text"
+                    ]
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "actor": "keycloak",
+            "status": 200,
+            "url": {
+              "scheme": "http",
+              "host": "127.0.0.1",
+              "port": 8081,
+              "path": "/realms/dsbit-business-api-local/login-actions/authenticate",
+              "query_keys": [
+                "client_data",
+                "client_id",
+                "execution",
+                "session_code",
+                "tab_id"
+              ],
+              "has_fragment": false,
+              "fragment_is_login_ticket": false
+            },
+            "location": null,
+            "set_cookie_names": [],
+            "content_type": "text/html;charset=utf-8",
+            "cache_control": "no-store, must-revalidate, max-age=0",
+            "page": {
+              "title": "Sign in to dsbit-business-api-local",
+              "password_form_present": true,
+              "otp_form_present": false,
+              "error_alert_present": true,
+              "generic_error_text_present": true,
+              "forms": [
+                {
+                  "id": "kc-form-login",
+                  "method": "post",
+                  "action": {
+                    "scheme": "http",
+                    "host": "127.0.0.1",
+                    "port": 8081,
+                    "path": "/realms/dsbit-business-api-local/login-actions/authenticate",
+                    "query_keys": [
+                      "client_data",
+                      "client_id",
+                      "execution",
+                      "session_code",
+                      "tab_id"
+                    ],
+                    "has_fragment": false,
+                    "fragment_is_login_ticket": false
+                  },
+                  "input_names": [
+                    "credentialId",
+                    "login",
+                    "password",
+                    "username"
+                  ],
+                  "input_types": [
+                    [
+                      "credentialId",
+                      "hidden"
+                    ],
+                    [
+                      "password",
+                      "password"
+                    ],
+                    [
+                      "username",
+                      "text"
+                    ]
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "wrong_totp": {
+        "attempts": 1,
+        "final_kind": "html",
+        "final_status": 200,
+        "otp_form_present": true,
+        "error_alert_present": true,
+        "generic_error_text_present": true,
+        "redirected_to_admin_callback": false,
+        "admin_active_sessions_before": {
+          "status": 200,
+          "items_count": 1,
+          "active_count": 1
+        },
+        "admin_active_sessions_after": {
+          "status": 200,
+          "items_count": 1,
+          "active_count": 1
+        },
+        "steps": [
+          {
+            "actor": "admin",
+            "status": 302,
+            "location": {
+              "scheme": "http",
+              "host": "127.0.0.1",
+              "port": 8081,
+              "path": "/realms/dsbit-business-api-local/protocol/openid-connect/auth",
+              "query_keys": [
+                "acr_values",
+                "claims",
+                "client_id",
+                "code_challenge",
+                "code_challenge_method",
+                "nonce",
+                "redirect_uri",
+                "response_type",
+                "scope",
+                "state"
+              ],
+              "has_fragment": false,
+              "fragment_is_login_ticket": false
+            },
+            "cache_control": "no-store"
+          },
+          {
+            "actor": "keycloak",
+            "status": 200,
+            "url": {
+              "scheme": "http",
+              "host": "127.0.0.1",
+              "port": 8081,
+              "path": "/realms/dsbit-business-api-local/protocol/openid-connect/auth",
+              "query_keys": [
+                "acr_values",
+                "claims",
+                "client_id",
+                "code_challenge",
+                "code_challenge_method",
+                "nonce",
+                "redirect_uri",
+                "response_type",
+                "scope",
+                "state"
+              ],
+              "has_fragment": false,
+              "fragment_is_login_ticket": false
+            },
+            "location": null,
+            "set_cookie_names": [
+              "AUTH_SESSION_ID",
+              "KC_AUTH_SESSION_HASH",
+              "KC_RESTART"
+            ],
+            "content_type": "text/html;charset=utf-8",
+            "cache_control": "no-store, must-revalidate, max-age=0",
+            "page": {
+              "title": "Sign in to dsbit-business-api-local",
+              "password_form_present": true,
+              "otp_form_present": false,
+              "error_alert_present": false,
+              "generic_error_text_present": false,
+              "forms": [
+                {
+                  "id": "kc-form-login",
+                  "method": "post",
+                  "action": {
+                    "scheme": "http",
+                    "host": "127.0.0.1",
+                    "port": 8081,
+                    "path": "/realms/dsbit-business-api-local/login-actions/authenticate",
+                    "query_keys": [
+                      "client_data",
+                      "client_id",
+                      "execution",
+                      "session_code",
+                      "tab_id"
+                    ],
+                    "has_fragment": false,
+                    "fragment_is_login_ticket": false
+                  },
+                  "input_names": [
+                    "credentialId",
+                    "login",
+                    "password",
+                    "username"
+                  ],
+                  "input_types": [
+                    [
+                      "credentialId",
+                      "hidden"
+                    ],
+                    [
+                      "password",
+                      "password"
+                    ],
+                    [
+                      "username",
+                      "text"
+                    ]
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "actor": "keycloak",
+            "status": 200,
+            "url": {
+              "scheme": "http",
+              "host": "127.0.0.1",
+              "port": 8081,
+              "path": "/realms/dsbit-business-api-local/login-actions/authenticate",
+              "query_keys": [
+                "client_data",
+                "client_id",
+                "execution",
+                "session_code",
+                "tab_id"
+              ],
+              "has_fragment": false,
+              "fragment_is_login_ticket": false
+            },
+            "location": null,
+            "set_cookie_names": [],
+            "content_type": "text/html;charset=utf-8",
+            "cache_control": "no-store, must-revalidate, max-age=0",
+            "page": {
+              "title": "Sign in to dsbit-business-api-local",
+              "password_form_present": false,
+              "otp_form_present": true,
+              "error_alert_present": false,
+              "generic_error_text_present": false,
+              "forms": [
+                {
+                  "id": "kc-otp-login-form",
+                  "method": "post",
+                  "action": {
+                    "scheme": "http",
+                    "host": "127.0.0.1",
+                    "port": 8081,
+                    "path": "/realms/dsbit-business-api-local/login-actions/authenticate",
+                    "query_keys": [
+                      "client_data",
+                      "client_id",
+                      "execution",
+                      "session_code",
+                      "tab_id"
+                    ],
+                    "has_fragment": false,
+                    "fragment_is_login_ticket": false
+                  },
+                  "input_names": [
+                    "login",
+                    "otp",
+                    "selectedCredentialId"
+                  ],
+                  "input_types": [
+                    [
+                      "otp",
+                      "text"
+                    ],
+                    [
+                      "selectedCredentialId",
+                      "hidden"
+                    ]
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "actor": "keycloak",
+            "status": 200,
+            "url": {
+              "scheme": "http",
+              "host": "127.0.0.1",
+              "port": 8081,
+              "path": "/realms/dsbit-business-api-local/login-actions/authenticate",
+              "query_keys": [
+                "client_data",
+                "client_id",
+                "execution",
+                "session_code",
+                "tab_id"
+              ],
+              "has_fragment": false,
+              "fragment_is_login_ticket": false
+            },
+            "location": null,
+            "set_cookie_names": [],
+            "content_type": "text/html;charset=utf-8",
+            "cache_control": "no-store, must-revalidate, max-age=0",
+            "page": {
+              "title": "Sign in to dsbit-business-api-local",
+              "password_form_present": false,
+              "otp_form_present": true,
+              "error_alert_present": true,
+              "generic_error_text_present": true,
+              "forms": [
+                {
+                  "id": "kc-otp-login-form",
+                  "method": "post",
+                  "action": {
+                    "scheme": "http",
+                    "host": "127.0.0.1",
+                    "port": 8081,
+                    "path": "/realms/dsbit-business-api-local/login-actions/authenticate",
+                    "query_keys": [
+                      "client_data",
+                      "client_id",
+                      "execution",
+                      "session_code",
+                      "tab_id"
+                    ],
+                    "has_fragment": false,
+                    "fragment_is_login_ticket": false
+                  },
+                  "input_names": [
+                    "login",
+                    "otp",
+                    "selectedCredentialId"
+                  ],
+                  "input_types": [
+                    [
+                      "otp",
+                      "text"
+                    ],
+                    [
+                      "selectedCredentialId",
+                      "hidden"
+                    ]
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  "c03a_bff_positive": {
+    "status": "PASS",
+    "callback_status": 302,
+    "exchange_status": 200,
+    "me_status": 200
+  },
+  "c04_identity": {
+    "status": "PASS",
+    "me": {
+      "status": 200,
+      "user_id": "SEED-PROD_MGR",
+      "username": "prod_mgr",
+      "display_name": "产品管理员（测试）",
+      "roles": [
+        "R2"
+      ],
+      "permissions_present": true,
+      "session_id_prefix": "SES-",
+      "session_id_len": 20,
+      "session_id_nonempty": true
+    },
+    "user_id_equals_expected_admin_user_id": true,
+    "user_id_not_uuid_format": true,
+    "roles_contains_R2": true,
+    "keycloak_sub_independently_read": false,
+    "keycloak_sub_note": "A-5/A-11 NOT_GRANTED; BFF does not expose ID Token and Admin REST not used; sub not independently read in this batch"
+  },
+  "c06_session": {
+    "status": "PASS",
+    "valid_me_status": 200,
+    "valid_products_status": 200,
+    "invalid_me_status": 401,
+    "invalid_me_error_code": "UNAUTHENTICATED",
+    "invalid_products_status": 401,
+    "invalid_products_error_code": "UNAUTHENTICATED",
+    "session_id_present": true
+  },
+  "c05_subitem1": {
+    "status": "PASS",
+    "r2_get_users_status": 403,
+    "r2_get_users_error_code": "FORBIDDEN",
+    "me_still_status": 200,
+    "data_modification": false
+  },
+  "c03c_state_binding": {
+    "status": "PASS",
+    "start_for_wrong_state_status": 302,
+    "wrong_state_callback_status": 401,
+    "wrong_state_error_code": "UNAUTHENTICATED",
+    "wrong_state_location_present": false,
+    "wrong_state_set_cookie_names": [],
+    "consumed_state_replay_status": 401,
+    "consumed_state_replay_error_code": "UNAUTHENTICATED",
+    "consumed_state_replay_location_present": false,
+    "consumed_state_replay_set_cookie_names": []
+  },
+  "completed": true,
+  "finished_at": "2027-01-01T12:00:31.134840+00:00"
+}
