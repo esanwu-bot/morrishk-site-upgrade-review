@@ -1,17 +1,3 @@
-From 2c9b56671b76f9cc396c9ee641df44c9989536ee Mon Sep 17 00:00:00 2001
-From: esan <esan.wu@gmail.com>
-Date: Fri, 1 Jan 2027 11:14:22 +0800
-Subject: [PATCH] feat(admin): add N5 minimal local runtime OIDC mode switch
- and seed guard
-
----
- admin/run_pilot_admin.py               |  22 +-
- admin/src/dsbit_admin/app.py           |   4 +-
- admin/src/dsbit_admin/pilot_runtime.py |  52 ++++-
- admin/tests/test_n5_runtime_config.py  | 308 +++++++++++++++++++++++++
- 4 files changed, 376 insertions(+), 10 deletions(-)
- create mode 100644 admin/tests/test_n5_runtime_config.py
-
 diff --git a/admin/run_pilot_admin.py b/admin/run_pilot_admin.py
 index 0a701d3..08c8793 100644
 --- a/admin/run_pilot_admin.py
@@ -82,7 +68,7 @@ index fe3c48f..901357c 100644
      auth_ctx_kwargs: dict[str, Any] = {}
      if clock is not None:
 diff --git a/admin/src/dsbit_admin/pilot_runtime.py b/admin/src/dsbit_admin/pilot_runtime.py
-index 8d67044..f668d94 100644
+index 8d67044..0c87b78 100644
 --- a/admin/src/dsbit_admin/pilot_runtime.py
 +++ b/admin/src/dsbit_admin/pilot_runtime.py
 @@ -29,7 +29,7 @@ from .pilot_postgres import (
@@ -104,7 +90,7 @@ index 8d67044..f668d94 100644
  DEFAULT_PILOT_BUSINESS_API_PORT = 8091
  DEFAULT_PILOT_PARSER_PORT = 8093
  STAGE_B1_IMPLEMENTATION_COMMIT = "55852f126d50971c67c42f0c2613ae585217adfd"
-@@ -55,17 +58,50 @@ def default_pilot_storage_root() -> Path:
+@@ -55,17 +58,56 @@ def default_pilot_storage_root() -> Path:
      return root
  
  
@@ -133,7 +119,13 @@ index 8d67044..f668d94 100644
 +        port = int(raw_port) if raw_port else (DEFAULT_PILOT_ADMIN_PORT if local_test else REAL_OIDC_DEFAULT_PORT)
 +    else:
 +        port = int(bind_port)
++    if not local_test and port != REAL_OIDC_DEFAULT_PORT:
++        raise ValueError("Real OIDC mode requires port 8090 (bind_port/DS_PILOT_ADMIN_PORT must be 8090)")
      root = Path(storage_root) if storage_root is not None else default_pilot_storage_root()
++    if not local_test:
++        for required_key in ("DS_PILOT_OIDC_ISSUER", "DS_PILOT_OIDC_CLIENT_ID"):
++            if not source.get(required_key, "").strip():
++                raise ValueError(f"{required_key} is required when DS_PILOT_LOCAL_TEST_AUTH_ENABLED=false")
 +    oidc = OidcClientConfig()
 +    oidc_overrides: dict[str, Any] = {}
 +    for env_key, field in (
@@ -158,7 +150,7 @@ index 8d67044..f668d94 100644
          artifact_storage_root=str(root),
          parser_project_root=r"E:\workspace\icpdf-extractor-stage-b1",
          parser_pythonpath=r"E:\workspace\icpdf-extractor-stage-b1\src",
-@@ -78,22 +114,24 @@ def build_pilot_admin_app(
+@@ -78,22 +120,24 @@ def build_pilot_admin_app(
      database_url: str,
      *,
      expected_username: str = PILOT_ADMIN_ROLE,
@@ -188,10 +180,10 @@ index 8d67044..f668d94 100644
  
 diff --git a/admin/tests/test_n5_runtime_config.py b/admin/tests/test_n5_runtime_config.py
 new file mode 100644
-index 0000000..25dad32
+index 0000000..cd04958
 --- /dev/null
 +++ b/admin/tests/test_n5_runtime_config.py
-@@ -0,0 +1,308 @@
+@@ -0,0 +1,373 @@
 +"""N5 runtime config tests: fake/in-memory stores only, no PG, no network server, no real secrets."""
 +from __future__ import annotations
 +
@@ -306,8 +298,10 @@ index 0000000..25dad32
 +    assert s.oidc.client_secret_file == r"E:\fake-secrets\dsbit-admin-login.secret"
 +    assert s.oidc.mfa_acr_values == ("2",)
 +
-+    s2 = build_pilot_admin_settings(storage_root=default_pilot_storage_root(), env=_real_env(DS_PILOT_ADMIN_PORT="8095"))
-+    assert s2.bind_port == 8095
++    with pytest.raises(ValueError):
++        build_pilot_admin_settings(storage_root=default_pilot_storage_root(), env=_real_env(DS_PILOT_ADMIN_PORT="8095"))
++    s2 = build_pilot_admin_settings(storage_root=default_pilot_storage_root(), env=_real_env(DS_PILOT_ADMIN_PORT="8090"))
++    assert s2.bind_port == 8090
 +
 +
 +def test_reads_os_environ_when_env_not_passed(tmp_path, monkeypatch):
@@ -500,6 +494,66 @@ index 0000000..25dad32
 +    assert "本地测试身份模拟（LOCAL_TEST_IDENTITY_SIMULATION_ONLY，非真实 OIDC）" in sim_line
 +    real_line = mod.auth_boundary_banner_line(REAL_OIDC_PKCE_MFA)
 +    assert "真实 Keycloak OIDC" in real_line and REAL_OIDC_PKCE_MFA in real_line and "非真实 OIDC" not in real_line
--- 
-2.55.0.windows.5
-
++
++
++@pytest.mark.parametrize("override", [
++    {},  # only flag false, no issuer / client id at all
++    {"DS_PILOT_OIDC_CLIENT_ID": "dsbit-admin-login"},  # missing issuer
++    {"DS_PILOT_OIDC_ISSUER": LOCAL_ISSUER},  # missing client_id
++    {"DS_PILOT_OIDC_ISSUER": "", "DS_PILOT_OIDC_CLIENT_ID": "dsbit-admin-login"},
++    {"DS_PILOT_OIDC_ISSUER": "   ", "DS_PILOT_OIDC_CLIENT_ID": "dsbit-admin-login"},
++    {"DS_PILOT_OIDC_ISSUER": LOCAL_ISSUER, "DS_PILOT_OIDC_CLIENT_ID": ""},
++    {"DS_PILOT_OIDC_ISSUER": LOCAL_ISSUER, "DS_PILOT_OIDC_CLIENT_ID": "   "},
++])
++def test_r1_real_mode_rejects_missing_issuer_or_client_id(override):
++    env = {"DS_PILOT_LOCAL_TEST_AUTH_ENABLED": "false", **override}
++    with pytest.raises(ValueError):
++        build_pilot_admin_settings(storage_root=default_pilot_storage_root(), env=env)
++
++
++@pytest.mark.parametrize("call_kwargs,env_extra", [
++    ({"bind_port": 8095}, {}),
++    ({"bind_port": 8092}, {}),
++    ({}, {"DS_PILOT_ADMIN_PORT": "8095"}),
++    ({}, {"DS_PILOT_ADMIN_PORT": "8092"}),
++    ({"bind_port": 8095}, {"DS_PILOT_ADMIN_PORT": "8090"}),
++])
++def test_r1_real_mode_rejects_non_8090_port_in_settings(call_kwargs, env_extra):
++    env = _real_env(**env_extra)
++    with pytest.raises(ValueError):
++        build_pilot_admin_settings(storage_root=default_pilot_storage_root(), env=env, **call_kwargs)
++
++
++def test_r1_real_mode_non_8090_app_build_fails_before_store_creation(fake_pilot_pg):
++    with pytest.raises(ValueError):
++        build_pilot_admin_app(
++            PILOT_DB_URL,
++            env=_real_env(DS_PILOT_ADMIN_PORT="8095"),
++        )
++    assert fake_pilot_pg == [], "non-8090 must fail in settings stage before store creation"
++
++
++def test_r1_real_mode_default_and_explicit_8090_and_lazy_secret_allowed():
++    s_default = build_pilot_admin_settings(
++        storage_root=default_pilot_storage_root(), env=_real_env(DS_PILOT_OIDC_CLIENT_SECRET_FILE="")
++    )
++    assert s_default.bind_port == 8090
++    assert s_default.oidc.redirect_uri == "http://127.0.0.1:8090/api/auth/oidc/callback"
++    assert s_default.oidc.client_secret_file is None
++
++    s_explicit = build_pilot_admin_settings(
++        bind_port=8090,
++        storage_root=default_pilot_storage_root(),
++        env=_real_env(DS_PILOT_OIDC_ISSUER=LOCAL_ISSUER, DS_PILOT_OIDC_CLIENT_ID="dsbit-admin-login", DS_PILOT_OIDC_REDIRECT_URI=""),
++    )
++    assert s_explicit.bind_port == 8090
++    assert s_explicit.oidc.issuer == LOCAL_ISSUER and s_explicit.oidc.client_id == "dsbit-admin-login"
++
++
++def test_r1_simulated_mode_keeps_port_override_and_placeholder_defaults():
++    s_env_port = build_pilot_admin_settings(storage_root=default_pilot_storage_root(), env={"DS_PILOT_ADMIN_PORT": "8095"})
++    assert s_env_port.local_test_auth_enabled is True and s_env_port.bind_port == 8095
++
++    s_arg_port = build_pilot_admin_settings(bind_port=8093, storage_root=default_pilot_storage_root(), env={})
++    assert s_arg_port.local_test_auth_enabled is True and s_arg_port.bind_port == 8093
++    assert s_arg_port.oidc == OidcClientConfig()

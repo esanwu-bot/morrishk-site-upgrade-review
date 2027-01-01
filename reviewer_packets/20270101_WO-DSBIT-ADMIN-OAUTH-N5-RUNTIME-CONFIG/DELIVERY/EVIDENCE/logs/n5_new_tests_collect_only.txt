@@ -21,6 +21,21 @@ tests/test_n5_runtime_config.py::test_invalid_issuer_rejected_at_app_build[http:
 tests/test_n5_runtime_config.py::test_invalid_issuer_rejected_at_app_build[http://192.168.1.20:8081/realms/dsbit-business-api-local]
 tests/test_n5_runtime_config.py::test_missing_client_secret_lazy_503_without_network_or_secret_leak
 tests/test_n5_runtime_config.py::test_run_pilot_admin_port_resolution_and_dynamic_banner
+tests/test_n5_runtime_config.py::test_r1_real_mode_rejects_missing_issuer_or_client_id[override0]
+tests/test_n5_runtime_config.py::test_r1_real_mode_rejects_missing_issuer_or_client_id[override1]
+tests/test_n5_runtime_config.py::test_r1_real_mode_rejects_missing_issuer_or_client_id[override2]
+tests/test_n5_runtime_config.py::test_r1_real_mode_rejects_missing_issuer_or_client_id[override3]
+tests/test_n5_runtime_config.py::test_r1_real_mode_rejects_missing_issuer_or_client_id[override4]
+tests/test_n5_runtime_config.py::test_r1_real_mode_rejects_missing_issuer_or_client_id[override5]
+tests/test_n5_runtime_config.py::test_r1_real_mode_rejects_missing_issuer_or_client_id[override6]
+tests/test_n5_runtime_config.py::test_r1_real_mode_rejects_non_8090_port_in_settings[call_kwargs0-env_extra0]
+tests/test_n5_runtime_config.py::test_r1_real_mode_rejects_non_8090_port_in_settings[call_kwargs1-env_extra1]
+tests/test_n5_runtime_config.py::test_r1_real_mode_rejects_non_8090_port_in_settings[call_kwargs2-env_extra2]
+tests/test_n5_runtime_config.py::test_r1_real_mode_rejects_non_8090_port_in_settings[call_kwargs3-env_extra3]
+tests/test_n5_runtime_config.py::test_r1_real_mode_rejects_non_8090_port_in_settings[call_kwargs4-env_extra4]
+tests/test_n5_runtime_config.py::test_r1_real_mode_non_8090_app_build_fails_before_store_creation
+tests/test_n5_runtime_config.py::test_r1_real_mode_default_and_explicit_8090_and_lazy_secret_allowed
+tests/test_n5_runtime_config.py::test_r1_simulated_mode_keeps_port_override_and_placeholder_defaults
 
 ============================== warnings summary ===============================
 D:\Program Files (x86)\python\Lib\site-packages\fastapi\testclient.py:1
@@ -28,4 +43,4 @@ D:\Program Files (x86)\python\Lib\site-packages\fastapi\testclient.py:1
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-23 tests collected in 0.12s
+38 tests collected in 0.13s

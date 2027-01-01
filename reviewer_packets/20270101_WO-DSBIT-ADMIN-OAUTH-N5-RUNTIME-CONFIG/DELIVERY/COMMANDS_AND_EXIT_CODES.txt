@@ -27,3 +27,19 @@ COMMANDS AND EXIT CODES — Ds Bit Admin N5（均在本地执行，业务仓库�
    - 在包目录生成 diff / format-patch / git bundle（bundle verify 通过）/ 变更 SHA-256 / 双层 SHA256SUMS
    - git commit 后仅执行: git push -u origin review/20270101-wo-dsbit-admin-oauth-n5-runtime-config
      （未向任何业务源码仓库执行 push / PR / Merge）
+
+=== REV1 追加（响应 Owner REQUEST_CHANGES，2027-01-01） ===
+1. 修改文件范围：仅 admin/src/dsbit_admin/pilot_runtime.py 与 admin/tests/test_n5_runtime_config.py
+   $ git diff --name-only 2c9b56671b76f9cc396c9ee641df44c9989536ee（提交前）
+   -> 仅上述 2 个文件
+2. 提交前全量回归：313 passed, 13 skipped, 3 warnings（exit=0）
+3. 本地新提交（不 amend）：
+   $ git commit -m "fix(admin): enforce real OIDC issuer/client_id and port 8090 at settings stage"
+   -> 4180eedc851963f6a7997c92ed7248fa914baeb9（父提交 2c9b56671b76f9cc396c9ee641df44c9989536ee，exit=0；未 push 到业务仓库）
+4. R1 提交后复核（HEAD=4180eedc851963f6a7997c92ed7248fa914baeb9）：
+   $ python -X utf8 -m pytest tests -o addopts='' -q
+   -> 313 passed, 13 skipped, 3 warnings in 68.28s（exit=0）
+   $ python -X utf8 -m pytest tests/test_n5_runtime_config.py -o addopts='' -q
+   -> 38 passed（exit=0）
+   $ git status --porcelain -> 空（clean）
+5. 审核包更新：在原审核提交 6a1199ab1b34b651c21730127fa9937c63802a07 之上新增一个 commit 并普通 push 到 origin 同一审核分支（保留旧历史，未 force push）。

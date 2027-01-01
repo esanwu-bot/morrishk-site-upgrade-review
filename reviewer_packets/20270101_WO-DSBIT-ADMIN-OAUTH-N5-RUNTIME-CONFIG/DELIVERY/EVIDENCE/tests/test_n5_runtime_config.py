@@ -112,8 +112,10 @@ def test_real_oidc_settings_reads_env_fields(tmp_path):
     assert s.oidc.client_secret_file == r"E:\fake-secrets\dsbit-admin-login.secret"
     assert s.oidc.mfa_acr_values == ("2",)
 
-    s2 = build_pilot_admin_settings(storage_root=default_pilot_storage_root(), env=_real_env(DS_PILOT_ADMIN_PORT="8095"))
-    assert s2.bind_port == 8095
+    with pytest.raises(ValueError):
+        build_pilot_admin_settings(storage_root=default_pilot_storage_root(), env=_real_env(DS_PILOT_ADMIN_PORT="8095"))
+    s2 = build_pilot_admin_settings(storage_root=default_pilot_storage_root(), env=_real_env(DS_PILOT_ADMIN_PORT="8090"))
+    assert s2.bind_port == 8090
 
 
 def test_reads_os_environ_when_env_not_passed(tmp_path, monkeypatch):
@@ -306,3 +308,66 @@ def test_run_pilot_admin_port_resolution_and_dynamic_banner():
     assert "本地测试身份模拟（LOCAL_TEST_IDENTITY_SIMULATION_ONLY，非真实 OIDC）" in sim_line
     real_line = mod.auth_boundary_banner_line(REAL_OIDC_PKCE_MFA)
     assert "真实 Keycloak OIDC" in real_line and REAL_OIDC_PKCE_MFA in real_line and "非真实 OIDC" not in real_line
+
+
+@pytest.mark.parametrize("override", [
+    {},  # only flag false, no issuer / client id at all
+    {"DS_PILOT_OIDC_CLIENT_ID": "dsbit-admin-login"},  # missing issuer
+    {"DS_PILOT_OIDC_ISSUER": LOCAL_ISSUER},  # missing client_id
+    {"DS_PILOT_OIDC_ISSUER": "", "DS_PILOT_OIDC_CLIENT_ID": "dsbit-admin-login"},
+    {"DS_PILOT_OIDC_ISSUER": "   ", "DS_PILOT_OIDC_CLIENT_ID": "dsbit-admin-login"},
+    {"DS_PILOT_OIDC_ISSUER": LOCAL_ISSUER, "DS_PILOT_OIDC_CLIENT_ID": ""},
+    {"DS_PILOT_OIDC_ISSUER": LOCAL_ISSUER, "DS_PILOT_OIDC_CLIENT_ID": "   "},
+])
+def test_r1_real_mode_rejects_missing_issuer_or_client_id(override):
+    env = {"DS_PILOT_LOCAL_TEST_AUTH_ENABLED": "false", **override}
+    with pytest.raises(ValueError):
+        build_pilot_admin_settings(storage_root=default_pilot_storage_root(), env=env)
+
+
+@pytest.mark.parametrize("call_kwargs,env_extra", [
+    ({"bind_port": 8095}, {}),
+    ({"bind_port": 8092}, {}),
+    ({}, {"DS_PILOT_ADMIN_PORT": "8095"}),
+    ({}, {"DS_PILOT_ADMIN_PORT": "8092"}),
+    ({"bind_port": 8095}, {"DS_PILOT_ADMIN_PORT": "8090"}),
+])
+def test_r1_real_mode_rejects_non_8090_port_in_settings(call_kwargs, env_extra):
+    env = _real_env(**env_extra)
+    with pytest.raises(ValueError):
+        build_pilot_admin_settings(storage_root=default_pilot_storage_root(), env=env, **call_kwargs)
+
+
+def test_r1_real_mode_non_8090_app_build_fails_before_store_creation(fake_pilot_pg):
+    with pytest.raises(ValueError):
+        build_pilot_admin_app(
+            PILOT_DB_URL,
+            env=_real_env(DS_PILOT_ADMIN_PORT="8095"),
+        )
+    assert fake_pilot_pg == [], "non-8090 must fail in settings stage before store creation"
+
+
+def test_r1_real_mode_default_and_explicit_8090_and_lazy_secret_allowed():
+    s_default = build_pilot_admin_settings(
+        storage_root=default_pilot_storage_root(), env=_real_env(DS_PILOT_OIDC_CLIENT_SECRET_FILE="")
+    )
+    assert s_default.bind_port == 8090
+    assert s_default.oidc.redirect_uri == "http://127.0.0.1:8090/api/auth/oidc/callback"
+    assert s_default.oidc.client_secret_file is None
+
+    s_explicit = build_pilot_admin_settings(
+        bind_port=8090,
+        storage_root=default_pilot_storage_root(),
+        env=_real_env(DS_PILOT_OIDC_ISSUER=LOCAL_ISSUER, DS_PILOT_OIDC_CLIENT_ID="dsbit-admin-login", DS_PILOT_OIDC_REDIRECT_URI=""),
+    )
+    assert s_explicit.bind_port == 8090
+    assert s_explicit.oidc.issuer == LOCAL_ISSUER and s_explicit.oidc.client_id == "dsbit-admin-login"
+
+
+def test_r1_simulated_mode_keeps_port_override_and_placeholder_defaults():
+    s_env_port = build_pilot_admin_settings(storage_root=default_pilot_storage_root(), env={"DS_PILOT_ADMIN_PORT": "8095"})
+    assert s_env_port.local_test_auth_enabled is True and s_env_port.bind_port == 8095
+
+    s_arg_port = build_pilot_admin_settings(bind_port=8093, storage_root=default_pilot_storage_root(), env={})
+    assert s_arg_port.local_test_auth_enabled is True and s_arg_port.bind_port == 8093
+    assert s_arg_port.oidc == OidcClientConfig()
