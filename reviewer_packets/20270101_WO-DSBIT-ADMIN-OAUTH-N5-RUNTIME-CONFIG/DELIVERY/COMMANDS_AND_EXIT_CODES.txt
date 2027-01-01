@@ -1,0 +1,29 @@
+COMMANDS AND EXIT CODES — Ds Bit Admin N5（均在本地执行，业务仓库非联网命令）
+
+1. 创建本地业务分支与提交（worktree E:\workspace\.scratch\dsbit-readiness-01-admin）
+   $ git checkout -b feat/wo-dsbit-readiness-01-n5-runtime-config
+   exit=0
+   $ git add admin/src/dsbit_admin/app.py admin/src/dsbit_admin/pilot_runtime.py admin/run_pilot_admin.py admin/tests/test_n5_runtime_config.py
+   exit=0
+   $ git commit -m "feat(admin): add N5 minimal local runtime OIDC mode switch and seed guard"
+   exit=0（生成 commit 2c9b56671b76f9cc396c9ee641df44c9989536ee）
+   （未执行 git push 到业务远端）
+
+2. 新增测试运行（cwd: E:\workspace\.scratch\dsbit-readiness-01-admin\admin）
+   $ python -X utf8 -m pytest tests/test_n5_runtime_config.py -o addopts='' -q
+   -> 23 passed, 1 warning in 1.60s（exit=0；打包复核重跑 exit=0，结果 23 passed）
+
+3. 提交后 HEAD 全量回归（cwd: admin/）
+   $ python -X utf8 -m pytest tests -o addopts='' -q
+   -> 298 passed, 13 skipped, 3 warnings in 68.22s（exit=0）
+
+4. 范围与保护文件检查
+   $ git diff --name-only（提交前）-> 仅 app.py、pilot_runtime.py、run_pilot_admin.py 三个修改文件 + 未跟踪 test_n5_runtime_config.py
+   $ git diff HEAD -- auth.py oidc.py admin_oidc.py config.py static/app.js .env.example -> 空输出（exit=0）
+   $ git status --porcelain（提交后）-> 空输出（clean，exit=0）
+
+5. 审核仓库组包与推送（仅审核仓库）
+   - 从 origin/main (acab0473d64dd5a4e9eac621625e04de16924584) 新建隔离 worktree 与分支 review/20270101-wo-dsbit-admin-oauth-n5-runtime-config
+   - 在包目录生成 diff / format-patch / git bundle（bundle verify 通过）/ 变更 SHA-256 / 双层 SHA256SUMS
+   - git commit 后仅执行: git push -u origin review/20270101-wo-dsbit-admin-oauth-n5-runtime-config
+     （未向任何业务源码仓库执行 push / PR / Merge）

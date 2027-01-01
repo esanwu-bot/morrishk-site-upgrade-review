@@ -1,0 +1,5 @@
+The bundle contains this ref:
+2c9b56671b76f9cc396c9ee641df44c9989536ee refs/heads/feat/wo-dsbit-readiness-01-n5-runtime-config
+The bundle requires this ref:
+0aa637cc871efad7bb909c7829d7066071d9721a 
+The bundle uses this hash algorithm: sha1

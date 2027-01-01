@@ -1,0 +1,3 @@
+SHA256SUMS 复算校验: OK (14/14 文件 SHA-256 匹配，逐字节核对)
+清单文件: SHA256SUMS.txt（本清单 SHA-256: 8f5b5edea2fe382153bbac18b15336724960e5ccf54b8a93b7a73c6ab670c7cb）
+校验方式: Python hashlib.sha256 对磁盘文件原始字节重算比对；包内 .gitattributes 为 '* -text'。

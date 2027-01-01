@@ -1,0 +1,36 @@
+GIT STATE — Ds Bit Admin N5 运行时配置最小实施
+记录时间：2027-01-01（Asia/Shanghai，UTC+8）
+
+1. 业务源码仓库（monorepo）
+   - worktree: E:\workspace\.scratch\dsbit-readiness-01-admin
+   - branch:   feat/wo-dsbit-readiness-01-n5-runtime-config
+   - base (N4): 0aa637cc871efad7bb909c7829d7066071d9721a
+   - HEAD (N5): 2c9b56671b76f9cc396c9ee641df44c9989536ee
+   - git status -sb:
+     ## feat/wo-dsbit-readiness-01-n5-runtime-config
+   - git status --porcelain: (空，clean)
+   - 业务源码推送状态: 仅本地提交，未 Push / PR / Merge / 部署。
+
+2. 相对 N4 基线的完整改动摘要
+   - git diff --stat 0aa637cc871efad7bb909c7829d7066071d9721a..2c9b56671b76f9cc396c9ee641df44c9989536ee:
+     共 4 个文件变更，总计 +376 / -10。
+   - 禁改/未动文件确认（与 HEAD 相比 diff 为空，且相对 N4 基线 diff 亦为空）：
+     admin/src/dsbit_admin/auth.py（diff 0 行）
+     admin/src/dsbit_admin/oidc.py（diff 0 行）
+     admin/src/dsbit_admin/admin_oidc.py（diff 0 行）
+     admin/src/dsbit_admin/config.py（diff 0 行）
+     admin/src/dsbit_admin/static/app.js（diff 0 行）
+     .env.example（diff 0 行）
+     未创建 .env 文件；git ls-files 无任何 .env。
+
+3. 审核仓库（morrishk-site-upgrade-review）
+   - 远端: git@github.com:esanwu-bot/morrishk-site-upgrade-review.git（仅此审核仓库推送）
+   - 审核分支: review/20270101-wo-dsbit-admin-oauth-n5-runtime-config
+   - 审核分支基线: acab0473d64dd5a4e9eac621625e04de16924584 (origin/main)
+   - 包路径: reviewer_packets/20270101_WO-DSBIT-ADMIN-OAUTH-N5-RUNTIME-CONFIG/
+   - 隔离审核 worktree: E:\workspace\.scratch\wo-dsbit-admin-n5-review
+   - 主检出目录 E:\workspace\独立站\morrishk-site-upgrade-review 保持原样：其既有未提交/未跟踪文件未做任何暂存或改动。
+
+4. 受保护字段与外部系统边界
+   - Owner 验收状态：N5 保持 OWNER_ACCEPTANCE_PENDING（未修改任何 xgPmSys/审核工单 Owner 字段）。
+   - 本任务未连接 PostgreSQL、未改 Keycloak/Realm/Client/用户/Flow/MFA、未启停业务/IdP 服务、未 Push 业务主仓库。

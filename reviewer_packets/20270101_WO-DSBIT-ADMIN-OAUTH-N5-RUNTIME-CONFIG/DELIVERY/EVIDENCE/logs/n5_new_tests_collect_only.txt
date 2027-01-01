@@ -1,0 +1,31 @@
+tests/test_n5_runtime_config.py::test_default_simulated_settings_backward_compatible
+tests/test_n5_runtime_config.py::test_parse_pilot_flag_valid[true-True]
+tests/test_n5_runtime_config.py::test_parse_pilot_flag_valid[TRUE-True]
+tests/test_n5_runtime_config.py::test_parse_pilot_flag_valid[1-True]
+tests/test_n5_runtime_config.py::test_parse_pilot_flag_valid[yes-True]
+tests/test_n5_runtime_config.py::test_parse_pilot_flag_valid[false-False]
+tests/test_n5_runtime_config.py::test_parse_pilot_flag_valid[False-False]
+tests/test_n5_runtime_config.py::test_parse_pilot_flag_valid[0-False]
+tests/test_n5_runtime_config.py::test_parse_pilot_flag_valid[no-False]
+tests/test_n5_runtime_config.py::test_parse_pilot_flag_blank_and_invalid
+tests/test_n5_runtime_config.py::test_real_oidc_settings_reads_env_fields
+tests/test_n5_runtime_config.py::test_reads_os_environ_when_env_not_passed
+tests/test_n5_runtime_config.py::test_build_pilot_admin_app_real_mode_skips_seed_and_sets_mode
+tests/test_n5_runtime_config.py::test_build_pilot_admin_app_simulated_mode_keeps_seed_and_mode
+tests/test_n5_runtime_config.py::test_create_admin_app_seed_test_users_parameter
+tests/test_n5_runtime_config.py::test_g9_real_mode_blocks_simulated_and_serves_oidc_start
+tests/test_n5_runtime_config.py::test_g9_simulated_mode_blocks_real_oidc_and_allows_local
+tests/test_n5_runtime_config.py::test_real_oidc_login_end_to_end_with_non_seed_user_id_and_zero_user_creation
+tests/test_n5_runtime_config.py::test_invalid_issuer_rejected_at_app_build[http://localhost:8081/realms/dsbit-business-api-local]
+tests/test_n5_runtime_config.py::test_invalid_issuer_rejected_at_app_build[http://127.0.0.1:8080/realms/dsbit-business-api-local]
+tests/test_n5_runtime_config.py::test_invalid_issuer_rejected_at_app_build[http://192.168.1.20:8081/realms/dsbit-business-api-local]
+tests/test_n5_runtime_config.py::test_missing_client_secret_lazy_503_without_network_or_secret_leak
+tests/test_n5_runtime_config.py::test_run_pilot_admin_port_resolution_and_dynamic_banner
+
+============================== warnings summary ===============================
+D:\Program Files (x86)\python\Lib\site-packages\fastapi\testclient.py:1
+  D:\Program Files (x86)\python\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+23 tests collected in 0.12s
