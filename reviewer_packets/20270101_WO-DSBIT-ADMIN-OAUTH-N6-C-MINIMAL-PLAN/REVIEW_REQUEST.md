@@ -23,3 +23,9 @@
 - 仅推送到本独立审核仓库的独立审核分支；基于 origin/main 新建，不混入未合并的 N5 审核分支，不创建 PR，不 Merge。
 - 不推送业务主仓库；业务 worktree 保持 HEAD 54ed51f3... 与 N6-B 两处未提交修改原样。
 - 不修改任何 Owner 验收状态或 xgPmSys 工单字段；N6-C 保持 NOT_GRANTED。
+
+## 4. REV1 更新记录（最新提交）
+
+- 初版审核提交：8df269f0d6c54ef7b68998172f9211c7ddd5adfd（历史保留）。
+- 本次 REV1 为追加提交（非强制更新）：按 Owner 初步审阅修订方案 3 项并新增 REV1_PLAN_CHANGELOG.md 与更新后的主方案/SHA256SUMS.txt，详见 REV1_PLAN_CHANGELOG.md。
+- 方案本身当前状态：PENDING_REVIEW；N6-C 仍为 NOT_GRANTED；C-03d 七项 Token 负向细项真实联调默认 NOT_TESTED。
