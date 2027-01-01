@@ -35,3 +35,9 @@
 - 提交链：初版 8df269f → REV1 6b54ed0 → REV2（本次追加提交，普通非强制 push，父提交为 6b54ed0fe1ee7ef64652371745ccf95bcb17fa40）。
 - REV2 修订说明与位置对照：见 REV2_PLAN_CHANGELOG.md。
 - 状态不变：N6-C 方案 PENDING_REVIEW；N6-C NOT_GRANTED；N6-B OWNER_ACCEPTED_WITH_DISCLOSURE（未提交原样）。
+
+## 6. REV3 更新记录（最新提交）
+
+- 提交链：8df269f → 6b54ed0（REV1）→ 1be86f8（REV2）→ 本次 REV3（普通非强制追加提交，父提交为 REV2 1be86f8c60d40f67b95aa205398c3f19daf6656e，保留全部旧历史）。
+- REV3 仅按 Owner 指定修订 3 点（C-07 前置非本场景会话隔离与本场景 session_id 计数、删除 C-07 A prep_a_delta、A-11 受限身份认证/凭据授权与不自动降级 master），详见 REV3_PLAN_CHANGELOG.md；已通过的 C-08 L0/L1/L2 与 A-3/A-5 部分保持不变。
+- 状态不变：N6-C 方案 PENDING_REVIEW；N6-C NOT_GRANTED；N6-B OWNER_ACCEPTED_WITH_DISCLOSURE（未提交原样）。
