@@ -36,6 +36,10 @@ tests/test_n5_runtime_config.py::test_r1_real_mode_rejects_non_8090_port_in_sett
 tests/test_n5_runtime_config.py::test_r1_real_mode_non_8090_app_build_fails_before_store_creation
 tests/test_n5_runtime_config.py::test_r1_real_mode_default_and_explicit_8090_and_lazy_secret_allowed
 tests/test_n5_runtime_config.py::test_r1_simulated_mode_keeps_port_override_and_placeholder_defaults
+tests/test_n5_runtime_config.py::test_r2_real_rejects_non_8090_env_even_when_bind_port_8090[8095]
+tests/test_n5_runtime_config.py::test_r2_real_rejects_non_8090_env_even_when_bind_port_8090[8092]
+tests/test_n5_runtime_config.py::test_r2_real_rejects_non_8090_env_even_when_bind_port_8090[abc]
+tests/test_n5_runtime_config.py::test_r2_both_explicit_8090_ok_and_simulated_bind_port_priority_preserved
 
 ============================== warnings summary ===============================
 D:\Program Files (x86)\python\Lib\site-packages\fastapi\testclient.py:1
@@ -43,4 +47,4 @@ D:\Program Files (x86)\python\Lib\site-packages\fastapi\testclient.py:1
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-38 tests collected in 0.13s
+42 tests collected in 0.14s

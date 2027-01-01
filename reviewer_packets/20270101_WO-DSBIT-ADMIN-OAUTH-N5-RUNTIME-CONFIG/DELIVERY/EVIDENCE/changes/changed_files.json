@@ -1,7 +1,7 @@
 {
   "base": "0aa637cc871efad7bb909c7829d7066071d9721a",
-  "head": "4180eedc851963f6a7997c92ed7248fa914baeb9",
-  "shortstat": "4 files changed, 447 insertions(+), 10 deletions(-)",
+  "head": "54ed51f3dfa3d46fb11e2c0a162bd6efdf0ed97b",
+  "shortstat": "4 files changed, 479 insertions(+), 10 deletions(-)",
   "files": [
     {
       "path": "admin/run_pilot_admin.py",
@@ -24,20 +24,20 @@
     {
       "path": "admin/src/dsbit_admin/pilot_runtime.py",
       "status": "M",
-      "insertions": 51,
+      "insertions": 56,
       "deletions": 7,
-      "git_blob_sha1": "0c87b78cdb196654345747cade892042fa4f6116",
-      "sha256_at_n5_commit": "a6facff1afb69d4dad7d877092abf66791807b6fad0daef1420914453d65c778",
-      "size_bytes": 8804
+      "git_blob_sha1": "006059539287754e17acd3604476d7407fe1a142",
+      "sha256_at_n5_commit": "451b440a9c58af1aaf54847de7a8936df20a8c22ce64055b290f8ba87a5a957b",
+      "size_bytes": 9013
     },
     {
       "path": "admin/tests/test_n5_runtime_config.py",
       "status": "A",
-      "insertions": 373,
+      "insertions": 400,
       "deletions": 0,
-      "git_blob_sha1": "cd04958c627d445732f1953212f39b380c5438d1",
-      "sha256_at_n5_commit": "ba03ba57cbb9b01db0e3147c70cdd795305d6b2c20a3c5de4884465b8a16d1a3",
-      "size_bytes": 17324
+      "git_blob_sha1": "de92cc84fedd3cecebd88723e1cd904f805bfa70",
+      "sha256_at_n5_commit": "4e77612222c55b7233aa1d51c7952abdca8605092baa44bfabe4d487ac348cfd",
+      "size_bytes": 18361
     }
   ]
 }

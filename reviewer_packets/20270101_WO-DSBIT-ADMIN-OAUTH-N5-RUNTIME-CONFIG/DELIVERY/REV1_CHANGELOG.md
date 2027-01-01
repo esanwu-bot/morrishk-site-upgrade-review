@@ -1,3 +1,5 @@
+> **历史记录**：本文档仅对应 R1（`4180eedc851963f6a7997c92ed7248fa914baeb9`）。当前最新送审版本为 R2（`54ed51f3dfa3d46fb11e2c0a162bd6efdf0ed97b`），请见同目录 `REV2_CHANGELOG.md`。
+
 # N5 Review Packet REV1 修订说明（响应 Owner `REQUEST_CHANGES`）
 
 ## 1. 修订对应关系

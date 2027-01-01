@@ -1,0 +1,64 @@
+diff --git a/admin/src/dsbit_admin/pilot_runtime.py b/admin/src/dsbit_admin/pilot_runtime.py
+index 0c87b78..0060595 100644
+--- a/admin/src/dsbit_admin/pilot_runtime.py
++++ b/admin/src/dsbit_admin/pilot_runtime.py
+@@ -77,13 +77,18 @@ def build_pilot_admin_settings(
+ ) -> AdminSettings:
+     source = os.environ if env is None else env
+     local_test = parse_pilot_flag(source.get("DS_PILOT_LOCAL_TEST_AUTH_ENABLED"), True)
+-    if bind_port is None:
+-        raw_port = source.get("DS_PILOT_ADMIN_PORT", "").strip()
+-        port = int(raw_port) if raw_port else (DEFAULT_PILOT_ADMIN_PORT if local_test else REAL_OIDC_DEFAULT_PORT)
+-    else:
++    raw_port = source.get("DS_PILOT_ADMIN_PORT", "").strip()
++    if not local_test:
++        if bind_port is not None and int(bind_port) != REAL_OIDC_DEFAULT_PORT:
++            raise ValueError("Real OIDC mode requires port 8090 (bind_port must be 8090)")
++        if raw_port and int(raw_port) != REAL_OIDC_DEFAULT_PORT:
++            raise ValueError("Real OIDC mode requires port 8090 (DS_PILOT_ADMIN_PORT must be 8090)")
++    if bind_port is not None:
+         port = int(bind_port)
+-    if not local_test and port != REAL_OIDC_DEFAULT_PORT:
+-        raise ValueError("Real OIDC mode requires port 8090 (bind_port/DS_PILOT_ADMIN_PORT must be 8090)")
++    elif raw_port:
++        port = int(raw_port)
++    else:
++        port = DEFAULT_PILOT_ADMIN_PORT if local_test else REAL_OIDC_DEFAULT_PORT
+     root = Path(storage_root) if storage_root is not None else default_pilot_storage_root()
+     if not local_test:
+         for required_key in ("DS_PILOT_OIDC_ISSUER", "DS_PILOT_OIDC_CLIENT_ID"):
+diff --git a/admin/tests/test_n5_runtime_config.py b/admin/tests/test_n5_runtime_config.py
+index cd04958..de92cc8 100644
+--- a/admin/tests/test_n5_runtime_config.py
++++ b/admin/tests/test_n5_runtime_config.py
+@@ -371,3 +371,30 @@ def test_r1_simulated_mode_keeps_port_override_and_placeholder_defaults():
+     s_arg_port = build_pilot_admin_settings(bind_port=8093, storage_root=default_pilot_storage_root(), env={})
+     assert s_arg_port.local_test_auth_enabled is True and s_arg_port.bind_port == 8093
+     assert s_arg_port.oidc == OidcClientConfig()
++
++
++@pytest.mark.parametrize("env_port", ["8095", "8092", "abc"])
++def test_r2_real_rejects_non_8090_env_even_when_bind_port_8090(env_port):
++    # Exact direction flagged by Owner review: explicit bind_port=8090 must not mask non-8090 env
++    with pytest.raises(ValueError):
++        build_pilot_admin_settings(
++            bind_port=8090,
++            storage_root=default_pilot_storage_root(),
++            env=_real_env(DS_PILOT_ADMIN_PORT=env_port),
++        )
++
++
++def test_r2_both_explicit_8090_ok_and_simulated_bind_port_priority_preserved():
++    s_real = build_pilot_admin_settings(
++        bind_port=8090,
++        storage_root=default_pilot_storage_root(),
++        env=_real_env(DS_PILOT_ADMIN_PORT="8090"),
++    )
++    assert s_real.local_test_auth_enabled is False and s_real.bind_port == 8090
++
++    s_sim = build_pilot_admin_settings(
++        bind_port=8090,
++        storage_root=default_pilot_storage_root(),
++        env={"DS_PILOT_ADMIN_PORT": "8095"},
++    )
++    assert s_sim.local_test_auth_enabled is True and s_sim.bind_port == 8090

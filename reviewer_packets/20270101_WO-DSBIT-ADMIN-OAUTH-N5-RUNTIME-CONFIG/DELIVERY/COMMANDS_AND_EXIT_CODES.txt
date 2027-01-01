@@ -43,3 +43,18 @@ COMMANDS AND EXIT CODES — Ds Bit Admin N5（均在本地执行，业务仓库�
    -> 38 passed（exit=0）
    $ git status --porcelain -> 空（clean）
 5. 审核包更新：在原审核提交 6a1199ab1b34b651c21730127fa9937c63802a07 之上新增一个 commit 并普通 push 到 origin 同一审核分支（保留旧历史，未 force push）。
+
+=== REV2 追加（响应 Owner 第二轮 REQUEST_CHANGES，2027-01-01） ===
+1. 仅修改 admin/src/dsbit_admin/pilot_runtime.py 与 admin/tests/test_n5_runtime_config.py
+   $ git diff --name-only 4180eedc851963f6a7997c92ed7248fa914baeb9（提交前）
+   -> 仅上述 2 个文件
+2. 本地新提交（在 4180eed 之上新 commit，不 amend）：
+   $ git commit -m "fix(admin): check both explicit port sources in real OIDC settings"
+   -> 54ed51f3dfa3d46fb11e2c0a162bd6efdf0ed97b（父提交 4180eedc851963f6a7997c92ed7248fa914baeb9，exit=0；未 push 到业务仓库）
+3. R2 提交后 HEAD 实测：
+   $ python -X utf8 -m pytest tests -o addopts='' -q
+   -> 317 passed, 13 skipped, 3 warnings in 71.53s（exit=0）
+   $ python -X utf8 -m pytest tests/test_n5_runtime_config.py -o addopts='' -q
+   -> 42 passed（exit=0）
+   $ git status --porcelain -> 空（clean）
+4. 审核包更新：在上一审核提交 893fa12a97e4ea2faa7bbdccb3a3d8bb00488f07 之上新增一个 commit 并普通 push（非 force）到 origin 同一审核分支。

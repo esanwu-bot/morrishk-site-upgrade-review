@@ -1,4 +1,4 @@
-GIT STATE — Ds Bit Admin N5 运行时配置最小实施（REV1 更新后）
+GIT STATE — Ds Bit Admin N5 运行时配置最小实施（REV2 更新后）
 记录时间：2027-01-01（Asia/Shanghai，UTC+8）
 
 1. 业务源码仓库（monorepo）
@@ -6,26 +6,24 @@ GIT STATE — Ds Bit Admin N5 运行时配置最小实施（REV1 更新后）
    - branch:   feat/wo-dsbit-readiness-01-n5-runtime-config
    - base (N4): 0aa637cc871efad7bb909c7829d7066071d9721a
    - R0 commit: 2c9b56671b76f9cc396c9ee641df44c9989536ee
-   - HEAD (R1): 4180eedc851963f6a7997c92ed7248fa914baeb9
+   - R1 commit: 4180eedc851963f6a7997c92ed7248fa914baeb9
+   - HEAD (R2): 54ed51f3dfa3d46fb11e2c0a162bd6efdf0ed97b
    - git status -sb:
      ## feat/wo-dsbit-readiness-01-n5-runtime-config
    - git status --porcelain: (空，clean)
-   - 业务源码推送状态: 仅本地两个提交（2c9b566、4180eed），未 Push / PR / Merge / 部署。
+   - 业务源码推送状态: 仅本地三个提交（2c9b566、4180eed、54ed51f），未 Push / PR / Merge / 部署。
 
-2. R1 相对 N4 基线整体改动规模
-   - 4 files changed, 447 insertions(+), 10 deletions(-)（共 4 个文件）
-   - 相对 R0 的 R1 增量仅改 pilot_runtime.py 与 test_n5_runtime_config.py 两个文件。
-   - 禁改/未动文件确认（N4→R1 以及 R0→R1 均 0 diff）：
-     auth.py、oidc.py、admin_oidc.py、config.py、static/app.js、.env.example；未创建 .env。
-     且 R0→R1 中 app.py 与 run_pilot_admin.py 同样为 0 diff。
+2. 改动规模核对
+   - N4 → N5(R2) 全量: 4 files changed, 479 insertions(+), 10 deletions(-)（共 4 个文件）。
+   - R1 → R2 增量: 仅 pilot_runtime.py 与 test_n5_runtime_config.py（+38 / -6）；app.py、run_pilot_admin.py、auth.py、oidc.py、admin_oidc.py、config.py 全为 0 diff。
 
 3. 审核仓库（morrishk-site-upgrade-review）
    - 远端: git@github.com:esanwu-bot/morrishk-site-upgrade-review.git（仅此审核仓库推送）
    - 审核分支: review/20270101-wo-dsbit-admin-oauth-n5-runtime-config
-   - 审核分支基线: origin/main（历史包含旧审核提交 6a1199ab1b34b651c21730127fa9937c63802a07，本次在其之上追加一个新 commit，无 rebase、无 force push）
+   - 历史链: origin/main ← 6a1199ab1b34b651c21730127fa9937c63802a07 ← 893fa12a97e4ea2faa7bbdccb3a3d8bb00488f07 ← 本次新审核 commit（追加 commit，普通 push，不 force push）
    - 包路径: reviewer_packets/20270101_WO-DSBIT-ADMIN-OAUTH-N5-RUNTIME-CONFIG/
-   - 主检出目录 E:\workspace\独立站\morrishk-site-upgrade-review 保持原样，其既有未提交/未跟踪文件未动。
+   - 主检出目录 E:\workspace\独立站\morrishk-site-upgrade-review 保持原样。
 
-4. 受保护字段与外部系统边界
-   - N5 保持 OWNER_ACCEPTANCE_PENDING（未改任何 Owner 字段或状态）。
-   - 未连接 PostgreSQL、未改 Keycloak、未读取 Secret 值、未启停服务、未触发 N6。
+4. 状态与外部系统边界
+   - N5: OWNER_ACCEPTANCE_PENDING（未修改任何 Owner 字段/状态）；N6: NOT_GRANTED。
+   - 未连接 PostgreSQL、未改 Keycloak、未读取 Secret 值、未启停服务。

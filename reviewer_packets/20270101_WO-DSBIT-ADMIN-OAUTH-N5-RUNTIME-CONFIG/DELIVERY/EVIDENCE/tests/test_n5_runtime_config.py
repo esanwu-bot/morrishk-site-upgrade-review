@@ -371,3 +371,30 @@ def test_r1_simulated_mode_keeps_port_override_and_placeholder_defaults():
     s_arg_port = build_pilot_admin_settings(bind_port=8093, storage_root=default_pilot_storage_root(), env={})
     assert s_arg_port.local_test_auth_enabled is True and s_arg_port.bind_port == 8093
     assert s_arg_port.oidc == OidcClientConfig()
+
+
+@pytest.mark.parametrize("env_port", ["8095", "8092", "abc"])
+def test_r2_real_rejects_non_8090_env_even_when_bind_port_8090(env_port):
+    # Exact direction flagged by Owner review: explicit bind_port=8090 must not mask non-8090 env
+    with pytest.raises(ValueError):
+        build_pilot_admin_settings(
+            bind_port=8090,
+            storage_root=default_pilot_storage_root(),
+            env=_real_env(DS_PILOT_ADMIN_PORT=env_port),
+        )
+
+
+def test_r2_both_explicit_8090_ok_and_simulated_bind_port_priority_preserved():
+    s_real = build_pilot_admin_settings(
+        bind_port=8090,
+        storage_root=default_pilot_storage_root(),
+        env=_real_env(DS_PILOT_ADMIN_PORT="8090"),
+    )
+    assert s_real.local_test_auth_enabled is False and s_real.bind_port == 8090
+
+    s_sim = build_pilot_admin_settings(
+        bind_port=8090,
+        storage_root=default_pilot_storage_root(),
+        env={"DS_PILOT_ADMIN_PORT": "8095"},
+    )
+    assert s_sim.local_test_auth_enabled is True and s_sim.bind_port == 8090

@@ -1,5 +1,5 @@
 The bundle contains this ref:
-4180eedc851963f6a7997c92ed7248fa914baeb9 refs/heads/feat/wo-dsbit-readiness-01-n5-runtime-config
+54ed51f3dfa3d46fb11e2c0a162bd6efdf0ed97b refs/heads/feat/wo-dsbit-readiness-01-n5-runtime-config
 The bundle requires this ref:
 0aa637cc871efad7bb909c7829d7066071d9721a 
 The bundle uses this hash algorithm: sha1
