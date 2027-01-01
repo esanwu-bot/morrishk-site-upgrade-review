@@ -1,0 +1,57 @@
+diff --git a/admin/src/dsbit_admin/admin_oidc.py b/admin/src/dsbit_admin/admin_oidc.py
+index 0267470..6e6c355 100644
+--- a/admin/src/dsbit_admin/admin_oidc.py
++++ b/admin/src/dsbit_admin/admin_oidc.py
+@@ -577,24 +577,34 @@ class OidcLoginService:
+                 raise UnauthenticatedError("账号已被临时锁定")
+ 
+             raw_token, rec = self.sessions.create_session(user.user_id)
+-            self.audit_sink.append(
+-                AuditEventCode.LOGIN,
+-                actor_id=user.user_id,
+-                actor_name=user.display_name,
+-                object_type="admin_session",
+-                object_id=rec.session_id,
+-                outcome="SUCCESS",
+-                request_id=request_id,
+-                reason="oidc_pkce_mfa_login",
+-                source_ip=None,
+-            )
+-            ticket = self._tickets.issue(
+-                {"access_token": raw_token, "token_type": "bearer", "session_id": rec.session_id},
+-                self.settings.oidc.login_ticket_ttl_seconds,
+-            )
+-            parsed = urllib.parse.urlsplit(self.settings.oidc.redirect_uri)
+-            origin = f"{parsed.scheme}://{parsed.netloc}"
+-            return f"{origin}/#login_ticket={urllib.parse.quote(ticket, safe='')}"
++            try:
++                self.audit_sink.append(
++                    AuditEventCode.LOGIN,
++                    actor_id=user.user_id,
++                    actor_name=user.display_name,
++                    object_type="admin_session",
++                    object_id=rec.session_id,
++                    outcome="SUCCESS",
++                    request_id=request_id,
++                    reason="oidc_pkce_mfa_login",
++                    source_ip=None,
++                )
++                ticket = self._tickets.issue(
++                    {"access_token": raw_token, "token_type": "bearer", "session_id": rec.session_id},
++                    self.settings.oidc.login_ticket_ttl_seconds,
++                )
++                parsed = urllib.parse.urlsplit(self.settings.oidc.redirect_uri)
++                origin = f"{parsed.scheme}://{parsed.netloc}"
++                return f"{origin}/#login_ticket={urllib.parse.quote(ticket, safe='')}"
++            except Exception:
++                try:
++                    self.sessions.revoke_session(
++                        rec.session_id,
++                        reason="login_completion_failed",
++                    )
++                except Exception:
++                    pass
++                raise
+         except AdminError:
+             self._audit_failure(request_id)
+             raise

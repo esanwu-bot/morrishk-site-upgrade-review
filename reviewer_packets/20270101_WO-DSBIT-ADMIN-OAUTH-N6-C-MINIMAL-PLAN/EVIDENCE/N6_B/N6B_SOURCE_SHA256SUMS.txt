@@ -1,0 +1,7 @@
+d7025fc43d25ae8bb3f8f85135b92b187548a75cc3e4581903fe82eabb32bd06  E:\workspace\.scratch\dsbit-readiness-01-admin\admin\src\dsbit_admin\admin_oidc.py
+6808c1243615776b70c4e297450cc6e9e9ca33f0f9274d5e0b9b90aa53cffa86  E:\workspace\.scratch\dsbit-readiness-01-admin\admin\tests\test_n6b_oidc_failure_paths.py
+26953bbefce3d04cac4ce01116a8a039c4ad58e6dec3facb3e270fa15beb0893  E:\workspace\.scratch\n6b-evidence\admin_oidc_tracked.diff
+2bafde2275613c17d25d752d503259dd28b75c481b6c39ae3200f4d11fc3937f  E:\workspace\.scratch\n6b-evidence\test_n6b_new_file.diff
+59a1962cb695e33103797ad92ec0b979beb5e4e33d7f6bdb73f53d89e890c2a4  E:\workspace\.scratch\n6b-evidence\n6b_complete_uncommitted.diff
+5ebcde66d1d16044894349d752e3896b27172d479f9623ab9447e121b4d49f4e  E:\workspace\.scratch\n6b-evidence\pytest_n6b_targeted.log
+b96430f5e1b7f436bb89f1835b59597de9eb8ac15f5f7b2050c5646864b6cf36  E:\workspace\.scratch\n6b-evidence\pytest_admin_full_n6b.log

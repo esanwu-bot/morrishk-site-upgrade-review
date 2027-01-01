@@ -1,0 +1,74 @@
+{
+  "probe_local_time": "2027-01-01T17:31:32.100948+08:00",
+  "discovery": {
+    "http://127.0.0.1:8081/realms/dsbit-business-api-local/.well-known/openid-configuration": {
+      "error": "URLError"
+    },
+    "http://127.0.0.1:8081/realms/master/.well-known/openid-configuration": {
+      "error": "URLError"
+    }
+  },
+  "file_metadata_only": {
+    "E:\\workspace\\keycloak-local\\keycloak-26.8.4\\bin\\kc.bat": {
+      "exists": true,
+      "size_bytes": 7827,
+      "mtime": "2026-12-21T07:53:02+08:00"
+    },
+    "E:\\workspace\\keycloak-local\\secrets\\dsbit-admin-login.secret": {
+      "exists": true,
+      "size_bytes": 86,
+      "mtime": "2027-01-01T09:42:15.842983+08:00"
+    },
+    "E:\\workspace\\keycloak-local\\secrets\\n4-test-user.txt": {
+      "exists": true,
+      "size_bytes": 138,
+      "mtime": "2027-01-01T10:13:01.305192+08:00"
+    }
+  },
+  "git": {
+    "head": "54ed51f3dfa3d46fb11e2c0a162bd6efdf0ed97b",
+    "branch": "feat/wo-dsbit-readiness-01-n5-runtime-config",
+    "status_short": [
+      " M admin/src/dsbit_admin/admin_oidc.py",
+      "?? admin/tests/test_n6b_oidc_failure_paths.py"
+    ]
+  },
+  "n6b_files_unchanged_since_acceptance": {
+    "E:\\workspace\\.scratch\\dsbit-readiness-01-admin\\admin\\src\\dsbit_admin\\admin_oidc.py": {
+      "matches_accepted_sha256": true
+    },
+    "E:\\workspace\\.scratch\\dsbit-readiness-01-admin\\admin\\tests\\test_n6b_oidc_failure_paths.py": {
+      "matches_accepted_sha256": true
+    }
+  },
+  "postgres_readonly": {
+    "server_info": [
+      "dsbit_production_pilot_local",
+      "dsbit_admin_app",
+      "127.0.0.1/32",
+      5432,
+      "on"
+    ],
+    "driver": "psycopg",
+    "users_total_count": 5,
+    "prod_mgr_rows": [
+      {
+        "user_id": "SEED-PROD_MGR",
+        "username": "prod_mgr",
+        "roles": [
+          "R2"
+        ],
+        "active": true,
+        "is_locked": false,
+        "failed_login_count": 0
+      }
+    ],
+    "user_id_SEED_PROD_MGR_count": 1,
+    "privilege_flags": {
+      "schema_usage": true,
+      "audit_select": true,
+      "audit_insert": true
+    },
+    "audit_events_count_baseline": 359
+  }
+}
