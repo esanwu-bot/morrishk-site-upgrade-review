@@ -1,0 +1,95 @@
+{
+  "ticket": "WO-DSBIT-ADMIN-OAUTH-N6-C-LOCAL-INTEGRATION-01",
+  "authorization": {
+    "ticket_version": "REV3",
+    "owner_decision": "OWNER_AUTHORIZED",
+    "identity_branch": "MASTER_BACKUP",
+    "high_privilege_marker": "HIGH_PRIVILEGE_CREDENTIAL_USE",
+    "master_username": "wuxiaoxian",
+    "credential_path": "E:\\workspace\\keycloak-local\\secrets\\admin-password.txt",
+    "target_host": "127.0.0.1",
+    "target_port": 8081,
+    "target_realm": "dsbit-business-api-local",
+    "target_client": "dsbit-admin-login"
+  },
+  "execution": {
+    "preflight_time": "2027-01-01T21:29:45+08:00",
+    "overall_status": "BLOCKED",
+    "stop_condition": "REV3 section 9 item 2: local Keycloak not running; no service start/stop/restart authorized",
+    "completed": false
+  },
+  "preflight": {
+    "port_8081_listening": false,
+    "port_8081_netstat": "no LISTENING or connection records for :8081",
+    "keycloak_process_found": false,
+    "target_service_confirmed_local_keycloak": false,
+    "service_started_or_restarted_by_agent": false
+  },
+  "credential_access": {
+    "path": "E:\\workspace\\keycloak-local\\secrets\\admin-password.txt",
+    "content_read": false,
+    "metadata_only": true,
+    "metadata": {
+      "exists": true,
+      "length_bytes": 32,
+      "last_write_time": "2027-01-01T08:42:54"
+    },
+    "plaintext_recorded": false
+  },
+  "requests": {
+    "token_endpoint_post_sent": 0,
+    "admin_rest_get_sent": 0,
+    "any_http_request_sent": 0,
+    "redirects": 0,
+    "retries": 0,
+    "non_whitelist_requests": 0,
+    "non_get_management_requests": 0
+  },
+  "config_evidence": null,
+  "findings": {
+    "A11-01": {
+      "item": "Realm/Client identity",
+      "status": "BLOCKED",
+      "reason": "127.0.0.1:8081 not listening; no GET sent"
+    },
+    "A11-02": {
+      "item": "Full Scope Allowed",
+      "status": "BLOCKED",
+      "value": null,
+      "reason": "client config not read"
+    },
+    "A11-03": {
+      "item": "Default/Optional Client Scopes",
+      "status": "BLOCKED",
+      "reason": "client scopes not read"
+    },
+    "A11-04": {
+      "item": "Scope/Role Mappings",
+      "status": "BLOCKED",
+      "reason": "scope mappings not read"
+    },
+    "A11-05": {
+      "item": "Protocol Mappers",
+      "status": "BLOCKED",
+      "reason": "protocol mappers not read"
+    },
+    "A11-06": {
+      "item": "Minimal privilege judgment",
+      "status": "NOT_VERIFIED",
+      "reason": "no actual configuration evidence obtained; historical docs and prior login success are not sufficient"
+    },
+    "A11-07": {
+      "item": "Request and integrity check",
+      "status": "PASS_WITH_DISCLOSURE",
+      "reason": "zero HTTP requests, zero redirects/retries, no non-whitelist request; before/after configuration snapshot diff unavailable because no config was read"
+    }
+  },
+  "prior_p0_status_retained": "NOT_VERIFIED",
+  "disclosures": [
+    "A-11 stopped at preflight because local Keycloak 127.0.0.1:8081 was not listening.",
+    "No credential content was read; only file metadata was checked.",
+    "No Token Endpoint POST and no Admin REST GET were sent; no Keycloak configuration was observed or changed.",
+    "No password, token, cookie, TOTP, or client secret was stored or output.",
+    "A-5 through A-10 remain NOT_GRANTED and were not executed."
+  ]
+}
