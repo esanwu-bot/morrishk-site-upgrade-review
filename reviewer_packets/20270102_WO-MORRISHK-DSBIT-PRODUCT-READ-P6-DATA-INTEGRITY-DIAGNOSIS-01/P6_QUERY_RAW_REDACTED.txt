@@ -1,0 +1,130 @@
+﻿TRANSACTION_READ_ONLY=on
+=== Q1 identity ===
+["icpdf_wp02_test", "icpdf_wp02_test_role", "127.0.0.1/32", 5432, "on", "PostgreSQL 16.10, compiled by Visual C++ build 1944, 64-bit"]
+
+=== Q2 role attributes ===
+["icpdf_wp02_test_role", false, false, false, true]
+
+=== Q3 table privileges (current_user) ===
+["pending_product_records", true, true, true, true, true]
+["product_documents", true, true, true, true, true]
+["product_identities", true, true, true, true, true]
+
+=== Q4 columns ===
+["pending_product_records", "pending_id", "text", "NO"]
+["pending_product_records", "source_run_id", "text", "NO"]
+["pending_product_records", "source_document_id", "text", "NO"]
+["pending_product_records", "brand", "text", "NO"]
+["pending_product_records", "mpn", "text", "NO"]
+["pending_product_records", "brand_status", "text", "NO"]
+["pending_product_records", "mpn_status", "text", "NO"]
+["pending_product_records", "requested_mpn_raw", "text", "YES"]
+["pending_product_records", "normalized_mpn", "text", "YES"]
+["pending_product_records", "brand_raw", "text", "YES"]
+["pending_product_records", "brand_candidate_ref", "text", "YES"]
+["pending_product_records", "variant_key_candidate", "text", "YES"]
+["pending_product_records", "pending_reasons", "jsonb", "NO"]
+["pending_product_records", "evidence_ref", "jsonb", "YES"]
+["pending_product_records", "document_version", "text", "YES"]
+["pending_product_records", "normalizer_version", "text", "NO"]
+["pending_product_records", "created_at", "timestamp with time zone", "NO"]
+["pending_product_records", "updated_at", "timestamp with time zone", "NO"]
+["product_documents", "document_id", "text", "NO"]
+["product_documents", "product_uid", "text", "NO"]
+["product_documents", "document_version", "text", "YES"]
+["product_documents", "normalizer_version", "text", "NO"]
+["product_documents", "created_at", "timestamp with time zone", "NO"]
+["product_identities", "product_uid", "text", "NO"]
+["product_identities", "pbk1", "text", "NO"]
+["product_identities", "brand_norm", "text", "NO"]
+["product_identities", "mpn_norm", "text", "NO"]
+["product_identities", "variant_key", "text", "NO"]
+["product_identities", "brand_status", "text", "NO"]
+["product_identities", "mpn_status", "text", "NO"]
+["product_identities", "identity_created_at", "timestamp with time zone", "NO"]
+["product_identities", "identity_updated_at", "timestamp with time zone", "NO"]
+["product_identities", "normalizer_version_at_creation", "text", "NO"]
+
+=== Q5 constraints ===
+["product_read.pending_product_records", "pending_product_records_brand_check", "c", "CHECK ((btrim(brand) <> ''::text))"]
+["product_read.pending_product_records", "pending_product_records_brand_status_check", "c", "CHECK ((brand_status = ANY (ARRAY['CONFIRMED'::text, 'PENDING_BRAND'::text])))"]
+["product_read.pending_product_records", "pending_product_records_check", "c", "CHECK ((updated_at >= created_at))"]
+["product_read.pending_product_records", "pending_product_records_document_version_check", "c", "CHECK (((document_version IS NULL) OR (btrim(document_version) <> ''::text)))"]
+["product_read.pending_product_records", "pending_product_records_mpn_check", "c", "CHECK ((btrim(mpn) <> ''::text))"]
+["product_read.pending_product_records", "pending_product_records_mpn_status_check", "c", "CHECK ((mpn_status = ANY (ARRAY['CONFIRMED'::text, 'PENDING'::text])))"]
+["product_read.pending_product_records", "pending_product_records_normalizer_version_check", "c", "CHECK ((btrim(normalizer_version) <> ''::text))"]
+["product_read.pending_product_records", "pending_product_records_pending_id_check", "c", "CHECK ((btrim(pending_id) <> ''::text))"]
+["product_read.pending_product_records", "pending_product_records_pending_reasons_check", "c", "CHECK ((jsonb_typeof(pending_reasons) = 'array'::text))"]
+["product_read.pending_product_records", "pending_product_records_pkey", "p", "PRIMARY KEY (pending_id)"]
+["product_read.pending_product_records", "pending_product_records_source_document_id_check", "c", "CHECK ((btrim(source_document_id) <> ''::text))"]
+["product_read.pending_product_records", "pending_product_records_source_document_id_key", "u", "UNIQUE (source_document_id)"]
+["product_read.pending_product_records", "pending_product_records_source_run_id_check", "c", "CHECK ((btrim(source_run_id) <> ''::text))"]
+["product_read.product_documents", "product_documents_document_id_check", "c", "CHECK ((btrim(document_id) <> ''::text))"]
+["product_read.product_documents", "product_documents_document_version_check", "c", "CHECK (((document_version IS NULL) OR (btrim(document_version) <> ''::text)))"]
+["product_read.product_documents", "product_documents_normalizer_version_check", "c", "CHECK ((btrim(normalizer_version) <> ''::text))"]
+["product_read.product_documents", "product_documents_pkey", "p", "PRIMARY KEY (document_id)"]
+["product_read.product_documents", "product_documents_product_uid_fkey", "f", "FOREIGN KEY (product_uid) REFERENCES product_read.product_identities(product_uid) ON DELETE RESTRICT"]
+["product_read.product_identities", "product_identities_brand_norm_check", "c", "CHECK ((btrim(brand_norm) <> ''::text))"]
+["product_read.product_identities", "product_identities_brand_status_check", "c", "CHECK ((brand_status = 'CONFIRMED'::text))"]
+["product_read.product_identities", "product_identities_check", "c", "CHECK ((identity_updated_at >= identity_created_at))"]
+["product_read.product_identities", "product_identities_mpn_norm_check", "c", "CHECK ((btrim(mpn_norm) <> ''::text))"]
+["product_read.product_identities", "product_identities_mpn_status_check", "c", "CHECK ((mpn_status = 'CONFIRMED'::text))"]
+["product_read.product_identities", "product_identities_normalizer_version_at_creation_check", "c", "CHECK ((btrim(normalizer_version_at_creation) <> ''::text))"]
+["product_read.product_identities", "product_identities_pbk1_check", "c", "CHECK ((pbk1 ~~ 'pbk1_%'::text))"]
+["product_read.product_identities", "product_identities_pkey", "p", "PRIMARY KEY (product_uid)"]
+["product_read.product_identities", "product_identities_product_uid_check", "c", "CHECK ((btrim(product_uid) <> ''::text))"]
+["product_read.product_identities", "product_identities_variant_key_check", "c", "CHECK ((btrim(variant_key) <> ''::text))"]
+
+=== Q6 indexes ===
+["pending_product_records", "pending_product_records_pkey", "CREATE UNIQUE INDEX pending_product_records_pkey ON product_read.pending_product_records USING btree (pending_id)"]
+["pending_product_records", "pending_product_records_source_document_id_key", "CREATE UNIQUE INDEX pending_product_records_source_document_id_key ON product_read.pending_product_records USING btree (source_document_id)"]
+["product_documents", "product_documents_pkey", "CREATE UNIQUE INDEX product_documents_pkey ON product_read.product_documents USING btree (document_id)"]
+["product_documents", "product_documents_product_uid_idx", "CREATE INDEX product_documents_product_uid_idx ON product_read.product_documents USING btree (product_uid)"]
+["product_identities", "product_identities_pkey", "CREATE UNIQUE INDEX product_identities_pkey ON product_read.product_identities USING btree (product_uid)"]
+
+=== Q7 triggers/views/routines ===
+(0 rows)
+
+=== Q8 row counts ===
+["product_identities", 3]
+["product_documents", 4]
+["pending_product_records", 4]
+
+=== Q9 intra-table duplicate checks ===
+["documents_dup_document_id", 0]
+["pending_dup_source_document_id", 0]
+["identities_dup_pbk1_groups", 0]
+["identities_dup_brand_mpn_variant_groups", 0]
+["identities_with_multi_documents", 1]
+
+=== Q10 cross-table overlap (document_id redacted to sha256 prefix) ===
+{"overlap_count": 1}
+{"document_id_sha256_prefix12": "51cdb0dd9b9f", "matches_wp04_fixture_doc_id": true, "version_equal": false, "normalizer_equal": true, "brand_equal": false, "mpn_equal": false, "pending_brand_status": "PENDING_BRAND", "pending_mpn_status": "PENDING", "pending_reasons": "[\"SYNTHETIC_AMBIGUITY_FIXTURE\"]"}
+
+=== Q11 orphan checks ===
+["pending_without_confirmed_document", 3]
+["confirmed_document_without_pending", 3]
+
+=== Q12 pending status distribution ===
+["CONFIRMED", "PENDING", 1]
+["PENDING_BRAND", "CONFIRMED", 1]
+["PENDING_BRAND", "PENDING", 2]
+
+=== Q13 confirmed identities status distribution ===
+["CONFIRMED", "CONFIRMED", 3]
+
+=== Q14 documents per identity distribution ===
+[1, 2]
+[2, 1]
+
+=== Q15 pending reasons distribution ===
+["[\"BRAND_PENDING\", \"MPN_PENDING\"]", 1]
+["[\"BRAND_PENDING\"]", 1]
+["[\"MPN_LOW_CONFIDENCE\", \"MANUAL_REVIEW_REQUIRED\"]", 1]
+["[\"SYNTHETIC_AMBIGUITY_FIXTURE\"]", 1]
+
+=== Q16 pending rows with both statuses CONFIRMED ===
+[0]
+
+DONE
+EXIT_CODE=0
