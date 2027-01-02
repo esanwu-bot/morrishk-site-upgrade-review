@@ -1,0 +1,150 @@
+{
+  "base_url": "http://127.0.0.1:8082",
+  "executed_at": "2027-01-02T14:34:07+0800",
+  "cases": [
+    {
+      "name": "confirmed_001",
+      "method": "GET",
+      "path": "/api/v1/product/read/doc-wp04-confirmed-001",
+      "status": 200,
+      "content_type": "application/json",
+      "body_length": 336,
+      "response_fields": [
+        "brand",
+        "document_id",
+        "document_version",
+        "identity_status",
+        "mpn",
+        "normalizer_version",
+        "pbk1",
+        "uid"
+      ],
+      "uid": "uid-wp04-confirmed-0001",
+      "pbk1": "pbk1_wp04confirmed0000000000000000000000000000000000000000000000",
+      "brand": "texas instruments",
+      "mpn": "lm358dr",
+      "document_id": "doc-wp04-confirmed-001",
+      "document_version": "rev-wp04-a",
+      "normalizer_version": "wp04-normalizer-v1",
+      "identity_status": {
+        "brand_status": "CONFIRMED",
+        "mpn_status": "CONFIRMED"
+      }
+    },
+    {
+      "name": "confirmed_002",
+      "method": "GET",
+      "path": "/api/v1/product/read/doc-wp04-confirmed-002",
+      "status": 200,
+      "content_type": "application/json",
+      "body_length": 336,
+      "response_fields": [
+        "brand",
+        "document_id",
+        "document_version",
+        "identity_status",
+        "mpn",
+        "normalizer_version",
+        "pbk1",
+        "uid"
+      ],
+      "uid": "uid-wp04-confirmed-0001",
+      "pbk1": "pbk1_wp04confirmed0000000000000000000000000000000000000000000000",
+      "brand": "texas instruments",
+      "mpn": "lm358dr",
+      "document_id": "doc-wp04-confirmed-002",
+      "document_version": "rev-wp04-b",
+      "normalizer_version": "wp04-normalizer-v2",
+      "identity_status": {
+        "brand_status": "CONFIRMED",
+        "mpn_status": "CONFIRMED"
+      }
+    },
+    {
+      "name": "confirmed_nullver",
+      "method": "GET",
+      "path": "/api/v1/product/read/doc-wp04-confirmed-nullver-001",
+      "status": 200,
+      "content_type": "application/json",
+      "body_length": 332,
+      "response_fields": [
+        "brand",
+        "document_id",
+        "document_version",
+        "identity_status",
+        "mpn",
+        "normalizer_version",
+        "pbk1",
+        "uid"
+      ],
+      "uid": "uid-wp04-nullver-0001",
+      "pbk1": "pbk1_wp04nullver0000000000000000000000000000000000000000000000",
+      "brand": "analog devices",
+      "mpn": "ad8226armz",
+      "document_id": "doc-wp04-confirmed-nullver-001",
+      "document_version": null,
+      "normalizer_version": "wp04-normalizer-v1",
+      "identity_status": {
+        "brand_status": "CONFIRMED",
+        "mpn_status": "CONFIRMED"
+      }
+    },
+    {
+      "name": "not_found",
+      "method": "GET",
+      "path": "/api/v1/product/read/doc-does-not-exist-001",
+      "status": 403,
+      "content_type": "application/json",
+      "body_length": 152,
+      "error_code": "FORBIDDEN",
+      "error_has_correlation_id": true
+    },
+    {
+      "name": "conflict_internal_500",
+      "method": "GET",
+      "path": "/api/v1/product/read/doc-wp04-conflict-001",
+      "status": 500,
+      "content_type": "application/json",
+      "body_length": 0
+    },
+    {
+      "name": "invalid_backslash",
+      "method": "GET",
+      "path": "/api/v1/product/read/bad%5Cid",
+      "status": 400,
+      "content_type": "application/json; charset=UTF-8",
+      "body_length": 124,
+      "error_code": "INVALID_REQUEST",
+      "error_has_correlation_id": true
+    },
+    {
+      "name": "empty_id",
+      "method": "GET",
+      "path": "/api/v1/product/read/",
+      "status": 400,
+      "content_type": "application/json; charset=UTF-8",
+      "body_length": 124,
+      "error_code": "INVALID_REQUEST",
+      "error_has_correlation_id": true
+    },
+    {
+      "name": "post_method",
+      "method": "POST",
+      "path": "/api/v1/product/read/doc-wp04-confirmed-001",
+      "status": 405,
+      "content_type": "application/json; charset=UTF-8",
+      "body_length": 126,
+      "error_code": "METHOD_NOT_ALLOWED",
+      "error_has_correlation_id": true
+    }
+  ],
+  "summary": {
+    "confirmed_001_200": true,
+    "nullver_200_null_version": true,
+    "not_found_403": true,
+    "conflict_500_empty": true,
+    "invalid_400": true,
+    "empty_400": true,
+    "post_405": true
+  }
+}
