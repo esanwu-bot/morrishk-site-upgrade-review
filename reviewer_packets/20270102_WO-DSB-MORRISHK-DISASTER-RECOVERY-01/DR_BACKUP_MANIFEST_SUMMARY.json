@@ -1,0 +1,924 @@
+{
+  "work_order": "WO-DSB-MORRISHK-DISASTER-RECOVERY-01",
+  "batch_dir": "H:\\backup\\DsBit-Morrishk-Disaster-Recovery\\batch_20270102_155500",
+  "status": "BACKUP_VERIFIED",
+  "generated_at_utc": "2027-01-02T09:06:28.557966+00:00",
+  "authorization": "OWNER_AUTHORIZED_FOR_ONE_RUN",
+  "asset_count": 106,
+  "asset_categories": {
+    "DsBit": 13,
+    "Morrishk": 73,
+    "evidence": 19,
+    "workspace": 1
+  },
+  "file_count": 49119,
+  "total_bytes": 2637425202,
+  "total_mb": 2515.24,
+  "failed_files": [],
+  "not_backed_up": [
+    {
+      "path": "Morrishk/active-worktrees/.scratch/xgpmsys-mcp-001-review-push/reviewer_packets/20261229_WO-XGPMSYS-MCP-001/xgPmSys-changes-713d3ac-to-a515bb0.patch",
+      "reason": "ISOLATED_SENSITIVE",
+      "patterns": [
+        "xgpms_password_assign"
+      ]
+    }
+  ],
+  "sensitive_scan": {
+    "isolated_count": 1,
+    "target_zero_hits": true,
+    "excluded_filename_count": 105,
+    "post_copy_scan_hits": 0,
+    "config_templates_included": [
+      "DsBit/repositories/icpdf-extractor/.env.example",
+      "Morrishk/repositories/morrishk-site/.env.example",
+      "Morrishk/repositories/morrishk-site/frontend/.env.example",
+      "Morrishk/repositories/morrishk-site-upgrade-review/research/api-integration-poc/.env.example"
+    ]
+  },
+  "verification": {
+    "verified_at_utc": "2027-01-02T09:06:28.566989+00:00",
+    "checked_files": 49119,
+    "errors": [],
+    "all_ok": true,
+    "note": "full batch SHA verification performed by verify_sha256.py after finalization"
+  },
+  "independent_verification": {
+    "verified_at_utc": "2027-01-02T09:11:42.173776+00:00",
+    "entries_checked": 49120,
+    "all_ok": true,
+    "errors": [],
+    "sha256sums_sha256": "1cb1cff246fe078a60e62c477b65ddf4b0656a4b29caf5ad51a4c463123c69fe",
+    "manifest_sha256": "2dd27a09cac9b15b11809eddd3634bb85175c8bfd679c178aa820556a1039260"
+  },
+  "retry_summary": {
+    "initial_failed": 2039,
+    "retry_ok": 2039,
+    "retry_failed": 0,
+    "reason": "Windows 260-char path limit fixed via \\\\?\\ extended paths"
+  },
+  "recopied_synthetic_marker_false_positives": [
+    {
+      "path": "DsBit/active-worktrees/.scratch/dsbit-readiness-01-admin/admin/tests/test_admin_oidc.py",
+      "status": "RECOPIED_SYNTHETIC_MARKER_FALSE_POSITIVE"
+    },
+    {
+      "path": "evidence/dsbit-product-read-p8-local-integration-final-acceptance-01/P8_INTEGRATION_ACCEPTANCE_MATRIX.md",
+      "status": "RECOPIED_SYNTHETIC_MARKER_FALSE_POSITIVE"
+    },
+    {
+      "path": "Morrishk/active-worktrees/.scratch/wo-morrishk-dsbit-product-read-p8-review/reviewer_packets/20270102_WO-MORRISHK-DSBIT-PRODUCT-READ-P8-LOCAL-INTEGRATION-FINAL-ACCEPTANCE-01/P8_INTEGRATION_ACCEPTANCE_MATRIX.md",
+      "status": "RECOPIED_SYNTHETIC_MARKER_FALSE_POSITIVE"
+    }
+  ],
+  "assets": [
+    {
+      "asset": "DsBit/repositories/icpdf-extractor",
+      "category": "DsBit",
+      "source": "E:\\workspace\\icpdf-extractor",
+      "copied_count": 1606,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/repositories/morrishk-site",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\独立站\\morrishk-site",
+      "copied_count": 1354,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/repositories/morrishk-site-upgrade-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\独立站\\morrishk-site-upgrade-review",
+      "copied_count": 1748,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "DsBit/active-worktrees/.scratch/dsbit-admin-03-dev",
+      "category": "DsBit",
+      "source": "E:\\workspace\\.scratch\\dsbit-admin-03-dev",
+      "copied_count": 1134,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "DsBit/active-worktrees/.scratch/dsbit-admin-wo03-s1a",
+      "category": "DsBit",
+      "source": "E:\\workspace\\.scratch\\dsbit-admin-wo03-s1a",
+      "copied_count": 917,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "DsBit/active-worktrees/.scratch/dsbit-admin-wo03-s2-api01-04",
+      "category": "DsBit",
+      "source": "E:\\workspace\\.scratch\\dsbit-admin-wo03-s2-api01-04",
+      "copied_count": 927,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "DsBit/active-worktrees/.scratch/dsbit-clean-600439a5",
+      "category": "DsBit",
+      "source": "E:\\workspace\\.scratch\\dsbit-clean-600439a5",
+      "copied_count": 764,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "DsBit/active-worktrees/.scratch/dsbit-merge-prep",
+      "category": "DsBit",
+      "source": "E:\\workspace\\.scratch\\dsbit-merge-prep",
+      "copied_count": 765,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "DsBit/active-worktrees/.scratch/dsbit-p02-design",
+      "category": "DsBit",
+      "source": "E:\\workspace\\.scratch\\dsbit-p02-design",
+      "copied_count": 782,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "DsBit/active-worktrees/.scratch/dsbit-p02-review",
+      "category": "DsBit",
+      "source": "E:\\workspace\\.scratch\\dsbit-p02-review",
+      "copied_count": 781,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "DsBit/active-worktrees/.scratch/dsbit-production-pilot-local",
+      "category": "DsBit",
+      "source": "E:\\workspace\\.scratch\\dsbit-production-pilot-local",
+      "copied_count": 941,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "DsBit/active-worktrees/.scratch/dsbit-readiness-01-admin",
+      "category": "DsBit",
+      "source": "E:\\workspace\\.scratch\\dsbit-readiness-01-admin",
+      "copied_count": 947,
+      "isolated_sensitive": 1,
+      "failed": 0
+    },
+    {
+      "asset": "DsBit/active-worktrees/.scratch/dsbit-readiness-01-parser",
+      "category": "DsBit",
+      "source": "E:\\workspace\\.scratch\\dsbit-readiness-01-parser",
+      "copied_count": 839,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "DsBit/active-worktrees/.scratch/dsbit-sessionb-sec",
+      "category": "DsBit",
+      "source": "E:\\workspace\\.scratch\\dsbit-sessionb-sec",
+      "copied_count": 819,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "DsBit/active-worktrees/icpdf-extractor-stage-b1",
+      "category": "DsBit",
+      "source": "E:\\workspace\\icpdf-extractor-stage-b1",
+      "copied_count": 838,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-commercial-signoff",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-commercial-signoff",
+      "copied_count": 485,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-admin-pdf10-layer1-readonly-acl-followup-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-admin-pdf10-layer1-readonly-acl-followup-review",
+      "copied_count": 307,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-admin-pdf10-layer1-readonly-acl-followup-v3-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-admin-pdf10-layer1-readonly-acl-followup-v3-review",
+      "copied_count": 312,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-admin-pdf10-layer1-readonly-acl-followup-v4-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-admin-pdf10-layer1-readonly-acl-followup-v4-review",
+      "copied_count": 317,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-admin-pdf10-layer1-readonly-acl-followup-v5-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-admin-pdf10-layer1-readonly-acl-followup-v5-review",
+      "copied_count": 333,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-admin-pdf10-layer1-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-admin-pdf10-layer1-review",
+      "copied_count": 302,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-admin-pdf10-t1-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-admin-pdf10-t1-review",
+      "copied_count": 287,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-admin-pdf10-t1-review-fix-01",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-admin-pdf10-t1-review-fix-01",
+      "copied_count": 288,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-admin-planning-01-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-admin-planning-01-review",
+      "copied_count": 437,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-integration-contract-security-01-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-integration-contract-security-01-review",
+      "copied_count": 290,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-integration-handoff-01-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-integration-handoff-01-review",
+      "copied_count": 287,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-production-environment-discovery-readonly-01-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-production-environment-discovery-readonly-01-review",
+      "copied_count": 282,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-server-resource-inventory-01-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-server-resource-inventory-01-review",
+      "copied_count": 284,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo03-contract-clarification-r03-01-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-contract-clarification-r03-01-review",
+      "copied_count": 297,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo03-contract-prep-01-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-contract-prep-01-review",
+      "copied_count": 284,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo03-final-contract-candidate-01-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-final-contract-candidate-01-review",
+      "copied_count": 286,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo03-s0-readonly-inventory-01-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-s0-readonly-inventory-01-review",
+      "copied_count": 311,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo03-s1-a-r3-manual-sync-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-s1-a-r3-manual-sync-review",
+      "copied_count": 376,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo03-s1-a-r3-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-s1-a-r3-review",
+      "copied_count": 369,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo03-s1-a-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-s1-a-review",
+      "copied_count": 348,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo03-s1-b2-lr-a-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-s1-b2-lr-a-review",
+      "copied_count": 447,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo03-s1-b2-lr-b-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-s1-b2-lr-b-review",
+      "copied_count": 474,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo03-s1-b2-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-s1-b2-review",
+      "copied_count": 431,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo03-s1-c-a-rev1-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-s1-c-a-rev1-review",
+      "copied_count": 511,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo03-s1-c-a-rev2-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-s1-c-a-rev2-review",
+      "copied_count": 525,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo03-s1-c-a-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-s1-c-a-review",
+      "copied_count": 493,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo03-s1-d-evidence-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-s1-d-evidence-review",
+      "copied_count": 540,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo03-s1-d-owner-acceptance-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-s1-d-owner-acceptance-review",
+      "copied_count": 553,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo03-s1-technical-plan-01-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-s1-technical-plan-01-review",
+      "copied_count": 319,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo03-s1-technical-plan-r1-01-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-s1-technical-plan-r1-01-review",
+      "copied_count": 328,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo03-s2-api01-04-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo03-s2-api01-04-review",
+      "copied_count": 573,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo04-stage-a-acceptance-package-01-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo04-stage-a-acceptance-package-01-review",
+      "copied_count": 583,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo04-stage-b-delivery-01-rev1-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo04-stage-b-delivery-01-rev1-review",
+      "copied_count": 635,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-dsbit-wo04-stage-b-delivery-01-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-dsbit-wo04-stage-b-delivery-01-review",
+      "copied_count": 611,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-owner-decision",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-owner-decision",
+      "copied_count": 719,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-p0-2-closeout",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-p0-2-closeout",
+      "copied_count": 444,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-sessionb-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-sessionb-review",
+      "copied_count": 412,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-site-foundation-03-prep-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-site-foundation-03-prep-review",
+      "copied_count": 285,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-site-foundation-04-wpa-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-site-foundation-04-wpa-review",
+      "copied_count": 289,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-site-foundation-impl-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-site-foundation-impl-review",
+      "copied_count": 1046,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-site-foundation-impl-review-push",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-site-foundation-impl-review-push",
+      "copied_count": 313,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-site-foundation-plan-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-site-foundation-plan-review",
+      "copied_count": 280,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-site-wo-product-query",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-site-wo-product-query",
+      "copied_count": 940,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-site-wo-product-query-rev1",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-site-wo-product-query-rev1",
+      "copied_count": 951,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-startup-guide-01-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-startup-guide-01-review",
+      "copied_count": 291,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-wo-local01-r1-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-wo-local01-r1-review",
+      "copied_count": 306,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/morrishk-xgpmsys-sync-001-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\morrishk-xgpmsys-sync-001-review",
+      "copied_count": 324,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/wo-dsbit-admin-n5-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\wo-dsbit-admin-n5-review",
+      "copied_count": 298,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/wo-dsbit-admin-n6c-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\wo-dsbit-admin-n6c-review",
+      "copied_count": 293,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/wo-dsbit-production-local-deployment-pilot-01-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\wo-dsbit-production-local-deployment-pilot-01-review",
+      "copied_count": 691,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/wo-dsbit-production-local-readiness-01-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\wo-dsbit-production-local-readiness-01-review",
+      "copied_count": 746,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/wo-dsbit-production-local-readiness-01-stage-b-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\wo-dsbit-production-local-readiness-01-stage-b-review",
+      "copied_count": 863,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/wo-morrishk-dsbit-product-read-p5-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\wo-morrishk-dsbit-product-read-p5-review",
+      "copied_count": 316,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/wo-morrishk-dsbit-product-read-p6-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\wo-morrishk-dsbit-product-read-p6-review",
+      "copied_count": 323,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/wo-morrishk-dsbit-product-read-p7-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\wo-morrishk-dsbit-product-read-p7-review",
+      "copied_count": 329,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/wo-morrishk-dsbit-product-read-p8-review",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\wo-morrishk-dsbit-product-read-p8-review",
+      "copied_count": 346,
+      "isolated_sensitive": 1,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/wo_iq_archive/repo",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\wo_iq_archive\\repo",
+      "copied_count": 347,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/wo_iq_archive/repo_addendum",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\wo_iq_archive\\repo_addendum",
+      "copied_count": 726,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/.scratch/xgpmsys-mcp-001-review-push",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\.scratch\\xgpmsys-mcp-001-review-push",
+      "copied_count": 402,
+      "isolated_sensitive": 1,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/_review_worktrees/dsb-pdf-stage-b-inventory",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\_review_worktrees\\dsb-pdf-stage-b-inventory",
+      "copied_count": 291,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/_review_worktrees/p0-2-a5-evidence",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\_review_worktrees\\p0-2-a5-evidence",
+      "copied_count": 291,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/_review_worktrees/wp-06-02-verification-plan",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\_review_worktrees\\wp-06-02-verification-plan",
+      "copied_count": 1577,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/_review_worktrees/xgpmsys-owner-review-workflow",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\_review_worktrees\\xgpmsys-owner-review-workflow",
+      "copied_count": 312,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/独立站/morrishk-site-fix-wt-session-a",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\独立站\\morrishk-site-fix-wt-session-a",
+      "copied_count": 628,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/独立站/morrishk-site-foundation-wt",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\独立站\\morrishk-site-foundation-wt",
+      "copied_count": 1057,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/独立站/morrishk-site-r38-wt",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\独立站\\morrishk-site-r38-wt",
+      "copied_count": 659,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/独立站/morrishk-site-r39-wt",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\独立站\\morrishk-site-r39-wt",
+      "copied_count": 701,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/独立站/morrishk-site-r43-wt",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\独立站\\morrishk-site-r43-wt",
+      "copied_count": 639,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/独立站/morrishk-site-upgrade-review-wt-r43",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\独立站\\morrishk-site-upgrade-review-wt-r43",
+      "copied_count": 494,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/独立站/morrishk-site-upgrade-review-wt-session-a",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\独立站\\morrishk-site-upgrade-review-wt-session-a",
+      "copied_count": 466,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "Morrishk/active-worktrees/独立站/morrishk-site-wt-wp-sec-01a",
+      "category": "Morrishk",
+      "source": "E:\\workspace\\独立站\\morrishk-site-wt-wp-sec-01a",
+      "copied_count": 778,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/product-read-local-integration-evidence",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\product-read-local-integration-evidence",
+      "copied_count": 21,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/product-read-p3-evidence",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\product-read-p3-evidence",
+      "copied_count": 13,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/product-read-p4-evidence",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\product-read-p4-evidence",
+      "copied_count": 13,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/dsbit-product-read-p5-api-error-semantics-01",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\dsbit-product-read-p5-api-error-semantics-01",
+      "copied_count": 9,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/dsbit-product-read-p6-data-integrity-diagnosis-01",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\dsbit-product-read-p6-data-integrity-diagnosis-01",
+      "copied_count": 6,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/dsbit-product-read-p7-pending-lifecycle-decision-01",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\dsbit-product-read-p7-pending-lifecycle-decision-01",
+      "copied_count": 5,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/dsbit-product-read-p8-local-integration-final-acceptance-01",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\dsbit-product-read-p8-local-integration-final-acceptance-01",
+      "copied_count": 16,
+      "isolated_sensitive": 1,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/keycloak-morrishk-client-01-evidence",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\keycloak-morrishk-client-01-evidence",
+      "copied_count": 14,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/dsbit-product-read-jwt-claims-review-01",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\dsbit-product-read-jwt-claims-review-01",
+      "copied_count": 4,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/q10cd_decision_briefs",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\q10cd_decision_briefs",
+      "copied_count": 4,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/wo-web-product-query-local-01-delivery",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\wo-web-product-query-local-01-delivery",
+      "copied_count": 5,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/wo-web-product-query-local-01-check",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\wo-web-product-query-local-01-check",
+      "copied_count": 2,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/wo-local01-acceptance",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\wo-local01-acceptance",
+      "copied_count": 15,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/xgpmsys-n6c-rev4-sync",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\xgpmsys-n6c-rev4-sync",
+      "copied_count": 21,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/xgpmsys-n6c-owner-acceptance-sync",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\xgpmsys-n6c-owner-acceptance-sync",
+      "copied_count": 21,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/xgpmsys-pm5-fix",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\xgpmsys-pm5-fix",
+      "copied_count": 6,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/xgpmsys-progress-sync-n4",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\xgpmsys-progress-sync-n4",
+      "copied_count": 29,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/wo-xgpmsys-sync-local-pilot-progress-01",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\wo-xgpmsys-sync-local-pilot-progress-01",
+      "copied_count": 10,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "evidence/n6b-evidence",
+      "category": "evidence",
+      "source": "E:\\workspace\\.scratch\\n6b-evidence",
+      "copied_count": 6,
+      "isolated_sensitive": 0,
+      "failed": 0
+    },
+    {
+      "asset": "workspace/current-work",
+      "category": "workspace",
+      "source": "d:\\Documents\\Trae-CN\\temp_20261229_01",
+      "copied_count": 43,
+      "isolated_sensitive": 0,
+      "failed": 0
+    }
+  ]
+}

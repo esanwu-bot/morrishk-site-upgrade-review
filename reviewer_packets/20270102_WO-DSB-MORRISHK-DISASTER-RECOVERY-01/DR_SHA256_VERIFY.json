@@ -1,0 +1,9 @@
+{
+  "verified_at_utc": "2027-01-02T09:11:42.173776+00:00",
+  "batch_dir": "H:\\backup\\DsBit-Morrishk-Disaster-Recovery\\batch_20270102_155500",
+  "entries_checked": 49120,
+  "errors": [],
+  "all_ok": true,
+  "sha256sums_sha256": "1cb1cff246fe078a60e62c477b65ddf4b0656a4b29caf5ad51a4c463123c69fe",
+  "manifest_sha256": "2dd27a09cac9b15b11809eddd3634bb85175c8bfd679c178aa820556a1039260"
+}
