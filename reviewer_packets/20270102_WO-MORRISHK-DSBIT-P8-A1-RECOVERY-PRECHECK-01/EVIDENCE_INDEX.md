@@ -9,6 +9,7 @@
 - Git HEAD：`abae2188601660bea2aa4eb02db6931755f76ee1`（分支 `review/20261225-keycloak-local-deploy-01`，工作区干净）
 - 历史提交：`6721ff73a2f15245b92777e4eb4b36766c216673`（2026-12-25 13:14:13 原始交付）→ `abae218...`（2026-12-25 13:42:57 KCF-01～KCF-04 整改）
 - `SHA256SUMS.txt`：39 条，逐项实测 39/39 一致。
+- **补充说明引用（Doubao SHA256 核验口径）**：见 `DOUBAO_SHA256_VERIFICATION_SCOPE_CLARIFICATION.md`。Doubao 此前实际复算 26 项，结果 `CONFIRMED / 26_OF_26_MATCH`；其余 13 项为清单条目，此前未读取、未计算 SHA-256，其独立哈希及处理方式 `NOT_VERIFIED`；TRAE 报告的 39/39 属执行方报告结果，状态 `REPORTED`；两次核验针对同一目录、同一 HEAD、同一清单，差异源于核验策略；F: Secret/H2 不属于这 39 项且未重新读取（`NOT_VERIFIED`）。该引用不改写原执行结果，不改变 A1 `BLOCKED` 结论。
 
 | 文件 | SHA256 | 状态/用途 |
 |---|---|---|
@@ -53,6 +54,7 @@
 
 - 工作目录：`E:\workspace\.scratch\wo-morrishk-dsbit-p8-a1-recovery-precheck-01\`
 - 交付：`EXECUTION_REPORT.md`、`SCRIPT_STATIC_REVIEW.md`、`SCRIPT_RISK_REGISTER.md`、`F_INSTANCE_READ_ONLY_INVENTORY.md`、`COLD_BACKUP_PLAN.md`、`ROLLBACK_PLAN.md`、`OWNER_DECISION_REGISTER.md`、`EVIDENCE_INDEX.md`、`SHA256SUMS.txt`
+- 补充归档：`DOUBAO_SHA256_VERIFICATION_SCOPE_CLARIFICATION.md`（工单 `WO-MORRISHK-DSBIT-P8-A1-PRECHECK-DOUBAO-CLARIFICATION-ARCHIVE-01`；仅文档归档，不改变 A1 `BLOCKED`）
 - 审核包（如推送）：`reviewer_packets/20270102_WO-MORRISHK-DSBIT-P8-A1-RECOVERY-PRECHECK-01/`，分支 `review/20270102-wo-morrishk-dsbit-p8-a1-recovery-precheck-01`（仅审核仓库；不触碰业务仓库）。
 
 ## 5. 未执行/未验证清单

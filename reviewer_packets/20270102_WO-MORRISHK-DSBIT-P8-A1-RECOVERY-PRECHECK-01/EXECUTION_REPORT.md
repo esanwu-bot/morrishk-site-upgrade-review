@@ -83,3 +83,9 @@
 - 但存在必须先解决的 P0 脚本/环境/备份/权限前置，且本轮未执行任何恢复、备份写入或实时探测；
 - 解除 `BLOCKED` 的最小条件：① 确认/安装 PowerShell 7 并验证 `stop-keycloak.ps1` 优雅关闭成功（无 `graceful_shutdown_incomplete_fallback_force=true`）；② 按 `COLD_BACKUP_PLAN.md` 完成并校验完整冷备份（含独立 Secret 保留与 H: 受限子目录）；③ 修复/确认启动前端口、H2、基线 Realm/Issuer 校验及回滚步骤；④ Owner 明确授权下一阶段（启动/恢复/验证/P9 分别授权）。
 - 本轮到此停止，等待 Owner 对下一阶段作出明确决定；不自动启动 A1 恢复、不写备份、不启停服务、不进入 P9。
+
+## 6. 补充证据引用（Doubao SHA256 核验口径说明）
+
+- 归档工单：`WO-MORRISHK-DSBIT-P8-A1-PRECHECK-DOUBAO-CLARIFICATION-ARCHIVE-01`；新增补充说明：`DOUBAO_SHA256_VERIFICATION_SCOPE_CLARIFICATION.md`。
+- 口径补充：同一交付包目录、同一 Git HEAD `abae218...`、同一份 39 项 `SHA256SUMS.txt` 下，Doubao 此前实际复算 26 项，结果 `CONFIRMED / 26_OF_26_MATCH`；其余 13 项均属清单条目，此前未读取、未计算 SHA-256，其独立哈希及处理方式 `NOT_VERIFIED`；TRAE 报告的 39/39 属执行方报告结果，状态 `REPORTED`；两次核验差异源于核验策略；F: `secrets\local-secrets.env` 与 H2 数据文件不属于这 39 项且未重新读取（`NOT_VERIFIED`）。
+- 本节仅为补充证据引用，不改写原始执行结果，不改变 A1 `BLOCKED` 结论，不构成恢复实施或 P9 授权。
