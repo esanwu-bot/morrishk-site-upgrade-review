@@ -1,0 +1,85 @@
+{
+  "dry_run": false,
+  "target": {
+    "pm_id": 44,
+    "project_code": "MORRISHK_DSBIT",
+    "project_name": "Morrishk + Ds Bit 产品数据系统",
+    "work_order_no": "WO-20270102-0001",
+    "title": "WO-DSB-MORRISHK-DISASTER-RECOVERY-01 DsBit / Morrishk 单次灾备执行与可复用 Disaster Recovery Skill 封装"
+  },
+  "before": {
+    "status": "待验收",
+    "owner_acceptance_status": "NOT_SUBMITTED",
+    "owner_acceptance_note": null,
+    "owner_accepted_at": null,
+    "latest_owner_decision": null,
+    "implementation_branch": "review/20270102-wo-dsb-morrishk-disaster-recovery-01",
+    "commit_sha": "74f389801e72d83f95855aa28113727aaf0604bc",
+    "test_result": "灾备 BACKUP_VERIFIED（49,119 files / 2,637,425,202 bytes；SHA 49,120 项全量校验 0 错误）；Skill PACKAGED_AND_TESTED（10 passed in 3.03s）；Owner 验收 PENDING",
+    "review_records": 0,
+    "review_history": 0,
+    "owner_review_history": 0,
+    "title": "WO-DSB-MORRISHK-DISASTER-RECOVERY-01 DsBit / Morrishk 单次灾备执行与可复用 Disaster Recovery Skill 封装",
+    "project_id": 1
+  },
+  "after": {
+    "status": "待验收",
+    "owner_acceptance_status": "NOT_SUBMITTED",
+    "owner_acceptance_note": null,
+    "owner_accepted_at": null,
+    "latest_owner_decision": null,
+    "implementation_branch": "review/20270102-wo-dsb-morrishk-disaster-recovery-01",
+    "commit_sha": "74f389801e72d83f95855aa28113727aaf0604bc",
+    "test_result": "灾备 BACKUP_VERIFIED（49,119 files / 2,637,425,202 bytes；SHA 49,120 项全量校验 0 错误）；Skill PACKAGED_AND_TESTED（10 passed in 3.03s）；Owner 验收 PENDING",
+    "review_records": 0,
+    "review_history": 0,
+    "owner_review_history": 0,
+    "title": "WO-DSB-MORRISHK-DISASTER-RECOVERY-01 DsBit / Morrishk 单次灾备执行与可复用 Disaster Recovery Skill 封装",
+    "project_id": 1
+  },
+  "listed_in_work_orders": true,
+  "description_update": "UPDATED",
+  "progress_log_add": "ADDED",
+  "new_log_id": 141,
+  "new_log_action": "sync_status",
+  "new_log_created_at": "2027-01-02T17:17:43",
+  "new_log_text_matches": true,
+  "http_calls": [
+    "POST /api/auth/login",
+    "GET /api/work-orders/44",
+    "GET /api/projects/1",
+    "PATCH /api/work-orders/44 -> 200",
+    "POST /api/work-orders/44/logs -> 200 (log id=141)",
+    "GET /api/work-orders/44 (verify) -> 200"
+  ],
+  "verification": {
+    "description_block_present": true,
+    "description_marker_count": 1,
+    "progress_log_marker_count": 1,
+    "progress_log_exact_count": 1,
+    "new_log_text_matches": true,
+    "field_preservation_all_true": true
+  },
+  "field_preservation": {
+    "status": true,
+    "owner_acceptance_status": true,
+    "owner_acceptance_note": true,
+    "owner_accepted_at": true,
+    "latest_owner_decision": true,
+    "implementation_branch": true,
+    "commit_sha": true,
+    "test_result": true,
+    "review_records": true,
+    "review_history": true,
+    "owner_review_history": true,
+    "title": true,
+    "project_id": true
+  },
+  "idempotency": {
+    "description_marker_count": 1,
+    "progress_log_marker_count": 1,
+    "would_skip_on_rerun": true
+  },
+  "error": null,
+  "final_status": "SYNCED"
+}

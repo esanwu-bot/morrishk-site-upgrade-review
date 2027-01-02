@@ -1,0 +1,10 @@
+{
+  "pm_id": 44,
+  "project_code": "MORRISHK_DSBIT",
+  "expected_title_keyword": "WO-DSB-MORRISHK-DISASTER-RECOVERY-01",
+  "description_marker": "[DR-SYNC-20270102-01]",
+  "description_block": "[DR-SYNC-20270102-01] PM 同步与执行状态确认\n- 灾备：BACKUP_VERIFIED（批次 H:\\backup\\DsBit-Morrishk-Disaster-Recovery\\batch_20270102_155500；106 资产；49,119 文件；2,637,425,202 bytes；SHA 49,120 项全量校验 0 错误）\n- Skill：PACKAGED_AND_TESTED（dsbit-morrishk-disaster-recovery；10 passed in 3.03s）\n- PM 同步：SYNCED（本记录已通过既有豆包 Skill xgpmsys-workorder-progress-sync 完成描述同步与进度日志写入；pm_id=44；work_order_no=WO-20270102-0001）\n- 审核证据：branch=review/20270102-wo-dsb-morrishk-disaster-recovery-01；commit=74f389801e72d83f95855aa28113727aaf0604bc；packet=reviewer_packets/20270102_WO-DSB-MORRISHK-DISASTER-RECOVERY-01/\n- Owner 最终验收：PENDING（待 Owner 复核；未标记 OWNER_ACCEPTED）",
+  "log_marker": "[DR-SYNC-20270102-01]",
+  "log_note": "[DR-SYNC-20270102-01] 灾备与 Skill 交付同步完成：灾备=BACKUP_VERIFIED；Skill=PACKAGED_AND_TESTED；PM 同步=SYNCED；批次=H:\\backup\\DsBit-Morrishk-Disaster-Recovery\\batch_20270102_155500；审核分支=review/20270102-wo-dsb-morrishk-disaster-recovery-01；Commit=74f389801e72d83f95855aa28113727aaf0604bc；Owner 验收=PENDING（未标记 OWNER_ACCEPTED）。",
+  "log_action": "sync_status"
+}
