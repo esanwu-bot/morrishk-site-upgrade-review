@@ -1,0 +1,22 @@
+﻿== services ==
+PID=28728 NAME=java START=2027-01-02 12:10:08
+PID=101644 NAME=php START=2027-01-02 14:31:29
+PID=78144 NAME=python START=2027-01-02 14:30:35
+LISTEN PID=78144 ADDR=127.0.0.1 PORT=8000
+LISTEN PID=28728 ADDR=127.0.0.1 PORT=58823
+LISTEN PID=28728 ADDR=127.0.0.1 PORT=8081
+LISTEN PID=101644 ADDR=127.0.0.1 PORT=8082
+== dsbit git ==
+HEAD=96ec641547880910ec3989c3f797d666291e0067
+ M tests/integration/test_product_read_request_validation.py
+?? aq_product_read_review.patch
+?? reviewer/p0_2_dc_decision_20261125/review_verdicts/iq01_independent_review/
+?? tests/integration/test_product_read_p5_ambiguity_semantics.py
+== morrishk git ==
+ M config/params.php
+?? controllers/ApiV1ProductController.php
+?? docs/%E4%BA%A7%E5%93%81%E7%AE%A1%E7%90%86%E6%B5%81%E7%A8%8B%E5%9B%BE.md
+?? docs/api%20%E4%BA%A4%E4%BA%92%E8%A7%84%E8%8C%83%E6%B8%85%E5%8D%95.md
+?? "docs/api\344\272\244\344\272\222\350\247\204\350\214\203\346\270\205\345\215\225.html"
+?? "docs/\344\272\247\345\223\201\347\256\241\347\220\206\346\265\201\347\250\213\345\233\276.html"
+?? tests/unit/ProductReadBffTest.php

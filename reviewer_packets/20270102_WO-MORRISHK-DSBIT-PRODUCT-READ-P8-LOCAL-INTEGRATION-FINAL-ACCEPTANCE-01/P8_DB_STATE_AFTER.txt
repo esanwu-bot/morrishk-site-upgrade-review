@@ -1,0 +1,4 @@
+﻿tx_ro=on
+{"table": "product_identities", "count": 3, "md5": "033258e996118487d707720fc870922d"}
+{"table": "product_documents", "count": 4, "md5": "48c8bfdb3a4ba0b043dcbbd7669b3a84"}
+{"table": "pending_product_records", "count": 4, "md5": "d1d9015ad5652826a8c6dbbac02fbd1d"}

@@ -1,0 +1,23 @@
+﻿Codeception PHP Testing Framework v4.1.29
+Powered by PHPUnit 8.5.23 by Sebastian Bergmann and contributors.
+
+Unit Tests (6) ---------------------------------------------------------------------------------------------------------
+- ProductReadBffTest: Invalid document id returns400 without upstream call
++ ProductReadBffTest: Invalid document id returns400 without upstream call (0.02s)
+- ProductReadBffTest: Non loopback upstream is rejected
++ ProductReadBffTest: Non loopback upstream is rejected (0.00s)
+- ProductReadBffTest: Missing credential file is rejected without upstream call
++ ProductReadBffTest: Missing credential file is rejected without upstream call (0.00s)
+- ProductReadBffTest: Token endpoint failure returns safe error without fallback
++ ProductReadBffTest: Token endpoint failure returns safe error without fallback (2.22s)
+- ProductReadBffTest: Json object validation rejects non object top level json
++ ProductReadBffTest: Json object validation rejects non object top level json (0.00s)
+- ProductReadBffTest: Scope expansion is rejected
++ ProductReadBffTest: Scope expansion is rejected (0.00s)
+------------------------------------------------------------------------------------------------------------------------
+
+
+Time: 2.72 seconds, Memory: 14.00 MB
+
+OK (6 tests, 22 assertions)
+EXIT_CODE=0

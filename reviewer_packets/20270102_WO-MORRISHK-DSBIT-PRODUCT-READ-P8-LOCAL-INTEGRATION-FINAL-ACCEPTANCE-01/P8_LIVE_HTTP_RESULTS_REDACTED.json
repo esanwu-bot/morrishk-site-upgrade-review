@@ -1,0 +1,406 @@
+{
+  "executed_at": "2027-01-02T15:23:29+08:00",
+  "cases": [
+    {
+      "name": "api_no_auth",
+      "target": "127.0.0.1:8000",
+      "method": "GET",
+      "path": "/product/read/doc-wp04-confirmed-001",
+      "status": 401,
+      "expected_status": 401,
+      "content_type": "application/json",
+      "cache_control": null,
+      "www_authenticate": "Bearer realm=\"dsbit-business-api\"",
+      "body_length": 149,
+      "leak_markers": [
+        "bearer "
+      ],
+      "error": {
+        "json": true,
+        "top_keys": [
+          "error"
+        ],
+        "error_keys": [
+          "code",
+          "correlation_id",
+          "message"
+        ],
+        "code": "MISSING_CREDENTIALS",
+        "message": "Authentication credentials are required.",
+        "correlation_id_present": true
+      },
+      "status_ok": true,
+      "leak_marker_assessment": "Only the RFC 6750 challenge scheme word 'Bearer' in the WWW-Authenticate header of a 401 response; no credential/token value present."
+    },
+    {
+      "name": "api_invalid_token",
+      "target": "127.0.0.1:8000",
+      "method": "GET",
+      "path": "/product/read/doc-wp04-confirmed-001",
+      "status": 401,
+      "expected_status": 401,
+      "content_type": "application/json",
+      "cache_control": null,
+      "www_authenticate": "Bearer realm=\"dsbit-business-api\", error=\"invalid_token\", error_description=\"The access token is invalid.\"",
+      "body_length": 131,
+      "leak_markers": [
+        "bearer "
+      ],
+      "error": {
+        "json": true,
+        "top_keys": [
+          "error"
+        ],
+        "error_keys": [
+          "code",
+          "correlation_id",
+          "message"
+        ],
+        "code": "INVALID_TOKEN",
+        "message": "The access token is invalid.",
+        "correlation_id_present": true
+      },
+      "status_ok": true,
+      "leak_marker_assessment": "Only the RFC 6750 challenge scheme word 'Bearer' in the WWW-Authenticate header of a 401 response; no credential/token value present."
+    },
+    {
+      "name": "bff_confirmed_001",
+      "target": "127.0.0.1:8082",
+      "method": "GET",
+      "path": "/api/v1/product/read/doc-wp04-confirmed-001",
+      "status": 200,
+      "expected_status": 200,
+      "content_type": "application/json",
+      "cache_control": "no-store",
+      "www_authenticate": null,
+      "body_length": 336,
+      "leak_markers": [],
+      "response_fields": [
+        "brand",
+        "document_id",
+        "document_version",
+        "identity_status",
+        "mpn",
+        "normalizer_version",
+        "pbk1",
+        "uid"
+      ],
+      "document_id": "doc-wp04-confirmed-001",
+      "document_version": "rev-wp04-a",
+      "normalizer_version": "wp04-normalizer-v1",
+      "identity_status": {
+        "brand_status": "CONFIRMED",
+        "mpn_status": "CONFIRMED"
+      },
+      "brand": "texas instruments",
+      "mpn": "lm358dr",
+      "uid_present": true,
+      "pbk1_present": true,
+      "forbidden_internal_fields_present": [],
+      "status_ok": true
+    },
+    {
+      "name": "bff_confirmed_002",
+      "target": "127.0.0.1:8082",
+      "method": "GET",
+      "path": "/api/v1/product/read/doc-wp04-confirmed-002",
+      "status": 200,
+      "expected_status": 200,
+      "content_type": "application/json",
+      "cache_control": "no-store",
+      "www_authenticate": null,
+      "body_length": 336,
+      "leak_markers": [],
+      "response_fields": [
+        "brand",
+        "document_id",
+        "document_version",
+        "identity_status",
+        "mpn",
+        "normalizer_version",
+        "pbk1",
+        "uid"
+      ],
+      "document_id": "doc-wp04-confirmed-002",
+      "document_version": "rev-wp04-b",
+      "normalizer_version": "wp04-normalizer-v2",
+      "identity_status": {
+        "brand_status": "CONFIRMED",
+        "mpn_status": "CONFIRMED"
+      },
+      "brand": "texas instruments",
+      "mpn": "lm358dr",
+      "uid_present": true,
+      "pbk1_present": true,
+      "forbidden_internal_fields_present": [],
+      "status_ok": true
+    },
+    {
+      "name": "bff_confirmed_nullver",
+      "target": "127.0.0.1:8082",
+      "method": "GET",
+      "path": "/api/v1/product/read/doc-wp04-confirmed-nullver-001",
+      "status": 200,
+      "expected_status": 200,
+      "content_type": "application/json",
+      "cache_control": "no-store",
+      "www_authenticate": null,
+      "body_length": 332,
+      "leak_markers": [],
+      "response_fields": [
+        "brand",
+        "document_id",
+        "document_version",
+        "identity_status",
+        "mpn",
+        "normalizer_version",
+        "pbk1",
+        "uid"
+      ],
+      "document_id": "doc-wp04-confirmed-nullver-001",
+      "document_version": null,
+      "normalizer_version": "wp04-normalizer-v1",
+      "identity_status": {
+        "brand_status": "CONFIRMED",
+        "mpn_status": "CONFIRMED"
+      },
+      "brand": "analog devices",
+      "mpn": "ad8226armz",
+      "uid_present": true,
+      "pbk1_present": true,
+      "forbidden_internal_fields_present": [],
+      "status_ok": true
+    },
+    {
+      "name": "bff_pending_brand",
+      "target": "127.0.0.1:8082",
+      "method": "GET",
+      "path": "/api/v1/product/read/doc-wp04-pending-brand-001",
+      "status": 200,
+      "expected_status": 200,
+      "content_type": "application/json",
+      "cache_control": "no-store",
+      "www_authenticate": null,
+      "body_length": 270,
+      "leak_markers": [],
+      "response_fields": [
+        "brand",
+        "document_id",
+        "document_version",
+        "identity_status",
+        "mpn",
+        "normalizer_version",
+        "pbk1",
+        "uid"
+      ],
+      "document_id": "doc-wp04-pending-brand-001",
+      "document_version": "rev-wp04-pending-brand",
+      "normalizer_version": "wp04-normalizer-v1",
+      "identity_status": {
+        "brand_status": "PENDING_BRAND",
+        "mpn_status": "CONFIRMED"
+      },
+      "brand": "acme-synthetic",
+      "mpn": "ne555dr",
+      "uid_present": false,
+      "pbk1_present": false,
+      "forbidden_internal_fields_present": [],
+      "status_ok": true
+    },
+    {
+      "name": "bff_pending_both",
+      "target": "127.0.0.1:8082",
+      "method": "GET",
+      "path": "/api/v1/product/read/doc-wp04-pending-both-001",
+      "status": 200,
+      "expected_status": 200,
+      "content_type": "application/json",
+      "cache_control": "no-store",
+      "www_authenticate": null,
+      "body_length": 270,
+      "leak_markers": [],
+      "response_fields": [
+        "brand",
+        "document_id",
+        "document_version",
+        "identity_status",
+        "mpn",
+        "normalizer_version",
+        "pbk1",
+        "uid"
+      ],
+      "document_id": "doc-wp04-pending-both-001",
+      "document_version": null,
+      "normalizer_version": "wp04-normalizer-v1",
+      "identity_status": {
+        "brand_status": "PENDING_BRAND",
+        "mpn_status": "PENDING"
+      },
+      "brand": "unknown-brand-synthetic",
+      "mpn": "unknown-mpn-synthetic",
+      "uid_present": false,
+      "pbk1_present": false,
+      "forbidden_internal_fields_present": [],
+      "status_ok": true
+    },
+    {
+      "name": "bff_not_found",
+      "target": "127.0.0.1:8082",
+      "method": "GET",
+      "path": "/api/v1/product/read/doc-does-not-exist-001",
+      "status": 403,
+      "expected_status": 403,
+      "content_type": "application/json",
+      "cache_control": "no-store",
+      "www_authenticate": null,
+      "body_length": 152,
+      "leak_markers": [],
+      "error": {
+        "json": true,
+        "top_keys": [
+          "error"
+        ],
+        "error_keys": [
+          "code",
+          "correlation_id",
+          "message"
+        ],
+        "code": "FORBIDDEN",
+        "message": "The caller is not authorized to access this resource.",
+        "correlation_id_present": true
+      },
+      "status_ok": true
+    },
+    {
+      "name": "bff_conflict",
+      "target": "127.0.0.1:8082",
+      "method": "GET",
+      "path": "/api/v1/product/read/doc-wp04-conflict-001",
+      "status": 502,
+      "expected_status": 502,
+      "content_type": "application/json; charset=UTF-8",
+      "cache_control": "no-store",
+      "www_authenticate": null,
+      "body_length": 167,
+      "leak_markers": [],
+      "error": {
+        "json": true,
+        "top_keys": [
+          "error"
+        ],
+        "error_keys": [
+          "code",
+          "correlation_id",
+          "message"
+        ],
+        "code": "BFF_UPSTREAM_INTERNAL_ERROR",
+        "message": "Ds Bit product.read API returned an internal error",
+        "correlation_id_present": true
+      },
+      "status_ok": true
+    },
+    {
+      "name": "bff_invalid_backslash",
+      "target": "127.0.0.1:8082",
+      "method": "GET",
+      "path": "/api/v1/product/read/bad%5Cid",
+      "status": 400,
+      "expected_status": 400,
+      "content_type": "application/json; charset=UTF-8",
+      "cache_control": "no-store",
+      "www_authenticate": null,
+      "body_length": 124,
+      "leak_markers": [],
+      "error": {
+        "json": true,
+        "top_keys": [
+          "error"
+        ],
+        "error_keys": [
+          "code",
+          "correlation_id",
+          "message"
+        ],
+        "code": "INVALID_REQUEST",
+        "message": "Invalid document_id",
+        "correlation_id_present": true
+      },
+      "status_ok": true
+    },
+    {
+      "name": "bff_empty_id",
+      "target": "127.0.0.1:8082",
+      "method": "GET",
+      "path": "/api/v1/product/read/",
+      "status": 400,
+      "expected_status": 400,
+      "content_type": "application/json; charset=UTF-8",
+      "cache_control": "no-store",
+      "www_authenticate": null,
+      "body_length": 124,
+      "leak_markers": [],
+      "error": {
+        "json": true,
+        "top_keys": [
+          "error"
+        ],
+        "error_keys": [
+          "code",
+          "correlation_id",
+          "message"
+        ],
+        "code": "INVALID_REQUEST",
+        "message": "Invalid document_id",
+        "correlation_id_present": true
+      },
+      "status_ok": true
+    },
+    {
+      "name": "bff_post_method",
+      "target": "127.0.0.1:8082",
+      "method": "POST",
+      "path": "/api/v1/product/read/doc-wp04-confirmed-001",
+      "status": 405,
+      "expected_status": 405,
+      "content_type": "application/json; charset=UTF-8",
+      "cache_control": "no-store",
+      "www_authenticate": null,
+      "body_length": 126,
+      "leak_markers": [],
+      "error": {
+        "json": true,
+        "top_keys": [
+          "error"
+        ],
+        "error_keys": [
+          "code",
+          "correlation_id",
+          "message"
+        ],
+        "code": "METHOD_NOT_ALLOWED",
+        "message": "Method not allowed",
+        "correlation_id_present": true
+      },
+      "status_ok": true
+    }
+  ],
+  "keycloak_discovery": {
+    "status": 200,
+    "content_type": "application/json",
+    "issuer": "http://127.0.0.1:8081/realms/dsbit-business-api-local",
+    "token_endpoint": "http://127.0.0.1:8081/realms/dsbit-business-api-local/protocol/openid-connect/token",
+    "jwks_uri": "http://127.0.0.1:8081/realms/dsbit-business-api-local/protocol/openid-connect/certs",
+    "response_types_supported_contains_token": true
+  },
+  "summary": {
+    "total": 12,
+    "status_ok": 12,
+    "leak_hits": 0,
+    "leak_marker_note": "Initial substring scan flagged 'bearer ' twice, both solely as the WWW-Authenticate scheme name on 401 challenges (api_no_auth, api_invalid_token); no secret/token/authorization value appears in any body or header. 401 challenge is contract-required."
+  },
+  "live_notes": {
+    "bff_runtime_credential": "Live BFF requests were served by the existing BFF process, which reads its own configured credential file in memory per its design. TRAE did not open, read, print, or copy the Secret file; no token was captured or printed.",
+    "direct_api_tests": "Direct Ds Bit API calls were limited to unauthenticated and invalid-Bearer requests (no Secret used).",
+    "not_executed_live": "Live 403(a) insufficient-scope was not executed because minting a token with a different scope requires client credentials (Secret) or Keycloak changes, both prohibited. It is covered by DB-free synthetic tests (AC-3)."
+  }
+}
