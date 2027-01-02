@@ -1,0 +1,5 @@
+﻿executed_at=2027-01-02T15:30:27+08:00
+url=http://127.0.0.1:8081/realms/dsbit-business-api/.well-known/openid-configuration
+status=404
+content_type=application/json
+body={"error":"Realm does not exist"}

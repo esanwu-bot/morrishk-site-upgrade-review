@@ -1,5 +1,7 @@
 # P8 自动化测试与回归结果
 
+> **REV2 修正（2027-01-02，Owner 独立复核后）**：Ds Bit DB-free 252 passed 与 Morrishk PHP 6 tests / 22 assertions 仍然有效（不依赖实时 Keycloak Realm）；第 3 节 12 项 live HTTP 结果是在未获批准的 `-local` Realm 配置下取得，仅保留为原始运行证据，**不构成批准基线验收通过证据**；P8 整体 `BLOCKED / OWNER_ACCEPTANCE_PENDING`。
+>
 > 所有测试均在授权边界内运行：无数据库写入、无 Secret 读取（PHP 单测使用测试替身/本地无网络桩，不读取真实 Secret 文件内容）、未启停既有服务。
 
 ## 1. Ds Bit DB-free 自动化回归

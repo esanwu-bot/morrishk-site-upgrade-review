@@ -1,5 +1,7 @@
 # P8 凭据隔离与敏感信息不泄漏检查
 
+> **REV2 修正（2027-01-02，Owner 独立复核后）**：本文的 live 扫描结果是在未获批准的 `-local` Realm 配置下取得，仅保留为运行时观察，**不作为批准基线验收通过证据**；P8 整体 `BLOCKED / OWNER_ACCEPTANCE_PENDING`。凭据隔离机制与源码核对结论不变。
+>
 > 范围：仅 `product.read` 单文档读取链路（Morrishk BFF → Keycloak → Ds Bit API → 隔离 PostgreSQL）。
 > 声明：TRAE 未打开、读取、输出或复制 Secret 文件；未捕获、输出或落盘任何 Access Token；未调用 Keycloak 管理接口。
 
