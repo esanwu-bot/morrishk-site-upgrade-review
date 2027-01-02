@@ -1,0 +1,157 @@
+{
+  "total": 30,
+  "passed": 30,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "T1_preflight_missing_h2_blocks",
+      "status": "PASS",
+      "detail": "exit=1"
+    },
+    {
+      "name": "T2_preflight_port_occupied_blocks",
+      "status": "PASS",
+      "detail": "exit=1"
+    },
+    {
+      "name": "T3_preflight_valid_sandbox_ok",
+      "status": "PASS",
+      "detail": "exit=0"
+    },
+    {
+      "name": "T3b_preflight_rejects_local_baseline",
+      "status": "PASS",
+      "detail": "exit=1"
+    },
+    {
+      "name": "T3c_preflight_secret_acl_fail_closed",
+      "status": "PASS",
+      "detail": "exit=1"
+    },
+    {
+      "name": "T4_stop_graceful_via_powershell_host",
+      "status": "PASS",
+      "detail": "exit=0"
+    },
+    {
+      "name": "T5_stop_no_default_force_fallback",
+      "status": "PASS",
+      "detail": "exit=2"
+    },
+    {
+      "name": "T5b_stop_explicit_force_fallback",
+      "status": "PASS",
+      "detail": "exit=0"
+    },
+    {
+      "name": "T6_mock_valid_started",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "T6_baseline_discovery_exact_issuer_and_jwks",
+      "status": "PASS",
+      "detail": "exit=0"
+    },
+    {
+      "name": "T6b_mock_local_started",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "T6b_baseline_rejects_local_issuer",
+      "status": "PASS",
+      "detail": "rejected=Baseline issuer mismatch: expected='http://127.0.0.1:18086/realms/dsbit-business-api' actual='http://127.0.0.1:18086/realms/dsbit-business-api-local'"
+    },
+    {
+      "name": "T7_start_mock_baseline_verified",
+      "status": "PASS",
+      "detail": "exit=0"
+    },
+    {
+      "name": "T7_status_mock_baseline_verified",
+      "status": "PASS",
+      "detail": "exit=0"
+    },
+    {
+      "name": "T7_stop_mock_graceful",
+      "status": "PASS",
+      "detail": "exit=0"
+    },
+    {
+      "name": "T7_port_released_after_stop",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "T8_cold_backup_complete_verified",
+      "status": "PASS",
+      "detail": "exit=0"
+    },
+    {
+      "name": "T8_manifest_h2_hash_matches",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "T8_generated_sha256sums_all_match",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "T8_secret_separate_copy_hash_match",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "T8_secret_not_in_ordinary_manifest",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "T8b_refuse_overwrite_existing_backup",
+      "status": "PASS",
+      "detail": "exit=1"
+    },
+    {
+      "name": "T8c_backup_destination_acl_fail_closed",
+      "status": "PASS",
+      "detail": "exit=1"
+    },
+    {
+      "name": "T9_backup_aborts_on_graceful_stop_failure",
+      "status": "PASS",
+      "detail": "exit=1"
+    },
+    {
+      "name": "T10_restore_verified_hash_match",
+      "status": "PASS",
+      "detail": "exit=0"
+    },
+    {
+      "name": "T10_pre_restore_preserved_mutated_data",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "T10b_restore_tampered_backup_aborts",
+      "status": "PASS",
+      "detail": "exit=1"
+    },
+    {
+      "name": "T10c_restore_missing_secret_aborts",
+      "status": "PASS",
+      "detail": "exit=1"
+    },
+    {
+      "name": "T11_backup_aborts_on_locked_h2",
+      "status": "PASS",
+      "detail": "exit=1"
+    },
+    {
+      "name": "T12_delivery_package_tamper_aborts",
+      "status": "PASS",
+      "detail": "exit=1"
+    }
+  ]
+}

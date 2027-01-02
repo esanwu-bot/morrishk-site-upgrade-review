@@ -1,0 +1,280 @@
+--- preflight-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-ProcessName', 'fakejava.exe', '-Port', '18084', '-TestSkipSecretAclCheck'] exit=1
+{
+    "ok":  false,
+    "errors":  [
+                   "Active H2 database not found: E:\\workspace\\.scratch\\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\\sandbox\\F\\data\\keycloak\\dsbit_auth.mv.db"
+               ],
+    "info":  {
+                 "keycloak_version_raw":  "Keycloak 26.8.4",
+                 "java_exe":  "E:\\workspace\\.scratch\\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\\sandbox\\fake-java\\bin\\java.exe",
+                 "existing_process_ids":  [
+
+                                          ],
+                 "port":  18084,
+                 "port_listener_pids":  [
+
+                                        ],
+                 "baseline_realm":  "dsbit-business-api",
+                 "expected_issuer":  "http://127.0.0.1:18084/realms/dsbit-business-api",
+                 "bootstrap_done_present":  true
+             }
+}
+[PASS] T1_preflight_missing_h2_blocks exit=1
+--- preflight-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-ProcessName', 'fakejava.exe', '-Port', '18083', '-TestSkipSecretAclCheck'] exit=1
+{
+    "ok":  false,
+    "errors":  [
+                   "Port 18083 already in use by PID(s): 37508"
+               ],
+    "info":  {
+                 "keycloak_version_raw":  "Keycloak 26.8.4",
+                 "h2_size_bytes":  1152,
+                 "h2_mtime":  "2027-01-02 21:45:45",
+                 "h2_sha256":  "bf50c8f26f195de36b4fd20cfbb79ab10759c47fdcc9ea6dc4f78de0d87ae73b",
+                 "java_exe":  "E:\\workspace\\.scratch\\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\\sandbox\\fake-java\\bin\\java.exe",
+                 "existing_process_ids":  [
+
+                                          ],
+                 "port":  18083,
+                 "port_listener_pids":  [
+                                            37508
+                                        ],
+                 "baseline_realm":  "dsbit-business-api",
+                 "expected_issuer":  "http://127.0.0.1:18083/realms/dsbit-business-api",
+                 "bootstrap_done_present":  true
+             }
+}
+[PASS] T2_preflight_port_occupied_blocks exit=1
+--- preflight-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-ProcessName', 'fakejava.exe', '-Port', '18084', '-TestSkipSecretAclCheck'] exit=0
+{
+    "ok":  true,
+    "errors":  [
+
+               ],
+    "info":  {
+                 "keycloak_version_raw":  "Keycloak 26.8.4",
+                 "h2_size_bytes":  1152,
+                 "h2_mtime":  "2027-01-02 21:45:45",
+                 "h2_sha256":  "bf50c8f26f195de36b4fd20cfbb79ab10759c47fdcc9ea6dc4f78de0d87ae73b",
+                 "java_exe":  "E:\\workspace\\.scratch\\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\\sandbox\\fake-java\\bin\\java.exe",
+                 "existing_process_ids":  [
+
+                                          ],
+                 "port":  18084,
+                 "port_listener_pids":  [
+
+                                        ],
+                 "baseline_realm":  "dsbit-business-api",
+                 "expected_issuer":  "http://127.0.0.1:18084/realms/dsbit-business-api",
+                 "bootstrap_done_present":  true
+             }
+}
+[PASS] T3_preflight_valid_sandbox_ok exit=0
+--- preflight-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-ProcessName', 'fakejava.exe', '-Port', '18084', '-BaselineRealm', 'dsbit-business-api-local', '-TestSkipSecretAclCheck'] exit=1
+{
+    "ok":  false,
+    "errors":  [
+                   "Baseline realm must not use -local suffix: dsbit-business-api-local",
+                   "Baseline issuer must not contain -local: http://127.0.0.1:18084/realms/dsbit-business-api-local"
+               ],
+    "info":  {
+                 "keycloak_version_raw":  "Keycloak 26.8.4",
+                 "h2_size_bytes":  1152,
+                 "h2_mtime":  "2027-01-02 21:45:45",
+                 "h2_sha256":  "bf50c8f26f195de36b4fd20cfbb79ab10759c47fdcc9ea6dc4f78de0d87ae73b",
+                 "java_exe":  "E:\\workspace\\.scratch\\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\\sandbox\\fake-java\\bin\\java.exe",
+                 "existing_process_ids":  [
+
+                                          ],
+                 "port":  18084,
+                 "port_listener_pids":  [
+
+                                        ],
+                 "baseline_realm":  "dsbit-business-api-local",
+                 "expected_issuer":  "http://127.0.0.1:18084/realms/dsbit-business-api-local",
+                 "bootstrap_done_present":  true
+             }
+}
+[PASS] T3b_preflight_rejects_local_baseline exit=1
+--- preflight-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-ProcessName', 'fakejava.exe', '-Port', '18084'] exit=1
+{
+    "ok":  false,
+    "errors":  [
+                   "Secret ACL contains broad principal: NT AUTHORITY\\Authenticated Users (S-1-5-11) path=E:\\workspace\\.scratch\\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\\sandbox\\F\\secrets\\local-secrets.env"
+               ],
+    "info":  {
+                 "keycloak_version_raw":  "Keycloak 26.8.4",
+                 "h2_size_bytes":  1152,
+                 "h2_mtime":  "2027-01-02 21:45:45",
+                 "h2_sha256":  "bf50c8f26f195de36b4fd20cfbb79ab10759c47fdcc9ea6dc4f78de0d87ae73b",
+                 "java_exe":  "E:\\workspace\\.scratch\\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\\sandbox\\fake-java\\bin\\java.exe",
+                 "existing_process_ids":  [
+
+                                          ],
+                 "port":  18084,
+                 "port_listener_pids":  [
+
+                                        ],
+                 "baseline_realm":  "dsbit-business-api",
+                 "expected_issuer":  "http://127.0.0.1:18084/realms/dsbit-business-api",
+                 "bootstrap_done_present":  true
+             }
+}
+[PASS] T3c_preflight_secret_acl_fail_closed exit=1
+--- stop-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-ProcessName', 'fakejava.exe', '-Port', '18084', '-TimeoutSeconds', '15'] exit=0
+found_java_pid=38604
+sent_ctrl_break_target_pid=38604 group_id=38604
+graceful_shutdown_ok=True
+Keycloak stopped.
+[PASS] T4_stop_graceful_via_powershell_host exit=0
+--- stop-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-ProcessName', 'fakejava-stubborn.exe', '-Port', '18084', '-TimeoutSeconds', '3'] exit=2
+found_java_pid=38804
+sent_ctrl_break_target_pid=38804 group_id=38804
+graceful_shutdown_incomplete_no_force_fallback=true
+remaining_java_pids=38804
+[PASS] T5_stop_no_default_force_fallback exit=2
+--- stop-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-ProcessName', 'fakejava-stubborn.exe', '-Port', '18084', '-TimeoutSeconds', '3', '-AllowForceFallback'] exit=0
+found_java_pid=41072
+sent_ctrl_break_target_pid=41072 group_id=41072
+graceful_shutdown_incomplete_fallback_force=true
+force_stopped_java_pid=41072
+graceful_shutdown_ok=True
+Keycloak stopped.
+[PASS] T5b_stop_explicit_force_fallback exit=0
+[PASS] T6_mock_valid_started 
+--- ps-command exit=0
+issuer=http://127.0.0.1:18085/realms/dsbit-business-api keys=2
+[PASS] T6_baseline_discovery_exact_issuer_and_jwks exit=0
+[PASS] T6b_mock_local_started 
+--- ps-command exit=0
+rejected=Baseline issuer mismatch: expected='http://127.0.0.1:18086/realms/dsbit-business-api' actual='http://127.0.0.1:18086/realms/dsbit-business-api-local'
+[PASS] T6b_baseline_rejects_local_issuer rejected=Baseline issuer mismatch: expected='http://127.0.0.1:18086/realms/dsbit-business-api' actual='http://127.0.0.1:18086/realms/dsbit-business-api-local'
+--- start-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-ProcessName', 'python.exe', '-Port', '18082', '-TimeoutSeconds', '30', '-TestSkipSecretAclCheck'] exit=0
+Keycloak is ready.
+java_pids=35416
+launcher_pid=37360
+baseline_issuer=http://127.0.0.1:18082/realms/dsbit-business-api
+baseline_jwks_keys=2
+baseline_verified=true
+[PASS] T7_start_mock_baseline_verified exit=0
+--- status-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-ProcessName', 'python.exe', '-Port', '18082'] exit=0
+java_process_count=1
+java_pid=35416
+java_cmdline="D:\Program Files (x86)\python\python.exe"  "E:\workspace\.scratch\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\sandbox\F\mock_keycloak.py" --port 18082 --realm dsbit-business-api --mode valid
+port=18082 listener_count=1
+listener_pid=35416 owned_by_keycloak=True
+http_ready=True
+baseline_issuer=http://127.0.0.1:18082/realms/dsbit-business-api
+baseline_jwks_keys=2
+baseline_verified=true
+[PASS] T7_status_mock_baseline_verified exit=0
+--- stop-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-ProcessName', 'python.exe', '-Port', '18082', '-TimeoutSeconds', '15'] exit=0
+found_launcher_group_id=37360
+found_java_pid=35416
+sent_ctrl_break_target_pid=35416 group_id=37360
+closed_launcher_pid=37360
+graceful_shutdown_ok=True
+Keycloak stopped.
+[PASS] T7_stop_mock_graceful exit=0
+[PASS] T7_port_released_after_stop 
+--- backup-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-BackupRoot', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/backups'), '-DeliveryPackage', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/pkg'), '-Label', 'test-001', '-ProcessName', 'fakejava.exe', '-Port', '18084', '-StabilitySeconds', '1', '-IncludeSecrets', '-SecretsSource', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F/secrets/local-secrets.env'), '-TestSkipSecretAclCheck', '-TestSkipDestinationAclCheck', '-TestSkipDeliveryGitCheck'] exit=0
+backup_batch_dir=E:\workspace\.scratch\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\sandbox\backups\keycloak-cold-backup-test-001
+backup_manifest_sha256=ce4ffa7b4f71030652839008ad76e51cb13b6cd185721c14cfb7c5f8ebacdb9b
+backup_file_count=12
+backup_after_last_h2_write=true
+stop_graceful=true
+secrets_backup=CREATED:E:\workspace\.scratch\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\sandbox\backups\keycloak-secrets-test-001
+backup_verified=true
+[PASS] T8_cold_backup_complete_verified exit=0
+[PASS] T8_manifest_h2_hash_matches 
+[PASS] T8_generated_sha256sums_all_match 
+[PASS] T8_secret_separate_copy_hash_match 
+[PASS] T8_secret_not_in_ordinary_manifest 
+--- backup-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-BackupRoot', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/backups'), '-DeliveryPackage', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/pkg'), '-Label', 'test-001', '-ProcessName', 'fakejava.exe', '-Port', '18084', '-StabilitySeconds', '1', '-IncludeSecrets', '-SecretsSource', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F/secrets/local-secrets.env'), '-TestSkipSecretAclCheck', '-TestSkipDestinationAclCheck', '-TestSkipDeliveryGitCheck'] exit=1
+STDERR: Backup batch already exists (refuse overwrite): E:\workspace\.scratch\wo-morrishk-dsbit-p8-a1-recovery-readiness-remedi
+ation-01\sandbox\backups\keycloak-cold-backup-test-001
+At E:\workspace\.scratch\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\scripts\backup-keycloak.ps1:190 char
+:41
++ ... batchDir) { throw "Backup batch already exists (refuse overwrite): $b ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Backup batch al...backup-test-001:String) [], RuntimeException
+    + FullyQualifiedErrorId : Backup batch already exists (refuse overwrite): E:\workspace\.scratch\wo-morrishk-dsbit- 
+   p8-a1-recovery-readiness-remediation-01\sandbox\backups\keycloak-cold-backup-test-001
+[PASS] T8b_refuse_overwrite_existing_backup exit=1
+--- backup-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-BackupRoot', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/backups'), '-DeliveryPackage', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/pkg'), '-Label', 'test-acl', '-ProcessName', 'fakejava.exe', '-Port', '18084', '-StabilitySeconds', '1', '-TestSkipSecretAclCheck', '-TestSkipDeliveryGitCheck'] exit=1
+STDERR: Destination ACL contains broad principals (NT AUTHORITY\Authenticated Users(S-1-5-11), NT AUTHORITY\Authenticated Users
+(S-1-5-11), BUILTIN\Users(S-1-5-32-545), BUILTIN\Users(S-1-5-32-545)): E:\workspace\.scratch\wo-morrishk-dsbit-p8-a1-re
+covery-readiness-remediation-01\sandbox\backups\keycloak-cold-backup-test-acl. Use an explicitly authorized ACL hardeni
+ng or restricted target.
+At E:\workspace\.scratch\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\scripts\backup-keycloak.ps1:56 char:
+9
++         throw "Destination ACL contains broad principals ($($broad -j ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Destination ACL...tricted target.:String) [], RuntimeException
+    + FullyQualifiedErrorId : Destination ACL contains broad principals (NT AUTHORITY\Authenticated Users(S-1-5-11), N 
+   T AUTHORITY\Authenticated Users(S-1-5-11), BUILTIN\Users(S-1-5-32-545), BUILTIN\Users(S-1-5-32-545)): E:\workspace  
+  \.scratch\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\sandbox\backups\keycloak-cold-backup-test-acl.   
+  Use an explicitly authorized ACL hardening or restricted target.
+[PASS] T8c_backup_destination_acl_fail_closed exit=1
+--- backup-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-BackupRoot', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/backups'), '-DeliveryPackage', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/pkg'), '-Label', 'test-stubborn', '-ProcessName', 'fakejava-stubborn.exe', '-Port', '18084', '-StabilitySeconds', '1', '-StopTimeoutSeconds', '3', '-TestSkipSecretAclCheck', '-TestSkipDestinationAclCheck', '-TestSkipDeliveryGitCheck'] exit=1
+found_java_pid=42832
+sent_ctrl_break_target_pid=42832 group_id=42832
+graceful_shutdown_incomplete_no_force_fallback=true
+remaining_java_pids=42832
+STDERR: Graceful stop failed (exit=2); aborting cold backup without force fallback.
+At E:\workspace\.scratch\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\scripts\backup-keycloak.ps1:202 char
+:28
++ ... it -ne 0) { throw "Graceful stop failed (exit=$stopExit); aborting co ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Graceful stop f...force fallback.:String) [], RuntimeException
+    + FullyQualifiedErrorId : Graceful stop failed (exit=2); aborting cold backup without force fallback.
+[PASS] T9_backup_aborts_on_graceful_stop_failure exit=1
+--- restore-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-BackupDir', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/backups/keycloak-cold-backup-test-001'), '-ProcessName', 'fakejava.exe', '-Port', '18084', '-TestSkipSecretAclCheck'] exit=0
+Keycloak is not running.
+pre_restore_dir=E:\workspace\.scratch\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\sandbox\F\data\keycloak.pre-restore-20270102-214808
+restored_data_dir=E:\workspace\.scratch\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\sandbox\F\data\keycloak
+restored_h2_sha256=bf50c8f26f195de36b4fd20cfbb79ab10759c47fdcc9ea6dc4f78de0d87ae73b
+restore_verified=true
+start_after_restore=SKIPPED
+[PASS] T10_restore_verified_hash_match exit=0
+[PASS] T10_pre_restore_preserved_mutated_data 
+--- restore-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-BackupDir', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/backups/tampered-backup'), '-ProcessName', 'fakejava.exe', '-Port', '18084', '-TestSkipSecretAclCheck'] exit=1
+STDERR: Backup file hash mismatch: data/keycloak/dsbit_auth.mv.db
+At E:\workspace\.scratch\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\scripts\restore-keycloak.ps1:38 char
+:51
++ ... ath $full) -ne $expected) { throw "Backup file hash mismatch: $rel" }
++                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Backup file has...sbit_auth.mv.db:String) [], RuntimeException
+    + FullyQualifiedErrorId : Backup file hash mismatch: data/keycloak/dsbit_auth.mv.db
+[PASS] T10b_restore_tampered_backup_aborts exit=1
+--- restore-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-BackupDir', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/backups/keycloak-cold-backup-test-001'), '-ProcessName', 'fakejava.exe', '-Port', '18084', '-TestSkipSecretAclCheck'] exit=1
+STDERR: Secret file missing; restore aborted before modifying data: E:\workspace\.scratch\wo-morrishk-dsbit-p8-a1-recovery-read
+iness-remediation-01\sandbox\F\secrets\local-secrets.env
+At E:\workspace\.scratch\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\scripts\restore-keycloak.ps1:49 char
+:65
++ ... pe Leaf)) { throw "Secret file missing; restore aborted before modify ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Secret file mis...cal-secrets.env:String) [], RuntimeException
+    + FullyQualifiedErrorId : Secret file missing; restore aborted before modifying data: E:\workspace\.scratch\wo-mor 
+   rishk-dsbit-p8-a1-recovery-readiness-remediation-01\sandbox\F\secrets\local-secrets.env
+[PASS] T10c_restore_missing_secret_aborts exit=1
+--- backup-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-BackupRoot', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/backups'), '-DeliveryPackage', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/pkg'), '-Label', 'test-locked', '-ProcessName', 'fakejava.exe', '-Port', '18084', '-StabilitySeconds', '1', '-TestSkipSecretAclCheck', '-TestSkipDestinationAclCheck', '-TestSkipDeliveryGitCheck'] exit=1
+STDERR: H2 file is locked by another process: E:\workspace\.scratch\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\s
+andbox\F\data\keycloak\dsbit_auth.mv.db
+At E:\workspace\.scratch\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\scripts\backup-keycloak.ps1:173 char
+:9
++         throw "H2 file is locked by another process: $H2Path"
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (H2 file is lock...sbit_auth.mv.db:String) [], RuntimeException
+    + FullyQualifiedErrorId : H2 file is locked by another process: E:\workspace\.scratch\wo-morrishk-dsbit-p8-a1-reco 
+   very-readiness-remediation-01\sandbox\F\data\keycloak\dsbit_auth.mv.db
+[PASS] T11_backup_aborts_on_locked_h2 exit=1
+--- backup-keycloak.ps1 args=['-Root', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/F'), '-BackupRoot', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/backups'), '-DeliveryPackage', WindowsPath('E:/workspace/.scratch/wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01/sandbox/pkg-bad'), '-Label', 'test-badpkg', '-ProcessName', 'fakejava.exe', '-Port', '18084', '-StabilitySeconds', '1', '-TestSkipSecretAclCheck', '-TestSkipDestinationAclCheck', '-TestSkipDeliveryGitCheck'] exit=1
+STDERR: Delivery package hash mismatch: scripts/common.ps1
+At E:\workspace\.scratch\wo-morrishk-dsbit-p8-a1-recovery-readiness-remediation-01\scripts\backup-keycloak.ps1:75 char:
+38
++ ... ctual -ne $expected) { throw "Delivery package hash mismatch: $rel" }
++                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Delivery packag...ipts/common.ps1:String) [], RuntimeException
+    + FullyQualifiedErrorId : Delivery package hash mismatch: scripts/common.ps1
+[PASS] T12_delivery_package_tamper_aborts exit=1
