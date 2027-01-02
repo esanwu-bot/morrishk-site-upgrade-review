@@ -6,6 +6,8 @@
 | 执行依据 | Owner 确认按补充边界执行 P7 纯设计交付（2027-01-02） |
 | 执行日期 | 2027-01-02（Asia/Shanghai） |
 | 性质 | **纯设计/决策支持文档**，不构成任何业务规则、实现或授权 |
+| 验收状态 | **`OWNER_ACCEPTED_WITH_DISCLOSURE`**（Owner 复核 2027-01-02，技术复核 `PASS_WITH_DISCLOSURE`）；P7 接受并关闭 |
+| 修订记录 | REV1（2027-01-02）：初次交付，审核提交 `1b66040724e602930853a0cc8e0e5610088bfc41`；REV2（2027-01-02）：按 Owner 复核补充推送时间阶段说明（第 3 节）、登记 Owner 决定（P7-D1～D10）与两项披露修正，不重跑 P7 分析 |
 | 证据目录 | `E:\workspace\.scratch\dsbit-product-read-p7-pending-lifecycle-decision-01\` |
 
 ## 1. 执行范围与依据基线（固定引用）
@@ -51,6 +53,8 @@
 - 未执行任何 Git 写操作；未推送审核仓库（审核包推送需后续单独“送审”授权）。
 - 仅生成本目录下的 4 个设计文档 + `SHA256SUMS.txt`；未将任何设计建议表述为 Owner 已批准规则。
 
+**REV2 补充说明（推送时间阶段区分）**：上述“未推送审核仓库”仅指 P7 **执行阶段**（纯设计交付期间未执行任何 Git 写操作）。执行完成后的**送审阶段**，依据 Owner 指示“送审”，审核包已提交并推送至审核仓库独立审核分支 `review/20270102-wo-morrishk-dsbit-product-read-p7-pending-lifecycle-decision-01`，初审 commit 为 `1b66040724e602930853a0cc8e0e5610088bfc41`（父提交 P6 `d539919cafcfd6bdfc58f0bc1fea64585bff40c5`，ahead_by=1、behind_by=0，新增 6 文件，未修改 P6 已验收文件）；本 REV2 修订（D6 状态登记修正与 Owner 决定登记）随后以非强制追加提交推送至同一审核分支。两阶段边界不同，特此区分，不重跑 P7。
+
 ## 4. 未验证与披露
 
 1. `D-04/D-11/D-17/D-22/D-44` 等原始裁定全文未在本工单独立调取，仅转引 Stage A v3 表述（`NOT_VERIFIED`：原始裁定文本逐字核对）。
@@ -58,6 +62,9 @@
 3. 真实业务数据是否存在跨表重复仍为 `NOT_VERIFIED`（P6 结论，真实数据访问 `NOT_GRANTED`）。
 4. 本设计未评估具体迁移脚本可行性、性能或回滚演练；若选 A/B/C 需另立工单评估与实施。
 5. 本报告不构成对 A/B/C 任何一项、监控实施、代码修改、契约修改、Schema 修改或数据操作的授权；P8 亦未获自动授权。
+6. **复核披露（REV2 登记）**：P7-D6 初审登记为 `NOT_DECIDED` 不准确；已修正为 S1 `OWNER_DECIDED`（沿用 P5 U-1 Option A 与 P6 方案 D 继续生效）、S2 `NOT_GRANTED`/`NOT_APPROVED`（未批准任何例外）。原初审结论与方案比较不受影响。
+7. **哈希核验披露**：`SHA256SUMS.txt` 由执行方逐项校验通过；Owner 复核时未独立重算全部文件哈希，仍按执行方报告披露。
+8. **Owner 决定登记（2027-01-02）**：P7-D1 = D（暂不决定，维持 P6 方案 D）；P7-D2～D5 = `NOT_APPLICABLE_YET`（未选择 A/B/C）；P7-D6 = S1 `OWNER_DECIDED`、S2 `NOT_GRANTED`；P7-D7～D10 = `NOT_GRANTED`。详见 `P7_OWNER_DECISION_REGISTER.md` REV2。验收结论：`OWNER_ACCEPTED_WITH_DISCLOSURE`，P7 关闭；后续边界不变，不自动启动 P8。
 
 ## 5. 交付物清单（本目录）
 
