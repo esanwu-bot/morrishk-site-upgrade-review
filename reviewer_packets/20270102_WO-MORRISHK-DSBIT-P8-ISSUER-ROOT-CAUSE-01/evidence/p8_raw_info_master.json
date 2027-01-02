@@ -1,0 +1,9 @@
+{
+ "realm": "master",
+ "public_key": "<REDACTED: realm public key blob not stored per evidence boundary>",
+ "token-service": "http://127.0.0.1:8081/realms/master/protocol/openid-connect",
+ "account-service": "http://127.0.0.1:8081/realms/master/account",
+ "tokens-not-before": 0,
+ "public_key_sha256_fingerprint": "0738e1c2a9c9606a30fb836ed719a2659e82c75dd0b61455127b2560fb2e21e3",
+ "redaction_note": "public_key 字段为密钥材料，按边界不落盘；仅保留其 SHA-256 指纹供溯源比对"
+}

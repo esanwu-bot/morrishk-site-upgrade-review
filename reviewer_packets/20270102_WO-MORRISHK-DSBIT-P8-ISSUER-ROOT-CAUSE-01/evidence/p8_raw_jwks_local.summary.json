@@ -1,0 +1,18 @@
+{
+ "note": "仅结构摘要；密钥材料未保存",
+ "key_count": 2,
+ "keys": [
+  {
+   "kty": "RSA",
+   "use": "sig",
+   "alg": "RS256",
+   "kid_present": true
+  },
+  {
+   "kty": "RSA",
+   "use": "enc",
+   "alg": "RSA-OAEP",
+   "kid_present": true
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "realm": "dsbit-business-api-local",
+ "public_key": "<REDACTED: realm public key blob not stored per evidence boundary>",
+ "token-service": "http://127.0.0.1:8081/realms/dsbit-business-api-local/protocol/openid-connect",
+ "account-service": "http://127.0.0.1:8081/realms/dsbit-business-api-local/account",
+ "tokens-not-before": 0,
+ "public_key_sha256_fingerprint": "372686166f0a10b6e351ff228534b87d3a2d287882b3d473bde344c0004f0c48",
+ "redaction_note": "public_key 字段为密钥材料，按边界不落盘；仅保留其 SHA-256 指纹供溯源比对"
+}
