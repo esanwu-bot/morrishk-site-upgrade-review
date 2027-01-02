@@ -22,7 +22,7 @@ index 94ee064..44e9069 100644
 
 --- /dev/null
 +++ new/controllers/ApiV1ProductController.php
-@@ -0,0 +1,307 @@
+@@ -0,0 +1,315 @@
 +<?php
 +
 +namespace app\controllers;
@@ -217,8 +217,8 @@ index 94ee064..44e9069 100644
 +                'invalid_response' => false,
 +            ];
 +        }
-+        $decoded = json_decode((string) $result['body'], true);
-+        if (!is_array($decoded) || empty($decoded['access_token']) || !is_string($decoded['access_token'])) {
++        $decoded = $this->decodeJsonObject((string) $result['body']);
++        if ($decoded === null || !isset($decoded->access_token) || !is_string($decoded->access_token) || $decoded->access_token === '') {
 +            return [
 +                'ok' => false,
 +                'errno' => 0,
@@ -228,20 +228,28 @@ index 94ee064..44e9069 100644
 +        }
 +        return [
 +            'ok' => true,
-+            'token' => $decoded['access_token'],
++            'token' => $decoded->access_token,
 +            'errno' => 0,
 +            'status' => $result['status'],
 +            'invalid_response' => false,
 +        ];
 +    }
 +
-+    private function isJsonObject(string $body): bool
++    private function decodeJsonObject(string $body): ?object
 +    {
 +        if (trim($body) === '') {
-+            return false;
++            return null;
 +        }
-+        $decoded = json_decode($body, true);
-+        return json_last_error() === JSON_ERROR_NONE && is_array($decoded);
++        $decoded = json_decode($body);
++        if (json_last_error() !== JSON_ERROR_NONE || !is_object($decoded)) {
++            return null;
++        }
++        return $decoded;
++    }
++
++    private function isJsonObject(string $body): bool
++    {
++        return $this->decodeJsonObject($body) !== null;
 +    }
 +
 +    private function requestProductRead(string $apiBase, string $documentId, string $accessToken): array
@@ -333,7 +341,7 @@ index 94ee064..44e9069 100644
 
 --- /dev/null
 +++ new/tests/unit/ProductReadBffTest.php
-@@ -0,0 +1,114 @@
+@@ -0,0 +1,129 @@
 +<?php
 +
 +namespace tests\unit;
@@ -429,6 +437,21 @@ index 94ee064..44e9069 100644
 +        $decoded = json_decode($body, true);
 +        $this->assertIsArray($decoded);
 +        $this->assertSame('BFF_TOKEN_UNAVAILABLE', $decoded['error']['code']);
++    }
++
++    public function testJsonObjectValidationRejectsNonObjectTopLevelJson()
++    {
++        $controller = new ApiV1ProductController('api-v1-product', Yii::$app);
++        $method = new \ReflectionMethod($controller, 'isJsonObject');
++        $method->setAccessible(true);
++
++        $this->assertTrue($method->invoke($controller, '{"document_id":"abc"}'));
++        $this->assertFalse($method->invoke($controller, '[]'));
++        $this->assertFalse($method->invoke($controller, '[{"document_id":"abc"}]'));
++        $this->assertFalse($method->invoke($controller, '"abc"'));
++        $this->assertFalse($method->invoke($controller, '123'));
++        $this->assertFalse($method->invoke($controller, 'null'));
++        $this->assertFalse($method->invoke($controller, 'not-json'));
 +    }
 +
 +    public function testScopeExpansionIsRejected()

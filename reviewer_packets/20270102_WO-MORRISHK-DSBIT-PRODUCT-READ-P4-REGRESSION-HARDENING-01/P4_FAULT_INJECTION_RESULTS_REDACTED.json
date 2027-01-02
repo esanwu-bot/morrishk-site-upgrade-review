@@ -18,6 +18,46 @@
       "ok": true
     },
     {
+      "name": "upstream_empty_array",
+      "http_status": 502,
+      "error_code": "BFF_UPSTREAM_INVALID_RESPONSE",
+      "expected_status": 502,
+      "expected_code": "BFF_UPSTREAM_INVALID_RESPONSE",
+      "ok": true
+    },
+    {
+      "name": "upstream_nonempty_array",
+      "http_status": 502,
+      "error_code": "BFF_UPSTREAM_INVALID_RESPONSE",
+      "expected_status": 502,
+      "expected_code": "BFF_UPSTREAM_INVALID_RESPONSE",
+      "ok": true
+    },
+    {
+      "name": "upstream_json_string",
+      "http_status": 502,
+      "error_code": "BFF_UPSTREAM_INVALID_RESPONSE",
+      "expected_status": 502,
+      "expected_code": "BFF_UPSTREAM_INVALID_RESPONSE",
+      "ok": true
+    },
+    {
+      "name": "upstream_json_number",
+      "http_status": 502,
+      "error_code": "BFF_UPSTREAM_INVALID_RESPONSE",
+      "expected_status": 502,
+      "expected_code": "BFF_UPSTREAM_INVALID_RESPONSE",
+      "ok": true
+    },
+    {
+      "name": "upstream_json_null",
+      "http_status": 502,
+      "error_code": "BFF_UPSTREAM_INVALID_RESPONSE",
+      "expected_status": 502,
+      "expected_code": "BFF_UPSTREAM_INVALID_RESPONSE",
+      "ok": true
+    },
+    {
       "name": "upstream_error_json_passthrough",
       "http_status": 503,
       "error_code": "UPSTREAM_TEST",
@@ -43,6 +83,38 @@
     },
     {
       "name": "token_invalid_json",
+      "http_status": 502,
+      "error_code": "BFF_TOKEN_INVALID_RESPONSE",
+      "expected_status": 502,
+      "expected_code": "BFF_TOKEN_INVALID_RESPONSE",
+      "ok": true
+    },
+    {
+      "name": "token_array",
+      "http_status": 502,
+      "error_code": "BFF_TOKEN_INVALID_RESPONSE",
+      "expected_status": 502,
+      "expected_code": "BFF_TOKEN_INVALID_RESPONSE",
+      "ok": true
+    },
+    {
+      "name": "token_string",
+      "http_status": 502,
+      "error_code": "BFF_TOKEN_INVALID_RESPONSE",
+      "expected_status": 502,
+      "expected_code": "BFF_TOKEN_INVALID_RESPONSE",
+      "ok": true
+    },
+    {
+      "name": "token_number",
+      "http_status": 502,
+      "error_code": "BFF_TOKEN_INVALID_RESPONSE",
+      "expected_status": 502,
+      "expected_code": "BFF_TOKEN_INVALID_RESPONSE",
+      "ok": true
+    },
+    {
+      "name": "token_null",
       "http_status": 502,
       "error_code": "BFF_TOKEN_INVALID_RESPONSE",
       "expected_status": 502,

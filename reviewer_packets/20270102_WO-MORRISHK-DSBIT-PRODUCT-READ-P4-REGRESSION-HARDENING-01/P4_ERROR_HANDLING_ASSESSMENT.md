@@ -7,11 +7,11 @@
 - Token 获取失败与业务 API 失败已区分错误码：
   - Token：`BFF_TOKEN_TIMEOUT`（504）、`BFF_TOKEN_UNAVAILABLE`（502）、`BFF_TOKEN_INVALID_RESPONSE`（502）、`BFF_TOKEN_ERROR`（502）；
   - 上游：`BFF_UPSTREAM_TIMEOUT`（504）、`BFF_UPSTREAM_UNAVAILABLE`（502）、`BFF_UPSTREAM_INVALID_RESPONSE`（502）、`BFF_UPSTREAM_INTERNAL_ERROR`（502）。
-- 上游 2xx 响应必须为有效 JSON 对象；非 JSON 返回 `BFF_UPSTREAM_INVALID_RESPONSE`。
+- 严格校验 JSON 顶层类型：`decodeJsonObject()` 使用 `json_decode($body)` + `is_object()`，仅接受顶层 JSON 对象；JSON 数组（`[]` 或非空数组）、字符串、数字、`null` 均拒绝；上游 2xx 非对象返回 `502 BFF_UPSTREAM_INVALID_RESPONSE`；Token 响应同样要求顶层 JSON 对象且包含有效 `access_token`，否则返回 `BFF_TOKEN_INVALID_RESPONSE`。
 - 上游 4xx/非空有效 JSON 5xx 原状态码与 JSON body 透传。
 - 上游空 body 5xx（包括冲突文档 500）安全映射为 `502 BFF_UPSTREAM_INTERNAL_ERROR` JSON，不再返回空 body，不产生未捕获异常。
 - 无 Secret、Token、Authorization Header 输出；失败不查询旧站 MySQL、不伪造产品数据。
-- 验证：真实 E2E 与本地故障注入全部通过（见 `P4_E2E_RESULTS_REDACTED.json`、`P4_FAULT_INJECTION_RESULTS_REDACTED.json`）。
+- 验证：真实 E2E（8/8）与扩展本地故障注入（15/15，覆盖顶层数组/字符串/数字/null 与 Token 非对象响应）全部通过（见 `P4_E2E_RESULTS_REDACTED.json`、`P4_FAULT_INJECTION_RESULTS_REDACTED.json`）。
 
 ## 2. Ds Bit 冲突文档 500 根因分析（未修改 Ds Bit 代码）
 

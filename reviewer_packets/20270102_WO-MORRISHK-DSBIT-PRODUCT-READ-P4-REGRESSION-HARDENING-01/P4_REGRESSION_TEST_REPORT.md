@@ -9,7 +9,7 @@ $env:MORRISHK_COOKIE_VALIDATION_KEY="local-test-only"
 & "D:\phpstudy_pro\Extensions\php\php7.4.3nts\php.exe" "vendor\bin\codecept" run unit tests/unit/ProductReadBffTest.php --no-colors
 ```
 
-结果：**OK (5 tests, 15 assertions)**，日志见 `P4_UNIT_TEST_LOG.txt`。
+结果：**OK (6 tests, 22 assertions)**，日志见 `P4_UNIT_TEST_LOG.txt`。
 
 覆盖：
 
@@ -17,7 +17,8 @@ $env:MORRISHK_COOKIE_VALIDATION_KEY="local-test-only"
 2. 非 loopback 上游 → 503 `BFF_NON_LOCAL_UPSTREAM`；
 3. Secret 文件缺失 → 503 `BFF_CREDENTIAL_UNAVAILABLE`；
 4. Token Endpoint 不可达 → 502 `BFF_TOKEN_UNAVAILABLE`，无旧 MySQL/伪造数据回退；
-5. Scope 扩展 → 503 `BFF_SCOPE_NOT_ALLOWED`。
+5. JSON 顶层类型校验：接受对象，拒绝 `[]`、非空数组、字符串、数字、`null`、非法 JSON；
+6. Scope 扩展 → 503 `BFF_SCOPE_NOT_ALLOWED`。
 
 ## 2. 真实端到端回归
 
@@ -38,14 +39,15 @@ $env:MORRISHK_COOKIE_VALIDATION_KEY="local-test-only"
 
 ## 3. 本地故障注入
 
-`P4_FAULT_INJECTION_RESULTS_REDACTED.json` 记录 6/6 通过：
+`P4_FAULT_INJECTION_RESULTS_REDACTED.json` 记录 15/15 通过：
 
 - 上游空 500 → 502 `BFF_UPSTREAM_INTERNAL_ERROR`
 - 上游无效 JSON → 502 `BFF_UPSTREAM_INVALID_RESPONSE`
+- 上游顶层空数组 `[]` / 非空数组 / JSON 字符串 / 数字 / `null` → 502 `BFF_UPSTREAM_INVALID_RESPONSE`
 - 上游 JSON 503 → 503 `UPSTREAM_TEST` 透传
 - 上游连接断开 → 502 `BFF_UPSTREAM_UNAVAILABLE`
 - 上游超时 → 504 `BFF_UPSTREAM_TIMEOUT`
-- Token 无效 JSON → 502 `BFF_TOKEN_INVALID_RESPONSE`
+- Token 响应非法 JSON / 顶层数组 / 字符串 / 数字 / `null` → 502 `BFF_TOKEN_INVALID_RESPONSE`
 
 说明：上述使用临时本地 fake upstream，仅验证 BFF 错误处理，不计入真实 Ds Bit E2E；真实 Ds Bit 停服中断未测试。
 

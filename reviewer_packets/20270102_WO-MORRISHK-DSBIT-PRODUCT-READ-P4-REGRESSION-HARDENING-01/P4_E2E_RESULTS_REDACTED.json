@@ -1,6 +1,6 @@
 {
   "base_url": "http://127.0.0.1:8082",
-  "executed_at": "2027-01-02T14:42:51+0800",
+  "executed_at": "2027-01-02T14:47:21+0800",
   "cases": [
     {
       "name": "confirmed_001",
@@ -25,11 +25,7 @@
       "mpn": "lm358dr",
       "document_id": "doc-wp04-confirmed-001",
       "document_version": "rev-wp04-a",
-      "normalizer_version": "wp04-normalizer-v1",
-      "identity_status": {
-        "brand_status": "CONFIRMED",
-        "mpn_status": "CONFIRMED"
-      }
+      "normalizer_version": "wp04-normalizer-v1"
     },
     {
       "name": "confirmed_002",
@@ -54,11 +50,7 @@
       "mpn": "lm358dr",
       "document_id": "doc-wp04-confirmed-002",
       "document_version": "rev-wp04-b",
-      "normalizer_version": "wp04-normalizer-v2",
-      "identity_status": {
-        "brand_status": "CONFIRMED",
-        "mpn_status": "CONFIRMED"
-      }
+      "normalizer_version": "wp04-normalizer-v2"
     },
     {
       "name": "confirmed_nullver",
@@ -83,11 +75,7 @@
       "mpn": "ad8226armz",
       "document_id": "doc-wp04-confirmed-nullver-001",
       "document_version": null,
-      "normalizer_version": "wp04-normalizer-v1",
-      "identity_status": {
-        "brand_status": "CONFIRMED",
-        "mpn_status": "CONFIRMED"
-      }
+      "normalizer_version": "wp04-normalizer-v1"
     },
     {
       "name": "not_found",

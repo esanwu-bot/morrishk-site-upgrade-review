@@ -10,7 +10,7 @@
 本阶段在 P3 基线上完成：
 
 1. 完整真实端到端回归（Keycloak + Ds Bit API + 隔离 PostgreSQL + Morrishk BFF）；
-2. BFF 异常处理局部修复与错误码区分；
+2. BFF 异常处理局部修复、错误码区分及严格 JSON 顶层对象校验（`json_decode` + `is_object`）；
 3. 本地故障注入测试（临时 fake upstream，仅用于错误路径验证，不计入真实 E2E）；
 4. Ds Bit 冲突文档 500 根因分析；
 5. Morrishk 全局 `site/error` 旧 MySQL 依赖风险评估；
@@ -19,7 +19,7 @@
 
 ## 2. 回归结果
 
-- Morrishk BFF 单元测试：**5/5 通过，15 assertions**（`P4_UNIT_TEST_LOG.txt`）；
+- Morrishk BFF 单元测试：**6/6 通过，22 assertions**（`P4_UNIT_TEST_LOG.txt`）；
 - 真实 E2E：**8/8 用例符合预期**（`P4_E2E_RESULTS_REDACTED.json`）：
   - 正常文档 2 个：200，v4 字段正确；
   - `document_version=null` 文档：200，版本为 `null`；
@@ -27,7 +27,7 @@
   - 冲突文档：上游空 body 500 现由 BFF 安全映射为 `502 BFF_UPSTREAM_INTERNAL_ERROR`（JSON）；
   - 非法 ID / 空 ID：400 `INVALID_REQUEST`；
   - POST：405 `METHOD_NOT_ALLOWED`。
-- 本地故障注入（6/6 通过，`P4_FAULT_INJECTION_RESULTS_REDACTED.json`）：
+- 本地故障注入（15/15 通过，`P4_FAULT_INJECTION_RESULTS_REDACTED.json`）：
   - 上游空 500 → `502 BFF_UPSTREAM_INTERNAL_ERROR`；
   - 上游无效 JSON → `502 BFF_UPSTREAM_INVALID_RESPONSE`；
   - 上游有效 JSON 503 → 原状态码/错误码透传；
