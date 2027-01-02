@@ -1,0 +1,23 @@
+﻿P5 REV2 Git / working tree state snapshot (read-only)
+Captured: 2027-01-02 14:57:33 +08:00
+Ds Bit repo: E:\workspace\icpdf-extractor
+HEAD: 96ec641547880910ec3989c3f797d666291e0067
+--- git status --short ---
+ M tests/integration/test_product_read_request_validation.py
+?? aq_product_read_review.patch
+?? reviewer/p0_2_dc_decision_20261125/review_verdicts/iq01_independent_review/
+?? tests/integration/test_product_read_p5_ambiguity_semantics.py
+--- git diff --stat ---
+ .../test_product_read_request_validation.py        | 58 ++++++++++++++++------
+ 1 file changed, 43 insertions(+), 15 deletions(-)
+--- pre-existing change mtimes (not created by P5) ---
+E:\workspace\icpdf-extractor\tests\integration\test_product_read_request_validation.py | LastWriteTime=12/24/2026 10:42:08 | Length=3153
+E:\workspace\icpdf-extractor\aq_product_read_review.patch | LastWriteTime=12/03/2026 15:37:55 | Length=27667
+--- P5-created working tree file ---
+E:\workspace\icpdf-extractor\tests\integration\test_product_read_p5_ambiguity_semantics.py | LastWriteTime=01/02/2027 14:56:36 | Length=3279 | SHA256=D9F6B72E2DDBE4EFA3CF961E355986D0D27C26AE9E097CD5716822A606B8B33C
+--- review contract repo ---
+Review repo HEAD: ca9a777638f6f0826e1be419521ae0835cc92fa5
+Contract commit: 7d237049b9772f134e90417574fc825e89ecbc0b
+Contract SHA256: ac0750604f3efec51c7f4f8f9b908c3a3ad297f76a4809e0aa2ab9cf08199171 (17742 bytes, verified via git show blob)
+--- Git writes performed by P5 ---
+NONE (no commit, branch, reset, rebase, push, PR, merge)

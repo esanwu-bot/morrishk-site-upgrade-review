@@ -1,0 +1,16 @@
+﻿SOURCE: DB-free synthetic TestClient (fastapi.testclient), not a live call to PID 78144
+auth: synthetic fixed-token verifier with product.read scope (AUTH_HEADERS)
+
+=== CASE A: authenticated+scope, document_id absent -> contract 403(b) ===
+status: 403
+headers: {'content-length': '152', 'content-type': 'application/json'}
+body_bytes_len: 152
+body_repr: '{"error":{"code":"FORBIDDEN","message":"The caller is not authorized to access this resource.","correlation_id":"1a22667b-581f-4862-b397-b850e3ed1dbd"}}'
+
+=== CASE B: authenticated+scope, duplicate/conflict records -> ProductReadAmbiguityError -> non-contract 500 ===
+status: 500
+headers: {'content-length': '0'}
+body_bytes_len: 0
+body_repr: ''
+
+EXIT_CODE=0

@@ -1,0 +1,88 @@
+﻿diff --git a/tests/integration/test_product_read_p5_ambiguity_semantics.py b/tests/integration/test_product_read_p5_ambiguity_semantics.py
+new file mode 100644
+index 0000000..1b81eef
+--- /dev/null
++++ b/tests/integration/test_product_read_p5_ambiguity_semantics.py
+@@ -0,0 +1,82 @@
++"""P5 REV2: HTTP behaviour for product.read ambiguity (duplicate records).
++
++Scope note (WO-MORRISHK-DSBIT-PRODUCT-READ-P5-API-ERROR-SEMANTICS-01 REV2):
++the frozen `product.read` v4 contract does NOT define a response for the
++conflict / duplicate-record case (`ProductReadAmbiguityError`). This module
++therefore does NOT assert a contract shape and must not be read as
++establishing one. It only pins the minimal safety properties of the
++existing fail-closed internal-error path, following the conventions of
++`test_product_read_internal_error_path.py`:
++
++  - never 200 and never 403 (must not be confused with contract 403(b));
++  - HTTP 500 with an EMPTY body, in both debug modes;
++  - no leak of the document id, exception message, class name, traceback,
++    or any record data; no `WWW-Authenticate` challenge header.
++
++Whether the conflict case should receive a contract-defined response is an
++Owner decision (see P5 evidence package). All doubles are synthetic; no
++database, persistence layer, or audit sink is involved.
++"""
++
++from __future__ import annotations
++
++from typing import Any
++
++import pytest
++from fastapi.testclient import TestClient
++
++from _product_read_auth_doubles import AUTH_HEADERS, SyntheticFixedTokenVerifier
++
++from icpdf.api.app import create_app
++from icpdf.api.repository import ProductReadAmbiguityError, ProductReadRepository
++
++AMBIGUOUS_DOC_ID = "doc-synthetic-p5-ambiguous-001"
++AMBIGUITY_MESSAGE = "multiple product.read records match the requested document"
++
++_FORBIDDEN_TOKENS = (
++    AMBIGUOUS_DOC_ID,
++    AMBIGUITY_MESSAGE,
++    "ProductReadAmbiguityError",
++    "RuntimeError",
++    "Traceback",
++)
++
++
++class SyntheticAmbiguousRepository(ProductReadRepository):
++    """Synthetic repository reproducing the multi-row conflict signal.
++
++    Mirrors `PostgresProductReadRepository.get_by_document_id`: more than one
++    matching row raises `ProductReadAmbiguityError` with the fixed message.
++    """
++
++    def __init__(self) -> None:
++        self.call_count = 0
++
++    def get_by_document_id(self, document_id: str) -> Any:
++        self.call_count += 1
++        raise ProductReadAmbiguityError(AMBIGUITY_MESSAGE)
++
++
++@pytest.mark.parametrize("debug", [False, True], ids=["debug-off", "debug-on"])
++def test_p5_ambiguity_error_returns_empty_500_never_403_or_200(debug: bool) -> None:
++    repo = SyntheticAmbiguousRepository()
++    app = create_app(repo, token_verifier=SyntheticFixedTokenVerifier())
++    app.debug = debug
++    response = TestClient(
++        app, raise_server_exceptions=False, headers=AUTH_HEADERS
++    ).get(f"/product/read/{AMBIGUOUS_DOC_ID}")
++
++    assert repo.call_count == 1, "L1/L2 passed, the repository must be reached"
++    assert response.status_code == 500, (
++        f"expected the existing fail-closed 500 path, got {response.status_code}: "
++        f"{response.text!r}"
++    )
++    assert response.status_code != 403, "ambiguity must not be mapped to 403(b)"
++    assert response.status_code != 200
++    assert response.text == "", f"500 body must be empty, got {response.text!r}"
++    assert response.content == b""
++    assert "www-authenticate" not in response.headers, (
++        "internal error must not carry a challenge header"
++    )
++    for token in _FORBIDDEN_TOKENS:
++        assert token not in response.text, f"internal detail leaked: {token}"
