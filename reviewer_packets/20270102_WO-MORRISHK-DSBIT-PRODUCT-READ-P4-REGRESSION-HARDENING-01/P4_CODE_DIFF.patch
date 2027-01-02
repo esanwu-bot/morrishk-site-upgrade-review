@@ -1,0 +1,450 @@
+diff --git a/config/params.php b/config/params.php
+index 94ee064..44e9069 100644
+--- a/config/params.php
++++ b/config/params.php
+@@ -94,6 +94,16 @@ return [
+     'PageStyle' => ['options' => ['class' => 'd-flex justify-content-between pt-2', 'aria-label' => 'Page navigation'], 'linkContainerOptions' => ['class' => 'page-item'], 'linkOptions' => ['class' => 'page-link'], 'disabledListItemSubTagOptions' => ['class' => 'page-link'], 'lastPageLabel' => false, 'firstPageLabel' => false, 'prevPageLabel' => '&laquo;', 'nextPageLabel' => '&raquo;', 'registerLinkTags' => true],
+ 
+     'UrlRules' => [
++        [
++            'pattern' => '/api/v1/product/read',
++            'route' => '/api-v1-product/read-empty',
++            'suffix' => '',
++        ],
++        [
++            'pattern' => '/api/v1/product/read/<document_id:([^/]*)>',
++            'route' => '/api-v1-product/read',
++            'suffix' => '',
++        ],
+         '/products/<id:([0-9]{8})>/<PartUrl:([0-9a-zA-Z\-]+)>'                     => '/pro/item',
+         '/manufacturer/<Links:([0-9a-zA-Z\-]+)>'                                   => '/mfr/item',
+         '/sub-categories/c-<Mid:([0-9]+)>-<Cid:([0-9]+)>/<Links:([0-9a-zA-Z\-]+)>' => '/pro/sub',
+
+--- /dev/null
++++ new/controllers/ApiV1ProductController.php
+@@ -0,0 +1,307 @@
++<?php
++
++namespace app\controllers;
++
++use Yii;
++use yii\web\Controller;
++use yii\web\Response;
++
++/**
++ * Morrishk BFF endpoint for the frozen product.read v4 single-document read.
++ *
++ * Route: GET /api/v1/product/read/{document_id}
++ * Upstream: Keycloak Client Credentials (HTTP Basic) -> Ds Bit GET /product/read/{document_id}
++ *
++ * This controller deliberately does not use the legacy MySQL product tables and
++ * never falls back to synthetic product data. Secret and Access Token stay in
++ * process memory only and are never written to logs or responses.
++ */
++class ApiV1ProductController extends Controller
++{
++    public $enableCsrfValidation = false;
++
++    private const DEFAULT_SCOPE = 'product.read';
++    private const MAX_DOCUMENT_ID_LENGTH = 512;
++    private const CONNECT_TIMEOUT = 3;
++    private const REQUEST_TIMEOUT = 10;
++
++    public function actionReadEmpty()
++    {
++        Yii::$app->response->format = Response::FORMAT_RAW;
++        Yii::$app->response->headers->set('Cache-Control', 'no-store');
++        if (!Yii::$app->request->isGet) {
++            return $this->jsonError(405, 'METHOD_NOT_ALLOWED', 'Method not allowed');
++        }
++        return $this->jsonError(400, 'INVALID_REQUEST', 'Invalid document_id');
++    }
++
++    public function actionRead($document_id)
++    {
++        try {
++            $response = Yii::$app->response;
++            $response->format = Response::FORMAT_RAW;
++            $response->headers->set('Cache-Control', 'no-store');
++            if (!Yii::$app->request->isGet) {
++                return $this->jsonError(405, 'METHOD_NOT_ALLOWED', 'Method not allowed');
++            }
++
++            if (!$this->isValidDocumentId($document_id)) {
++                return $this->jsonError(400, 'INVALID_REQUEST', 'Invalid document_id');
++            }
++
++            $apiBase = rtrim((string) getenv('MORRISHK_DSBIT_API_BASE_URL'), '/');
++            $tokenEndpoint = (string) getenv('MORRISHK_DSBIT_TOKEN_ENDPOINT');
++            $clientId = (string) getenv('MORRISHK_DSBIT_CLIENT_ID');
++            $secretFile = (string) getenv('MORRISHK_DSBIT_CLIENT_SECRET_FILE');
++            $scope = (string) (getenv('MORRISHK_DSBIT_SCOPE') ?: self::DEFAULT_SCOPE);
++
++            if ($apiBase === '' || $tokenEndpoint === '' || $clientId === '' || $secretFile === '') {
++                return $this->jsonError(503, 'BFF_NOT_CONFIGURED', 'BFF upstream configuration is incomplete');
++            }
++            if ($scope !== self::DEFAULT_SCOPE) {
++                return $this->jsonError(503, 'BFF_SCOPE_NOT_ALLOWED', 'BFF scope must be product.read');
++            }
++            if (!$this->isLoopbackUrl($apiBase) || !$this->isLoopbackUrl($tokenEndpoint)) {
++                return $this->jsonError(503, 'BFF_NON_LOCAL_UPSTREAM', 'BFF upstream must be local loopback');
++            }
++            if (!is_file($secretFile) || !is_readable($secretFile)) {
++                return $this->jsonError(503, 'BFF_CREDENTIAL_UNAVAILABLE', 'BFF client credential is unavailable');
++            }
++
++            $secret = @file_get_contents($secretFile);
++            if (!is_string($secret)) {
++                return $this->jsonError(503, 'BFF_CREDENTIAL_UNAVAILABLE', 'BFF client credential is unavailable');
++            }
++            $secret = rtrim($secret, "\r\n");
++            if ($secret === '') {
++                return $this->jsonError(503, 'BFF_CREDENTIAL_UNAVAILABLE', 'BFF client credential is unavailable');
++            }
++
++            $tokenResult = $this->requestClientCredentialsToken($tokenEndpoint, $clientId, $secret, $scope);
++            unset($secret);
++            if (empty($tokenResult['ok'])) {
++                if (!empty($tokenResult['invalid_response'])) {
++                    return $this->jsonError(502, 'BFF_TOKEN_INVALID_RESPONSE', 'Token endpoint returned an invalid response');
++                }
++                if (($tokenResult['errno'] ?? 0) === 28) {
++                    return $this->jsonError(504, 'BFF_TOKEN_TIMEOUT', 'Token endpoint timed out');
++                }
++                if (($tokenResult['errno'] ?? 0) !== 0) {
++                    return $this->jsonError(502, 'BFF_TOKEN_UNAVAILABLE', 'Token endpoint is unavailable');
++                }
++                return $this->jsonError(502, 'BFF_TOKEN_ERROR', 'Unable to obtain upstream access token');
++            }
++
++            $result = $this->requestProductRead($apiBase, $document_id, (string) $tokenResult['token']);
++            unset($tokenResult);
++
++            if (!$result['ok']) {
++                if (!empty($result['timeout'])) {
++                    return $this->jsonError(504, 'BFF_UPSTREAM_TIMEOUT', 'Ds Bit product.read API timed out');
++                }
++                return $this->jsonError(502, 'BFF_UPSTREAM_UNAVAILABLE', 'Ds Bit product.read API is unavailable');
++            }
++
++            $status = (int) $result['status'];
++            $body = (string) $result['body'];
++            $isJsonObject = $this->isJsonObject($body);
++
++            if ($status >= 200 && $status < 300) {
++                if (!$isJsonObject) {
++                    return $this->jsonError(502, 'BFF_UPSTREAM_INVALID_RESPONSE', 'Ds Bit product.read API returned an invalid response');
++                }
++            } elseif ($status >= 500) {
++                if (trim($body) === '') {
++                    return $this->jsonError(502, 'BFF_UPSTREAM_INTERNAL_ERROR', 'Ds Bit product.read API returned an internal error');
++                }
++                if (!$isJsonObject) {
++                    return $this->jsonError(502, 'BFF_UPSTREAM_INVALID_RESPONSE', 'Ds Bit product.read API returned an invalid response');
++                }
++            } else {
++                // Non-2xx/5xx (including unexpected redirects) must be a valid JSON error object.
++                if (!$isJsonObject) {
++                    return $this->jsonError(502, 'BFF_UPSTREAM_INVALID_RESPONSE', 'Ds Bit product.read API returned an invalid response');
++                }
++            }
++
++            $response->statusCode = $status;
++            $response->headers->set('Content-Type', $result['content_type'] ?: 'application/json');
++            return $body;
++        } catch (\Throwable $e) {
++            // Never leak exception details, credentials or tokens to the client.
++            return $this->jsonError(500, 'BFF_INTERNAL_ERROR', 'BFF internal error');
++        }
++    }
++
++    private function isValidDocumentId($documentId): bool
++    {
++        if (!is_string($documentId) || $documentId === '' || strlen($documentId) > self::MAX_DOCUMENT_ID_LENGTH) {
++            return false;
++        }
++        // Reject path separators and control characters; pass the identifier
++        // to Ds Bit as a single URL-encoded path segment.
++        return preg_match('/[\x00-\x1F\x7F\/\\\\]/', $documentId) !== 1;
++    }
++
++    private function isLoopbackUrl(string $url): bool
++    {
++        $parts = parse_url($url);
++        if (!is_array($parts) || empty($parts['scheme']) || empty($parts['host'])) {
++            return false;
++        }
++        $scheme = strtolower($parts['scheme']);
++        if ($scheme !== 'http' && $scheme !== 'https') {
++            return false;
++        }
++        $host = strtolower($parts['host']);
++        return in_array($host, ['127.0.0.1', 'localhost', '::1'], true);
++    }
++
++    private function requestClientCredentialsToken(
++        string $tokenEndpoint,
++        string $clientId,
++        string $secret,
++        string $scope
++    ): array {
++        $basic = base64_encode($clientId . ':' . $secret);
++        $body = http_build_query([
++            'grant_type' => 'client_credentials',
++            'scope' => $scope,
++        ], '', '&', PHP_QUERY_RFC3986);
++        $headers = [
++            'Authorization: Basic ' . $basic,
++            'Content-Type: application/x-www-form-urlencoded',
++            'Accept: application/json',
++        ];
++        $result = $this->curlRequest('POST', $tokenEndpoint, $headers, $body);
++        unset($basic, $body);
++
++        if (!$result['ok']) {
++            return [
++                'ok' => false,
++                'errno' => $result['errno'],
++                'status' => $result['status'],
++                'invalid_response' => false,
++            ];
++        }
++        if ((int) $result['status'] !== 200) {
++            return [
++                'ok' => false,
++                'errno' => 0,
++                'status' => $result['status'],
++                'invalid_response' => false,
++            ];
++        }
++        $decoded = json_decode((string) $result['body'], true);
++        if (!is_array($decoded) || empty($decoded['access_token']) || !is_string($decoded['access_token'])) {
++            return [
++                'ok' => false,
++                'errno' => 0,
++                'status' => $result['status'],
++                'invalid_response' => true,
++            ];
++        }
++        return [
++            'ok' => true,
++            'token' => $decoded['access_token'],
++            'errno' => 0,
++            'status' => $result['status'],
++            'invalid_response' => false,
++        ];
++    }
++
++    private function isJsonObject(string $body): bool
++    {
++        if (trim($body) === '') {
++            return false;
++        }
++        $decoded = json_decode($body, true);
++        return json_last_error() === JSON_ERROR_NONE && is_array($decoded);
++    }
++
++    private function requestProductRead(string $apiBase, string $documentId, string $accessToken): array
++    {
++        $url = $apiBase . '/product/read/' . rawurlencode($documentId);
++        $headers = [
++            'Authorization: Bearer ' . $accessToken,
++            'Accept: application/json',
++        ];
++        $result = $this->curlRequest('GET', $url, $headers, null);
++        if (!$result['ok']) {
++            return [
++                'ok' => false,
++                'timeout' => $result['errno'] === 28,
++                'errno' => $result['errno'],
++                'status' => 0,
++                'body' => '',
++                'content_type' => '',
++            ];
++        }
++        return [
++            'ok' => true,
++            'timeout' => false,
++            'status' => (int) $result['status'],
++            'body' => (string) $result['body'],
++            'content_type' => (string) ($result['content_type'] ?: 'application/json'),
++        ];
++    }
++
++    private function curlRequest(string $method, string $url, array $headers, ?string $postBody): array
++    {
++        $ch = curl_init($url);
++        if ($ch === false) {
++            return ['ok' => false, 'errno' => 0, 'status' => 0, 'body' => '', 'content_type' => ''];
++        }
++        $options = [
++            CURLOPT_RETURNTRANSFER => true,
++            CURLOPT_FOLLOWLOCATION => false,
++            CURLOPT_CONNECTTIMEOUT => self::CONNECT_TIMEOUT,
++            CURLOPT_TIMEOUT => self::REQUEST_TIMEOUT,
++            CURLOPT_CUSTOMREQUEST => $method,
++            CURLOPT_HTTPHEADER => $headers,
++            CURLOPT_SSL_VERIFYPEER => true,
++            CURLOPT_SSL_VERIFYHOST => 2,
++        ];
++        if ($postBody !== null) {
++            $options[CURLOPT_POSTFIELDS] = $postBody;
++        }
++        curl_setopt_array($ch, $options);
++        $body = curl_exec($ch);
++        $errno = curl_errno($ch);
++        $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
++        $contentType = (string) curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
++        curl_close($ch);
++
++        return [
++            'ok' => $errno === 0 && $status > 0 && $body !== false,
++            'errno' => $errno,
++            'status' => $status,
++            'body' => $body === false ? '' : $body,
++            'content_type' => $contentType,
++        ];
++    }
++
++    private function jsonError(int $status, string $code, string $message): string
++    {
++        $response = Yii::$app->response;
++        $response->format = Response::FORMAT_RAW;
++        $response->statusCode = $status;
++        $response->headers->set('Content-Type', 'application/json; charset=UTF-8');
++        $payload = [
++            'error' => [
++                'code' => $code,
++                'message' => $message,
++                'correlation_id' => $this->correlationId(),
++            ],
++        ];
++        return json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
++    }
++
++    private function correlationId(): string
++    {
++        $data = random_bytes(16);
++        $data[6] = chr((ord($data[6]) & 0x0f) | 0x40);
++        $data[8] = chr((ord($data[8]) & 0x3f) | 0x80);
++        return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
++    }
++}
+
+--- /dev/null
++++ new/tests/unit/ProductReadBffTest.php
+@@ -0,0 +1,114 @@
++<?php
++
++namespace tests\unit;
++
++use Codeception\Test\Unit;
++use Yii;
++use app\controllers\ApiV1ProductController;
++
++/**
++ * Local, no-network unit checks for the product.read BFF controller.
++ */
++class ProductReadBffTest extends Unit
++{
++    private $envBackup = [];
++
++    private function setEnv(string $name, string $value): void
++    {
++        if (!array_key_exists($name, $this->envBackup)) {
++            $this->envBackup[$name] = getenv($name);
++        }
++        putenv($name . '=' . $value);
++    }
++
++    protected function _after()
++    {
++        foreach ($this->envBackup as $name => $value) {
++            if ($value === false) {
++                putenv($name);
++            } else {
++                putenv($name . '=' . $value);
++            }
++        }
++        $this->envBackup = [];
++    }
++
++    public function testInvalidDocumentIdReturns400WithoutUpstreamCall()
++    {
++        $controller = new ApiV1ProductController('api-v1-product', Yii::$app);
++        $body = $controller->actionRead('bad/id');
++
++        $this->assertSame(400, Yii::$app->response->statusCode);
++        $decoded = json_decode($body, true);
++        $this->assertIsArray($decoded);
++        $this->assertSame('INVALID_REQUEST', $decoded['error']['code']);
++    }
++
++    public function testNonLoopbackUpstreamIsRejected()
++    {
++        $this->setEnv('MORRISHK_DSBIT_API_BASE_URL', 'http://example.com');
++        $this->setEnv('MORRISHK_DSBIT_TOKEN_ENDPOINT', 'http://127.0.0.1:8081/realms/dsbit-business-api-local/protocol/openid-connect/token');
++        $this->setEnv('MORRISHK_DSBIT_CLIENT_ID', 'morrishk-product-read-local');
++        $this->setEnv('MORRISHK_DSBIT_CLIENT_SECRET_FILE', 'C:\\SecureStore\\keycloak\\morrishk-product-read-local.secret');
++        $this->setEnv('MORRISHK_DSBIT_SCOPE', 'product.read');
++
++        $controller = new ApiV1ProductController('api-v1-product', Yii::$app);
++        $body = $controller->actionRead('doc-wp04-confirmed-001');
++
++        $this->assertSame(503, Yii::$app->response->statusCode);
++        $decoded = json_decode($body, true);
++        $this->assertIsArray($decoded);
++        $this->assertSame('BFF_NON_LOCAL_UPSTREAM', $decoded['error']['code']);
++    }
++
++    public function testMissingCredentialFileIsRejectedWithoutUpstreamCall()
++    {
++        $this->setEnv('MORRISHK_DSBIT_API_BASE_URL', 'http://127.0.0.1:8000');
++        $this->setEnv('MORRISHK_DSBIT_TOKEN_ENDPOINT', 'http://127.0.0.1:8081/realms/dsbit-business-api-local/protocol/openid-connect/token');
++        $this->setEnv('MORRISHK_DSBIT_CLIENT_ID', 'morrishk-product-read-local');
++        $this->setEnv('MORRISHK_DSBIT_CLIENT_SECRET_FILE', 'C:\\SecureStore\\keycloak\\does-not-exist.secret');
++        $this->setEnv('MORRISHK_DSBIT_SCOPE', 'product.read');
++
++        $controller = new ApiV1ProductController('api-v1-product', Yii::$app);
++        $body = $controller->actionRead('doc-wp04-confirmed-001');
++
++        $this->assertSame(503, Yii::$app->response->statusCode);
++        $decoded = json_decode($body, true);
++        $this->assertIsArray($decoded);
++        $this->assertSame('BFF_CREDENTIAL_UNAVAILABLE', $decoded['error']['code']);
++    }
++
++    public function testTokenEndpointFailureReturnsSafeErrorWithoutFallback()
++    {
++        $this->setEnv('MORRISHK_DSBIT_API_BASE_URL', 'http://127.0.0.1:8000');
++        $this->setEnv('MORRISHK_DSBIT_TOKEN_ENDPOINT', 'http://127.0.0.1:1/realms/dsbit-business-api-local/protocol/openid-connect/token');
++        $this->setEnv('MORRISHK_DSBIT_CLIENT_ID', 'morrishk-product-read-local');
++        $this->setEnv('MORRISHK_DSBIT_CLIENT_SECRET_FILE', 'C:\\SecureStore\\keycloak\\morrishk-product-read-local.secret');
++        $this->setEnv('MORRISHK_DSBIT_SCOPE', 'product.read');
++
++        $controller = new ApiV1ProductController('api-v1-product', Yii::$app);
++        $body = $controller->actionRead('doc-wp04-confirmed-001');
++
++        $this->assertSame(502, Yii::$app->response->statusCode);
++        $decoded = json_decode($body, true);
++        $this->assertIsArray($decoded);
++        $this->assertSame('BFF_TOKEN_UNAVAILABLE', $decoded['error']['code']);
++    }
++
++    public function testScopeExpansionIsRejected()
++    {
++        $this->setEnv('MORRISHK_DSBIT_API_BASE_URL', 'http://127.0.0.1:8000');
++        $this->setEnv('MORRISHK_DSBIT_TOKEN_ENDPOINT', 'http://127.0.0.1:8081/realms/dsbit-business-api-local/protocol/openid-connect/token');
++        $this->setEnv('MORRISHK_DSBIT_CLIENT_ID', 'morrishk-product-read-local');
++        $this->setEnv('MORRISHK_DSBIT_CLIENT_SECRET_FILE', 'C:\\SecureStore\\keycloak\\morrishk-product-read-local.secret');
++        $this->setEnv('MORRISHK_DSBIT_SCOPE', 'product.read evidence.read');
++
++        $controller = new ApiV1ProductController('api-v1-product', Yii::$app);
++        $body = $controller->actionRead('doc-wp04-confirmed-001');
++
++        $this->assertSame(503, Yii::$app->response->statusCode);
++        $decoded = json_decode($body, true);
++        $this->assertIsArray($decoded);
++        $this->assertSame('BFF_SCOPE_NOT_ALLOWED', $decoded['error']['code']);
++    }
++}

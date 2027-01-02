@@ -1,0 +1,54 @@
+{
+  "note": "Local fault-injection test using temporary fake upstream; NOT real Ds Bit E2E",
+  "cases": [
+    {
+      "name": "upstream_empty_500",
+      "http_status": 502,
+      "error_code": "BFF_UPSTREAM_INTERNAL_ERROR",
+      "expected_status": 502,
+      "expected_code": "BFF_UPSTREAM_INTERNAL_ERROR",
+      "ok": true
+    },
+    {
+      "name": "upstream_invalid_json",
+      "http_status": 502,
+      "error_code": "BFF_UPSTREAM_INVALID_RESPONSE",
+      "expected_status": 502,
+      "expected_code": "BFF_UPSTREAM_INVALID_RESPONSE",
+      "ok": true
+    },
+    {
+      "name": "upstream_error_json_passthrough",
+      "http_status": 503,
+      "error_code": "UPSTREAM_TEST",
+      "expected_status": 503,
+      "expected_code": "UPSTREAM_TEST",
+      "ok": true
+    },
+    {
+      "name": "upstream_connection_drop",
+      "http_status": 502,
+      "error_code": "BFF_UPSTREAM_UNAVAILABLE",
+      "expected_status": 502,
+      "expected_code": "BFF_UPSTREAM_UNAVAILABLE",
+      "ok": true
+    },
+    {
+      "name": "upstream_timeout",
+      "http_status": 504,
+      "error_code": "BFF_UPSTREAM_TIMEOUT",
+      "expected_status": 504,
+      "expected_code": "BFF_UPSTREAM_TIMEOUT",
+      "ok": true
+    },
+    {
+      "name": "token_invalid_json",
+      "http_status": 502,
+      "error_code": "BFF_TOKEN_INVALID_RESPONSE",
+      "expected_status": 502,
+      "expected_code": "BFF_TOKEN_INVALID_RESPONSE",
+      "ok": true
+    }
+  ],
+  "all_ok": true
+}
